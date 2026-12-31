@@ -3,16 +3,17 @@
 namespace cutum
 {
 
-UFleeActivityAgent::UFleeActivityAgent()
-    : Brain(std::make_unique<USimpleFsmBrain>(SimpleFsmMode::Flee))
+UFleeActivityAgent::UFleeActivityAgent(const char *behaviorId,
+                                       SimpleFsmMode mode)
+    : BehaviorId(behaviorId), Brain(std::make_unique<USimpleFsmBrain>(mode))
 {
 }
 
 void UFleeActivityAgent::OnCreatureAdded(
     CreatureId Id, const CreatureBehaviorParams &behavior)
 {
-  (void)behavior;
   Members.insert(Id);
+  Wander.OnCreatureAdded(Id, behavior);
   State[Id] = UCreatureActivityBlackboard{};
 }
 
@@ -20,6 +21,7 @@ void UFleeActivityAgent::OnCreatureRemoved(CreatureId Id)
 {
   Members.erase(Id);
   State.erase(Id);
+  Wander.OnCreatureRemoved(Id);
 }
 
 template <typename Ids>
@@ -37,7 +39,38 @@ void UFleeActivityAgent::TickIds(const Ids &ids, IUWorldPerception &perception,
     {
       continue;
     }
-    Brain->Tick(State[Id], Id, perception, sink, dt);
+    UCreatureActivityBlackboard &blackboard = State[Id];
+    const auto snapshot = sink.GetBehaviorSnapshot(Id);
+    if (snapshot)
+    {
+      if (sink.HabitatSurvivalEnabled() &&
+          TryEscapeToHabitat(blackboard.escape, *view, *snapshot, perception,
+                             sink, dt))
+      {
+        continue;
+      }
+      MaintainGroup(blackboard.group, *view, *snapshot, perception, sink, dt);
+    }
+    if (snapshot && UEcologyBrain::StandsUp(*view, *snapshot, sink))
+    {
+      blackboard.state = CreatureFsmState::Idle;
+    }
+    else
+    {
+      Brain->Tick(blackboard, Id, perception, sink, dt);
+    }
+    if (blackboard.state == CreatureFsmState::Flee)
+    {
+      continue;
+    }
+    if (snapshot && sink.EcologyEnabled() && UEcologyBrain::Serves(*snapshot) &&
+        Ecology.Tick({*view, *snapshot, blackboard, perception, sink, dt}))
+    {
+      continue;
+    }
+    // Nothing to run from and nothing to eat: roam instead of standing at the
+    // spawn point.
+    Wander.TickCreature(Id, perception, sink, dt);
   }
 }
 

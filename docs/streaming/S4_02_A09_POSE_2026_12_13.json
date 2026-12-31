@@ -1,0 +1,8 @@
+{
+  "base": "669940c6c",
+  "scope": "A09 W38-W50 appearance value and skeletal pose backing only",
+  "build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+  "command": "build/desktop-msvc/Release/application_operation_storage_test.exe --pose-storage build/desktop-msvc/a09-pose.json",
+  "timeouts_seconds": [1800,120],
+  "gates": ["match ordinary live requests cold, populated, copied and cleared", "no query allocation", "zero live after destruction"]
+}

@@ -1,0 +1,20 @@
+{
+  "command": "python -B docs/streaming/readers/a09_queue_frame.py",
+  "timeout_seconds": 30,
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SOURCES_PROGRESS_2026_12_13.json",
+      "sha256": "68c61f7be1b76245f18abe831f6f8d9bf1128b01d8bb03aca9d4eebc7441f456",
+      "bytes": 6669
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "4b9c3420261dfa2c69e22c577edc2b3fb6c8c1852db346c3efb34800b9c36184",
+      "bytes": 3712
+    }
+  ],
+  "artifact": "build/desktop-msvc/a09-queue-window-r1/frame.json",
+  "gates": [
+    "Pinned W261 native frame. Same initial and final capacity with no vector shrinking. Distinguish pushes from retained. Reject substituted count, capacity, sort and GL bytes. Keep projected upper."
+  ]
+}

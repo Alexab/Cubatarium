@@ -1,0 +1,32 @@
+{
+  "head": "6a722bb89bb328755ff386ad4001774be6903f32",
+  "scope": "K06 owner inputs R01 R04 R05 R06 R07. Separate full seven-family union remains required.",
+  "cases": [
+    "actual plan and wrong XZ control, overlap all plan vectors",
+    "pre-drain queue+peer light and pre-tick approach capacity, first drawable seam band and coalescing",
+    "bound owner before removal, absent and restored peer, overlay peer identity and missing control, retain previous and current without discount",
+    "physical CPU approach, missing, sea, sea-outside and default approach, preserve old record and publication"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-flow-source-contexts context.json",
+    "world_owned_storage_test.exe --boundary-spatial-domain raw.json",
+    "world_owned_storage_test.exe --boundary-repair-physical-ingress {approach,approach-missing,sea,sea-outside,approach-default} -1 <output>",
+    "python -B tools/release_build_with_provenance.py",
+    "python -B docs/streaming/readers/n14_m06_k06_owners.py"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "unit": 300,
+    "physical": 120,
+    "reader": 120
+  },
+  "gate": "Checked owner inputs and changed identity. Original branch and data preservation, GL query, production source and Release provenance. No reclassification of whole smoke.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k06-owners-r1",
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_SPATIAL_PROGRESS_2026_12_12.json",
+    "sha256": "c1a2bfabcf4635e07bad75fd9f25a3968d5c6ec18bae877020bed310efd97494",
+    "bytes": 1867
+  }
+}

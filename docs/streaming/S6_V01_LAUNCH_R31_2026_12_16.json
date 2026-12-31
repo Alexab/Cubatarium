@@ -1,0 +1,117 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R30_2026_12_16.json",
+    "sha256": "13371c1b6be311ab08dca7d3663955861a853ddf14a07bd5c43bdc84a95ecb50",
+    "bytes": 7101
+  },
+  "route": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R26_2026_12_16.json",
+    "sha256": "df6b0e4cbbed82a74ffad9256b5195361575021535c15b1ec0e5bb1016fda52d",
+    "bytes": 10061
+  },
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "sha256": "97dd6c743ed3e2a0505c6c7e10968a6fc63b205a3f090d353f0bf265e8acaf04",
+      "bytes": 32933
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkLightingPropagationTest.cpp",
+      "sha256": "bc6a0bea3c4d1e7f2b714b5db7b71116e3086a4d1f2776d59f2064d4bf932878",
+      "bytes": 64031
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GpuRelightSnapshotDriverTest.cpp",
+      "sha256": "fe8960d374cd57cb507095e39c3be46d73189fb9e4d1f58bb56a37552796759c",
+      "bytes": 15857
+    }
+  ],
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "chunk_lighting_propagation_test",
+      "relight_result_install_test",
+      "async_relight_lifecycle_test",
+      "gpu_relight_snapshot_driver_test",
+      "light_sample_prediction_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "--no-tests=error",
+      "--output-on-failure",
+      "-R",
+      "^(chunk_lighting_propagation_test|light_.*_test|relight_result_install_test|pending_light_coverage_test|section_light_geometry_test|section_light_job_order_test|demanded_air_lifetime_test|section_skylight_frontier_test|async_relight_.*test|gpu_relight_snapshot.*test)$"
+    ]
+  ],
+  "command": [
+    "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "--world",
+    "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+    "--artifacts",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\restored",
+    "--world-actions",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+    "--normal-shutdown",
+    "--exact-action-save",
+    "--process-timeout",
+    "600",
+    "--round-trip",
+    "--fly-seconds",
+    "600.0",
+    "--stop-seconds",
+    "20",
+    "--idle-seconds",
+    "5",
+    "--render-distance",
+    "3",
+    "--minimum-chunks",
+    "16",
+    "--yaw",
+    "180",
+    "--pitch",
+    "-25",
+    "--force-cpu-backends",
+    "--sprint",
+    "--no-packed-meshing",
+    "--observe-bound-light",
+    "--source-observation-scene",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+  ],
+  "build_timeout": 2400,
+  "test_timeout": 600,
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_padded_light.py"
+  ],
+  "reader_timeout": 240,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\restored",
+  "criteria": [
+    "Compare every padded byte against scalar world-coordinate lookup for sky, block and both domains. Preserve zero for missing and below profile, open sky above. Existing independent frontier, six-face, certificate, CPU and GPU checks. No change to scheduling or source validity.",
+    "Run ordinary Release R26 saved route after R29B with changed solver, timeout 600, fresh return, camera and draw required. Keep previous timeouts, changed build is not identical restored binary. No performance acceptance from one route.",
+    "e2f81fd23 replaced two simultaneous upload arrays by one. Require host peak at least 5 and below 6 bytes per cell including overhead (4 staging released, then 4 readback + 1 result); reject old 8-byte overlap. Keep output retirement, GPU bytes, transport and full snapshot checks. Build missing prediction target and rerun same CTest selection."
+  ],
+  "initial_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\test2.log",
+    "sha256": "fd7045878d96c132fddbb64f6c75dd4f91e746a2f061b5b103135cbc765edf82",
+    "bytes": 6041
+  }
+}

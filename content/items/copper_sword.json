@@ -8,16 +8,15 @@
   "wear_end": "destroy",
   "repair": {
     "materials": [
-      "copper_ingot",
-      "copper"
+      "copper_ingot"
     ],
     "amount": 0.25
   },
   "tool": {
     "full_punch_interval": 1.0,
     "damage": {
-      "melee": 3,
-      "fleshy": 3
+      "melee": 6,
+      "fleshy": 6
     },
     "punch_attack_uses": 90
   },
@@ -26,6 +25,34 @@
     "wield_scale": 1.35,
     "swing": {
       "melee": "slash_weapon"
+    },
+    "fit_axis": "y",
+    "wield_euler_deg": [
+      -18,
+      0,
+      8
+    ],
+    "wield_offset": [
+      0,
+      -0.05,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
     }
-  }
+  },
+  "physical": {
+    "mass": 2.2,
+    "size": [
+      0.18,
+      0.805,
+      0.05
+    ],
+    "hardness": 1
+  },
+  "use": {},
+  "throw_category": "weapon"
 }

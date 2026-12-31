@@ -1,12 +1,17 @@
 #include "WorldGen/Core/WorldGenContext.h"
+#include "Diagnostics/MemoryAccounting/RuntimeTextInputSource.h"
 
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
+#include "WorldGen/Core/WorldGenPack.h"
 #include <algorithm>
 #include <iostream>
 
 namespace cutum
 {
+
+RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const WorldGenContext &context) noexcept
+{return ReadRuntimeTextInputSource(context.Settings,&context.WorldgenOwnerPackId);}
 
 WorldGenContext::WorldGenContext(UBlockWorld &world, UBlockRegistry &registry,
                                  ProceduralSettings settings,
@@ -14,6 +19,11 @@ WorldGenContext::WorldGenContext(UBlockWorld &world, UBlockRegistry &registry,
     : World(world), Registry(registry), Settings(std::move(settings)),
       Objects(objects)
 {
+}
+
+const WorldGenPack &WorldGenContext::ActivePack() const
+{
+  return Pack ? *Pack : UWorldGenPack::Get();
 }
 
 void WorldGenContext::ResolveBlockIds()

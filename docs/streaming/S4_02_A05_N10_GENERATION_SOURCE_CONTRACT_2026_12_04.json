@@ -1,0 +1,29 @@
+{
+  "schema":"s4.02.a05.n10.generation-source-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"428ba86aad1e3e283385445bda7d2006092a2c14",
+  "scope":"Full original A05.N10,not full N. Maximum supported per-source generation output and requested/active/ready/returned counts must be linked to actual source owners. N09/P1 remain accepted. All original32 A05 cases and S0-S6 remain required.",
+  "producer_map":"RequestLoad preserves OwnedSettings -> ScheduleWorker copies settings/captures content -> actual pinned UPipelineChunkPopulator configured TLS pipeline -> derive supported worker extent BEFORE terrain writes -> private buffer-owned numeric declaration -> every actual buffer writer validates its destination without dropping writes -> move/copy/ready/return -> token-checked whole-result installation. Request/result owner caps are separate from output footprint.",
+  "cases":[
+    {"id":"G01","gate":"Actual Flat/LegacyHash/Overworld and signed wide prefab source declaration before writes;independent actual installed columns contained in source and <= numeric upper"},
+    {"id":"G02","gate":"Missing/unmodeled strategy,invalid coordinates and arithmetic overflow unknown;no zero bound or dropped gameplay writes"},
+    {"id":"G03","gate":"Actual block/fluid/explicit-light/chunk-light/weather writer guards,copy/move/clear,query allocate0 and byte-budget accounting/retirement"},
+    {"id":"G04","gate":"Old result remains tied to its source across settings/content replacement;genuine production declaration omission preserves output but rejects source;exact restore"},
+    {"id":"G05","gate":"Actual requested/active/ready/held/returned owner cardinalities and request1024/result8/configured metadata capacity;configured-below-live refuses a purported cap"},
+    {"id":"G06","gate":"All8 result owners occupied,resident progress,original successor and immutable old settings/recaptured content;source survives exact transfer/retry/cancel/retire"},
+    {"id":"G07","gate":"Fresh affected original Release buffer/generation/owner/codec consumers and complete source/body/byte accounting;no old whole-source claim reused across new storage layout"},
+    {"id":"G08","gate":"Independent full8 mapping,receipt,index/ledger,commit and committed witness;only then original N10 closes. N11-N16/full N and P3/P4 still required"}
+  ],
+  "phases":[
+    {"id":"N10_I","cases":["G01","G02","G03","G04"],"work":"Actual producer-declared worker output source,checked write destinations and source-lifetime fixtures;N10 stays OPEN"},
+    {"id":"N10_II","cases":["G05","G06"],"work":"Actual scheduler owner cardinality and all pressure/old-input source transfer paths"},
+    {"id":"N10_III","cases":["G07","G08"],"work":"Affected original consumers and full N10 acceptance"}
+  ],
+  "implementation":"Store fixed checked horizontal column bounds in existing private UChunkBuffer payload State. Declare only from actual UPipelineChunkPopulator before capture writes using its corresponding configured/pinned pipeline extent. Snapshot reads fixed metadata,no output census/owner lease/allocation. Every relevant public writer invalidates qualification on out-of-domain edits but preserves data. Buffer storage shell growth is charged through its existing sizeof(Storage) reservation/live request path;UChunkBuffer/PendingResult inline layout and Q01 record304 nodes unchanged. No gameplay admission restriction from missing source. Existing input extent derivation is a pre-write input query,not a posthoc output census;its runtime cost remains required S6 performance scope.",
+  "first_paths":["src/World/Chunks/GenerationColumnWriteSource.h","src/World/Chunks/ChunkBuffer.h","src/World/Chunks/ChunkBuffer.cpp","src/WorldGen/Core/PipelineChunkPopulator.cpp","src/Test/GenerationColumnSourceTest.cpp","CMakeLists.txt"],
+  "commands":["Source C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1 first","cmake -S . -B build/desktop-msvc for new target registration","cmake --build build/desktop-msvc --config Release --target generation_column_source_test --parallel 8 for control then restored positive","Release generation_column_source_test.exe <fresh-report>","cmake --build build/desktop-msvc --config Release --target chunk_buffer_capture_test worldgen_vegetation_placement_integration_test --parallel 8","Release chunk_buffer_capture_test.exe","Release worldgen_vegetation_placement_integration_test.exe --generation-write-extents-only for affected original direct/worker extent predicates;full original consumers remain G07"],
+  "timeouts_seconds":{"configure":1200,"each_build":1200,"each_test":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r1,append-only attempts. Freeze -> genuine declaration omission -> exact restore -> positive -> affected original source consumers -> independent read -> scoped phase receipt/index/ledger/commit witness. Archive each build binary;launch hash must match archive. Accepted P1/N09 sealed witnesses reused at unchanged sites,not recursively replayed as live references.",
+  "acceptance":"N10_I alone is4/8 G cases and no new original A05 case closure;A05 remains9/32 and N10 OPEN. No full resident/process bound from actual output count or source rectangle alone. Original all owner/default/control domain,all A/V/S0-S6/stage exits and exact canonical before later desktop/native/final acceptance remain required. No Debug/W81/OS scan/full audit restart/new tolerances.",
+  "agent_policy":"Sequential root,no agents"
+}

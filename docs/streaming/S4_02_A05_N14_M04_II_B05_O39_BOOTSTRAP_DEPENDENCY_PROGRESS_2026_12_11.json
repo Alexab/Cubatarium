@@ -1,0 +1,79 @@
+{
+  "actual_original_positive_case_ids": [
+    "O39"
+  ],
+  "actual_original_positive_cases": 1,
+  "original_O39_cutoff_count": 29,
+  "original_O39_actual_source_head": "5f11ddf5dcd65389101f96817e32afd0eec5edb1",
+  "original_O39_source_qualified_across_readonly_bootstrap_metadata": true,
+  "original_O39_replayed": false,
+  "actual_O40_status": "FAIL",
+  "O40_accepted": false,
+  "actual_unexecuted_original_case_ids": [
+    "O41",
+    "O42",
+    "O43",
+    "O44",
+    "O45",
+    "O46",
+    "O47",
+    "O48",
+    "O49",
+    "O50",
+    "O51"
+  ],
+  "required_remaining_physical_cases": 12,
+  "actual_bootstrap_rounds": 4,
+  "actual_publisher_remaining_peer_mask": 1,
+  "actual_blocking_peer": [
+    -2,
+    0,
+    0
+  ],
+  "actual_blocking_peer_published_geom_light": [
+    1,
+    1
+  ],
+  "actual_blocking_peer_desired_geom_light": [
+    0,
+    0
+  ],
+  "actual_blocking_peer_other_physical_gates_valid": true,
+  "engine_source_unchanged": true,
+  "source_satisfied_ack_dependency_localized": true,
+  "physical_refusals_complete": false,
+  "native_coverage13_complete": false,
+  "full51_request_membership_complete": false,
+  "full_actual_operations_complete": false,
+  "full_original_refusal_matrix_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b05-o39-bootstrap-dependency-progress.v1",
+  "status": "PASS_SCOPED_ORIGINAL_O39_AND_ACTUAL_O40_BOOTSTRAP_DEPENDENCY_OPEN",
+  "date": "2026-12-11",
+  "tested_head": "326ad6546ac21b494d6e7496007a44449c57e93d",
+  "source_sha256": "2789c9009c478682692d42ec534524744150a00cec3a4373cafbde8306630a32",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-coverage-bootstrap-operands-r1\\independent-verification.json",
+    "sha256": "77196e70f56a4dcf34e64602fc652065aa41a87a0e0b9f49455db98e49145e05",
+    "bytes": 9928
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-coverage-bootstrap-operands-r1\\source-freeze.json",
+    "sha256": "a1a2c3c71b945849cc03911df3f6aba3387ac8e26a7bc1c88a6697fd6be8a221",
+    "bytes": 341062
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COVERAGE_O39_O51_2026_12_11.json",
+    "sha256": "40e550f6b755741e025376b950727423ad381d8cf57e8de3c3b8793bd5db5017",
+    "bytes": 7397
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-bootstrap-operands-r1/checkpoint-bootstrap-r1/b05-o39-bootstrap-dependency.json",
+  "verified_reference_count": 32,
+  "scope": "Only original O39 actual legacy first drawable positive/29 original ordinary positions and read-only O40 dependency evidence. O40 remains actual preparation FAIL/unaccepted;O41-O51 unexecuted. Source original O39 lineage retained,no replay. All remaining physical/refusal/native/C06/C07/C08/B05 and parent/package/card/stage acceptance OPEN.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 scoped original O39 legacy first-drawable positive accepted,not full B05:actual published empty1->current drawable2,normal legacy column clear/hot dominance,retained real data/upstream record and queried GL;original29 ordinary positions frozen before denial. Actual O39 source5f11ddf5d source-qualified across readonly bootstrap/report metadata;no replay. Original39/51 scoped positive evidence now;12 physical cases O40-O51 remain unqualified. O40 actual preparation FAIL retained at unchanged four normal125-budget debt-consumer rounds;operation not reached,no invented cutoff count. Independent32-reference proof localizes real satisfied-ack dependency:publisher(-1,0,0) desires coverage1,published0,only outward peer bit1 remains. Peer(-2,0,0) has actual current geometry/light/cache/demand publication1/1,correct epoch/incarnation,no work owner,ready mesh/current inputs,debt63 and unknown coverage0,but desired geometry/light0/0. Its normal NoteDemand(1,1,0) returns AlreadySatisfied without adopting absent desired values;HasStablePublishedFaceDebt correctly rejects the unmatched desire/publication pair,so normal cycle cannot close. No engine change or fixture readiness/generation write used for this observation. NEXT register finite NoteDemand satisfied-ack repair before code:only adopt incoming actually-satisfied geom/light for inactive records with both desired fields0;never overwrite active/newer/partially registered desires,never mint attempt/coverage/readiness or lower stable-peer/current-publication thresholds. Add current-world/no-allocation/no-new-attempt/coverage0/newer-active/newer-inactive/stale-request controls and exact whole-source inverse. Then execute original O40-O51 without replaying O39;record naturally produced real coverage/current first drawable,all neighbor directions/unknown and insufficient generation/same-frame and normal next-frame coalescing/vertical dependency/actual successor. Full callback-only31 physical consumers,all physical cutoffs including prior265(236+29),C06 genuine E01 omission/context/passive/restoration,C07 final Release/native/dependencies and C08 full B05 receipt/witness remain OPEN. Native shared coverage/pipeline cases exist but canonical current application/wrapper/native runs not done. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V and all original S0-S6 scope/exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}

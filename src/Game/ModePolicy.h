@@ -1,17 +1,39 @@
 #ifndef MODE_POLICY_H
 #define MODE_POLICY_H
 
-#include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Core/CreatureSpawnSource.h"
+#include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
 
 namespace cutum
 {
 
+enum class CommandPermission : uint8_t
+{
+  General = 0,          // Allowed in both Survival and Creative
+  CreativeOrCheats = 1, // Creative mode, or Survival when world allow_cheats == true
+  Debug = 2,            // Debug / developer commands (ui.debug_tools or Creative)
+};
+
 /// Single gate table for dig / combat / vitals / wear / aggro / economy / UI.
 struct ModePolicy
 {
+  static bool AllowsCommand(WorldGameMode mode, bool allowCheats,
+                            bool debugTools, CommandPermission perm)
+  {
+    switch (perm)
+    {
+    case CommandPermission::General:
+      return true;
+    case CommandPermission::CreativeOrCheats:
+      return mode == WorldGameMode::Creative || allowCheats;
+    case CommandPermission::Debug:
+      return debugTools || mode == WorldGameMode::Creative;
+    }
+    return false;
+  }
+
   static bool AllowsNeedsTick(WorldGameMode mode)
   {
     return mode == WorldGameMode::Survival;
@@ -52,8 +74,7 @@ struct ModePolicy
     return true;
   }
 
-  static bool AllowsHostileAggro(WorldGameMode mode,
-                                 WorldDifficulty difficulty)
+  static bool AllowsHostileAggro(WorldGameMode mode, WorldDifficulty difficulty)
   {
     if (mode != WorldGameMode::Survival)
     {
@@ -65,8 +86,8 @@ struct ModePolicy
   static bool AllowsHostileSpawning(WorldGameMode mode,
                                     WorldDifficulty difficulty)
   {
-    const bool knownMode = mode == WorldGameMode::Creative ||
-                           mode == WorldGameMode::Survival;
+    const bool knownMode =
+        mode == WorldGameMode::Creative || mode == WorldGameMode::Survival;
     return knownMode && difficulty != WorldDifficulty::Peaceful;
   }
 
@@ -84,8 +105,8 @@ struct ModePolicy
     case CreatureSpawnSource::DebugCommand:
       return mode == WorldGameMode::Creative;
     case CreatureSpawnSource::NaturalPopulation:
-      return mode == WorldGameMode::Creative ||
-             mode == WorldGameMode::Survival;
+    case CreatureSpawnSource::Kept:
+      return mode == WorldGameMode::Creative || mode == WorldGameMode::Survival;
     case CreatureSpawnSource::Qa:
       return AllowsQaSpawner(mode);
     case CreatureSpawnSource::LegacySave:
@@ -144,9 +165,25 @@ struct ModePolicy
     return mode == WorldGameMode::Survival;
   }
 
+  /// F8 weather and G world generation: creative, or survival with the
+  /// `ui.debug_tools` developer switch.
+  static bool AllowsWorldDebugKeys(WorldGameMode mode, bool debugTools)
+  {
+    return mode == WorldGameMode::Creative || debugTools;
+  }
+
   static bool DropsBlocksOnBreak(WorldGameMode mode)
   {
     return mode == WorldGameMode::Survival;
+  }
+
+  static bool DropsFromCreatureDeath(WorldGameMode mode)
+  {
+    return mode == WorldGameMode::Creative || mode == WorldGameMode::Survival;
+  }
+  static bool AllowsWorldPickup(WorldGameMode mode)
+  {
+    return mode == WorldGameMode::Creative || mode == WorldGameMode::Survival;
   }
 
   static bool AllowsMobSpawnFromPalette(WorldGameMode mode)

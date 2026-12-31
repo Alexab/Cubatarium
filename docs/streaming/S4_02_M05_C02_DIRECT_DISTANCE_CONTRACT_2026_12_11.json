@@ -1,0 +1,15 @@
+{
+  "status":"REGISTERED_BEFORE_DIRECT_DISTANCE_CHANGES",
+  "path":"S4.02/A05/N14/M05/C02",
+  "baseline_head":"05f2ba2dd2883c757e99f7c5bef1009e6475e4ca",
+  "source_map":"build/desktop-msvc/s4-blockmerge-source/n14-m05-source-map-r1/source-map.json",
+  "candidate_ids":[16,17,20,21,55,56,60,61],
+  "scope":"Eight axis-distance expressions used only by direct near/far comparisons and logging:two retained-owner loops,first-drawable horizontal gate and MarkRelit dirty admission gate. No policy-input fields/telemetry/root/record layouts or thresholds changed. Remaining policy-distance and neighbor/slice work stays mandatory.",
+  "implementation":"Exact int64 axis and horizontal distance;widen operands before subtraction,keep wide local result through std::max and comparison. Never clamp or narrow distant coordinates into a near ring.",
+  "finite_checks":{"signed_edge_values":9,"axis_pairs":81,"horizontal_pairs":6561,"comparison_radii":[0,1,2,4,2147483647],"signed_extreme_distance":4294967295,"retained":"Original normal assertions and162/1620/19683 repair domains plus486/486 block-band domains"},
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","cmake --build build/desktop-msvc --config Release --target terrain_mesh_dirty_seam_test mesh_neighbor_policy_test --parallel 8","terrain_mesh_dirty_seam_test.exe","mesh_neighbor_policy_test.exe","python -B tools/release_build_with_provenance.py"],
+  "gates":"Exact mapped8 replacements and only local wide comparisons;all finite assertions and original checks PASS;canonical Release build/provenance PASS;archived sources/EXEs/commands/logs,independent reader controls,receipt/index/ledger/plan/commit witness. No whole C02/M05/native qualification inferred.",
+  "timeouts_seconds":{"unit_build":1200,"each_test":1200,"canonical_build":2400,"reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/n14-m05-direct-distance-r1",
+  "C02_complete":false,"M05_complete":false,"N14_complete":false,"full_S0_S6_complete":false
+}

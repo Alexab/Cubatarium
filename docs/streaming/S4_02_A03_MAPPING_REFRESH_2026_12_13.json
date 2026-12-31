@@ -1,0 +1,28 @@
+{
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_2026_12_13.json",
+    "sha256": "bf1a6c82678faf20338c12d1f527593b45aa5ba00e5c3a8a674f592ab3cf570f",
+    "bytes": 2655
+  },
+  "commands": {
+    "catalog-worker-sources": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--catalog-worker-sources",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\catalog-worker-sources.json"
+    ],
+    "terrain-save-admission-source": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-save-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\terrain-save-admission-source.json"
+    ]
+  },
+  "timeout_seconds": 300,
+  "executable": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+    "sha256": "9d64dfa4ce718a2e059405fcb9b116e8c906dfd73d5e5588282ba9fa41c1cf65",
+    "bytes": 18467840
+  },
+  "gates": [
+    "Current queue capacity, cooperative cancellation and physical retirement, saturation and resume must reproduce worker counts and save slots. Require successful real count fixtures on the same source, verify the recorded save transitions, no full S4 or A04 claim."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "s4.02.a05.n12-ii.k04.checkpoint-scalar-report-addendum.v1",
+  "status": "REGISTERED_BEFORE_REPORT_CORRECTION_NOT_ACCEPTED",
+  "historical_fail": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r5/positive-k04-r1/outcome.json",
+  "observed": "r5 raw fixture completed P1-P7 and all retained scope checks with PASS, exact480 factory bytes, zero query allocations, actual active4/ready2/pending2/known6/preparing2. The runner correctly rejected active_upper=UINT64_MAX in the final report. The fixture recomputed OutputColumnsUpper from the old weak source packet only after later BeginSave calls had retired that packet's root. Its Complete check correctly rejected the expired root. No production liveness check should be removed.",
+  "producer_queue_owner_install_consumer_map": "Actual prewrite declarations -> active/ready/pending checkpoint -> weak source packet valid under the gate -> synchronous same-call upper and current checks -> later result retirement and new operation -> old root expires -> final fixture JSON. The passive packet intentionally owns no root. A historical numeric checkpoint observation must be captured at the checkpoint, not recomputed after owner retirement or represented as a currently valid source.",
+  "finite_correction": "Fixture reporting only: after the unchanged full active/ready/pending predicate passes, capture its exact checked numeric upper in a uint64 scalar. Use that scalar for the eight live checkpoint query comparisons and final active_upper report. Keep all weak source expiry tests, production source checks, original P1-P8 predicates and original four controls/34 Release routes. No lifetime extension, tolerance or production change.",
+  "commands": ["LOCAL_ENV.ps1 first", "New frozen append-only r6: run_k04.py prepare, control, positive", "All original controls/routes and independent P1-P8 reader; each build/test1200 seconds", "Receipt/index/ledger/commit witness only after all PASS"],
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6; all earlier attempts and diagnostics immutable",
+  "preserved": "K04 OPEN,N12 3/8 until complete committed witness; A05 11/32 and full S0-S6 unchanged. Sequential root,no agents."
+}

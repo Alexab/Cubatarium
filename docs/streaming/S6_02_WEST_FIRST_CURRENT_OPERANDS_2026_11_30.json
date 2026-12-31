@@ -1,0 +1,216 @@
+{
+  "schema": "s6.02.current-west-first-operands.v1",
+  "status": "CURRENT_NATIVE_OBSERVED_BLOCKERS_FULL_S6_OPEN",
+  "package": "S6.02",
+  "package_status": "OPEN",
+  "source_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+  "source_sha256": "495fa8a1ef81bb209ac2e0658baa6e4e3c3dd19cfa7af558239aaa19350b2d33",
+  "exe_sha256": "8b4d3c5a9341cead9bcb2293cd2163ec5e4b8e84b45c03038d93f98e5e48130e",
+  "source_checkpoint": [
+    {
+      "path": "shaders/fshader_greedy.glsl",
+      "sha256": "0de2bc69b321ac845ef85552fc9e5907ca03b703dffab243b20d729359e24d42",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+      "git_blob_sha256": "de04bf344433bba629efcaaf2ccdc437d2bdd773a06c634d67efb717a593c26b",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "shaders/vshader_greedy.glsl",
+      "sha256": "cd40cd42ec09c0e317b05e438511fc9470eaca5d8fc1a0bc92f66a9348130b60",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+      "git_blob_sha256": "945c762723e5880ca2364d8ca3a77ae97f7304494d8a0dd277de4de25f683bb5",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Engine/FluidSurfaceMap.h",
+      "sha256": "d6365d621b528ef15a93763f79557629516e1e7be88c82c57ec6ec932d215db6",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+      "git_blob_sha256": "bc58871dca4e9c75ca71f138d76211253e97fcf1b987e32fe59529220760519d",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Engine/GeometryEngine.cpp",
+      "sha256": "04c685646aa6a61e0e3e2248af6110273f7caa55d68e2715a804da829adfb37d",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+      "git_blob_sha256": "6380798f5d30d9ae1b6a8ca210b67ba86056901455d031483996df6243f2c968",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Engine/ShaderManager.cpp",
+      "sha256": "dfa2e5b77c301f629d76cd77223c01ea1f8425dabf7641ac5d9dd0b2731001eb",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+      "git_blob_sha256": "e1fb87a2c63c97e9dac4b62a6cb719d67b7efdca6b2d12bef9e7cdf9e96b9b79",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Engine/WestWetPacketObservation.h",
+      "sha256": "5dd96a4954641c573bb6a97bd25584fbbd44eedfef83b84b457b0cf4bd4f0f59",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+      "git_blob_sha256": "8cbcdd5b77a9ba004d61c5e72a38dd0423685512a541512333b03be4d41447db",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.h",
+      "sha256": "feb7612429d384032f5ac3da68c09107adb4627b825ef71850982642ac5ff560",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+      "git_blob_sha256": "47fb47f025ebb76227de34739992a8428b657b57406fdf13a6dcf04ebd3fbfa5",
+      "raw_join": [
+        "CRLF"
+      ]
+    }
+  ],
+  "canonical_release": {
+    "provenance": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/release-provenance-r1.json",
+      "size_bytes": 323840,
+      "sha256": "f4f27681b57a108254a475b1438e4491a5e5841de2903d6974646b322a835703"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/verified-Cubatarium-r1.exe",
+      "size_bytes": 20906496,
+      "sha256": "8b4d3c5a9341cead9bcb2293cd2163ec5e4b8e84b45c03038d93f98e5e48130e"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/desktop-release-build-r1.log",
+      "size_bytes": 20979,
+      "sha256": "e05d0d85c329c3ed71bbcaa8f9cda013cedd56614ab51196899320f2acb7fe1c"
+    },
+    "root_preregistration": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/preregistration-r1.json",
+      "size_bytes": 327037,
+      "sha256": "0b6e008ccf0688ae86864048928e4506e8aafdc2216b4e6908142b037a072cab"
+    }
+  },
+  "actual_native": {
+    "executions": 1,
+    "app_exit_code": 0,
+    "driver_exit_code": 1,
+    "frames": 123,
+    "actual_wall_seconds": 17.7347,
+    "requested_plan_seconds": 60,
+    "driver_report_requested_seconds": 41,
+    "scope": "One stationary raw enabled observation, not60s exposure/route/performance/fullnative acceptance. Diagnostic startup completion ended the native process normally.",
+    "execution": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/native-execution-r1.json",
+      "size_bytes": 608,
+      "sha256": "2517438814472327810bbff94790b0a1854bc9ab3b4f4587a9602e216f322e67"
+    },
+    "launch_prereg": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/native-launch-prereg-r1.json",
+      "size_bytes": 3710,
+      "sha256": "f288790c2302199a58e63736b2feca3d235f651975c06e9f6e1f062eae3a2917"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/observer-integration-395-r1/native-west-first-r1/flight_sim_report.json",
+      "size_bytes": 2290,
+      "sha256": "4ac0f249da630fd2b581bb4395ba438db2eddadf35d4809361c524fab4968c52"
+    },
+    "packet": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/observer-integration-395-r1/native-west-first-r1/west-wet-production-packet.json",
+      "size_bytes": 85776,
+      "sha256": "52ef4c01a4cf38e7c496538348a5c7c1cdc0e78853984b69ee8741d9dee0ab0d"
+    },
+    "legacy": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/observer-integration-395-r1/native-west-first-r1/legacy-gates.json",
+      "size_bytes": 40850,
+      "sha256": "13dea29b2f230262f286f93da7158906172b12eba7dc5b3cf2167a86110e1082"
+    },
+    "normal_shutdown": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/observer-integration-395-r1/native-west-first-r1/desktop-normal-shutdown.json",
+      "size_bytes": 1596883,
+      "sha256": "c1a329ff49ba4591e56936bce8a98d6503a153290b1d07ea31def1ab213f3389"
+    },
+    "restoration": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/observer-integration-395-r1/native-west-first-r1/fixture-restoration.json",
+      "size_bytes": 980,
+      "sha256": "d331b43d205498c034482b5f029e44943ba0723bc69145cdfbde99997c9728e5"
+    },
+    "first_root_preflight_failure": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/preflight-failure-r1.json",
+      "size_bytes": 767,
+      "sha256": "43e0aa428affa9c9cad604f8ced1edc2a8fd4babdb7d617d7c88c90d3ba0e38c"
+    },
+    "first_preflight_scope": "Wrong argv-index assertion before installation/native; corrected runner reused exact frozen archives; no extra engine execution."
+  },
+  "first_wire": {
+    "status": "FAIL_RETAINED",
+    "code": "draw_profile",
+    "report": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/native-wire-verdict-r1.json",
+      "size_bytes": 136,
+      "sha256": "ef4033367abe7a5a0068e0e0c3a2fbcf21226c0c56cea6cb9fa28ca19048b4ba"
+    },
+    "scope": "Raw polygon_mode[FILL,0] rejected the verifier dual-value assumption. Primary core-profile state semantics are in the cause receipt; no data/gate normalization or second native run."
+  },
+  "independent": {
+    "report": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/independent-reference-r1/independent-current-verdict-r2.json",
+      "size_bytes": 22154,
+      "sha256": "43c6722b548d8339832fb8823bd6523c44a7bc0cf32ba0c70e0b93646103fec1"
+    },
+    "scope": "Original37 source/raw/model pins preserved.320 actual cells match original0/0x10 fluid encoding; same-paint pixel/depth join and independent un-fogged opaque base RGB180/96/48 agree. Original strict world-varying x error-.01018425146px FAIL at.01, depth passes1e-6. Independent DDA wet1.661227224863089/dry2.768714284770294; live consumed wet length is UNTESTED because shader guard is off. Conditional wet RGB is not final transparent RGB acceptance."
+  },
+  "concrete_source_blockers": {
+    "receipt": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/post-native-cause-r1/west-first-cause-r1.json",
+      "size_bytes": 23097,
+      "sha256": "f424ef4b8d58c3e86d231fb35d756522f5521b018cf572b56564c53815e5600d"
+    },
+    "CPU_map_admission": "97*256*.0004=9.9328ms exceeds existing8ms before voxel query; selected settled empty slice is admitted to cache/map/readiness in this CPU no-GPU-scan profile. Do not raise budget or call empty complete.",
+    "fog_gate": "Invalid dry-eye column maps to0/0 one-cell span; shallow veto disables per-column uniforms/maps. Actual sampled draw has enable0,invsize0,mapunits0. These are current observed inputs, not the historical private full-ray branch.",
+    "next_contract": "Bound CPU progress cooperatively with pending/generation/source-correct publication; preserve original budget. Properly distinguish invalid eye column from a real shallow span. Then verify actual wet operands using original references."
+  },
+  "parallel_S4_next": {
+    "patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/live-json-handoff-r2/resource-block-source-handoff-combined-r2.patch",
+      "size_bytes": 26020,
+      "sha256": "0818c88189e61392ff3b24932382f7b8172cf93d06d5d79dd13939a5c84320d2"
+    },
+    "preregistration": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/live-json-handoff-r1/source-handoff-prereg-r1.json",
+      "size_bytes": 12600,
+      "sha256": "508583ddc423ca1388a84e0f062f944346489755dc91bbae43d4bd157a349a92"
+    },
+    "phase_addendum": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/live-json-handoff-r2/phase-correctness-addendum-r2.json",
+      "size_bytes": 5616,
+      "sha256": "979150b42f53c5fc27af34c0f184cbe753148da8326d3947dd6b94cc41c0b133"
+    },
+    "nine_family_delta": {
+      "path": "build/desktop-msvc/s4-c06-current-reconciliation/all-nine-runtime-source-delta-r1.json",
+      "size_bytes": 14349,
+      "sha256": "3d346dcbdd1fced75575d96c07c2c2cfc5568ea359b1dbfceed149a4ca1eab75"
+    },
+    "status": "PREPARED_UNBUILT_UNAPPLIED",
+    "scope": "Real production JSON source handoff retained in Rebuild/visitor under one shared-lock epoch; proposed receipt48B/inspector56B require actual ABI/source refresh. Conversion leaf only, Append and mutable owner upper0; all-nine/runtime/C05/C06/E12 open."
+  },
+  "limits": [
+    "No observer-OFF RGB comparison",
+    "No complete producer-generation certificate, grouped GL error/restore acceptance, whole3D production traversal or independent after-transparency finalRGB acceptance",
+    "S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and original full native/backend/performance/memory/ecology/2k matrix unchanged",
+    "Source/prototype staging and first checker failures preserved; no tolerance/fixture retune"
+  ],
+  "completed_work_packages": 35,
+  "total_work_packages": 42,
+  "full_S4_02": "OPEN",
+  "full_S0_S6_complete": false
+}

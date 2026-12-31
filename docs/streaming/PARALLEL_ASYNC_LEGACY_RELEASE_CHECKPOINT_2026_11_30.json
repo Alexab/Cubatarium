@@ -1,0 +1,123 @@
+{
+  "schema": "cubatarium-parallel-async-legacy-release-checkpoint.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_ACCEPTANCE_FULL_S0_S6_OPEN",
+  "policy": "Independent source slices, one serialized Windows Release build/native verification lane. No repeated audit, reduced acceptance, shared modern shader change or test-verifier relaxation.",
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "new_packages_closed_this_checkpoint": 0,
+    "current_package": "S4.02",
+    "full_S0_S6_complete": false
+  },
+  "accepted_slices": {
+    "async_both_actual_cache_passes": {
+      "path": "S4_02_Q03_Q05_PACKED_ASYNC_RANGE_PASS_C_2026_11_30.json",
+      "sha256": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3"
+    },
+    "legacy_fp_standalone_gl": {
+      "path": "S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+      "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30"
+    },
+    "legacy_fp_actual_native_right_two_rooms": {
+      "path": "S5_04_LEGACY_FP_FIELD_NATIVE_ACCEPTANCE_2026_11_30.json",
+      "sha256": "3b47d7f8cad73c1791c1e29bbb7c6a7d40fdea22f46b18ca6209498b459c5e14"
+    },
+    "diagnostic_takeoff_and_gpu_plane_native": {
+      "path": "S4_02_DIAGNOSTIC_TAKEOFF_NATIVE_2026_11_30.json",
+      "sha256": "dcb6ba4d958331e0eeae21b303990d2dcb912915d9ab570be9e85f3d4d3da826"
+    }
+  },
+  "root_independent_final_checks": {
+    "status": "PASS",
+    "takeoff_artifact_and_source_sha_links_verified": 46,
+    "current_release_record_sha256": "2fe299940fe6011afddedd5b2b6c4a3955a068e7f97e8788a75789ac922b6be5",
+    "current_source_sha256": "e59139c517bdc20ba27eb7e8cdf96ed0afeef666f087a7683dcbf5d1e07dbccb",
+    "current_exe_sha256": "9d6171d4ae8cd6051b4a7cf4ebbabb54cf8e3ae62c844c455185e2135db653c4",
+    "declared_source_files": 2666,
+    "only_source_delta_since_legacy_native": [
+      "src/App/Platform/AppRunner.cpp"
+    ],
+    "native_app_exit": 0,
+    "native_aggregate": "UNTESTED",
+    "component_statuses": {
+      "runtime": "PASS",
+      "route": "PASS",
+      "startup": "PASS",
+      "visual": "UNTESTED",
+      "inspection": "PASS",
+      "route_path": "PASS",
+      "fixture": "PASS",
+      "fixture_opaque_depth": "PASS",
+      "fixture_floor_draw_source_light": "PASS",
+      "fixture_air_light_service": "PASS",
+      "fixture_camera_field_light": "PASS",
+      "fixture_first_person_field_light": "PASS",
+      "fixture_creature_field_light": "PASS",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS"
+    },
+    "chunks": 19,
+    "outside_initial_resident_samples": 813,
+    "inspection_verified": 26,
+    "relocations_after_start": 0,
+    "rider_carry_assignments_after_start": 0,
+    "first_trace_row": {
+      "schema": "diagnostic-bot-trace.v1",
+      "time": 0,
+      "steady_tick_ms": 1597298304,
+      "position": [
+        22,
+        -58.88,
+        51
+      ],
+      "state": "takeoff",
+      "waypoints_visited": 0,
+      "forward": 0,
+      "up": 0,
+      "down": 0,
+      "flying": 0,
+      "mount_support_id": 0,
+      "external_position_assignments": 2,
+      "rider_carry_position_assignments": 0,
+      "grounded": true,
+      "feet_anchored": false,
+      "walking_ready": false,
+      "yaw": 180,
+      "pitch": 0,
+      "eye_in_fluid": false,
+      "eye_fluid_id": 0,
+      "capture_ready": 1,
+      "capture_request": 0,
+      "capture_id": 0,
+      "plan_expansions": 0,
+      "reason": ""
+    },
+    "first_complete_seconds": 200.151,
+    "world_fingerprints_unchanged": {
+      "World_261": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "ItemVisualPerfQA": "085150dcedd8c3ee274917aa98cfd44e2b2d16968fcee23002731b5e9892abb2"
+    },
+    "restored_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "owned_runtime_fixtures_archived_not_installed": true,
+    "scope_limit": "Prior legacy native keeps its recorded source/executable. Current declared Release source/executable identity does not prove external dependency/compiler/process/backend parity."
+  },
+  "historical_controls": {
+    "archives_preserved": true,
+    "original_zero_idle_takeoff_failures": 2,
+    "shortened_180_second_partial": "22 of26 requested; production verifier rejects incomplete route. Original tool default300 completes26. Earlier22/24 description was incorrect.",
+    "extra_probe_limit": "Do not combine the extra FP consumer QA producer with the strict one-sample-per-paint route. Two duplicate observations from that combined diagnostic remain recorded; no verifier relaxation."
+  },
+  "next_finite_parallel_slices": {
+    "main_S4_02": {
+      "path": "S4_02_PACKED_ALTERNATE_FINISH_SLICES_2026_11_30.json",
+      "sha256": "6b4bb87816c7b4af39f1b890fa8c8b4c5977423f5a3a71c5efc073d72488915e"
+    },
+    "independent_S5_04": {
+      "path": "S5_04_LEGACY_LOOSE_FIELD_SLICE_2026_11_30.json",
+      "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
+    }
+  },
+  "remaining": "S4.02 histogram/mutable PBO/direct-read/final-fence and remaining packed/baked/GLES/shared/C06/E12 composition; S5.04 loose/carried/other consumers and explicit native cave/left/pose/depth/backend; S5.05-07, S6 and all stage reconciliation/full original visual/performance/memory/native/backend matrices. Final S6 controls refresh once on frozen final sources."
+}

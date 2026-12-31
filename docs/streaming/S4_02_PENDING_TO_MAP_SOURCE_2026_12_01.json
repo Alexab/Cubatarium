@@ -1,0 +1,590 @@
+{
+  "schema": "s4.02.pending-to-map-current-scoped-progress.v1",
+  "status": "PASS_SCOPED_PENDING_TO_MAP_CURRENT_RELEASE",
+  "root_accepted": true,
+  "package": "S4.02",
+  "package_status": "OPEN",
+  "actual": {
+    "source_freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/positive-freeze-r2.json",
+      "size_bytes": 328683,
+      "sha256": "d2b3e9c50cd27e69797236dcec25bb02e0785aa8bdb6ede33b691632e4af2e8d"
+    },
+    "independent_verification": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/independent-verification-current-r2.json",
+      "size_bytes": 57493,
+      "sha256": "da37e2a40f8c4cf1970bd45069857e004d29c19178bae0a948a6ca7956832038"
+    },
+    "canonical_release": {
+      "exe": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/verified-Cubatarium-r2.exe",
+        "size_bytes": 21015040,
+        "sha256": "d1027ee23f3c39efcd1703911a599509c5643f82dd5785105d8492c95b0f77de"
+      },
+      "provenance": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/desktop-release-provenance-r2.json",
+        "size_bytes": 325891,
+        "sha256": "7f948d3ef52ea6462d11a79948b0da11ec7d734459c3ff78717be1d1d21c0475"
+      },
+      "build_log": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/desktop-release-build-r2.log",
+        "size_bytes": 16088,
+        "sha256": "4ca9558455400b4c895ba686d17b8506431b0c5133287f8c5004999e493a8d6b"
+      }
+    },
+    "positive_terminal": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/positive-r2/outcome.json",
+      "size_bytes": 325126,
+      "sha256": "6b469a0c27b3808f0852b449187f8e11a36d0e6f7ab0e379f13b1a3b7488076e"
+    },
+    "control": {
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\outcome.json",
+        "sha256": "e093a3af3056625e93f5d7f533317311a6f2c9bd32cd2b582537c1e31cf479de",
+        "bytes": 649203
+      },
+      "exe": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\build\\worldgen_scatter_block_resolve_test.exe",
+        "bytes": 2134016,
+        "sha256": "6329160e28a144343903b5017d4072a48d8f6149d844cdc986c86858a3db579c"
+      },
+      "proof": {
+        "executed": 3,
+        "failed": [
+          "prod declares pending-to-map overlap before temporary MergedEntry construction"
+        ],
+        "untested": [
+          "real outer bucket refusal retains old map shape and retires the temporary and unlinked node",
+          "fresh exact Rebuild retry restores all payloads and source",
+          "unsupported same-invocation source keeps row allocations unqualified and valid payloads unchanged"
+        ],
+        "actual_key_witness": {
+          "parsed_groups": 65,
+          "parsed_buckets": 512,
+          "temporary_buckets": 128,
+          "old_mapped_buckets": 128,
+          "old_mapped_capacity": 127,
+          "incoming_length": 129,
+          "reuse_capacity_after_assignment": 190,
+          "fresh_request": 144,
+          "exact_127_request": 191,
+          "order_independent_request": 193,
+          "loaded_bucket_pair": [
+            429,
+            45
+          ],
+          "temporary_bucket_pair": [
+            45,
+            45
+          ],
+          "observed_key_reorder": true,
+          "pass": true
+        },
+        "authored": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\0\\blocks\\0.json",
+            "bytes": 965,
+            "sha256": "4235fa95c9227bba8cf38395879a54f6dd92b6d4bc66658209b0c260160b65e8"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\0\\blocks\\1.json",
+            "bytes": 285,
+            "sha256": "c7c603d1b100ae02d4682f2c761ec232db30c2ea915f4fbe5ebd6685216a1990"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\0\\blocks\\2.json",
+            "bytes": 285,
+            "sha256": "7a48f7d9d91224606c6501506bb85aaab18aae2c92f037609f283194f04d692e"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\0\\blocks\\3.json",
+            "bytes": 285,
+            "sha256": "14e5fd6f0630cc66205200c99d94ea5c201213ebcd310280e898af4b7b1613c2"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\0\\blocks\\4.json",
+            "bytes": 285,
+            "sha256": "a93c13ed0b5b85dd27639ecce2514c03cd16c985eb6c499e3e25b485f164ce51"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\0\\blocks\\5.json",
+            "bytes": 285,
+            "sha256": "18e4ce0046ac63f8dbe52b6a96e045a31fbe3034ee51fce865143873e3a74492"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\0\\blocks\\6.json",
+            "bytes": 285,
+            "sha256": "ef5a7f9f0ee0817ec88d701f8f87bf087168497e6a008a3848fd65f6f7c31300"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\0\\blocks\\7.json",
+            "bytes": 285,
+            "sha256": "344521f9fc651a2133494243a4c2f86fb268f97a5e4cd7d4dc8c4bed268c2e42"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\1\\blocks\\skip_existing.json",
+            "bytes": 379,
+            "sha256": "63fcaee387fc2c38e4792d4bc87f315d18cad1ec74383f26a150181968e7683a"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\1\\blocks\\ninth.json",
+            "bytes": 262,
+            "sha256": "94d0cb67cb8cd6668acfc0ebc8c509fdb8a04cebd75275b26e9c69c4b50a2d4d"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\2\\blocks\\override.json",
+            "bytes": 979,
+            "sha256": "15d2766e88e896f3e2f093648c96d73ccd1baf156d1d86ea9e64a17bcde8a12b"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\focused\\raw-owned-files\\3\\blocks\\duplicate.json",
+            "bytes": 297,
+            "sha256": "4bf3764f62ef7480d40fb351dbded12f38c4a3191ec71da0410236536b92a794"
+          }
+        ]
+      }
+    },
+    "positive_and_related": {
+      "focused": {
+        "outcome": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\outcome.json",
+          "bytes": 648826,
+          "sha256": "aec3daf1c4a69bbac35e46e24e2d5030bf2599e544381c902fe64d99f30711cd"
+        },
+        "raw": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw.json",
+          "bytes": 25242,
+          "sha256": "e845e3c692d71dac97d8807b2bef3a609f7359474ac959d7941fa4b471e63aa8"
+        },
+        "proof": {
+          "executed": 6,
+          "failed": [],
+          "untested": [],
+          "actual_key_witness": {
+            "parsed_groups": 65,
+            "parsed_buckets": 512,
+            "temporary_buckets": 128,
+            "old_mapped_buckets": 128,
+            "old_mapped_capacity": 127,
+            "incoming_length": 129,
+            "reuse_capacity_after_assignment": 190,
+            "fresh_request": 144,
+            "exact_127_request": 191,
+            "order_independent_request": 193,
+            "loaded_bucket_pair": [
+              429,
+              45
+            ],
+            "temporary_bucket_pair": [
+              45,
+              45
+            ],
+            "observed_key_reorder": true,
+            "pass": true
+          },
+          "authored": [
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\0\\blocks\\0.json",
+              "bytes": 965,
+              "sha256": "4235fa95c9227bba8cf38395879a54f6dd92b6d4bc66658209b0c260160b65e8"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\0\\blocks\\1.json",
+              "bytes": 285,
+              "sha256": "c7c603d1b100ae02d4682f2c761ec232db30c2ea915f4fbe5ebd6685216a1990"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\0\\blocks\\2.json",
+              "bytes": 285,
+              "sha256": "7a48f7d9d91224606c6501506bb85aaab18aae2c92f037609f283194f04d692e"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\0\\blocks\\3.json",
+              "bytes": 285,
+              "sha256": "14e5fd6f0630cc66205200c99d94ea5c201213ebcd310280e898af4b7b1613c2"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\0\\blocks\\4.json",
+              "bytes": 285,
+              "sha256": "a93c13ed0b5b85dd27639ecce2514c03cd16c985eb6c499e3e25b485f164ce51"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\0\\blocks\\5.json",
+              "bytes": 285,
+              "sha256": "18e4ce0046ac63f8dbe52b6a96e045a31fbe3034ee51fce865143873e3a74492"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\0\\blocks\\6.json",
+              "bytes": 285,
+              "sha256": "ef5a7f9f0ee0817ec88d701f8f87bf087168497e6a008a3848fd65f6f7c31300"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\0\\blocks\\7.json",
+              "bytes": 285,
+              "sha256": "344521f9fc651a2133494243a4c2f86fb268f97a5e4cd7d4dc8c4bed268c2e42"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\1\\blocks\\skip_existing.json",
+              "bytes": 379,
+              "sha256": "63fcaee387fc2c38e4792d4bc87f315d18cad1ec74383f26a150181968e7683a"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\1\\blocks\\ninth.json",
+              "bytes": 262,
+              "sha256": "94d0cb67cb8cd6668acfc0ebc8c509fdb8a04cebd75275b26e9c69c4b50a2d4d"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\2\\blocks\\override.json",
+              "bytes": 979,
+              "sha256": "15d2766e88e896f3e2f093648c96d73ccd1baf156d1d86ea9e64a17bcde8a12b"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\3\\blocks\\duplicate.json",
+              "bytes": 297,
+              "sha256": "4bf3764f62ef7480d40fb351dbded12f38c4a3191ec71da0410236536b92a794"
+            }
+          ],
+          "normal": {
+            "rows": 11,
+            "wide_base_row_ordinal": 0,
+            "max_delta": 13016,
+            "max_additional": 13272,
+            "max_compound": 4550723
+          },
+          "refusal": {
+            "rows": 9,
+            "wide_base_row_ordinal": 0,
+            "max_delta": 13016,
+            "max_additional": 13272,
+            "max_compound": 4544770
+          },
+          "malformed": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\focused\\raw-owned-files\\1\\blocks\\bad.json",
+            "bytes": 1,
+            "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+          },
+          "compiled_only_predicates": [
+            "refusal invalidated retained certificate and retired the isolated epoch",
+            "fresh exact retry",
+            "malformed file preserved valid payload and unknown source"
+          ]
+        }
+      },
+      "parent": {
+        "outcome": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\outcome.json",
+          "bytes": 648258,
+          "sha256": "b401cd8c09689569238e62a5c09724a5b30f13112f9a0852dc082286b1fd5d33"
+        },
+        "raw": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\raw.json",
+          "bytes": 10386,
+          "sha256": "8f6ec1fe083f0f7010d2020844d9ed5af8d3f9a82d61126f9de6e92a0ca0a04d"
+        },
+        "proof": {
+          "executed": 7,
+          "failed": [],
+          "not_run": [],
+          "inputs": [
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\raw-owned-files\\first\\blocks\\0.json",
+              "bytes": 531,
+              "sha256": "45cc6de21d929deac52207b156a842ed17928e47d876ca6c1c8a795a01e8625f"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\raw-owned-files\\first\\blocks\\1.json",
+              "bytes": 532,
+              "sha256": "06e9aeb8c90c8f8fd844ba58d88d3b910a1525175de5dbcb59b9b9f4babd5413"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\raw-owned-files\\first\\blocks\\2.json",
+              "bytes": 533,
+              "sha256": "92a192e05f6ef2f68ba16934943fce91fcd3cab67db2f95c7f89e2427455117d"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\raw-owned-files\\first\\blocks\\3.json",
+              "bytes": 534,
+              "sha256": "c73a4c7c6ca77cb31075542b920e4aae0891d560e049bf4e23f27c411401d8f6"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\raw-owned-files\\second\\blocks\\4.json",
+              "bytes": 535,
+              "sha256": "419145fb8b5adde4dd41f5f3ec07215e31ac6eb5dcfe466103ffe7d289bcc5f9"
+            },
+            {
+              "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\raw-owned-files\\second\\blocks\\5.json",
+              "bytes": 536,
+              "sha256": "31cacffc2a878f28537ab9ca647d52566e5113af5e60b9a0a1aef029f218196d"
+            }
+          ],
+          "pack_committed_source_caps": [
+            1951864,
+            981236
+          ],
+          "normal": {
+            "phases": 6,
+            "compound_upper_max": 4894724,
+            "additional_upper_max": 1957256,
+            "actual_phase_delta_max": 8080
+          },
+          "refusal": {
+            "phases": 5,
+            "compound_upper_max": 4894724,
+            "additional_upper_max": 1957256,
+            "actual_phase_delta_max": 5920
+          },
+          "malformed": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\parent\\raw-owned-files\\second\\blocks\\bad.json",
+            "bytes": 1,
+            "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+          },
+          "additional_compiled_predicates": {
+            "refusal_preserves_unknown_and_local_retirement": "PASS",
+            "exact_ordinary_retry": "PASS",
+            "real_malformed_retains_valid_output_but_unqualified": "PASS",
+            "injected_overflow_pod_zero": "PASS"
+          }
+        }
+      },
+      "append": {
+        "outcome": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\append\\outcome.json",
+          "bytes": 648253,
+          "sha256": "00fad56f0c845685a636b217fb2862ffbeb8fcb4a37613603396bf027bf90245"
+        },
+        "raw": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\append\\raw.json",
+          "bytes": 19290,
+          "sha256": "78396a6562ade84fc1d16904e3506fca22a96114130b72a07168d2b4c5129ba6"
+        },
+        "proof": {
+          "checks": 13,
+          "normal_phases": 17,
+          "refusal_phases": 14,
+          "source_math_replayed": true
+        }
+      },
+      "merge": {
+        "outcome": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\merge\\outcome.json",
+          "bytes": 647989,
+          "sha256": "7bd72e26cd9be39c68e1a8cec94439d438f40d4f415b9b443a3585165a8712eb"
+        },
+        "raw": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\positive-r2\\merge\\raw.json",
+          "bytes": 6207,
+          "sha256": "670d3b1607bdbbb763f4420adbaa141a1a3834c1b9fe05d7f14f2aea0137f906"
+        },
+        "proof": {
+          "refusal_and_retry_cases": 2955,
+          "prior_handoff_checks": 7,
+          "cases": [
+            {
+              "attempts": 1107,
+              "block_candidates": 2193188,
+              "json_parser": 1543344,
+              "manifest_heap": 133491,
+              "memo_keys": 384,
+              "overrides": 110551,
+              "pass": true,
+              "peak": 282615,
+              "placeholder": false,
+              "rows": 8,
+              "upper": 41127084
+            },
+            {
+              "attempts": 1848,
+              "block_candidates": 2193188,
+              "json_parser": 1543344,
+              "manifest_heap": 133491,
+              "memo_keys": 384,
+              "overrides": 110551,
+              "pass": true,
+              "peak": 282615,
+              "placeholder": true,
+              "rows": 8,
+              "upper": 63290259
+            }
+          ],
+          "prior_current": {
+            "combined_peak": 289967,
+            "combined_upper": 40045824,
+            "entry_observed": 149772,
+            "entry_upper": 151780,
+            "old_snapshot_preserved": true
+          }
+        }
+      }
+    },
+    "restoration": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-pending-to-map-execution-r2\\control-r2\\positive-restoration-r1.json",
+      "bytes": 646384,
+      "sha256": "aa34554772b1cfded4d758185d5eb277a953786885ac9d961e10d92f62bab64b"
+    },
+    "compatibility": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-compatibility-r2/compatibility-outcome-r2.json",
+        "size_bytes": 1989989,
+        "sha256": "522e0b046364e476f1d25fb8a6af2559b6c5fdc6ba14d637c59bb808251072cb"
+      },
+      "cases": {
+        "async_io_storage": {
+          "outcome": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-compatibility-r2/async_io_storage-r1/outcome.json",
+            "size_bytes": 648017,
+            "sha256": "3aa47d3e3f6ad6d9c8f7a56527d6ee73f35b010b70fa2d6cd29be66c6b3283e3"
+          },
+          "raw": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-compatibility-r2/async_io_storage-r1/raw.json",
+            "size_bytes": 244015,
+            "sha256": "c5967c1de013b82c14d01a795f7a549d8de6e7538fc0ce0b666e7d6e19084c4c"
+          },
+          "exe": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-compatibility-r2/async_io_storage-r1/async_io_storage_test.exe",
+            "size_bytes": 3939840,
+            "sha256": "adc80d687d49ea9138a8bbecaab0e982a4b324363722179a6b898a2c44ed36f1"
+          },
+          "build": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-compatibility-r2/async-io-build-r1/outcome.json",
+            "size_bytes": 647343,
+            "sha256": "4c13b5a890bb9f15f2b9179a861cc1a8521620ccc0c07edb7f3223f15cf1d417"
+          },
+          "checks": {
+            "ordinary_read_registry": "PASS",
+            "ordinary_read_registry_actual_retired": true,
+            "legacy_synthetic_json": "PASS"
+          }
+        },
+        "catalog_owner_composition": {
+          "outcome": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-compatibility-r2/catalog_owner_composition-r1/outcome.json",
+            "size_bytes": 648055,
+            "sha256": "667d71dc9c34b26435f8c269056d1ec341f86df6883c5fe556ba0077606dc33f"
+          },
+          "raw": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-compatibility-r2/catalog_owner_composition-r1/raw.json",
+            "size_bytes": 4962,
+            "sha256": "a92e7a65e9257bc7be8a06cb9de652d9fd7c3a07059df76975d1d4a651ca43d3"
+          },
+          "exe": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-compatibility-r2/catalog_owner_composition-r1/worldgen_scatter_block_resolve_test.exe",
+            "size_bytes": 2138112,
+            "sha256": "91101adb72ac08ab282b672e260351a1e6fc3191d85612808b551d99d15ca34f"
+          },
+          "build": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/positive-r2/build/outcome.json",
+            "size_bytes": 647446,
+            "sha256": "ff66d26f4270a19209b0067bfeefcc1b30c4e4d3337573bc44859e9d5e3e0f22"
+          },
+          "checks": {
+            "failed_cases": 0
+          }
+        }
+      }
+    },
+    "compiled_layout": {
+      "pending": 560,
+      "map_node": 584,
+      "merge": 704,
+      "existing_block_receipt": 80,
+      "pending_live_stack": 40,
+      "map_admission_stack": 168,
+      "observer_stack": 32
+    },
+    "held_R1_unapplied": [
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-proposal-r1/merge-pending-to-map-source-r1.patch",
+        "size_bytes": 26801,
+        "sha256": "70ef9286dcf6e0f86f8bc13308978d22852b389890f38ec36583481f79905b85"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-proposal-r1/preregistration-r1.json",
+        "size_bytes": 7313,
+        "sha256": "88d82b581cea81d60a527f9f05d58771b878796372c8cd77d1a8c492a29bf676"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-proposal-r1/source-pins-r1.json",
+        "size_bytes": 2178,
+        "sha256": "1b246afea279826cd2c95241942096b799dec749ba4a7f2b10289e9266f7eb14"
+      }
+    ],
+    "first_metadata_only_failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/first-prepare-pin-correction-r1.json",
+      "size_bytes": 938,
+      "sha256": "e5492a56f7794908df3e08b2a411fc21e4d9ef15bb4fdae6dee67b19bdadb707"
+    },
+    "historical_workspace_sdk_archive": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2.json",
+      "size_bytes": 3134,
+      "sha256": "9f97e5b4b946882fb03a881681423563e6344fe737b306a0741d45c00c8dc0f5"
+    },
+    "next_edge_source_note": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-next-r1/next-edge-r1.json",
+      "size_bytes": 3893,
+      "sha256": "78d17d0ac0743ed3042315b7cd6849eddbd37b03b3f45bb6f1e678a2cd32be25"
+    },
+    "historical_source_inputs": [
+      {
+        "path": "src/ResourcePacks/BlockMergeRegistry.cpp",
+        "sha256": "2496d1019d2ce3af3e12ee2f0c3c3889e96b0250c9b0807e395102f0c06ed902",
+        "git_commit": "c6b7264c65d3f17b933b5d44e685b211117bfb3e",
+        "git_blob_sha256": "b300576657a6e50af12999124c1b7e693cd711d31337b29fa672d2d702817e0c",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/ResourcePacks/MutableMergeRetainedSource.h",
+        "sha256": "a4cd52b2410d820874f4828109f03663657059732ca72e06e10bbfffc60ffced",
+        "git_commit": "c6b7264c65d3f17b933b5d44e685b211117bfb3e",
+        "git_blob_sha256": "9661228dcbcf1da649f710523da235ead56c6ba2f663b0a6e0d9f5a0e982ae52",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/MergePendingMapSourceFixture.h",
+        "sha256": "c41aa97205c3118bd22dc5ce03490cbe8bcdbdbd3605ebe9dd88be855b5c1cd3",
+        "git_commit": "c6b7264c65d3f17b933b5d44e685b211117bfb3e",
+        "git_blob_sha256": "d7bedb8c9ba70c9e0d34df680dbefa6ac876788675e801f31cab33a7af52e6dd",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "29bd475b3f8c34c0253bd054f936481ab7886172bfe85cfc50ff396596b8a8eb",
+        "git_commit": "c6b7264c65d3f17b933b5d44e685b211117bfb3e",
+        "git_blob_sha256": "9c3ba7fa0ddc4c649bbeaa8da924507cadf66a7ef84e1c529b927f0c21497e34",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/WorldGen/Core/MergePendingBlockSource.h",
+        "sha256": "2e17366a627093aa0dd6aa81df382518d9acd265ef1ae2a55cfe2c26e447c7ab",
+        "git_commit": "c6b7264c65d3f17b933b5d44e685b211117bfb3e",
+        "git_blob_sha256": "18a7f783c86ddd55a1e829fb41055924ea1e925b29aa13e5bdbdbc6d4e5cdcf0",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      }
+    ],
+    "scope": "Real same-lock prospective declaration for admitted PendingBlock to map rows. Compound and additional source bounds remain distinct from observed local deltas. Whole operation and admission remain open."
+  },
+  "completed": 35,
+  "total": 42,
+  "new_packages_closed": 0,
+  "full_goal_complete": false,
+  "prior_checkpoint": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-parent-checkpoint-r1/post-commit-verification-r1.json",
+    "size_bytes": 740,
+    "sha256": "128ecc4a9d6745555f65057efba948f41d8ec1df10bce88af797c2a2e70bcf6e"
+  },
+  "next_action": "35/42 complete. Continue S4.02 with the existing ApplyTextureOverrides returned map to AssignStem overlap under the same Rebuild lock. Preserve the supported parser leaves, current pending-to-map phase and old stem/source lifetime during each real assignment, then compose the existing whole operation, all-nine actual owners and default owner binding. C05/C06/E12, whole-operation admission and W81 remain open. S6.02 retains the V4 fixed optical and same-binary ON/OFF opaque one-pixel observations. The ordered transparent RGB/alpha capture R7 remains a source review prerequisite. Full-image observer-OFF, live OFF consumed point/current binding, GPU/GLES/MDI parity, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original full native, backend, performance, memory, wet, transparency, ecology and 2k matrices remain open. Preserve the original limits and all historical failures."
+}

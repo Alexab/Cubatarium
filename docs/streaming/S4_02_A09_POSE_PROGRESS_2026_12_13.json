@@ -1,0 +1,38 @@
+{
+  "status": "PASS_VALUE_BACKING_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POSE_2026_12_13.json",
+    "sha256": "6b7d9ecf0dff71de38fb26e5113bfcd8dd4354bb0ac7877923091d83ee17ac26",
+    "bytes": 520
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pose.json",
+      "sha256": "33f78fa543eaece72fd2bad5380fe2b483ba3b49be1073ca96278b5177d02de1",
+      "bytes": 51
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pose-repeat.json",
+      "sha256": "33f78fa543eaece72fd2bad5380fe2b483ba3b49be1073ca96278b5177d02de1",
+      "bytes": 51
+    }
+  ],
+  "result": {
+    "live": [
+      432,
+      68332,
+      116817,
+      28652
+    ],
+    "status": "PASS"
+  },
+  "phases": [
+    "cold",
+    "populated",
+    "with independent appearance copy",
+    "cleared containers"
+  ],
+  "retired": 0,
+  "scope": "Synthetic values in Release. No live actor or shared control claim.",
+  "next_action": "S4.02 -> A09 W38-W50. Bind appearance value and skeletal pose backing to actual actors, deduplicate shared source owners. Keep renderer scratch, fallback, cold construction, both route discrepancies, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}

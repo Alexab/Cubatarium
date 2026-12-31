@@ -1,0 +1,271 @@
+{
+  "status": "PASS_A03_MESH",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MESH_2026_12_13.json",
+    "sha256": "a0ffcb75e18bd76a6c645d23ec8f8b1274d6841c8433991a3816059faf7b2536",
+    "bytes": 4178
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mesh-r1\\verification.json",
+    "sha256": "215d62a4454945a9eab50d9edf44570bd6f65b0ddfba8c36d233c44d1ca2e34a",
+    "bytes": 10676
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_mesh.py",
+    "sha256": "de4c062b22b77c9c8a6c0f5f068caf52b2092b9a447c824084e7b5360e38a5a8",
+    "bytes": 6354
+  },
+  "result": {
+    "reports": {
+      "cpu": {
+        "awaiting_max": 64,
+        "caches": 2,
+        "capture_max": 1024,
+        "captures": 2,
+        "geometry": 3,
+        "gpu_limit": 268435456,
+        "gpu_max": 4858,
+        "gpu_minimum": 55256,
+        "leases": 2,
+        "proofs": 2,
+        "reset_leases": 1
+      },
+      "gl": {
+        "awaiting_max": 64,
+        "caches": 2,
+        "capture_max": 1024,
+        "captures": 2,
+        "geometry": 3,
+        "gpu_limit": 268435456,
+        "gpu_max": 4858,
+        "gpu_minimum": 55256,
+        "leases": 2,
+        "proofs": 2,
+        "reset_leases": 1
+      }
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+      "sha256": "d2e4de82f80704f58d24efa379b2052f87615f062088489fa6abb1bbfb4d7686",
+      "bytes": 9968640
+    },
+    "times": {
+      "desktop": 205.82928249999532,
+      "units": 123.13874890000443,
+      "cpu": 0.08835239999461919,
+      "gl": 0.29802819999167696,
+      "lease": 68.3561153000046
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "67cb6a865e375260d56fd0d3acc2cb4f06a599c965c6c2872d94a571901febff",
+      "bytes": 22280704
+    },
+    "source": "855064be74951d9e3e5f5ba046b3bf50ffad39aa827536676ea6207c49c4ad7d",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "phases": {
+      "menu": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 0,
+          "memos": 1,
+          "publication_slots": 10293,
+          "weak_entries": 0,
+          "weak_limit": 1024
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "mesh": {
+          "awaiting": 0,
+          "awaiting_bytes": 0,
+          "awaiting_max": 32,
+          "backend_leases": 0,
+          "cache_leases": 0,
+          "caches": 1,
+          "capture_max": 512,
+          "captures": 0,
+          "geometry": 0,
+          "gpu_limit": 268435456,
+          "gpu_minimum": 55256,
+          "light": 0,
+          "memo_inputs": 0,
+          "memo_proofs": 0,
+          "pending": 0,
+          "pending_max": 4858,
+          "proofs": 0,
+          "published": 0,
+          "references": 0,
+          "result_limit": 134217728,
+          "snapshot_limit": 100663296
+        },
+        "phase": "menu",
+        "resources": 10,
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 80,
+          "extra": 0,
+          "locals": 0,
+          "names": 10,
+          "pins": 40,
+          "readers": 70,
+          "shared": 8,
+          "weak_bytes": 13360,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 9
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 9,
+        "worlds": 1
+      },
+      "in-game": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 1853,
+          "memos": 1,
+          "publication_slots": 18765,
+          "weak_entries": 213,
+          "weak_limit": 4730
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "mesh": {
+          "awaiting": 4,
+          "awaiting_bytes": 92928,
+          "awaiting_max": 32,
+          "backend_leases": 0,
+          "cache_leases": 454,
+          "caches": 1,
+          "capture_max": 512,
+          "captures": 490,
+          "geometry": 904,
+          "gpu_limit": 268435456,
+          "gpu_minimum": 55256,
+          "light": 454,
+          "memo_inputs": 1354,
+          "memo_proofs": 696,
+          "pending": 6,
+          "pending_max": 4858,
+          "proofs": 1146,
+          "published": 450,
+          "references": 3579,
+          "result_limit": 134217728,
+          "snapshot_limit": 100663296
+        },
+        "phase": "in-game",
+        "resources": 10,
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 164,
+          "extra": 0,
+          "locals": 0,
+          "names": 24,
+          "pins": 96,
+          "readers": 168,
+          "shared": 8,
+          "weak_bytes": 32064,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 23
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 23,
+        "worlds": 1
+      }
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\postcommit-witness.json",
+    "sha256": "a124d43f6bfbdaf3c6e4037e165ce63d75eaf16e76ac1f04764a17495ac5bcc8",
+    "bytes": 6205
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mesh-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_MESH"
+  },
+  "next_action": "S4.02 -> A03. Bind R06 save receipts, persistence and cooperative owners. Complete P01 escaped, callback, construction sources and refresh before admission, including transient proof copies. A04, S4.02, S6 and all stage exits remain open.",
+  "argument": [
+    "R02-R05 stable publication inputs merge aliased cache and backend leases including invalid leases. World no-surface entries own geometry inputs even for negative results. Returned proofs must be supplied separately. Awaiting and capture maxima are per cache and GPU packet capacity is shared across worlds. RQ02 already accounts for returned mesh deliveries.",
+    "Projection is limited to stable owner-thread boundaries. Refresh before admission. Explicit external copies, transient callbacks, extra owner history and collector scratch pricing remain separate. Fixture backend metadata directly populated. Driver checks cover two binding readbacks only. R06, P01, whole A03, A04 and later gates remain open."
+  ],
+  "A03_complete": false
+}

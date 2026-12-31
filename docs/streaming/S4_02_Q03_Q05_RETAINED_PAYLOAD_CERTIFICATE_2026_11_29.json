@@ -1,0 +1,214 @@
+{
+  "schema": "s4.02.limit.q03-q05.retained-payloads.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "fc44fb2bd",
+  "fixed_commit": "a881d6ef6137b057acaeeb469cfc1db08bb42f59",
+  "source_sha256": "a876fd701bc71646c33c882cd15c55d1dd371043e26a900e3e2b87896e7416e9",
+  "executable_sha256": "4cf9beee9f99b380cd8a61c485115375d62ca8c8b0570d8d8e7e6a1431e293d5",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-retained-payloads/provenance.json",
+    "sha256": "a3a31a3644b73adf384360806a73bb50fac2f06bfba09fdfefad7eccfbe61bdb"
+  },
+  "negative_controls": {
+    "archive": "Prior native phase receipts preserve reservations but lack the retained owners added here.",
+    "historical_rejection": {
+      "path": "build/desktop-msvc/s4-retained-payloads/historical-rejection.log",
+      "sha256": "1455a3c5552e3e7f9ac5035b0062d537770c811a4816ed27dd743e3f2dd5cc49"
+    },
+    "verifier_tests": {
+      "path": "build/desktop-msvc/s4-retained-payloads/verifier-tests.log",
+      "sha256": "25406a425f30d307dfa26d8706be0a05c24852f85befd255d8bd243d75b9740c"
+    },
+    "tests": 5
+  },
+  "fixed": {
+    "scope": "The named retained-source subtotal adds actual capture-cache backing, completed mesh payload backing and ready generation buffers and slots. Existing mesh slots remain in the previous source census. World and mesh publications share a light-identity census. Relight sources and pipeline reservations stay visible in the same phase receipt.",
+    "completion_fixture": {
+      "path": "build/desktop-msvc/s4-retained-payloads/fixture.log",
+      "sha256": "2d16110e0267047e50098fdd8e2101a3fd755c2d56cc991ddfc5bb1aea809c23"
+    },
+    "generation_fixture": {
+      "path": "build/desktop-msvc/s4-retained-payloads/resident-generation-progress.json",
+      "sha256": "f3baa70fdc599f334ae3f436381788212203e912a02a02ca38ef0f0bc5b261df"
+    },
+    "separate_generation_ready_bytes_and_reservation": [
+      42304,
+      561024
+    ],
+    "generation_ready_after_retirement_bytes": 0
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_capture_worker_handoff_test",
+      "mesh_worker_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "allocator_owner_graph_test",
+      "allocator_returned_controls_test",
+      "generation_producer_retirement_test",
+      "scheduler_control_refusal_test",
+      "resident_generation_progress_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_worker_integration_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-retained-payloads/cpu-ctest.log",
+      "sha256": "937f7841953d4248adf66eb661a65aba571e3056cddf83619268f5fa9dc77883"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-retained-payloads/gl-ctest.log",
+      "sha256": "ba389bde6f3914d17033bb4985b175ed883859ab4e43c4fc602ee04301db82a9"
+    }
+  },
+  "native": {
+    "world_source": "World_261",
+    "scope": "Full frontier regression on the new executable.",
+    "components": {
+      "runtime": "PASS",
+      "build_provenance": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "inspection": "PASS",
+      "route_path": "PASS"
+    },
+    "aggregate": "UNTESTED",
+    "runner_exit": 2,
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "position_assignments_after_start": 0,
+    "phase_summary": {
+      "path": "build/desktop-msvc/s4-retained-payloads/retained-phases.json",
+      "sha256": "1d3030aa870a06934e52121283b3232891bf8a8e77ca70817208539d45e07ec2"
+    },
+    "phases": 10,
+    "named_retained_peak_requested_bytes": 158952615,
+    "coexisting_retained_work": {
+      "phase": "streaming_motion",
+      "frame_epoch": 1152,
+      "world_epoch": 4,
+      "retained_payloads": {
+        "capture_cache_credits": 445,
+        "capture_cache_entries": 445,
+        "capture_cache_heap_bytes": 17301857,
+        "completed_mesh_backing_bytes": 8327,
+        "completed_mesh_credits": 1,
+        "completed_mesh_results": 1,
+        "completed_mesh_slot_capacity": 48,
+        "completed_mesh_slot_heap_bytes_in_streaming": 291111,
+        "generation_completed_slot_capacity": 8,
+        "generation_ready_buffer_heap_bytes": 3572864,
+        "generation_ready_results": 2,
+        "generation_slot_heap_bytes": 2624,
+        "named_with_retained_payloads_bytes": 150117263,
+        "supported": true
+      },
+      "prior_named_publication_bytes": 129231591,
+      "relight_capture_count": 0,
+      "relight_capture_bytes": 0,
+      "relight_completed_count": 2,
+      "relight_completed_backing_bytes": 317104,
+      "pipeline_reserved_bytes": 30324112,
+      "generation_reserved_bytes": 3679200,
+      "active_io_workers": 0
+    },
+    "observed_live_owners": {
+      "capture_cache": true,
+      "mesh_completed": true,
+      "generation_ready": true,
+      "relight_capture": false
+    },
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-retained-payloads/frontier/route.json",
+        "sha256": "c79217ea53374313a679a693e22d3e2ace6a411a22fcc8a2f48e253224186d35"
+      },
+      {
+        "path": "build/desktop-msvc/s4-retained-payloads/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-retained-payloads/frontier/smoke-verdict.json",
+        "sha256": "9074908a1ce94e863a522e1bfd1de1d95398c6d2a6892a557b955617185ea156"
+      },
+      {
+        "path": "build/desktop-msvc/s4-retained-payloads/frontier/desktop-normal-shutdown.json",
+        "sha256": "69d502f3a4afe979606374d9150b7e8d786425c8aa62d18996630959d711127e"
+      },
+      {
+        "path": "build/desktop-msvc/s4-retained-payloads/frontier/flight_sim_report.json",
+        "sha256": "b48dacc9fbfb99fbbfb6268f3b647b8f31693507daf25c4e6750fda83f25f53d"
+      },
+      {
+        "path": "build/desktop-msvc/s4-retained-payloads/frontier/diagnostic_bot.jsonl",
+        "sha256": "c2bf6e5351033d02a7a0e794d877c2815621e9a4a6a12cbb8c8ba03c55ff40c4"
+      },
+      {
+        "path": "build/desktop-msvc/s4-retained-payloads/frontier/ordered-route-path-evidence.json",
+        "sha256": "316eee2180dd05a7f56954ad7ed5666cc489d1edb5a48ad37fa134e04bd338af"
+      }
+    ]
+  },
+  "remaining": [
+    "Measure and join active worker payloads and scratch before admission credits, including CPU mesh build transients, worker-held captures and generation buffers outside ready.",
+    "Join remaining active I/O and relight identities and GPU staging or platform lifetimes without counting reservations twice.",
+    "Complete the original matched whole-process, performance, backend and visual matrix under S4.02 and S6.05/S6.06."
+  ]
+}

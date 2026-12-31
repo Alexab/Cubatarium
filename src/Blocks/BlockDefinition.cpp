@@ -103,70 +103,10 @@ BlockPhysicsProfile ParsePhysicsFromJson(const nlohmann::json &j)
   {
     return BlockPhysicsProfile::Solid();
   }
-  if (j.contains("preset") && j["preset"].is_string())
-  {
-    BlockPhysicsProfile p =
-        BlockPhysicsProfile::FromPreset(j["preset"].get<std::string>());
-    if (j.contains("movement") && j["movement"].is_object())
-    {
-      const auto &m = j["movement"];
-      if (m.contains("occupancy"))
-      {
-        p.Movement.Occupancy = m["occupancy"].get<float>();
-      }
-      if (m.contains("drag_horizontal"))
-      {
-        p.Movement.DragHorizontal = m["drag_horizontal"].get<float>();
-      }
-      if (m.contains("drag_vertical"))
-      {
-        p.Movement.DragVertical = m["drag_vertical"].get<float>();
-      }
-      if (m.contains("sink_speed"))
-      {
-        p.Movement.SinkSpeed = m["sink_speed"].get<float>();
-      }
-      if (m.contains("rise_speed"))
-      {
-        p.Movement.RiseSpeed = m["rise_speed"].get<float>();
-      }
-      if (m.contains("damage_on_contact"))
-      {
-        p.Movement.DamageOnContact = m["damage_on_contact"].get<bool>();
-      }
-    }
-    if (j.contains("falling"))
-    {
-      p.Falling = j["falling"].get<bool>();
-    }
-    if (j.contains("liquid"))
-    {
-      p.IsLiquid = j["liquid"].get<bool>();
-    }
-    if (j.contains("floodable"))
-    {
-      p.Floodable = j["floodable"].get<bool>();
-    }
-    if (j.contains("liquid_viscosity"))
-    {
-      p.LiquidViscosity = j["liquid_viscosity"].get<float>();
-    }
-    if (j.contains("liquid_renewable"))
-    {
-      p.LiquidRenewable = j["liquid_renewable"].get<bool>();
-    }
-    if (j.contains("fluid_permeable"))
-    {
-      p.FluidPermeable = j["fluid_permeable"].get<bool>();
-    }
-    const FluidKind parsed_kind = ParseFluidKindPreset(j, "fluid_kind");
-    if (parsed_kind != FluidKind::None)
-    {
-      p.FluidKindPreset = parsed_kind;
-    }
-    return p;
-  }
-  BlockPhysicsProfile p = BlockPhysicsProfile::Solid();
+  BlockPhysicsProfile p =
+      (j.contains("preset") && j["preset"].is_string())
+          ? BlockPhysicsProfile::FromPreset(j["preset"].get<std::string>())
+          : BlockPhysicsProfile::Solid();
   if (j.contains("movement") && j["movement"].is_object())
   {
     const auto &m = j["movement"];
@@ -219,6 +159,7 @@ BlockPhysicsProfile ParsePhysicsFromJson(const nlohmann::json &j)
   {
     p.FluidPermeable = j["fluid_permeable"].get<bool>();
   }
+  p.Flammable = j.value("flammable", p.Flammable);
   const FluidKind parsed_kind = ParseFluidKindPreset(j, "fluid_kind");
   if (parsed_kind != FluidKind::None)
   {
@@ -271,8 +212,8 @@ BlockRenderProfile ParseRenderFromJson(const nlohmann::json &j)
   r.DoubleSided = j.value("double_sided", false);
   if (j.contains("texture_variation") && j["texture_variation"].is_number())
   {
-    r.TextureVariation = std::clamp(j["texture_variation"].get<float>(),
-                                    0.0f, 1.0f);
+    r.TextureVariation =
+        std::clamp(j["texture_variation"].get<float>(), 0.0f, 1.0f);
   }
   if (j.contains("style") && j["style"].is_string())
   {
@@ -370,8 +311,7 @@ BlockLightingProfile ParseLightingFromJson(const nlohmann::json &j)
               << std::endl;
     return lighting;
   }
-  lighting.Emission =
-      std::clamp(emission.get<int>(), 0, 15);
+  lighting.Emission = std::clamp(emission.get<int>(), 0, 15);
   return lighting;
 }
 
@@ -421,7 +361,7 @@ bool IsReservedBlockName(const std::string &name)
 }
 
 ParsedBlockJson ParseBlockFromJson(const nlohmann::json &j,
-                                   bool useStablePackId)
+                                   const BlockJsonParseOptions &options)
 {
   ParsedBlockJson out;
   if (!j.is_object())
@@ -433,13 +373,22 @@ ParsedBlockJson ParseBlockFromJson(const nlohmann::json &j,
   {
     out.Definition.DisplayName = j["displayName"].get<std::string>();
   }
-  if (out.Definition.Name.empty() || IsReservedBlockName(out.Definition.Name))
+  if (out.Definition.Name.empty() ||
+      (!options.AllowReservedName && IsReservedBlockName(out.Definition.Name)))
   {
     return out;
   }
-  if (j.contains("id"))
+  if (options.AllowUnboundedId)
   {
-    if (useStablePackId)
+    out.Definition.Id = static_cast<BlockId>(j.value("id", 0));
+    if (out.Definition.Id == BLOCK_AIR)
+    {
+      return out;
+    }
+  }
+  else if (j.contains("id"))
+  {
+    if (options.UseStablePackId)
     {
       if (!j["id"].is_number_unsigned() && !j["id"].is_number_integer())
       {
@@ -525,24 +474,34 @@ ParsedBlockJson ParseBlockFromJson(const nlohmann::json &j,
     ApplyRenderPresetDefaults(out.Definition.Render,
                               j["physics"]["preset"].get<std::string>());
   }
-  // Cross geometry is rendered as thin cards outside the cube mesh. Unless a
-  // pack explicitly supplies collision occupancy, the plant must be passable.
-  // This also preserves older pack definitions that predate physics fields.
-  const bool explicit_occupancy =
-      j.contains("physics") && j["physics"].is_object() &&
-      j["physics"].contains("movement") &&
-      j["physics"]["movement"].is_object() &&
-      j["physics"]["movement"].contains("occupancy");
-  if (out.Definition.Render.Style == BlockRenderStyle::Cross &&
-      !explicit_occupancy)
+  if (options.ApplyCrossPassabilityFallback)
   {
-    out.Definition.Physics.Movement.Occupancy = 0.0f;
+    // Cross geometry is rendered as thin cards outside the cube mesh. Unless a
+    // pack explicitly supplies collision occupancy, the plant must be passable.
+    // This also preserves older pack definitions that predate physics fields.
+    const bool explicitOccupancy =
+        j.contains("physics") && j["physics"].is_object() &&
+        j["physics"].contains("movement") &&
+        j["physics"]["movement"].is_object() &&
+        j["physics"]["movement"].contains("occupancy");
+    if (out.Definition.Render.Style == BlockRenderStyle::Cross &&
+        !explicitOccupancy)
+    {
+      out.Definition.Physics.Movement.Occupancy = 0.0f;
+    }
   }
-  const auto textures = j.value("textures", nlohmann::json::array());
-  if (!textures.is_array() || textures.size() < 6)
+  if (!options.RequireTextures)
+  {
+    out.Valid = true;
+    return out;
+  }
+  const auto texturesMember = j.find("textures");
+  if (texturesMember == j.end() || !texturesMember->is_array() ||
+      texturesMember->size() < 6)
   {
     return out;
   }
+  const auto &textures = *texturesMember;
   for (int i = 0; i < 6; ++i)
   {
     if (!textures[i].is_string())
@@ -553,6 +512,14 @@ ParsedBlockJson ParseBlockFromJson(const nlohmann::json &j,
   }
   out.Valid = true;
   return out;
+}
+
+ParsedBlockJson ParseBlockFromJson(const nlohmann::json &j,
+                                   bool useStablePackId)
+{
+  BlockJsonParseOptions options;
+  options.UseStablePackId = useStablePackId;
+  return ParseBlockFromJson(j, options);
 }
 
 } // namespace cutum

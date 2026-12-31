@@ -1,0 +1,23 @@
+{
+  "schema": "cubatarium.music.v1",
+  "files": {
+    "beach.mp3": "f6763587258aaffd65e9aeb102aa3a30916fe025eda6a74f25f41d267b9eb210",
+    "cold_steppe.mp3": "bd2eac15c11117deb55f799a713c4a5ff23a2a3b2606d9a5a0d66d3d1dc900c7",
+    "deep_dark.mp3": "1ee0bf500b5010fbd3b609f4322126577b88e5f9332be6b90c4fcf9323bd3165",
+    "desert.mp3": "7586aae6c658a6a87074a1550028f4b939e764859412936e6982dbf5782ebab0",
+    "dripstone_caves.mp3": "42c352c4e169e8e44a8657caa2e5a47bd42313de5abef01047f6522b67a6fdb5",
+    "foothills.mp3": "d22111ab49ccb4b92026e6c859eeb4b0cdcfe8c4200fe3d9b9888e334b993811",
+    "forest.mp3": "c8d8143190801ecc847652fec4d228c7900063575054d756f98261d9973c2684",
+    "hills.mp3": "15b0cc0562e3963bfc468783900cca5add4a3495f2269db7f3ff53972e0c4f30",
+    "jagged_peaks.mp3": "3f6da57ad70ba55d70c67fa108f9438865e2bb41a5a4fc25800c9a1f9653c2d6",
+    "lush_caves.mp3": "34630b762f9c08040b412cab1a141172779040852d76813fd7227229b8a483bf",
+    "mountains.mp3": "e376bf97dd209de74316b7b6c3ad5c94da15375425aa4afd0b1eed0da7cd13de",
+    "ocean.mp3": "0d646cc8c135422c17487c6abfd55df50fddddc775c7900ad915a27f46e40e42",
+    "overworld.mp3": "c500fb08c4efc8850cf671ec4505795e8729c649d2c7df6dfe7bc03b5ed28a47",
+    "plains.mp3": "6ebc3e69168c3cc98967b9d1755319fbcd31924392a40240e731480e71752b28",
+    "savanna.mp3": "c9573aca176347a30444b1a8e42cf2d18bb3c1eaa8d7711a89715000dc98ad04",
+    "scrubland.mp3": "b0a4fae20e9d14df09188535be1f9d39ef47dc4b53bead6a9d3032984ca14494",
+    "snowy_slopes.mp3": "5b8cbd9303f4a49e606071570aaeb52de38073c4177510cb7ab0e718a334f95b",
+    "tundra.mp3": "ff5caee96e44a0d150daf1d7e0a0accbcabcb59347c9168b22f6643919cf79de"
+  }
+}

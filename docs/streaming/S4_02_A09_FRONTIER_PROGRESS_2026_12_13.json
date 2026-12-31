@@ -1,0 +1,750 @@
+{
+  "status": "INCOMPLETE_FOUR_START_BUILD_SPANS_MOVING_GATE_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_FRONTIER_2026_12_13.json",
+    "sha256": "4ec8e807b809ab9383baa33a82d73fcdc46eae1f57082f2247f6f566b6d70690",
+    "bytes": 850
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_frontier.py",
+    "sha256": "d8fab23079c3dd016e4401aa7b5b21f883fb7b5e41fd8887fa265fe13b43ee5f",
+    "bytes": 4386
+  },
+  "results": {
+    "stock": {
+      "incomplete": [
+        [
+          -10,
+          -4,
+          6
+        ]
+      ],
+      "rows": [
+        {
+          "coord": [
+            -11,
+            -4,
+            -2
+          ],
+          "selected": [
+            1081
+          ],
+          "radius": [
+            1081
+          ],
+          "identity": [
+            4,
+            5203,
+            1676,
+            -11,
+            -4,
+            -2
+          ],
+          "published": 1086,
+          "after_publication": [],
+          "total_ms": 4111.22,
+          "queue_age_frames": 0,
+          "start": 1071,
+          "first_to_start_frames": -10,
+          "creation_to_start_ms": 0.0236,
+          "build_ms": 0.0543,
+          "light_to_publish_ms": 3440.8770000000004
+        },
+        {
+          "coord": [
+            -11,
+            -4,
+            -1
+          ],
+          "selected": [
+            1089
+          ],
+          "radius": [
+            1089
+          ],
+          "identity": [
+            4,
+            5049,
+            1718,
+            -11,
+            -4,
+            -1
+          ],
+          "published": 1092,
+          "after_publication": [],
+          "total_ms": 3177.8,
+          "queue_age_frames": 0,
+          "start": 1080,
+          "first_to_start_frames": -9,
+          "creation_to_start_ms": 0.0233,
+          "build_ms": 0.0626,
+          "light_to_publish_ms": 2683.339
+        },
+        {
+          "coord": [
+            -10,
+            -4,
+            -2
+          ],
+          "selected": [
+            1032,
+            1041,
+            1050
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            5008,
+            1604,
+            -10,
+            -4,
+            -2
+          ],
+          "published": 1052,
+          "after_publication": [],
+          "total_ms": 5601.67,
+          "queue_age_frames": 0,
+          "start": 1030,
+          "first_to_start_frames": -2,
+          "creation_to_start_ms": 0.0222,
+          "build_ms": 0.0638,
+          "light_to_publish_ms": 4709.546
+        },
+        {
+          "coord": [
+            -10,
+            -4,
+            1
+          ],
+          "selected": [
+            1058
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            4878,
+            1636,
+            -10,
+            -4,
+            1
+          ],
+          "published": 1058,
+          "after_publication": [],
+          "total_ms": 2162.09,
+          "queue_age_frames": 0,
+          "start": 1050,
+          "first_to_start_frames": -8,
+          "creation_to_start_ms": 0.0217,
+          "build_ms": 0.0619,
+          "light_to_publish_ms": 1739.596
+        },
+        {
+          "coord": [
+            -10,
+            -4,
+            3
+          ],
+          "selected": [
+            1066
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            4905,
+            1649,
+            -10,
+            -4,
+            3
+          ],
+          "published": 1066,
+          "after_publication": [],
+          "total_ms": 2262.47,
+          "queue_age_frames": 0,
+          "start": 1058,
+          "first_to_start_frames": -8,
+          "creation_to_start_ms": 0.0118,
+          "build_ms": 0.0328,
+          "light_to_publish_ms": 1697.435
+        },
+        {
+          "coord": [
+            -10,
+            -4,
+            6
+          ],
+          "selected": [
+            1073
+          ],
+          "radius": [
+            1032,
+            1041,
+            1050,
+            1058,
+            1073
+          ],
+          "identity": [
+            4,
+            4936,
+            1659,
+            -10,
+            -4,
+            6
+          ],
+          "published": 1073,
+          "after_publication": [],
+          "total_ms": 3049.42,
+          "queue_age_frames": 0,
+          "missing": [
+            "built",
+            "started"
+          ],
+          "light_to_publish_ms": 2213.758
+        },
+        {
+          "coord": [
+            -10,
+            -4,
+            8
+          ],
+          "selected": [
+            1102
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            4944,
+            1743,
+            -10,
+            -4,
+            8
+          ],
+          "published": 1101,
+          "after_publication": [
+            1102
+          ],
+          "total_ms": 1390.94,
+          "queue_age_frames": 0,
+          "start": 1091,
+          "first_to_start_frames": -11,
+          "creation_to_start_ms": 0.0186,
+          "build_ms": 0.0614,
+          "light_to_publish_ms": 543.6220000000001
+        },
+        {
+          "coord": [
+            -10,
+            -3,
+            7
+          ],
+          "selected": [],
+          "radius": [
+            1066
+          ],
+          "identity": [
+            4,
+            4992,
+            1668,
+            -10,
+            -3,
+            7
+          ],
+          "published": 1070,
+          "after_publication": [],
+          "total_ms": 639.543,
+          "start": 1068,
+          "first_to_start_frames": 2,
+          "creation_to_start_ms": 0.0168,
+          "build_ms": 0.0627
+        }
+      ],
+      "invalid_radius": [
+        1102
+      ],
+      "moving_seconds": 18,
+      "moving_pass": false
+    },
+    "cpu": {
+      "incomplete": [
+        [
+          -18,
+          -3,
+          5
+        ],
+        [
+          -16,
+          -3,
+          5
+        ],
+        [
+          -16,
+          -3,
+          6
+        ]
+      ],
+      "rows": [
+        {
+          "coord": [
+            -18,
+            -4,
+            -2
+          ],
+          "selected": [
+            1224
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6568,
+            2095,
+            -18,
+            -4,
+            -2
+          ],
+          "published": 1227,
+          "after_publication": [],
+          "total_ms": 1410.8,
+          "queue_age_frames": 0,
+          "start": 1223,
+          "first_to_start_frames": -1,
+          "creation_to_start_ms": 0.0145,
+          "build_ms": 2.7173,
+          "light_to_publish_ms": 956.747
+        },
+        {
+          "coord": [
+            -18,
+            -4,
+            -1
+          ],
+          "selected": [
+            1231
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6413,
+            2112,
+            -18,
+            -4,
+            -1
+          ],
+          "published": 1231,
+          "after_publication": [],
+          "total_ms": 964.554,
+          "queue_age_frames": 0,
+          "start": 1228,
+          "first_to_start_frames": -3,
+          "creation_to_start_ms": 0.0231,
+          "build_ms": 3.2169,
+          "light_to_publish_ms": 626.396
+        },
+        {
+          "coord": [
+            -18,
+            -4,
+            0
+          ],
+          "selected": [],
+          "radius": [
+            1224
+          ],
+          "identity": [
+            4,
+            6461,
+            2121,
+            -18,
+            -4,
+            0
+          ],
+          "published": 1230,
+          "after_publication": [],
+          "total_ms": 412.162,
+          "start": 1229,
+          "first_to_start_frames": 5,
+          "creation_to_start_ms": 0.0117,
+          "build_ms": 2.8462
+        },
+        {
+          "coord": [
+            -18,
+            -4,
+            8
+          ],
+          "selected": [
+            1238
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6529,
+            2161,
+            -18,
+            -4,
+            8
+          ],
+          "published": 1237,
+          "after_publication": [
+            1238
+          ],
+          "total_ms": 204.881,
+          "queue_age_frames": 0,
+          "start": 1236,
+          "first_to_start_frames": -2,
+          "creation_to_start_ms": 0.011,
+          "build_ms": 3.1649
+        },
+        {
+          "coord": [
+            -18,
+            -3,
+            5
+          ],
+          "selected": [],
+          "radius": [
+            1231
+          ],
+          "identity": [
+            4,
+            6469,
+            2136,
+            -18,
+            -3,
+            5
+          ],
+          "published": 1233,
+          "after_publication": [],
+          "total_ms": 344.877,
+          "missing": [
+            "built",
+            "started"
+          ]
+        },
+        {
+          "coord": [
+            -17,
+            -4,
+            -2
+          ],
+          "selected": [
+            1185,
+            1193
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6380,
+            2020,
+            -17,
+            -4,
+            -2
+          ],
+          "published": 1195,
+          "after_publication": [],
+          "total_ms": 2609.25,
+          "queue_age_frames": 0,
+          "start": 1184,
+          "first_to_start_frames": -1,
+          "creation_to_start_ms": 0.0207,
+          "build_ms": 2.5904,
+          "light_to_publish_ms": 2429.784
+        },
+        {
+          "coord": [
+            -17,
+            -4,
+            -1
+          ],
+          "selected": [
+            1202
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6214,
+            2028,
+            -17,
+            -4,
+            -1
+          ],
+          "published": 1205,
+          "after_publication": [],
+          "total_ms": 3362.57,
+          "queue_age_frames": 0,
+          "start": 1191,
+          "first_to_start_frames": -11,
+          "creation_to_start_ms": 0.0248,
+          "build_ms": 2.4876,
+          "light_to_publish_ms": 3188.518
+        },
+        {
+          "coord": [
+            -17,
+            -4,
+            6
+          ],
+          "selected": [
+            1210
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6315,
+            2064,
+            -17,
+            -4,
+            6
+          ],
+          "published": 1211,
+          "after_publication": [],
+          "total_ms": 1591.82,
+          "queue_age_frames": 0,
+          "start": 1205,
+          "first_to_start_frames": -5,
+          "creation_to_start_ms": 0.0247,
+          "build_ms": 2.5781,
+          "light_to_publish_ms": 1389.787
+        },
+        {
+          "coord": [
+            -17,
+            -4,
+            7
+          ],
+          "selected": [],
+          "radius": [
+            1185,
+            1193,
+            1202
+          ],
+          "identity": [
+            4,
+            6325,
+            2072,
+            -17,
+            -4,
+            7
+          ],
+          "published": 1213,
+          "after_publication": [],
+          "total_ms": 1081.01,
+          "start": 1209,
+          "first_to_start_frames": 24,
+          "creation_to_start_ms": 0.0139,
+          "build_ms": 2.4655,
+          "light_to_publish_ms": 664.567
+        },
+        {
+          "coord": [
+            -17,
+            -4,
+            8
+          ],
+          "selected": [
+            1218
+          ],
+          "radius": [
+            1210,
+            1218
+          ],
+          "identity": [
+            4,
+            6342,
+            2075,
+            -17,
+            -4,
+            8
+          ],
+          "published": 1218,
+          "after_publication": [],
+          "total_ms": 1719.68,
+          "queue_age_frames": 0,
+          "start": 1212,
+          "first_to_start_frames": 2,
+          "creation_to_start_ms": 0.0151,
+          "build_ms": 2.5355,
+          "light_to_publish_ms": 1374.732
+        },
+        {
+          "coord": [
+            -16,
+            -4,
+            -2
+          ],
+          "selected": [
+            1147
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6182,
+            1944,
+            -16,
+            -4,
+            -2
+          ],
+          "published": 1153,
+          "after_publication": [],
+          "total_ms": 2235.49,
+          "queue_age_frames": 0,
+          "start": 1144,
+          "first_to_start_frames": -3,
+          "creation_to_start_ms": 0.0226,
+          "build_ms": 2.7488,
+          "light_to_publish_ms": 2003.9959999999999
+        },
+        {
+          "coord": [
+            -16,
+            -4,
+            -1
+          ],
+          "selected": [
+            1157
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6044,
+            1960,
+            -16,
+            -4,
+            -1
+          ],
+          "published": 1163,
+          "after_publication": [],
+          "total_ms": 2822.06,
+          "queue_age_frames": 0,
+          "start": 1151,
+          "first_to_start_frames": -6,
+          "creation_to_start_ms": 0.0254,
+          "build_ms": 2.4592,
+          "light_to_publish_ms": 2613.916
+        },
+        {
+          "coord": [
+            -16,
+            -4,
+            6
+          ],
+          "selected": [
+            1166
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6110,
+            1985,
+            -16,
+            -4,
+            6
+          ],
+          "published": 1169,
+          "after_publication": [],
+          "total_ms": 1888.37,
+          "queue_age_frames": 0,
+          "start": 1161,
+          "first_to_start_frames": -5,
+          "creation_to_start_ms": 0.0249,
+          "build_ms": 2.5268,
+          "light_to_publish_ms": 1375.4409999999998
+        },
+        {
+          "coord": [
+            -16,
+            -4,
+            8
+          ],
+          "selected": [
+            1176
+          ],
+          "radius": [],
+          "identity": [
+            4,
+            6144,
+            2001,
+            -16,
+            -4,
+            8
+          ],
+          "published": 1174,
+          "after_publication": [
+            1176
+          ],
+          "total_ms": 1025.36,
+          "queue_age_frames": 0,
+          "start": 1169,
+          "first_to_start_frames": -7,
+          "creation_to_start_ms": 0.0147,
+          "build_ms": 2.4831,
+          "light_to_publish_ms": 916.9719999999999
+        },
+        {
+          "coord": [
+            -16,
+            -3,
+            5
+          ],
+          "selected": [],
+          "radius": [
+            1166
+          ],
+          "identity": [
+            4,
+            6087,
+            1984,
+            -16,
+            -3,
+            5
+          ],
+          "published": 1167,
+          "after_publication": [],
+          "total_ms": 1605.31,
+          "missing": [
+            "built",
+            "started"
+          ],
+          "light_to_publish_ms": 1498.346
+        },
+        {
+          "coord": [
+            -16,
+            -3,
+            6
+          ],
+          "selected": [],
+          "radius": [
+            1147,
+            1157
+          ],
+          "identity": [
+            4,
+            6115,
+            1986,
+            -16,
+            -3,
+            6
+          ],
+          "published": 1163,
+          "after_publication": [],
+          "total_ms": 158.33,
+          "missing": [
+            "built",
+            "started"
+          ]
+        }
+      ],
+      "invalid_radius": [
+        1176,
+        1238
+      ],
+      "moving_seconds": 24,
+      "moving_pass": false
+    }
+  },
+  "limitations": [
+    "Coordinates link observations to unique observed publications only. No admission timestamp inferred.",
+    "Three selected periods after publication. Missing worker spans for one selected GPU and three raw CPU coordinates. Original strict join failed."
+  ],
+  "next_action": "S4.02 -> A09 W38-W50. Trace bounded first admission and light scheduling for resident radius witnesses (CPU -17,-4,7 observed 24 frames before start). Capture missing worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "A09_complete": false
+}

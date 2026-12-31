@@ -1,0 +1,21 @@
+{
+  "id": "flint_and_steel",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "stone",
+      "count": 1
+    },
+    {
+      "id": "iron_ingot",
+      "count": 1
+    }
+  ],
+  "output": {
+    "id": "flint_and_steel",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Utility",
+  "seconds": 0
+}

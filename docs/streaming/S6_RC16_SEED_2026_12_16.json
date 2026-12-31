@@ -1,0 +1,77 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_LINEAR_RESULT_2026_12_16.json",
+    "sha256": "818a511514702b8886928d0f5efe2cdd9d0bd2dcd4ea88b19c45ea0958b01624",
+    "bytes": 4408
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "sha256": "121eae72c6e3de8db8a5fa89c039e6b42480090aede92774644d379d43d37fd3",
+      "bytes": 35046
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "chunk_lighting_propagation_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--sky-frontier"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "chunk_lighting_propagation_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--sky-frontier"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build\\desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(relight_result_install|chunk_lighting_propagation|light_(sync-noop|sync-neighbor|sync-halo|unknown-boundary|sparse-sky|sync-parity|edit-contract|edit-memory|six-faces))_test$",
+      "--output-on-failure",
+      "--no-tests=error",
+      "--timeout",
+      "180"
+    ]
+  ],
+  "logs": [
+    "before-build.log",
+    "before.log",
+    "after-build.log",
+    "after.log",
+    "ctest.log"
+  ],
+  "timeout": [
+    1800,
+    120,
+    1800,
+    120,
+    1200
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-seed",
+  "criteria": "Reuse contiguous local row indices and skip empty block flood only without emission above 1. Preserve all lazy material lookups for unknown evidence, partial slices, sky, RGB and block domains, six faces. Require unchanged oracle/counts, all 11 Release tests and GPU host parity where exercised. No GPU runtime claims."
+}

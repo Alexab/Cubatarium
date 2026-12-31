@@ -1,0 +1,97 @@
+{
+  "status": "PASS_SELECTED_ACTOR_BACKING_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTORS_2026_12_13.json",
+    "sha256": "9fd14a81847b60bdcd408433a62be6950c932f06ff031f3567adefc577348af6",
+    "bytes": 718
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_actors.py",
+    "sha256": "c19140566ac54c2c96133ce757c417e0786fd32f740707f83097e95749b8a0fa",
+    "bytes": 3950
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-actors-r1\\verification.json",
+    "sha256": "66522cd3db4faf4e11b4681339ad58a20fa2e271e243a567001c3c6389167a3d",
+    "bytes": 2651
+  },
+  "result": {
+    "phases": {
+      "menu": {
+        "bones": 0,
+        "bounds": 0,
+        "local_bytes": 0,
+        "matrices": 0,
+        "poses": 0,
+        "references": 0,
+        "selected_bytes": 0,
+        "shared_backing": 0,
+        "skeletons": 0,
+        "sources": 0,
+        "supported": true,
+        "visuals": 0
+      },
+      "in-game": {
+        "bones": 0,
+        "bounds": 1000,
+        "local_bytes": 3328,
+        "matrices": 0,
+        "poses": 2240,
+        "references": 0,
+        "selected_bytes": 6568,
+        "shared_backing": 0,
+        "skeletons": 5,
+        "sources": 0,
+        "supported": true,
+        "visuals": 16
+      },
+      "frame-60": {
+        "bones": 0,
+        "bounds": 1000,
+        "local_bytes": 3328,
+        "matrices": 0,
+        "poses": 2240,
+        "references": 0,
+        "selected_bytes": 6568,
+        "shared_backing": 0,
+        "skeletons": 5,
+        "sources": 0,
+        "supported": true,
+        "visuals": 16
+      },
+      "terminal": {
+        "bones": 5,
+        "bounds": 600,
+        "local_bytes": 2496,
+        "matrices": 448,
+        "poses": 1952,
+        "references": 8,
+        "selected_bytes": 6536,
+        "shared_backing": 1040,
+        "skeletons": 3,
+        "sources": 5,
+        "supported": true,
+        "visuals": 12
+      }
+    },
+    "legacy_pass": false,
+    "exit_code": 1,
+    "source": "21842938d575af22f12868377f4f36ea66a28c507856f17f06c04e556a9c677f",
+    "hashes": {
+      "actor\\config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+      "actor\\desktop-normal-shutdown.json": "c8e3c0d5c7da14fdb1acd4bb357de36144d383ccc617f220ec3f4b30cb32a07a",
+      "actor\\flight_sim_report.json": "44b2acd9f6286c13502743c9f00c44034e27f27bc255b3e97566c566d498f42d",
+      "actor\\legacy-gates.json": "c3be02d6bfe7acbf4f50f78abad9273a358ff74f6f674dd0553176585794a78e",
+      "actor\\movement_diagnostics.json": "25ae354bf10ba7d280cb3e558625672ee4e2ac2d875834403e33fa0bc15bc702",
+      "actor-domain\\flight-frame-60.json": "6df4b4451233aea18f812ab3998f909479f676fd6d3101be8e719eb1e370f4b6",
+      "actor-domain\\flight-in-game.json": "a199fc0f27043e4f8cfd309aba42f8769ccf46052e860d0804884742d0dac543",
+      "actor-domain\\flight-menu.json": "e9391ea8f38d1d3903e30cae78eda640e89cb6910d9ddf4b1fe24c4a0b63458a",
+      "actor-domain\\flight-terminal.json": "224078c5ed4b55ad0051f3a716a2f0f240b98d7664d8a898161d495f93e202a7",
+      "exit.json": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "launch.json": "5a4745fcb3129fd2791f0f7bee54a93c2e84e4c0c5426b0d51f554410c917b58",
+      "provenance.json": "eee286f1a3bd8fe0206d7ca33f63ac5d5684db5c1bc8056bac6d0ac5e697e1ce"
+    }
+  },
+  "scope": "Selected live visual buffers only. Count shared backing once across visuals. World cache not yet joined. Static scene legacy gates retained separately.",
+  "next_action": "S4.02 -> A09 W38-W50. Join world appearance cache and retained visual sources, address remaining renderer scratch, hierarchy/glTF, fallback and cold construction. Keep route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}

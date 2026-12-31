@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Core/CreatureBounds.h"
@@ -15,14 +16,7 @@
 namespace
 {
 
-void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_terrestrial_gate_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_terrestrial_gate_test"};
 
 void InstallSolid(cutum::UBlockDefinitionStorage &storage, cutum::BlockId id,
                   const std::string &name)

@@ -1,0 +1,261 @@
+{
+  "schema": "s5.04.legacy-loose-queue-gl.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_RELEASE_GL_PASS",
+  "package_status": "OPEN",
+  "plan": "docs/streaming/S5_04_LEGACY_LOOSE_FIELD_SLICE_2026_11_30.json",
+  "scope": "Windows Release standalone GL proof for legacy loose item admission, pending presentation, and preservation of the carrier-stamped equipment range. The same driver reran the prior first-person and icon controls.",
+  "driver": {
+    "target": "legacy_fp_item_field_driver_test",
+    "configuration": "Release",
+    "ctest_status": "PASS",
+    "ctest_seconds": 0.39,
+    "renderer": "AMD Radeon (TM) Graphics",
+    "gl_version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+    "compiled_git_sha": "163e0da19adf90989151ddca8f3f74a805f44e25",
+    "release_build_log": "build/desktop-msvc/s4-packed-alternate-finish/release-build-r2.log",
+    "compiled_sources_sha256": {
+      "CMakeLists.txt": "3b4f311fdf6d8836f07f41d1b143e0445e151be5f72816f179cdbc56b7151659",
+      "src/Test/LegacyFpItemFieldDriverTest.cpp": "da5b76fc5a9d3fd3551f42fa27481d742049856c2d2b0188a967d9e4f3fdaaa7",
+      "src/Test/LegacyLooseQueueFixture.h": "77993c005d45e1c52c18fbeae26f46bd1a2256aa471ce3068ce87268449aa9a0",
+      "src/World/Items/WorldItemSystem.cpp": "64e9f870b4993987c1262dc6b31e9f79d1f726263e7505708fab6ce3b6d2acb1",
+      "src/World/Items/WorldItemSystem.h": "f7ba8877d56a0533fb1b6a6e8beaf72a0827b1d538c3d73b13e4748528b19f29",
+      "src/Creatures/Visual/WornEquipmentDrawer.cpp": "fbc22ade7f91919380e2ca077a98ea9f2b6d00afe7a25e7f0f72c71bd5f0ac87",
+      "src/Creatures/Visual/CreatureDrawQueue.cpp": "01b0e7647f0419f37cf4a61c2adc946881cfa3af8433cd89599146af6b6dadb7",
+      "src/Creatures/Visual/CreatureDrawRequest.h": "366f64fd595e260201136c2107b4e861d887c94ba1dfe9b4cc0d732e576006be",
+      "src/Items/LegacyLooseItemDrawAudit.h": "5fe6afd8709daa6774452558b321e8a928b8de9dae110ed2bd1184807a1c89ce",
+      "src/Items/ItemSurfaceRenderer.cpp": "e6ed80f99c1059d30f760d0f90056abd2444f4c3417ac2a685bdd15df6e648d4",
+      "src/Items/ItemSurfaceRenderer.h": "3b1302f9082714dd04df36abd182d4f86e9d13552a6a069d731707841c971bdf",
+      "src/Render/Engine/CreatureDrawPass.cpp": "329bcb32c711e3503a3d13e1d42773ed26a8f5c64625e1a16498a68afaf2ce83",
+      "src/World/Core/World.cpp": "81cd66d3bce11db0af35369f2807d97d9507420e0579a69b768dc6416e200a17",
+      "src/Test/Native/ItemWorldVisualQa.h": "6a447b46907012b8b58c82dcea490f84c9e04053f6dae4da810002dfc90dd416",
+      "shaders/fshader_creature.glsl": "42d6e0a0974aac7d34842d2a42caa705931eb60c005c6495c2fe98bbab0c179d",
+      "shaders/fshader_fp_legacy_item.glsl": "0b10ae37bda5439d7e69c7a61c102e5137f09454939648162a3ece72489b9733"
+    },
+    "artifact_sha256": {
+      "build/desktop-msvc/s5-legacy-loose/driver-r2.json": "23605805fdbd4fb93ec28dd56f4604ff4ddf96a66741a05bd93ca2376faca74d",
+      "build/desktop-msvc/s5-legacy-loose/driver-r2.exe": "553408c9140369509f5b0ecc4b1bba1b2c5a9622f7454aa26d921eb155d0a64a",
+      "build/desktop-msvc/s4-packed-alternate-finish/release-build-r2.log": "42ae9cc457b4af073814fb927285bae0dd98abf7477143f961734ac9d6bb86c0",
+      "build/desktop-msvc/s5-legacy-loose/queue-and-fp-last-test-r2.log": "9648071f68136d8a86fd9b7ebf535fd92307b501e7772c3f96fb8000f1d75872"
+    }
+  },
+  "fixture": {
+    "authored_source_model": "models/items/raw_meat/_itemgen_reference",
+    "assets": "build/desktop-msvc/s5-legacy-loose/driver-assets-1599294913587600",
+    "asset_sha256": {
+      "model.gltf": "4d456562861c1c46162560374f16e804d09be88e4a7891ce4de431feb18b791c",
+      "model.bin": "9720a6eb3d6345d148560a587b1d6a2a6783eef0e363dae8e4a5db1b66a1ef15",
+      "textures/diffuse.png": "068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e",
+      "definitions/raw_meat.json": "94d60518c52eb2ff0e15d4548892d36239aa6c7502cd98f34c0e0e0e76ab2a9b",
+      "queue-control-definitions/legacy_queue_head.json": "f2a6bd2b01569cb616f4ad71022806db5d8bede486602d4608823bb412878368"
+    },
+    "identity": "The driver loads the previous published legacy model under a local catalog. Its held, worn and loose control paths use the same three indexed source primitives."
+  },
+  "queue_controls": {
+    "actual": {
+      "body_instances": [
+        117702748912615424,
+        117702748912615425
+      ],
+      "draws": {
+        "ambient_issues": 3,
+        "carrier_issues": 6,
+        "carrier_packed": 15,
+        "culled_issues": 0,
+        "held_requests": 3,
+        "pending_incarnation": 1,
+        "pending_issues": 3,
+        "pending_ready": false,
+        "pending_revision": 0,
+        "pending_state": 1,
+        "worn_requests": 3
+      },
+      "provider": {
+        "culled_demand": false,
+        "culled_events": 0,
+        "trace": [
+          "[SceneLightSample] world_epoch=1 frame_epoch=0 consumer=item consumer_identity=117702748912615424 velocity=(0.000000,0.000000,0.000000) cell=(4,4,4) coord=(0,0,0) physical=1 resident=0 state=1 ready=0 sky=0 block_light=0 field_incarnation=1 field_revision=0"
+        ],
+        "visible_demand": true,
+        "visible_events": 1
+      },
+      "scope": "actual provider/queue/world binder, controlled carrier stamp; native carrier selection and pose stay open",
+      "status": "PASS"
+    },
+    "visible_pending": "The real world provider trace is Transient with ready=false and field incarnation 1/revision 0. The trace prints zero channels for absent packed data. The queue and actual GL shader separately witnessed the ambient fallback pair [0,0] for all three issued draws.",
+    "culled": "The second physical body's identity appears in zero provider events, obtains no light-sample demand lease, and contributes no issued draw. The test retains three pending draws and six equipment draws.",
+    "carrier": "An independent standalone physical computation certifies the open-sky pair [15,0]. Its normalized pair [1,0] is stamped on real held and worn requests before the loose submission. All six equipment draws retain the carrier pair on the actual world shader. This isolates preservation of the stamped range and binder."
+  },
+  "legacy_fp_and_icon_regression": {
+    "source": "same Release GL driver, isolated managers and ordinary legacy model",
+    "first_person_rows": [
+      {
+        "hand": "right",
+        "phase": "baseline",
+        "issued_primitives": 3,
+        "program": 9,
+        "restored_program": 3,
+        "actual_uniform": 1.0,
+        "rgba": [
+          192,
+          128,
+          64,
+          255
+        ],
+        "matched_pixels": 3,
+        "baseline_rgb_match": true
+      },
+      {
+        "hand": "right",
+        "phase": "wrong_intensity",
+        "issued_primitives": 3,
+        "program": 9,
+        "restored_program": 3,
+        "actual_uniform": 0.25,
+        "rgba": [
+          102,
+          66,
+          30,
+          255
+        ],
+        "matched_pixels": 3,
+        "baseline_rgb_match": false
+      },
+      {
+        "hand": "right",
+        "phase": "restored",
+        "issued_primitives": 3,
+        "program": 9,
+        "restored_program": 3,
+        "actual_uniform": 1.0,
+        "rgba": [
+          192,
+          128,
+          64,
+          255
+        ],
+        "matched_pixels": 3,
+        "baseline_rgb_match": true
+      },
+      {
+        "hand": "right",
+        "phase": "studio",
+        "issued_primitives": 3,
+        "program": 3,
+        "restored_program": 3,
+        "actual_uniform": null,
+        "rgba": [
+          192,
+          128,
+          64,
+          255
+        ],
+        "matched_pixels": 3,
+        "baseline_rgb_match": true
+      },
+      {
+        "hand": "left",
+        "phase": "baseline",
+        "issued_primitives": 3,
+        "program": 9,
+        "restored_program": 3,
+        "actual_uniform": 1.0,
+        "rgba": [
+          192,
+          128,
+          64,
+          255
+        ],
+        "matched_pixels": 3,
+        "baseline_rgb_match": true
+      },
+      {
+        "hand": "left",
+        "phase": "wrong_intensity",
+        "issued_primitives": 3,
+        "program": 9,
+        "restored_program": 3,
+        "actual_uniform": 0.25,
+        "rgba": [
+          102,
+          66,
+          30,
+          255
+        ],
+        "matched_pixels": 3,
+        "baseline_rgb_match": false
+      },
+      {
+        "hand": "left",
+        "phase": "restored",
+        "issued_primitives": 3,
+        "program": 9,
+        "restored_program": 3,
+        "actual_uniform": 1.0,
+        "rgba": [
+          192,
+          128,
+          64,
+          255
+        ],
+        "matched_pixels": 3,
+        "baseline_rgb_match": true
+      },
+      {
+        "hand": "left",
+        "phase": "studio",
+        "issued_primitives": 3,
+        "program": 3,
+        "restored_program": 3,
+        "actual_uniform": null,
+        "rgba": [
+          192,
+          128,
+          64,
+          255
+        ],
+        "matched_pixels": 3,
+        "baseline_rgb_match": true
+      }
+    ],
+    "gui_icon": {
+      "rgba": [
+        192,
+        128,
+        64,
+        255
+      ],
+      "matched_pixels": 3,
+      "program": 12,
+      "preceding_world_program": 9,
+      "preceding_world_intensity": 0.25
+    },
+    "existing_separate_actual_FP_native": {
+      "certificate": "docs/streaming/S5_04_LEGACY_FP_FIELD_NATIVE_ACCEPTANCE_2026_11_30.json",
+      "sha256": "3b47d7f8cad73c1791c1e29bbb7c6a7d40fdea22f46b18ca6209498b459c5e14"
+    }
+  },
+  "storage_layout": {
+    "measured_bytes": {
+      "audit_scope_stack": 24,
+      "audit_tls_pointer": 8,
+      "draw_request_inline": 216,
+      "draw_sample_stack": 40,
+      "scope": "selected-body observer is opt-in; no new draw-request or renderer member",
+      "selected_body_audit_inline": 200,
+      "selected_primitive_audit_inline": 248
+    },
+    "logical_observer_elements": {
+      "one_selected_body": 200,
+      "three_used_primitive_elements": 744
+    },
+    "ownership": "The existing TLS pointer keeps its 8-byte footprint. CreatureDrawRequest remains 216 bytes and its declaration is unchanged from the preregistration source. The sample result is an ephemeral 40-byte local. The opt-in actual world observer owns one selected-body shell and the witnessed primitive backing for its Paint. Three used primitive elements account for 744 bytes before capacity or allocator overhead.",
+    "unmeasured": "Actual vector capacity and allocator overhead, temporary JSON values and their Paint-to-capture overlap, and process-wide E12 composition."
+  },
+  "remaining": [
+    "The two positive native legacy loose rooms and the native default-binding control still await execution.",
+    "Native carrier sample selection, independent natural pose, scene depth, occlusion, physical cargo, and additional consumers/backends remain open.",
+    "The nine historical modern pending draws retain their separate original fail status.",
+    "Full S5.04 remains open."
+  ]
+}

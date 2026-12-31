@@ -1,0 +1,94 @@
+{
+  "status": "PASS_J31_NATIVE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J31_NATIVE_2026_12_12.json",
+    "sha256": "83f58a30d688cb7d1891bec1e878ab048e989da00950308fef3c6bd8f693163b",
+    "bytes": 3342
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j31-native-r1\\verification.json",
+    "sha256": "c8ec67c276c421eeadce08a97d8571c1206d1c1ef04e6498dd68bdbc52ae5e85",
+    "bytes": 5445
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j31_native.py",
+    "sha256": "6ece375417a5f2ea6e4e28314e81562ec50c34627ed5fdbfe81cdd33b5b29a51",
+    "bytes": 5250
+  },
+  "result": {
+    "runs": {
+      "signed": {
+        "seconds": 51.261622199992416,
+        "smoke": "UNTESTED",
+        "untested": [
+          "route",
+          "inspection",
+          "visual",
+          "fixture_opaque_depth",
+          "performance"
+        ]
+      },
+      "lease": {
+        "seconds": 50.61988040000142,
+        "smoke": "UNTESTED",
+        "untested": [
+          "route",
+          "inspection",
+          "visual",
+          "fixture_opaque_depth",
+          "performance"
+        ]
+      }
+    },
+    "capacity": {
+      "actual_current_successor": true,
+      "automatic_readmission": true,
+      "limit": 1024,
+      "refused_intent_retained": true
+    },
+    "signed_pairs": 6,
+    "reentry_modes": 3,
+    "lease": {
+      "completed": 1,
+      "outside_active": false,
+      "outside_cpu": false,
+      "outside_dirty": true,
+      "outside_successor_published": true,
+      "protected_active": true,
+      "protected_cpu": true,
+      "protected_dirty": false,
+      "protected_published_without_reschedule": true
+    },
+    "retained": {
+      "pressure_keys": 257,
+      "turns": 20,
+      "builds": 257,
+      "dirty": 0,
+      "original_edges": 2,
+      "explicit_retirement": 255,
+      "coalescing": 5,
+      "admission": 3,
+      "retry_raa": 4,
+      "same_key": 4
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j30-desktop-r1\\postcommit-witness.json",
+    "sha256": "244b3fd3de730f15c6f1351c2b3c21158913d31b9a209055616bb04f76652e21",
+    "bytes": 653
+  },
+  "gate": {
+    "id": "J31",
+    "gate": "Final actual native signed-slice saturation/current successor and retained accepted lease/eviction/reentry controls;original full S6 matrix remains mandatory"
+  },
+  "argument": [
+    "Two sequential Release probes on J30 executable. Signed -3/+2 saturation, reentry and protected lease, cancellation, overflow and actual publications. Retain J27 pressure and explicit retirement. No S6 or global smoke acceptance."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j31-native-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J31_NATIVE"
+  },
+  "A05_cases_complete": 31,
+  "J31_complete": true,
+  "next_action": "S4.02 -> A05 -> P4 -> J32. Independent mapping of all 32 cases and committed witnesses. Retain broader smoke UNTESTED for S6; A06 next after A05 acceptance."
+}

@@ -1,0 +1,197 @@
+version: 3
+id: bread
+atlas_size: 256
+texels_per_metre: 370
+triangle_budget: 600
+presentation:
+  carry_euler_deg: [0.0, 0.0, 0.0]
+  carry_right_grip: [0.142055, 0.013832, 0.045877]
+  carry_left_grip: [-0.142055, 0.013832, 0.045877]
+  tp_euler_deg:
+  - -65
+  - 0
+  - 0
+  right_grip:
+  - 0
+  - -0.02
+  - 0
+  left_grip:
+  - 0
+  - -0.02
+  - 0
+  fp_euler_deg:
+  - -26
+  - 0
+  - -20
+  fp_scale: 0.45
+  fp_hand_offset:
+  - -0.04
+  - 0.12
+  - 0
+materials:
+  crust:
+    color:
+    - 174
+    - 113
+    - 49
+    pattern: food
+  score:
+    color:
+    - 230
+    - 190
+    - 122
+    pattern: plain
+  score_shadow:
+    color:
+    - 130
+    - 75
+    - 35
+    pattern: food
+parts:
+- name: loaf
+  material: crust
+  shape: revolve
+  profile:
+  - - -0.06
+    - 0.09
+  - - -0.02
+    - 0.14
+  - - 0.045
+    - 0.135
+  - - 0.09
+    - 0.095
+  sides: 8
+  offset:
+  - 0
+  - 0
+  - 0
+  scale:
+  - 1.25
+  - 1
+  - 0.8
+- name: score0_rim
+  material: score_shadow
+  shape: extrude
+  contour:
+  - - -0.009
+    - -0.0015
+  - - 0.009
+    - -0.0015
+  - - 0.009
+    - 0.0015
+  - - -0.009
+    - 0.0015
+  depth: 0.095
+  offset:
+  - -0.065
+  - 0.0915
+  - 0
+  rotation:
+  - 0
+  - -22
+  - 0
+- name: score0_crumb
+  material: score
+  shape: extrude
+  contour:
+  - - -0.005
+    - -0.001
+  - - 0.005
+    - -0.001
+  - - 0.005
+    - 0.001
+  - - -0.005
+    - 0.001
+  depth: 0.095
+  offset:
+  - -0.065
+  - 0.093
+  - 0
+  rotation:
+  - 0
+  - -22
+  - 0
+- name: score1_rim
+  material: score_shadow
+  shape: extrude
+  contour:
+  - - -0.009
+    - -0.0015
+  - - 0.009
+    - -0.0015
+  - - 0.009
+    - 0.0015
+  - - -0.009
+    - 0.0015
+  depth: 0.095
+  offset:
+  - 0
+  - 0.0915
+  - 0
+  rotation:
+  - 0
+  - -22
+  - 0
+- name: score1_crumb
+  material: score
+  shape: extrude
+  contour:
+  - - -0.005
+    - -0.001
+  - - 0.005
+    - -0.001
+  - - 0.005
+    - 0.001
+  - - -0.005
+    - 0.001
+  depth: 0.095
+  offset:
+  - 0
+  - 0.093
+  - 0
+  rotation:
+  - 0
+  - -22
+  - 0
+- name: score2_rim
+  material: score_shadow
+  shape: extrude
+  contour:
+  - - -0.009
+    - -0.0015
+  - - 0.009
+    - -0.0015
+  - - 0.009
+    - 0.0015
+  - - -0.009
+    - 0.0015
+  depth: 0.095
+  offset:
+  - 0.065
+  - 0.0915
+  - 0
+  rotation:
+  - 0
+  - -22
+  - 0
+- name: score2_crumb
+  material: score
+  shape: extrude
+  contour:
+  - - -0.005
+    - -0.001
+  - - 0.005
+    - -0.001
+  - - 0.005
+    - 0.001
+  - - -0.005
+    - 0.001
+  depth: 0.095
+  offset:
+  - 0.065
+  - 0.093
+  - 0
+  rotation:
+  - 0
+  - -22
+  - 0

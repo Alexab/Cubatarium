@@ -1,0 +1,162 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.world-retry-progress.v1",
+  "status": "PASS_SCOPED_WORLD_RETRY_DEPENDENCY_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "aad397f875bfd55f30027ba236c005e6fe3905a5",
+  "source_sha256": "a96c9d0b09515d093aad07e84d2918e943fec273a228eae437205b2d7433a0b5",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M04_II_B03_WORLD_WRITERS_CONTRACT_2026_12_04.json",
+    "size_bytes": 14527,
+    "sha256": "d2928ea47575c0334556f968fd7037be95e198fddb009ff9bd866d4c340eea02"
+  },
+  "isolation_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_PREFIX_ISOLATION_2026_12_04.json",
+    "size_bytes": 2758,
+    "sha256": "1e8502b46e50f0207394cb0c0a547cc5c12ca34517e28b046b0eaeb34e125768"
+  },
+  "refusal_map": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_REFUSAL_MAP_2026_12_04.json",
+    "size_bytes": 4211,
+    "sha256": "aafdbd1d22a2d5df78fd53aaf310cc078381979fa740561d0e3141a154775934"
+  },
+  "prior_M04_I_certificate": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json",
+    "size_bytes": 9280,
+    "sha256": "caa522c0cade4f66d7b30a0e807f76572238aa8bba9930f4e6f503952375f49d"
+  },
+  "prior_M04_I_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/checkpoint-r1/n14-m04-i-acceptance.json",
+    "schema": "a05-n14-m04-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N14_M04_I_COMMON_BIRTH_SOURCE"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/checkpoint-r1/b03-world-retry-acceptance.json",
+    "schema": "b03-world-retry-committed-progress.v1",
+    "status": "PASS_COMMITTED_SCOPED_WORLD_RETRY_DEPENDENCY_B03_OPEN"
+  },
+  "accepted_increment": "Actual World record/range retry dependency. Record node and dirty admission are prepared before authoritative emerge/mirror/telemetry commit;pending-light copies coverage and prepares new scan/dirty/current settlement invalidations/emerge before publishing coverage. Refusal keeps previous accepted coverage/data/intent and exact original retry succeeds. No new per-record/instance fields or heap owners. Full high-level writer provenance,all mapped World/MarkRelit branches and B03 final gates remain required.",
+  "historical_original_baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r4\\isolated-baseline-outcome.json",
+    "sha256": "ea725441508b81fb13682e286b173a22511d4f03e3bccdd2e1767efa5f7b5e42",
+    "bytes": 364446
+  },
+  "current_isolated_set": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\isolated-positive-outcome.json",
+    "sha256": "b3a4dbbab03ac1659f73b39e0dee84dd6f59361d94eba4187cc90a528fb8ea25",
+    "bytes": 364296
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/source-freeze.json",
+    "size_bytes": 337053,
+    "sha256": "deb4bf779cd953549da002677399eb37e3e90d3d4251549af2dd90d6367566b5"
+  },
+  "current_routes": {
+    "writers": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\affected-writers-r1\\outcome.json",
+      "sha256": "8cf3d495267c9d3a1d4d255efdf6e8bc7ce82e3d5293d4df05d0782ca03f6d9b",
+      "bytes": 336240
+    },
+    "common": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\affected-common-r1\\outcome.json",
+      "sha256": "3c485525a13c1baae227663a3f56be53319289f92373ab00f6cdc6e3c21aed4e",
+      "bytes": 336233
+    },
+    "world": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\affected-world-r1\\outcome.json",
+      "sha256": "e3c0ed87b3ca3c9b5bb5ff16dcee092fe3a0d0c29c32a497e99e4fcf6449472e",
+      "bytes": 336170
+    },
+    "root": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\affected-root-r1\\outcome.json",
+      "sha256": "c9fa9deac64c3301c88b645c47f3ead9dae1075b58c24758d0e808eff64ef164",
+      "bytes": 336164
+    },
+    "emerge": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\affected-emerge-r1\\outcome.json",
+      "sha256": "9032ea4d1e3fbb3cb84ddaad539c9f8dbfb94fd5ca5e805853cf723a67739c3b",
+      "bytes": 335754
+    },
+    "pending": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\affected-pending-r1\\review.json",
+      "sha256": "92e201e5cf0032eecb94ee5a043fc93d955f2c93338e76667744d5186d70a6b3",
+      "bytes": 336593
+    },
+    "air": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\affected-air-r1\\outcome.json",
+      "sha256": "e3f03e63f262572f3957b57d019a56d39fca46eb924873273ab8b0589f4b6f96",
+      "bytes": 335788
+    },
+    "light": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-ii-b03-world-writers-execution-r5\\affected-light-r1\\outcome.json",
+      "sha256": "7945106c6e044c3b3ec994220b335e3dae9146c5b88cc8f7941a8cea97ee116f",
+      "bytes": 335795
+    }
+  },
+  "pending_checker_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/affected-pending-r1/outcome.json",
+    "size_bytes": 335789,
+    "sha256": "f6dcf26a67a4984d496a1591b7476fa727f342e0ca5961779c69b048617d28a3"
+  },
+  "pending_exact_endpoint_review": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/affected-pending-r1/review.json",
+    "size_bytes": 336593,
+    "sha256": "92e201e5cf0032eecb94ee5a043fc93d955f2c93338e76667744d5186d70a6b3"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/independent-verification.json",
+    "size_bytes": 225554,
+    "sha256": "5a1f1b55e591a9774b9f4f5ae7ab5cd818099fff4c01f28b9a6d6a53d91d1c34"
+  },
+  "independent_reader_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/independent-reader-r1/outcome.json",
+    "size_bytes": 670089,
+    "sha256": "ec4edd7599a322cbeeb2041a64817c7a15897e6ff2e31420c3b1147427984dbe"
+  },
+  "metrics": {
+    "positive_processes_each_source": 8,
+    "original_prefixes_each_source": 83,
+    "original_genuine_failed_prefixes": 11,
+    "current_failed_prefixes": 0,
+    "same_original_request_multisets": true,
+    "same_fixture_old_and_new": true,
+    "optional_cache_refusal_fallbacks_each_source": 4,
+    "affected_routes": 8,
+    "physical_node_bytes": 304,
+    "physical_sentinel_bytes": 304,
+    "fixed_store_source_bytes": 200,
+    "new_per_record_fields": 0,
+    "world_bytes": 19600,
+    "world_coallocated_bytes": 19616,
+    "raw_refs_verified": 793,
+    "scope": "World record/range retry dependency only;not complete C02 or B03",
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N14_cases": "3/8",
+  "N14_phases": "1/3",
+  "M04_cases": "2/8",
+  "M04_phases": "1/3",
+  "C02_retry_dependency_proven": true,
+  "C02_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "whole_N_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "limitations": [
+    "Actual World/MarkRelit semantic owner/input/protocol association and remaining C02/no-op proof still required before full B03.",
+    "Native actual focus/settled/dark drawable/publication branches not run in this dependency increment.",
+    "304-byte allocator claim remains current Windows MSVC host only;full B06 supported-ABI gating still required.",
+    "Complete original M04/N14/A-V/S0-S6 requirements and thresholds remain."
+  ],
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8;N13 full8 and M01-M03 accepted,N14 remains3/8,phase1/3;M04.I B01/B02 remains2/8,phase1/3. B03 World retry dependency proven only with scoped committed progress witness:8 fresh-process positive scenarios and83 actual original allocation cutoffs at unchanged original production reproduce11 genuine consistency/retry FAIL;identical fixture at corrected source passes all83. Actual ordinary refusal and exception propagation observed separately;4 real optional environment-cache fallback refusals complete normally on each source. Same original allocation request multisets;only2 production files changed. Emerge stages actual record and dirty work before map/mirror/telemetry commit;pending-light stages coverage copy/new scan/current invalidations and emerge before coverage publication,retaining previous accepted work on refusal. Eight current affected Release routes and independent793-artifact reader PASS;pending endpoint checker used a wrong stdout label,original exit0 and exact original OK label reviewed without rerun,checker FAIL preserved. Actual304-byte node/sentinel,fixed source200,world19600/coallocated19616 and root construction/refusal/query results unchanged. NEXT continue full original B03 real invoking owner/input/protocol association and all5 World+6 MarkRelit branches,C01/C03-C06 plus complete C02/no-op/current-producer proof;required real Flat/Full native branches still OPEN. Then B04 actual4 intents/default scheduler/refusal/replay,B05 coordinator/publication/debt/neighbor/diagnostic,B06 lifecycle/ABI/byte,B07 final14 current routes,B08 full M04. This dependency receipt does not accept C02,B03,full M04/N14 or another card/package. Full M05-M08,N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no new agents."
+}

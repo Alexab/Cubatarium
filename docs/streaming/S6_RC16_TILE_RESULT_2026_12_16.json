@@ -1,0 +1,53 @@
+{
+  "status": "REJECT_TILED_DISPATCH_PARITY_PASS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_TILE_2026_12_16.json",
+    "sha256": "5db71e0f19f11f9da942091404b82373a056216a115fdc87869cea60f19238ae",
+    "bytes": 2547
+  },
+  "restored": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+    "sha256": "3895abd00444e909afd36d745b85f21a9cb98bfb0c35eca75f7388e5e34bc55a",
+    "bytes": 7734
+  },
+  "rejected_patch": "diff --git a/src/World/Lighting/GpuLightTransport.cpp b/src/World/Lighting/GpuLightTransport.cpp\nindex c34ef95bc..01ab8304b 100644\n--- a/src/World/Lighting/GpuLightTransport.cpp\n+++ b/src/World/Lighting/GpuLightTransport.cpp\n@@ -72,9 +72,20 @@ void gather(uint i, inout uvec2 brightest) {\n  brightest=max(brightest,uvec2(v&15u,v>>4u));\n }\n void main() {\n- uint i=gl_GlobalInvocationID.x;\n  uint plane=shape.x*shape.y;\n- if(i>=plane*shape.z) return;\n+ uint i, x, y;\n+ // Full sections dispatch one 16x8 slab per group. No per-cell\n+ // division by the runtime domain width or height on that path.\n+ if(gl_NumWorkGroups.y>1u) {\n+  x=gl_WorkGroupID.x*16u+(gl_LocalInvocationIndex&15u);\n+  y=gl_WorkGroupID.y*8u+(gl_LocalInvocationIndex>>4u);\n+  i=x+shape.x*y+plane*gl_WorkGroupID.z;\n+ } else {\n+  i=gl_GlobalInvocationID.x;\n+  if(i>=plane*shape.z) return;\n+  x=i%shape.x;\n+  y=(i/shape.x)%shape.y;\n+ }\n  uint seed=seeds[i], cost=material[i];\n  if(cost==0u || seed==255u) {\n   next_light[i]=seed;\n@@ -82,7 +93,6 @@ void main() {\n  }\n  // All incoming edges to this cell have the same attenuation.\n  // Take the maximum per channel before subtracting the cost.\n- uint x=i%shape.x, y=(i/shape.x)%shape.y;\n  uvec2 brightest=uvec2(0u);\n  if(x>0u) gather(i-1u,brightest);\n  if(x+1u<shape.x) gather(i+1u,brightest);\n@@ -147,11 +157,17 @@ void main() {\n   work.scratch_bytes = uint64_t(bytes) * 4;\n   // Max light 15, each edge costs >=1: 14 hops suffice; pass 15 settles all\n   // positive paths and starts from immutable seeds on every new calculation.\n+  // With the cell cap and both aligned axes, every group dimension\n+  // is below the GL minimum limit of 65535. Y=1 selects linear indexing.\n+  const bool tiled = input.width % 16 == 0 && input.height % 8 == 0 && input.height >= 16;\n   for (unsigned pass = 0; pass < 15; ++pass)\n   {\n     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, resources.buffers[pass == 0 ? 0 : 2 + (pass & 1)]);\n     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, resources.buffers[3 - (pass & 1)]);\n-    glDispatchCompute((cells + 127) / 128, 1, 1);\n+    if (tiled)\n+      glDispatchCompute(input.width / 16, input.height / 8, input.depth);\n+    else\n+      glDispatchCompute((cells + 127) / 128, 1, 1);\n     DispatchCount.fetch_add(1, std::memory_order_relaxed);\n     ++work.dispatches;\n     glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);\n",
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-tile\\before-build.log",
+      "sha256": "831122cd6ca9b3b5805b0c3be3395f1e1787bf95732067de34880c0b7bc822bb",
+      "bytes": 208
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-tile\\before43.log",
+      "sha256": "63b8b24ad7d4bb0702902ebbe2943ef4be37d8ec7fc0073c549aa9980abebf0f",
+      "bytes": 1291
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-tile\\before33.log",
+      "sha256": "6ee767260c1626d8cf24079006bd7701bb60b24242f7834a12c09aedb96e3f67",
+      "bytes": 1293
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-tile\\after-build.log",
+      "sha256": "ad0e72173a1c4cd481fd6d9ea974eedfebad5daad37f37e10c98f56859d07b31",
+      "bytes": 233
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-tile\\after43.log",
+      "sha256": "e61afd0e25d624c2fab1b661e58cf92988bf2dd41a05ed950563209fa3ed25f2",
+      "bytes": 1291
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-tile\\after33.log",
+      "sha256": "9c3a2378becc7bce8a31e87bf125055342b67550978c3d479ba9b879f14d77b9",
+      "bytes": 1292
+    }
+  ],
+  "drivers": {
+    "before43.log": "desktop_owner=no_context_cpu_fallback PASS\nGPU: AMD Radeon (TM) Graphics GL: 4.3.0 Core Profile Context 26.12.1.261116\nsnapshot_phase=0 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=1 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=2 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=3 targets=2 padded_cells=16000 GPU PASS\nsnapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\ndesktop_owner=gpu PASS\ngpu_transport_memory cells=65536 host_peak=327758 gpu_buffer_bytes=1048576 after_release=0\ngpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=950467 result=45029 retired=0\ndense_snapshot targets=36 repeats=9 median_ms=11.9344\ndense cells=17 sky_only=0 profile=0 repeats=1 median_ms=0.7384\ndense cells=3933 sky_only=0 profile=0 repeats=1 median_ms=0.6442\ndense cells=819200 sky_only=0 profile=0 repeats=9 median_ms=9.9568\ndense cells=17 sky_only=1 profile=0 repeats=1 median_ms=0.406\ndense cells=3933 sky_only=1 profile=0 repeats=1 median_ms=0.7011\ndense cells=819200 sky_only=1 profile=0 repeats=9 median_ms=11.0664\ndense cells=3933 sky_only=0 profile=1 repeats=1 median_ms=0.8008\ndense cells=3933 sky_only=0 profile=2 repeats=1 median_ms=0.3643\ndense cells=819200 sky_only=1 profile=3 repeats=9 median_ms=9.7372\n",
+    "before33.log": "desktop_owner=no_context_cpu_fallback PASS\nGPU: AMD Radeon (TM) Graphics GL: 3.3.0 Core Profile Context 26.12.1.261116\nsnapshot_phase=0 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=1 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=2 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=3 targets=2 padded_cells=16000 GPU PASS\nsnapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\ndesktop_owner=gpu PASS\ngpu_transport_memory cells=65536 host_peak=329198 gpu_buffer_bytes=1048576 after_release=0\ngpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=951907 result=45029 retired=0\ndense_snapshot targets=36 repeats=9 median_ms=12.2706\ndense cells=17 sky_only=0 profile=0 repeats=1 median_ms=0.5952\ndense cells=3933 sky_only=0 profile=0 repeats=1 median_ms=0.3128\ndense cells=819200 sky_only=0 profile=0 repeats=9 median_ms=10.6592\ndense cells=17 sky_only=1 profile=0 repeats=1 median_ms=0.4438\ndense cells=3933 sky_only=1 profile=0 repeats=1 median_ms=0.6239\ndense cells=819200 sky_only=1 profile=0 repeats=9 median_ms=10.5969\ndense cells=3933 sky_only=0 profile=1 repeats=1 median_ms=0.6965\ndense cells=3933 sky_only=0 profile=2 repeats=1 median_ms=0.3284\ndense cells=819200 sky_only=1 profile=3 repeats=9 median_ms=9.7877\n",
+    "after43.log": "desktop_owner=no_context_cpu_fallback PASS\nGPU: AMD Radeon (TM) Graphics GL: 4.3.0 Core Profile Context 26.12.1.261116\nsnapshot_phase=0 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=1 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=2 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=3 targets=2 padded_cells=16000 GPU PASS\nsnapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\ndesktop_owner=gpu PASS\ngpu_transport_memory cells=65536 host_peak=327758 gpu_buffer_bytes=1048576 after_release=0\ngpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=950467 result=45029 retired=0\ndense_snapshot targets=36 repeats=9 median_ms=12.2599\ndense cells=17 sky_only=0 profile=0 repeats=1 median_ms=0.7031\ndense cells=3933 sky_only=0 profile=0 repeats=1 median_ms=0.389\ndense cells=819200 sky_only=0 profile=0 repeats=9 median_ms=11.2907\ndense cells=17 sky_only=1 profile=0 repeats=1 median_ms=0.8927\ndense cells=3933 sky_only=1 profile=0 repeats=1 median_ms=0.641\ndense cells=819200 sky_only=1 profile=0 repeats=9 median_ms=10.7267\ndense cells=3933 sky_only=0 profile=1 repeats=1 median_ms=0.949\ndense cells=3933 sky_only=0 profile=2 repeats=1 median_ms=0.7283\ndense cells=819200 sky_only=1 profile=3 repeats=9 median_ms=10.1909\n",
+    "after33.log": "desktop_owner=no_context_cpu_fallback PASS\nGPU: AMD Radeon (TM) Graphics GL: 3.3.0 Core Profile Context 26.12.1.261116\nsnapshot_phase=0 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=1 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=2 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=3 targets=2 padded_cells=16000 GPU PASS\nsnapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\ndesktop_owner=gpu PASS\ngpu_transport_memory cells=65536 host_peak=329534 gpu_buffer_bytes=1048576 after_release=0\ngpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=952243 result=45029 retired=0\ndense_snapshot targets=36 repeats=9 median_ms=12.0475\ndense cells=17 sky_only=0 profile=0 repeats=1 median_ms=0.7282\ndense cells=3933 sky_only=0 profile=0 repeats=1 median_ms=0.4559\ndense cells=819200 sky_only=0 profile=0 repeats=9 median_ms=11.1948\ndense cells=17 sky_only=1 profile=0 repeats=1 median_ms=1.3224\ndense cells=3933 sky_only=1 profile=0 repeats=1 median_ms=0.5295\ndense cells=819200 sky_only=1 profile=0 repeats=9 median_ms=13.678\ndense cells=3933 sky_only=0 profile=1 repeats=1 median_ms=0.9607\ndense cells=3933 sky_only=0 profile=2 repeats=1 median_ms=0.4851\ndense cells=819200 sky_only=1 profile=3 repeats=9 median_ms=9.9474\n"
+  },
+  "scope": "Both actual GL contexts, checked against independent CPU for each trial, 15 dispatches and one readback. Descriptive timing only."
+}

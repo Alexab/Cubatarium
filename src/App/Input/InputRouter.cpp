@@ -1,28 +1,40 @@
 #include "App/Input/InputRouter.h"
 
-#include "App/Application.h"
+#include "App/IUApplicationState.h"
+#include "App/Input/PlayerBindings.h"
+#include "App/InventoryDragController.h"
+#include "App/Navigation/ScreenNavigator.h"
+#include "App/OverlayManager.h"
 #include "App/Settings/AppState.h"
+#include "App/Settings/UiSettings.h"
+#include "Creatures/Core/Creature.h"
 #include "Game/GameSession.h"
-#include "Game/ModePolicy.h"
-#include "Game/WorldGameMode.h"
 #include "Game/Inventory/HotbarInput.h"
 #include "Game/Inventory/SlotInteraction.h"
+#include "Game/ModePolicy.h"
+#include "Game/WorldGameMode.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
+#include "Gui/Screens/CharacterSheetScreen.h"
 #include "Gui/Screens/ConsoleScreen.h"
+#include "Gui/Screens/CraftingScreen.h"
+#include "Gui/Screens/CreativePaletteScreen.h"
+#include "Gui/Screens/InGameHudScreen.h"
 #include "Gui/Screens/MainMenuScreen.h"
+#include "Gui/Screens/WorldGenPaletteScreen.h"
+#include "Gui/Widgets/GuiPopupMenu.h"
 #include "Gui/Widgets/GuiWidget.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "World/Core/World.h"
+#include "World/Items/WorldItemSystem.h"
 #ifndef __ANDROID__
 #include "App/Platform/CursorCapture.h"
 #include "App/Platform/WindowManager.h"
 #include <GLFW/glfw3.h>
 #else
-#include "App/Platform/GlfwKeyCompat.h"
+#include "Core/Platform/GlfwKeyCompat.h"
 #endif
-#include <cctype>
 
 namespace cutum
 {
@@ -41,19 +53,349 @@ UWindowManager *GetWindowManager(GLFWwindow *window)
 }
 #endif
 
-bool KeyNameIs(const std::string &Name, int glfwKey)
+bool KeyNameIs(const std::string &name, int glfwKey)
 {
-  if (Name == "grave")
+  return glfwKey >= 0 && PlayerBindings::KeyCode(name) == glfwKey;
+}
+
+bool RouteInGameHotbarKey(IUApplicationState &app, int key, int mods,
+                          const GuiKeyEvent &event)
+{
+  auto *session = app.GetGameSessionPtr();
+  const int hotbarSlot = PrimaryHotbarIndexFromGlfwKey(key);
+  if (hotbarSlot < 0 || !session)
   {
-    return glfwKey == GLFW_KEY_GRAVE_ACCENT;
+    return false;
   }
-  if (Name.size() == 1)
+  if ((mods & GLFW_MOD_ALT) != 0)
   {
-    const char c = static_cast<char>(std::tolower(Name[0]));
-    if (c >= 'a' && c <= 'z')
+    return true;
+  }
+  auto &overlays = app.GetOverlays();
+  if (overlays.IsOpen(OverlayId::CharacterSheet) && overlays.CharacterSheet())
+  {
+    if (overlays.CharacterSheet()->IsEditingText())
     {
-      return glfwKey == GLFW_KEY_A + (c - 'a');
+      return app.GetGuiPtr()->RouteKey(event);
     }
+    size_t source = 0;
+    const auto &drag = app.GetDragController();
+    if (overlays.CharacterSheet()->PickBackpackSlot(drag.GetCursorX(),
+                                                    drag.GetCursorY(), source))
+    {
+      const auto entry = session->GetHotbarEntryRef(source / 10, source % 10);
+      SlotAddress from;
+      from.surface = SlotSurface::Hotbar;
+      from.bar = source / 10;
+      from.slot = source % 10;
+      SlotAddress to;
+      to.surface = SlotSurface::Hotbar;
+      to.bar = session->GetActiveHotbarRow();
+      to.slot = static_cast<size_t>(hotbarSlot);
+      session->BeginDragFromSlot(from, entry);
+      session->DropOnSlot(to);
+      return true;
+    }
+  }
+  session->OnPrimaryHotbarKey(hotbarSlot);
+  return true;
+}
+
+bool RouteInGamePressKey(IUApplicationState &app, int key, int mods,
+                         const GuiKeyEvent &event)
+{
+  auto &overlays = app.GetOverlays();
+  auto *world = app.GetWorldPtr();
+  auto *geometry = app.GetGeometryPtr();
+  auto *session = app.GetGameSessionPtr();
+  const UiSettings &ui = app.GetUiSettings();
+
+  if (key == GLFW_KEY_ESCAPE)
+  {
+    // If spectating after a non-Hardcore Survival death, Esc brings back the
+    // DeathScreen so the player can respawn instead of being soft-locked (S-3).
+    if (overlays.IsDeathSpectating() && world && world->IsPlayerDead() &&
+        !world->IsHardcoreDead())
+    {
+      overlays.SetDeathSpectating(false);
+      bool syncCursor = false;
+      overlays.UpdateDeathOverlay(world, syncCursor);
+      app.ClearGameplayKeyboard();
+      app.SyncCursorVisibility();
+      return true;
+    }
+    if (overlays.IsOpen(OverlayId::Death))
+    {
+      app.OpenMenuFromGame();
+      return true;
+    }
+    const OverlayEscapeResult escape = overlays.HandleEscapeKey();
+    if (escape.ClearGameplayKeys)
+    {
+      app.ClearGameplayKeyboard();
+    }
+    if (escape.ClearGuiInput && app.GetGuiPtr())
+    {
+      app.GetGuiPtr()->ClearInputState();
+    }
+    if (escape.SyncCursor)
+    {
+      app.SyncCursorVisibility();
+    }
+    if (escape.OpenMainMenu)
+    {
+      app.OpenMenuFromGame();
+    }
+    return true;
+  }
+
+  const bool consoleOpen = overlays.IsOpen(OverlayId::Console);
+  if (!consoleOpen && key == GLFW_KEY_LEFT_ALT)
+  {
+#ifndef __ANDROID__
+    const bool nextFree = !app.IsFreeCursor();
+    app.SetFreeCursor(nextFree);
+    if (nextFree)
+    {
+      if (geometry)
+      {
+        geometry->ShowTransientMessage(
+            app.GetGuiPtr()->Tr("Free cursor | Alt to resume mouse look"),
+            2.5f);
+      }
+      if (auto *wm = GetWindowManager(app.GetWindowPtr()))
+      {
+        wm->ResetGameplayMouseCapture();
+      }
+      if (world && app.GetWindowPtr())
+      {
+        double x = 0.0;
+        double y = 0.0;
+        glfwGetCursorPos(app.GetWindowPtr(), &x, &y);
+        double fbX = x;
+        double fbY = y;
+        CursorWindowToFramebuffer(app.GetWindowPtr(), x, y, fbX, fbY);
+        if (auto camera = world->GetCurrentUserCamera())
+        {
+          camera->ResetMouseMove(fbX, fbY);
+        }
+      }
+    }
+    else
+    {
+      app.RecaptureMouseForLook();
+    }
+    app.SyncCursorVisibility();
+#endif
+    return true;
+  }
+
+  // DeathScreen blocks all other in-game hotkeys & overlays (closes Hardcore bypass S-5).
+  if (overlays.IsOpen(OverlayId::Death))
+  {
+    return true;
+  }
+
+  if (!consoleOpen && key == GLFW_KEY_F1)
+  {
+    overlays.ToggleControlsHelp();
+    return true;
+  }
+
+  // Open Console/Chat only when closed: never close while typing inside so
+  // physical 'grave' ('Ё'/'ё' on Russian layout), 'T', and '/' type normally!
+  if (!consoleOpen && KeyNameIs(ui.ConsoleKey, key))
+  {
+    bool clearKeys = false;
+    overlays.ToggleConsole(app.GetGuiPtr(), clearKeys);
+    if (clearKeys)
+    {
+      app.ClearGameplayKeyboard();
+    }
+    app.SyncCursorVisibility();
+    return true;
+  }
+
+  if (!consoleOpen && KeyNameIs(ui.ChatKey, key))
+  {
+    bool clearKeys = false;
+    overlays.OpenConsoleWithPrefix(app.GetGuiPtr(), "", true, clearKeys);
+    if (clearKeys)
+    {
+      app.ClearGameplayKeyboard();
+    }
+    app.SyncCursorVisibility();
+    return true;
+  }
+
+  if (!consoleOpen && key == GLFW_KEY_SLASH)
+  {
+    bool clearKeys = false;
+    overlays.OpenConsoleWithPrefix(app.GetGuiPtr(), "/", true, clearKeys);
+    if (clearKeys)
+    {
+      app.ClearGameplayKeyboard();
+    }
+    app.SyncCursorVisibility();
+    return true;
+  }
+
+  if (!consoleOpen && key == GLFW_KEY_F5 && world)
+  {
+    if (auto cam = world->GetCurrentUserCamera())
+    {
+      cam->CyclePerspective();
+      if (geometry)
+      {
+        geometry->ShowTransientMessage(cam->GetViewController().ViewLabel(*cam),
+                                       1.5);
+      }
+    }
+    return true;
+  }
+
+  if (!consoleOpen && world && (key == GLFW_KEY_Q || key == GLFW_KEY_E))
+  {
+    if (auto cam = world->GetCurrentUserCamera())
+    {
+      bool assigned = false;
+      for (const auto &binding : PlayerBindings::Bindings)
+      {
+        if (binding.key != &UiSettings::DropKey &&
+            KeyNameIs(ui.*binding.key, key))
+        {
+          assigned = true;
+        }
+      }
+      if (cam->IsIsometricProjection() && !assigned)
+      {
+        cam->SnapIsoCameraYaw(key == GLFW_KEY_Q ? -1 : 1);
+        return true;
+      }
+    }
+  }
+
+  if (KeyNameIs(ui.DropKey, key) &&
+      UInputRouter::RouteItemAction(app, PlayerItemAction::DropOne))
+  {
+    return true;
+  }
+
+  if (!consoleOpen && KeyNameIs(ui.PaletteKey, key))
+  {
+    if (session && world &&
+        ModePolicy::AllowsCreativePalette(world->GetGameMode()))
+    {
+      session->OpenPlayerWindow(4);
+    }
+    else if (geometry)
+    {
+      geometry->ShowTransientMessage("Catalog is available in Creative", 2.f);
+    }
+    return true;
+  }
+
+  if (!consoleOpen && KeyNameIs(ui.CraftKey, key))
+  {
+    app.OpenCraftingScreen();
+    return true;
+  }
+
+  if (!consoleOpen && KeyNameIs(ui.InventoryKey, key))
+  {
+    UInputRouter::ToggleInventory(app);
+    return true;
+  }
+
+  if (!consoleOpen && KeyNameIs(ui.WorldGenKey, key))
+  {
+    if (!overlays.IsOpen(OverlayId::WorldGen) && world &&
+        !ModePolicy::AllowsWorldDebugKeys(world->GetGameMode(), ui.DebugTools))
+    {
+      if (geometry)
+      {
+        geometry->ShowTransientMessage("World generation is Creative-only",
+                                       2.f);
+      }
+      return true;
+    }
+    if (overlays.IsOpen(OverlayId::WorldGen))
+    {
+      overlays.CloseOverlay(OverlayId::WorldGen);
+      app.GetGuiPtr()->ClearInputState();
+    }
+    else
+    {
+      overlays.OpenWorldGen();
+    }
+    app.SyncCursorVisibility();
+    return true;
+  }
+
+  if (!consoleOpen && KeyNameIs(ui.CharacterKey, key))
+  {
+    overlays.ToggleCharacterSheet(app.GetGuiPtr());
+    app.SyncCursorVisibility();
+    return true;
+  }
+
+  if (consoleOpen && (key == GLFW_KEY_ENTER || key == GLFW_KEY_KP_ENTER) &&
+      overlays.Console())
+  {
+    const bool closeAfter = overlays.Console()->ShouldCloseAfterSubmit();
+    overlays.Console()->SubmitCommand();
+    if (closeAfter)
+    {
+      overlays.CloseOverlay(OverlayId::Console);
+      app.GetGuiPtr()->ClearInputState();
+      app.ClearGameplayKeyboard();
+      app.SyncCursorVisibility();
+    }
+    return true;
+  }
+
+  if (!consoleOpen && RouteInGameHotbarKey(app, key, mods, event))
+  {
+    return true;
+  }
+  return false;
+}
+
+bool RouteMainMenuEscape(IUApplicationState &app)
+{
+  if (app.GetProgressScreen())
+  {
+    app.ScheduleShowMainMenu();
+    return true;
+  }
+  if (auto *menu = app.GetMainMenuScreen();
+      menu && menu->IsQuitConfirmationVisible())
+  {
+    menu->ShowQuitConfirmation(false);
+    return true;
+  }
+  if (app.GetMenuSubview() != MenuSubview::Main)
+  {
+    if (auto *screen =
+            app.GetGuiPtr() ? app.GetGuiPtr()->GetScreen() : nullptr)
+    {
+      if (screen->OnCancelRequested())
+      {
+        return true;
+      }
+    }
+    app.GetScreenNavigator().ShowMainMenu();
+    return true;
+  }
+  if (app.HasWorldSession())
+  {
+    app.RequestEnterGame();
+    return true;
+  }
+  if (auto *menu = app.GetMainMenuScreen())
+  {
+    menu->ShowQuitConfirmation(true);
+    return true;
   }
   return false;
 }
@@ -72,16 +414,166 @@ GuiKeyEvent UInputRouter::MakeGuiKeyEvent(int key, int action, int mods)
   return event;
 }
 
-bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
+bool UInputRouter::RouteItemAction(IUApplicationState &app,
+                                   PlayerItemAction action)
 {
+  auto *world = app.GetWorldPtr();
+  if (app.GetState() != AppState::InGame || !world)
+  {
+    return false;
+  }
+  auto *actor = world->GetControlledCreature();
+  if (!actor)
+  {
+    return false;
+  }
+  auto &physics = world->GetItemSystem();
+  auto *session = app.GetGameSessionPtr();
+  const bool blocked = app.GetOverlays().IsAnyOpen() || world->IsPlayerDead() ||
+                       (session && session->IsDragging());
+  if (action == PlayerItemAction::CancelThrow ||
+      action == PlayerItemAction::ReleaseThrow)
+  {
+    if (actor->ThrowCharge <= 0)
+    {
+      return false;
+    }
+    PlayerAimRay aim;
+    if (action == PlayerItemAction::ReleaseThrow && !blocked &&
+        world->GetPlayerAimRay(aim))
+    {
+      physics.Release(*world, *actor, world->GetPlayerAimDirectionFromEye(aim));
+    }
+    else
+    {
+      physics.CancelCharge(*actor);
+    }
+    return true;
+  }
+  if (blocked)
+  {
+    return false;
+  }
+  if (action == PlayerItemAction::DropOne)
+  {
+    if (!session)
+    {
+      return false;
+    }
+    session->DiscardInventory();
+    return true;
+  }
+  PlayerAimRay aim;
+  if (!world->GetPlayerAimRay(aim))
+  {
+    return false;
+  }
+  std::string reason;
+  const bool ok = action == PlayerItemAction::Grab
+                      ? physics.Grab(*world, *actor, aim, reason)
+                      : physics.BeginThrow(*world, *actor, reason);
+  if (!ok && app.GetGeometryPtr())
+  {
+    app.GetGeometryPtr()->ShowTransientMessage(reason, 2.f);
+  }
+  return true;
+}
 
-  GuiKeyEvent event = MakeGuiKeyEvent(key, action, mods);
+bool UInputRouter::RoutePhysicalActions(IUApplicationState &app, int key,
+                                        int action)
+{
+  const UiSettings &ui = app.GetUiSettings();
+  if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+  {
+    return RouteItemAction(app, PlayerItemAction::CancelThrow);
+  }
+  if (KeyNameIs(ui.ThrowKey, key) && action != GLFW_REPEAT)
+  {
+    return RouteItemAction(app, action == GLFW_PRESS
+                                    ? PlayerItemAction::BeginThrow
+                                    : PlayerItemAction::ReleaseThrow);
+  }
+  if (action == GLFW_PRESS && KeyNameIs(ui.GrabKey, key))
+  {
+    return RouteItemAction(app, PlayerItemAction::Grab);
+  }
+  return false;
+}
 
-  if (app.World && app.World->IsHardcoreDead() && !app.DeathScreenOpen)
+void UInputRouter::ToggleInventory(IUApplicationState &app)
+{
+  auto &overlays = app.GetOverlays();
+  if (app.GetState() != AppState::InGame ||
+      overlays.IsOpen(OverlayId::Console) ||
+      overlays.IsOpen(OverlayId::Death) ||
+      overlays.IsOpen(OverlayId::ItemLab))
+  {
+    return;
+  }
+  if (overlays.IsOpen(OverlayId::CharacterSheet) ||
+      overlays.IsOpen(OverlayId::Palette))
+  {
+    overlays.CloseOverlay(OverlayId::CharacterSheet);
+    overlays.CloseOverlay(OverlayId::Palette);
+    app.SyncCursorVisibility();
+  }
+  else if (auto *session = app.GetGameSessionPtr();
+           session && app.GetWorldPtr())
+  {
+    RouteItemAction(app, PlayerItemAction::CancelThrow);
+    session->OpenPlayerWindow(
+        app.GetWorldPtr()->GetGameMode() == WorldGameMode::Creative ? 4 : 0);
+  }
+  app.GetGuiPtr()->ClearInputState();
+}
+
+bool UInputRouter::RouteKey(IUApplicationState &app, int key, int action,
+                            int mods)
+{
+  const GuiKeyEvent event = MakeGuiKeyEvent(key, action, mods);
+  auto &overlays = app.GetOverlays();
+  auto *world = app.GetWorldPtr();
+
+  if (app.GetState() == AppState::InGame && action == GLFW_PRESS &&
+      key == GLFW_KEY_F8 && (mods & GLFW_MOD_CONTROL) != 0)
+  {
+    if (overlays.IsOpen(OverlayId::ItemLab) ||
+        (world && ModePolicy::AllowsWorldDebugKeys(
+                      world->GetGameMode(), app.GetUiSettings().DebugTools)))
+    {
+      app.ToggleItemLab();
+    }
+    return true;
+  }
+  if (overlays.IsOpen(OverlayId::ItemLab))
   {
     if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
     {
-      app.SaveIfNeededAndProceed([&app]() { app.ReturnToMainMenu(); });
+      app.ToggleItemLab();
+    }
+    else
+    {
+      app.GetGuiPtr()->RouteKey(event);
+    }
+    return true;
+  }
+  if (key != GLFW_KEY_ESCAPE && overlays.IsOpen(OverlayId::CharacterSheet) &&
+      overlays.CharacterSheet() && overlays.CharacterSheet()->IsSearchFocused())
+  {
+    overlays.CharacterSheet()->RouteTextKey(event);
+    return true;
+  }
+  if (key != GLFW_KEY_ESCAPE && overlays.IsOpen(OverlayId::Crafting) &&
+      overlays.Crafting() && overlays.Crafting()->IsSearchFocused())
+  {
+    overlays.Crafting()->RouteTextKey(event);
+    return true;
+  }
+  if (world && world->IsHardcoreDead() && !overlays.IsOpen(OverlayId::Death))
+  {
+    if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
+    {
+      app.ScheduleReturnToMainMenu();
       return true;
     }
     const bool spectatorCameraKey =
@@ -92,419 +584,71 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
     return !spectatorCameraKey;
   }
 
-  if (action == GLFW_PRESS && app.State == AppState::InGame)
-  {
-    if (key == GLFW_KEY_ESCAPE)
-    {
-      if (app.ConsoleOpen && app.ConsoleScreen && app.ConsoleScreen->IsPopupOpen())
-      {
-        if (app.OverlayPopup)
-        {
-          app.OverlayPopup->Close();
-        }
-        return true;
-      }
-      if (app.ConsoleOpen)
-      {
-        app.ScreenNav.CloseConsoleOverlay();
-        return true;
-      }
-      if (app.PaletteOpen)
-      {
-        app.ScreenNav.CloseInventoryPalette();
-        return true;
-      }
-      if (app.WorldGenOpen)
-      {
-        app.ScreenNav.CloseWorldGenOverlay();
-        return true;
-      }
-      if (app.CharacterSheetOpen)
-      {
-        app.CharacterSheetOpen = false;
-        if (app.CharacterSheetScreen)
-        {
-          app.CharacterSheetScreen->SetVisible(false);
-        }
-        app.GuiContext->ClearInputState();
-        app.SyncCursorVisibility();
-        return true;
-      }
-      if (app.SurvivalInventoryOpen)
-      {
-        app.SurvivalInventoryOpen = false;
-        if (app.SurvivalInventoryScreen)
-        {
-          app.SurvivalInventoryScreen->SetVisible(false);
-        }
-        app.GuiContext->ClearInputState();
-        app.SyncCursorVisibility();
-        return true;
-      }
-      if (app.CraftingOpen)
-      {
-        app.CraftingOpen = false;
-        if (app.CraftingScreen)
-        {
-          app.CraftingScreen->SetVisible(false);
-        }
-        app.GuiContext->ClearInputState();
-        app.SyncCursorVisibility();
-        return true;
-      }
-      if (app.AnvilOpen)
-      {
-        app.AnvilOpen = false;
-        if (app.AnvilScreen)
-        {
-          app.AnvilScreen->SetVisible(false);
-        }
-        app.GuiContext->ClearInputState();
-        app.SyncCursorVisibility();
-        return true;
-      }
-      app.ReturnToMainMenu();
-      return true;
-    }
-    if (!app.ConsoleOpen && key == GLFW_KEY_LEFT_ALT)
-    {
-#ifndef __ANDROID__
-      app.FreeCursor = !app.FreeCursor;
-      if (app.FreeCursor)
-      {
-        if (auto *wm = GetWindowManager(app.Window))
-        {
-          wm->ResetGameplayMouseCapture();
-        }
-        if (app.World && app.Window)
-        {
-          double x = 0.0;
-          double y = 0.0;
-          glfwGetCursorPos(app.Window, &x, &y);
-          double fb_x = x;
-          double fb_y = y;
-          CursorWindowToFramebuffer(app.Window, x, y, fb_x, fb_y);
-          if (auto camera = app.World->GetCurrentUserCamera())
-          {
-            camera->ResetMouseMove(fb_x, fb_y);
-          }
-        }
-      }
-      else
-      {
-        app.RecaptureMouseForLook();
-      }
-      app.SyncCursorVisibility();
-#endif
-      return true;
-    }
-    if (KeyNameIs(app.Ui.ConsoleKey, key))
-    {
-      app.ConsoleOpen = !app.ConsoleOpen;
-#if defined(__ANDROID__)
-      if (app.ConsoleOpen && app.HudScreen)
-      {
-        app.HudScreen->ReleaseTouchCaptures();
-      }
-#endif
-      if (app.ConsoleScreen)
-      {
-        app.ConsoleScreen->SetVisible(app.ConsoleOpen);
-      }
-      if (app.ConsoleOpen)
-      {
-        app.ClearGameplayKeyboard();
-        app.SuppressConsoleToggleChar = true;
-      }
-      else
-      {
-        app.SuppressConsoleToggleChar = false;
-        app.GuiContext->ClearInputState();
-      }
-      app.SyncCursorVisibility();
-      return true;
-    }
-    if (!app.ConsoleOpen && key == GLFW_KEY_F5 && app.World)
-    {
-      if (auto cam = app.World->GetCurrentUserCamera())
-      {
-        cam->CyclePerspective();
-        if (app.Geometry)
-        {
-          app.Geometry->ShowTransientMessage(
-              cam->GetViewController().ViewLabel(*cam), 1.5);
-        }
-      }
-      return true;
-    }
-    if (!app.ConsoleOpen && app.World &&
-        (key == GLFW_KEY_Q || key == GLFW_KEY_E))
-    {
-      if (auto cam = app.World->GetCurrentUserCamera())
-      {
-        if (cam->IsIsometricProjection())
-        {
-          cam->SnapIsoCameraYaw(key == GLFW_KEY_Q ? -1 : 1);
-          return true;
-        }
-      }
-    }
-    if (!app.ConsoleOpen && KeyNameIs(app.Ui.PaletteKey, key))
-    {
-      if (!app.World ||
-          !ModePolicy::AllowsCreativePalette(app.World->GetGameMode()))
-      {
-        if (app.Geometry)
-        {
-          app.Geometry->ShowTransientMessage(
-              "Creative palette is not available in Survival mode", 2.5);
-        }
-        return true;
-      }
-      const bool sameTabOpen = app.PaletteOpen && app.PaletteScreen &&
-                               app.PaletteScreen->GetActiveMainTab() == 0;
-      if (sameTabOpen)
-      {
-        app.PaletteOpen = false;
-        if (app.PaletteScreen)
-        {
-          app.PaletteScreen->SetVisible(false);
-        }
-        app.GuiContext->ClearInputState();
-      }
-      else
-      {
-        app.PaletteOpen = true;
-        app.WorldGenOpen = false;
-        if (app.WorldGenScreen)
-        {
-          app.WorldGenScreen->SetVisible(false);
-        }
-        if (app.PaletteScreen)
-        {
-          app.PaletteScreen->OpenWithMainTab(0);
-        }
-      }
-#if defined(__ANDROID__)
-      if (app.PaletteOpen && app.HudScreen)
-      {
-        app.HudScreen->ReleaseTouchCaptures();
-      }
-#endif
-      app.SyncCursorVisibility();
-      return true;
-    }
-    if (!app.ConsoleOpen && KeyNameIs(app.Ui.InventoryKey, key))
-    {
-      const bool allowCreativePalette = app.World &&
-                                         ModePolicy::AllowsCreativePalette(
-                                             app.World->GetGameMode());
-
-      // Survival mode: InventoryKey toggles backpack UI.
-      if (!allowCreativePalette)
-      {
-        if (app.SurvivalInventoryOpen)
-        {
-          app.SurvivalInventoryOpen = false;
-          if (app.SurvivalInventoryScreen)
-          {
-            app.SurvivalInventoryScreen->SetVisible(false);
-          }
-          app.GuiContext->ClearInputState();
-        }
-        else
-        {
-          app.SurvivalInventoryOpen = true;
-          app.PaletteOpen = false;
-          app.WorldGenOpen = false;
-          if (app.PaletteScreen)
-          {
-            app.PaletteScreen->SetVisible(false);
-          }
-          if (app.WorldGenScreen)
-          {
-            app.WorldGenScreen->SetVisible(false);
-          }
-          if (app.SurvivalInventoryScreen)
-          {
-            app.SurvivalInventoryScreen->SetVisible(true);
-          }
-        }
-        app.SyncCursorVisibility();
-        return true;
-      }
-
-      // Creative mode: InventoryKey toggles the creative palette.
-      if (app.PaletteOpen)
-      {
-        app.PaletteOpen = false;
-        if (app.PaletteScreen)
-        {
-          app.PaletteScreen->SetVisible(false);
-        }
-        app.GuiContext->ClearInputState();
-      }
-      else
-      {
-        app.PaletteOpen = true;
-        app.WorldGenOpen = false;
-        if (app.WorldGenScreen)
-        {
-          app.WorldGenScreen->SetVisible(false);
-        }
-        if (app.PaletteScreen)
-        {
-          // Restore last main tab (default Blocks on first open).
-          app.PaletteScreen->SetVisible(true);
-        }
-      }
-#if defined(__ANDROID__)
-      if (app.PaletteOpen && app.HudScreen)
-      {
-        app.HudScreen->ReleaseTouchCaptures();
-      }
-#endif
-      app.SyncCursorVisibility();
-      return true;
-    }
-    if (!app.ConsoleOpen && KeyNameIs(app.Ui.WorldGenKey, key))
-    {
-      app.WorldGenOpen = !app.WorldGenOpen;
-      if (app.WorldGenOpen)
-      {
-        app.PaletteOpen = false;
-        app.CharacterSheetOpen = false;
-        if (app.PaletteScreen)
-        {
-          app.PaletteScreen->SetVisible(false);
-        }
-        if (app.CharacterSheetScreen)
-        {
-          app.CharacterSheetScreen->SetVisible(false);
-        }
-      }
-      else
-      {
-        app.GuiContext->ClearInputState();
-      }
-      if (app.WorldGenScreen)
-      {
-        app.WorldGenScreen->SetVisible(app.WorldGenOpen);
-      }
-      app.SyncCursorVisibility();
-      return true;
-    }
-    if (!app.ConsoleOpen && KeyNameIs(app.Ui.CharacterKey, key))
-    {
-      app.CharacterSheetOpen = !app.CharacterSheetOpen;
-      if (app.CharacterSheetOpen)
-      {
-        app.PaletteOpen = false;
-        app.WorldGenOpen = false;
-        if (app.PaletteScreen)
-        {
-          app.PaletteScreen->SetVisible(false);
-        }
-        if (app.WorldGenScreen)
-        {
-          app.WorldGenScreen->SetVisible(false);
-        }
-      }
-      else
-      {
-        app.GuiContext->ClearInputState();
-      }
-      if (app.CharacterSheetScreen)
-      {
-        app.CharacterSheetScreen->SetVisible(app.CharacterSheetOpen);
-      }
-      app.SyncCursorVisibility();
-      return true;
-    }
-    if (app.ConsoleOpen && key == GLFW_KEY_ENTER && app.ConsoleScreen)
-    {
-      app.ConsoleScreen->SubmitCommand();
-      return true;
-    }
-    if (!app.ConsoleOpen)
-    {
-      const int hotbarSlot = PrimaryHotbarIndexFromGlfwKey(key);
-      if (hotbarSlot >= 0 && app.GameSession)
-      {
-        if ((mods & GLFW_MOD_ALT) != 0)
-        {
-          return true;
-        }
-        app.GameSession->OnPrimaryHotbarKey(hotbarSlot);
-        return true;
-      }
-    }
-  }
-
-  if (action == GLFW_PRESS && app.State == AppState::MainMenu &&
-      key == GLFW_KEY_ESCAPE)
-  {
-    if (app.MainMenuScreen && app.MainMenuScreen->IsQuitConfirmationVisible())
-    {
-      app.MainMenuScreen->ShowQuitConfirmation(false);
-      return true;
-    }
-    if (app.MenuSubview != MenuSubview::Main)
-    {
-      app.ScreenNav.ShowMainMenu();
-      return true;
-    }
-    if (app.HasWorldSession())
-    {
-      app.RequestEnterGame();
-      return true;
-    }
-    if (app.MainMenuScreen)
-    {
-      app.MainMenuScreen->ShowQuitConfirmation(true);
-      return true;
-    }
-  }
-
-  if (app.State == AppState::InGame && app.ConsoleOpen && app.ConsoleScreen)
-  {
-    if (KeyNameIs(app.Ui.ConsoleKey, key))
-    {
-      return true;
-    }
-    app.ConsoleScreen->RouteKey(event);
-    return true;
-  }
-
-  if (app.GuiContext->RouteKey(event))
+  if (RoutePhysicalActions(app, key, action))
   {
     return true;
   }
-  return false;
-
+  if (action == GLFW_PRESS && app.GetState() == AppState::InGame &&
+      RouteInGamePressKey(app, key, mods, event))
+  {
+    return true;
+  }
+  if (action == GLFW_PRESS && app.GetState() == AppState::MainMenu &&
+      key == GLFW_KEY_ESCAPE && RouteMainMenuEscape(app))
+  {
+    return true;
+  }
+  if (app.GetState() == AppState::InGame &&
+      overlays.IsOpen(OverlayId::Console) && overlays.Console())
+  {
+    // Clear stale toggle-char suppression on subsequent key presses so dead
+    // keys never swallow the first character typed into the console.
+    if (action == GLFW_PRESS)
+    {
+      overlays.SetSuppressConsoleToggleChar(false);
+    }
+    overlays.Console()->RouteKey(event);
+    return true;
+  }
+  return app.GetGuiPtr()->RouteKey(event);
 }
 
-bool UInputRouter::RouteChar(UApplication &app, unsigned int codepoint)
+bool UInputRouter::RouteChar(IUApplicationState &app, unsigned int codepoint)
 {
-
-  if (app.State == AppState::InGame && app.ConsoleOpen && app.ConsoleScreen)
+  auto &overlays = app.GetOverlays();
+  if (overlays.IsOpen(OverlayId::ItemLab))
   {
-    if (app.SuppressConsoleToggleChar)
-    {
-      app.SuppressConsoleToggleChar = false;
-      return true;
-    }
-    app.ConsoleScreen->RouteChar(GuiCharEvent{codepoint});
+    app.GetGuiPtr()->RouteChar(GuiCharEvent{codepoint});
     return true;
   }
-  app.SuppressConsoleToggleChar = false;
-  return app.GuiContext->RouteChar(GuiCharEvent{codepoint});
-
+  if (app.GetState() == AppState::InGame &&
+      overlays.IsOpen(OverlayId::Console) && overlays.Console())
+  {
+    if (overlays.IsSuppressConsoleToggleChar())
+    {
+      overlays.SetSuppressConsoleToggleChar(false);
+      return true;
+    }
+    overlays.Console()->RouteChar(GuiCharEvent{codepoint});
+    return true;
+  }
+  if (overlays.IsOpen(OverlayId::CharacterSheet) && overlays.CharacterSheet() &&
+      overlays.CharacterSheet()->IsSearchFocused())
+  {
+    return overlays.CharacterSheet()->RouteTextChar(GuiCharEvent{codepoint});
+  }
+  if (overlays.IsOpen(OverlayId::Crafting) && overlays.Crafting() &&
+      overlays.Crafting()->IsSearchFocused())
+  {
+    return overlays.Crafting()->RouteTextChar(GuiCharEvent{codepoint});
+  }
+  overlays.SetSuppressConsoleToggleChar(false);
+  return app.GetGuiPtr()->RouteChar(GuiCharEvent{codepoint});
 }
 
-bool UInputRouter::RouteMouseButton(UApplication &app, int button, bool pressed, int x, int y, int pointer_id)
+bool UInputRouter::RouteMouseButton(IUApplicationState &app, int button,
+                                    bool pressed, int x, int y, int pointer_id)
 {
-
   GuiMouseEvent event;
   event.X = x;
   event.Y = y;
@@ -513,44 +657,83 @@ bool UInputRouter::RouteMouseButton(UApplication &app, int button, bool pressed,
                  : button == GLFW_MOUSE_BUTTON_MIDDLE ? GuiMouseButton::Middle
                                                       : GuiMouseButton::Left;
   event.Pressed = pressed;
-
-  if (app.PaletteOpen && app.PaletteScreen && event.Button == GuiMouseButton::Left)
+  auto &overlays = app.GetOverlays();
+  if (overlays.IsOpen(OverlayId::ItemLab))
   {
-    app.PaletteScreen->SetPointerPressed(pressed);
-  }
-  if (app.WorldGenOpen && app.WorldGenScreen && event.Button == GuiMouseButton::Left)
-  {
-    app.WorldGenScreen->SetPointerPressed(pressed);
-  }
-
-  if (app.State == AppState::InGame)
-  {
-    app.DragCursorX = x;
-    app.DragCursorY = y;
-    if (event.Button == GuiMouseButton::Left && !pressed)
+    if (pressed)
     {
-      if ((app.GameSession && app.GameSession->IsDragging()) ||
-          app.OverlayPressedWidget || app.HasAnyOverlayCapture())
+      app.GetGuiPtr()->RouteMouseDown(event);
+    }
+    else
+    {
+      app.GetGuiPtr()->RouteMouseUp(event);
+    }
+    return true;
+  }
+#ifndef __ANDROID__
+  if (auto *win = app.GetWindowPtr())
+  {
+    if (glfwGetKey(win, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
+        glfwGetKey(win, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS)
+    {
+      event.Mods |= GLFW_MOD_SHIFT;
+    }
+    if (glfwGetKey(win, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS ||
+        glfwGetKey(win, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS)
+    {
+      event.Mods |= GLFW_MOD_CONTROL;
+    }
+  }
+#endif
+
+  if (overlays.Palette() &&
+      (overlays.IsOpen(OverlayId::Palette) || !pressed) &&
+      event.Button == GuiMouseButton::Left)
+  {
+    overlays.Palette()->SetPointerPressed(pressed);
+  }
+  auto *session = app.GetGameSessionPtr();
+  if (app.GetState() == AppState::InGame && pressed &&
+      event.Button == GuiMouseButton::Middle && !overlays.IsAnyOpen() &&
+      session)
+  {
+    return session->PickBlockUnderCrosshair();
+  }
+  if (app.GetState() == AppState::InGame)
+  {
+    app.GetDragController().SetCursorPosition(x, y);
+    if (overlays.CharacterSheet())
+    {
+      overlays.CharacterSheet()->SetPointerPosition(x, y);
+    }
+    const bool sheetRight = overlays.IsOpen(OverlayId::CharacterSheet) &&
+                            event.Button == GuiMouseButton::Right;
+    if ((event.Button == GuiMouseButton::Left || sheetRight) && !pressed)
+    {
+      if ((session && session->IsDragging()) || overlays.GetPressedWidget() ||
+          overlays.HasAnyCapture())
       {
         app.FinishInventoryPointerGesture(event);
         return true;
       }
     }
-    if ((app.OverlayPopup && app.OverlayPopup->IsOpen()) || app.ConsoleOpen)
+    if ((overlays.Popup() && overlays.Popup()->IsOpen()) ||
+        overlays.IsOpen(OverlayId::Console))
     {
-      if (app.ConsoleScreen &&
-          app.ConsoleScreen->RouteMouseButton(event, app.GuiContext->GetRenderer()))
+      if (overlays.Console() &&
+          overlays.Console()->RouteMouseButton(
+              event, app.GetGuiPtr()->GetRenderer()))
       {
         return true;
       }
     }
-    if (event.Button == GuiMouseButton::Left)
+    if (event.Button == GuiMouseButton::Left || sheetRight)
     {
       if (app.TryRouteInGameOverlay(event, pressed))
       {
         return true;
       }
-      if (app.FreeCursor && pressed)
+      if (app.IsFreeCursor() && pressed)
       {
         app.RecaptureMouseForLook();
         return true;
@@ -559,212 +742,126 @@ bool UInputRouter::RouteMouseButton(UApplication &app, int button, bool pressed,
     return false;
   }
 
-  return pressed ? app.GuiContext->RouteMouseDown(event)
-                 : app.GuiContext->RouteMouseUp(event);
-
+  return pressed ? app.GetGuiPtr()->RouteMouseDown(event)
+                 : app.GetGuiPtr()->RouteMouseUp(event);
 }
 
-bool UInputRouter::RouteMouseMove(UApplication &app, int x, int y, int pointer_id)
+bool UInputRouter::RouteMouseMove(IUApplicationState &app, int x, int y,
+                                  int pointer_id)
 {
-
   GuiMouseEvent event;
   event.X = x;
   event.Y = y;
   event.PointerId = pointer_id;
-  if (app.State == AppState::InGame && app.HudScreen)
+  auto &overlays = app.GetOverlays();
+  if (overlays.IsOpen(OverlayId::ItemLab))
   {
-    app.HudScreen->SetPointerPosition(x, y);
+    app.GetGuiPtr()->RouteMouseMove(event);
+    return true;
   }
-  if (app.PaletteOpen && app.PaletteScreen)
+  if (app.GetState() == AppState::InGame && overlays.Hud())
   {
-    app.PaletteScreen->SetPointerPosition(x, y);
+    overlays.Hud()->SetPointerPosition(x, y);
   }
-  if (app.WorldGenOpen && app.WorldGenScreen)
+  if (overlays.IsOpen(OverlayId::Palette) && overlays.Palette())
   {
-    app.WorldGenScreen->SetPointerPosition(x, y);
+    overlays.Palette()->SetPointerPosition(x, y);
   }
-  if (app.State == AppState::InGame)
+  if (overlays.IsOpen(OverlayId::WorldGen) && overlays.WorldGen())
   {
-    app.DragCursorX = x;
-    app.DragCursorY = y;
-    // Deliver move to the pressed overlay leaf so GuiSlot can BeginDrag.
-    if (app.OverlayPressedWidget &&
-        !(app.GameSession && app.GameSession->IsDragging()))
+    overlays.WorldGen()->SetPointerPosition(x, y);
+  }
+  if (app.GetState() == AppState::InGame)
+  {
+    app.GetDragController().SetCursorPosition(x, y);
+    if (overlays.CharacterSheet())
     {
-      app.OverlayPressedWidget->OnMouseMove(event);
+      overlays.CharacterSheet()->SetPointerPosition(x, y);
+    }
+#if defined(__ANDROID__)
+    if (auto *touch = overlays.GetHudTouch(overlays.NormalizePointer(pointer_id)))
+    {
+      touch->OnMouseMove(event);
       return true;
     }
-    if (app.GameSession && app.GameSession->IsDragging())
+#endif
+    auto *session = app.GetGameSessionPtr();
+    if (overlays.GetPressedWidget() && !(session && session->IsDragging()))
+    {
+      overlays.GetPressedWidget()->OnMouseMove(event);
+      return true;
+    }
+    if (session && session->IsDragging())
     {
       return true;
     }
-    const int pointerIndex = app.NormalizeOverlayPointer(pointer_id);
-    const UApplication::OverlayPointerCapture capture = app.OverlayCaptures[pointerIndex];
-    if (capture != UApplication::OverlayPointerCapture::None)
+    if (overlays.RouteCapturedMove(event, pointer_id))
     {
-      auto routeCapturedMove = [&](UGuiWidget *root) -> bool
-      { return root && root->OnMouseMove(event); };
-      switch (capture)
-      {
-      case UApplication::OverlayPointerCapture::Palette:
-        if (app.PaletteOpen && routeCapturedMove(app.PaletteScreen->GetRoot()))
-        {
-          return true;
-        }
-        break;
-      case UApplication::OverlayPointerCapture::Console:
-        if (app.ConsoleOpen && routeCapturedMove(app.ConsoleScreen->GetRoot()))
-        {
-          return true;
-        }
-        break;
-      case UApplication::OverlayPointerCapture::WorldGen:
-        if (app.WorldGenOpen && routeCapturedMove(app.WorldGenScreen->GetRoot()))
-        {
-          return true;
-        }
-        break;
-      case UApplication::OverlayPointerCapture::Hud:
-        if (routeCapturedMove(app.HudScreen ? app.HudScreen->GetRoot() : nullptr))
-        {
-          return true;
-        }
-        break;
-      case UApplication::OverlayPointerCapture::CharacterSheet:
-        if (app.CharacterSheetOpen && app.CharacterSheetScreen &&
-            routeCapturedMove(app.CharacterSheetScreen->GetRoot()))
-        {
-          return true;
-        }
-        break;
-      case UApplication::OverlayPointerCapture::SurvivalInventory:
-        if (app.SurvivalInventoryOpen && app.SurvivalInventoryScreen &&
-            routeCapturedMove(app.SurvivalInventoryScreen->GetRoot()))
-        {
-          return true;
-        }
-        break;
-      case UApplication::OverlayPointerCapture::Crafting:
-        if (app.CraftingOpen && app.CraftingScreen &&
-            routeCapturedMove(app.CraftingScreen->GetRoot()))
-        {
-          return true;
-        }
-        break;
-      case UApplication::OverlayPointerCapture::Anvil:
-        if (app.AnvilOpen && app.AnvilScreen &&
-            routeCapturedMove(app.AnvilScreen->GetRoot()))
-        {
-          return true;
-        }
-        break;
-      default:
-        break;
-      }
+      return true;
     }
-    if (app.OverlayPopup && app.OverlayPopup->IsOpen())
+    if (overlays.Popup() && overlays.Popup()->IsOpen() &&
+        overlays.Popup()->OnMouseMove(event))
     {
-      if (app.OverlayPopup->OnMouseMove(event))
-      {
-        return true;
-      }
+      return true;
     }
-    if (app.ConsoleOpen && app.ConsoleScreen &&
-        app.ConsoleScreen->RouteMouseMove(event, app.GuiContext->GetRenderer()))
+    if (overlays.IsOpen(OverlayId::Console) && overlays.Console() &&
+        overlays.Console()->RouteMouseMove(event,
+                                           app.GetGuiPtr()->GetRenderer()))
     {
       return true;
     }
 #if defined(__ANDROID__)
-    if (app.HudScreen && app.HudScreen->RouteTouchMove(pointer_id, x, y))
+    if (overlays.Hud() && overlays.Hud()->RouteTouchMove(pointer_id, x, y))
     {
       return true;
     }
 #endif
-    auto routeMove = [&](UGuiWidget *root) -> bool
-    { return root && root->OnMouseMove(event); };
-    bool handled = false;
-    if (app.PaletteOpen)
-    {
-      handled |= routeMove(app.PaletteScreen->GetRoot());
-    }
-    if (app.WorldGenOpen)
-    {
-      handled |= routeMove(app.WorldGenScreen->GetRoot());
-    }
-    if (app.CharacterSheetOpen && app.CharacterSheetScreen)
-    {
-      handled |= routeMove(app.CharacterSheetScreen->GetRoot());
-    }
-    if (app.SurvivalInventoryOpen && app.SurvivalInventoryScreen)
-    {
-      handled |= routeMove(app.SurvivalInventoryScreen->GetRoot());
-    }
-    if (app.CraftingOpen && app.CraftingScreen)
-    {
-      handled |= routeMove(app.CraftingScreen->GetRoot());
-    }
-    if (app.AnvilOpen && app.AnvilScreen)
-    {
-      handled |= routeMove(app.AnvilScreen->GetRoot());
-    }
-    handled |= routeMove(app.HudScreen ? app.HudScreen->GetRoot() : nullptr);
-    return handled;
+    return overlays.RouteHoverMove(event);
   }
-  return app.GuiContext->RouteMouseMove(event);
-
+  return app.GetGuiPtr()->RouteMouseMove(event);
 }
 
-bool UInputRouter::RouteScroll(UApplication &app, double xoffset, double yoffset, int mouse_x, int mouse_y)
+bool UInputRouter::RouteScroll(IUApplicationState &app, double xoffset,
+                               double yoffset, int mouse_x, int mouse_y)
 {
-
-  if (app.State == AppState::InGame)
+  auto &overlays = app.GetOverlays();
+  if (overlays.IsOpen(OverlayId::ItemLab))
   {
-    GuiScrollEvent event{xoffset, yoffset};
-    auto routeScroll = [&](UGuiWidget *root) -> bool
-    { return root && root->ScrollAtPoint(mouse_x, mouse_y, event); };
-    if (app.WorldGenOpen &&
-        routeScroll(app.WorldGenScreen ? app.WorldGenScreen->GetRoot() : nullptr))
+    app.GetGuiPtr()->RouteScroll(GuiScrollEvent{xoffset, yoffset}, mouse_x,
+                                 mouse_y);
+    return true;
+  }
+  if (app.GetState() == AppState::InGame)
+  {
+    if (overlays.RouteScroll(GuiScrollEvent{xoffset, yoffset}, mouse_x,
+                             mouse_y))
     {
       return true;
     }
-    if (app.PaletteOpen &&
-        routeScroll(app.PaletteScreen ? app.PaletteScreen->GetRoot() : nullptr))
+    auto *session = app.GetGameSessionPtr();
+    auto *world = app.GetWorldPtr();
+    if (session && world)
     {
-      return true;
-    }
-    if (app.ConsoleOpen &&
-        routeScroll(app.ConsoleScreen ? app.ConsoleScreen->GetRoot() : nullptr))
-    {
-      return true;
-    }
-    if (routeScroll(app.HudScreen ? app.HudScreen->GetRoot() : nullptr))
-    {
-      return true;
-    }
-    // Perspective: Minecraft-style hotbar cycle. Isometric keeps camera zoom.
-    if (app.GameSession && app.World)
-    {
-      if (auto camera = app.World->GetCurrentUserCamera())
+      if (auto camera = world->GetCurrentUserCamera())
       {
         if (!camera->IsIsometricProjection() && yoffset != 0.0)
         {
           constexpr size_t kSlots = 10;
-          const size_t current = app.GameSession->GetSelectedSlot(0);
+          const size_t row = session->GetActiveHotbarRow();
+          const size_t current = session->GetSelectedSlot(row);
           const int delta = yoffset > 0.0 ? -1 : 1;
-          const size_t next =
-              static_cast<size_t>((static_cast<int>(current) + delta +
-                                   static_cast<int>(kSlots)) %
-                                  static_cast<int>(kSlots));
-          app.GameSession->SelectSlot(0, next);
+          const size_t next = static_cast<size_t>(
+              (static_cast<int>(current) + delta + static_cast<int>(kSlots)) %
+              static_cast<int>(kSlots));
+          session->SelectSlot(row, next);
           return true;
         }
       }
     }
     return false;
   }
-  return app.GuiContext->RouteScroll(GuiScrollEvent{xoffset, yoffset}, mouse_x,
-                                  mouse_y);
-
+  return app.GetGuiPtr()->RouteScroll(GuiScrollEvent{xoffset, yoffset}, mouse_x,
+                                      mouse_y);
 }
 
 } // namespace cutum

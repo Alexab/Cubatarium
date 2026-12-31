@@ -1,0 +1,45 @@
+{
+  "base": "364f6d601",
+  "headers": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\algorithm",
+      "sha256": "413212405b19ee1868472fba5492eb4e8f8708ea01b3e9972cc9ea1cd3c17100",
+      "bytes": 577377
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\xmemory",
+      "sha256": "e35ef7c550113f2c529a9df7fca9cb6e1d90d9f9c1cb9c2967d15aa54fc509c7",
+      "bytes": 115040
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\vector",
+      "sha256": "429fc180f95877f1fbfeffd4f0d1142544e0bd47a110e6828697205ba773606e",
+      "bytes": 168967
+    }
+  ],
+  "build": "cmake --build build/desktop-msvc --config Release --target creature_draw_queue_test creature_gltf_clip_test --parallel 8",
+  "build_timeout": 900,
+  "test": "ctest --test-dir build/desktop-msvc -C Release -R ^creature_(draw_queue|gltf_clip)_test$ --no-tests=error --output-on-failure --timeout 120 -V",
+  "test_timeout": 180,
+  "artifacts": "build\\desktop-msvc\\a09-actor-palette-r1",
+  "cases": [
+    1,
+    63,
+    64,
+    96
+  ],
+  "modes": [
+    "cold",
+    "unique reuse",
+    "two queued poses with three primitives each",
+    "refuse each cold and replacement allocation then retry",
+    "clear and reuse",
+    "destruction"
+  ],
+  "gates": [
+    "Same immutable glTF rig per generation. Bound ordinary requests by source node and joint counts, shared control, scratch once and distinct palette generations. Preserve queued matrices on failure. Reject undersized accounting, verify zero live after destruction.",
+    "Release clip and queue regressions, desktop compile. No native world or provider claim."
+  ],
+  "desktop": "python -B tools/release_build_with_provenance.py",
+  "desktop_timeout": 1800
+}

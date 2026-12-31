@@ -38,14 +38,22 @@ public:
   void EnsureWidgetVisible(const UGuiWidget &widget);
   using AfterScrollLayoutFn = std::function<void(UGuiScrollView &)>;
   void SetAfterScrollLayout(AfterScrollLayoutFn callback);
+  const AfterScrollLayoutFn &GetAfterScrollLayout() const
+  {
+    return AfterScrollLayout;
+  }
+  const GuiTheme *GetTheme() const { return Theme; }
   void SetScrollbarMode(GuiScrollbarMode mode) { ScrollbarMode = mode; }
   GuiScrollbarMode GetScrollbarMode() const { return ScrollbarMode; }
   void SetDrawScrollbar(bool draw)
   {
     ScrollbarMode = draw ? GuiScrollbarMode::Auto : GuiScrollbarMode::Hidden;
   }
+  void SetDrawBackground(bool draw) { DrawBackground = draw; }
+  GuiRect ViewportRect() const;
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Update(double dt) override;
+  void Draw(IUGuiRenderer &renderer) override;
   UGuiWidget *HitTest(int x, int y) override;
   UGuiWidget *HitTestFocusable(int x, int y) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
@@ -62,11 +70,10 @@ public:
 
 private:
   bool HandleKeyScroll(const GuiKeyEvent &event);
-  GuiRect ViewportRect() const;
   GuiRect ScrollbarTrackRect() const;
   GuiRect ScrollbarThumbRect() const;
   void ClampScroll();
-  void DrawScrollbar(UGuiRenderer &renderer);
+  void DrawScrollbar(IUGuiRenderer &renderer);
   GuiScrollbarMetrics BuildScrollbarMetrics() const;
 
   int ScrollbarWidthPx() const;
@@ -79,6 +86,7 @@ private:
   int LayoutSpacing{6};
   int LayoutPadding{4};
   GuiScrollbarMode ScrollbarMode{GuiScrollbarMode::Auto};
+  bool DrawBackground{false};
   AfterScrollLayoutFn AfterScrollLayout;
   bool DeferredTouchActive{false};
   bool DeferredDragged{false};

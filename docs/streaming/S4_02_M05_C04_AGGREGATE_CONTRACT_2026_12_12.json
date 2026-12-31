@@ -1,0 +1,93 @@
+{
+  "status": "REGISTERED_BEFORE_COMPLETE_C04_AGGREGATE",
+  "path": "S4.02/A05/N14/M05/C04",
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+    "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
+    "bytes": 5855
+  },
+  "inventory": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-cutoff-disposition-inventory-r1\\inventory.json",
+    "sha256": "5cd42b56c08c8cb100130c43b7da2b9b3c626260f1bc30af2e9c99fdb035e7fc",
+    "bytes": 2296341
+  },
+  "reuse534": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-coverage534-reuse-r2\\independent-verification.json",
+    "sha256": "4b5d0a35711b30aca5de15c8af743ac1417145a9eab18c29b78fb3b8f91c8190",
+    "bytes": 1021762
+  },
+  "affected356": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-affected356-r1\\independent-verification.json",
+    "sha256": "e0d9639dd5e8a1ebd9de8b24fe893b432e0f44815c98102f6b51d2d771ae0be2",
+    "bytes": 828527
+  },
+  "changed47": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-changed-node-refusals-r1\\independent-verification.json",
+    "sha256": "aae9dcd844edd134713c25d68ce220d696448380ce0234d3a3b4df2129acebea",
+    "bytes": 141460
+  },
+  "new_ingress": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-ingress-refusal-r1\\independent-verification.json",
+    "sha256": "1c39ceed9fe55e1e12c9fabde677acc29bf4d76b7ccfb6ed1cedc766b4cd42ce",
+    "bytes": 598040
+  },
+  "new_ingress_calibration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-ingress-refusal-calibration-r1\\independent-verification.json",
+    "sha256": "49239d4c90aee81dd067f4fa7adcd93e7dca5053fe4acb3765338126ac615d4f",
+    "bytes": 365829
+  },
+  "old_ingress_counterexamples": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_PHYSICAL_INGRESS_PROGRESS_2026_12_11.json",
+    "sha256": "51890474a9eb596f12a2afbcc8341ffa2e7cad82fd0ba8371c1e3a69f558276d",
+    "bytes": 4063
+  },
+  "baseline20": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\independent-verification.json",
+    "sha256": "a8b663b77625c34eb4078842544420a21a4461a5c9551d8d52d3bcea7662a731",
+    "bytes": 49814
+  },
+  "current_D03": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\independent-verification.json",
+    "sha256": "3a8a5dd6b817f99d3ad5dba9ff4d9877667c6bc3e5bdc5c0d9a591eae7b4997c",
+    "bytes": 34919
+  },
+  "price": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C03_COMMITTED_ACCEPTANCE_2026_12_11.json",
+    "sha256": "9027df778bbe73db2d80f86ef43824f6b4314f4a62d94f53cbf8d0f8e4aa83e7",
+    "bytes": 3813
+  },
+  "gates": [
+    {
+      "id": "G01",
+      "work": "Exact original937 universe:current356 selected affected execution+534 explicit D01/D02/D03 REUSE+47 actual changed-width revalidation/current D03 join;no overlap or missing ID."
+    },
+    {
+      "id": "G02",
+      "work": "Actual approach/sea4 positive/negative controls and282 newly exercised ordinary-refusal prefixes,current source/data/record/world identity and real bounded current-successor recovery;preserve causal baseline failures."
+    },
+    {
+      "id": "G03",
+      "work": "Original6 dependency current/stale/batch positive/refusal and face-debt consumer-first-refusal control reused only by exact C03->current source/CLI/consumer closure;actual own log supplement resolves earlier missing JSON GL field."
+    },
+    {
+      "id": "G04",
+      "work": "Actual partial admission/coalescing/refusal retained owners and allocator node/fixed source prices preserved;no test-set overlay/attempt mask/queue injection/synthetic completion."
+    },
+    {
+      "id": "G05",
+      "work": "Current canonical Release/provenance and own real GL contexts;required independent negative controls all reject;no native-game matrix/GPU parity/global bound inference."
+    },
+    {
+      "id": "G06",
+      "work": "Full C04 independent receipt->index/ledger/plan->commit->committed witness. Only C04 becomes accepted,M05 4/8;C05-C08 and full N14/A05/S0-S6 remain OPEN."
+    }
+  ],
+  "command": "python -B docs/streaming/readers/n14_m05_c04_aggregate_verify.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-aggregate-r1",
+  "timeout_seconds": 1200,
+  "new_builds": 0,
+  "new_engine_processes": 0,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

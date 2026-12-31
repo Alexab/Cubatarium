@@ -1,0 +1,49 @@
+{
+  "status": "PASS_R17_CURRENT_RECORD_NODE_SOURCE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_R17_RECORD_2026_12_12.json",
+    "sha256": "dc7ddf331f274d10e8c59e64d3fbc7c982beaa1ee33092658b93f058c143dc67",
+    "bytes": 2108
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\r17_record.py",
+    "sha256": "82abe919059ab9957f5c162d63d4894606258cc3c109bb67e6d1b66bf870d7a3",
+    "bytes": 5830
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\verification.json",
+    "sha256": "42ef9d96c28559e284ca63ce7ddf2291e1a025b06d825b45654e70de50f82629",
+    "bytes": 6798
+  },
+  "source_sha256": "b0d8c198b4b57e04cac51a01929c4e4d3a654cdb1f65f9e54d214dbe294a81f5",
+  "seconds": {
+    "build": 214.659578900013,
+    "union": 2.2306602000026032,
+    "terrain": 1.1573668999917572,
+    "lifecycle": 0.8028674999950454,
+    "protocol": 0.954824100001133,
+    "five": 1.2805871999880765,
+    "desktop": 43.48087490000762
+  },
+  "pricing": {
+    "additional": 172153984,
+    "allocated": 6080,
+    "allocations": 20,
+    "layout_rejected": true,
+    "live": 19,
+    "pending": 0,
+    "reserved": 19,
+    "total": 172160064,
+    "unit": 304
+  },
+  "n": 566315,
+  "scope": "Current checked projection only. Allocation requests with one sentinel. No platform overhead, capacity enforcement, eviction, native, performance or stage exit claim.",
+  "A05_cases": "17/32",
+  "P3_cases": "1/8",
+  "A05_complete": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_R17"
+  },
+  "next_action": "S4.02 -> A05 -> P3 -> R18. At capacity retain actual accepted intent. Refused new work stays with the current producer, without an overflow queue. Reuse matching Q01 receipts. R19-R24, P4, other A/V and S0-S6 exits open."
+}

@@ -1,0 +1,1675 @@
+{
+  "artifact_sha256": {
+    "build/desktop-msvc/s4-packed-delivery-refusal-baseline-build.log": "9736066eff34fda1433fae3874eb771490ad0c98d683fe69039a01832c37084e",
+    "build/desktop-msvc/s4-packed-delivery-refusal-baseline.exe": "315377111baf8e25e4908084d785490b8a037b045f6ebe04e45a81181dbc7ad3",
+    "build/desktop-msvc/s4-packed-delivery-refusal-baseline.log": "e04dfaa058d9adf3b728a0150afe68a8f116f73a8822de810942592c6fb87273",
+    "build/desktop-msvc/s4-ready-field-handoff-baseline-build.log": "d6dbf4dde0b181a48ff342e423aae5eac0365211f83e11eb1e59562328fbdee6",
+    "build/desktop-msvc/s4-ready-field-handoff-baseline-cpu.log": "3704f3e1bc17244b574febf0ea0315a0259fab9a79320c4414c071bfacde57ea",
+    "build/desktop-msvc/s4-ready-field-handoff-baseline-packed.log": "b4decf190cd1e6bc12c18e1c9271832263653cd8c8f2fb313e0da4e474ed5c5d",
+    "build/desktop-msvc/s4-ready-field-handoff-baseline.exe": "5618d74ceb53a8ad67dc400f13a546370a0c732c47f77079e62f9cc98b9bfea5",
+    "build/desktop-msvc/s4-ready-field-handoff-release-cpu-ctest.log": "077b83fe99799593378e68fd6c342c3c0297e41dfde23bbd426c8622f65d58e7",
+    "build/desktop-msvc/s4-ready-field-handoff-release-ctest.log": "185189f4be04ad1a1cac4c3ab574e7ddd30d9231e8ac0b0b82a21f5b2155bcd7",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat.log": "30461befb63c029258e96e384279a02fcf3581add338397cfa026e806fa52698",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/desktop-normal-shutdown.json": "13e12067e26129c8a4e275022c0ba43801cb13a2d9d7942b10c298a53b49f091",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/diagnostic_bot.jsonl": "23c477a8d4eb2f21502d22709cb26f69eb45b2247bdc753d6ceb332dd8260679",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/flight_sim_report.json": "549b6be60dc1d0edfa1f4c4a1e5891606f8ef82a1f8d2bbc031d8c15bf3741fe",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/frame-watchdog.jsonl": "298a130310ee072e3ce0ed9e837e495783f9cc3fc62df9da867c7d6c94dc58e2",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/legacy-gates.json": "1189e6a687dc063d78fdd6e4958e5162541bfd47c5fdc661a8cce6905d4ece28",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-191212.18928": "7546afb3e8550cce71a2113435d63d9b76fb068fb85525ae2ac7037eeadc60a7",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/route.json": "3c35f14d82461b19d818aea951557375fd2c4a5bdde9f4afdfc917ae08455031",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/runner.log": "f9a762aac8df51d24e66568f301702b4746a9fd29ae293e31009446bf2116d8d",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/smoke-verdict.json": "dc367e423059ad21476a0676a79ee02950df9ae563c6843d0af4f65618bbe6d0",
+    "build/desktop-msvc/s4-ready-field-handoff-release-flat/terrain-save-probe/report.json": "b2e164152ef81e2c08ebd704c84c8ab0a5242e63d9b6d32df0e46bfdd27b3144",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier.log": "7be2661d09437cefb6c7224d83d793f8cf82c338dcfb97cb0d3169c6d92570f6",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/bot-route.json": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/desktop-normal-shutdown.json": "ec8f829f20bf6bc80ad32c4e663af003d3fdfc89b263b886455f5f9a9db14e07",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/diagnostic_bot.jsonl": "450ffa48af291030f5be14e5a64d8fc04ef235dcd5ded670a0d1e9031c298c0d",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/flight_sim_report.json": "f4b5f59315b5037c1323fe506151aade68926a3efa04583f4ecf086d73759f83",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/frame-watchdog.jsonl": "3fd1bdd81e6b911d9eb0021791f15d161defc7b94de5febe18dee07cd94d626b",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/legacy-gates.json": "071eecfb9083f598f37aee0b9a74ef89bdb8641b607ddfbf9396e8763fc3b28c",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-191306.19676": "5a3f1d6c5ccded7ee7531cd8e6b51f948de230dcd786037ef063f70eaf683109",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-191450.19676": "e818d3b13efa2faba36fef5e1ceda6d66240c6713cf1d4b9d6f4c3d8f251cd9c",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-191459.19676": "4cbc85c7a1341721e23e8e13e5c867f4987a0912210206f8585f3baa1a8e04c2",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-191525.19676": "879a4fc11ceae61e4b12e98360699c84bf3a2e0af8423a3ba62e7f976a79e246",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-191609.19676": "86451676d7acc10c2b20022da4930e4f49062bdd3b6a525ac64c30704691d7ce",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-191718.19676": "5b2b1bc7946ed74bf8ca04d51c3fe639b44d5637e400ca0f7078b9c0f642b641",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-191848.19676": "d798847d881d45ac2265bfd1ab54b5ba8d28c78fe8d7fc4ae130570448b25d96",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/route.json": "1196754bcddabdf2c1d3973afbd14d356726caac017d7259c71e19f0864f63a2",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/runner.log": "38e88f8c969d89d9c597fdc02a625edf8513b0b6ef8d0648a444dd50b4581fb6",
+    "build/desktop-msvc/s4-ready-field-handoff-release-frontier/smoke-verdict.json": "e8c4e72ab9647e70a5dd36f8af4f8865b2af0bbb479a8471bcce0b6b6f0af4f9",
+    "build/desktop-msvc/s4-ready-field-handoff-release-provenance.json": "0c509dd3f44e09d19ec4a0f77b04b434d8a008536207c5f573838ad602929964",
+    "build/desktop-msvc/s4-ready-field-handoff-release-release.log": "891bc6017cb0c6d4a74a90d182fa6dbd5371c280a0e08b3cc823b6744e189a42",
+    "build/desktop-msvc/s4-ready-field-handoff-release-test-build.log": "53ce79190011f9bf7a7acce5d11a5d9d171ce658e1f8f34581dda8d4087c12a0",
+    "build/desktop-msvc/s4-returned-mesh-result-verified-frontier/route.json": "6ef09437c2c628d4c4020fecf20bb2a8605831e9ff63b24491019c7da10b955a",
+    "docs/streaming/S4_02_E12_W59_TERRAIN_GPU_BUFFERS_CERTIFICATE_2026_11_27.json": "d6d34367acce1e9abfc4b7e4947d9edef6a22456e4607e5468a2275627ceb968",
+    "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json": "1f66ea06645431003dbc1cf7d1a8aa5eb77e5b073355a9f7a4d2759bf65957e3",
+    "docs/streaming/S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json": "5f6fe8614c6fa24244c0da379b7ee8be8f45f4c39e67834740f633ab8ef1fe04",
+    "docs/streaming/S4_02_Q01_E12_MESH_PUBLICATION_OVERLAP_CERTIFICATE_2026_11_28.json": "19e8bbcf6623930152415065d0371322a8e0b1575003d51cdce9987f8902c78c",
+    "docs/streaming/S4_02_Q01_L3_PACKED_DELIVERY_REFUSAL_CERTIFICATE_2026_11_28.json": "418b911861161c54c3d5670ff197e12bd1cb81c1294f0203d138685a11cb6a43",
+    "docs/streaming/S4_02_Q01_L3_RETURNED_MESH_REFUSAL_CERTIFICATE_2026_11_28.json": "b7eeced0e0cba6cf9b8684a1fe1d19cbd0ce88d55a4178209d3218e65a4b5e19",
+    "docs/streaming/S4_02_Q01_L3_SYNCHRONOUS_DELIVERY_REFUSAL_CERTIFICATE_2026_11_28.json": "b3263f76d83ac8c0bcdf212a289b403e12f2a07216714f80e3407de604fd5128",
+    "docs/streaming/S4_02_Q08_RELIGHT_PHASE_COMPOSITION_CERTIFICATE_2026_11_28.json": "4dca33eea38cfd66020e8677415b9f1b98ba1fa068a1b999e1b758b2ffdab18e",
+    "docs/streaming/S4_02_Q10_ACTIVE_CODEC_COMPOSITION_CERTIFICATE_2026_11_28.json": "f18b283fcc0ef627402ea7fff7414dd7e9673703dc7680055bffd0bbe0db06d2"
+  },
+  "build_input_base_commit": "a51ff25cfcf948f497c60c92fb0503f38bd75198",
+  "completed_packages": 23,
+  "composition": {
+    "named_source": "Previous named world subtotal plus selected published and awaiting CPU backing, returned worker results, synchronous and packed delivery owners, and distinct render-light volumes outside the sampled world-volume set.",
+    "open": "Further mesh and dependency handoffs, pre-completion and baked/legacy failure paths, deterministic diagnosis of the first camera drift, remaining platform/worker bounds and the full native/performance/memory matrix.",
+    "separate_observations": "Section restore charge, awaiting admission charge, packed staging slot extents, pipeline and generation reservations, Windows commit, registered stack pages and WDDM usage."
+  },
+  "date": "2026-11-28",
+  "delivery_allocation_refusal": {
+    "baseline_result": "Both original ready-field handoffs failed their controls under persistent allocation refusal",
+    "delivery_batch_limit": 32,
+    "packed_gpu_phases": [
+      {
+        "evicted": false,
+        "observed_allocation_refusals": 4,
+        "original_slot_and_credits_held": true,
+        "stale_epoch": false
+      },
+      {
+        "evicted": true,
+        "observed_allocation_refusals": 4,
+        "original_slot_and_credits_held": true,
+        "stale_epoch": false
+      },
+      {
+        "evicted": false,
+        "observed_allocation_refusals": 4,
+        "original_slot_and_credits_held": true,
+        "stale_epoch": true
+      }
+    ],
+    "phases": [
+      {
+        "delivery_attempts": 4,
+        "evicted_head": false,
+        "mesh_builds": 2,
+        "observed_allocation_refusals": 4
+      },
+      {
+        "delivery_attempts": 4,
+        "evicted_head": true,
+        "mesh_builds": 2,
+        "observed_allocation_refusals": 4
+      }
+    ],
+    "ready_field_controls": {
+      "cpu": [
+        {
+          "evict": false,
+          "observed_allocation_refusals": 4,
+          "original_result_and_credit_held": true,
+          "retained_admission_charge_bytes": 7696
+        },
+        {
+          "evict": true,
+          "observed_allocation_refusals": 4,
+          "original_result_and_credit_held": true,
+          "retained_admission_charge_bytes": 7696
+        }
+      ],
+      "packed": [
+        {
+          "evict": false,
+          "observed_allocation_refusals": 4,
+          "original_result_and_credit_held": true,
+          "retained_admission_charge_bytes": 23232
+        },
+        {
+          "evict": true,
+          "observed_allocation_refusals": 4,
+          "original_result_and_credit_held": true,
+          "retained_admission_charge_bytes": 23232
+        }
+      ]
+    },
+    "ready_field_reentrant_cpu_eviction": true
+  },
+  "driver_overlap": [
+    {
+      "awaiting_cpu_bytes": 14510,
+      "overlapping_sections": 1,
+      "prior_light_bytes": 8016,
+      "published_cpu_bytes": 8008,
+      "retired_prior_light_bytes": 0
+    }
+  ],
+  "exe_sha256": "6c3dbda26605eb0f83a5df0499194027eff340e9bae61502a80923260775004b",
+  "negative_controls": [
+    "duplicate_world_volume_charge",
+    "gpu_stage_added_to_cpu_charge",
+    "mismatched_process",
+    "stack_pages_counted_in_source",
+    "io_shared_backing_mismatch"
+  ],
+  "package_status": "OPEN",
+  "profiles": {
+    "flat": {
+      "aggregate_status": "UNTESTED",
+      "components": {
+        "build_provenance": "PASS",
+        "fixture_opaque_depth": "UNTESTED",
+        "generation_shutdown": "PASS",
+        "inspection": "UNTESTED",
+        "normal_shutdown": "PASS",
+        "observation": "PASS",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "runtime": "PASS",
+        "save_error_ui": "UNTESTED",
+        "startup": "PASS",
+        "terrain_save_failure": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "entry_pressure": "PASS",
+      "first_paint": {
+        "certified_no_surface_sections": 417,
+        "columns": 81,
+        "domain": "configured-render-ring.v1",
+        "expected_columns": 81,
+        "expected_sections": 1944,
+        "focus": [
+          1,
+          4,
+          3
+        ],
+        "known_air_sections": 1204,
+        "light_unready_sections": 0,
+        "max_y": 319,
+        "min_y": -64,
+        "missing_data_columns": 0,
+        "phase": "first_world_paint",
+        "publication_unready_sections": 0,
+        "radius": 4,
+        "ready": true,
+        "render_distance_chunks": 4,
+        "render_pass_complete": true,
+        "resident_air_sections": 0,
+        "schema": "required-presentation-witness.v2",
+        "sections": 1944,
+        "surface_sections": 740,
+        "unknown_sections": 0,
+        "world_epoch": 4
+      },
+      "process_id": 18928,
+      "samples": [
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 282517504,
+          "focus": [
+            1,
+            4,
+            3
+          ],
+          "frame_epoch": 0,
+          "generation_reserved_bytes": 11496248,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 96280576,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 0,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 0,
+            "awaiting_cpu_bytes": 6359,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 0,
+            "distinct_lights": 0,
+            "light_outside_world_bytes": 0,
+            "light_references": 0,
+            "named_with_publication_bytes": 48670708,
+            "packed_delivery_cpu_bytes": 0,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 19517033,
+            "published_sections": 981,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 0
+          },
+          "movement_speed": 0.0,
+          "named_source": {
+            "disk_index_bytes": 24731,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 94814,
+            "registry_upper_bytes": 11339612,
+            "streaming_bytes": 17688007,
+            "sum_bytes": 29147316,
+            "supported": true
+          },
+          "phase": "cooperative_loaded",
+          "private_commit_after_bytes": 299687936,
+          "private_commit_before_bytes": 299683840,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1044480,
+            "guard_bytes": 270336,
+            "matched_threads": 22,
+            "process_threads": 31,
+            "process_threads_observed": true,
+            "registered": 22,
+            "reserved_bytes": 23068672,
+            "sampled": 22
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 109,
+          "restore_payload_bytes": 0,
+          "sample_micros": 45810,
+          "shared_commit_after_bytes": 47427584,
+          "shared_commit_before_bytes": 47427584,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 287559680,
+          "focus": [
+            1,
+            4,
+            3
+          ],
+          "frame_epoch": 0,
+          "generation_reserved_bytes": 10766272,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 100474880,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 0,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 0,
+            "awaiting_cpu_bytes": 6359,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 0,
+            "distinct_lights": 0,
+            "light_outside_world_bytes": 0,
+            "light_references": 0,
+            "named_with_publication_bytes": 48666836,
+            "packed_delivery_cpu_bytes": 0,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 19517033,
+            "published_sections": 981,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 0
+          },
+          "movement_speed": 0.0,
+          "named_source": {
+            "disk_index_bytes": 24731,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 94814,
+            "registry_upper_bytes": 11339612,
+            "streaming_bytes": 17684135,
+            "sum_bytes": 29143444,
+            "supported": true
+          },
+          "phase": "streaming_handoff",
+          "private_commit_after_bytes": 304738304,
+          "private_commit_before_bytes": 304738304,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1044480,
+            "guard_bytes": 270336,
+            "matched_threads": 22,
+            "process_threads": 31,
+            "process_threads_observed": true,
+            "registered": 22,
+            "reserved_bytes": 23068672,
+            "sampled": 22
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 109,
+          "restore_payload_bytes": 0,
+          "sample_micros": 30563,
+          "shared_commit_after_bytes": 47427584,
+          "shared_commit_before_bytes": 47427584,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 960425984,
+          "focus": [
+            1,
+            4,
+            3
+          ],
+          "frame_epoch": 0,
+          "generation_reserved_bytes": 10766272,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 246550528,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 0,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 0,
+            "awaiting_cpu_bytes": 6359,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 0,
+            "distinct_lights": 0,
+            "light_outside_world_bytes": 0,
+            "light_references": 0,
+            "named_with_publication_bytes": 48677994,
+            "packed_delivery_cpu_bytes": 0,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 19518149,
+            "published_sections": 981,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 0
+          },
+          "movement_speed": 0.0,
+          "named_source": {
+            "disk_index_bytes": 24731,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 94814,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 17684135,
+            "sum_bytes": 29153486,
+            "supported": true
+          },
+          "phase": "first_world_paint",
+          "private_commit_after_bytes": 978944000,
+          "private_commit_before_bytes": 978767872,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1044480,
+            "guard_bytes": 270336,
+            "matched_threads": 22,
+            "process_threads": 31,
+            "process_threads_observed": true,
+            "registered": 22,
+            "reserved_bytes": 23068672,
+            "sampled": 22
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 109,
+          "restore_payload_bytes": 0,
+          "sample_micros": 32875,
+          "shared_commit_after_bytes": 47427584,
+          "shared_commit_before_bytes": 47427584,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        }
+      ]
+    },
+    "frontier": {
+      "aggregate_status": "UNTESTED",
+      "camera_assignment_audit": {
+        "external_after_start": 0,
+        "flying_support_rows": 0,
+        "rider_carry_after_start": 0,
+        "route_trace_rows": 409,
+        "samples_with_rider_assignment_delta": [],
+        "unattributed_external": 0
+      },
+      "components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "normal_shutdown": "PASS",
+        "performance": "UNTESTED",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED"
+      },
+      "first_paint": {
+        "certified_no_surface_sections": 470,
+        "columns": 81,
+        "domain": "configured-render-ring.v1",
+        "expected_columns": 81,
+        "expected_sections": 1944,
+        "focus": [
+          1,
+          4,
+          3
+        ],
+        "known_air_sections": 1203,
+        "light_unready_sections": 0,
+        "max_y": 319,
+        "min_y": -64,
+        "missing_data_columns": 0,
+        "phase": "first_world_paint",
+        "publication_unready_sections": 0,
+        "radius": 4,
+        "ready": true,
+        "render_distance_chunks": 4,
+        "render_pass_complete": true,
+        "resident_air_sections": 0,
+        "schema": "required-presentation-witness.v2",
+        "sections": 1944,
+        "surface_sections": 741,
+        "unknown_sections": 0,
+        "world_epoch": 4
+      },
+      "inspection": {
+        "queued": 24,
+        "reason": "inspection_capture_coverage",
+        "requested": 24,
+        "status": "PASS",
+        "verified": 24
+      },
+      "process_id": 19676,
+      "route": {
+        "displacement_chunks": 19,
+        "outside_initial_resident_samples": 699,
+        "reason": "frontier_route_covered",
+        "status": "PASS"
+      },
+      "route_path": {
+        "cave_containment": false,
+        "excursion_blocks": 303.74600000000004,
+        "reason": "ordered_route_path_observed",
+        "samples": 409,
+        "schema": "engine-route-path-evidence.v1",
+        "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+        "status": "PASS",
+        "waypoints": [
+          {
+            "position": [
+              21.533,
+              74.0208,
+              51.1984
+            ],
+            "time": 6.10249,
+            "waypoint": 0
+          },
+          {
+            "position": [
+              -282.213,
+              74.3907,
+              51.1984
+            ],
+            "time": 241.898,
+            "waypoint": 1
+          }
+        ]
+      },
+      "samples": [
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 488030208,
+          "focus": [
+            1,
+            4,
+            3
+          ],
+          "frame_epoch": 0,
+          "generation_reserved_bytes": 10766272,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 191438848,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 11869600,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 2868569,
+            "awaiting_cpu_bytes": 2878480,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 32,
+            "distinct_lights": 1,
+            "light_outside_world_bytes": 0,
+            "light_references": 8,
+            "named_with_publication_bytes": 82380294,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 261965,
+            "published_sections": 50,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 1
+          },
+          "movement_speed": 0.0,
+          "named_source": {
+            "disk_index_bytes": 24731,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 97638,
+            "registry_upper_bytes": 11339612,
+            "streaming_bytes": 67738588,
+            "sum_bytes": 79200721,
+            "supported": true
+          },
+          "phase": "cooperative_loaded",
+          "private_commit_after_bytes": 505573376,
+          "private_commit_before_bytes": 505573376,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1462272,
+            "guard_bytes": 319488,
+            "matched_threads": 26,
+            "process_threads": 34,
+            "process_threads_observed": true,
+            "registered": 26,
+            "reserved_bytes": 27262976,
+            "sampled": 26
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 109,
+          "restore_payload_bytes": 0,
+          "sample_micros": 34812,
+          "shared_commit_after_bytes": 39133184,
+          "shared_commit_before_bytes": 39133184,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 789680128,
+          "focus": [
+            1,
+            4,
+            3
+          ],
+          "frame_epoch": 0,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 370753536,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 33534624,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 390217,
+            "awaiting_cpu_bytes": 316930,
+            "awaiting_packed_slot_bytes": 81920,
+            "awaiting_packed_slots": 5,
+            "awaiting_sections": 14,
+            "distinct_lights": 329,
+            "light_outside_world_bytes": 0,
+            "light_references": 2108,
+            "named_with_publication_bytes": 140485747,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 20564649,
+            "published_sections": 905,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 329
+          },
+          "movement_speed": 0.0,
+          "named_source": {
+            "disk_index_bytes": 24731,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 56020550,
+            "registry_upper_bytes": 11339612,
+            "streaming_bytes": 52179995,
+            "sum_bytes": 119565040,
+            "supported": true
+          },
+          "phase": "streaming_handoff",
+          "private_commit_after_bytes": 807763968,
+          "private_commit_before_bytes": 807763968,
+          "read_credits": 246,
+          "registered_stacks": {
+            "committed_bytes": 1462272,
+            "guard_bytes": 319488,
+            "matched_threads": 26,
+            "process_threads": 34,
+            "process_threads_observed": true,
+            "registered": 26,
+            "reserved_bytes": 27262976,
+            "sampled": 26
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 185,
+          "restore_payload_bytes": 0,
+          "sample_micros": 40661,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 1299881984,
+          "focus": [
+            1,
+            4,
+            3
+          ],
+          "frame_epoch": 0,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 366620672,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 33534624,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 390217,
+            "awaiting_cpu_bytes": 316930,
+            "awaiting_packed_slot_bytes": 81920,
+            "awaiting_packed_slots": 5,
+            "awaiting_sections": 14,
+            "distinct_lights": 329,
+            "light_outside_world_bytes": 0,
+            "light_references": 2114,
+            "named_with_publication_bytes": 140495885,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 20564745,
+            "published_sections": 905,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 329
+          },
+          "movement_speed": 0.0,
+          "named_source": {
+            "disk_index_bytes": 24731,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 56020550,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 52179995,
+            "sum_bytes": 119575082,
+            "supported": true
+          },
+          "phase": "first_world_paint",
+          "private_commit_after_bytes": 1318965248,
+          "private_commit_before_bytes": 1318965248,
+          "read_credits": 246,
+          "registered_stacks": {
+            "committed_bytes": 1462272,
+            "guard_bytes": 319488,
+            "matched_threads": 26,
+            "process_threads": 34,
+            "process_threads_observed": true,
+            "registered": 26,
+            "reserved_bytes": 27262976,
+            "sampled": 26
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 185,
+          "restore_payload_bytes": 0,
+          "sample_micros": 40620,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 1402228736,
+          "focus": [
+            1,
+            4,
+            3
+          ],
+          "frame_epoch": 512,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 400715776,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 25409216,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 92928,
+            "awaiting_cpu_bytes": 35315,
+            "awaiting_packed_slot_bytes": 65536,
+            "awaiting_packed_slots": 4,
+            "awaiting_sections": 4,
+            "distinct_lights": 401,
+            "light_outside_world_bytes": 0,
+            "light_references": 2465,
+            "named_with_publication_bytes": 100617948,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 23391578,
+            "published_sections": 1104,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 401
+          },
+          "movement_speed": 5.099944591522217,
+          "named_source": {
+            "disk_index_bytes": 24731,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 97638,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 65679752,
+            "sum_bytes": 77151927,
+            "supported": true
+          },
+          "phase": "streaming_motion",
+          "private_commit_after_bytes": 1421639680,
+          "private_commit_before_bytes": 1421639680,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1536000,
+            "guard_bytes": 331776,
+            "matched_threads": 27,
+            "process_threads": 35,
+            "process_threads_observed": true,
+            "registered": 27,
+            "reserved_bytes": 28311552,
+            "sampled": 27
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 249,
+          "restore_payload_bytes": 0,
+          "sample_micros": 40462,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 1,
+          "address_space_private_bytes": 1412186112,
+          "focus": [
+            0,
+            4,
+            3
+          ],
+          "frame_epoch": 560,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 405958656,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 27513008,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 433099,
+            "awaiting_cpu_bytes": 392438,
+            "awaiting_packed_slot_bytes": 49152,
+            "awaiting_packed_slots": 3,
+            "awaiting_sections": 12,
+            "distinct_lights": 434,
+            "light_outside_world_bytes": 0,
+            "light_references": 2629,
+            "named_with_publication_bytes": 104802483,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 24910483,
+            "published_sections": 1155,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 434
+          },
+          "movement_speed": 5.100001811981201,
+          "named_source": {
+            "disk_index_bytes": 24731,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 240414,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 67845483,
+            "sum_bytes": 79460434,
+            "supported": true
+          },
+          "phase": "streaming_active_save",
+          "private_commit_after_bytes": 1431605248,
+          "private_commit_before_bytes": 1431580672,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1540096,
+            "guard_bytes": 331776,
+            "matched_threads": 27,
+            "process_threads": 35,
+            "process_threads_observed": true,
+            "registered": 27,
+            "reserved_bytes": 28311552,
+            "sampled": 27
+          },
+          "resident_save_holds": 1,
+          "resident_terrain_columns": 264,
+          "restore_payload_bytes": 0,
+          "sample_micros": 41973,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 10
+        },
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 1449082880,
+          "focus": [
+            -2,
+            4,
+            3
+          ],
+          "frame_epoch": 640,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 412250112,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 26007568,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 540181,
+            "awaiting_cpu_bytes": 466965,
+            "awaiting_packed_slot_bytes": 81920,
+            "awaiting_packed_slots": 5,
+            "awaiting_sections": 15,
+            "distinct_lights": 479,
+            "light_outside_world_bytes": 72144,
+            "light_references": 2787,
+            "named_with_publication_bytes": 110005255,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 2,
+            "published_cpu_bytes": 26478756,
+            "published_sections": 1281,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 470
+          },
+          "movement_speed": 6.0000224113464355,
+          "named_source": {
+            "disk_index_bytes": 27491,
+            "flag_table_bytes": 200,
+            "queued_and_ready_io_bytes": 98494,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 71472423,
+            "sum_bytes": 82948262,
+            "supported": true
+          },
+          "phase": "streaming_motion",
+          "private_commit_after_bytes": 1468534784,
+          "private_commit_before_bytes": 1468534784,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1568768,
+            "guard_bytes": 331776,
+            "matched_threads": 27,
+            "process_threads": 31,
+            "process_threads_observed": true,
+            "registered": 27,
+            "reserved_bytes": 28311552,
+            "sampled": 27
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 278,
+          "restore_payload_bytes": 0,
+          "sample_micros": 40075,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 1,
+          "address_space_private_bytes": 1456943104,
+          "focus": [
+            -5,
+            4,
+            3
+          ],
+          "frame_epoch": 768,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 417492992,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 23052072,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 296882,
+            "awaiting_cpu_bytes": 304805,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 4,
+            "distinct_lights": 578,
+            "light_outside_world_bytes": 176352,
+            "light_references": 3041,
+            "named_with_publication_bytes": 113813493,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 2,
+            "published_cpu_bytes": 28396123,
+            "published_sections": 1447,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 556
+          },
+          "movement_speed": 5.999907970428467,
+          "named_source": {
+            "disk_index_bytes": 28451,
+            "flag_table_bytes": 152,
+            "queued_and_ready_io_bytes": 188478,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 73330350,
+            "sum_bytes": 84897085,
+            "supported": true
+          },
+          "phase": "streaming_motion",
+          "private_commit_after_bytes": 1476386816,
+          "private_commit_before_bytes": 1476386816,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1568768,
+            "guard_bytes": 331776,
+            "matched_threads": 27,
+            "process_threads": 31,
+            "process_threads_observed": true,
+            "registered": 27,
+            "reserved_bytes": 28311552,
+            "sampled": 27
+          },
+          "resident_save_holds": 2,
+          "resident_terrain_columns": 293,
+          "restore_payload_bytes": 0,
+          "sample_micros": 66828,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 22
+        },
+        {
+          "active_io_workers": 1,
+          "address_space_private_bytes": 1506652160,
+          "focus": [
+            -8,
+            4,
+            3
+          ],
+          "frame_epoch": 896,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 421687296,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 24570280,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 116164,
+            "awaiting_cpu_bytes": 124016,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 3,
+            "distinct_lights": 646,
+            "light_outside_world_bytes": 545088,
+            "light_references": 3064,
+            "named_with_publication_bytes": 112271199,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 1,
+            "published_cpu_bytes": 27776172,
+            "published_sections": 1467,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 578
+          },
+          "movement_speed": 5.999907970428467,
+          "named_source": {
+            "disk_index_bytes": 29067,
+            "flag_table_bytes": 176,
+            "queued_and_ready_io_bytes": 223678,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 72184220,
+            "sum_bytes": 83786795,
+            "supported": true
+          },
+          "phase": "streaming_motion",
+          "private_commit_after_bytes": 1526190080,
+          "private_commit_before_bytes": 1526190080,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1568768,
+            "guard_bytes": 331776,
+            "matched_threads": 27,
+            "process_threads": 31,
+            "process_threads_observed": true,
+            "registered": 27,
+            "reserved_bytes": 28311552,
+            "sampled": 27
+          },
+          "resident_save_holds": 2,
+          "resident_terrain_columns": 300,
+          "restore_payload_bytes": 0,
+          "sample_micros": 43494,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 22
+        },
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 1507545088,
+          "focus": [
+            -11,
+            4,
+            3
+          ],
+          "frame_epoch": 1024,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 426340352,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 30727840,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 24735,
+            "awaiting_cpu_bytes": 32516,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 2,
+            "distinct_lights": 762,
+            "light_outside_world_bytes": 1026048,
+            "light_references": 3395,
+            "named_with_publication_bytes": 117676641,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 28986224,
+            "published_sections": 1604,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 634
+          },
+          "movement_speed": 6.000365734100342,
+          "named_source": {
+            "disk_index_bytes": 30259,
+            "flag_table_bytes": 176,
+            "queued_and_ready_io_bytes": 98494,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 76114142,
+            "sum_bytes": 87592725,
+            "supported": true
+          },
+          "phase": "streaming_motion",
+          "private_commit_after_bytes": 1527087104,
+          "private_commit_before_bytes": 1527087104,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1568768,
+            "guard_bytes": 331776,
+            "matched_threads": 27,
+            "process_threads": 31,
+            "process_threads_observed": true,
+            "registered": 27,
+            "reserved_bytes": 28311552,
+            "sampled": 27
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 316,
+          "restore_payload_bytes": 0,
+          "sample_micros": 43971,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 0,
+          "address_space_private_bytes": 1542107136,
+          "focus": [
+            -14,
+            4,
+            3
+          ],
+          "frame_epoch": 1152,
+          "generation_reserved_bytes": 0,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 429977600,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 32814712,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 24735,
+            "awaiting_cpu_bytes": 32516,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 2,
+            "distinct_lights": 860,
+            "light_outside_world_bytes": 1266528,
+            "light_references": 3741,
+            "named_with_publication_bytes": 127058829,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 32511450,
+            "published_sections": 1816,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 702
+          },
+          "movement_speed": 6.000365734100342,
+          "named_source": {
+            "disk_index_bytes": 30859,
+            "flag_table_bytes": 176,
+            "queued_and_ready_io_bytes": 98566,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 81729952,
+            "sum_bytes": 93209207,
+            "supported": true
+          },
+          "phase": "streaming_motion",
+          "private_commit_after_bytes": 1561690112,
+          "private_commit_before_bytes": 1561690112,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1568768,
+            "guard_bytes": 331776,
+            "matched_threads": 27,
+            "process_threads": 31,
+            "process_threads_observed": true,
+            "registered": 27,
+            "reserved_bytes": 28311552,
+            "sampled": 27
+          },
+          "resident_save_holds": 0,
+          "resident_terrain_columns": 345,
+          "restore_payload_bytes": 0,
+          "sample_micros": 48696,
+          "shared_commit_after_bytes": 40181760,
+          "shared_commit_before_bytes": 40181760,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 0
+        },
+        {
+          "active_io_workers": 1,
+          "address_space_private_bytes": 1778626560,
+          "focus": [
+            -18,
+            4,
+            3
+          ],
+          "frame_epoch": 1280,
+          "generation_reserved_bytes": 4400096,
+          "gpu": [
+            {
+              "luid": [
+                0,
+                32939
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 442122240,
+                  "non_local": 0
+                }
+              ]
+            },
+            {
+              "luid": [
+                0,
+                36471
+              ],
+              "nodes": [
+                {
+                  "index": 0,
+                  "local": 0,
+                  "non_local": 0
+                }
+              ]
+            }
+          ],
+          "mesh_admission_reserved_bytes": 29132168,
+          "mesh_publications": {
+            "awaiting_admission_charge_bytes": 0,
+            "awaiting_cpu_bytes": 7639,
+            "awaiting_packed_slot_bytes": 0,
+            "awaiting_packed_slots": 0,
+            "awaiting_sections": 0,
+            "distinct_lights": 911,
+            "light_outside_world_bytes": 1490976,
+            "light_references": 3894,
+            "named_with_publication_bytes": 136468895,
+            "packed_delivery_cpu_bytes": 39128,
+            "packed_delivery_slot_bytes": 0,
+            "packed_prior_with_awaiting": 0,
+            "prior_with_awaiting": 0,
+            "published_cpu_bytes": 33551747,
+            "published_sections": 1956,
+            "returned_cpu_bytes": 0,
+            "returned_results": 0,
+            "supported": true,
+            "synchronous_delivery": false,
+            "synchronous_delivery_cpu_bytes": 0,
+            "world_shared_lights": 725
+          },
+          "movement_speed": 6.000365734100342,
+          "named_source": {
+            "disk_index_bytes": 32971,
+            "flag_table_bytes": 176,
+            "queued_and_ready_io_bytes": 240790,
+            "registry_upper_bytes": 11349654,
+            "streaming_bytes": 89755814,
+            "sum_bytes": 101379405,
+            "supported": true
+          },
+          "phase": "streaming_motion",
+          "private_commit_after_bytes": 1798971392,
+          "private_commit_before_bytes": 1798971392,
+          "read_credits": 0,
+          "registered_stacks": {
+            "committed_bytes": 1568768,
+            "guard_bytes": 331776,
+            "matched_threads": 27,
+            "process_threads": 34,
+            "process_threads_observed": true,
+            "registered": 27,
+            "reserved_bytes": 28311552,
+            "sampled": 27
+          },
+          "resident_save_holds": 1,
+          "resident_terrain_columns": 379,
+          "restore_payload_bytes": 0,
+          "sample_micros": 48154,
+          "shared_commit_after_bytes": 41230336,
+          "shared_commit_before_bytes": 41230336,
+          "windows_status": "PASS",
+          "world_epoch": 4,
+          "write_credits": 12
+        }
+      ]
+    }
+  },
+  "restored_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "schema": "s4-q01-l3-ready-field-handoff.v1",
+  "scope": "CPU and packed GPU handoff from GeometryAwaitingLight after a certified field becomes ready, with persistent refusal, recovery, eviction and scoped route attribution.",
+  "scoped_awaiting_light_handoff": "PASS",
+  "selected_windows_release_tests": [
+    "async_relight_lifecycle_test",
+    "catalog_mesh_queue_owners_test",
+    "catalog_publication_roots_test",
+    "completed_job_queue_test",
+    "decor_mesh_integration_test",
+    "gpu_geometry_light_lifecycle_driver_test",
+    "gpu_material_visibility_driver_test",
+    "mesh_dirty_handoff_test",
+    "mesh_schedule_retry_test",
+    "mesh_worker_overflow_refusal_test",
+    "normal_shutdown_test",
+    "position_assignment_audit_test",
+    "relight_result_install_test",
+    "rider_carry_test",
+    "section_light_field_ownership_test",
+    "section_render_light_bindings_driver_test",
+    "stale_mesh_dirty_handoff_test",
+    "terrain_mesh_dirty_seam_test"
+  ],
+  "source_sha256": "85645479f9e0c84a5ccdcdb7a0b5018258739835c56cc23b663ffc17106f254c",
+  "status": "PASS",
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+}

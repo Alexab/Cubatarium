@@ -2,7 +2,7 @@
 #define GUI_KEY_CODES_H
 
 #if defined(__ANDROID__)
-#include "App/Platform/GlfwKeyCompat.h"
+#include "Core/Platform/GlfwKeyCompat.h"
 #else
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>

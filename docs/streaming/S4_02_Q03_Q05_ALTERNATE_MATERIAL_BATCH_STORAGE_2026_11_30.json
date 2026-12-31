@@ -1,0 +1,162 @@
+{
+  "schema": "s4.02.limit.q03-q05.alternate-material-batch-storage.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_CPU_AND_ACTUAL_CACHE_GL_PASS",
+  "package_status": "OPEN",
+  "whole_runtime_memory_complete": false,
+  "source_commits": [
+    "442865475",
+    "dc5c97011"
+  ],
+  "source_files": [
+    {
+      "path": "src/Render/Mesh/GreedyFaceBatchBuilder.h",
+      "sha256": "c2eeddbd057fcb19523ad608384ce07974274f0438cbd5eb8ca30fc9617c62fe"
+    },
+    {
+      "path": "src/Render/Mesh/GreedyFaceBatchStorage.h",
+      "sha256": "17757ddbbb81ba7429acb96145c38ef71422f303f2c71ea8ebffd32cb013d19e"
+    },
+    {
+      "path": "src/Test/GreedyFaceBatchStorageTest.cpp",
+      "sha256": "c543b923782a74e9fd9029169da618ccd096a069bb6e7fcb2a6f232bd12ae879"
+    },
+    {
+      "path": "src/Render/Mesh/GpuGreedyMesher.cpp",
+      "sha256": "123e1ac2116765012a313a9d8dab991e6826078fc81b27824505db571f480cbc"
+    },
+    {
+      "path": "src/Render/Mesh/AndroidGpuGreedyMesher.cpp",
+      "sha256": "e55cc398f87228f6a66e1249f01c584defd02cb761e7d14bac3c007c6eba9dcd"
+    },
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "sha256": "fac033b646667c4ee0aa0bcbf299f12e1d5d691652a1088c64d23244be91876f"
+    }
+  ],
+  "source_domain": {
+    "faces_upper": 24576,
+    "producer": "Six faces of a 4096-cell section. This proof domain does not impose a new admission or world-size cap.",
+    "material_keys": "Full 16-bit BlockId; at most one local hash entry per present material.",
+    "indices_per_face": "6; horizontal fluid compatibility quads retain 12 indices. Normal eligible opaque/cutout extraction is non-fluid.",
+    "windows_profile": "MSVC STL145 / update202604 / Win64 Release iterator debug0",
+    "per_material_node_bytes": 112,
+    "caller_owners": "Input quads and their actual capacity, prior output backing/previous draw, snapshots and catalog generations are separate and retained until their existing owner retires."
+  },
+  "equations": {
+    "metadata": "Local fresh map; sentinel plus material nodes, current buckets, old/new bucket overlap on rehash including pending node.",
+    "streams": "Two fresh exact reservations per material: 4*faces vertices and 6*(faces+horizontal-fluid-faces) indices. Large MSVC requests add39 bytes at threshold4096.",
+    "delivery": "All candidate work and the final outer-vector reservation precede output replacement. Move of GreedyMeshBatch is statically noexcept. No allocation after replacement begins.",
+    "peak": "max(metadata rehash, steady metadata + live exact streams + candidate output array). Caller-owned storage is composed separately, never charged twice.",
+    "chain": "max(CPU extraction, retained CPU quads+merge, retained merged capacity+batch work)."
+  },
+  "measured_cases": [
+    {
+      "case": "one_material",
+      "faces": "24576",
+      "materials": "1",
+      "double_sided": "0",
+      "attempts": "6",
+      "peak": "4522486",
+      "upper": "4522486",
+      "previous_peak": "9770457",
+      "refusal_prefixes": "5"
+    },
+    {
+      "case": "4096_materials",
+      "faces": "24576",
+      "materials": "4096",
+      "double_sided": "0",
+      "attempts": "12296",
+      "peak": "5341374",
+      "upper": "5384430",
+      "previous_peak": "0",
+      "refusal_prefixes": "0"
+    },
+    {
+      "case": "aligned_streams",
+      "faces": "750",
+      "materials": "3",
+      "double_sided": "0",
+      "attempts": "12",
+      "peak": "139026",
+      "upper": "139026",
+      "previous_peak": "0",
+      "refusal_prefixes": "12"
+    },
+    {
+      "case": "rehash9",
+      "faces": "54",
+      "materials": "9",
+      "double_sided": "0",
+      "attempts": "31",
+      "peak": "12728",
+      "upper": "12806",
+      "previous_peak": "0",
+      "refusal_prefixes": "31"
+    },
+    {
+      "case": "rehash65_fluid_compat",
+      "faces": "390",
+      "materials": "65",
+      "double_sided": "19",
+      "attempts": "200",
+      "peak": "92558",
+      "upper": "93221",
+      "previous_peak": "0",
+      "refusal_prefixes": "200"
+    }
+  ],
+  "observed_replacement_refusal_prefixes": 248,
+  "refusal_contract": "All actually observed replacement prefixes retire candidate heap0, preserve prior output pointer/capacity/vertices/indices/material flags and exact input bytes, then recover on the same input.",
+  "joined_chain": {
+    "faces": 12288,
+    "snapshot_inline_bytes": 38400,
+    "retained_merged_quad_requests": 442407,
+    "batch_additional_requests": 2261494,
+    "observed_peak_requests": 2703901,
+    "source_upper_requests": 2703901,
+    "catalog_and_snapshot_heap": "Separate caller-owned terms."
+  },
+  "catalog_control": "A retained explicit catalog pin preserves captured material flags after live definitions are replaced; default live path differs as intended. This helper control does not certify publication of an obsolete catalog.",
+  "evidence": [
+    {
+      "path": "build/desktop-msvc/s4-face-batch-storage/pinned-build.log",
+      "sha256": "357c1d0c9fb5eff1863c6f91c5987d6f5bfc955235675314890ba3a3f30bb389"
+    },
+    {
+      "path": "build/desktop-msvc/s4-face-batch-storage/pinned-ctest.log",
+      "sha256": "91e1c2d31d6a8aa897c04a859ac37e8150881d03b7acfc098ded75ea0ef5a8a9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-face-batch-storage/pinned-last-test.log",
+      "sha256": "8af317a552c212dba9ee46c6649264a5ce4aa318a7061b7395658267f7ad1777"
+    },
+    {
+      "path": "build/desktop-msvc/s4-face-batch-storage/pinned-test.exe",
+      "sha256": "290fe5ec42d008b13d62a4a5949470d857ef7e7c8ad078c681a250d152eed592"
+    },
+    {
+      "path": "build/desktop-msvc/s4-face-batch-storage/related-release-ctest.log",
+      "sha256": "d76fb9028dfc04296d63075ca6e511cf074e964c4e196580d363ffaa0154c1d1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-face-batch-storage/related-release-last-test.log",
+      "sha256": "f68bf5066f47594c8cd624a200ab30b93307d3c56a6f60124517a861bfaa53b1"
+    }
+  ],
+  "actual_cache_delivery": {
+    "path": "docs/streaming/S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+    "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+  },
+  "legacy_gl": {
+    "path": "docs/streaming/S4_02_Q03_Q05_LEGACY_FACE_GL_2026_11_30.json",
+    "sha256": "5cc0bf59f2ac26ff33bffa2c958e50528c44c8d80cbf5adc79152bbdb5e4eefa"
+  },
+  "limits": [
+    "Actual cache fixture covers Desktop Flat/Baked; Full physical field pairing remains linked to its independent acceptance and current related regressions.",
+    "Common helper is wired to the real desktop cache GPU-to-CPU fallback, desktop deferred API and Android host conversion; no native Android/GLES execution claim.",
+    "Stock CPU mesher grouping/envelopes are unchanged. Other packed/baked/GLES paths, worker scratch, shared/concurrent owners, relocation metadata and E11/E12 process/driver composition remain OPEN.",
+    "The earlier canonical A native save run does not execute this later cache change; current full-source desktop/native refresh is still pending."
+  ]
+}

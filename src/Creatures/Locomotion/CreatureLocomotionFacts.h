@@ -29,7 +29,17 @@ struct CreatureLocomotionFacts
   CreatureMovementMode mode{CreatureMovementMode::Walking};
   bool onGround{true};
   bool inFluid{false};
+  bool inWater{false};
+  bool headInWater{false};
   bool onFluidBottom{false};
+  float supportY[2]{0.f,0.f};
+  bool supportValid[2]{false,false};
+  glm::vec3 actualVelocity{0.f};
+  bool swimming{false};
+  bool headSubmerged{false};
+  float waterSurfaceY{0.f};
+  float swimClearance{1.f};
+  unsigned liquidKind{0};
   float horizontalSpeed{0.0f};
   float verticalSpeed{0.0f};
   float stanceBlend{0.0f};
@@ -40,8 +50,32 @@ struct CreatureLocomotionFacts
   float animPhase{0.0f};
 };
 
+/// Audio-side per-creature tracking for footstep emission. Kept on UCreature
+/// (audio reuses the walk-cycle phase; no animation-event system exists).
+struct CreatureFootstepAudioState
+{
+  float PrevPhase{0.0f};
+  /// Own unwrapped accumulator: facts.animPhase is shared with pose code and
+  /// drifts idly when blocked, so crossing detection accumulates deltas.
+  float AccumPhase{0.0f};
+  /// Continuous damage since the last cry (see HurtIsAudible).
+  float SilentDamage{0.f};
+  bool WasWet{false};
+  bool WasHeadWet{false};
+  bool WasThreatening{false};
+  float MotionDelay{0.f}, VoiceDelay{0.f}, SurfaceDelay{0.f};
+  unsigned Calls{};
+  bool PrevOnGround{false};
+  bool Seeded{false};
+};
+
 float AdvanceAnimPhase(float phase, float horizontalSpeed, float walkCycleHz,
                        float walkSpeedRef, float dt);
+
+/// Footstep detection: returns +1 once per half-cycle (each footfall) while
+/// grounded and moving, -1 on the grounded transition (landing), 0 otherwise.
+int ConsumeFootstepAudio(const CreatureLocomotionFacts &facts,
+                         CreatureFootstepAudioState &state);
 
 void FillTerrestrialRawFacts(CreatureLocomotionFacts &out,
                              const CreatureLocomotionRawInput &input,

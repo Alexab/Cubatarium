@@ -1,0 +1,99 @@
+{
+  "head": "3e9ab896b8771d8bdc0bfb33b6ed36672c88276d",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\postcommit-witness.json",
+    "sha256": "efb846ded40a94826c541d56950220b04f56566343495cdaa95746bd6257d744",
+    "bytes": 3288
+  },
+  "scope": "A08 reusable same-world source envelope across repeated terrain and face admissions. Accounting only, no new game quota.",
+  "cases": [
+    "Predeclare a joint storage profile combining validated admitted terrain, carried work, resident sections, demand and mesh delivery owners. Recheck projected counts and retained and transient bytes before each operation without allocation. Foreign owner and replacement epoch cannot authorize the next operation.",
+    "Force a smaller profile at a power-of-two FIFO boundary. Actual nonresident published boundary events retain eight distinct signed section keys, reject the ninth before mutation, drain exactly one missing target, readmit the same coordinate, then rotate for 32 more. Larger initial source profile covers all transfers. No cap inferred from drain rate.",
+    "World replacement and new epoch invalidate old profile. Preserve prior terrain and 15 storage sample controls. Repeat in fresh process."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "profile": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-profile",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\profile.json"
+    ],
+    "ingress": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-ingress",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\ingress.json"
+    ],
+    "storage": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\storage.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-profile",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\repeat.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "profile": 180,
+    "ingress": 180,
+    "storage": 180,
+    "repeat": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "profile.json",
+    "ingress.json",
+    "storage.json",
+    "repeat.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_profile.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen Windows Release. Predeclared inputs enforced by source qualification before each transfer. All positive and negative checks and independent repetitions agree. A04 integration remains separate.",
+  "previous": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_PROFILE_2026_12_13.json",
+      "sha256": "686ea0e960beef032d7ccf4dfbb42055734196321e485fee50307f5b60c41f54",
+      "bytes": 3216
+    },
+    "failure": "MSVC C3530 at test variable small expanded as char by Windows headers. Rename only that local variable.",
+    "artifacts": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r1\\fixture-r1.txt",
+        "sha256": "ee3fa113dd69ffffcc56239511a827be96c788d804312d049afe10da47c78161",
+        "bytes": 3410
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r1\\registration.json",
+        "sha256": "ca0aa21e8bbfd5695e563e31e922506a1214317fa26c2623ca60ddbfc58a3b6c",
+        "bytes": 359159
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r1\\build.log",
+        "sha256": "1a79b5939f65676b490f13645fb24f1239004996334f732f6aae8074bc509cc1",
+        "bytes": 21717
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r1\\build.outcome.json",
+        "sha256": "28d4bc85c35fe20015ba6f1a3e2b9a29ee5c088af6546c9566e2a8b2c2d182d5",
+        "bytes": 245
+      }
+    ]
+  }
+}

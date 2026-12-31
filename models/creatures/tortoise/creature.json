@@ -10,8 +10,8 @@
     "sort_order": 53,
     "natural_spawnable": true,
     "spawn_weight": 1.0,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 1,
+    "spawn_group_max": 2,
     "spawn_biomes": [
       "beach",
       "plains",
@@ -47,9 +47,17 @@
     "jump_height": 1.0,
     "walk_speed": 1.2
   },
+  "ecology": {
+    "diet": [
+      "grass",
+      "flowers"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 1.2,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },
@@ -57,11 +65,11 @@
     "backend": "bone_skeleton",
     "texture_layout": "rigid_crop",
     "animation": {
-      "walk_cycle_hz": 2.0,
-      "leg_swing_deg": 25,
+      "walk_cycle_hz": 0.9,
+      "leg_swing_deg": 12,
       "arm_swing_deg": 15,
       "fly_body_pitch_deg": 10,
-      "body_bob_blocks": 0.025,
+      "body_bob_blocks": 0,
       "tail_swing_deg": 12,
       "run_speed_multiplier": 1.3,
       "crouch_leg_bend_deg": 25,
@@ -120,7 +128,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.35294117647058826,
         0.47058823529411764,
@@ -132,9 +140,9 @@
     "geometry_file": "geometry.geo.json",
     "texture": "diffuse",
     "texture_size": [
-      64,
-      32
+      128,
+      128
     ],
-    "animation_profile": "quadruped"
+    "animation_profile": "turtle"
   }
 }

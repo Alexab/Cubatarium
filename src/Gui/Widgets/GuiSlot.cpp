@@ -1,7 +1,9 @@
 #include "Gui/Widgets/GuiSlot.h"
+#include "Core/Utf8Util.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace cutum
@@ -14,10 +16,7 @@ UGuiSlot::UGuiSlot(const GuiTheme *theme) : Theme(theme)
   Bounds.H = size;
 }
 
-int UGuiSlot::SlotSizePx() const
-{
-  return Theme ? Theme->HotbarSlotSize : 48;
-}
+int UGuiSlot::SlotSizePx() const { return Theme ? Theme->HotbarSlotSize : 48; }
 
 int UGuiSlot::DragThresholdPx() const
 {
@@ -27,12 +26,17 @@ int UGuiSlot::DragThresholdPx() const
 int UGuiSlot::GetPreferredWidth() const { return SlotSizePx(); }
 int UGuiSlot::GetPreferredHeight() const { return SlotSizePx(); }
 
-void UGuiSlot::Draw(UGuiRenderer &renderer)
+void UGuiSlot::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {
     return;
   }
+  if (HasDrawClip && (Bounds.X >= DrawClip.X + DrawClip.W ||
+                      Bounds.X + Bounds.W <= DrawClip.X ||
+                      Bounds.Y >= DrawClip.Y + DrawClip.H ||
+                      Bounds.Y + Bounds.H <= DrawClip.Y))
+    return;
   renderer.DrawFilledRect(Bounds, Theme->SlotBackground);
   if (Selected)
   {
@@ -48,10 +52,11 @@ void UGuiSlot::Draw(UGuiRenderer &renderer)
   }
   else if (!Label.empty())
   {
+    const int maxW = std::max(4, Bounds.W - std::min(4, Theme->Padding));
     std::string text = Label;
-    if (text.size() > 8)
+    while (Utf8::CountCodepoints(text) > 1 && renderer.MeasureTextWidth(text) > maxW)
     {
-      text = text.substr(0, 8);
+      Utf8::PopLastCodepoint(text);
     }
     renderer.DrawTextCenteredInRect(Bounds, text, Theme->TextSecondary);
   }
@@ -72,7 +77,13 @@ void UGuiSlot::Draw(UGuiRenderer &renderer)
   {
     const glm::vec3 textColor =
         Selected ? glm::vec3(0.95f, 0.95f, 0.95f) : Theme->TextSecondary;
-    renderer.DrawText(CornerHint, Bounds.X + Theme->Padding / 2,
+    const int maxW = std::max(4, Bounds.W - Theme->Padding);
+    std::string hint = CornerHint;
+    while (Utf8::CountCodepoints(hint) > 1 && renderer.MeasureTextWidth(hint) > maxW)
+    {
+      Utf8::PopLastCodepoint(hint);
+    }
+    renderer.DrawText(hint, Bounds.X + Theme->Padding / 2,
                       Bounds.Y + Theme->Padding / 4, textColor);
   }
 
@@ -82,6 +93,17 @@ void UGuiSlot::Draw(UGuiRenderer &renderer)
     const glm::vec4 tint =
         Broken ? glm::vec4(0.85f, 0.12f, 0.1f, 0.45f) : Theme->SlotDisabledFill;
     renderer.DrawFilledRect(Bounds, tint);
+  }
+
+  if (!CountHint.empty())
+  {
+    const int width = renderer.MeasureTextWidth(CountHint);
+    const int height = renderer.MeasureTextHeight(CountHint);
+    const int x = Bounds.X + Bounds.W - width - 3;
+    const int y = Bounds.Y + Bounds.H - height - 6;
+    renderer.DrawFilledRect({x - 1, y, width + 2, height},
+                            glm::vec4(0.f, 0.f, 0.f, .7f));
+    renderer.DrawText(CountHint, x, y, Theme->TextPrimary);
   }
 
   if (WearProgress > 0.01f && WearProgress < 1.f)
@@ -127,9 +149,18 @@ bool UGuiSlot::OnMouseUp(const GuiMouseEvent &event)
   const int dx = event.X - PressX;
   const int dy = event.Y - PressY;
   const int threshold = DragThresholdPx();
-  const bool isClickGesture =
-      (dx * dx + dy * dy) <= (threshold * threshold);
-  if (isClickGesture && OnClick)
+  const bool isClickGesture = (dx * dx + dy * dy) <= (threshold * threshold);
+  if (isClickGesture && !DragStarted && Bounds.Contains(event.X, event.Y) &&
+      OnActivate)
+  {
+    auto click = event;
+    const auto now = std::chrono::steady_clock::now();
+    click.ClickCount = now - LastClick < std::chrono::milliseconds(300) ? 2 : 1;
+    LastClick = now;
+    OnActivate(click);
+  }
+  else if (isClickGesture && !DragStarted &&
+           event.Button == GuiMouseButton::Left && OnClick)
   {
     OnClick();
   }

@@ -1,0 +1,69 @@
+{
+  "head": "41b8a265b55e061bf59a77d4ec471a3805ab0c37",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
+    "sha256": "d80c15c282fc939130c3b7f99eb7d9729feca1d5a887ba01c0e36bdc937b709d",
+    "bytes": 3320
+  },
+  "scope": "A03 P01 simultaneous typed source versions and extra holder roles on the owning thread. No implicit whole callback or history proof. Release unit integration only.",
+  "cases": [
+    "All nine typed families, retained prior image pack across actual reload, active replacement and larger construction settings. Preserve source-specific decoder and arena bytes without adding twice.",
+    "Exact aliases across callback and escaped roles count once independent of order. Distinct equal-content objects count separately. Reject missing families, mixed controls, unknown role/source, stale mutable input, expired weak owner and arithmetic overflow.",
+    "Release last callback and construction holder and reproject. No implicit row, caller, history or whole qualification. Repeat in fresh process and rerun composition and weak-shell controls."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "worldgen_scatter_block_resolve_test",
+      "--parallel",
+      "8"
+    ],
+    "history": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\history.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\repeat.json"
+    ],
+    "composition": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--catalog-owner-composition",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\composition.json"
+    ],
+    "weak": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pipeline-weak-shells",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\weak.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "history": 240,
+    "repeat": 240,
+    "composition": 240,
+    "weak": 240
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "history.json",
+    "repeat.json",
+    "composition.json",
+    "weak.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a03_history.py",
+  "reader_timeout": 120,
+  "acceptance": "Unchanged sources, exit zero per command, all requested controls pass including old R23-R25, two successful independent runs. No new asset quota."
+}

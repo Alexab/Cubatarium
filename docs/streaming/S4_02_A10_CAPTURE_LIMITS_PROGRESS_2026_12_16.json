@@ -1,0 +1,220 @@
+{
+  "status": "PASS_A10_CAPTURE_LIMITS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_CAPTURE_LIMITS_2026_12_16.json",
+    "sha256": "1a2f3cc3165e2c11d323b4a5c6122ef33ccec09a38e0302108a105850f370d88",
+    "bytes": 3533
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\ScopedPngEncoder.h",
+      "sha256": "c925dfa59d04895b1b4b7a580e5bdf72d7e332d8ededa2337a097411177d92f7",
+      "bytes": 911
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ThirdParty\\stb_image_write.cpp",
+      "sha256": "fad9bac99afa7b0aba7adf527451fb3254650c96ccb480d6dac40dc27d8d2dca",
+      "bytes": 7199
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ThirdParty\\stb_image_write.h",
+      "sha256": "05a752b0ec038746e75e9063bcdbe05056da0fc0b94b4b5c0f33e96aabfe7a48",
+      "bytes": 73304
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowManager.cpp",
+      "sha256": "6c14e9ba1bd1c681a747dc461a4801b1245eb87bbc7870fa6a491bf59ef2a03e",
+      "bytes": 102142
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\FlightCaptureReceipt.h",
+      "sha256": "74339980a160c710e0a4486c81e7e3a6430c9a16e35fb9d7c959f0d9b9c68fa8",
+      "bytes": 2443
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\FlightCaptureCpuStorageFixture.h",
+      "sha256": "3144aa3d115daa218c331055f06ee1d11205c3b12cf759ac9a50695ceddbc92f",
+      "bytes": 16739
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\0.log",
+      "sha256": "ba9ff33ed69633383c1ab942c304cad9caa851b9199f0a9d9216b8468b867f26",
+      "bytes": 16620
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\1.log",
+      "sha256": "a95f33c95ea1277d19843549cac5438d86b4327ce23b7142ca2ea93699379e3e",
+      "bytes": 94008
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\2.log",
+      "sha256": "d682b346ada095dbe4969568e110e5424f8036d60e9cba6eb9e32132eca2e4c6",
+      "bytes": 94003
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\trial1.json",
+      "sha256": "f0147362ebf6e2e078d150a700923d4adde8f5477505cd39ae7b055ffda05dcd",
+      "bytes": 136319
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\trial2.json",
+      "sha256": "1117740876dd9ed4fb25b300b03e7adbb41d79f0e0aba23f56d246f2094917e7",
+      "bytes": 136319
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\desktop.log",
+      "sha256": "d087ce76ad4444a6d763d0d0d06798ae0a5681145f73292b81aba6c8a26070ee",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\release-provenance.json",
+      "sha256": "cec1d10b2a97eb34e36009a057aa9fd824fb7aa0c4f664549d1312f2707626b3",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\native.log",
+      "sha256": "5108053e54048d9dfcf6afa83e9b88b9e60bd0af05a09175713f0c3cf24d6b90",
+      "bytes": 2673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\outcome.json",
+      "sha256": "f8ffe684176aff3fb16cabb507b9788b4bc5c6611aace6b375285733250f2e08",
+      "bytes": 227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\native\\smoke-verdict.json",
+      "sha256": "f2fd83afb48a18beb6203fadf12b374f079b3f81b116435ba7d0fcc4e61763a1",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "f39568da7497e8056d3e6335333d3eaf79fc44743fc080b46fefa8c1ad629f2c",
+      "bytes": 1593139
+    }
+  ],
+  "capture": {
+    "codec_refusal_retried": true,
+    "codec_upper": 4190225,
+    "file_open_refusal_recovered": true,
+    "frame_pixel_bytes": 18944,
+    "noise_demand": 5767059,
+    "noise_upper": 7561460,
+    "pack_bytes": 56832,
+    "retired_gpu_buffers": 3,
+    "status": "PASS",
+    "verified_images": 8,
+    "verified_receipt": true,
+    "verified_receipts": 8
+  },
+  "native": {
+    "loaders": {
+      "gltf": {
+        "active": 0,
+        "attempts": 3,
+        "completed": 3,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "item": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "rigid": {
+        "active": 0,
+        "attempts": 6,
+        "completed": 6,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "skeleton": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "order": [
+      "gltf",
+      "skeleton",
+      "rigid",
+      "item"
+    ],
+    "peak": 1
+  },
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS",
+    "generation_shutdown": "PASS"
+  },
+  "aggregate": "UNTESTED",
+  "scope": "Three retained PBO extents at last allocation plus at most eight CPU frames (three copied, four queued, one encoding). Per frame 4WH with signed codec admission, one checked PNG upper including pending replacement and headers per active encoder. One path per frame <=32766 native units including suffix, filename <=255. Receipt inline, escaped text <=512+6*UTF8 filename bytes, publication temporaries separately sampled. No process or driver totals.",
+  "next_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "A10_complete": false
+}

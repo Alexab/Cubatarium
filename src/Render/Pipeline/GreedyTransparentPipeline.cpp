@@ -1,12 +1,12 @@
 ﻿#include "Render/Pipeline/GreedyTransparentPipeline.h"
 
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include "Render/Pipeline/GlStateMask.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Pipeline/TransparentPass.h"
 
-#include "App/Platform/Log.h"
-#include "Render/GlIncludes.h"
+#include "Core/Platform/Log.h"
+#include "Gpu/GlIncludes.h"
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -70,11 +70,10 @@ void UGreedyTransparentPipeline::Draw(IUGreedyTransparentBackend &backend,
 
   // Diagnostic A/B: bypass the desktop stencil shell while keeping the same
   // transparent MDI batches, textures, shader, and opaque-depth guard.
-  const char *force_single_pass_env =
-      std::getenv("CUBA_DEBUG_TRANSPARENT_SINGLE_PASS");
-  const bool force_single_pass = force_single_pass_env != nullptr &&
-                                 force_single_pass_env[0] != '\0' &&
-                                 force_single_pass_env[0] != '0';
+  static const bool force_single_pass = []() {
+    const char *env = std::getenv("CUBA_DEBUG_TRANSPARENT_SINGLE_PASS");
+    return env != nullptr && env[0] != '\0' && env[0] != '0';
+  }();
   if (GetActiveRenderBackendCaps().PreferSinglePassTransparent ||
       force_single_pass)
   {
@@ -209,10 +208,6 @@ void UGreedyTransparentPipeline::Draw(IUGreedyTransparentBackend &backend,
 
   for (const TransparentPassDesc &pass : GetGreedyTransparentPasses())
   {
-    if (pass.shaderMode == GreedyShaderMode::FuzzyOnly)
-    {
-      continue;
-    }
     if (settings.logPassNames)
     {
       std::cout << "[Transparent] " << pass.debugName << std::endl;

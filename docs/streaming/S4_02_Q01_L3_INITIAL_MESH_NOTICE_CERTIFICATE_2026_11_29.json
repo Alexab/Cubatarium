@@ -1,0 +1,203 @@
+{
+  "build": {
+    "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/provenance.json",
+    "sha256": "0258fc745c8c52b7046c0eb374a1737e695c9d4c486f9ccfe549bc29cb2a330f"
+  },
+  "completed_packages": 23,
+  "date": "2026-11-29",
+  "executable_sha256": "cc906d8a542527cced73c8dbfdc438de7a0e8c0943ad3c3ab54af7c314b151d0",
+  "fixed": {
+    "allocates_additional_retry_node": false,
+    "cpu": [
+      {
+        "coverage": 2,
+        "evict": 0,
+        "publications": 2,
+        "refusals": 4,
+        "resident_notice_bytes": 144
+      },
+      {
+        "coverage": 1,
+        "evict": 1,
+        "publications": 1,
+        "refusals": 4,
+        "resident_notice_bytes": 144
+      }
+    ],
+    "embedded_record_bytes_per_resident": 72,
+    "fixture": {
+      "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/fixture.log",
+      "sha256": "f090fbc53e7528cca8c8dfae687211c5cf3c97bd373345c3ce746ccab93c12e1"
+    },
+    "memory_census": "Embedded record bytes are included in the published CPU cache node total. In-flight notification count and embedded backing are also exposed as diagnostic fields.",
+    "packed": [
+      {
+        "coverage": 1,
+        "evict": 0,
+        "lit": 1,
+        "refusals": 4,
+        "resident_notice_bytes": 72
+      },
+      {
+        "coverage": 1,
+        "evict": 1,
+        "lit": 0,
+        "refusals": 4,
+        "resident_notice_bytes": 72
+      }
+    ],
+    "packed_fixture": "Actual dispatched GL work, committed slot generation and unchanged captured quad SSBO contents. Both pending staging credits retire when the slot commits.",
+    "scope": "Coverage and lit-state callbacks for accepted CPU and packed mesh publications. CPU coverage and packed lit callback refusal are directly exercised. A resident notice stays versioned and draws keep their original storage.",
+    "total_callback_refusals": 16
+  },
+  "fixed_commit": "b507d14aa48239617b24417141ba9cc083a1e4db",
+  "native": {
+    "aggregate": "UNTESTED",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/frontier/route.json",
+        "sha256": "fa0db0167ee9b6e80061416923117885355f9c5b70ee2d6765de4704b70d31ec"
+      },
+      {
+        "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/frontier/smoke-verdict.json",
+        "sha256": "1a385ca5c0499c5a0b671b35a4189df4d1b9908e69145519e63f75ae008fe3e0"
+      },
+      {
+        "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "bd90ea906a824f73f0fb59d84ab0b8c44266eaaa30bb51b3086a8ad6d86fbed4"
+      },
+      {
+        "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/frontier/flight_sim_report.json",
+        "sha256": "fa8f399c1e7e21a53cf057803b8d63bfdf722d2929e37d3c8408433328bf88a2"
+      },
+      {
+        "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "68f8bd381c1c27ce632cdf9263c850b366c26fa4639c54fe98008a46b27dfb95"
+      },
+      {
+        "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "59ab7e1887bdb647eebc8316ddcd8853794f2d3c929bc968eca8a1408a5ee33e"
+      }
+    ],
+    "components": {
+      "build_provenance": "PASS",
+      "inspection": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "route_path": "PASS",
+      "runtime": "PASS",
+      "startup": "PASS"
+    },
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "displacement_chunks": 19,
+    "position_assignments_after_start": 0,
+    "runner_exit": 2,
+    "scope": "Full frontier regression on the new executable.",
+    "verified_captures": 24,
+    "world_source": "World_261"
+  },
+  "negative_control": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-initial-mesh-notice-baseline/fixture.log",
+      "sha256": "0bc2195fb41368d02747f527f490ea635af61c9e32b80234a43860500e9a8eb8"
+    },
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--mesh-publication-notice-baseline"
+    ],
+    "status": "ORIGINAL_CPU_BATCH_SUFFIX_LOST"
+  },
+  "package_status": "OPEN",
+  "parallel_checkpoint": {
+    "branch": "codex/s6-independent-reference",
+    "commit": "d1e3e141d95d956cbbfefd4d96b1fffeb317c7cd",
+    "native_artifact": {
+      "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r11-opaque-rgb/scoped-controlled-opaque-rgb-r11.json",
+      "sha256": "792e91b1c8bc6678aab37e0d71a0f213e7149368488cbe23283698d7e60e607b"
+    },
+    "next_fragment_count_offline": {
+      "archived_r11_replay": {
+        "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r11-opaque-rgb/scoped-water-fragment-count-offline-r11.json",
+        "sha256": "3a216915b0bdd57a338c943998bae5f53242d211891b881abcf089b2e3407205"
+      },
+      "commit": "5f64e7eb182b9835a31c760091d4e0dfb567d8f5",
+      "native_fragment_count": "UNTESTED",
+      "record": {
+        "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_FRAGMENT_COUNT_PREFLIGHT_2026_11_29.json",
+        "sha256": "9f56458181a19e9bff747970b01f3d7ead179f127bdf91f9277eb09474c168b5"
+      },
+      "tests_passed": 45
+    },
+    "record": {
+      "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_OPAQUE_RGB_R11_2026_11_29.json",
+      "sha256": "421578320fe28e2404d8c620a7d06ec2bc96d403896342aa4a45f213561e2a9f"
+    },
+    "scope": "Exact independently specified controlled opaque linear RGBA8 in 20 frames. The final RGB of the water and water fragment multiplicity remain open."
+  },
+  "remaining": [
+    "Verify remaining publication-side boundary, light-pending and follow-up repair paths and complete active capture admission.",
+    "Compose the production owner census, overlapping allocation transients and process/driver envelopes E11 and E12.",
+    "Complete the original native, backend, performance and visual acceptance matrix."
+  ],
+  "schema": "s4.02.q01.l3.initial-mesh-notice.v1",
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/cpu-ctest.log",
+      "sha256": "91aa40c38192ceda73fa0466d67934cad3594f2722b3889b882136e27de03c63"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-initial-mesh-notice-fixed/gl-ctest.log",
+      "sha256": "a605bc718a8dca8479c047d1341e0c612db6a02eda25b326d34aedd826b4d1d1"
+    }
+  },
+  "source_base_sha": "c65c3f152",
+  "source_sha256": "a4794929f5fdf1c08dad79bfb5de6fb494ce3d958d9caea5afda11c69815309d",
+  "status": "PASS",
+  "total_packages": 42,
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+}

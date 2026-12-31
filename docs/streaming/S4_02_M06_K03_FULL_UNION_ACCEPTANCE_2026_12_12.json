@@ -1,0 +1,307 @@
+{
+  "status": "PASS_K03_6_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION",
+  "path": "S4.02/A05/N14/M06/K03.6",
+  "source_sha256": "898ed335a378e8450aebb79af85300860a8a416bcd84a96c23188336eb9b523f",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_FULL_UNION_CONTRACT_2026_12_12.json",
+    "bytes": 6429,
+    "sha256": "c21a9c5c6fd3f1527347f98caac94a20d65b792e1cc17f0f7b6977e8ea09c15f"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-r5\\verification.json",
+    "bytes": 22187,
+    "sha256": "175ba55a44039c0147484bc55c87a1740d3403f7d3b97c5606dadbfd952265fb"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-r5\\union.json",
+    "bytes": 4721,
+    "sha256": "ad1fcdc09c53e574cabe23eff42377c7f0ff831781d1a1db86f243264cf53132"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-r5\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-r5\\release-provenance.json",
+    "bytes": 350142,
+    "sha256": "0494593095be92cb28eb380359a3d93abef7ab49a7fb71ee8dada0d0d538b044"
+  },
+  "layout": {
+    "actual_frame_stale_rejected": true,
+    "new_heap_owners": 0,
+    "new_owned_fields": 0,
+    "persistence_bytes": 1136,
+    "retirement_result_bytes": 144,
+    "same_io_snapshot_reused_once": true,
+    "source_bytes": 3344
+  },
+  "phase": {
+    "actual_cached_post": {
+      "bookkeeping_upper": 664,
+      "marker_columns_upper": 10,
+      "marker_entries_upper": 40,
+      "metadata_upper": 654,
+      "parts_read_save_veto_deferred_fifo_visible": [
+        32,
+        256,
+        256,
+        6,
+        96,
+        8
+      ]
+    },
+    "actual_deferred_policy_limit": 6,
+    "actual_marker_policy_limit": 10,
+    "cached_revisions_advanced": true,
+    "future_input_after_tightening": true,
+    "initial_columns_per_store": 80,
+    "partial_published": false,
+    "throw_allocations": 1,
+    "throw_retained_per_store": 80,
+    "zero_published": false
+  },
+  "actual_sums_checked": 6,
+  "cases": [
+    {
+      "detail": {
+        "bookkeeping_upper": 648,
+        "marker_columns_upper": 0,
+        "marker_entries_upper": 0,
+        "metadata_upper": 648,
+        "parts_read_save_veto_deferred_fifo_visible": [
+          32,
+          256,
+          256,
+          0,
+          96,
+          8
+        ]
+      },
+      "id": "U01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_marker_mask": 15,
+        "actual_metadata_guard_mask": 63,
+        "owners": [
+          {
+            "bound": {
+              "bookkeeping_upper": 745,
+              "marker_columns_upper": 96,
+              "marker_entries_upper": 384,
+              "metadata_upper": 649,
+              "parts_read_save_veto_deferred_fifo_visible": [
+                32,
+                256,
+                256,
+                1,
+                96,
+                8
+              ]
+            },
+            "column": [
+              -31,
+              41
+            ],
+            "owner_bits": 1
+          },
+          {
+            "bound": {
+              "bookkeeping_upper": 745,
+              "marker_columns_upper": 96,
+              "marker_entries_upper": 384,
+              "metadata_upper": 649,
+              "parts_read_save_veto_deferred_fifo_visible": [
+                32,
+                256,
+                256,
+                1,
+                96,
+                8
+              ]
+            },
+            "column": [
+              -32,
+              42
+            ],
+            "owner_bits": 6
+          },
+          {
+            "bound": {
+              "bookkeeping_upper": 745,
+              "marker_columns_upper": 96,
+              "marker_entries_upper": 384,
+              "metadata_upper": 649,
+              "parts_read_save_veto_deferred_fifo_visible": [
+                32,
+                256,
+                256,
+                1,
+                96,
+                8
+              ]
+            },
+            "column": [
+              -34,
+              44
+            ],
+            "owner_bits": 8
+          },
+          {
+            "bound": {
+              "bookkeeping_upper": 745,
+              "marker_columns_upper": 96,
+              "marker_entries_upper": 384,
+              "metadata_upper": 649,
+              "parts_read_save_veto_deferred_fifo_visible": [
+                32,
+                256,
+                256,
+                1,
+                96,
+                8
+              ]
+            },
+            "column": [
+              -60,
+              50
+            ],
+            "owner_bits": 48
+          }
+        ],
+        "queries": 8,
+        "query_allocations": 0,
+        "strong_credit_owners_preserved": true
+      },
+      "id": "U02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "foreign_clock_world_service_and_call_context_rejected": true,
+        "missing_ingress_unknown": true,
+        "packet_rejections": 12,
+        "sum_product_overflow_rejected": true
+      },
+      "id": "U03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_ack_cancel_restores_positive": true,
+        "actual_returned_ack_owned": true,
+        "mixed_provenance_unknown_retained": true,
+        "original_edit_and_stamp_preserved": true
+      },
+      "id": "U05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_cached_post": {
+          "bookkeeping_upper": 664,
+          "marker_columns_upper": 10,
+          "marker_entries_upper": 40,
+          "metadata_upper": 654,
+          "parts_read_save_veto_deferred_fifo_visible": [
+            32,
+            256,
+            256,
+            6,
+            96,
+            8
+          ]
+        },
+        "actual_deferred_policy_limit": 6,
+        "actual_marker_policy_limit": 10,
+        "cached_revisions_advanced": true,
+        "future_input_after_tightening": true,
+        "initial_columns_per_store": 80,
+        "partial_published": false,
+        "throw_allocations": 1,
+        "throw_retained_per_store": 80,
+        "zero_published": false
+      },
+      "id": "U04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_frame_stale_rejected": true,
+        "new_heap_owners": 0,
+        "new_owned_fields": 0,
+        "persistence_bytes": 1136,
+        "retirement_result_bytes": 144,
+        "same_io_snapshot_reused_once": true,
+        "source_bytes": 3344
+      },
+      "id": "U06",
+      "passed": true
+    }
+  ],
+  "release_routes": [
+    "union",
+    "marker",
+    "deferred",
+    "join",
+    "queue",
+    "metadata",
+    "retention",
+    "five",
+    "indexed",
+    "relight",
+    "io",
+    "read",
+    "save"
+  ],
+  "independent_refs": 85,
+  "source_projections": "Existing producer/ACK/cancel/transfer/data code exact after removing new read/publish methods;new helpers are method-only. Existing coarse and indexed source types exact. Generic admission state adds only a no-field guarded tightening method. Original retirement policy/thresholds/loop/guards exact;conditional successful phases now publish their existing proven ceilings into actual owners and return those cached values/revisions.",
+  "numeric_scope": "Metadata6=[read plan,save batch,save veto,deferred cached admitted,shared FIFO,visible reserve];marker shell=M cached,entries=checked4*M. Same actual world/service/clock/frame/folder/input/storage and column/focus/radius coarse invocation. Reuse exact IO snapshot nested in coarse once;no repeated physical-credit term or priority96 duplicate. Distinct marker store shell charged once across4 kinds.",
+  "phase_proof": "Only actual successful history-limited nonzero-budget phase calls private streaming publication methods;actual store<=pre-phase policy threshold is a consistency precondition. Tightening preserves unknown/exhausted states,advances actual owner revision,and stores min(previous admitted ceiling,finite policy). Zero/partial/throw publishes no history certificate;future input revalidates retained predecessor. Getters never reconstruct future bound from current map counts/history/attempts.",
+  "life_scope": "Full aggregate requires exact current coarse/queue/deferred/marker sources;their unchanged weak clocks carry original actual destruction/same-address controls,also repeated in affected routes. Actual missing active ingress is unknown;legitimate inactive empty remains explicit0. Unknown save-veto provenance retains original work until genuine ACK consumer restores supported state.",
+  "memory_charge": "Borrowed aggregate3344 bytes,no new owned fields or heap owners. Persistence stays1136(cumulative+32 from deferred+marker states),marker owner112,node/sentinel96,record240/node304 and retirement result144 unchanged. Cumulative fixed charge remains future A09/E12 obligation;no global N/memory/performance claim.",
+  "history": [
+    {
+      "note": "U01 PASS;public one-voxel edit was not a complete decoded column,so real save admission correctly refused. Fixture now loads actual saved frame via accepted stored callback,edits different voxel,and demands actual save owner bits6.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-r1\\union.json",
+        "bytes": 514,
+        "sha256": "19377b7693f5a558a15852a7529f53feb29fa0aa90a7b705e91d3ecad4d195f0"
+      }
+    },
+    {
+      "note": "Fixture helper was only forward-declared at include position;no runtime. Explicit helper definition is now included.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-r2\\unit-build.log",
+        "bytes": 15312,
+        "sha256": "884a174a731c36681112c6c913aceb58d44c90ef16bf8f4af5c170daa26b0797"
+      }
+    },
+    {
+      "note": "Direct stored callback was private to ChunkStreamer;existing friend helper used after explicit include. Production unchanged.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-r3\\unit-build.log",
+        "bytes": 14849,
+        "sha256": "f703359b127140539ce9fca9a6e2d598d317df721a4b868007b1f09a87cb7da5"
+      }
+    },
+    {
+      "note": "U01/U02/all6 guard bits63/marker15/8 alloc0 queries PASS. Negative fixture used legitimate inactive-empty world;now actual streamer is configured without publishing required ingress,matching original missing-domain criterion.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-r4\\union.json",
+        "bytes": 3015,
+        "sha256": "985642409ce0be491c84ee885c9a56366b7d9023c095dc002add53dd9138ac77"
+      }
+    }
+  ],
+  "completed_case": "K03.6",
+  "K03_cases_complete": 6,
+  "K03_cases_total": 8,
+  "K03_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}

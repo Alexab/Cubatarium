@@ -1,0 +1,8 @@
+{
+  "status": "REGISTERED_BEFORE_PAIR_RECOVERY",
+  "baseline_head": "87fc498f91df62355ba7481609c83a1990881465",
+  "positions": 159,
+  "recovery": "Only original first/second calls already returned and actual O49 frame returned. Otherwise stop actual unexecuted continuation,not PASS. At most32 existing debt/mesh quanta,original10seconds. Never replay publication/BeginFrame.",
+  "gates": "Both actual current drawable publishers with newer publications,target actual current successor,accepted voxel/corner identity/current inputs. Same-frame target admissions exactly1;next-frame already accepted first admission requires second increment,otherwise report actual one current-frame admission after deferred first. Actual original prefixes/real refusals/owners before recovery required.",
+  "B05_complete": false
+}

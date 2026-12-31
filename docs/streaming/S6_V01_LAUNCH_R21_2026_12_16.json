@@ -1,0 +1,153 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "scenario": "negative-stale-removal",
+  "world": "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+  "source": "3cdc7f158c549a8b9870ac164fd4bd30103fa1943b3b8ac219cdd362717f6d82",
+  "pack": "eb41690eb30c8849dcb2cbc00c93badcb780797a08463e47ac219a3a7cb3480f",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json",
+    "sha256": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+    "bytes": 6120
+  },
+  "actions": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+    "sha256": "ae16bb08b28abe9e96c7ca823d9074104640dea10516e6fb4f29cc8574b3fe0c",
+    "bytes": 239
+  },
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "command": [
+    "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "--world",
+    "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+    "--artifacts",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r21\\healthy",
+    "--world-actions",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+    "--normal-shutdown",
+    "--exact-action-save",
+    "--process-timeout",
+    "600",
+    "--round-trip",
+    "--fly-seconds",
+    "600.0",
+    "--stop-seconds",
+    "20",
+    "--idle-seconds",
+    "5",
+    "--render-distance",
+    "3",
+    "--minimum-chunks",
+    "16",
+    "--yaw",
+    "180",
+    "--pitch",
+    "-25",
+    "--force-cpu-backends",
+    "--sprint",
+    "--no-packed-meshing",
+    "--observe-bound-light",
+    "--source-observation-scene",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+  ],
+  "timeout_seconds": 600,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r21\\healthy",
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_unload_fields.py"
+  ],
+  "reader_timeout": 240,
+  "criteria": [
+    "CPU Full direct healthy removal pilot only from sealed edited W261 copy. Observe before removal via first waypoint, sprint as archived. Independent route, not a substitute for untouched source chain.",
+    "Require returned fresh section, persisted AIR, camera source contribution before and after plus independent physical field, material and RGB hole checks. Preserve any FAIL and incomplete coverage. No stale injection before pilot.",
+    "Trace actual unload batch completion, failed retry, capacity displacement and invalidation on original column only. Do not change eviction policy or snapshot checks. Compare to R18, require complete trace and retain failed runs.",
+    "Fixed capacity successful completion hints only. Reuse normal unload gates. No additional scan or operation allowance. With one operation alternate priority and ordinary cursor. Full hints fall back to ordinary scan.",
+    "Release deterministic backlog: prompt retry, no starvation, no work with budget zero, near and absent columns protected, veto honored. Repeat exact R19 pilot. Require original far deadline and fresh material evidence. Keep diagnostic and draw gaps explicit.",
+    "Opt-in section difference mask at completion and at rejected unload receipt, value=batch origin.y=mask. Distinguish queued/duplicate/full, popped, callback by path. Preserve checks, scan budget and scheduler.",
+    "Test exact masks including unrelated edit, weather and light. Repeat R20 deadline. Separate ACK-time mismatch from later drift. No inference of reload from disk bytes alone."
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R20_REPEAT_2026_12_16.json",
+    "sha256": "8844096d9111be507b9c5f2ee0bf0542861771d0cd71bab11bfe2fe99727411a",
+    "bytes": 6885
+  },
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+    "sha256": "493040c737664a2046ad1519a9df5be6369091aa90be122c5c997a4203552a5b",
+    "bytes": 324655
+  },
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "negative_height_storage_test",
+      "chunk_streamer_committed_column_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "--no-tests=error",
+      "--output-on-failure",
+      "-R",
+      "^(negative_height_storage_test|chunk_streamer_committed_column_test)$"
+    ]
+  ],
+  "build_timeout": 2400,
+  "test_timeout": 240,
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "sha256": "87b83b9db17e27b5ed08b8c51d328324c9a636880bf7519df7b4c2e3c349f27a",
+      "bytes": 325760
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkStreamer.cpp",
+      "sha256": "8487ea07bb50ca816d50d8e200d950cbd4aaeaa064526a93dc540d0c292b2f90",
+      "bytes": 55267
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\IO\\ColumnSaveReceipt.h",
+      "sha256": "becb26ddf28779db216825132490a32a1bb6dbc8e268fd2437653d3698160600",
+      "bytes": 4465
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\NegativeHeightStorageTest.cpp",
+      "sha256": "7415aa3d0e5da890f8b6f7fb794b68a725b48ae654c4cb559aefcba584a56213",
+      "bytes": 101956
+    }
+  ],
+  "fields": [
+    "terrain",
+    "geometry",
+    "content",
+    "field",
+    "light",
+    "wetness",
+    "weatherTime",
+    "owner"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "base": "a8957056038fa81a6e8592c76d52ea918421c718",
+  "r3": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R3_RESULT_2026_12_16.json",
+    "sha256": "0358e6e7074b518d581621ab8bc6d97aa6752e1fbe2a114cfdbe8b5c08d8cd59",
+    "bytes": 1709
+  },
+  "r4": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R4_RESULT_2026_12_16.json",
+    "sha256": "994201eb5b17984c9115f891c0cc22523036814ac6828676b7a5a6e044c7ed30",
+    "bytes": 10126
+  },
+  "r9": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R9_RESULT_2026_12_16.json",
+    "sha256": "8ec7ac223daa5bae3a97f83612e878c88a900d4c0edab8a0f0797f547526c164",
+    "bytes": 37804
+  },
+  "r10": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R10_RESULT_2026_12_16.json",
+    "sha256": "52e3e5b18b24d0462a2f0831b4679e202b129d452a21e8578af85a05a4a74f3a",
+    "bytes": 3758
+  },
+  "log": {
+    "ON": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r9\\ON\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-013012.6380",
+      "sha256": "529083a64c6d4efc3438b6e872019ab6dc76cc6f73e9d8fa67a630faefd9d591",
+      "bytes": 15969475
+    },
+    "OFF": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r9\\OFF\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-013220.5056",
+      "sha256": "c3a57a9579780906118c5311183f77e117793023118736b644812fc8e185e621",
+      "bytes": 15234619
+    }
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_material.py"
+  ],
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_wet_rgb_reference.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_optics.py"
+    ]
+  ],
+  "timeout_seconds": 180,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r11\\material.json",
+  "gates": [
+    "Verify R4 authored opaque and layer texture identities by case for five scenes. Validate R9 live overlay, world, all six stems, texture, dimensions, frame epoch, face and world/field agreement. Record unmatched epochs. Reject changed identity, stem, file, texture, alpha, field and epoch.",
+    "Keep 63/84/144 original FAIL. Separate authored Full calculation uses R10 independent light and fixed noon input, 26-block recipe and entire 1..1.12 exponent range. RGB tolerance unchanged. No shader consumption inference for OFF, no full image or package acceptance."
+  ]
+}

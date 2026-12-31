@@ -1,0 +1,33 @@
+{
+  "base": "38b694062",
+  "artifacts": "build\\desktop-msvc\\a09-item-stage-r2",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OVERLAP_PROGRESS_2026_12_13.json",
+    "sha256": "b120d200628ffe80c4df0298cf40c1075dd7ecb6f8a06096c6529c8bc0306bc3",
+    "bytes": 3836
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+  "test": "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-item-stage-r2/{case}.json",
+  "timeout_seconds": [
+    1800,
+    1800,
+    120,
+    120
+  ],
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "gates": [
+    "Cold item geometry upload: same-call preflight sizes. One vertex or index scratch at a time plus offsets. Preserve exact values and order. Invalid stride, count overflow or out-of-primitive index must not publish.",
+    "Measure ordinary allocation peak against offsets + max(vertex bytes,index bytes) on real asset. Refuse each staging allocation and retry. Existing GL refusal and restoration and ownership checks. Two Release processes.",
+    "CPU scratch only; no global detached owner count, driver retirement or allocator bound inferred."
+  ],
+  "failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-stage-r1\\first.log",
+    "sha256": "810818aac1cdca3d5d382c9641fdfed6080fa46df49e76359cc0bd89811f1964",
+    "bytes": 10932
+  },
+  "change": "Read synchronized allocation snapshots at both callbacks; report per-phase data. Same exact target."
+}

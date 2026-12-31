@@ -1,0 +1,939 @@
+{
+  "status": "PASS_CURRENT_CALLBACK31_FROZEN_RELEASE_SOURCE_CONSUMERS_C08_OPEN",
+  "compiled_source_head": "88ace1561ef8b30c430a8a6953c8ea005d50627a",
+  "invocation_head": "079a735b7ec7721f6cf93f175799f71bba94db55",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK31_CONTRACT_2026_12_11.json",
+    "sha256": "7bcd895e9bd8fcf464e410818fb086a9c56f2efada7f853feeedf5ab7890f7f0",
+    "bytes": 2038
+  },
+  "summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\summary.json",
+    "sha256": "9fba3cd64c9445504552318f26c96a351459f776a32717fa25f2e965de501a4e",
+    "bytes": 31146
+  },
+  "executable": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\tested-world-owned-storage.exe",
+    "sha256": "f637b89d84556f26185fc354d3becbe9a8180d8c6b3b9f2b68440ffee86520de",
+    "bytes": 16499200
+  },
+  "rows": [
+    {
+      "index": 0,
+      "operation": "O01",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true,
+        "terrain": true,
+        "held_retired": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\0\\raw.json",
+        "sha256": "c31790fde14edd65807ec7affa026057cacbbf1b0d089d0ab51aaa5a27317a16",
+        "bytes": 74217
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\0\\outcome.json",
+        "sha256": "bcaa8001c6d924fe53fda55a1e54c7bb8c2e4e562eb9b7e7829fe7b92085c100",
+        "bytes": 906
+      }
+    },
+    {
+      "index": 1,
+      "operation": "O02",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "flat": true,
+        "physical_binding_disabled": true,
+        "terrain": true,
+        "held_retired": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\1\\raw.json",
+        "sha256": "3c8e4387847cf6645faa49de20425168a0dd60fde805dcdb697f9d24b99ea642",
+        "bytes": 304740
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\1\\outcome.json",
+        "sha256": "ef1dd418f44bb4ac12d2c925139640256e10976742871459298095957ffc0117",
+        "bytes": 904
+      }
+    },
+    {
+      "index": 3,
+      "operation": "O04",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true,
+        "terrain": true,
+        "held_retired": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\3\\raw.json",
+        "sha256": "f169d9c076c3e6eaba710700c940f49ccc0de3a6f8f1fafef907e3132ec89745",
+        "bytes": 73481
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\3\\outcome.json",
+        "sha256": "3bfcb6a0309ee1984ef16150c41f262605f56e51478d16cbde175141a534ab4e",
+        "bytes": 905
+      }
+    },
+    {
+      "index": 4,
+      "operation": "O05",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true,
+        "terrain": true,
+        "held_retired": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\4\\raw.json",
+        "sha256": "c79f20a82405a79173ef93c79fbc14d27d5acb60b101d03a6fd77cb2c7b82f82",
+        "bytes": 73481
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\4\\outcome.json",
+        "sha256": "47a83a48ccfcff5feab310bdeb9c89b08f33386e382ae87de8c6d0fa547c558f",
+        "bytes": 905
+      }
+    },
+    {
+      "index": 10,
+      "operation": "O11",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true,
+        "peer_edits": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\10\\raw.json",
+        "sha256": "5767716a40425cda23f477c7b983c063c67a25a0f7ea749bcc91c6802ae220ea",
+        "bytes": 207283
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\10\\outcome.json",
+        "sha256": "5d4b7399e246eefeea116b554abeaa02b012b370b2f04ebb8c61551e2319b9e3",
+        "bytes": 914
+      }
+    },
+    {
+      "index": 11,
+      "operation": "O12",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true,
+        "peer_edits": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\11\\raw.json",
+        "sha256": "aaa6ea0f252d1bd5e7324c14e72cb28f234ae39b818667362c53df13721758fd",
+        "bytes": 207283
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\11\\outcome.json",
+        "sha256": "c63161647345a52289ba1c19b556eeeb5d0a77e4f8e798cb51733793c4601c76",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 9,
+      "operation": "O10",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\9\\raw.json",
+        "sha256": "97c425e567ef69228a3f76b707f1023db2a333ce9d0625ddabf14c8b28405882",
+        "bytes": 72121
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\9\\outcome.json",
+        "sha256": "2c3c91cbe6ab6a56ca3ffd5fdfa4e4e43d51a1890db10861b259ea0216eb13d8",
+        "bytes": 908
+      }
+    },
+    {
+      "index": 12,
+      "operation": "O13",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true,
+        "zero_noncreating": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\12\\raw.json",
+        "sha256": "3a4d26de24a82ef206583c7e76ecbedd9bb5551aa4a12463d3a8083282768870",
+        "bytes": 72082
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\12\\outcome.json",
+        "sha256": "e6d180613d90b1fe6033d3f7906316ce2d1cfc0bea286a3cc83d9aff2ebb3ad6",
+        "bytes": 910
+      }
+    },
+    {
+      "index": 13,
+      "operation": "O14",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\13\\raw.json",
+        "sha256": "15b604fcb06d71a5cd76099b013bae13d70be5d0280c4465f94c8f0cbabe4c35",
+        "bytes": 72119
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\13\\outcome.json",
+        "sha256": "116488ae3d2f7519735fc24484b98a1f4a2d1bc61096619065555865fda4dd9e",
+        "bytes": 911
+      }
+    },
+    {
+      "index": 14,
+      "operation": "O15",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\14\\raw.json",
+        "sha256": "f02b5f4e9c7bc458618cf04cd126bd92a66e37637a6edcf9b7485cf0d539a74b",
+        "bytes": 72119
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\14\\outcome.json",
+        "sha256": "1a02bca5d5b5ef358fae035b4c174367d5a02b58c6966f1dc9ad47cda5458fe8",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 15,
+      "operation": "O16",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\15\\raw.json",
+        "sha256": "d20f7d819a4db30aca19a52159362ad09ecaf5fcc3cbb0dd4d10f6dcc6eaf5ad",
+        "bytes": 72119
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\15\\outcome.json",
+        "sha256": "64cad8006d4eaffb0468a1fe39e791ce9bec2026b38e97247704bccd7932b770",
+        "bytes": 910
+      }
+    },
+    {
+      "index": 16,
+      "operation": "O17",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\16\\raw.json",
+        "sha256": "399b4922e989b516ad0483a0421ee1cb3b0e27231f7c811706d0798b1f2c6bb1",
+        "bytes": 72119
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\16\\outcome.json",
+        "sha256": "32abab47ccb34c519554853ef4ebe4cac7bddc09b9f539880635e1200f7508f1",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 17,
+      "operation": "O18",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\17\\raw.json",
+        "sha256": "043b29a952e2c106f7c9656a5761c1270c7857d95aff45ac4a2e73ffb4ee48f6",
+        "bytes": 72123
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\17\\outcome.json",
+        "sha256": "a57c2e78993d018b2467d9755eadf2876a8479f0b963da7abc2e4eda94cfc1ad",
+        "bytes": 911
+      }
+    },
+    {
+      "index": 18,
+      "operation": "O19",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\18\\raw.json",
+        "sha256": "267dbb0e037596304e4e981b08510662b8e40afd1a61ac3a2b75bb49469a8153",
+        "bytes": 72123
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\18\\outcome.json",
+        "sha256": "caf5480c30848c7c14d3406bb75b56e2afc3ac7ce6e42ef5f08591609b76e421",
+        "bytes": 910
+      }
+    },
+    {
+      "index": 19,
+      "operation": "O20",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\19\\raw.json",
+        "sha256": "1c29aa9e7f9752fbecdac80c0cb5da3bbf535790e80d669b8d6d8dbd0e62a0cd",
+        "bytes": 72123
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\19\\outcome.json",
+        "sha256": "f80f0d94a560e549eb7688874f992920a70fc37ad05f637147a4934a56c0b8a1",
+        "bytes": 911
+      }
+    },
+    {
+      "index": 20,
+      "operation": "O21",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true,
+        "zero_noncreating": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\20\\raw.json",
+        "sha256": "3a9ebf7a013559c455cf53c0a7cd6462049f2eaeed5de3efbfc80d52c98ae466",
+        "bytes": 72086
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\20\\outcome.json",
+        "sha256": "f6aa8428d16abf3abc02d067ecf3a650554a2a6dbe64c0e6203e9ea0973ee3dc",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 21,
+      "operation": "O22",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\21\\raw.json",
+        "sha256": "862b473d202ad95108f96087637a1284bfbd6dbec5272d873f745e6b95f1905a",
+        "bytes": 72120
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\21\\outcome.json",
+        "sha256": "a4a2876eeb4baa7120a5af12d81a4c557aa8b55a3e45045329ebafb8e2d3ef49",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 22,
+      "operation": "O23",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\22\\raw.json",
+        "sha256": "d88f2dd1f2a2c6e5dcfe5ad6f374cd06e00f39eacce551fa108880f9212afffc",
+        "bytes": 72120
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\22\\outcome.json",
+        "sha256": "047dd767694a7789ec24b3bd7acd55725eef5418679e592ae3d5ba5525bf3a69",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 23,
+      "operation": "O24",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\23\\raw.json",
+        "sha256": "347aa95258e31a54371aa783686a93401e16e19a69ebf5605b1b90511b3495ca",
+        "bytes": 72120
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\23\\outcome.json",
+        "sha256": "e737eda046a60d81eebdbc681b2124ac546b139165d88f3b5896cec71897542d",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 24,
+      "operation": "O25",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\24\\raw.json",
+        "sha256": "8935002e66534fa7db51855a3be6cd75031e2a7786a9091459e3e9dafd171993",
+        "bytes": 72120
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\24\\outcome.json",
+        "sha256": "c33265a5f32e61341bfef52d1b7334557f34d727be619e038a281235a7d30324",
+        "bytes": 911
+      }
+    },
+    {
+      "index": 25,
+      "operation": "O26",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\25\\raw.json",
+        "sha256": "32d19fcd0ddbd0051a3f15f88bb939630501f95e664e9f30937e36e55c0bc534",
+        "bytes": 72126
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\25\\outcome.json",
+        "sha256": "385e1dbadff5065755767b176285eec77e4a6b224e747dc89e1c0684d0ef90fd",
+        "bytes": 911
+      }
+    },
+    {
+      "index": 26,
+      "operation": "O27",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\26\\raw.json",
+        "sha256": "9872f691b1c5212f9a6b8058ca3204962c04dc0ce4760b86abe5bc5f2e1cb35e",
+        "bytes": 72126
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\26\\outcome.json",
+        "sha256": "2d1222082ef951917e6bef5165cce63546fa73d6da3d82be6d24fecc77e829df",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 27,
+      "operation": "O28",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\27\\raw.json",
+        "sha256": "c5db59e79b0f8776b52854ab5df43fec4bed6c60390aea0a17a2fc5424f1f98f",
+        "bytes": 72126
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\27\\outcome.json",
+        "sha256": "d524fa295f49c4c10a4ed2542d5796633ea7112c6473a1f73d8cf396a2331a59",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 28,
+      "operation": "O29",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true,
+        "zero_noncreating": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\28\\raw.json",
+        "sha256": "8e4aa7e8477ab01f3279a9e2c970ca8eeaf45383dfc893da89d4b0a4de44a408",
+        "bytes": 72086
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\28\\outcome.json",
+        "sha256": "49ae976439a3777634c1b7ba75838f7588472433541e87b7e8402deed94ffbb0",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 29,
+      "operation": "O30",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\29\\raw.json",
+        "sha256": "ac09aa539095392e75afe2fb5cc777183afacf9c62d791c89a6c59a3d1d16f01",
+        "bytes": 72120
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\29\\outcome.json",
+        "sha256": "f980a87d24949c32878021a89d0452bb6d7a2e44de36e3ee19ce1972311c6508",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 30,
+      "operation": "O31",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\30\\raw.json",
+        "sha256": "23e5a2fd3cb3d5a088b56965d1c634488d682cfa5fbf719b3dbc2dd7b668df94",
+        "bytes": 72120
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\30\\outcome.json",
+        "sha256": "ce70bb48a01bfdeefc8ab2d5e5b5c6b54d0f3155e6d5e870b97a0d9f02ab7978",
+        "bytes": 911
+      }
+    },
+    {
+      "index": 31,
+      "operation": "O32",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\31\\raw.json",
+        "sha256": "22bd784497ab1e7ee77ab0a1cbe4f605f0c7b1d3775e97d10ca6a614d8520285",
+        "bytes": 72120
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\31\\outcome.json",
+        "sha256": "8dbb0bd81af0aad4d7f4e07eeb9fca1291835b6aa49d2997c440e4380fecb487",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 32,
+      "operation": "O33",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\32\\raw.json",
+        "sha256": "3015953949ebf7cf6da668623f2e49fca23957214cc837bfa85f3a1f61354ed9",
+        "bytes": 72120
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\32\\outcome.json",
+        "sha256": "ff4b0cde76d4de0e32a256258e1cd98af5e8fa97a9038aa6dc0b4a0324a27548",
+        "bytes": 912
+      }
+    },
+    {
+      "index": 33,
+      "operation": "O34",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\33\\raw.json",
+        "sha256": "5bbc31427806c406e66a75651e6e5cec60181ec05c66e6dc3dbb2d4ec0380169",
+        "bytes": 72126
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\33\\outcome.json",
+        "sha256": "5c05700afc8efdc3412913f9079c73903332d47e8704b406bfe3c7a81df203e5",
+        "bytes": 911
+      }
+    },
+    {
+      "index": 34,
+      "operation": "O35",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\34\\raw.json",
+        "sha256": "476b8bef94ccb3b11fd37a2f659692424808a373a9d24e3dabaa532b8b662f1a",
+        "bytes": 72126
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\34\\outcome.json",
+        "sha256": "361af9f4067e311343225bccd86f8644b42d1b2cd2d6fbff213185029ba26443",
+        "bytes": 911
+      }
+    },
+    {
+      "index": 35,
+      "operation": "O36",
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "gl": true,
+        "current": true,
+        "drawable": true,
+        "inputs": true,
+        "face_debt": true,
+        "coverage": true,
+        "settled": true,
+        "binding": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\35\\raw.json",
+        "sha256": "054f983b969ed2caa7611171b7ad317201013da2dac333337f0f0494f25dccc2",
+        "bytes": 72126
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback31-r1\\35\\outcome.json",
+        "sha256": "ff2f3a6cba1dd2e1a8651ef12e838a85aa25ba25978fe1eb7da5629cee5a0a61",
+        "bytes": 911
+      }
+    }
+  ],
+  "new_builds": 0,
+  "new_process_checks": 31,
+  "B05_complete": false,
+  "C08_complete": false,
+  "full_S0_S6_complete": false
+}

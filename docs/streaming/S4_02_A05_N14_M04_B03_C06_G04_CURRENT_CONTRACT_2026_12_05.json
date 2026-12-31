@@ -1,0 +1,42 @@
+{
+  "schema": "s4.02.b03.c06.g04-current-contract.v1",
+  "status": "REGISTERED_BEFORE_CURRENT_POSITIVES_AND_CONDITIONAL250_REFUSALS",
+  "date": "2026-12-05",
+  "baseline_head": "8c6de310cf596dc2405902e264496a0a655965cf",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "parent_contract": "docs/streaming/S4_02_A05_N14_M04_B03_C06_CURRENT_DEPENDENCIES_CONTRACT_2026_12_05.json",
+  "accepted_G03": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-lifecycle-current-r1/checkpoint-lifecycle-r1/lifecycle-acceptance.json",
+  "scope": "Current-source dependency qualification of original G04 current/stale/owned/pending/partial xFull/Flat. Use actual unchanged shared Configure/Operation/Inspect/Consume and ordinary Release executable. No engine/test source mutation or fresh build required at exact accepted restored source/EXE. Retain all original case IDs,original allocation positions and historical evidence.",
+  "original_cases": [
+    {"id":"U06-g04-current-full","case":"current","profile":"full","requests":37},
+    {"id":"U07-g04-current-flat","case":"current","profile":"flat","requests":14},
+    {"id":"U08-g04-stale-full","case":"stale","profile":"full","requests":50},
+    {"id":"U09-g04-stale-flat","case":"stale","profile":"flat","requests":14},
+    {"id":"U10-g04-owned-full","case":"owned","profile":"full","requests":47},
+    {"id":"U11-g04-owned-flat","case":"owned","profile":"flat","requests":15},
+    {"id":"U12-g04-pending-full","case":"pending","profile":"full","requests":26},
+    {"id":"U13-g04-pending-flat","case":"pending","profile":"flat","requests":19},
+    {"id":"U14-g04-partial-full","case":"partial","profile":"full","requests":16},
+    {"id":"U15-g04-partial-flat","case":"partial","profile":"flat","requests":12}
+  ],
+  "phases": {
+    "P": "Execute original10 positives first. Require actual original functional oracles and physical prerequisites. Record complete observed count/ordered array versus original. If changed,stop that affected family before faults and register explicit producer->queue->owner->install->consumer/site disposition;changed membership is not an accepted replacement.",
+    "F": "Only if all10 current arrays/counts are exactly original,freeze positive-membership artifact before any cutoff and execute all original250 actual positions at this same source/EXE. Otherwise this phase is not authorized by this contract. Every position must cause an actual denial and pass original functional oracles. No aliases for different fixtures or skipped original cutoffs.",
+    "R": "Independent source/raw/ordered membership/actual denial/retained-owner/retry/current-consumer receipt,then index/ledger/remaining plan,scoped commit and committed witness. Only current G04 unit dependency can complete;all10 current G04 native cases and full G04/C04/C06/B03 remain OPEN."
+  },
+  "gates": [
+    "Complete source snapshot equals8eab3e46 and current restored Release EXE matches accepted G03 archive. HEAD/EXE fixed each process,full source checked at phase/case boundaries. Original membership source and driver/contract pinned before execution.",
+    "Actual profile/case/schema/status/prefix and real baked predecessor/roof/field/owned/pending/upstream/finalize/primary/visible prerequisites equal original. No fixture-set owner classifications or weakened current-publication predicate.",
+    "Source before real node allocation,actual producer provenance or upstream dominance,partial noncreation,accepted owner and immutable predecessor/data,identical retry/equivalent key,passive8 reads allocating0 with unchanged source/strong/retained owners,actual current successor and terminal pending coverage all pass original gates.",
+    "All original10 positives and conditional250 refusal positions preserved. Distinguish current measured/refused positions from guarded absence obligations already accepted only for G03;do not transfer that disposition to G04 without actual evidence.",
+    "Retain exact accepted current G03/native4/371 dependencies,do not repeat their audit. No parent/card/package counter increment from this unit group."
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "run": "build/desktop-msvc/Release/world_owned_storage_test.exe --relit-planner <original case> <full|flat> <-1|all original cutoffs> <fresh raw.json>;CUBATARIUM_FORCE_CPU=1;original trace/audit flags cleared only for process scope",
+    "driver": "python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g04-current-r1/run_current.py <prepare|positives|prefixes>"
+  },
+  "timeout_seconds": {"each_process":1200,"physical_completion":10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g04-current-r1: pre-run source/EXE/original membership/driver/contract registration,10 positives,conditional250 cutoff raw/log/outcomes,independent receipt and committed witness.",
+  "scope_preserved": "Full original S0-S6,68 original positive IDs,1150 original logical refusal obligations,53 native cases preserved. G03 unit4/98 actual+7 guarded=105 logical accepted;all current G03 native/G04 native/C04/C06/B03/fullB05 remain open.35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged. Root sequential,Release only,no agents/OS-disk enumeration."
+}

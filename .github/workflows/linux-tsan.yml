@@ -1,0 +1,72 @@
+name: Linux TSan unit tests
+
+on:
+  push:
+    branches: [main, master, develop, 'refactor/**']
+    paths:
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "cmake/**"
+      - "src/**"
+      - ".github/workflows/linux-tsan.yml"
+  pull_request:
+    branches: [main, master, develop]
+    paths:
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "cmake/**"
+      - "src/**"
+      - ".github/workflows/linux-tsan.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: linux-tsan-${{ github.event_name }}-${{ github.ref }}${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+
+jobs:
+  tsan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang ninja-build cmake pkg-config \
+            libgl1-mesa-dev libglew-dev libglfw3-dev \
+            libglm-dev libfreetype6-dev nlohmann-json3-dev \
+            libgoogle-glog-dev
+
+      - name: Configure Linux Ninja + ThreadSanitizer
+        env:
+          CC: clang
+          CXX: clang++
+        run: cmake --preset linux-ninja-tsan
+
+      - name: Build threading, diagnostics, and streaming unit tests under TSan
+        run: >-
+          cmake --build --preset linux-ninja-tsan --parallel 4 --target
+          job_stage_trace_test
+          frame_perf_monitor_jsonl_test
+          completed_job_queue_test
+          job_admission_lifetime_test
+          capture_worker_integration_test
+          capture_incremental_test
+          capture_token_validation_test
+          async_relight_lifecycle_test
+          relight_result_install_test
+          audio_event_queue_test
+          commands_console_test
+          streaming_render_ready_invariants_test
+          chunk_render_demand_test
+          column_flow_scheduler_test
+          chunk_streamer_committed_column_test
+
+      - name: Run TSan unit tests
+        env:
+          TSAN_OPTIONS: "halt_on_error=1:second_deadlock_stack=1"
+        run: >-
+          ctest --test-dir build/desktop-linux-tsan --output-on-failure -j 4 -R
+          '^(job_stage_trace_test|frame_perf_monitor_jsonl_test|completed_job_queue_test|job_admission_lifetime_test|capture_worker_integration_test|capture_incremental_test|capture_token_validation_test|async_relight_lifecycle_test|relight_result_install_test|audio_event_queue_test|commands_console_test|streaming_render_ready_invariants_test|chunk_render_demand_test|column_flow_scheduler_test|chunk_streamer_committed_column_test)$'

@@ -1,0 +1,487 @@
+{
+  "schema": "s4.02.a02.gpu-publication-gp1-source.v1",
+  "status": "PASS_SCOPED_GP1_ALL24_WITH_ORIGINAL_GL_CPU_DEPENDENCY",
+  "date": "2026-12-04",
+  "source_commit": "0b06192da8b7de5393e93292eff6526faeda666e",
+  "source_sha256": "f4964469160c52fd72c1cdc60da67c63b99079f1021757656d96a53185aafcff",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 12589,
+    "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
+  },
+  "prior_implementation": {
+    "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_IMPLEMENTATION_2026_12_03.json",
+    "size_bytes": 6833,
+    "sha256": "c48ac4d5e7c592738500990942ef52110923859e5718f7e3b729c3806a9a379f"
+  },
+  "accepted_increment": "All original GP1 G01-G24 actual own publication metadata producer/source/copy/move/install/remove/clear/ordinary/decoder/lateGL/UI rollback and pixel gates. GP2 transitive weak typed source and GP3 full36 family acceptance remain required.",
+  "GP1": "COMPLETE_ALL24",
+  "GP2": "G25-G31_PENDING",
+  "GP3": "G32-G36_PENDING",
+  "GpuPublication_family_qualified": false,
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_7_OF_9_UNCHANGED",
+  "family_mask": 127,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 1,
+  "phase_steps_total": 3,
+  "cases": [
+    {
+      "id": "G01",
+      "pass": true
+    },
+    {
+      "id": "G02",
+      "pass": true
+    },
+    {
+      "id": "G03",
+      "pass": true
+    },
+    {
+      "id": "G04",
+      "pass": true
+    },
+    {
+      "id": "G05",
+      "pass": true
+    },
+    {
+      "id": "G06",
+      "pass": true
+    },
+    {
+      "id": "G07",
+      "pass": true
+    },
+    {
+      "id": "G08",
+      "pass": true
+    },
+    {
+      "id": "G09",
+      "pass": true
+    },
+    {
+      "id": "G10",
+      "pass": true
+    },
+    {
+      "id": "G11",
+      "pass": true
+    },
+    {
+      "id": "G12",
+      "pass": true
+    },
+    {
+      "id": "G13",
+      "pass": true
+    },
+    {
+      "id": "G14",
+      "pass": true
+    },
+    {
+      "id": "G15",
+      "pass": true
+    },
+    {
+      "id": "G16",
+      "pass": true
+    },
+    {
+      "id": "G17",
+      "pass": true
+    },
+    {
+      "id": "G18",
+      "pass": true
+    },
+    {
+      "id": "G19",
+      "pass": true
+    },
+    {
+      "id": "G20",
+      "pass": true
+    },
+    {
+      "id": "G21",
+      "pass": true
+    },
+    {
+      "id": "G22",
+      "pass": true
+    },
+    {
+      "id": "G23",
+      "pass": true
+    },
+    {
+      "id": "G24",
+      "pass": true
+    }
+  ],
+  "newly_complete_original_cases": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14",
+    "G15",
+    "G16",
+    "G17",
+    "G18",
+    "G19",
+    "G20",
+    "G21",
+    "G23",
+    "G24"
+  ],
+  "original_cases_complete": 24,
+  "original_cases_total": 36,
+  "remaining_original_cases": [
+    "G25",
+    "G26",
+    "G27",
+    "G28",
+    "G29",
+    "G30",
+    "G31",
+    "G32",
+    "G33",
+    "G34",
+    "G35",
+    "G36"
+  ],
+  "acceptance": {
+    "observations": [
+      {
+        "name": "storage_assignment",
+        "value": {
+          "attempts": 26,
+          "live": 1760,
+          "pass": true,
+          "retired": true,
+          "source": 1760,
+          "values": true
+        }
+      },
+      {
+        "name": "replace",
+        "value": {
+          "attempts": 26,
+          "live": 1376,
+          "pass": true,
+          "retired": true,
+          "source": 1376,
+          "values": true
+        }
+      },
+      {
+        "name": "patch_clone",
+        "value": {
+          "attempts": 60,
+          "live": 2528,
+          "pass": true,
+          "retired": true,
+          "source": 2528,
+          "values": true
+        }
+      },
+      {
+        "name": "rename",
+        "value": {
+          "attempts": 59,
+          "live": 1760,
+          "pass": true,
+          "retired": true,
+          "source": 1760,
+          "values": true
+        }
+      },
+      {
+        "name": "duplicate_ID",
+        "value": {
+          "attempts": 24,
+          "live": 800,
+          "pass": true,
+          "retired": true,
+          "source": 800,
+          "values": true
+        }
+      },
+      {
+        "name": "duplicate_name",
+        "value": {
+          "attempts": 24,
+          "live": 1224,
+          "pass": true,
+          "retired": true,
+          "source": 1224,
+          "values": true
+        }
+      },
+      {
+        "name": "same_size",
+        "value": {
+          "attempts": 59,
+          "live": 1376,
+          "pass": true,
+          "retired": true,
+          "source": 1376,
+          "values": true
+        }
+      },
+      {
+        "name": "resize",
+        "value": {
+          "attempts": 58,
+          "live": 1376,
+          "pass": true,
+          "retired": true,
+          "source": 1376,
+          "values": true
+        }
+      },
+      {
+        "name": "patch_removal",
+        "value": {
+          "attempts": 52,
+          "live": 1376,
+          "pass": true,
+          "retired": true,
+          "source": 1376,
+          "values": true
+        }
+      },
+      {
+        "name": "legacy_load",
+        "value": {
+          "attempts": 131,
+          "live": 1376,
+          "pass": true,
+          "retired": true,
+          "source": 1376,
+          "values": true
+        }
+      }
+    ],
+    "empty": {
+      "default_factory_separate": 128,
+      "ordinary": 352,
+      "source": 224
+    },
+    "clear": {
+      "ordinary_with_factory": 352,
+      "retired": true,
+      "source": 224
+    },
+    "layout": {
+      "alias_node": 72,
+      "cube": 112,
+      "cube_inline_delta": 24,
+      "cube_node": 152,
+      "default_factory": 128,
+      "prepared_stage": 296,
+      "stage_inline_delta": 32,
+      "storage": 112,
+      "storage_inline_delta": 48
+    },
+    "refusals": {
+      "ordinary_refusal": {
+        "attempts": 33,
+        "caught": true,
+        "offset": 32,
+        "retired": true,
+        "retry": true,
+        "source_pixels_preserved": true
+      },
+      "decoder_refusal": {
+        "attempts": 6,
+        "caught": true,
+        "offset": 5,
+        "retired": true,
+        "retry": true,
+        "source_pixels_preserved": true
+      }
+    },
+    "late_GL": [
+      {
+        "first_write_visible": true,
+        "pack_restored": true,
+        "pass": true,
+        "reject_transfer": true,
+        "retry": true,
+        "source_pixels_preserved": true
+      },
+      {
+        "first_write_visible": true,
+        "pack_restored": true,
+        "pass": true,
+        "reject_transfer": false,
+        "retry": true,
+        "source_pixels_preserved": true
+      }
+    ],
+    "callback": {
+      "calls": 3,
+      "caught": true,
+      "retired": true,
+      "retry": true,
+      "source_pixels_preserved": true
+    },
+    "expected_control": "Actual successful prepared cube-row source emission omitted only. Two independent actual GL roots retain complete ordinary fields/pixels;source-known false,rc1,no later cases. Exact positive production CPP restored before positive.",
+    "source_model": "Actual stored string/copy/prepared/current-root row and alias writers feed private scalar source/completeness. Nonthrowing map+source commit transfer and checked per-owner revision. Snapshot O(1),not a diagnostic graph/peak/test reread source.",
+    "test_oracle": "Strict actual source==ordinary retained request equalities at ten destinations plus exact current complete graph assertion for retained roots. Existing conservative MergeCensusUpper remains unchanged;test exact graph uses actual tree nodes and alignment allowance only on real large buffers.",
+    "numeric_and_borrowed_name_copy": "Actual copy constructor passes other.TypeId and complete names/stems;Texture/TextureId/frames copied,assignment swaps numeric fields. Existing copy-only cube rvalue behavior and borrowed GL names preserved;source metadata adds no GPU ownership claim.",
+    "original_GL_prefixes": 627,
+    "original_GL_oracles_and_observation_hooks": "UNCHANGED",
+    "CPU_dependency": {
+      "runtime_cases": 29,
+      "pipeline_cases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "resolved_fixture_failure": "First focused run compared exact requested bytes with intentionally conservative MergeCensusUpper. All ten source/live byte equalities,pixels,retirement already passed;corrected test-only exact graph. Historical FAIL retained;no production change or weaker inequality.",
+    "scope_rule": "Requested own CPU metadata only. Typed transitive base/definition/default-factory/control terms remain GP2. GPU/driver allocation,full owner population/default admission/backend-lease domain remain E12/A03/A04/S6."
+  },
+  "artifacts": {
+    "preregistration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/preregistration.json",
+      "size_bytes": 4924,
+      "sha256": "c373f9e67120f45adfc199862d0c2fdbdafa3e717e10b8f9f98ebb9143a03bb5"
+    },
+    "source-review.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/source-review.json",
+      "size_bytes": 628,
+      "sha256": "aef550fb2b3264129996225e6bb9f8f9fc7a03c49415e18837f69e6edd1c9677"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/source-freeze.json",
+      "size_bytes": 330904,
+      "sha256": "b71d1a38ea1c28ac0831192d45a10f6955a1b8fa5e2242e6b81b9e78a69a7c46"
+    },
+    "source-change.patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/source-change.patch",
+      "size_bytes": 2304,
+      "sha256": "631cfcb7a219844e530095bb45c9d2cb871acf7df480dc426b351c30f40d1477"
+    },
+    "run_gp1.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/run_gp1.py",
+      "size_bytes": 8309,
+      "sha256": "9eace0cdf76fd811372ce29dea02465a56e0d233e8c5481c8fb0886375b54d0c"
+    },
+    "control-r1/restoration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/control-r1/restoration.json",
+      "size_bytes": 328384,
+      "sha256": "90d0a9a54a469cb0cb47be80f1c328e3ca8a4f155c853e92608635abf3cd0645"
+    },
+    "positive-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/positive-outcome.json",
+      "size_bytes": 328710,
+      "sha256": "2f859f275b02217d9dfbe2c79b9c73bcecc253c06383da488568ac96bdee4e72"
+    },
+    "cpu-dependency-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/cpu-dependency-r1/outcome.json",
+      "size_bytes": 659761,
+      "sha256": "64fc2308e2b638bcef1db6c91de38ba0b77942f6b5317725282d693c8ea25e62"
+    },
+    "independent_reader.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/independent_reader.py",
+      "size_bytes": 13869,
+      "sha256": "41854089296f08b0a3229f874211d5243352fb76aabfb89528fd616ed2846b33"
+    },
+    "independent-verification.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/independent-verification.json",
+      "size_bytes": 20622,
+      "sha256": "0b5a2f6328c7116e94d4bf412c710f43bf7d0284294319666d61cfb076df1915"
+    },
+    "independent-reader-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/independent-reader-r1/outcome.json",
+      "size_bytes": 1024,
+      "sha256": "0d619295ef909c2028f84f41b6d1cc30d2fdf95df4c4aa0c05c0327307317b7b"
+    }
+  },
+  "protected_ref_count": 48,
+  "historical_source_pins": {
+    "src/Render/Textures/TextureCube.cpp": {
+      "commit": "0b06192da8b7de5393e93292eff6526faeda666e",
+      "git_blob_lf_sha256": "3d12f43efe4b3d2d12c99583aae6f0852ecc45e2048896cd7c1a3ae548b5c09a",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-gpu-publication-gp1-focused-execution-r2\\postimages\\src\\Render\\Textures\\TextureCube.cpp",
+        "sha256": "01a15c0b4e5378fcc203a05c8c6879eeb98734addceffd33f5a54a25cd935398",
+        "bytes": 38747
+      }
+    },
+    "src/Render/Textures/TextureCube.h": {
+      "commit": "0b06192da8b7de5393e93292eff6526faeda666e",
+      "git_blob_lf_sha256": "e380d83290456c4dc52fe85cc3620503d06af49da9ad2cf8bd7c23daee309d77",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-gpu-publication-gp1-focused-execution-r2\\postimages\\src\\Render\\Textures\\TextureCube.h",
+        "sha256": "69aa5874dd70ee7c17f002320d1174608a867a504cc4574b8d6aa4b7d35bfb62",
+        "bytes": 10031
+      }
+    },
+    "src/Test/TexturePublicationDriverTest.cpp": {
+      "commit": "0b06192da8b7de5393e93292eff6526faeda666e",
+      "git_blob_lf_sha256": "4765bcaaaa92824ca6398f70e6724ca74223bbb1e1f685c977cd7e846c1df28e",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-gpu-publication-gp1-focused-execution-r2\\postimages\\src\\Test\\TexturePublicationDriverTest.cpp",
+        "sha256": "4765bcaaaa92824ca6398f70e6724ca74223bbb1e1f685c977cd7e846c1df28e",
+        "bytes": 48100
+      }
+    },
+    "src/Test/GpuPublicationSourceFixture.h": {
+      "commit": "0b06192da8b7de5393e93292eff6526faeda666e",
+      "git_blob_lf_sha256": "40530c05a1365c589f62759405cd0c395b54bf42ad49d83b06f60b513fd2b9a4",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-gpu-publication-gp1-focused-execution-r2\\postimages\\src\\Test\\GpuPublicationSourceFixture.h",
+        "sha256": "40530c05a1365c589f62759405cd0c395b54bf42ad49d83b06f60b513fd2b9a4",
+        "bytes": 22434
+      }
+    }
+  },
+  "metrics": {
+    "scope": "Measured final GP1 focused current-source acceptance only",
+    "coding_active_seconds": null,
+    "focused_checks": 24,
+    "new_original_cases_complete": 23,
+    "retained_equalities": 10,
+    "actual_late_ordinary_decoder_refusals": 2,
+    "actual_late_GL_modes": 2,
+    "genuine_row_omission_controls": 1,
+    "original_GL_prefixes": 627,
+    "CPU_dependency": {
+      "runtime_cases": 29,
+      "pipeline_cases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "resolved_fixture_oracle_failures": 1,
+    "build_seconds": 21.205524200107902,
+    "verification_seconds": 2.671445300336927,
+    "timing_note": "Final r2 automated times only;first fixture FAIL preserved. Coding active duration not instrumented;no estimate invented."
+  },
+  "canonical": "Historical after production source change;mandatory GP3 canonical Release and original2consumers pending. No new native/game/performance run.",
+  "scope_preserved": "All36 GpuPublication contract cases and original A02 nine families/A03-A04 full18owners/default admission/C05/C06/E12/LIMIT-C1 and all other A/V/S0-S6 obligations/stage exits retained.",
+  "next_action": "GP2 G25-G31 actual weak typed root/transitive current bases+definition publication,aliases/control/kind/version/null/expired and actual8-family255 missingRuntimeText guard;then GP3 G32-G36 full36/canonical/consumers/committed acceptance.",
+  "agent_policy": "Sequential root work;no agents launched."
+}

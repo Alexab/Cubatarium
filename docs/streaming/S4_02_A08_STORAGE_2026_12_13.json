@@ -1,0 +1,69 @@
+{
+  "head": "f4f263772f8c3eb5163998c6874da32ba553f328",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+    "sha256": "06ac11d21b95dc69e9ede91ddef00b9b014aaecb712fd052f0948aab147366f4",
+    "bytes": 2881
+  },
+  "scope": "A08 typed projection of pending seed, shore, intra and face storage for one owner interval. Future ingress binding separate. Preserve native pressure result.",
+  "cases": [
+    "Before admission project actual seed list, four hash indices, two FIFO maps, blocks, proxies, sentinels, rehash overlap and one face continuation. No allocation by projection. Include historical backing via current monotone membership bucket capacities, not prior observations.",
+    "Signed columns at 0,1,7,8,9,63,64,65,255,256,257,511,512,513,1025. Two seeds and one shore per column, intra upgrades, one face per column. Exact keys, duplicates, live and transient allocation observations bounded at each size. Drain missing faces, retirement and re-use including carried backing. Unsupported/missing counts, arithmetic overflow and mismatched owners must not qualify.",
+    "Fresh repeat and unchanged Q11 and Q12 refusal/rotation controls."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "storage": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\storage.json"
+    ],
+    "seal": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-seed-seal-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\seal.json"
+    ],
+    "face": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--face-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\face.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\repeat.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "storage": 180,
+    "seal": 180,
+    "face": 180,
+    "repeat": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "storage.json",
+    "seal.json",
+    "face.json",
+    "repeat.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_storage.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen Windows Release. Identical repeated samples, every projected allocation upper respected, no allocation by query, negative controls reject. Source binding, A08 closure and process totals outside this increment."
+}

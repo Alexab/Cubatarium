@@ -1,0 +1,55 @@
+{
+  "status": "PASS_SCOPED_M05_EXACT_DIRECT_DISTANCE_AND_CURRENT_RELEASE",
+  "path": "S4.02/A05/N14/M05/C02",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_DIRECT_DISTANCE_CONTRACT_2026_12_11.json",
+    "sha256": "2b8b23291d7a8a989f951cdce1e7a2da242869ffa3e17af0cec0dbe00fbb3c96",
+    "bytes": 2020
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-direct-distance-r1\\independent-verification.json",
+    "sha256": "7d93fc825fc72ee795ea86537893a6c7de733481cb685970212d9342e4deab62",
+    "bytes": 11168
+  },
+  "source_sha256": "e99a31845b616dcbf77e923d0d0b0f8d52658f3d594d7dbbd993020feee82f7a",
+  "implementation_commit": "6af118149",
+  "resolved_source_candidates": [
+    16,
+    17,
+    20,
+    21,
+    55,
+    56,
+    60,
+    61
+  ],
+  "axis_cases": 81,
+  "horizontal_cases": 6561,
+  "comparison_radii": [
+    0,
+    1,
+    2,
+    4,
+    2147483647
+  ],
+  "maximum_exact_distance": 4294967295,
+  "unit_routes": 2,
+  "canonical_Release_compilation": true,
+  "original_assertions_preserved": true,
+  "negative_controls": 4,
+  "verified_reference_count": 29,
+  "remaining_source_candidates": {
+    "total": 53,
+    "policy_distance_occurrences": 38,
+    "neighbor_occurrences": 15
+  },
+  "C01_disposition": "REUSE_SOURCE_REVIEW_QUEUE_OWNER_CONSUMER_IDENTITIES_UNCHANGED_EXACT_LOCAL_COMPARISON_INVERSE",
+  "direct_distance_component_complete": true,
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-direct-distance-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Direct-comparison distance component now exact int64 through actual predicates/logging:8 source occurrences(16,17,20,21,55,56,60,61),81 axis pairs/6561 horizontal pairs/radii0,1,2,4,INT_MAX/full separation4294967295 PASS.2 Release routes,all prior domains,current canonical build/provenance and independent inverse-source proof PASS. Numeric navigation16/69 resolved(8 block band+8 direct distance);remaining38 policy-distance occurrences and15 neighbor occurrences plus mapped slice conversion/lifecycle loops. Next finite connected policy-distance width propagation and checked neighbor/slice package;do not clamp far into near or silently narrow downstream. C01 source-review retained:queue/owner/consumer identities unchanged by exact local-comparison-only inverse. Then C03 owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9 including same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate. M05 remains1/8(C01 only),N14 4/8,A05 13/32,35/42 packages,23 cards. Preserve all M06-M08/N15-N16/P3/P4/A-V/S0-S6 scope/exits;no audit restart, OS/disk enumeration,Debug,new agents or unsupported runtime PASS."
+}

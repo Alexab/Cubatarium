@@ -1,0 +1,61 @@
+{
+  "//": "Local Cubatarium instrumental score. One MP3 per default biome, plus the menu and fallback theme. Biome music continues at night.",
+  "crossfade_seconds": 3.0,
+  "gain": 0.32,
+  "contexts": {
+    "overworld": [
+      "overworld.mp3"
+    ],
+    "plains": [
+      "plains.mp3"
+    ],
+    "forest": [
+      "forest.mp3"
+    ],
+    "hills": [
+      "hills.mp3"
+    ],
+    "foothills": [
+      "foothills.mp3"
+    ],
+    "savanna": [
+      "savanna.mp3"
+    ],
+    "scrubland": [
+      "scrubland.mp3"
+    ],
+    "desert": [
+      "desert.mp3"
+    ],
+    "beach": [
+      "beach.mp3"
+    ],
+    "ocean": [
+      "ocean.mp3"
+    ],
+    "cold_steppe": [
+      "cold_steppe.mp3"
+    ],
+    "tundra": [
+      "tundra.mp3"
+    ],
+    "mountains": [
+      "mountains.mp3"
+    ],
+    "snowy_slopes": [
+      "snowy_slopes.mp3"
+    ],
+    "jagged_peaks": [
+      "jagged_peaks.mp3"
+    ],
+    "lush_caves": [
+      "lush_caves.mp3"
+    ],
+    "dripstone_caves": [
+      "dripstone_caves.mp3"
+    ],
+    "deep_dark": [
+      "deep_dark.mp3"
+    ]
+  }
+}

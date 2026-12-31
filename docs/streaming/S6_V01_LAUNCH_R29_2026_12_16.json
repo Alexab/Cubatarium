@@ -1,0 +1,127 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R26_2026_12_16.json",
+    "sha256": "df6b0e4cbbed82a74ffad9256b5195361575021535c15b1ec0e5bb1016fda52d",
+    "bytes": 10061
+  },
+  "healthy": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r28\\exact-restored.json",
+    "sha256": "c0107100e6b878599352ba3ffa03ccd91c48e9683e5ed566276a2109876de37e",
+    "bytes": 7879
+  },
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+    "sha256": "e608d814964637ecc051736b495281fcdf2b37e8d4ba82f8c951a394dab5480a",
+    "bytes": 468895
+  },
+  "original_exe": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+    "sha256": "d010ce0a6435347d119e4c2f440387a2e73c4d9bf8d170e70bddba29f2704398",
+    "bytes": 22653440
+  },
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "build_timeout": 2400,
+  "runs": {
+    "one-fault": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\one-fault",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "600",
+      "--round-trip",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--force-cpu-backends",
+      "--sprint",
+      "--no-packed-meshing",
+      "--observe-bound-light",
+      "--source-observation-scene",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+    ],
+    "exact-restored": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "600",
+      "--round-trip",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--force-cpu-backends",
+      "--sprint",
+      "--no-packed-meshing",
+      "--observe-bound-light",
+      "--source-observation-scene",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+    ]
+  },
+  "timeout_seconds": 600,
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_frame_binding.py"
+  ],
+  "reader_timeout": 240,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29",
+  "criteria": [
+    "Verify R28 restored healthy, same R26 route, output only differs. In temporary Release draw consumer retain one real prior bound capture at pixel (864,405) and use it once at same pixel only when current GPU and mesh identity and packed sample agree. No changes to shader or world. Require one frame mismatch, exact donor, field verifier rejection for wrong frame, draw FAIL, camera and route PASS.",
+    "Keep original verdict, independently replay correcting only single frame association and require draw PASS with all coverage. Restore source bytes, rebuild, repeat full route, camera and draw PASS. No aggregate acceptance."
+  ],
+  "exercise": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_frame_binding.py",
+    "--exercise"
+  ],
+  "scenario": "negative-wrong-binding",
+  "healthy_root": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r28\\exact-restored",
+  "driver": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_frame_binding.py",
+    "sha256": "6f5faa404c9b8023469aa6550238f63007a2bdab5466d573867c234290c53f5d",
+    "bytes": 4565
+  }
+}

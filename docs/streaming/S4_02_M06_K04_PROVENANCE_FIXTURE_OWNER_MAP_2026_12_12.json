@@ -1,0 +1,62 @@
+{
+  "status": "SOURCE_CHAIN_LOCALIZED_AFTER_TWO_FIXTURE_FAILURES",
+  "hypotheses": [
+    {
+      "attempt": "r1",
+      "cause": "Fixture assumed initial request ID1;actual world counter starts1,first request2."
+    },
+    {
+      "attempt": "r2",
+      "cause": "Fixture expected refused successor to remain in builder after Drain returns;final transfer already moves it to world deferred queue."
+    }
+  ],
+  "chain": [
+    "world new root",
+    "builder exact retry obligation and execution",
+    "completed result",
+    "world Returned result",
+    "stale successor copy with inherited root",
+    "builder Discarded on shared-slot refusal",
+    "world DeferredRelightRetries via final owned splice",
+    "retry resume or last-owner retirement"
+  ],
+  "source_rows": [
+    {
+      "path": "src/World/Core/World.cpp",
+      "signature": "int UWorld::DrainAsyncRelightResults(",
+      "body_sha256": "3c702fcdc2dce514d4e9621eb344679e92104575fb9521e417bee04bf6676538",
+      "role": "retains Returned until successor owned;final TransferDiscardedJobs publishes refused successor to world queue before return",
+      "legacy_locale_body_sha256": "e7b61c13f38fb484791aadb19aba34b1fa4f3bffdc9a029bcec269a67a04694c"
+    },
+    {
+      "path": "src/World/Lighting/AsyncRelightBuilder.cpp",
+      "signature": "AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJobImpl(",
+      "body_sha256": "d58ec4d0273da7d67adcc9c0693ed2455afd10a9c3a8bcc4072a412c9930c3b2",
+      "role": "missing shared slot moves exact spec into DiscardedJobs"
+    },
+    {
+      "path": "src/World/Lighting/AsyncRelightBuilder.cpp",
+      "signature": "void UAsyncRelightBuilder::TransferDiscardedJobs(",
+      "body_sha256": "772963303abcc43dac45961fc50cb853fb24256cd0b0078bdb8f1d70f46b48b5",
+      "role": "locked private owned splice preserving provenance"
+    },
+    {
+      "path": "src/World/Lighting/AsyncRelightBuilder.cpp",
+      "signature": "UAsyncRelightBuilder::DrainCompleted(",
+      "body_sha256": "db1cdfe2a1fbe66d3138d51f1a74163827d9921c7f6976f581d600dbfce12e4a",
+      "role": "removes RetryObligation/InFlight only after actual completed result delivery",
+      "legacy_locale_body_sha256": "08b0e7f49559228a9cc831f8dbfd5c11b836d7f63e773d9b75b9e559a5f8eaab"
+    },
+    {
+      "path": "src/World/Lighting/RelightRetryQueue.h",
+      "signature": "void AppendOwned(",
+      "body_sha256": "7c0bb96f1fca70fa57a34b1f965aab549505b61c51d6f7fd87460062c7b7ff25",
+      "role": "actual owned splice;no payload or certificate clearing"
+    }
+  ],
+  "next_change": "Fixture records both actual builder and world queue occupancy;checks total1 and exact ID/root/payload/provenance on actual world member after final transfer. Production source unchanged from r1.",
+  "not_a_new_engine_failure": true,
+  "full_S0_S6_complete": false,
+  "source_encoding": "utf-8-sig",
+  "hash_normalization": "Canonical UTF-8 decoded method bodies;preserved locale-derived hash in legacy_locale_body_sha256. Source content/ownership chain unchanged."
+}

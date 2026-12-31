@@ -1,0 +1,162 @@
+from pathlib import Path
+import json,sys,hashlib,subprocess
+r=Path.cwd()
+d=r/'docs/streaming'
+b=r/'build/desktop-msvc/s4-blockmerge-source/j25-motion-r1'
+def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
+def save(p,x):
+ with p.open('x',encoding='utf-8') as f:json.dump(x,f,indent=2,ensure_ascii=False)
+def ref(p):return dict(path=str(p),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),bytes=p.stat().st_size)
+contract=d/'S4_02_J25_MOTION_2026_12_12.json'
+
+
+if not __debug__:
+    raise RuntimeError('Enable validation assertions')
+sys.path.insert(0,str(r/'tools'))
+from engine_build_provenance import source_snapshot
+spec=read(contract)
+reg=read(b/'registration.json')
+assert reg['contract']==ref(contract) and reg['source']==source_snapshot(r)
+previous=Path(spec['prior']['path'])
+assert ref(previous)==spec['prior'] and read(previous)['head']==spec['head']
+assert read(previous)['status']=='PASS_COMMITTED_J25_EDITS'
+proof=previous.parent/'verification.json'
+assert ref(proof)==read(previous)['verification']
+artifacts=[ref(b/'registration.json')]
+for name,cmd in zip(spec['steps'],spec['commands']):
+    args=cmd.split()
+    if name in ('policy','seam','world'):
+        args[0]=str(b/args[0])
+        artifacts.append(ref(Path(args[0])))
+    elif name!='build':
+        args[0]=str(b/args[0])
+        args[-1]=str(b/(name+'.json'))
+        artifacts.extend([ref(Path(args[0])),ref(Path(args[-1]))])
+    outcome=b/(name+'.outcome.json')
+    result=read(outcome)
+    assert result['command']==args and result['exit_code']==0
+    assert 0<result['seconds']<=(1800 if name=='build' else 300)
+    artifacts.extend([ref(outcome),ref(b/(name+'.log'))])
+
+def baseline(name):
+    old=previous.parent/name
+    assert ref(old) in read(proof)['artifacts']
+    return read(old)
+
+assert read(b/'storage.json')==baseline('storage.json')
+assert read(b/'owner.json')==baseline('owner.json')
+
+assert 'edit_mesh_remesh_policy_test: ok' in (b/'policy.log').read_text()
+assert 'DigSeamQueueTest OK' in (b/'seam.log').read_text()
+q=read(b/'edit.json')
+assert q['status']=='PASS_DIRTY_EDIT_AND_SEAM' and read(b/'edit.outcome.json')['force']==1
+from itertools import product
+def neighbors(key):
+    return {tuple(c+d for c,d in zip(key,delta)) for delta in product(range(-1,2),repeat=3)
+            if sum(map(abs,delta))<=1}
+low=-2**27
+expected={
+    'center':(1,{(0,-3,0)}),
+    'corner':(8,{(-1,-2,0),(-2,-2,0),(-1,-3,0),(-1,-2,1)}),
+    'face':(4,{(0,-3,0),(1,-3,0)}),
+    'ring':(54,set(product(range(-2,2),range(-4,-1),range(-1,2)))),
+    'edge':(7,{k for k in neighbors((low,0,0)) if k[0]>=low}),
+    'burst':(14,neighbors((0,-3,0))|neighbors((1,-3,0)))}
+assert [x['name'] for x in q['cases']]==list(expected)
+def check(x,direct,hot):
+    assert x['direct']==direct and x['hot']==hot and x['unit']==153
+    assert x['coordinates']==sum(x['pre'])+direct+hot*x['unit']
+    assert x['requests']<=x['coordinates'] and 0<x['actual']<=x['bound']
+for x in q['cases']:
+    direct,keys=expected[x['name']]
+    assert set(map(tuple,x['keys']))==keys and len(x['keys'])==len(keys)
+    burst=x['name']=='burst'
+    check(x,direct,int(burst))
+    if burst:
+        assert x['selected']>=2 and x['seams']>0
+        check(x['drain'],1,1)
+    else:
+        assert x['requests']==len(keys) and x['selected']==0
+results=[]
+for name,selected,prefix in [('gpu',36,-1),('cpu',37,-1),('gpu7',36,7),('cpu0',37,0)]:
+    gpu=selected==36
+    q=read(b/(name+'.json'))
+    assert q['status'].startswith('PASS') and q['selected_case']==selected and q['selected_prefix']==prefix
+    assert q['physical_seconds']<=10 and q['source_before_node'] and not q['foreign_requests']
+    gl=q['gl']
+    assert read(b/(name+'.outcome.json'))['force']==int(not gpu)
+    assert gl['probed'] and gl['renderer'] and gl['version'] and gl['query_error']==0 and gl['force_cpu']==(not gpu)
+    if gpu:
+        assert (gl['major'],gl['minor'])>=(4,3) and gl['compute'] and gl['ssbo']
+        assert min(gl['max_compute_invocations'],gl['max_ssbo_bindings'])>0
+    consumer=q['consumer']
+    assert consumer['complete'] and consumer['current'] and consumer['inputs_current']
+    assert consumer['drawable'] and consumer['data_preserved'] and consumer['accepted_record_preserved']
+    assert not any(consumer[x] for x in ('dirty','pending_gpu','cpu_owner'))
+    assert consumer['gpu_live_draw']==gpu and bool(consumer['gpu_token'])==gpu
+    if prefix>=0:
+        assert q['accepted_before_retry'] and q['ordinary_refusals']>0 and q['allocation_point_captured']
+        assert q['progress_preserved'] and 0<q['recovery_rounds']<=8
+    else:
+        assert q['gpu_source']['retired']==0 and q['gpu_source']['reads']==0
+        if gpu: assert q['operation_kicks']>0 and consumer['ticks']>0
+    rows=q['dirty_delivery']
+    assert len(rows)==1+consumer['ticks']+2*(prefix<0)
+    if prefix<0:
+        assert q['deferred_refusals']>0 and q['deferred_retired']
+        assert [x['requests'] for x in rows[-2:]]==[0,1]
+        assert rows[-1]['actual']>rows[-2]['actual']
+    low,high,sea=q['dirty_profile']
+    assert low<=high
+    band=max(1,min(high,sea+32)//16-max(low,sea-16)//16+1)
+    cap,minimum,floor=q['dirty_credit']
+    assert minimum>0
+    for i,x in enumerate(rows):
+        probe=prefix<0 and i>=len(rows)-2
+        packed=gpu and not probe
+        request=i-(len(rows)-2) if probe else (4 if i else 1)
+        assert x['packets']==(cap//minimum if packed else 0)
+        assert x['retries']==(0 if packed else 2048) and x['deferred']==(0 if packed else request)
+        assert x['per_delivery']==1+2*(50+8+2+4*band)
+        if packed:
+            base=3*min(4,request)+2*x['packets']
+            assert x['deliveries']-base in (request,max(request,floor))
+        else:
+            assert x['deliveries']==2*min(4,request)+2*(request>0)+request
+        assert x['additional']==x['retries']+x['deferred']+x['deliveries']*x['per_delivery']
+        assert x['coordinates']==sum(x['pre'])+x['additional']<=2**31-1
+        assert x['requests']<=x['additional'] and 0<x['actual']<=x['bound']
+    results.append(dict(name=name,passes=len(rows),renderer=gl['renderer'],requests=sum(x['requests'] for x in rows),
+                        first=rows[0],retry=rows[-1] if prefix<0 else None,refusals=q.get('ordinary_refusals',0)))
+assert 'world_mesh_service_test: OK' in (b/'world.log').read_text()
+motion=[]
+for name,selected in [('movegpu',36),('movecpu',37)]:
+    route=read(b/(name+'.json'))
+    assert route['status']=='PASS_DIRTY_MOTION' and route['selected']==selected
+    gl=route['gl']
+    assert gl['probed'] and gl['renderer'] and gl['query_error']==0 and gl['force_cpu']==(selected==37)
+    if selected==36:
+        assert gl['compute'] and gl['ssbo'] and min(gl['max_compute_invocations'],gl['max_ssbo_bindings'])>0
+    before,refused,retry=route['passes']
+    for i,x in enumerate(route['passes']):
+        assert len(x['sources'])==8 and sum(x['sources'])>=1
+        assert x['coordinates']==sum(x['sources'])+sum(x['pre'])
+        assert x['checks']==2+x['staged'] and bool(x['staged'])==(i==2)
+        assert bool(x['refusals'])==(i==1)
+        assert x['held']==(i!=2) and x['dirty']==(i==2)
+        assert 0<x['actual']<=x['retained']<=x['transient']
+        assert x['both']==x['original']+x['transient']
+        if selected==36:assert x['sources'][6]==1
+        else:assert x['sources'][0]>=1
+    assert before['actual']==refused['original']==refused['actual']==retry['original']
+    assert retry['sources']==refused['sources']
+    motion.append(route)
+status='PASS_J25_MOTION_CANCELLATION_ONLY'
+v=dict(status=status,source=reg['source']['sha256'],contract=ref(contract),
+       motion=motion,results=results,J25_complete=False,artifacts=artifacts)
+out=b/'verification.json'
+if out.exists():
+    assert read(out)==v
+else:
+    save(out,v)
+print(status)

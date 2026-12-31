@@ -1,20 +1,26 @@
 #pragma once
 
 #include "Core/Progress/IUProgressSink.h"
-#include "ResourcePacks/ResourcePackResolver.h"
-#include "World/View/WorldViewSettings.h"
-#include "WorldGen/Core/ProceduralSettings.h"
-#include "World/Core/World.h"
+#include "App/ApplicationOperationStorage.h"
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
+#include "ResourcePacks/ResourcePackResolver.h"
+#include "World/Core/World.h"
+#include "World/View/WorldViewSettings.h"
+#include "WorldGen/Core/ProceduralSettings.h"
+#include <chrono>
+#include <filesystem>
 #include <functional>
+#include <memory>
 #include <string>
 
 namespace cutum
 {
+struct EnterLitSample;
 
 class UCore;
 class UWorld;
+class WorldSaveRelocation;
 
 enum class WorldRunnerOp
 {
@@ -24,7 +30,8 @@ enum class WorldRunnerOp
   SaveThenLoad,
   SaveThenCreate,
   EnterGame,
-  Shutdown
+  Shutdown,
+  Relocate
 };
 
 struct WorldRunnerRequest
@@ -36,16 +43,21 @@ struct WorldRunnerRequest
   WorldViewSettings view;
   WorldGameMode gameMode{WorldGameMode::Creative};
   WorldDifficulty difficulty{WorldDifficulty::Normal};
+  bool allowCheats{true};
   bool enterGameAfter{false};
   bool saveConfigAfter{true};
   bool shutdownSaveSession{false};
   bool shutdownCloseApplication{true};
+  bool retryTransientSave{false};
+  std::filesystem::path relocationParent;
 };
 
 class UWorldOperationRunner
 {
 public:
   UWorldOperationRunner(UCore &core, UWorld &world);
+  ~UWorldOperationRunner();
+  WorldOperationStorage InspectOwnedStorage(const UCore *core,const UWorld *world,bool history_known) const noexcept;
 
   void Start(WorldRunnerRequest request);
   bool IsActive() const { return Active; }
@@ -53,13 +65,21 @@ public:
   bool Tick(IUProgressSink &sink, int chunkBudgetPerFrame);
   bool Succeeded() const { return Success; }
   const std::string &ErrorMessage() const { return Error; }
+  bool HasSaveFailure() const { return SaveFailure; }
+  bool FailedAfterLoadSwitch() const
+  {
+    return CurrentStage == Stage::Failed && PendingWorldOp == WorldRunnerOp::Load;
+  }
   bool ShouldEnterGame() const { return Request.enterGameAfter; }
   bool ShouldCloseApplication() const
   {
-    return Request.op == WorldRunnerOp::Shutdown &&
+    return Success && Request.op == WorldRunnerOp::Shutdown &&
            Request.shutdownCloseApplication;
   }
-  bool IsShutdownOperation() const { return Request.op == WorldRunnerOp::Shutdown; }
+  bool IsShutdownOperation() const
+  {
+    return Request.op == WorldRunnerOp::Shutdown;
+  }
   bool IsEnterGameGpuWarmupStage() const
   {
     return CurrentStage == Stage::EnterGameGpuWarmup;
@@ -79,6 +99,12 @@ public:
   bool IsEnterGameAbortDrainMode() const { return EnterGameAbortDrainMode; }
 
 private:
+  friend struct ApplicationOperationSourceProbe;
+  bool SaveFailure{false};
+  const char *CurrentStageName() const;
+  void UpdateEnterGameWarmupPeaks(const EnterLitSample &lit_sample,
+                                  int fov_debt);
+  bool AnnounceSynchronousStage(IUProgressSink &sink);
   enum class Stage
   {
     Idle,
@@ -97,14 +123,20 @@ private:
     ShutdownSave,
     ShutdownFinalize,
     Done,
-    Failed
+    Failed,
+    Relocation
   };
 
   void Fail(const std::string &message, IUProgressSink &sink);
+  bool TickSave(IUProgressSink &sink, int budget, bool resume_streaming);
+  bool TickRelocation(IUProgressSink &sink, int budget);
   bool TickWorldOp(IUProgressSink &sink, int chunkBudget);
+  bool BeginEnterGameWarmupOrFinalize(bool cold_create);
+  bool TickEnterGameFinalize(IUProgressSink &sink);
   void PrepareCreateWorld();
 
   UCore &Core;
+  std::unique_ptr<WorldSaveRelocation> Relocation;
   UWorld &World;
   WorldRunnerRequest Request;
   Stage CurrentStage{Stage::Idle};
@@ -117,11 +149,13 @@ private:
   std::string Error;
   std::string PendingWorldName;
   bool SaveBeforeOp{false};
+  std::chrono::steady_clock::time_point SaveRetryAt{};
   WorldRunnerOp PendingWorldOp{WorldRunnerOp::Load};
   int EnterGameGpuWarmupFramesLeft{0};
   double EnterGameGpuWarmupElapsedMs{0.0};
   double EnterLoadElapsedMs{0.0};
-  /// Era33: Create/SaveThenCreate must not force-cap GpuWarmup while visual debt.
+  /// Era33: Create/SaveThenCreate must not force-cap GpuWarmup while visual
+  /// debt.
   bool EnterGameColdCreate{false};
   /// Era41: peak FOV lit debt for monotonic progress on the bar.
   int EnterGameFovLitPeakDebt{0};

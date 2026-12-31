@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 
+#include "Core/Settings/WorldStreamingSettings.h"
 #include "WorldGen/Features/CaveCarver.h"
 #include "World/Math/WorldVerticalProfile.h"
 

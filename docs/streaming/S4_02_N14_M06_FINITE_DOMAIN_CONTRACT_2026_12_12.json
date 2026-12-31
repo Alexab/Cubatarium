@@ -1,0 +1,27 @@
+{
+  "status": "REGISTERED_BEFORE_M06_IMPLEMENTATION",
+  "path": "S4.02/A05/N14/M06",
+  "parent": "S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json M06",
+  "baseline_head": "48ddb9651",
+  "scope": "All original finite record-only/boundary producer upper bounds,real protection guards,pre/post sweep and transient ingress. No current counts/history peaks as future source;no new global quota or scope reduction. Original default domain/global union remain N15/N16/P3/P4 obligations.",
+  "cases": [
+    {"id":"K01","gate":"Pin actual5 coarse,6 metadata,6 retry guards,11 birth APIs,28 semantic producer kinds and7 accepted M05 boundary families. Map actual producer->owner->retirement and existing source contracts;identify current observations versus configured admission limits. Source-navigation acceptance only,not numeric bound."},
+    {"id":"K02","gate":"Actual coarse-owner cardinality source:checked signed interest square/intersection;resident terrain N09/N12/N13 predecessors and admitted ingress;generation N10 caps/output;real async relight admission/window;IO N11 obligations. All inputs tied to same world/frame/source revision and actual guards;missing/stale/expired/overflow reject qualification and retain work. No saturation to a supported SIZE_MAX."},
+    {"id":"K03","gate":"Metadata6 and marker4 numeric producer bounds. Join actual read/save/veto N11 credits,shared FIFO96 including priority and visible8 only after verifying all producer admission paths;deferred/post-sweep domain and transfer overlap. Distinct shared owners charged once. Missing proof stays OPEN,drain budget is not a storage cap."},
+    {"id":"K04","gate":"Retry/sample finite job and output domains including explicit lifetime,empty-input,suspension,known AIR and sample leases. Tie producer envelopes to actual retained requests and current frame/epoch/lease serial. Protect accepted work through saturation/resume/cancel/last owner;current retry_count or lease serial alone is not a bound."},
+    {"id":"K05","gate":"All28 actual record-birth producer kinds and11 APIs have finite call/input/footprint bounds and real retention association. Flow/stage/direct/marker obligations survive partial admission/refusal on their actual producer;accepted M04 source classification reused but declarations-so-far are not future admission. Record240,node/sentinel304 remain unchanged;fixed new owner/source costs explicitly priced."},
+    {"id":"K06","gate":"Actual boundary contributions from7 M05 families:checked signed spatial expansion/projection and section multiplicity from actual input envelopes,not an independent list of sample coordinates. Include second-level halo,coalescing/dependency/light/geometry overlap,retained old/current generations and removed-peer restoration. Reuse accepted M05 arithmetic/lifecycle;do not replay it without changed dependency."},
+    {"id":"K07","gate":"Checked complete record-only/boundary union before/after deferred->retry->marker->record sweep and transient ingress. Prove successful bounded-history sweep postconditions against real guards;zero budget,partial/throwing sweep and limit_history=false must use predecessor+admission bounds,not pretend post-sweep limits. Compare actual stores as consistency checks only. Missing source/alias/overflow controls reject;global N15 union remains separate."},
+    {"id":"K08","gate":"Finite actual Release source/admission/lifecycle/control checks at frozen final implementation,expected source omission failure and exact restoration as required by changed producer paths;independent all8 mapping/receipt/index/ledger/plan/commit/witness. Only then M06 accepted,N14 6/8;M07 final original Release/native and M08 whole N14 remain mandatory."}
+  ],
+  "execution_order": ["K01 source map","K02 coarse source","K03 metadata source","K04 retry/sample source","K05 birth/flow source","K06 boundary source","K07 phase union","K08 independent acceptance"],
+  "first_command": "python -B docs/streaming/readers/n14_m06_k01_source_verify.py",
+  "later_commands": "Before each code increment register actual cases/routes/expected gates and affected targets. LOCAL_ENV.ps1 first;Windows Release only;world_owned_storage_test target with --parallel8,canonical desktop via tools/release_build_with_provenance.py when compile inputs change;flight_sim_run.py/engine_smoke_run.py only where native dependency requires. No unimplemented route is reported executed.",
+  "timeouts_seconds": {"reader":1200,"unit_build_or_process":1200,"canonical_build":2400,"native_wrapper":360},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k01-source-r1 then append-only registered increments",
+  "preserved": "M01-M05 accepted receipts and WIP,full S0-S6,all A/V,N15/N16/P3/P4. No audit restart,OS/disk enumeration,Debug,agents,per-record expansion,discarded accepted work or unsupported PASS.",
+  "K01_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

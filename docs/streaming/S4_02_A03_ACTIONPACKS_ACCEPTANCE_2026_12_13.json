@@ -1,0 +1,710 @@
+{
+  "status": "PASS_A03_ACTIONPACKS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONPACKS_2026_12_13.json",
+    "sha256": "917080b9c73fef2b82c4c685b9f1d7c1970f92a3e888065a9cc8b0e34572c39f",
+    "bytes": 7237
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\verification.json",
+    "sha256": "520a1a28d8dc2b5fed6f03a96906819b052220a1df4f0f5aa6ec87c4008cd70d",
+    "bytes": 27394
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_actionpacks.py",
+    "sha256": "0962461df9dae21e1129fddd54ed35f927fc6bc7158350217eca5c1b325291d9",
+    "bytes": 26105
+  },
+  "result": {
+    "pack_aliases": [
+      7,
+      204609
+    ],
+    "pack_sources": {
+      "menu": {
+        "callbacks": 0,
+        "covered": true,
+        "executing": 0,
+        "requests": [
+          0,
+          0,
+          0
+        ],
+        "revision": 1,
+        "runner": false
+      },
+      "in-game": {
+        "callbacks": 832,
+        "covered": true,
+        "executing": 0,
+        "requests": [
+          0,
+          0,
+          832
+        ],
+        "revision": 1,
+        "runner": true
+      }
+    },
+    "scheduler": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\scheduler.json",
+      "sha256": "4032f6dd4b5e6c19e31bee3635235c71ba59ca5a66224649a1f410b7e228e1ea",
+      "bytes": 23892
+    },
+    "scheduler_text": [
+      0,
+      8302,
+      8302,
+      0,
+      8302
+    ],
+    "parallel_text": [
+      2,
+      7,
+      416
+    ],
+    "progress_draws": {
+      "roots": [
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "forced": [
+        [
+          2,
+          2,
+          80,
+          80,
+          1,
+          32,
+          1,
+          5
+        ],
+        [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "whole_test": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\whole.json",
+      "sha256": "a78f7a5515ad2748b44ee35b71e79a84d33e57ecfa6d16a10bda433020deaf79",
+      "bytes": 51187
+    },
+    "joins": {
+      "roots": [
+        [
+          1,
+          1,
+          255,
+          3040788458,
+          3040788458,
+          672,
+          416,
+          168,
+          1296,
+          1,
+          792,
+          0,
+          3040791634
+        ]
+      ],
+      "forced": [
+        [
+          1,
+          1,
+          255,
+          3040788458,
+          3040788458,
+          672,
+          416,
+          168,
+          1296,
+          1,
+          792,
+          0,
+          3040791714
+        ],
+        [
+          1,
+          1,
+          255,
+          3041462054,
+          3041462054,
+          1120,
+          618010,
+          995256,
+          19157376,
+          1,
+          1584,
+          832,
+          3061240976
+        ]
+      ]
+    },
+    "entries": {
+      "roots": [
+        [
+          1,
+          0,
+          1,
+          7,
+          1,
+          1,
+          10608,
+          0,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          257,
+          0,
+          3128,
+          232,
+          1256,
+          416,
+          1192,
+          0,
+          168,
+          1296,
+          32,
+          8,
+          1,
+          1,
+          2,
+          792,
+          792,
+          7,
+          1,
+          1,
+          2,
+          3,
+          0,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1,
+          39,
+          10,
+          1,
+          10870,
+          832,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          176,
+          0,
+          0,
+          0,
+          96,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          258,
+          0,
+          25788,
+          72560,
+          3973327,
+          618010,
+          114552,
+          0,
+          995256,
+          19157376,
+          32,
+          8,
+          1,
+          0,
+          3,
+          16740616,
+          1584,
+          15,
+          1,
+          1,
+          2,
+          12,
+          0,
+          3,
+          3
+        ]
+      ],
+      "forced": [
+        [
+          1,
+          0,
+          1,
+          7,
+          1,
+          1,
+          10608,
+          0,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          257,
+          0,
+          3128,
+          232,
+          1256,
+          416,
+          1192,
+          0,
+          168,
+          1296,
+          32,
+          8,
+          1,
+          1,
+          2,
+          792,
+          792,
+          7,
+          1,
+          1,
+          2,
+          3,
+          0,
+          1,
+          1
+        ],
+        [
+          3,
+          0,
+          1,
+          39,
+          10,
+          1,
+          10870,
+          832,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          176,
+          0,
+          0,
+          0,
+          96,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          258,
+          0,
+          25788,
+          72560,
+          3973327,
+          618010,
+          114552,
+          0,
+          995256,
+          19157376,
+          32,
+          8,
+          1,
+          0,
+          3,
+          16740616,
+          1584,
+          15,
+          1,
+          1,
+          2,
+          12,
+          0,
+          3,
+          3
+        ]
+      ]
+    },
+    "worker_text": 18765,
+    "checks": {
+      "text": [
+        "active settings text budget PASS",
+        "final_bytes=0"
+      ],
+      "cache": [
+        "weak_catalog_payloads_retired=1 constructor_refusal_retry=1 final_credits=0"
+      ],
+      "scratch": [
+        "refresh_name_refused=1 retained_text=0 credits=1",
+        "deep_terrain_quota_refused=1",
+        "population scratch success/quota/recovery/cancel PASS"
+      ],
+      "factory": [
+        "actual_population_no_publication=1 unpinned_load_fallback=1 final=0"
+      ],
+      "move": [
+        "factory context transfer PASS"
+      ]
+    },
+    "forced": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        3974367,
+        520,
+        1,
+        512,
+        96,
+        288,
+        3973847,
+        3974967,
+        0,
+        192,
+        32,
+        512,
+        96,
+        288,
+        3974367,
+        3975487,
+        0,
+        192,
+        32,
+        0,
+        0,
+        1
+      ]
+    ],
+    "forced_status": "UNTESTED",
+    "forced_untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "world_allocations": [
+      10462,
+      5271,
+      5079,
+      112
+    ],
+    "pack_calls": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "allocation_checks": [
+      31962,
+      37233,
+      43640
+    ],
+    "refresh": {
+      "menu": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 37,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 13,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 14,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 10803
+          }
+        ],
+        "stale": true
+      },
+      "in-game": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 43,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 19462
+          },
+          {
+            "build": 45,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 16,
+            "slots": 19462
+          },
+          {
+            "build": 45,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 17,
+            "slots": 19462
+          }
+        ],
+        "stale": true
+      }
+    },
+    "dialogs": {
+      "advanced": true,
+      "calls": 2,
+      "cancel": 2,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "create_callbacks": 99,
+      "create_rejections": 4,
+      "load_callbacks": 3,
+      "passive": true,
+      "rejections": 5,
+      "selection": true,
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "c924211f2a2f526274c83961ec599c5fdf3b573bf23789947f7905a28c5ecdee",
+      "bytes": 15497216
+    },
+    "times": {
+      "desktop": 103.25670019999961,
+      "units": 43.98905060000834,
+      "actions": 0.07773699999961536,
+      "repeat": 0.06978679999883752,
+      "members": 0.26931360000162385,
+      "operations": 0.8212285000045085,
+      "dialogs": 0.22147609999228735,
+      "again": 0.22854430000006687,
+      "text": 0.021420899996883236,
+      "cache": 0.13871100000687875,
+      "scratch": 0.11188129999209195,
+      "factory": 0.06673369999043643,
+      "move": 0.031265500001609325,
+      "whole": 0.11581529999966733,
+      "scheduler": 0.25655400000687223,
+      "lease": 68.30890449999424,
+      "reapply": 70.37188150000293
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "260168131a3f8325e2059b1aa2bd1229b8db6e002205b0e77ebe812bcc04d015",
+      "bytes": 22467072
+    },
+    "source": "6b1fc0d7f51578a682471914f9fb4fe86adb9225e1d6e8b6fe00dcfc32132278",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\postcommit-witness.json",
+    "sha256": "f659760ae4469d7186cba3566493b522648504294e29fe7a8f860dacebd4cf30",
+    "bytes": 4956
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_ACTIONPACKS"
+  },
+  "next_action": "S4.02 -> A03 P01. Pack identities for stored/executing actions and runner checked. Reconcile external roots and owner construction lifetimes with member rows, then account for all 18 row gates. Current observations alone do not prove full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
+  "argument": [
+    "The pack caller holds all terms for both observed manifest windows. Only the final distinct payload calculation removes action-owned selections, ID vectors and owner strings with matching identity. Equal values are distinct. No retained owning references.",
+    "Inspect stored targets and runner before and after the operation. Nested UI dispatch changes the thread-local revision. Test unknown actions, missing or repeated identity, uncovered bytes, moved action, retirement and altered observations. Does not cover unrelated external constructors or complete historical ownership."
+  ],
+  "A03_complete": false
+}

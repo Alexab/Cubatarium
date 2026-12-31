@@ -1,0 +1,140 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-native4-progress.v1",
+  "status": "PASS_SCOPED_NATIVE4_STRICT160_LEGACY1803_UNIT7_C04_C06_DEPENDENCIES_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "4516019155fa7c4faab0e4e9566157616b28689a",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/native4-independent-verification-r2.json",
+    "sha256": "8f9dc70abdbc65dbf0c457a239b6abfc92a3d3eed3f608d14d87abbe6df6778c",
+    "size_bytes": 736763
+  },
+  "scope_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_NATIVE4_EXECUTION_CONTRACT_2026_12_05.json",
+    "sha256": "cf99e94ace8eebe893837dae925689677a8fd25f8e50191b079fe63a3df62285",
+    "size_bytes": 10828
+  },
+  "reader_membership_clarification": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_NATIVE4_READER_MEMBERSHIP_CLARIFICATION_2026_12_05.json",
+    "sha256": "282aa5c8803bfa5395be7cf236538b19dcd0859accafd73e69a324a6446eeb83",
+    "size_bytes": 2540
+  },
+  "canonical_build": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/canonical-build-r1/outcome.json",
+    "sha256": "93c79e11ec5a3123fbfe28d861c9fe60828d6a07b4b80795cc8055b747221fb6",
+    "size_bytes": 1713
+  },
+  "native_cases": [
+    {
+      "case": "trusted-sticky-standard",
+      "profile": "full",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-native4-execution-r1\\native-trusted-sticky-standard-full-r1\\outcome.json",
+        "sha256": "5e66cf197680daed421d2b839e3105d6b7d5273c272fc97cfec6b9d8e2d25e1c",
+        "bytes": 6070
+      },
+      "actual_trusted_delta": 1,
+      "required_components_pass": [
+        "runtime",
+        "startup",
+        "normal_shutdown",
+        "generation_shutdown",
+        "build_provenance",
+        "column_record_writers"
+      ],
+      "physical_elapsed_ms": 98.6331
+    },
+    {
+      "case": "trusted-sticky-standard",
+      "profile": "flat",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-native4-execution-r1\\native-trusted-sticky-standard-flat-r1\\outcome.json",
+        "sha256": "1aca58f5d5c659a1188e635ddb720ff751daa04358eec2fa943044db3cc46bc7",
+        "bytes": 6098
+      },
+      "actual_trusted_delta": 1,
+      "required_components_pass": [
+        "runtime",
+        "startup",
+        "normal_shutdown",
+        "generation_shutdown",
+        "build_provenance",
+        "column_record_writers"
+      ],
+      "physical_elapsed_ms": 81.667
+    },
+    {
+      "case": "trusted-sticky-consume",
+      "profile": "full",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-native4-execution-r1\\native-trusted-sticky-consume-full-r1\\outcome.json",
+        "sha256": "2b92f652a0214f3eecdfa742d08e4a9c381210d97b352908c1d5bcff4d23e9d3",
+        "bytes": 6061
+      },
+      "actual_trusted_delta": 1,
+      "required_components_pass": [
+        "runtime",
+        "startup",
+        "normal_shutdown",
+        "generation_shutdown",
+        "build_provenance",
+        "column_record_writers"
+      ],
+      "physical_elapsed_ms": 99.5534
+    },
+    {
+      "case": "trusted-sticky-consume",
+      "profile": "flat",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-native4-execution-r1\\native-trusted-sticky-consume-flat-r1\\outcome.json",
+        "sha256": "c90e6479a2ac352541470e5aa3ba4ffef2e89da75806ca0fb3c27ac48a5386e1",
+        "bytes": 6091
+      },
+      "actual_trusted_delta": 1,
+      "required_components_pass": [
+        "runtime",
+        "startup",
+        "normal_shutdown",
+        "generation_shutdown",
+        "build_provenance",
+        "column_record_writers"
+      ],
+      "physical_elapsed_ms": 82.5872
+    }
+  ],
+  "current_native_controls": 160,
+  "original_legacy_controls": 63,
+  "original_GPU_controls": 1740,
+  "original_combined_controls": 1803,
+  "all_current_controls": 1963,
+  "current_unit_positive_bridge": 7,
+  "unit_dependencies": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/unit-dependency-proof.json",
+    "sha256": "6eb9de46c9d9b3f27b9cbfc013f3ba6bf99b6e0b16ecbbda61022ca332b0c9ae",
+    "size_bytes": 1421
+  },
+  "unit_bridge": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/current-unit-bridge-outcome.json",
+    "sha256": "2a3ecd6fb60a3e32197b64ed81aeb313c1787a601f5d4aab4575801a29100c0e",
+    "size_bytes": 4005
+  },
+  "original371_reexecuted": false,
+  "original371_dependency_reuse": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-sync-revision-domain-execution-r3\\checkpoint-current-renderer-faults-r1\\current-renderer-faults-acceptance.json",
+    "sha256": "20aacd42b1a6c944c131e3a21a2777832a9b3dd5527d983f420951809e705c03",
+    "bytes": 1184
+  },
+  "native_C04_cases_executed": 4,
+  "scoped_native4_gate_complete": true,
+  "strict_native_reader_gate_complete": true,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "B03_contract_cases": "4/6",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/checkpoint-native4-r1/native4-acceptance.json",
+  "next_action": "A05.N14.M04.II.B03:C04 native four trusted-sticky Standard/Consume xFull/Flat now PASS on451601915 source. All6 original required components PASS in every actual canonical route,actual trusted-load telemetry/world/store/persistence/epoch/incarnation/field/current3 publication joins,real retained owner/predecessor/repeat/equivalent and sticky retirement,strict-no-relocation,normal shutdown and exact75-file/config restoration. Actual acceptance AST controls160 PASS,including expected contradictory FAIL and missing/unsupported INCOMPLETE->UNTESTED;all original legacy63+GPU1740=1803 reader controls preserved in exact original order/expectations. G07 had mislabeled combined1803 as GPU-only;registered clarification preserves full original membership and historical guard failure. Current Release unit relink and all7 original positive ordered memberships40/12/36/10,72/164/37/current consumers PASS. Original371/F1-F3/L1-L6 reused at exact unchanged production/shared dependencies;no new371 execution. Scoped native4/strict-reader gates complete;full C04/C06/B03/G06/fullB05 still OPEN for current-source aggregate/dependency qualification. Next finite C06 step:freeze G01-G05 actual producer/queue/owner/install/consumer dependency table against their exact accepted source manifests. Changed baked synchronous bootstrap in ConfigureEnclosure affects G03/G04/G05 prerequisites;do not authorize blanket reuse from physical-only equivalence or unchanged fixture bodies. Resolve exact scoped effects or requalify original affected case/prefix/native memberships,all cases preserved. Protect truly unchanged source rows;no S0-S6 audit restart. Then current final9 Release routes/all83 C02 and required actual source/control/restore proof at one final frozen code source;independent original C04 then C06/fullB03 receipt/index/ledger/commit/witness. Reuse these native4/current7 only where complete actual source/dependencies remain unchanged;do not rerun without a real dependency. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06/fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/W81 OS scans/new tolerances."
+}

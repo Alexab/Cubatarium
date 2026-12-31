@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "GL_OWNER_JOIN": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+      "bytes": 25563
+    },
+    "POOL_BUDGET": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_BUDGET_PROGRESS_2026_12_13.json",
+      "sha256": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
+      "bytes": 5253
+    },
+    "RESOURCE_JOIN": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+      "bytes": 3291
+    },
+    "GLYPH_REPLACE": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
+      "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+      "bytes": 3488
+    },
+    "ACTOR_REVISION": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_REVISION_PROGRESS_2026_12_13.json",
+      "sha256": "b15c36975cf67a3bd085052bb9e40924d76acf671e1b22550420f566ca4300ae",
+      "bytes": 6303
+    },
+    "GEOMETRY_STREAM": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+      "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+      "bytes": 17470
+    },
+    "EFFECTS_COMPUTE": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EFFECTS_COMPUTE_PROGRESS_2026_12_13.json",
+      "sha256": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
+      "bytes": 6696
+    }
+  },
+  "method": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json",
+    "sha256": "900956a7b400573d8101acefbaf06ce5c6391b742fcfb9424c2648b7aceeeb5a",
+    "bytes": 22365
+  },
+  "cases": "Release World_261 startup + normal owner retirement on current context. Per-name rows reconcile every role and total. Validate effects, persistent compute, static geometry and transport bound. Reject duplicate name, live after release, size drift and missing world epoch.",
+  "gate": "Release provenance, startup/runtime/observation/shutdown PASS. Smoke startup-only UNTESTED expected. No global proof from one run.",
+  "commands": [
+    "python -B tools/release_build_with_provenance.py",
+    "python -B tools/engine_smoke_run.py --world World_261 --artifacts build/desktop-msvc/a09-gl-identity-r1/native --startup-only --normal-shutdown --fly-seconds 8 --idle-seconds 3 --stop-seconds 5 --process-timeout 300"
+  ],
+  "timeout_seconds": [
+    1800,
+    420,
+    90
+  ],
+  "reader": "python -B docs/streaming/readers/a09_gl_identity.py build/desktop-msvc/a09-gl-identity-r1",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-identity-r1/{build.log,native.log,native/,result.json}",
+  "env": {
+    "CUBA_REGISTERED_STACK_CHECKPOINTS": "1"
+  }
+}

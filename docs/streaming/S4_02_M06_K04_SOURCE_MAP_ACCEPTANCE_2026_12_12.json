@@ -1,0 +1,143 @@
+{
+  "status": "PASS_K04_1_ACTUAL_RETRY_SAMPLE_SOURCE_MAP_ONLY",
+  "path": "S4.02/A05/N14/M06/K04.1",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 6690,
+    "sha256": "bbe91e2c182e10d3cc369e7de4c1a72b96f64e7762fec0666a6088c9e12eb4ef"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\verification.json",
+    "bytes": 13102,
+    "sha256": "670c985b0dceef7ba3b15153ded512630e2ae5a29210e9648f49a11a54723d61"
+  },
+  "source_sha256": "898ed335a378e8450aebb79af85300860a8a416bcd84a96c23188336eb9b523f",
+  "method_map": [
+    {
+      "signature": "bool UWorld::HasAsyncRelightAdmissionRoom(",
+      "role": "actual root96 gate for new world requests;counts describe occupied slots,not universal builder cap",
+      "lines": 8,
+      "body_sha256": "25eefde7a3a60865da711683dd200a469f734165980c6390c83c0c969afeb7c0"
+    },
+    {
+      "signature": "bool UWorld::EnqueueAsyncPlayerRelight(",
+      "role": "new world producer admission",
+      "lines": 21,
+      "body_sha256": "d7961ebed6cfa012ea84c9a685599affe500520aabc7bb036a56577dbc8065b9"
+    },
+    {
+      "signature": "bool UWorld::EnqueueAsyncTerrainColumnRelight(",
+      "role": "new world producer admission",
+      "lines": 143,
+      "body_sha256": "e9411c8b37eb7599ba6c701ce7a20664fa2d6d1e1e8497821a2603d903075cb3"
+    },
+    {
+      "signature": "bool UWorld::EnqueueAsyncChunkRelight(",
+      "role": "new world producer admission",
+      "lines": 25,
+      "body_sha256": "3f58d4993840e170521098a303731437bad5ba590d90bc4a3edff86c29cbf02a"
+    },
+    {
+      "signature": "UWorld stale-result successor block",
+      "role": "same immutable input copied to successor before original returned owner resets;temporary overlap is not new external admission",
+      "body_sha256": "2c3ad6ce8d0312f04b145e9621ddc18aff3e603bf4157ce973fdc60e0b86e6b3"
+    },
+    {
+      "signature": "void UAsyncRelightBuilder::Enqueue(",
+      "role": "generic snapshot input;may come from explicit CaptureSections",
+      "lines": 43,
+      "body_sha256": "d385ab053d8722620fb495925b61138757392ff33796d522f48a1441a2ff237e"
+    },
+    {
+      "signature": "AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(",
+      "role": "generic spec input;slot refusal preserves exact request but world96 gate absent here",
+      "lines": 14,
+      "body_sha256": "703da92ce9dc62cc238927cbda9342c7b212ccb17fc296f454f72d2893e6203a"
+    },
+    {
+      "signature": "bool UAsyncRelightBuilder::SubmitDeferredJob(",
+      "role": "existing deferred ownership successor;caller retains original on rejection",
+      "lines": 11,
+      "body_sha256": "bee63431caace92cb304809599cb358202d81c53c0a5a2883b65e46d0edca6c7"
+    },
+    {
+      "signature": "void UAsyncRelightBuilder::RegisterJob(",
+      "role": "one tracked retry from accepted builder admission;rollback on owner-table refusal",
+      "lines": 25,
+      "body_sha256": "d092020add88fb25227adf61048de8da95865c6bf936c6756ef0b0ec45778701"
+    },
+    {
+      "signature": "void UAsyncRelightBuilder::RecordOverflowLocked(",
+      "role": "completed victim preserves original retry without allocation",
+      "lines": 9,
+      "body_sha256": "28eedff8c35b53189a69584053427fae4dfc3c0b31f1be2de53f37b28d2fe4eb"
+    },
+    {
+      "signature": "void UAsyncRelightBuilder::TransferDiscardedJobs(",
+      "role": "actual no-allocation list handoff to world retry owner",
+      "lines": 5,
+      "body_sha256": "2fd1c9ff5ada67139f7ba56ed738c8b9df16661f3a2e8d29aeacc7669c5e1e5f"
+    },
+    {
+      "signature": "void UAsyncRelightBuilder::TransferOverflowJobs(",
+      "role": "actual no-allocation list handoff to world retry owner",
+      "lines": 5,
+      "body_sha256": "765357da31fcfdd739b0d709bc7cbf85cb1c78011e0ccdac89665277f610cd59"
+    },
+    {
+      "signature": "std::size_t UAsyncRelightBuilder::GetOutstandingRequestCount(",
+      "role": "current membership observation,not producer ceiling",
+      "lines": 6,
+      "body_sha256": "9f3e04234257abaac16ce0f46e1e018913216df9776e221cb68886cd49e9b498"
+    },
+    {
+      "signature": "  void Append(std::vector<RelightJobSpec>",
+      "role": "generic vector input;no world96 admission/provenance inherent in API",
+      "lines": 4,
+      "body_sha256": "f55cb8a3a55b5a04a6f0ac48d2477848b5d43e281be5a8245b850999204aea1a"
+    },
+    {
+      "signature": "  void Append(std::list<RelightJobSpec>",
+      "role": "exact accepted production list handoff",
+      "lines": 4,
+      "body_sha256": "ff715e7fcd66c716b050f05df0345768eaff97697ebc50082d786483eb591adc"
+    },
+    {
+      "signature": "RetireTerrainColumns(size_t limit",
+      "role": "bounded rotating retirement;explicit requests retain lifetime",
+      "lines": 26,
+      "body_sha256": "42d8f1bea00c2dfe7528c391af5fb999faebab9c1f0bfc531ef7ad10033d38ef"
+    },
+    {
+      "signature": "void Drain(size_t limit",
+      "role": "retains original through rejection/throw;removes only after successor accepts",
+      "lines": 15,
+      "body_sha256": "6df37fd0076ff8d9319fbfbc49458d9e7b9a902e753126fa0d3f4a3648ede92d"
+    },
+    {
+      "signature": "UChunkRelightSnapshot::CaptureImpl(",
+      "role": "actual input target/halo/sky/write-domain expansion",
+      "lines": 159,
+      "body_sha256": "c4a269e2b3ee23fc246b8a4e60e9817a86491d5b6a4de736339c509e45f70aa8"
+    }
+  ],
+  "findings": {
+    "world_admission": "Three actual new world producers use96;stale returned successor is a transfer with temporary overlap,not another independently admitted world request.",
+    "generic_owners": "Builder Enqueue/EnqueueJob and queue Append have no universal96 ceiling. A world-owned provenance/admitted-input proof is mandatory before using that cap.",
+    "input_domains": "Positions expand1 or9 columns over clipped Y band;explicit AIR/sample targets can lie outside band but within profile. CaptureSections uses another real input vector. Immediate halo is3x3x3;skylight adds vertical context through profile top. These inputs,not produced/current target counts,feed next arithmetic proof.",
+    "empty_requests": "Empty block_positions does not imply no outputs:additional AIR/sample or explicit sections may still exist. Explicit non-terrain lifetime and suspended retry ownership remain obligations even with zero output footprint.",
+    "leases": "Current world epoch/frame/lease serial identify membership and retention;they are not cardinality limits.",
+    "next_required": "K04.2 actual per-request input envelope and production pre-capture binding,then request/queue/lease/phase unions. No numeric K04/global-N PASS."
+  },
+  "independent_refs": 27,
+  "accepted_scope": "Source navigation only:18 actual methods/transfer blocks and eleven exact source preimages. Three actual new world producers use96;generic builder and queue interfaces do not provide that universal cap. Stale returned successor and existing deferred handoff require predecessor/temporary overlap conservation. Empty positions can still carry AIR/sample/explicit-section outputs and independent lifetime. No numeric retry/sample/global-N qualification.",
+  "builds": 0,
+  "tests": 0,
+  "K04_cases_complete": 1,
+  "K04_cases_total": 8,
+  "K04_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}

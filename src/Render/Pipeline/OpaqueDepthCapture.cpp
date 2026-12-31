@@ -1,11 +1,18 @@
 #include "Render/Pipeline/OpaqueDepthCapture.h"
 
+#include "Gpu/GlCaps.h"
+#include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
 
 #include <glm/glm.hpp>
 
 namespace cutum
 {
+
+void UOpaqueDepthCapture::InspectRenderImages(RenderImageCensus &out) const
+{
+  out.Add(RenderImageRole::OpaqueDepth, GL_TEXTURE_2D, Texture);
+}
 
 void UOpaqueDepthCapture::DestroyGpuResources()
 {
@@ -39,18 +46,21 @@ void UOpaqueDepthCapture::EnsureSize(int width, int height)
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
-  // GL_DEPTH_COMPONENT32F is optional on GLES; 24-bit is widely copyable from default FBO.
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, Width, Height, 0,
-               GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
-#else
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F, Width, Height, 0,
-               GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
-#endif
+  if constexpr (GlCaps::IsGlesBuild())
+  {
+    // GL_DEPTH_COMPONENT32F is optional on GLES; 24-bit is widely copyable from default FBO.
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, Width, Height, 0,
+                 GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
+  }
+  else
+  {
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F, Width, Height, 0,
+                 GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+  }
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-void UOpaqueDepthCapture::CaptureFromDefaultFramebuffer()
+void UOpaqueDepthCapture::CaptureFromDefaultFramebuffer(const glm::mat4 &projection)
 {
   GLint viewport[4] = {0, 0, 0, 0};
   glGetIntegerv(GL_VIEWPORT, viewport);
@@ -60,6 +70,8 @@ void UOpaqueDepthCapture::CaptureFromDefaultFramebuffer()
   {
     return;
   }
+  // Match the exact lens used to write the captured depth, including isometric views.
+  DepthProjection = {projection[2][2], projection[3][2], projection[2][3], projection[3][3]};
   EnsureSize(width, height);
   glBindTexture(GL_TEXTURE_2D, Texture);
   glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, viewport[0], viewport[1], width,
@@ -84,10 +96,11 @@ void UOpaqueDepthCapture::ApplyShaderUniforms(
   {
     return;
   }
-#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
-  // Default-FBO depth copy is unreliable on some GLES drivers; skip guard (AND-17).
-  enable = false;
-#endif
+  if constexpr (GlCaps::IsGlesBuild())
+  {
+    // Default-FBO depth copy is unreliable on some GLES drivers; skip guard (AND-17).
+    enable = false;
+  }
   shader->SetFloat("uOpaqueDepthGuard", enable && IsValid() ? 1.0f : 0.0f);
   if (!enable || !IsValid())
   {
@@ -98,7 +111,8 @@ void UOpaqueDepthCapture::ApplyShaderUniforms(
   shader->SetVec2("uOpaqueDepthScreenSize",
                   glm::vec2(static_cast<float>(Width),
                             static_cast<float>(Height)));
-  shader->SetFloat("uOpaqueDepthBias", 0.00002f);
+  shader->SetVec4("uOpaqueDepthProjection", DepthProjection);
+  shader->SetFloat("uOpaqueDepthBias", 0.001f); // in blocks, independent of distance
 }
 
 } // namespace cutum

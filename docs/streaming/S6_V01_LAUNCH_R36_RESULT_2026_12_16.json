@@ -1,0 +1,115 @@
+{
+  "status": "R36_FOUR_HANDOFFS_VERIFIED_PREVIEW_POLICY_59_HOLE_SAMPLES_ZERO_DRAW_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R36_2026_12_16.json",
+    "sha256": "45e992810ddda21a9d522cecb6e9f5305fcc1fd7fe00ce2eed90586a1ed5342e",
+    "bytes": 8545
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_chain_visibility.py",
+      "sha256": "148ea7e0901c9567529d22daf4709fada7ec337cd8dfce4b8bb059a3990090fe",
+      "bytes": 5185
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+      "sha256": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+      "bytes": 50142
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Lighting\\BoundSectionLightProbe.h",
+      "sha256": "bd81608728553aa807497a35814454eafd810fe7e41b2dea294bf9e1f609e1ff",
+      "bytes": 12748
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "e608d814964637ecc051736b495281fcdf2b37e8d4ba82f8c951a394dab5480a",
+      "bytes": 468895
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "6a9cd3623567e6d9cf23203bd244bda8be212340101bdc50188ec58626e00c76",
+      "bytes": 677891
+    }
+  ],
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r36\\visibility.json",
+    "sha256": "815e419f965d5c265cf7be473e29dad220c2b266b076b9f0465eaa060d9c6e24",
+    "bytes": 52902
+  },
+  "rows": {
+    "source-edit-return": {
+      "camera": "PASS",
+      "draw": "UNTESTED",
+      "action_frame": 41,
+      "elapsed": 493.696,
+      "targets": [
+        0,
+        0,
+        0
+      ]
+    },
+    "source-edit-cold-reload": {
+      "camera": "PASS",
+      "draw": null,
+      "action_frame": 68,
+      "elapsed": 108.398,
+      "targets": []
+    },
+    "source-removal-return": {
+      "camera": "PASS",
+      "draw": "UNTESTED",
+      "action_frame": 117,
+      "elapsed": 488.131,
+      "targets": [
+        0,
+        0,
+        0
+      ]
+    },
+    "source-removal-cold-reload": {
+      "camera": "PASS",
+      "draw": null,
+      "action_frame": 69,
+      "elapsed": 108.08,
+      "targets": []
+    }
+  },
+  "summary": {
+    "faces": {},
+    "flags": {
+      "(1, 1, 1)": 59
+    },
+    "epochs": {
+      "719": 15,
+      "599": 27,
+      "359": 15,
+      "239": 2
+    },
+    "sources": {
+      "2": 59
+    },
+    "packed_mismatch": 0,
+    "baked_preview": 0
+  },
+  "sections": [
+    [
+      1,
+      -4,
+      2
+    ],
+    [
+      1,
+      -4,
+      4
+    ]
+  ],
+  "positive": 48,
+  "revisions": [
+    [
+      1,
+      2
+    ]
+  ],
+  "scope": "All 59 raw policy flags true. GeometryEngine samples ShouldDrawProvisionalLightPreview, not the shader branch. BoundSectionLightProbe requires uUseSurfaceSectionLight=1, desktop shader predicates preview on its negation. Draw remains UNTESTED. No removal hole intersection among recorded rays. R26 targets are supplemental, not executed here. R35 edit missing emitter and pre-edit epoch coverage. No new native runs or aggregate claims."
+}

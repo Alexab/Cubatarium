@@ -1,0 +1,97 @@
+{
+  "head": "a6a33b2cd7461daf305f35858cd8fe5f1544be21",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+    "sha256": "3c121135ee0d59256b9ea2de5a0f68d0ee21948773284a77fe5e31f0f639470e",
+    "bytes": 2902
+  },
+  "scope": "Q10 physical IO queue/worker/consumer and shared batch credits, actual codec and index joins. Separate registry measurements. Isolated game fixtures only.",
+  "cases": [
+    "A05 live admission limits, saturation, resume and retirement for loads/writes/flag/index. Existing joined execution and cancellations.",
+    "Dedicated and shared worker pools. Real load, two-slice terrain save with receipt and cleanup and separate light flags. Split acknowledgements share one four-slot credit. Count live codec buffers, stack separately, asset registry references and current world index.",
+    "Drain loads and flags, retain original four acknowledgements while a successor read and cleanup finish. Reconcile all returned capacities, completed owners, credits, same-epoch roots and requested bytes. Reject omitted sole read delivery. Held flags refuse next revision. Release split owners progressively, permit successor, verify zero terminal credits with retained empty buffers.",
+    "Real isolated legacy read registry, chunk index and allocation refusal controls, separate from simultaneous worker total."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "async_io_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "delivery": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--delivery-overlap",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\delivery.json"
+    ],
+    "admission": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\admission.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "delivery": 300,
+    "admission": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "delivery.json",
+    "admission.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a07_q10_delivery.py",
+  "reader_timeout": 120,
+  "acceptance": "Windows Release frozen inputs, both commands pass, peer receipts and actual source counters match. No claims for dirty-save retry, final A07 composition, platform totals or stage exits.",
+  "previous": {
+    "status": "FAIL_MISSING_RECEIPT_SETUP",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_2026_12_13.json",
+      "sha256": "4fd65b560c0ed406a8a0d632e4197cd1039e9c3b791827661523e8959530d94f",
+      "bytes": 2820
+    },
+    "files": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\registration.json",
+        "sha256": "8d5dc613b240513d8283a2201c4b96089c1a59983c52b367dc4e5fca65ae51a9",
+        "bytes": 357998
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\build.outcome.json",
+        "sha256": "6afe05d25a4d3fcf4fe1a87cca9e4b9d02434bc74a78cdd02287d33c544ac097",
+        "bytes": 242
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\delivery.log",
+        "sha256": "b44cd4b0f65a98cb78640db0a6f7d0ba88ed7902f03c57f32725b1a85743c597",
+        "bytes": 73
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\delivery.outcome.json",
+        "sha256": "f5758d43911d56b533848f21f2525f4946bab31095c03dae55aadbb2b575c1f3",
+        "bytes": 277
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\admission.outcome.json",
+        "sha256": "67bbff2eda066baa36cc8006fcda548b0c0ba6d46e6a235eda36d60ee3d7bc90",
+        "bytes": 277
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\admission.json",
+        "sha256": "30c1358bde5965644bb15dee02d1d73397564b78b98226dcfdbaadc0c3fab746",
+        "bytes": 5591
+      }
+    ],
+    "cause": "Dedicated delivery route branched before real RequestSaveColumnLight on (0,0,0). CheckJsonAndCancellation requires the earlier physical receipt. Run after original baseline worker writes, drain and queued cancellation controls. No gate change."
+  }
+}

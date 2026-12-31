@@ -1,0 +1,127 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R26_2026_12_16.json",
+    "sha256": "df6b0e4cbbed82a74ffad9256b5195361575021535c15b1ec0e5bb1016fda52d",
+    "bytes": 10061
+  },
+  "healthy": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\exact-restored.json",
+    "sha256": "61648b49ef32b39ea5d942c6a1bff54c4571a6e7af69256a352d41fc33900584",
+    "bytes": 7795
+  },
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+    "sha256": "e608d814964637ecc051736b495281fcdf2b37e8d4ba82f8c951a394dab5480a",
+    "bytes": 468895
+  },
+  "original_exe": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+    "sha256": "6ab54346e2afc1ad7651a349ee16db41c66f8a4a93f256b572d9db42081b7a25",
+    "bytes": 22653440
+  },
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "build_timeout": 2400,
+  "runs": {
+    "one-fault": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r28\\one-fault",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "600",
+      "--round-trip",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--force-cpu-backends",
+      "--sprint",
+      "--no-packed-meshing",
+      "--observe-bound-light",
+      "--source-observation-scene",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+    ],
+    "exact-restored": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r28\\exact-restored",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "600",
+      "--round-trip",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--force-cpu-backends",
+      "--sprint",
+      "--no-packed-meshing",
+      "--observe-bound-light",
+      "--source-observation-scene",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+    ]
+  },
+  "timeout_seconds": 600,
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_air_identity.py"
+  ],
+  "reader_timeout": 240,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r28",
+  "criteria": [
+    "Verify R27 restored healthy with identical R26 fixture, actions, command except output and current executable hash. Temporary Release camera consumer drops its local field handle at exactly one ready physical AIR sample at frame 65, leaving volume, lighting and world owner intact. Require one zero identity with correct block and sky, production camera FAIL with one fault and full coverage.",
+    "Repeat identical route on restored source. Require ordinary camera and draw PASS on both healthy and restored. Independently evaluate all fault pixels using verified action and epoch, require full field, geometry and RGB PASS. Require runtime, route, fresh reload, disk, config and source integrity. Retain all failed and incomplete results. No aggregate acceptance."
+  ],
+  "exercise": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_air_identity.py",
+    "--exercise"
+  ],
+  "scenario": "negative-air-without-field",
+  "healthy_root": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\exact-restored",
+  "driver": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_air_identity.py",
+    "sha256": "175d5aa9f2eed389ca9aafcf249ba8b2ce2b98d1a5541e47d708848462d5f060",
+    "bytes": 2989
+  }
+}

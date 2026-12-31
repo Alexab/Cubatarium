@@ -1,17 +1,11 @@
+#include "Test/TestSupport.h"
 #include "World/Environment/EnvironmentConfig.h"
 
 #include <cstdlib>
 #include <iostream>
 #include <nlohmann/json.hpp>
 
-static void Expect(bool condition, const char *message)
-{
-  if (!condition)
-  {
-    std::cerr << "environment_config_celestial_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"environment_config_celestial_test"};
 
 int main()
 {

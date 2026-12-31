@@ -1,0 +1,34 @@
+{
+  "head": "e2120c6e09fba9fae06e6c7f666e8d709aa09198",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-cooperative-r1\\postcommit-witness.json",
+    "sha256": "d39dcd9c57d64fdc6f961f496c024b53c47e28c2cbfc222afa0ba3120f50fea8",
+    "bytes": 664
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r1",
+  "scope": "J25.IIb asynchronous relight installation, signed direct plans and batch bounds. Subsequent independent deliveries remain separate.",
+  "cases": [
+    "Join current relight owner projection with planner, orphan sea bands, changed neighbor dependencies and ownerless first mesh. Check returned result and second drain, fresh input each time. Refusal queries allocate zero. Missing/stale, arithmetic overflow and invalid columns reject.",
+    "Real signed plan and duplicate, seam, orphan and empty batch inputs. Compare storage against all twelve bounds. At least one real Dirty request across routes. Preserve full previous storage and owner reports."
+  ],
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "light",
+    "flow"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --column-relight-producer-bound <fresh-json>",
+    "world_owned_storage_test.exe --column-flow-source-contexts <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_relight.py"
+}

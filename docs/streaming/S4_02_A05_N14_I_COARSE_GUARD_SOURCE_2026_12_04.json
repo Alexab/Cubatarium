@@ -1,0 +1,136 @@
+{
+  "schema": "s4.02.a05.n14-i.coarse-guard-source.v1",
+  "status": "PASS_SCOPED_N14_I_COARSE_GUARDS_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "b87edddc395390163824c961d04dc2e8cb0c79a8",
+  "source_sha256": "2d750a082e9c5397da56d043b48bc871e308ad1d52c7fff2c97af25f7cb3b0b8",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
+    "size_bytes": 7993,
+    "sha256": "7d87ca122106761c52692cd89f0a82c5a3b96bb5c0cbd020899099c85cbffd30"
+  },
+  "prior_full_N13_certificate": {
+    "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
+    "size_bytes": 31218,
+    "sha256": "64c507b0d10d2fe8fda0c282e6272bdd452064c3212f21c84595a46db2709361"
+  },
+  "prior_full_N13_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/checkpoint-r1/n13-full-acceptance.json",
+    "schema": "a05-n13-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N13_DIRECT_MUTATION_SOURCE"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/checkpoint-r1/n14-i-acceptance.json",
+    "schema": "a05-n14-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N14_I_COARSE_GUARDS"
+  },
+  "accepted_increment": "M01 only. Five actual coarse guard cells share a production evaluator with preserved short-circuit order. Source query classifies same-call actual interest,resident geometry/codec AIR,pending generation,real accepted relight and actual IO. It is borrowed classification,not a numeric domain bound or lease. Real owner transitions protect records and permit real last-owner sweeps. Missing source is unqualified and conservatively retained. No per-record metadata expansion. All other metadata/retry/sample/flow/boundary producers and checked cardinalities remain M02-M06.",
+  "original_case": "N14",
+  "subcase": "M01",
+  "groups": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G8"
+  ],
+  "current_routes": {
+    "focused": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-i-coarse-guards-execution-r1\\restored-focused-r1\\outcome.json",
+      "sha256": "e98f52dd248e3f6aa86aebbddc2213ba8c52455020d6b4b0ec24d9d90423da02",
+      "bytes": 669188
+    },
+    "world": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-i-coarse-guards-execution-r1\\restored-world-r1\\outcome.json",
+      "sha256": "7e410a2f7b22c6756a05a3d83d8abbafe17c690ef88c986f3a9b6481db610df4",
+      "bytes": 669114
+    },
+    "root": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-i-coarse-guards-execution-r1\\restored-root-r1\\outcome.json",
+      "sha256": "a4372ac21953f9a4dcfbf286c477e674f7657c0be8453619a1c1b33c5af3cf9f",
+      "bytes": 669112
+    },
+    "flow": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-i-coarse-guards-execution-r1\\restored-flow-r1\\outcome.json",
+      "sha256": "a6d0b87025d7c846186586f88babb8a5515f64539f9414633b5f0540e9d6286d",
+      "bytes": 668721
+    }
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/source-freeze.json",
+    "size_bytes": 334933,
+    "sha256": "e48c6900ac9555eed6ff50b3c111f2499def921bc772b66d67e83b5b3b5b5737"
+  },
+  "genuine_omission_control": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/control-r1/run/outcome.json",
+    "size_bytes": 669171,
+    "sha256": "e01ad60f4c2c9adce30384277f72db724ecb62d850a085b9105f93896d6d37d3"
+  },
+  "exact_restoration": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/control-r1/restoration.json",
+    "size_bytes": 333895,
+    "sha256": "bfe1a8eaac5558010e4ae4904028a197c258718425fbc3fd671c919f84bdad4e"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/independent-verification.json",
+    "size_bytes": 13752,
+    "sha256": "fdb2347c49351fba21ca25d8da0d23a114251669dbac8b74e530762159b244a9"
+  },
+  "independent_reader_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/independent-reader-r1/outcome.json",
+    "size_bytes": 668348,
+    "sha256": "4b0cf2e3c158c8ee2a2c5ccf3a1db169f8611d9a53790cd322dce343ff76487f"
+  },
+  "metrics": {
+    "actual_coarse_owner_rows": 5,
+    "signed_interest_cases": 10,
+    "focused_passes": 2,
+    "affected_routes": 4,
+    "genuine_omission_controls": 1,
+    "omission_boundary": [
+      true,
+      true,
+      false
+    ],
+    "exact_source_restoration": true,
+    "queries_each_state": 8,
+    "ordinary_query_requests": 0,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "new_per_record_fields": 0,
+    "raw_refs_verified": 46,
+    "scope": "M01 five coarse guards only;not metadata/flow/boundary producer domain or full N14",
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N14_cases": "1/8",
+  "N14_phases": "1/3",
+  "M01_complete": true,
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "remaining_original_cases": [
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08"
+  ],
+  "scope_preserved": "All original N14 metadata/retry/sample/flow/boundary source and guards;checked finite producer bounds,then full current M07/M08 proof. All N15/N16/P3/P4 and full A-V/S0-S6 requirements and original acceptance thresholds remain. No audit restart or old-world enumeration.",
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8. N13 full8 remains accepted at its pinned source. N14.I M01 accepted only with scoped committed witness:all5 real coarse retention guards share production evaluator;actual geometry/codec AIR,pending generation,accepted relight and cold IO protect real records;actual cancellation/ACK/last removal permits real sweep.10 signed-interest controls,13 forged controls,actual frame/foreign/expired/same-address contexts,eight passive queries allocate0,304-byte node/sentinel unchanged. Genuine omitted actual Terrain row gives boundary[true,true,false],data retained,exact restore;four current affected Release routes and independent46 refs PASS. N14 remains1/8,phases1/3,full N14 OPEN. NEXT N14.II M02 actual read/save/veto,deferred relight,FIFO/visible reservations/markers overlap-transfer-retirement;then M03 retry/sample leases,M04 births/flow/publish/debt,M05 signed boundary and lifecycle,M06 checked producer/transient bounds;M07-M08 full qualification/commit witness. Full N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity."
+}

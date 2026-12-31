@@ -1,0 +1,223 @@
+{
+  "status": "PASS_A06_Q06_GPU",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q06_GPU_2026_12_12.json",
+    "sha256": "9105c85db75ccd2a041031b7778aac850551d4e1fe360c43bb1dacd2592dec34",
+    "bytes": 5339
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\verification.json",
+    "sha256": "33a53912151786e0dce53b80625128257b513594f4469b6a86b7eadbc2b3f57c",
+    "bytes": 14239
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a06_q06_gpu.py",
+    "sha256": "b7845db729f69c4d64c2ecbeaa9f5a3e2a9d2ec77cff9d18cae5b04e205739d5",
+    "bytes": 9072
+  },
+  "result": {
+    "cpu": {
+      "held": {
+        "entries": 512,
+        "store": 19899782,
+        "snapshot": 38400,
+        "charged": 33631232,
+        "tasks": 77360,
+        "ring": 66743,
+        "ready": 3120,
+        "inactive": 1584,
+        "returned": 7663,
+        "results": 22272,
+        "delivered": 29696,
+        "retired": 1
+      },
+      "stock": [
+        {
+          "quads": 12288,
+          "crosses": 0,
+          "attempts": 72,
+          "peak_requested": 4815312,
+          "largest_request": 2457919,
+          "end_requested": 0,
+          "result_credit": 2832696,
+          "stock_geometry_upper": 38345857
+        },
+        {
+          "quads": 13650,
+          "crosses": 683,
+          "attempts": 189,
+          "peak_requested": 3471472,
+          "largest_request": 728319,
+          "end_requested": 0,
+          "result_credit": 2599056,
+          "stock_geometry_upper": 38345857
+        }
+      ],
+      "drain": {
+        "retained_bytes": 414703,
+        "ready_backing": 49920,
+        "inactive_backing": 2816,
+        "ring_slots": 291111,
+        "prior_retries": 28712,
+        "tracked_jobs": 3200,
+        "task_bytes": 38680,
+        "task_allocator": 264,
+        "joined_observed": 633822,
+        "joined_upper": 634398
+      },
+      "resize": {
+        "refusals": 4,
+        "attempts": 4,
+        "observed_peak": 6455,
+        "replacement_shell_request": 6103,
+        "replacement_backing": 176,
+        "retirement_span": 176,
+        "allocation_upper": 6455
+      },
+      "staging": {
+        "earlier_retries": 512,
+        "staged": 32,
+        "buckets_before": 512,
+        "buckets_after": 1024,
+        "refusals": 111,
+        "observed_peak": 219119,
+        "refreshed_live": 23296,
+        "live_blocks": 97,
+        "retained_pmr_growth": 9472
+      },
+      "held_storage_subset": 20056252
+    },
+    "sizes": [
+      {
+        "slots": 2,
+        "ring": 8,
+        "packet": 38872,
+        "staging": 16384,
+        "minimum": 55256,
+        "commands": 20,
+        "rects": 589824,
+        "pool": 32808,
+        "readback": 4849792,
+        "exact": 0,
+        "retired": 1
+      },
+      {
+        "slots": 2048,
+        "ring": 8,
+        "packet": 38872,
+        "staging": 16384,
+        "minimum": 55256,
+        "commands": 20,
+        "rects": 589824,
+        "pool": 33595392,
+        "readback": 4849792,
+        "exact": 1,
+        "retired": 1
+      }
+    ],
+    "cohort": {
+      "time_ns": 102295882544800,
+      "allocation_epoch": 1,
+      "live_bytes": 3072,
+      "attempts": 52,
+      "blocks": 10,
+      "task_bytes": 77360,
+      "task_allocations": 2,
+      "third_party_task_bytes": 0,
+      "third_party_task_allocations": 0,
+      "work_slots": 2,
+      "snapshot_reservation_bytes": 76800,
+      "result_reservation_bytes": 44464,
+      "gpu_reservation_bytes": 55256,
+      "pre_cohort_work_slots": 0,
+      "pre_cohort_snapshot_bytes": 0,
+      "pre_cohort_result_bytes": 44464,
+      "pre_cohort_gpu_bytes": 55256,
+      "shared_catalog": 1842567209440,
+      "shared_world_geometry": 1842730747648,
+      "render_thread": 4696
+    },
+    "roles": {
+      "cross_current": {
+        "logical_bytes": 1152,
+        "objects": 1
+      },
+      "cross_staging": {
+        "logical_bytes": 36,
+        "objects": 1
+      },
+      "cross_template": {
+        "logical_bytes": 368,
+        "objects": 2
+      },
+      "greedy_batch": {
+        "logical_bytes": 0,
+        "objects": 0
+      },
+      "greedy_compute": {
+        "logical_bytes": 0,
+        "objects": 0
+      },
+      "greedy_draw": {
+        "logical_bytes": 0,
+        "objects": 0
+      },
+      "greedy_pool": {
+        "logical_bytes": 67108864,
+        "objects": 2
+      },
+      "light_rows_alternate": {
+        "logical_bytes": 16,
+        "objects": 1
+      },
+      "light_rows_current": {
+        "logical_bytes": 32,
+        "objects": 1
+      },
+      "mdi_scratch": {
+        "logical_bytes": 144,
+        "objects": 1
+      },
+      "overlay_quad": {
+        "logical_bytes": 0,
+        "objects": 0
+      },
+      "packed_compute": {
+        "logical_bytes": 614408,
+        "objects": 4
+      },
+      "packed_pool": {
+        "logical_bytes": 32808,
+        "objects": 2
+      },
+      "packed_readback": {
+        "logical_bytes": 4849792,
+        "objects": 16
+      },
+      "terrain_scratch": {
+        "logical_bytes": 0,
+        "objects": 0
+      }
+    },
+    "credit_only_packet_bound": 4858,
+    "cancel": 21,
+    "old_new": 9,
+    "replacement": 9
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+    "sha256": "63ad049baf0c7bf42310eeb6e62baa44637f4460fee69bcf8c3f03bb1c2b67ed",
+    "bytes": 2664
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A06_Q06_GPU"
+  },
+  "next_action": "S4.02 -> A06. Reconcile all original A06 criteria and Q03-Q06 ledger rows including current Q04 semantic reuse, actual owner counts and byte distinctions. Only then advance to A07.",
+  "argument": [
+    "Release packed pending credit floor = sizeof(PendingGpuApply) + one 2048-quad staging reservation. Cross maps add a checked node allowance plus each vector capacity. The 256 MiB budget alone permits at most 4858 minimal packets, never a promise of available slots. Two independent real GL cases check rejection and publication, including 55255 denied and 55256 accepted. The result guard transfers into pending and is released together with GPU admission at retirement.",
+    "Physical 2048 slots are allocated separately as 2048*(16384+20). Eight readback pairs each use a 16-byte counter area, 16384-byte packed copy and 589824-byte rectangle hold. Logical buffer sizes queried by GL before, during and after publication. Compute storage, current and alternate light rows and MDI scratch use distinct owners. No duplicate addition of per-packet staging credit to actual buffer allocations.",
+    "Full ring prevents a ninth kick. Finish timeout and mutable read failures preserve existing output, retire fences and reuse all eight entries. Actual 21 cancel combinations, nine mixed successor cases and nine replacement boundaries checked. Two held CPU workers overlap packed range refusal and recovery under the same GL owner. Stock transient is a separate phase. No GPU process memory or S6 matrix acceptance."
+  ],
+  "A06_complete": false
+}

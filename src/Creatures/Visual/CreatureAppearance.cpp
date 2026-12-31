@@ -1,4 +1,5 @@
 #include "Creatures/Visual/CreatureAppearance.h"
+#include <filesystem>
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
@@ -11,20 +12,12 @@ namespace
 
 std::string ResolvePartTextureKey(const std::string &speciesId,
                                   const std::string &stem,
-                                  const SkinDefinition *skin,
-                                  const std::string &skinId)
+                                  const ResolvedCreatureAppearance &appearance)
 {
-  if (skin)
+  if (const auto mapped = appearance.skinTextureOverrides.find(stem);
+      mapped != appearance.skinTextureOverrides.end())
   {
-    const auto mapped = skin->textureMap.find(stem);
-    if (mapped != skin->textureMap.end())
-    {
-      return "skin/" + skinId + "/" + mapped->second;
-    }
-    if (stem == skin->textureKey || stem.empty())
-    {
-      return "skin/" + skinId + "/" + skin->textureKey;
-    }
+    return mapped->second;
   }
   if (stem.empty())
   {
@@ -43,21 +36,21 @@ void AppendFallbackPart(const CreatureDefinition &def,
   const std::string stem = def.visual.defaultTextureKey.empty()
                                ? "body"
                                : def.visual.defaultTextureKey;
-  part.textureAssetKey = def.Id + "/" + stem;
+  part.baseTextureAssetKey = def.Id + "/" + stem;
+  part.textureAssetKey = ResolvePartTextureKey(def.Id, stem, result);
   result.Parts.push_back(part);
 }
 
 void ResolvePartsFromSpecies(const CreatureDefinition &def,
-                             const SkinDefinition *skin,
-                             const std::string &skinId,
                              ResolvedCreatureAppearance &result)
 {
-  if (def.visual.Parts.empty())
+  const auto &parts = def.visual.GetParts();
+  if (parts.empty())
   {
     AppendFallbackPart(def, result);
     return;
   }
-  for (const CreatureVisualPartDef &partDef : def.visual.Parts)
+  for (const CreatureVisualPartDef &partDef : parts)
   {
     ResolvedCreaturePart part;
     part.partId = partDef.Id;
@@ -66,7 +59,8 @@ void ResolvePartsFromSpecies(const CreatureDefinition &def,
     const std::string stem = partDef.textureStem.empty()
                                  ? def.visual.defaultTextureKey
                                  : partDef.textureStem;
-    part.textureAssetKey = ResolvePartTextureKey(def.Id, stem, skin, skinId);
+    part.baseTextureAssetKey = def.Id + "/" + (stem.empty() ? "body" : stem);
+    part.textureAssetKey = ResolvePartTextureKey(def.Id, stem, result);
     part.PivotBlocks = partDef.PivotBlocks;
     part.HasPivot = partDef.HasPivot;
     part.LimbKind = partDef.LimbKind;
@@ -77,11 +71,19 @@ void ResolvePartsFromSpecies(const CreatureDefinition &def,
 
 } // namespace
 
+const SkinDefinition *FindCreatureVisualSkin(const USkinDefinitionStorage *skins,
+    const std::string &speciesId, const std::string &skinId)
+{
+  const auto *skin = skins && !skinId.empty() ? skins->Get(skinId) : nullptr;
+  return skin && (skin->creatureId.empty() || skin->creatureId == speciesId)
+             ? skin : nullptr;
+}
+
 ResolvedCreatureAppearance
 ResolveCreatureAppearance(const UCreatureDefinitionStorage &species,
                           const USkinDefinitionStorage &skins,
                           const std::string &speciesId,
-                          const std::string &skinId)
+                          const std::string &skinId, const HumanAppearance &human)
 {
   ResolvedCreatureAppearance result;
   const CreatureDefinition *def = species.Get(speciesId);
@@ -97,24 +99,43 @@ ResolveCreatureAppearance(const UCreatureDefinitionStorage &species,
                                  ? "body"
                                  : def->visual.defaultTextureKey;
 
-  const SkinDefinition *skin = nullptr;
-  if (!skinId.empty())
+  const auto *skin = FindCreatureVisualSkin(&skins, speciesId, skinId);
+  if (skin)
   {
-    skin = skins.Get(skinId);
-    if (skin && (skin->creatureId.empty() || skin->creatureId == speciesId))
+    result.effectiveSkinId = skinId;
+    result.wireframeColor = skin->wireframeTint;
+    const std::string prefix = "skin/" + skinId + "/";
+    for (const auto &mapped : skin->textureMap)
+      result.skinTextureOverrides[mapped.first] = prefix + mapped.second;
+    if (!skin->textureKey.empty())
     {
-      result.wireframeColor = skin->wireframeTint;
+      result.skinTextureOverrides.emplace(skin->textureKey, prefix + skin->textureKey);
+      result.skinTextureOverrides.emplace("", prefix + skin->textureKey);
     }
-    else
-    {
-      skin = nullptr;
-    }
+    // Bundled B skins have one whole-mesh diffuse atlas as well as the
+    // legacy rigid-part files. Explicit diffuse mappings take precedence.
+    // Do not spread this atlas over unrelated glTF/rigid materials.
+    if (ParseCreatureVisualBackend(def->visual.backend) == CreatureVisualBackend::BoneSkeleton)
+      result.skinTextureOverrides.emplace("diffuse", prefix + "diffuse");
   }
 
   if (ParseCreatureVisualBackend(def->visual.backend) ==
       CreatureVisualBackend::RigidVoxels)
   {
-    ResolvePartsFromSpecies(*def, skin, skinId, result);
+    ResolvePartsFromSpecies(*def, result);
+  }
+  if (speciesId == "human" && def->visual.humanAppearanceEnabled && (!skin || skin->humanAppearanceEnabled)) {
+    auto look=human;look.Normalize();result.appearanceKey=look.Key();
+    const std::string geometry="appearance/"+look.bodyVariant+"_"+look.hairstyleId+".geo.json";
+    const std::string stem="appearance_"+look.bodyVariant+"_"+look.hairColorId;
+    const auto root=std::filesystem::path(def->visual.sourceDirectory);
+    const auto textureRoot=skin ? root.parent_path().parent_path()/"skins"/result.effectiveSkinId : root;
+    // Custom packs without the new matched geometry/atlas pair retain their base appearance.
+    if (std::filesystem::is_regular_file(root/geometry) &&
+        std::filesystem::is_regular_file(textureRoot/"textures"/(stem+".png"))) {
+      result.geometryFileOverride=geometry;
+      result.skinTextureOverrides["diffuse"]=skin ? "skin/"+result.effectiveSkinId+"/"+stem : "human/"+stem;
+    }
   }
   return result;
 }

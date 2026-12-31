@@ -1,0 +1,82 @@
+{
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_2026_12_13.json",
+    "sha256": "48b02281c99f756a3a348193ff9aba7d4cf3e4d169dcefff78996828008e5eb5",
+    "bytes": 7031
+  },
+  "source": "1a7e42f5c3972c4d772407f2262cdaa9d2b5b808f77d28cac44c44f0e8ae3073",
+  "commands": {
+    "unit": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "application_operation_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "operations": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\operations.json"
+    ],
+    "actor": [
+      "python",
+      "-B",
+      "tools/flight_sim_run.py",
+      "--world",
+      "{isolated_world}",
+      "--require-existing-world",
+      "--normal-shutdown",
+      "--strict-no-relocation",
+      "--no-hold-forward",
+      "--seconds",
+      "18",
+      "--idle-sec",
+      "2",
+      "--yaw",
+      "0",
+      "--pitch",
+      "-20",
+      "--min-alt-above-sea",
+      "0",
+      "--metrics",
+      "--artifact-root",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor",
+      "--report",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor\\legacy-gates.json",
+      "--process-timeout",
+      "480"
+    ]
+  },
+  "env": {
+    "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain",
+    "CUBA_CATALOG_VISUAL_PHASES": "1",
+    "CUBA_FLIGHT_QA_BEHAVIOR": "badger",
+    "CUBA_CREATURE_QA_FOOT_PROBE_PATH": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor\\feet.jsonl",
+    "CUBA_FLIGHT_QA_FP_ITEM": "wood_torch",
+    "CUBA_FIXED_TIME": "0.25",
+    "CUBA_FLIGHT_CAPTURE_DIR": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor\\captures",
+    "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "5"
+  },
+  "timeout_seconds": {
+    "unit": 1800,
+    "operations": 300,
+    "actor": 720
+  },
+  "cases": [
+    "Current 13 visual fixture sections including cache reload, alias rejection and retirement, renderer fallback and upload controls.",
+    "Separate isolated creative world static camera on production assets, QA behavior spawns badger. No bot controls, grid or camera relocation. Normal shutdown, exit 0, provenance, source save and config preserved.",
+    "Require nonempty real submitted four-foot observations, matching diagnostic reference in terminal census and actual first-person model reference. No actor, gear, performance or route credit on missing evidence."
+  ],
+  "artifacts": [
+    "operations.json",
+    "actor/feet.jsonl",
+    "actor-domain/flight-terminal.json",
+    "actor/flight_sim_report.json",
+    "actor/legacy-gates.json",
+    "per-command logs and outcomes"
+  ],
+  "scope": "Isolated QA scene only. Separate from both unmodified bot runs. No change to benchmark or S6 acceptance."
+}

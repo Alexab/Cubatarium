@@ -1,0 +1,39 @@
+{
+  "status": "PASS_TEST_ONLY_SOURCE_DELTA_NATIVE25_NATIVE15_PHYSICAL817_DEPENDENCY_REUSE",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-test-only-dependency-join-r1\\verification.json",
+    "sha256": "f967c456969c3fce9677c1843aeb1f347409d8fd4cb8452ee5f96fe0ec89a00b",
+    "bytes": 512940
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_test_only_dependency_join.py",
+    "sha256": "7b654eca3d3ed6c1f416188cea906a69110927c813bbc1333a921852af6b2bb2",
+    "bytes": 6624
+  },
+  "canonical_build_exit_code": 0,
+  "canonical_build_tool_session": 42189,
+  "canonical_provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-test-only-dependency-join-r1\\release-provenance.json",
+    "sha256": "524852f489178149fca0e7655574de1e3a91aa7a4c99b566d543d4de5be11bae",
+    "bytes": 343129
+  },
+  "canonical_executable": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-test-only-dependency-join-r1\\current-Cubatarium.exe",
+    "sha256": "b3fc580b2dd651ed9aa1235f74fb372ac130399602e9ea100cd5788ea42388b7",
+    "bytes": 21846528
+  },
+  "source_delta": [
+    "src/Test/ColumnCoordinatorActualWriterFixture.h"
+  ],
+  "scope": "Old actual EXE/source/provenance identities remain immutable. Current selected logical paths qualify by unchanged tracked production/native/toolchain/build inputs and canonical include exclusion, not by relabeling historical runs. Generated build-version metadata can differ; remaining GPU32 execute the refreshed actual canonical binary.",
+  "next_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_GPU32_CONTINUATION_2026_12_11.json",
+    "sha256": "832768c384972486a8dcbeb2589a332958b683d44422d7e6a25bd83cffbfea6a",
+    "bytes": 1749
+  },
+  "C07_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Run exact remaining original GPU32 serially via registered adapter and refreshed Release provenance. Retain native25/native15/physical817 by explicit test-only dependency proof and original run identities; callback31/120 freshly qualified. Then finish C07/C08 exact source/raw/allocator/owner/inventory/queue/physical/control/restoration aggregate and committed witness before B05/M04 5/8. Full S0-S6 remains."
+}

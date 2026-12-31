@@ -1,12 +1,13 @@
 {
   "id": "copper_chest",
-  "displayName": "Copper Chest",
+  "displayName": "Copper Chestplate",
   "types": [
     "armor",
     "chest"
   ],
   "stack_max": 1,
   "wear_end": "destroy",
+  "model": "models/items/copper_chest/model.gltf",
   "armor": {
     "slots": [
       "chest"
@@ -15,8 +16,35 @@
       "fleshy": 70
     }
   },
-  "model": "models/items/copper_chest/model.gltf",
   "visual": {
-    "wield_scale": 1.0
-  }
+    "wield_scale": 1.0,
+    "fit_axis": "longest",
+    "wield_euler_deg": [
+      -25,
+      0,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 4.4,
+    "size": [
+      0.46,
+      0.52,
+      0.24
+    ],
+    "hardness": 1
+  },
+  "use": {},
+  "throw_category": "equipment"
 }

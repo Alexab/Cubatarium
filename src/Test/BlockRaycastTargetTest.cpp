@@ -1,6 +1,7 @@
 // Regression test for pointable raycast targeting (leaves / cross plants).
 // Non-solid cutout and cross blocks must be dig/place targets in Pointable
 // mode, while SolidOnly (creature LoS, probes) and fluids keep old semantics.
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
@@ -12,14 +13,7 @@
 #include <memory>
 #include <unordered_map>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "block_raycast_target_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"block_raycast_target_test"};
 
 namespace
 {

@@ -1,0 +1,174 @@
+{
+  "cases": [
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12",
+    "W13",
+    "W14",
+    "W15",
+    "W16",
+    "W17",
+    "W18",
+    "W19",
+    "W20",
+    "W21",
+    "W22",
+    "W23",
+    "W24",
+    "W25",
+    "W26",
+    "W27",
+    "W28",
+    "W29",
+    "W30",
+    "W31",
+    "W32",
+    "W33",
+    "W34",
+    "W35",
+    "W36",
+    "W37",
+    "W38",
+    "W39",
+    "W40",
+    "W41",
+    "W42",
+    "W43",
+    "W44",
+    "W45",
+    "W46",
+    "W47",
+    "W48",
+    "W49",
+    "W50",
+    "W51",
+    "W52",
+    "W53",
+    "W54",
+    "W55",
+    "W56",
+    "W57",
+    "W58",
+    "W59",
+    "W60",
+    "W61",
+    "W62",
+    "W63",
+    "W64",
+    "W65",
+    "W66",
+    "W67",
+    "W68",
+    "W69",
+    "W70",
+    "W71",
+    "W72",
+    "W73",
+    "W74",
+    "W75",
+    "W76",
+    "W77",
+    "W78",
+    "W79",
+    "W80",
+    "W81",
+    "W82",
+    "W83"
+  ],
+  "command": "python -B docs/streaming/readers/a09_engine_groups.py",
+  "timeout_seconds": 60,
+  "artifacts": [
+    "S4_02_A09_IO_RETIREMENT_PROGRESS_2026_12_13.json"
+  ],
+  "gates": [
+    "unique W01-W83 coverage, provider results stay separate",
+    "validate references and mandatory committed witnesses",
+    "verify both IO modes and reject aliased, retained or missing counter evidence"
+  ],
+  "io": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_RETIREMENT_2026_12_13.json",
+    "sha256": "76748a9005fab795ffba0cc4fbfa05edd434334e4c51e6b438c28d26f86e4d0b",
+    "bytes": 1614
+  },
+  "groups": {
+    "W01-W03": [
+      "bound"
+    ],
+    "W04": [
+      "logger_rollback",
+      "main_log",
+      "sites",
+      "text",
+      "prune",
+      "bound"
+    ],
+    "W05-W09": [
+      "allocator"
+    ],
+    "W10-W12": [
+      "storage"
+    ],
+    "W13-W15": [
+      "worlds"
+    ],
+    "W16-W20": [
+      "io"
+    ],
+    "W21-W37": [
+      "gui"
+    ],
+    "W38-W50": [
+      "generations",
+      "visual_join",
+      "item_stage",
+      "item_generation",
+      "preview_join",
+      "item_view",
+      "item_overlap",
+      "lab_pair"
+    ],
+    "W51-W57": [
+      "thread_template",
+      "desktop_thread",
+      "fluid_owner",
+      "sky_owner",
+      "diagnostic_thread"
+    ],
+    "W58": [
+      "gpu"
+    ],
+    "W59-W71": [
+      "atlas",
+      "gpu"
+    ],
+    "W72-W81": [
+      "phase",
+      "thread_template",
+      "gpu"
+    ],
+    "W82-W83": [
+      "phase"
+    ]
+  },
+  "extra": [
+    "provider_window",
+    "visual_events",
+    "queue_limits",
+    "capture_overlap",
+    "render_overlap",
+    "gui_overlap",
+    "atlas_window",
+    "gltf_window",
+    "icon_window",
+    "loader_counts"
+  ]
+}

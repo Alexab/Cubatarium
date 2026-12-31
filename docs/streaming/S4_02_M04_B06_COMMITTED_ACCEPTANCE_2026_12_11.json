@@ -1,0 +1,44 @@
+{
+  "status": "PASS_COMMITTED_ORIGINAL_M04_B06_LIFECYCLE_CONTEXT_ABI",
+  "preacceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B06_PREACCEPTANCE_2026_12_11.json",
+    "sha256": "e35af1084dc863434f8a33a4aef40d9938991230f84013cafe11542882e16cec",
+    "bytes": 3019
+  },
+  "committed_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\committed-preacceptance-witness.json",
+    "sha256": "b4d22ab9494cdbfcefbf6ed1aa42bf411df2eb01a48d64f8b3ae50e9f49f70c8",
+    "bytes": 386
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\independent-verification.json",
+    "sha256": "83b341b2e694f2216ae24e30f4445844fe0e5f0fab7bfaaef76b1ee30214120d",
+    "bytes": 10851
+  },
+  "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+  "B06_complete": true,
+  "M04_cases": "6/8",
+  "M04_phases": "2/3",
+  "completed_M04_cases": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06"
+  ],
+  "remaining_M04_cases": [
+    "B07",
+    "B08"
+  ],
+  "supported_byte_profiles": [
+    "Win64/MSVC-STL145/202604/iterator0",
+    "Win64/MSVC-STL145/202609/iterator0"
+  ],
+  "unknown_profiles": "UNKNOWN_NO_BYTE_BOUND_NOT_SUPPORTED_ZERO",
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "M04.III B07: preregister original14 Release routes and exact affected-source/native dispositions for B06 changes. Freeze sources; build original eight targets Release, run original14 routes. Refresh canonical provenance via wrapper when needed; qualify actual Full/Flat/native dependencies by unchanged logical branch proof or affected execution, preserving original sources/EXEs/controls. No blanket replay of accepted937 positions/native72. Then B08 independent complete M04 B01-B08 receipt/index/ledger/plan/commit/witness; only then N14 4/8. Keep full M05-M08/N15-N16/P3/P4/A-V/S0-S6 scope and stage exits; no new audit or parallel agents."
+}

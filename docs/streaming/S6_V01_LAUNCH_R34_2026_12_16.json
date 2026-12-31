@@ -1,0 +1,60 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "cards": {
+    "14": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R14_RESULT_2026_12_16.json",
+      "sha256": "4157c3b4bcbf1e252921b63b68486f59a9e1545d60f7de490c96b6046096176a",
+      "bytes": 16531
+    },
+    "15": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R15_RESULT_2026_12_16.json",
+      "sha256": "5567cefbebb61f23c07c093a79f902d057cf952f21c0be7eafc784e40a6f305d",
+      "bytes": 4706
+    },
+    "16": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R16_RESULT_2026_12_16.json",
+      "sha256": "994295e86487cecd25c0d5a3d36cd37e7e97d0864551015cca8092282065255b",
+      "bytes": 23542
+    },
+    "17": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R17_RESULT_2026_12_16.json",
+      "sha256": "4e17c6aeb2c34a1898ab2ceba8eaf11ddd19deca0f7c6d145a682fab6a1d9793",
+      "bytes": 17599
+    },
+    "27": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R27_RESULT_2026_12_16.json",
+      "sha256": "3aa115d3af97c13cb2a0e83750368fdf783e400f0156ad0801cc032ebbe2b0bd",
+      "bytes": 15394
+    },
+    "28": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R28_RESULT_2026_12_16.json",
+      "sha256": "db0fe22a3a0b16bf773bec9f7f785a6fec3e1398c3cf48002625039af28fc65c",
+      "bytes": 11621
+    },
+    "32": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R32_RESULT_2026_12_16.json",
+      "sha256": "9d1d33a6c1fbb119d067f909130ceb0a6ef0899bf5c220e0e40faac7f915f69c",
+      "bytes": 11642
+    },
+    "33": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R33_RESULT_2026_12_16.json",
+      "sha256": "769d31565d3b02bac6cf5a20b2c7095a64b2e81c57b01bbab28c8c9e1e85d014",
+      "bytes": 9463
+    }
+  },
+  "timeout_seconds": 240,
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_live_controls.py"
+  ],
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r34",
+  "criteria": [
+    "Verify six R14 rows and 18 phase slots against matrix and hashed native receipts. Check actual process, route or startup scope, seed, pose, timeout, configuration and observed backend. Reject process failures as controls.",
+    "Retain missing receipts, untested aggregate gates and distinct builds. Reconstruct only byte-identical embedded provenance. Classify live producer vs consumer and reference. No matrix approval or execution claims beyond these scoped runs."
+  ]
+}

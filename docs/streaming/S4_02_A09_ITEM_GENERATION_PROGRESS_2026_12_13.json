@@ -1,0 +1,96 @@
+{
+  "status": "PASS_ITEM_GENERATION_RETIREMENT_SCOPED_VISUAL_HOLDERS_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_GENERATION_2026_12_13.json",
+    "sha256": "69c33febf9799d29960aa460a039ab4a33c1abebd51db2ddbe9602cc76717281",
+    "bytes": 1479
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.h",
+      "sha256": "70cfe7c1de409a61327901613fdcb774139de5d9fe52bd86317b34e8326c1ad5",
+      "bytes": 4593
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.cpp",
+      "sha256": "3f9fee94a9bba0f5d45ef053b45485a8fc6c23946c3766598c6c4b55f13648e9",
+      "bytes": 32237
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemSurfaceRenderer.h",
+      "sha256": "2eb050f8d59e0a1dca48e491f45d7a9c5363ae9493851e41d1756ae4c1d4f782",
+      "bytes": 4529
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemSurfaceRenderer.cpp",
+      "sha256": "072164fd12cbd1e1c0a266f1cbd444de0f6ffd93371dbfb01fff6be45471757b",
+      "bytes": 13951
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureItemIconStorageFixture.h",
+      "sha256": "63b46a9138b20e8f558e80ca9adff0a0a6c3f088000aa8f751c32ed9525269ad",
+      "bytes": 25072
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-generation-r1\\first.json",
+      "sha256": "fc9ab00f901748a529cd27f86c465af465236dca4cc2e9bfbbd27ae62a2c02e4",
+      "bytes": 119395
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-generation-r1\\repeat.json",
+      "sha256": "fa6dd0f6d298d06ab3e729f09e57307d4d459ede5ce4add7acbadd84799a9c68",
+      "bytes": 119393
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-generation-r1\\first.log",
+      "sha256": "d8f7511f440bc1275c24a6501e430bc9702d6629c726519362b839a4b11c7882",
+      "bytes": 82915
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-generation-r1\\repeat.log",
+      "sha256": "34bbc1565036e9c250cbf33d77ab48f4a631c6355d07c3510e53f6be747535d5",
+      "bytes": 82918
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-generation-r1\\test-build.log",
+      "sha256": "4a1901da6f3d5e09d4d2c2895bda79ab7f5cc0973e88ac21133ceb164f7e15bf",
+      "bytes": 21265
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-generation-r1\\unit.log",
+      "sha256": "49964924ee0a1427f77240e76e1ebc2c93e298497c058cbb838c1fef90a82573",
+      "bytes": 347
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-generation-r1\\build.log",
+      "sha256": "7930e33b226298ee183b9d127f257ec45dc2bdcac47d6ce5208fef47761f8876",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-generation-r1\\release-provenance.json",
+      "sha256": "e77b2a85eb012264aba0b4285b967d32a0ddf7988fca88f3ff054dfa91d56bb9",
+      "bytes": 363806
+    }
+  ],
+  "result": [
+    {
+      "explicit_clear": 2,
+      "last_holder_retired": true,
+      "owners": 2,
+      "retries": 4,
+      "revision_change": 2
+    },
+    {
+      "explicit_clear": 2,
+      "last_holder_retired": true,
+      "owners": 2,
+      "retries": 4,
+      "revision_change": 2
+    }
+  ],
+  "scope": "Two active renderers, one source key. Inactive map retains last generation until next valid draw or clear. No count for external models, simultaneous all consumers, driver or allocator.",
+  "next_action": "S4.02 A09 P_ENGINE reconcile simultaneous visual holders including independent preview assets and loader temporary storage. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "A09_complete": false
+}

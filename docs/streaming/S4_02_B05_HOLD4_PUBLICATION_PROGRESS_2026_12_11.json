@@ -1,0 +1,371 @@
+{
+  "status": "PASS_THREE_FULL_HOLD_PUBLICATIONS_FLAT_CPU_DIRTY_CONTINUATION_OPEN",
+  "tested_head": "6b045d80f850baf97117fe45dceffe4f838b5e1a",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_HOLD4_PUBLICATION_CONTRACT_2026_12_11.json",
+    "sha256": "c03d3a72266adcd6d941016c1116e69e23f42b2267aecd2a6d7cabaff71780e9",
+    "bytes": 2044
+  },
+  "measurement": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\measurement.json",
+    "sha256": "4bf64607638883085d39631d23e908c12c2b14255909c616cc1198d170302579",
+    "bytes": 96011
+  },
+  "preserved_prior_measurement": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r1\\measurement.json",
+    "sha256": "865962ad19d034bf92eba2fa58c228e1ae36d55f1ab6027a34e086a0c56ec973",
+    "bytes": 92332
+  },
+  "binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\tested-world-owned-storage.exe",
+    "sha256": "3b338d7d3c0d7012f2b41aa032b1037ff56cd756ba3d9c6f0143c94c23785d6e",
+    "bytes": 16426496
+  },
+  "builds": [
+    {
+      "session": 35221,
+      "exit_code": 0,
+      "source": "bc709fd8d98d48220cabad7e90819e8f73715f13"
+    },
+    {
+      "session": 71828,
+      "exit_code": 0,
+      "source": "6b045d80f850baf97117fe45dceffe4f838b5e1a"
+    }
+  ],
+  "rows": [
+    {
+      "case": 0,
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "context": true,
+        "terrain": true,
+        "current": true,
+        "inputs": true,
+        "drawable": true,
+        "held_retired": true,
+        "settled": true,
+        "live_binding": true,
+        "complete_light": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\0\\raw.json",
+        "sha256": "18a13fb56f8ebe014ff232a1d9ec1155ad9e1d6d53dd692c16c14ecac9b4496a",
+        "bytes": 66245
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\0\\outcome.json",
+        "sha256": "232d3273016ac67ed307af4f33fa19612936e3664673c4c9c7806d7fe1c64666",
+        "bytes": 933
+      },
+      "rounds": 1,
+      "target_delivery": {
+        "accepted_work_owned": true,
+        "active_identity": false,
+        "active_revision": 0,
+        "awaiting_light": false,
+        "baked_followup": false,
+        "cpu_fallback_latched": false,
+        "cpu_result": false,
+        "current": true,
+        "delivery_batches": 0,
+        "dirty": false,
+        "gpu_ticket_retained": false,
+        "held": false,
+        "incarnation": 38,
+        "kick_handoff": false,
+        "kick_notice_step": 0,
+        "packed_delivery": false,
+        "pending_gpu": false,
+        "publication": 1,
+        "publication_notice_stages": 0,
+        "resident_batches": 1,
+        "resident_deferred": false,
+        "returned_result": false,
+        "settled_repair_retry": false,
+        "synchronous_delivery": false,
+        "vertex_count": 24,
+        "vertex_total": 40,
+        "world_epoch": 1
+      },
+      "mesh_policy": {
+        "completed": 8,
+        "defer_allocation": 0,
+        "defer_dependency_changed": 0,
+        "defer_missing_band": 0,
+        "defer_missing_faces": 0,
+        "defer_publication": 0,
+        "focus": [
+          0,
+          0,
+          0
+        ],
+        "focus_radius": 6,
+        "focus_valid": false,
+        "frame_epoch": 0,
+        "scheduled": 0,
+        "sync_rebuilt": 8
+      },
+      "transition": {
+        "coordinator_binding_restored": false,
+        "held_after_transition": true,
+        "relight_deferral_lifted": false
+      }
+    },
+    {
+      "case": 1,
+      "pass_scoped": false,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "context": true,
+        "terrain": true,
+        "current": false,
+        "inputs": false,
+        "drawable": false,
+        "held_retired": true,
+        "flat": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\1\\raw.json",
+        "sha256": "32bfc69a864b0e81ea2f8697fad3a44a4a134bfe3763bd17ebe52f3b7bd2a936",
+        "bytes": 764060
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\1\\outcome.json",
+        "sha256": "28b31efd7215d9a6e9852401f213a4d9ede1c4ec997ddda2c61ee7183f7324bd",
+        "bytes": 932
+      },
+      "rounds": 32,
+      "target_delivery": {
+        "accepted_work_owned": true,
+        "active_identity": false,
+        "active_revision": 0,
+        "awaiting_light": false,
+        "baked_followup": false,
+        "cpu_fallback_latched": false,
+        "cpu_result": false,
+        "current": false,
+        "delivery_batches": 0,
+        "dirty": true,
+        "gpu_ticket_retained": false,
+        "held": false,
+        "incarnation": 38,
+        "kick_handoff": false,
+        "kick_notice_step": 0,
+        "packed_delivery": false,
+        "pending_gpu": false,
+        "publication": 0,
+        "publication_notice_stages": 0,
+        "resident_batches": 0,
+        "resident_deferred": false,
+        "returned_result": false,
+        "settled_repair_retry": false,
+        "synchronous_delivery": false,
+        "vertex_count": 0,
+        "vertex_total": 0,
+        "world_epoch": 1
+      },
+      "mesh_policy": {
+        "completed": 0,
+        "defer_allocation": 0,
+        "defer_dependency_changed": 0,
+        "defer_missing_band": 0,
+        "defer_missing_faces": 0,
+        "defer_publication": 0,
+        "focus": [
+          0,
+          0,
+          0
+        ],
+        "focus_radius": 6,
+        "focus_valid": false,
+        "frame_epoch": 0,
+        "scheduled": 0,
+        "sync_rebuilt": 8
+      },
+      "transition": {
+        "coordinator_binding_restored": false,
+        "held_after_transition": true,
+        "relight_deferral_lifted": false
+      }
+    },
+    {
+      "case": 3,
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "context": true,
+        "terrain": true,
+        "current": true,
+        "inputs": true,
+        "drawable": true,
+        "held_retired": true,
+        "settled": true,
+        "live_binding": true,
+        "complete_light": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\3\\raw.json",
+        "sha256": "5b2883c884e4a4975194ea4e5bb300e6a88635a31ca97723636d8e96ab4d231c",
+        "bytes": 66236
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\3\\outcome.json",
+        "sha256": "d646d5b76ec4e2c43d85b1faf60ded7ff6c0438c5bd37968a0091ac2c3341d6c",
+        "bytes": 933
+      },
+      "rounds": 1,
+      "target_delivery": {
+        "accepted_work_owned": true,
+        "active_identity": false,
+        "active_revision": 0,
+        "awaiting_light": false,
+        "baked_followup": false,
+        "cpu_fallback_latched": false,
+        "cpu_result": false,
+        "current": true,
+        "delivery_batches": 0,
+        "dirty": false,
+        "gpu_ticket_retained": false,
+        "held": false,
+        "incarnation": 38,
+        "kick_handoff": false,
+        "kick_notice_step": 0,
+        "packed_delivery": false,
+        "pending_gpu": false,
+        "publication": 1,
+        "publication_notice_stages": 0,
+        "resident_batches": 1,
+        "resident_deferred": false,
+        "returned_result": false,
+        "settled_repair_retry": false,
+        "synchronous_delivery": false,
+        "vertex_count": 24,
+        "vertex_total": 40,
+        "world_epoch": 1
+      },
+      "mesh_policy": {
+        "completed": 8,
+        "defer_allocation": 0,
+        "defer_dependency_changed": 0,
+        "defer_missing_band": 0,
+        "defer_missing_faces": 0,
+        "defer_publication": 0,
+        "focus": [
+          0,
+          0,
+          0
+        ],
+        "focus_radius": 6,
+        "focus_valid": false,
+        "frame_epoch": 0,
+        "scheduled": 0,
+        "sync_rebuilt": 8
+      },
+      "transition": {
+        "coordinator_binding_restored": true,
+        "held_after_transition": true,
+        "relight_deferral_lifted": false
+      }
+    },
+    {
+      "case": 4,
+      "pass_scoped": true,
+      "gates": {
+        "process": true,
+        "original": true,
+        "data": true,
+        "no_exception": true,
+        "context": true,
+        "terrain": true,
+        "current": true,
+        "inputs": true,
+        "drawable": true,
+        "held_retired": true,
+        "settled": true,
+        "live_binding": true,
+        "complete_light": true
+      },
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\4\\raw.json",
+        "sha256": "6021e150126246d0807064c8d353b6b62ef89ce8fd4be41526698f0ae1f2f6a1",
+        "bytes": 66236
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-publication-r2\\4\\outcome.json",
+        "sha256": "9b24e6c8ebecea4101e85395cee9419e6336ec045e44207edcadedfbb8dbdc65",
+        "bytes": 933
+      },
+      "rounds": 1,
+      "target_delivery": {
+        "accepted_work_owned": true,
+        "active_identity": false,
+        "active_revision": 0,
+        "awaiting_light": false,
+        "baked_followup": false,
+        "cpu_fallback_latched": false,
+        "cpu_result": false,
+        "current": true,
+        "delivery_batches": 0,
+        "dirty": false,
+        "gpu_ticket_retained": false,
+        "held": false,
+        "incarnation": 38,
+        "kick_handoff": false,
+        "kick_notice_step": 0,
+        "packed_delivery": false,
+        "pending_gpu": false,
+        "publication": 1,
+        "publication_notice_stages": 0,
+        "resident_batches": 1,
+        "resident_deferred": false,
+        "returned_result": false,
+        "settled_repair_retry": false,
+        "synchronous_delivery": false,
+        "vertex_count": 24,
+        "vertex_total": 40,
+        "world_epoch": 1
+      },
+      "mesh_policy": {
+        "completed": 8,
+        "defer_allocation": 0,
+        "defer_dependency_changed": 0,
+        "defer_missing_band": 0,
+        "defer_missing_faces": 0,
+        "defer_publication": 0,
+        "focus": [
+          0,
+          0,
+          0
+        ],
+        "focus_radius": 6,
+        "focus_valid": false,
+        "frame_epoch": 0,
+        "scheduled": 0,
+        "sync_rebuilt": 8
+      },
+      "transition": {
+        "coordinator_binding_restored": false,
+        "held_after_transition": true,
+        "relight_deferral_lifted": true
+      }
+    }
+  ],
+  "new_runtime_cases": 8,
+  "individual_callback_positives_across_qualified_snapshots": 30,
+  "total_callback_cases": 31,
+  "whole_current_reuse_qualification": false,
+  "remaining": "FlatCPU hold1 retains real Dirty owner after32 rounds. Build source graph from dirty queue selection -> synchronous CPU build -> install -> publication using retained operands before another hypothesis; then joins/C06/C08 and affected dependency checks.",
+  "B05_complete": false,
+  "full_S0_S6_complete": false
+}

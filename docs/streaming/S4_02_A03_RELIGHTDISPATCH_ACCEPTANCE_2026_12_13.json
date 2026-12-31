@@ -1,0 +1,90 @@
+{
+  "status": "PASS_A03_RELIGHTDISPATCH",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RELIGHTDISPATCH_2026_12_13.json",
+    "sha256": "f50cae270a131e9f772e4c6f9f0f689ee73a1f0ef769081b5aa131b68e92267c",
+    "bytes": 4763
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-relightdispatch-r1\\verification.json",
+    "sha256": "ed465cf707f1e53777b4e297254386b4e912e4e2b103118c456648cbc3c01fe0",
+    "bytes": 10106
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_relightdispatch.py",
+    "sha256": "15d7ddf7459be1891d6720903251ab911cc5bc2b411602111287abd16f235421",
+    "bytes": 14296
+  },
+  "result": {
+    "inline_size": 48,
+    "native": {
+      "menu": {
+        "active": 0,
+        "inline_size": 0,
+        "inputs": 0,
+        "precaptured": 0,
+        "queue_bytes": 0,
+        "workers": 0,
+        "world": 0
+      },
+      "in-game": {
+        "active": 0,
+        "inline_size": 48,
+        "inputs": 0,
+        "precaptured": 0,
+        "queue_bytes": 512,
+        "workers": 4,
+        "world": 0
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\async_relight_lifecycle_test.exe",
+      "sha256": "d43bfc1f300711bf39c55fa8043551720a9d770ee6209fbd088cf27c07676ab6",
+      "bytes": 824832
+    },
+    "times": {
+      "desktop": 68.06273909998708,
+      "units": 31.901040299999295,
+      "lifecycle": 0.015531700002611615,
+      "repeat": 0.013113900000462309,
+      "pipeline-storage": 0.011772699988796376,
+      "storage": 0.03744060000462923,
+      "overflow-refusal": 0.013410100000328384,
+      "capture-domain": 0.055202399991685525,
+      "compute-storage": 0.04359149999800138,
+      "working-storage": 0.009763599999132566,
+      "resize": 0.010716999997384846,
+      "catalog": 0.010695299992221408,
+      "lease": 68.09520260000136
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "6d9bc586def8b0f4dad917861a40e72985c4dc837cc8b943ea76b739ece35498",
+      "bytes": 22393856
+    },
+    "source": "2563befd9e8d438ecb6a5f7e4444ddb3e05d17f4fcf1d7eec9a4b78cd2d275f2",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-meshdispatch-r1\\postcommit-witness.json",
+    "sha256": "4b4715a415c6cbfa012991adc8de5ca5f5ddf0e955ff9b0c72b1e8f53f3ee590",
+    "bytes": 3951
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-relightdispatch-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_RELIGHTDISPATCH"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside relight, mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Precaptured and world paths submit one inline Dispatch with a shared WorkSlot. Capture diagnostics are read before snapshot retirement. Pool refusal or allocation failure after registration transfers the request into existing retry accounting.",
+    "Inspect typed queued jobs under queue lock, then physical slot input count under capture lock. A cancelled active worker may still own the old input when its successor queues. Pending/active backing and slot memory are already separate A07 terms. Native samples are stable single-world observations. Other pools, external ownership and admission remain open."
+  ],
+  "A03_complete": false
+}

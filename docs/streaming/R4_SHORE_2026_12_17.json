@@ -1,0 +1,190 @@
+{
+  "stage": "R2 and R4 targeted confirmation",
+  "source": "b1e9edab5cf570cb31cd241144da6a888653d8a4",
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "exe": {
+    "path": "bin/Cubatarium.exe",
+    "sha256": "2719376a4d10c3b2b7cd927e58c7c7dcaa0cb5603ecbb71dc8f887cac14383af"
+  },
+  "inputs": {
+    "path": "docs/streaming/R6_PARTIAL_READ_2026_12_17.json",
+    "sha256": "605f06b8d7c82ae616cc7eaa817da797c74f8e5a48a48e65ae3f0c5549e03d81"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-shore-17",
+  "timeout_seconds": [
+    810,
+    600,
+    600
+  ],
+  "route": {
+    "schema": "diagnostic-flight-route.v1",
+    "relative": false,
+    "movement_mode": "fly",
+    "record_replay": false,
+    "waypoints": [
+      {
+        "position": [
+          21.5,
+          74,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -30,
+          69,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -15,
+            63,
+            51
+          ]
+        ]
+      },
+      {
+        "position": [
+          -52,
+          69,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -52,
+          61,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -76,
+          60,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -66,
+            52,
+            51
+          ]
+        ]
+      },
+      {
+        "position": [
+          -76,
+          69,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -64,
+            63,
+            51
+          ]
+        ]
+      }
+    ]
+  },
+  "env": {
+    "CUBA_FLIGHT_PERIODIC_RECEIPTS": "1",
+    "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "0.3",
+    "CUBA_FLIGHT_CAPTURE_DELAY_SEC": "0"
+  },
+  "gpu": [
+    "python",
+    "-B",
+    "tools/flight_sim_run.py",
+    "--world",
+    "$fixture",
+    "--require-existing-world",
+    "--fly-stop",
+    "--strict-no-relocation",
+    "--diagnostic-route",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-shore-17\\gpu\\bot-route.json",
+    "--level-forward",
+    "--min-alt-above-sea",
+    "0",
+    "--idle-sec",
+    "3",
+    "--fly-phase-sec",
+    "300",
+    "--stop-phase-sec",
+    "2",
+    "--no-hold-forward",
+    "--normal-shutdown",
+    "--no-metrics",
+    "--process-timeout",
+    "510",
+    "--artifact-root",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-shore-17\\gpu",
+    "--report",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-shore-17\\gpu\\legacy-gates.json"
+  ],
+  "cpu": [
+    "python",
+    "-B",
+    "tools/flight_sim_run.py",
+    "--world",
+    "$fixture",
+    "--require-existing-world",
+    "--fly-stop",
+    "--strict-no-relocation",
+    "--diagnostic-route",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-shore-17\\cpu\\bot-route.json",
+    "--level-forward",
+    "--min-alt-above-sea",
+    "0",
+    "--idle-sec",
+    "3",
+    "--fly-phase-sec",
+    "300",
+    "--stop-phase-sec",
+    "2",
+    "--no-hold-forward",
+    "--normal-shutdown",
+    "--no-metrics",
+    "--process-timeout",
+    "510",
+    "--artifact-root",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-shore-17\\cpu",
+    "--report",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-shore-17\\cpu\\legacy-gates.json"
+  ],
+  "walk": [
+    "python",
+    "-B",
+    "tools/engine_smoke_run.py",
+    "--world",
+    "World_261",
+    "--artifacts",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-shore-17\\floor-light",
+    "--normal-shutdown",
+    "--minimum-chunks",
+    "16",
+    "--fly-seconds",
+    "300",
+    "--idle-seconds",
+    "5",
+    "--stop-seconds",
+    "2",
+    "--process-timeout",
+    "720",
+    "--observe-bound-light",
+    "--walking",
+    "--fixture-scene",
+    "open-sky-plane"
+  ],
+  "criteria": "Repeat the ordinary R2 ground walk once with draw-time bound lighting evidence at the GPU. R4 real shore over World_261 on both desktop backends, default fog settings. Observe entry near x=-52, over 20 blocks underwater, ascent at x=-76, 39 inspection views per backend plus periodic screenshots. Join motor observations, receipts, and actual render paths. Verify no relocation, no visual gaps or flashes, navigability and ordinary teardown. Preserve all launcher codes."
+}

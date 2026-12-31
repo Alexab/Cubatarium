@@ -1,0 +1,168 @@
+{
+  "status": "PASS_V06_D03_DIRTY_MAINTENANCE_PREFIX",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_ACCEPT_2026_12_16.json",
+    "sha256": "3a5a2be505559b4765a255aa12bbdc9532c5c2cc21c9878b5648e72d69f2ce90",
+    "bytes": 10478
+  },
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_BASELINE_RESULT_2026_12_16.json",
+      "sha256": "c4169a22525fe897746d19c64f6446dbf8cd45d7be3f555410ff615b154214cf",
+      "bytes": 6511
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_RING_RESULT_2026_12_16.json",
+      "sha256": "f9f5d67240f652c5e13374b05c51375001827b0092a3ad9b970dc8847486efad",
+      "bytes": 1618
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_LANES_RESULT_2026_12_16.json",
+      "sha256": "fc2487994b3541b46a9017f188fbc252ae4780172bd2d417a6a1e58044a009a7",
+      "bytes": 2877
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_CACHE_RESULT_2026_12_16.json",
+      "sha256": "b7a821fb80d6a3d14261881fd54588b479ec2730f60b2f40e5a6b889a54e56bd",
+      "bytes": 5060
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkDirtyStorageSourceTest.cpp",
+      "sha256": "6c28f11b4f514365a7df88339016299cdce7cc771dad169f68268a44d0cf4d65",
+      "bytes": 20048
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "967967890dedef7e1d382bf42772f4ba121771023056a5cb09a698eff11cc739",
+      "bytes": 35343
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+      "sha256": "728b88c262711ddc5dcd6d5fda5219e3b28fe5dbc16b9282a48216c4da840179",
+      "bytes": 198487
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "5a2c0e98d85f010d4bbb0f35b501dfc941c8928a7a7ece313a9b160a8566ad9a",
+      "bytes": 858187
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "7c3af50107e2c00051f6807b94d99a798e99a878697d69c729ac91843d342145",
+      "bytes": 664846
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.h",
+      "sha256": "8736a04f5bc28fd0a8db7f8dcbf28485bf31cb232fb311a50d20473e4ec4b298",
+      "bytes": 101393
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "abdd2c8ab1279930266501599749da3097752153630598742b67add7f6eaf0e1",
+      "bytes": 10318
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshMaintenanceOrder.h",
+      "sha256": "25618b300e40304635159656b26560937e31a35a8cc041891f70aec730455892",
+      "bytes": 3131
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtyStorageDomain.h",
+      "sha256": "c82305f305c40b2b7c607c4a4ab889448a5df395f9f393c3a85fc40ac81402c7",
+      "bytes": 5264
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\DeferredRemeshStorage.h",
+      "sha256": "1dc1f41f253a2db3af257572fe4532f2244c6bda708d6ce1aeba4bc8bd41275e",
+      "bytes": 4530
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\backing.json",
+      "sha256": "9a6a811b9a371c3dd0aa90af6d4182d149e26e99781309537a4f198455d52872",
+      "bytes": 690
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\backing.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\build.log",
+      "sha256": "5d37b18c0edc99a4c317b5ce66c9988f4cf8956bfef215a44b3c7db87462f4cb",
+      "bytes": 3831
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\ctest.log",
+      "sha256": "726db13385c4a3fbd3bc6e0751e7ad5450ad66fefb5af3512cac2b702cefa50a",
+      "bytes": 902
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\deferred.json",
+      "sha256": "18605ea659085a2f23c575dcfca07db5cc0a4d287a8040ce268a00fb483fc4d3",
+      "bytes": 2289
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\deferred.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\final.json",
+      "sha256": "28b3b5f25c01d34c9a0299efda9f24092d991725ab82488968ad9c51f19be993",
+      "bytes": 84969
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\first-build.log",
+      "sha256": "fb812c12e2265177292eb00a081794b8fec43f5a1e722fe2a18980eac2883379",
+      "bytes": 284
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\first.json",
+      "sha256": "368c34ace85e31b08cadb13df79590d9ededc5ebc77399924d7a6e68de8a9738",
+      "bytes": 84821
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\first.log",
+      "sha256": "bded2b7decbdbd21e5e0a41a3b3831c7d2022fb264fe5c14b627f360586f71ee",
+      "bytes": 8
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\owners.log",
+      "sha256": "34254ca81f21e06d4e8620ab50db667cd675b0f91e0acbcb3728695717fc4a65",
+      "bytes": 14445
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\r2-final.log",
+      "sha256": "cc4e9b95ab866274b49efa57797bfd8f178d8eb84539d875d2bd7f3ae14acfe5",
+      "bytes": 51
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept\\r2-first-build.log",
+      "sha256": "42e7418c899e0384bcb96531147216aba16cceeb51fc8e614559cf347df67409",
+      "bytes": 2705
+    }
+  ],
+  "baseline": "Original 257 examined and copied with zero removals at both caps. First allocation refusal sweep found partial ray flags. Both negative reports retained.",
+  "checks": {
+    "ctest": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start  87: mesh_ghost_prune_bound_test\n1/5 Test  #87: mesh_ghost_prune_bound_test .......   Passed    0.08 sec\n    Start  88: mesh_dirty_handoff_test\n2/5 Test  #88: mesh_dirty_handoff_test ...........   Passed    0.09 sec\n    Start 104: stale_mesh_dirty_handoff_test\n3/5 Test #104: stale_mesh_dirty_handoff_test .....   Passed    0.09 sec\n    Start 241: world_mesh_service_test\n4/5 Test #241: world_mesh_service_test ...........   Passed    0.01 sec\n    Start 242: chunk_dirty_storage_source_test\n5/5 Test #242: chunk_dirty_storage_source_test ...   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 5\n\nLabel Time Summary:\nintegration    =   0.26 sec*proc (3 tests)\nmemory         =   0.26 sec*proc (3 tests)\nstreaming      =   0.26 sec*proc (3 tests)\nunit           =   0.03 sec*proc (2 tests)\n\nTotal Test time (real) =   0.31 sec\n",
+    "allocations": {
+      "after": 1,
+      "consume": 2,
+      "deferred": 2,
+      "ordinary": 4,
+      "promotion": 2,
+      "ray": 4,
+      "stage": 30
+    },
+    "deferred": "PASS_DIRTY_DEFERRED",
+    "backing": "PASS_DEFERRED_BACKING"
+  },
+  "bound": "For cap B the prune loop examines at most B distinct coordinates and makes at most B HasChunk calls. Zero vector entry shifts, lane copies or unified rebuilds during prune. Per iteration one selected coordinate and constant neighbor updates on at most two owner rings. No worst-case hash latency claim.",
+  "fairness": "Both heads are ordered by rank. All owners of a visited key move behind the pass watermark or retire. A distinct new key has a later rank. Promotion retains age membership. Persistent keys present at a boundary of N distinct coordinates receive a visit in at most ceil(N/B) calls at unchanged positive B. 257 keys at B24/64 drain within 11/5 calls. 256 calls with two fresh arrivals and anchor churn grow RAA buckets and retain 768 distinct live keys. Post-churn absent world drains in 32/12 calls. Reset and new admission of same key pass.",
+  "scope": "V06 only. D04 ordering, legacy unified view and temporal performance remain separate. No S6.04 package or release acceptance.",
+  "next_action": "RC S6.04 V07 D04. Trace actual sort and partition calls including lane refresh/publish and urgent pins. Bound visited/copied and service delay under continuous ingress. Preserve V01 R39, V12, V08 dependencies, RC window and all exits."
+}

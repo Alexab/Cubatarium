@@ -1,0 +1,9 @@
+{
+  "base": "f21fc2607",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "native": "python -B docs/streaming/readers/a09_actors.py --rigs --run",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a09-rigs-r1",
+  "timeouts_seconds": [1800,720],
+  "gates": ["isolated world restoration and normal exit", "actual hierarchy geometry copy and parent indices", "nonempty glTF skin work arrays and clip storage", "palette and model references retained in visual census only", "reject altered totals and missing owner counts"],
+  "scope": "Per-visual animation backing. Exclude ephemeral evaluation temporaries and GPU buffers. Preserve legacy failures."
+}

@@ -1,8 +1,6 @@
 #include "World/Diagnostics/MovementDiagnosticsRecorder.h"
 
 #include "Creatures/Player/PlayerCapsule.h"
-#include "Render/Camera/Camera.h"
-#include "Render/Engine/ViewEngine.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/ChunkStreamer.h"
 #include "World/Core/World.h"
@@ -12,6 +10,7 @@
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Physics/PhysicsTelemetry.h"
 #include "World/Streaming/WorldStreaming.h"
+#include "World/View/IUWorldCameraView.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
 #include "WorldGen/Features/ObjectFeaturePlacer.h"
 #include <array>
@@ -31,6 +30,7 @@ namespace
 json PopulateMetricToJson(const ChunkPopulateMetric &metric)
 {
   return json{{"count", metric.count},
+              {"sample_count", metric.sampleCount},
               {"total_ms", metric.totalMs},
               {"median_ms", metric.medianMs},
               {"p95_ms", metric.p95Ms},
@@ -49,7 +49,11 @@ const char *PopulateStageName(size_t index)
 
 json PopulateSummaryToJson(const ChunkPopulateSummary &summary)
 {
-  json root{{"schema", "chunk_populate_summary.v1"},
+  json root{{"schema", "chunk_populate_summary.v2"},
+            {"distribution_scope", "last_accepted_samples_per_metric"},
+            {"distribution_window_capacity", summary.distributionWindowCapacity},
+            {"sample_storage_bytes", summary.sampleStorageBytes},
+            {"aggregate_scope", "lifetime_accepted_samples"},
             {"completed_count", summary.completedCount},
             {"discarded_count", summary.discardedCount},
             {"detail_count", summary.detailCount},
@@ -89,10 +93,17 @@ json PopulateSummaryToJson(const ChunkPopulateSummary &summary)
 
 json ObjectFeatureSummaryToJson()
 {
-  json root{{"schema", "object_feature_rules.v1"},
+  const auto snapshot=ObjectFeatureDiagnostics::GetSnapshot();
+  json root{{"schema", "object_feature_rules.v2"},
+            {"scope", "current_feature_catalog_lifetime"},
+            {"catalog_revision", snapshot.catalogRevision},
+            {"catalog_rule_count", snapshot.catalogRuleCount},
+            {"catalog_numeric_capacity_bytes", snapshot.catalogNumericCapacityBytes},
+            {"missing_warning_count", snapshot.missingWarningCount},
+            {"warning_scope", "once_per_missing_prefab_per_catalog"},
             {"rules", json::array()}};
   for (const ObjectFeatureRuleProfile &profile :
-       ObjectFeatureDiagnostics::GetSummary())
+       snapshot.profiles)
   {
     root["rules"].push_back(
         {{"pool", profile.pool},
@@ -231,7 +242,7 @@ void UMovementDiagnosticsRecorder::SaveToFile(const UWorld &world,
         {"physics_visual_remesh_backlog", sample.physicsVisualRemeshBacklog},
         {"physics_collision_rebuild_backlog",
          sample.physicsCollisionRebuildBacklog},
-        {"pending_player_relights", sample.pendingPlayerRelights},
+        {"pending_player_relights", 0}, // Existing diagnostics schema.
         {"pending_bg_relights", sample.pendingBgRelights},
         {"async_relight_inflight", sample.asyncRelightInflight},
         {"relight_discarded_late", sample.relightDiscardedLate},
@@ -248,7 +259,8 @@ void UMovementDiagnosticsRecorder::SaveToFile(const UWorld &world,
 }
 
 void UMovementDiagnosticsRecorder::Update(
-    UWorld &world, const std::shared_ptr<UCamera> &camera, float prev_player_y)
+    UWorld &world, const std::shared_ptr<IUWorldCameraView> &camera,
+    float prev_player_y)
 {
   world.MovementDiag = UWorld::MovementDiagnostics{};
   if (!camera)
@@ -323,7 +335,7 @@ void UMovementDiagnosticsRecorder::Update(
   world.MovementDiag.physicsBlockMs = physicsTelemetry.BlockStepMs;
   world.MovementDiag.physicsDrainMs = physicsTelemetry.DrainStepMs;
   world.MovementDiag.wallFrameMs = world.WallFrameDeltaSec * 1000.0;
-  world.MovementDiag.swapWaitMs = world.LastSwapWaitMs;
+  world.MovementDiag.swapWaitMs = world.GetLastSwapWaitMs();
   world.MovementDiag.simMs =
       world.MovementDiag.physicsStepMs +
       (world.GetDurationViewUpdateMks() / 1000.0) +
@@ -351,8 +363,6 @@ void UMovementDiagnosticsRecorder::Update(
       physicsTelemetry.VisualRemeshBacklog;
   world.MovementDiag.physicsCollisionRebuildBacklog =
       physicsTelemetry.CollisionRebuildBacklog;
-  world.MovementDiag.pendingPlayerRelights =
-      static_cast<int>(physicsTelemetry.PendingPlayerRelights);
   world.MovementDiag.pendingBgRelights =
       static_cast<int>(physicsTelemetry.PendingBackgroundRelights);
   world.MovementDiag.asyncRelightInflight =
@@ -390,9 +400,10 @@ void UMovementDiagnosticsRecorder::Update(
   }
 
   const double sim_ms =
-      (world.DurationDoMovementMks +
-       (world.GetViewEngine() ? world.GetViewEngine()->GetDurationUpdateMks()
-                              : 0.0)) /
+      (world.GetDurationDoMovementMks() +
+       (world.GetViewCameraProvider()
+            ? world.GetViewCameraProvider()->GetDurationUpdateMks()
+            : 0.0)) /
       1000.0;
   const double wall_ms =
       world.WallFrameDeltaSec > 0.0 ? world.WallFrameDeltaSec * 1000.0 : sim_ms;

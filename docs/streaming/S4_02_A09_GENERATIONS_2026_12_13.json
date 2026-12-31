@@ -1,0 +1,20 @@
+{
+  "base": "24df1b252",
+  "build": "Reuse 5bd109731 desktop Release. Fixture only.",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+  "test": "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-generations/{case}.json",
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120
+  ],
+  "gates": [
+    "Rigid replacement retains old reader across refusal then retry. Measure combined peak and retire both.",
+    "Construct two real local status tables while retaining first. Match exact live and peak and retire both.",
+    "Two fresh Release processes, join W38-W50 sections with original certificates. No claim for motion, S6 or platform."
+  ]
+}

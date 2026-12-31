@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.0  // perf-root P4: measure via Tracy; kill-switch required for new heuristics
 
 #include "World/Streaming/OceanCruisePolicy.h"
@@ -79,7 +80,7 @@ inline int FrontierNearLoadRadius(bool frontier_pressure, bool moving,
 /// to close its overlay debt. Keep underfeet priority, but scan the whole focus
 /// band until that rim witness has a resident mesh.
 inline int StoppedUnderfeetNearLoadRadius(bool focus_missing_mesh,
-                                          int miss_horiz, int focus_radius)
+                                          int64_t miss_horiz, int focus_radius)
 {
   if (focus_missing_mesh && miss_horiz > 2)
   {

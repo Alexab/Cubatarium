@@ -13,8 +13,9 @@ namespace cutum
 
 using UCpuFullLightingPipeline = UFullLightingPipeline;
 
-/// Desktop GPU lighting: column skylight seed + blocklight flood on main thread;
-/// no sync full-volume readback on hot path. Android never binds this class.
+/// Desktop synchronous GPU transport after full-context geometry seeding.
+/// Missing compute context/capacity/failure uses the same CPU solver. Async
+/// jobs have independent CPU ownership and do not inherit this thread scope.
 class UGpuFullLightingPipeline final : public IULightingPipeline
 {
 public:
@@ -38,33 +39,9 @@ public:
                     glm::ivec3 chunk_coord, bool include_block_light = true,
                     bool include_skylight = true) override
   {
-    if (include_skylight)
-    {
-      UChunk *chunk = world.GetChunkManager().GetChunk(chunk_coord);
-      if (chunk && ApplyGpuSkylightSeedToChunk(*chunk, registry))
-      {
-        // Clear blocklight if needed, then horizontal sky + blocklight.
-        // Sky columns already applied — skip PropagateSkylightColumn.
-        if (include_block_light)
-        {
-          for (int ly = 0; ly < CHUNK_SIZE; ++ly)
-          {
-            for (int lz = 0; lz < CHUNK_SIZE; ++lz)
-            {
-              for (int lx = 0; lx < CHUNK_SIZE; ++lx)
-              {
-                const glm::ivec3 local(lx, ly, lz);
-                const int sky = chunk->GetSkyLightLocal(local);
-                chunk->SetLightLocal(local, sky, 0);
-              }
-            }
-          }
-        }
-        RelightChunkAfterGpuSkySeed(world, registry, chunk_coord,
-                                    include_block_light);
-        return;
-      }
-    }
+    // Section-local preview seeds cannot replace full-height vertical
+    // propagation: their incoming sky is independent of roofs/water above.
+    ScopedSyncRelightTransport transport(TryGpuTransportLight);
     Inner.RelightChunk(world, registry, chunk_coord, include_block_light,
                        include_skylight);
   }
@@ -72,6 +49,7 @@ public:
   void RelightChunkBlockLight(UBlockWorld &world, UBlockRegistry &registry,
                               glm::ivec3 chunk_coord) override
   {
+    ScopedSyncRelightTransport transport(TryGpuTransportLight);
     Inner.RelightChunkBlockLight(world, registry, chunk_coord);
   }
 
@@ -80,6 +58,7 @@ public:
       int min_y, int max_y, bool include_block_light, bool include_skylight,
       std::vector<glm::ivec3> *out_relit_chunks) override
   {
+    ScopedSyncRelightTransport transport(TryGpuTransportLight);
     Inner.RelightColumnWithFrontier(world, registry, world_x, world_z, min_y,
                                     max_y, include_block_light, include_skylight,
                                     out_relit_chunks);
@@ -90,6 +69,7 @@ public:
                      bool include_block_light = true,
                      bool include_skylight = true) override
   {
+    ScopedSyncRelightTransport transport(TryGpuTransportLight);
     Inner.RelightColumn(world, registry, world_x, world_z, min_y, max_y,
                         include_block_light, include_skylight);
   }
@@ -98,6 +78,7 @@ public:
       UBlockWorld &world, UBlockRegistry &registry,
       const std::vector<glm::ivec3> &block_positions) override
   {
+    ScopedSyncRelightTransport transport(TryGpuTransportLight);
     Inner.RelightBlocksAroundEdit(world, registry, block_positions);
   }
 
@@ -107,6 +88,7 @@ public:
       int max_world_y, bool include_block_light,
       int frontier_iterations) override
   {
+    ScopedSyncRelightTransport transport(TryGpuTransportLight);
     return Inner.RelightBlocksAroundAllEx(
         world, registry, block_positions, min_world_y, max_world_y,
         include_block_light, frontier_iterations);
@@ -115,13 +97,16 @@ public:
   void RelightAllLoadedChunks(UBlockWorld &world,
                               UBlockRegistry &registry) override
   {
+    ScopedSyncRelightTransport transport(TryGpuTransportLight);
     Inner.RelightAllLoadedChunks(world, registry);
   }
 
-  const char *BackendName() const { return "gpu_full_light"; }
+  static size_t GetInnerInlineBytesForStorage() noexcept {return sizeof(Inner);}
+
+  const char *BackendName() const { return "gpu_transport_with_cpu_fallback"; }
   uint64_t GetComputeDispatchCount() const
   {
-    return GpuSkylightSeedDispatchCount();
+    return GpuLightTransportDispatchCount();
   }
 
 private:

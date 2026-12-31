@@ -1,0 +1,349 @@
+{
+  "schema": "s6.r8-actual-gl-state-progress.v1",
+  "status": "PASS_SCOPED_ACTUAL_GL_STATE_AND_RELEASE",
+  "date": "2026-12-03",
+  "source_commit": "a6884af4be40a3f9142494abd82c46539d258380",
+  "source_sha256": "b001ed02d512156bcf5561d5362b504ae62c9f3717ed56878c0c56bd07cbd20d",
+  "patch_applied": true,
+  "driver_case_count": 9,
+  "cases": [
+    {
+      "actual": {
+        "forwarded_writes_delta": 0,
+        "state_unchanged": true
+      },
+      "id": "env_off_no_state_change",
+      "status": "PASS"
+    },
+    {
+      "actual": {
+        "exact_restore": true,
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "transfers": 1
+      },
+      "id": "pack_positive_actual_transfer",
+      "status": "PASS"
+    },
+    {
+      "actual": {
+        "dropped_PBO_bind0": 1,
+        "transfer_callbacks": 0
+      },
+      "id": "pack_PBO_drop_refuses_transfer",
+      "status": "PASS"
+    },
+    {
+      "actual": {
+        "exact_restore": true,
+        "transfer_callbacks": 0
+      },
+      "id": "pack_drift_refuses_transfer",
+      "status": "PASS"
+    },
+    {
+      "actual": {
+        "depth_source": {
+          "bias": [
+            0.0
+          ],
+          "binding": {
+            "base_level": 0,
+            "height": 720,
+            "internal_format": 33190,
+            "lod_bias": 0.0,
+            "mag_filter": 9728,
+            "max_level": 0,
+            "max_lod": 1000.0,
+            "min_filter": 9728,
+            "min_lod": -1000.0,
+            "sampler_object": 0,
+            "sampler_uniform": "uOpaqueDepthMap",
+            "swizzle": [
+              6403,
+              6404,
+              6405,
+              6406
+            ],
+            "texture": 2,
+            "unit": 1,
+            "width": 1280,
+            "wrap_s": 33071,
+            "wrap_t": 33071
+          },
+          "compare_mode": 0,
+          "depths": [
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          "enabled": [
+            1.0
+          ],
+          "nearest_operand_offset": 4,
+          "nearest_operand_pixel": [
+            640,
+            360
+          ],
+          "read_contract_after": {
+            "active_texture": 33984,
+            "draw_fbo": 0,
+            "pack": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pack_pbo": 0,
+            "qualified_default_profile": true,
+            "read_buffer": 1029,
+            "read_fbo": 0
+          },
+          "read_contract_before": {
+            "active_texture": 33984,
+            "draw_fbo": 0,
+            "pack": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pack_pbo": 0,
+            "qualified_default_profile": true,
+            "read_buffer": 1029,
+            "read_fbo": 0
+          },
+          "sample_extent": [
+            3,
+            3
+          ],
+          "sample_origin": [
+            639,
+            359
+          ],
+          "screen": [
+            1280.0,
+            720.0
+          ],
+          "status": "CAPTURED_SOURCE_OPERAND_REPLAY_REQUIRED"
+        },
+        "restore": true
+      },
+      "id": "opaque_guard_bounded_transfer_restore",
+      "status": "PASS"
+    },
+    {
+      "actual": {
+        "positive_real_texture_transfer": true,
+        "zero_level_real_query_refused_before_transfer": true
+      },
+      "id": "required_texture_level0",
+      "status": "PASS"
+    },
+    {
+      "actual": {
+        "actual_GPU_fragment_counter": 1,
+        "full_state_restored": true,
+        "setup_scope": "authored rollback preconditions, actual production Restore/Disarm/SafeForDraw; full Draw constructor is native-only"
+      },
+      "id": "actual_arm_GPU_write_and_restore",
+      "status": "PASS"
+    },
+    {
+      "actual": {
+        "not_activated": true,
+        "unsupported_profile": "INCOMPLETE"
+      },
+      "id": "unsupported_viewport_INCOMPLETE",
+      "status": "PASS"
+    },
+    {
+      "actual": {
+        "actual_uniform_zero_drop": 1,
+        "fresh_generation_acquires": true,
+        "held_until_actual_context_destroy": true,
+        "old_GL_names_queried_after_destroy": false,
+        "physical_driver_completion_qualified": false
+      },
+      "id": "sticky_quarantine_scope_frame_context",
+      "status": "PASS"
+    }
+  ],
+  "actual_capabilities": {
+    "requested3_3": {
+      "GLSL": "4.60",
+      "major": 3,
+      "minor": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "version": "3.3.0 Core Profile Context 22.20.27.09.230330"
+    },
+    "safety4_3": {
+      "GLSL": "4.60",
+      "major": 4,
+      "minor": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "version": "4.3.0 Core Profile Context 22.20.27.09.230330"
+    }
+  },
+  "production_native_capture": "NOT_RUN_PRELAUNCH_DEPENDENCY_GL43_UNAVAILABLE_IN_ORDINARY_GL33_CONTEXT",
+  "native_precondition_evidence": "Actual requested3.3 context returns3.3; WindowManager.cpp lines814-815 requests3.3; R8 Capture requires actual4.3. No profile upgrade or native run performed. This does not claim whole Draw constructor acceptance.",
+  "first_failed_build_preserved": {
+    "path": "build/desktop-msvc/s6-r8-runtime-execution-r1/build-driver-receipt.json",
+    "size_bytes": 1394,
+    "sha256": "32cc397d83851ab69cc618d8ece4fbc692c104aa4e726bd2db2537e304633912"
+  },
+  "localized_correction": {
+    "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/correction-prereg.json",
+    "size_bytes": 3507,
+    "sha256": "e0c8bf43488466359e4c815c2077e9318d32be3f76084e0896314ea7dd034d09"
+  },
+  "V02": "OPEN_NATIVE_SOURCE_CAPTURE_REQUIRED",
+  "V03": "OPEN_SEMANTIC_MATERIAL_STEM_AUTHORED_FILE_PAGE_RAY_JOINS",
+  "optical_RGBA": "UNTESTED",
+  "full_image_OFF": "UNTESTED",
+  "ordinary_native_runs": 0,
+  "physical_driver_completion": "UNQUALIFIED",
+  "packages_closed": 0,
+  "full_S0_S6_complete": false,
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/build-desktop-receipt.json",
+      "size_bytes": 1850,
+      "sha256": "176e2403e7fe82bbc656aedaa36af0dfabc57146d0703c324d6532705f7ea7dc"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/build-desktop-stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/build-desktop-stdout.log",
+      "size_bytes": 15977,
+      "sha256": "08c90a7fd867eb7a7c6afd9c463ff43d22c803f00b2eafa5d16cadcc5659c9c4"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/build-driver-receipt.json",
+      "size_bytes": 1640,
+      "sha256": "d4bed65b55127c4c4df5a7ef34078f6ea98f6de2cbb431ceac8f26612513e5b5"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/build-driver-stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/build-driver-stdout.log",
+      "size_bytes": 14497,
+      "sha256": "cb82872ff1a309b93f68530c33ac6033e0cd4050eec7362955ad5125d61e41b6"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/correction-prereg.json",
+      "size_bytes": 3507,
+      "sha256": "e0c8bf43488466359e4c815c2077e9318d32be3f76084e0896314ea7dd034d09"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/gl-state-receipt.json",
+      "size_bytes": 1706,
+      "sha256": "39e4493a0e7eb69c2a78c2916b04d83bd9cb7166bd12d081413b057822353fb6"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/gl-state-stderr.log",
+      "size_bytes": 184,
+      "sha256": "1f7f65a006f33963bf2f5f2655357ee944850f810a18ddc0e23c83ff81a32e54"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/gl-state-stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/gl-state.json",
+      "size_bytes": 5567,
+      "sha256": "01c36dab41fd733af4a70f3d1774333b2c49b56bb9ceabb5715f717537601818"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/level0-positive.json",
+      "size_bytes": 38646,
+      "sha256": "b8ca5cdb34f9d0378f5ff5e8ae44c669dbac263d2dea967d26c4dc835866d53b"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/level0-refusal.json",
+      "size_bytes": 37401,
+      "sha256": "ea8636ddc1ce05fe97c15cb468356c7a88e4be6fd45b9cb06d3e4f3832474b06"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/quarantine.json",
+      "size_bytes": 37307,
+      "sha256": "0774a4e1172c280c6af2e40742647db086a9d2134e401d1f589e543a01213647"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/release-provenance.json",
+      "size_bytes": 326875,
+      "sha256": "2cbcd1f629aba978a5dcd5432d1fae4904510d3dab34128e76641994975f5152"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/rollback.json",
+      "size_bytes": 37401,
+      "sha256": "09e104dc72731ff7eafc717d463602b7450da6e926087656f4f4ac3b4161c1bb"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/run_stage.py",
+      "size_bytes": 3788,
+      "sha256": "d7c5ac8f2b7d47888410318e984070233775ea3835ed247af767d058c22b2fef"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/source-freeze.json",
+      "size_bytes": 326597,
+      "sha256": "befe607e09ec2bd0c792e030b4df4d25fe2f894f3ca5b1a73534a0892de1d626"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/unsupported-viewport.json",
+      "size_bytes": 5788,
+      "sha256": "2c841efea5fd8cafdb8e30d4073f1f94b40049ceb96a2e5ec58d106bad6f1a24"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/verified-Cubatarium.exe",
+      "size_bytes": 21114880,
+      "sha256": "9aeb993e655d69fc4801c5391998906e5a1f3354267f034f0f4f3258ef1fd263"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/verified-GL-driver.exe",
+      "size_bytes": 13489664,
+      "sha256": "c14fc8606a303c8a5f6e6ec50e89c26d6e2f7129001d4ec88e87f740819d47fd"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-execution-r2/WestTransparentPacketObservation-corrected.h",
+      "size_bytes": 47187,
+      "sha256": "cb0d67bba1e1c2f360f72c91b1eb4683a95b089e5930f82611079b3fba6072b1"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-proposal-r1/r2/observer_off_r1.py",
+      "size_bytes": 8408,
+      "sha256": "b4aa865c6968b318d7ed19e4c28779142e82bfe6384f81764620c40e74bb4ab6"
+    },
+    {
+      "path": "build/desktop-msvc/s6-r8-runtime-proposal-r1/r2/source-dispatch-smoke-r2.json",
+      "size_bytes": 9326,
+      "sha256": "8186a4d8299ea3fb8f075e6a82e3c7ca78f30adf5b7e8a81e5a2ae30b648a847"
+    }
+  ],
+  "source_pin_policy": "The complete source-freeze is historical at source_commit, not immutable current worktree. Original R8 and R1/R2 proposal files remain preserved. Native R2 admission must be explicitly updated for the one-variable correction before launch."
+}

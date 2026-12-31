@@ -1,0 +1,70 @@
+{
+  "status": "PASS_A06_Q04_RETRY_CURRENT_RELEASE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q04_RETRY_2026_12_12.json",
+    "sha256": "dfa9b922997e870136b34f46cbb0008e8ec689273ec9c33c1e608884d03ffee1",
+    "bytes": 3298
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q04-retry-r1\\verification.json",
+    "sha256": "43493d6c7bf1410495b60779cff341f770e5cc341aeec124026ca60899859b41",
+    "bytes": 3920
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a06_q04_retry.py",
+    "sha256": "0bda6dd64e2358a3376db4e7b62c9780a3a1768e45d64bc0b9bb3aee535e9683",
+    "bytes": 4868
+  },
+  "result": {
+    "coordinates": 1024,
+    "job_pmr": {
+      "empty": 192,
+      "full": 81984,
+      "peak": 81984,
+      "after": 16448
+    },
+    "discarded_pmr": {
+      "count": 1024,
+      "replaced": 1,
+      "receipt": 24,
+      "capacity": 1024,
+      "empty": 168,
+      "full": 57384,
+      "peak": 57552,
+      "after": 16424
+    },
+    "snapshot_payload_bytes": 24576,
+    "mixed": [
+      512,
+      512
+    ],
+    "old_sources_changed": 3,
+    "old_artifacts_retained": 4,
+    "same_key": 4,
+    "leases": 2,
+    "raa": 4
+  },
+  "legacy": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-retry-cap-acceptance-20261121.json",
+    "sha256": "29587f771e28baba2f8993df716dc3be7566f53879068bded9f7ca3da1a98b1a",
+    "bytes": 3733
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q04-retry-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A06_Q04_RETRY"
+  },
+  "remaining": [
+    "Q03/Q05 capture store, shared runtime slots and byte limits, pool and every legacy producer bound",
+    "completion capacity, returned and active worker storage including drain preparation",
+    "Q06 GPU pending, slots, readback and separate preallocated fields/store",
+    "integrated acceptance including Q04 lifecycle evidence and current publication"
+  ],
+  "next_action": "S4.02 -> A06. Bind Q05 pool256 and each actual legacy Enqueue caller to finite production owner counts and terminal paths. Retain Q04 retry proof, join Q03 capture, Q04 completions, worker/returned/packed tails and Q06 GPU separately. 3/25 and 35/42.",
+  "argument": [
+    "Historical retry receipt preserves semantics and four immutable artifacts only. Three implementation files changed. Supersede its two-set bytes and destructive Take description for current production.",
+    "Under InFlightMutex and DiscardedMutex a distinct key requires TrackedJobs.size + DiscardedRetries.size below 1024. Replacing an existing key may overlap that same key between tables. Success erases discarded owner, failed pool submission rolls back insertion. Overflow flips a tracked flag. Stale transfer stages an already admitted coordinate. Revocation of the previous retry token prevents a forgotten worker reviving a retired key.",
+    "All three cache scheduling branches retain pending capture or Dirty iterator on refusal. Overflow retry restores Dirty before acknowledgement. Discarded retry either restores requested repair or retires under current draw/defer policy. Transfer allocation failure breaks before acknowledgement. Late acknowledgements compare job ID. Snapshot allocation refusal returns empty with table unchanged.",
+    "Each production snapshot has at most 1024 entries of 24 bytes, 24576 payload bytes per serial consumer. Coordinate-only Take helpers have at most 1024 coordinates and are absent from production cache. MSVC Release table node widths 64 and 40 include one sentinel per table. 16 bytes per bucket. Empty, saturated, observed peak and retained backing are distinct. Do not treat sampled peaks as a global limit. Account temporary staging, rehash overlap, allocator alignment and worker/completion tails separately during integration."
+  ],
+  "A06_complete": false
+}

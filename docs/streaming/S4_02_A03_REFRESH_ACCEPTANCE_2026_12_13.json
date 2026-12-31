@@ -1,0 +1,226 @@
+{
+  "status": "PASS_A03_REFRESH",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_REFRESH_2026_12_13.json",
+    "sha256": "acb6478d78936f971bdfcdc7b88a6b5867f046b12f633feb4bf41467cb4e48c1",
+    "bytes": 4499
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-refresh-r1\\verification.json",
+    "sha256": "c89b86fb65c7d62afb3e6d16fbf8cf0721faeefbc6c98216b9d4af19fb7e93df",
+    "bytes": 11566
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_refresh.py",
+    "sha256": "305a229705b664a4fc6e76040f4aadb5405a826e0588b2dc8d9285ca255e548b",
+    "bytes": 17314
+  },
+  "result": {
+    "refresh": {
+      "menu": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 37,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 13,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 14,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 10803
+          }
+        ],
+        "stale": true
+      },
+      "in-game": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 43,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 19508
+          },
+          {
+            "build": 45,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 16,
+            "slots": 19508
+          },
+          {
+            "build": 45,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 17,
+            "slots": 19508
+          }
+        ],
+        "stale": true
+      }
+    },
+    "dialogs": {
+      "calls": 2,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "464d0a502f723a48b23cd3e8a41f1a8eedf9017119f3d5303d2cc9f7293a67e2",
+      "bytes": 15447552
+    },
+    "times": {
+      "desktop": 67.91390880000836,
+      "units": 9.782203499999014,
+      "actions": 0.07504660000267904,
+      "repeat": 0.07293909999134485,
+      "members": 0.26292609999654815,
+      "operations": 0.7736734000063734,
+      "dialogs": 0.22294019999390002,
+      "again": 0.21143779999692924,
+      "lease": 67.66225890000351
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "0f25ac15d463ea0af1ec30d2529262d6a720bccc3ee01d73f3fb4440f7541522",
+      "bytes": 22433792
+    },
+    "source": "27cf74c6364a85093fee223afea4d3d996aed8c884500d3594f6c92cbb774c4f",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-dialogs-r1\\postcommit-witness.json",
+    "sha256": "96d7ed3eee3bfb39054378b90dc05734d34abe1299c551a93db6b01f48ff2321",
+    "bytes": 4947
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-refresh-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_REFRESH"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including attached dialog and embedded controls beyond accepted create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "initial_reader_failure": {
+    "reader": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-refresh-r1\\reader-before-busy-accounting.py",
+      "sha256": "ed206cfafaeaea5c46d3e2137018edecdb485cd9609e5f949a6ad8d5b1f2e124",
+      "bytes": 16826
+    },
+    "reason": "Original one DOM per Managed start invariant failed in game due to explicit menu busy-only control. Require exact two added starts, one retired document, and continuity across phases on unchanged native artifacts."
+  },
+  "argument": [
+    "Rebuild launcher sources at synchronous consumption. Reject incomplete launcher identity and busy builds. Live document retirement changes its owner revision independently of build revision.",
+    "Native menu and in-game diagnostic consumers only. This does not install default admission, qualify histories, cover construction or reserve asynchronous storage."
+  ],
+  "A03_complete": false
+}

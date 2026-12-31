@@ -131,16 +131,17 @@ GridPlacementData BuildGridPlacementData(const GuiRect &clientArea,
   return d;
 }
 
-} // namespace
+UGuiWidget *StackChild(UGuiWidget *child) { return child; }
+UGuiWidget *StackChild(const std::unique_ptr<UGuiWidget> &child) { return child.get(); }
 
-int UGuiLayout::StackVerticalMeasure(const GuiRect &clientArea, int spacing,
-                                     int Padding,
-                                     const std::vector<UGuiWidget *> &children)
+template <typename Children>
+int MeasureStack(int spacing, int Padding, const Children &children)
 {
   int total = Padding * 2;
   bool first = true;
-  for (UGuiWidget *child : children)
+  for (const auto &entry : children)
   {
+    const auto *child = StackChild(entry);
     if (!child || !child->IsVisible())
     {
       continue;
@@ -155,13 +156,14 @@ int UGuiLayout::StackVerticalMeasure(const GuiRect &clientArea, int spacing,
   return total;
 }
 
-void UGuiLayout::StackVertical(const GuiRect &clientArea, int spacing,
-                               int Padding,
-                               const std::vector<UGuiWidget *> &children)
+template <typename Children>
+void PlaceStack(const GuiRect &clientArea, int spacing, int Padding,
+                const Children &children)
 {
   GuiRect cursor = ClientWithPadding(clientArea, Padding);
-  for (UGuiWidget *child : children)
+  for (const auto &entry : children)
   {
+    auto *child = StackChild(entry);
     if (!child || !child->IsVisible())
     {
       continue;
@@ -170,6 +172,32 @@ void UGuiLayout::StackVertical(const GuiRect &clientArea, int spacing,
     child->SetBounds({cursor.X, cursor.Y, cursor.W, childH});
     cursor.Y += childH + spacing;
   }
+}
+
+} // namespace
+
+int UGuiLayout::StackVerticalMeasure(const GuiRect &, int spacing, int Padding,
+                                    const std::vector<UGuiWidget *> &children)
+{
+  return MeasureStack(spacing, Padding, children);
+}
+
+int UGuiLayout::StackVerticalMeasure(int spacing, int Padding,
+                                    const std::vector<std::unique_ptr<UGuiWidget>> &children)
+{
+  return MeasureStack(spacing, Padding, children);
+}
+
+void UGuiLayout::StackVertical(const GuiRect &clientArea, int spacing, int Padding,
+                               const std::vector<UGuiWidget *> &children)
+{
+  PlaceStack(clientArea, spacing, Padding, children);
+}
+
+void UGuiLayout::StackVertical(const GuiRect &clientArea, int spacing, int Padding,
+                               const std::vector<std::unique_ptr<UGuiWidget>> &children)
+{
+  PlaceStack(clientArea, spacing, Padding, children);
 }
 
 void UGuiLayout::StackHorizontal(const GuiRect &clientArea, int spacing,
@@ -229,9 +257,17 @@ int UGuiLayout::GridMeasure(const GuiRect &clientArea, const GuiGridSpec &spec,
 {
   const GridPlacementData d = BuildGridPlacementData(clientArea, spec, items);
   const int vGap = std::max(0, spec.vGap);
-  const int rows = static_cast<int>(d.rowH.size());
-  const int totalRows = std::accumulate(d.rowH.begin(), d.rowH.end(), 0);
-  const int totalGaps = std::max(0, rows - 1) * vGap;
+  int totalRows = 0;
+  int nonEmptyRows = 0;
+  for (int h : d.rowH)
+  {
+    if (h > 0)
+    {
+      totalRows += h;
+      ++nonEmptyRows;
+    }
+  }
+  const int totalGaps = std::max(0, nonEmptyRows - 1) * vGap;
   return std::max(0, totalRows + totalGaps + std::max(0, spec.Padding) * 2);
 }
 
@@ -243,9 +279,24 @@ void UGuiLayout::GridPlace(const GuiRect &clientArea, const GuiGridSpec &spec,
   const int vGap = std::max(0, spec.vGap);
 
   std::vector<int> rowY(d.rowH.size(), d.inner.Y);
-  for (int r = 1; r < static_cast<int>(d.rowH.size()); ++r)
+  int cursorY = d.inner.Y;
+  bool hasPriorRow = false;
+  for (size_t r = 0; r < d.rowH.size(); ++r)
   {
-    rowY[r] = rowY[r - 1] + d.rowH[r - 1] + vGap;
+    if (d.rowH[r] > 0)
+    {
+      if (hasPriorRow)
+      {
+        cursorY += vGap;
+      }
+      rowY[r] = cursorY;
+      cursorY += d.rowH[r];
+      hasPriorRow = true;
+    }
+    else
+    {
+      rowY[r] = cursorY;
+    }
   }
 
   for (const GuiGridItem &it : items)
@@ -270,11 +321,16 @@ void UGuiLayout::GridPlace(const GuiRect &clientArea, const GuiGridSpec &spec,
     }
     w += std::max(0, colEnd - col) * hGap;
     int h = 0;
+    int nonEmptySpanRows = 0;
     for (int r = row; r <= rowEnd; ++r)
     {
-      h += d.rowH[r];
+      if (d.rowH[r] > 0)
+      {
+        h += d.rowH[r];
+        ++nonEmptySpanRows;
+      }
     }
-    h += std::max(0, rowEnd - row) * vGap;
+    h += std::max(0, nonEmptySpanRows - 1) * vGap;
     it.widget->SetBounds(
         {d.colX[col], rowY[row], std::max(0, w), std::max(0, h)});
   }

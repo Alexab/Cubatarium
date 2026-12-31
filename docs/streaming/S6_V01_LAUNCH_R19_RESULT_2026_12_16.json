@@ -1,0 +1,321 @@
+{
+  "status": "FAIL_EVICTION_105506_MS_AFTER_FAR_11_STALE_STAMPS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R19_2026_12_16.json",
+    "sha256": "f44431b44b027e28be08bb2a5ddda9cd3214ab6f44ed39019f53b884d3764c91",
+    "bytes": 4258
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_unload.py",
+      "sha256": "a5868a23d3992620f572642cd9949b3543e3a33e9a79e050980e387ac4b5f6b4",
+      "bytes": 2159
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "sha256": "921f739e681fd5e59de09118a7f1426d68eed9eb07d47a17566aa91fd9930736",
+      "bytes": 325579
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_removal.py",
+      "sha256": "a015a747444d909313aa194b0f3c018be2db24a88b3c252d9ff62d02f413e889",
+      "bytes": 4883
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r19\\test0.log",
+      "sha256": "123b31e66dfcf86615a3f69cad7b09df16416709fdf0f0dcc6295a4850953781",
+      "bytes": 16086
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r19\\test1.log",
+      "sha256": "86bffc96df14c61ca0a12f71004935d6bf70007700a00ca59ec37b7119e21161",
+      "bytes": 1519
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r19\\test2.log",
+      "sha256": "72801f39956c3a5dff00a5ec13dd713585c60dfa5fbd6674812da5090d26c46a",
+      "bytes": 488
+    }
+  ],
+  "run": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r19\\run.log",
+    "sha256": "5e2526c82780f1e53d75f8b67337354a8a507da604562726d83ff7657e13d56d",
+    "bytes": 3837
+  },
+  "smoke_exit": 1,
+  "replay": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r19\\analysis.json",
+    "sha256": "72587c9ab01e9a57aa707547296ad4efcd1143a45944bee33a7f1cb73005a591",
+    "bytes": 8246
+  },
+  "results": {
+    "status": "FAIL",
+    "components": {
+      "runtime": "PASS",
+      "route": "FAIL",
+      "startup": "PASS",
+      "visual": "UNTESTED",
+      "inspection": "PASS",
+      "route_path": "PASS",
+      "world_actions": "UNTESTED",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS"
+    },
+    "lifecycle": {
+      "schema": "engine-round-trip-evidence.v1",
+      "status": "FAIL",
+      "reason": "initial_cohort_not_evicted",
+      "scope": "observed motor excursion, return and initial resident-section retirement/fresh disk reload; no pixel/light/performance acceptance",
+      "coord": [
+        1,
+        -4,
+        3
+      ]
+    },
+    "incarnations": [
+      2,
+      4218
+    ],
+    "batches": [
+      "12714",
+      "13057",
+      "13584",
+      "14215",
+      "14925",
+      "15834",
+      "17021",
+      "18967",
+      "21203",
+      "26563",
+      "27734",
+      "28954"
+    ],
+    "trace_summary": "[ChunkResidencySummary] buffered=1 reserved=102 published=102 dropped=0 unpublished=0 complete=1",
+    "original": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_155577fd9b054afb933ea18c186ba61f\\chunks\\1_-4_3.cchunk",
+      "sha256": "6f482521c359fc6015fe908c4dc7dcde32a40992ade3cd7c0a5f4f314a8547d4",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 376
+    },
+    "final": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_fb58ec09837c4df093aa0d7e976fffd2\\chunks\\1_-4_3.cchunk",
+      "sha256": "0ad1c19caacd46562501cffc45ea00e14155cbeae0b052a5de445cb83d3c8ec0",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 0
+    },
+    "camera": {
+      "schema": "engine-source-camera-reference.v1",
+      "status": "UNTESTED",
+      "reason": "missing_verified_material_action",
+      "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance"
+    },
+    "draw": {
+      "schema": "engine-source-draw-reference.v1",
+      "status": "UNTESTED",
+      "reason": "missing_verified_source_camera_contract",
+      "camera": {
+        "schema": "engine-source-camera-reference.v1",
+        "status": "UNTESTED",
+        "reason": "missing_verified_material_action",
+        "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance"
+      }
+    },
+    "diagnostic_only": {
+      "counts": {
+        "before": 700,
+        "before_changed_region": 700,
+        "unordered": 1,
+        "after": 2349,
+        "after_changed_region": 382,
+        "unavailable": 17
+      },
+      "examples": [],
+      "frame_range": [
+        0,
+        3066
+      ],
+      "frames": 3067,
+      "reported": 3067,
+      "world_epochs": [
+        4
+      ]
+    },
+    "hashes": {
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-023404.14732": "307916d55fe78e53f5014523c2a0e5167de81271bda18b8d01c355e10c00c854",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-023901.14732": "88bfe854e48c872e1a849cb12476c5cb08de40ec2fee75a03d2688054157fc5d",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-024158.14732": "d83d87965fd0d26d5e082922707203901a87a8e2fb98fb90550e8a4709b84e50",
+      "bot-route.json": "6c2c4fdefa69bbf8a08af3d3db4a0bf494c37f3698f9a9555b9a473fe39fed1e",
+      "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+      "config.unpacked-meshing.json": "f97076f2078d1f94756c4c60bf2b5d8839253b533ac0bfff67964579e46cecde",
+      "desktop-normal-shutdown.json": "ce3405dca6f7fb574b36f3853445fb8ee884f581664ccee5128673ac3c41a1e1",
+      "evidence-report.json": "ac9f478819fe40194bb85808c69beeb1f9b9d63d4af649eb5209eeae65ee0687",
+      "flight_sim_report.json": "63611c246e731de661f020725c2f277dc96c426b1759a74b9dd86ca9d7cac75d",
+      "legacy-gates.json": "c275a3a02514cc4a9b7b996a9cc306d949bba26b03e009859ce1be26c12335ba",
+      "mesh-publication-diagnostics.json": "dc9eae87ebd0b8ea974b3056cc0352d538de12bf1ac55fcce02de51af504aa5e",
+      "movement_diagnostics.json": "3c3a2bcba5c493a2e5102f7932d45c79aad1223b8a6893e514a284b5c8602897",
+      "ordered-route-path-evidence.json": "1a11edf58c32dde5d2117a59f1d6df9641b5919892cebbb2b411a09ee4bdbf98",
+      "round-trip-evidence.json": "e30ab430ceccf976ddba51f7a840e05904d6b77623e4f0c74a7dd57da2bb5b14",
+      "route.json": "10cd7b1adfff66f64c86c38e01a4ffffbee924a52fee5271bb1a76cba7bce6ba",
+      "smoke-verdict.json": "6a52862e1f2302a9ec2d334be35ea35cc1df6183ecfe91effe71894242eadf01",
+      "source-observation-scene.json": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+      "world-actions-evidence.json": "2fa52fa8a3c4fb12bcf5155302103e2bab662eee7b07036bacedfee1b6319fab",
+      "world-actions.json": "956b83675a2b6ef75f50b368fb8fc53528b94b0708eb6f4bf440028fd4526bac",
+      "round-trip-residency.log": "af794ff675390ef5c849da5094fbb4f33ebb0dea70e6a666616220e4cba58117"
+    },
+    "far_tick": 372044985,
+    "jobs": {
+      "12714": {
+        "start": 371908612,
+        "ack": 371908860,
+        "ok": true,
+        "write_ms": 248,
+        "decision": "unload_stamp_changed",
+        "tick": 371915848,
+        "wait_ms": 6988
+      },
+      "13057": {
+        "start": 371915849,
+        "ack": 371916116,
+        "ok": true,
+        "write_ms": 267,
+        "decision": "unload_stamp_changed",
+        "tick": 371925594,
+        "wait_ms": 9478
+      },
+      "13584": {
+        "start": 371925595,
+        "ack": 371925612,
+        "ok": true,
+        "write_ms": 17,
+        "decision": "unload_stamp_changed",
+        "tick": 371939129,
+        "wait_ms": 13517
+      },
+      "14215": {
+        "start": 371939130,
+        "ack": 371939341,
+        "ok": true,
+        "write_ms": 211,
+        "decision": "unload_stamp_changed",
+        "tick": 371953103,
+        "wait_ms": 13762
+      },
+      "14925": {
+        "start": 371953105,
+        "ack": 371953554,
+        "ok": true,
+        "write_ms": 449,
+        "decision": "unload_stamp_changed",
+        "tick": 371967520,
+        "wait_ms": 13966
+      },
+      "15834": {
+        "start": 371967521,
+        "ack": 371967747,
+        "ok": true,
+        "write_ms": 226,
+        "decision": "unload_stamp_changed",
+        "tick": 371983065,
+        "wait_ms": 15318
+      },
+      "17021": {
+        "start": 371983066,
+        "ack": 371983274,
+        "ok": true,
+        "write_ms": 208,
+        "decision": "unload_stamp_changed",
+        "tick": 372005057,
+        "wait_ms": 21783
+      },
+      "18967": {
+        "start": 372005058,
+        "ack": 372005290,
+        "ok": true,
+        "write_ms": 232,
+        "decision": "unload_stamp_changed",
+        "tick": 372029795,
+        "wait_ms": 24505
+      },
+      "21203": {
+        "start": 372029796,
+        "ack": 372029876,
+        "ok": true,
+        "write_ms": 80,
+        "decision": "unload_stamp_changed",
+        "tick": 372079973,
+        "wait_ms": 50097
+      },
+      "26563": {
+        "start": 372079974,
+        "ack": 372080287,
+        "ok": true,
+        "write_ms": 313,
+        "decision": "unload_stamp_changed",
+        "tick": 372104570,
+        "wait_ms": 24283
+      },
+      "27734": {
+        "start": 372104572,
+        "ack": 372105007,
+        "ok": true,
+        "write_ms": 435,
+        "decision": "unload_stamp_changed",
+        "tick": 372127464,
+        "wait_ms": 22457
+      },
+      "28954": {
+        "start": 372127465,
+        "ack": 372127932,
+        "ok": true,
+        "write_ms": 467,
+        "decision": "disk_save_committed",
+        "tick": 372150491,
+        "wait_ms": 22559
+      }
+    },
+    "events": [
+      {
+        "name": "remove",
+        "tick": 372150491,
+        "relative_to_far_ms": 105506,
+        "value": "2"
+      },
+      {
+        "name": "disk_column_queued",
+        "tick": 372185022,
+        "relative_to_far_ms": 140037,
+        "value": "31618"
+      },
+      {
+        "name": "disk_column_complete",
+        "tick": 372209537,
+        "relative_to_far_ms": 164552,
+        "value": "31618"
+      }
+    ],
+    "trace": "af794ff675390ef5c849da5094fbb4f33ebb0dea70e6a666616220e4cba58117",
+    "poses": "c16570e6d5de3b2e0a131d01b79cf64c1581a86079da4534cfd887938fc72722"
+  },
+  "scope": "Trace only. All 12 writes acknowledged. Revisit 6988..50097 ms after acknowledgement, first eleven stamps superseded. No claim which stamp member changed. Fresh disk reload too late."
+}

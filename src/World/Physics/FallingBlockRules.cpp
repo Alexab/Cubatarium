@@ -40,6 +40,10 @@ bool UFallingBlockRules::CanFall(const UBlockDefinitionStorage &definitions,
   {
     return false;
   }
+  if (blockPos.y <= min_world_y)
+  {
+    return false;
+  }
   const glm::ivec3 below(blockPos.x, blockPos.y - 1, blockPos.z);
   return below.y >= min_world_y && world.IsAir(below);
 }
@@ -62,6 +66,9 @@ bool UFallingBlockRules::TryApplyFall(const UBlockDefinitionStorage &definitions
   }
   const BlockId id = world.GetBlock(blockPos);
   const glm::ivec3 below(blockPos.x, blockPos.y - 1, blockPos.z);
+  // Cold destination preparation may refuse. Keep the original cell until
+  // its lower terrain owner has been prepared for the ordinary write.
+  world.GetChunkManager().EnsureChunk(UChunkManager::WorldToChunk(below));
   world.SetBlock(blockPos, BLOCK_AIR);
   world.SetBlock(below, id);
   return true;

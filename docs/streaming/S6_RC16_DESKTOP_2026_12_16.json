@@ -1,0 +1,30 @@
+{
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-desktop\\startup",
+      "--startup-only"
+    ]
+  ],
+  "timeout": [
+    1800,
+    600
+  ],
+  "logs": [
+    "build.log",
+    "startup.log"
+  ],
+  "criteria": "D03 D04 integrated desktop Release, stable source and verified executable hash",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-desktop",
+  "startup": "Require startup_only_verdict on isolated World_261. No movement or FPS inference."
+}

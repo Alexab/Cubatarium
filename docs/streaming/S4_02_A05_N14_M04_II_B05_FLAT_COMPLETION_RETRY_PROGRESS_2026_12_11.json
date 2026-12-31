@@ -1,0 +1,66 @@
+{
+  "status": "PASS_ORIGINAL_CPU3_10_FLAT_DELIVERY_RETRY_POSITIVE11_COVERAGE581_OPEN",
+  "head": "aac597b688f0dfc2181a77f021fa1e09560ed325",
+  "source_sha256": "8b4c14d8658628f65eea742e0af756468dd9b0bf2f479b5366510e5751cfac99",
+  "actual_original_positive_cases": 1,
+  "original_positive_array_size": 11,
+  "actual_original_refusals_passed": 8,
+  "actual_original_refusal_prefixes": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "CPU3_uncommitted_returned_delivery_fixed": true,
+  "original_positive_array_unchanged": true,
+  "actual_current_cpu_litcommitted_no_gpu": true,
+  "historical_CPU3_FAIL_preserved": true,
+  "prior_unique_original_positions_with_pass_evidence": 228,
+  "unique_original_positions_with_pass_evidence": 236,
+  "remaining_original_physical_cutoffs": 581,
+  "all_original_pipeline31_have_individual_pass_evidence": true,
+  "full_current_pipeline_qualification_complete": false,
+  "full817_complete": false,
+  "native_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "verified_reference_count": 52,
+  "schema": "s4.02.b05-flat-completion-retry-progress.v1",
+  "date": "2026-12-11",
+  "tested_head": "aac597b688f0dfc2181a77f021fa1e09560ed325",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-flat-completion-retry-r1\\independent-verification.json",
+    "sha256": "4782d1c0185da51a529736c8c16e055ab35c76295e25d80e33f1a5efa198b0b7",
+    "bytes": 14974
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-flat-completion-retry-r1\\source-freeze.json",
+    "sha256": "60c6ddc65160bedad6540c5359a33322ac626c1bcd377ec3cbb2912ad0a71f34",
+    "bytes": 341258
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "pipeline_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PIPELINE31_REFUSALS_2026_12_11.json",
+    "sha256": "eeab1e3697a8468385cb6cdacbf8a542b65cc1313b8d7d26552820678debd1d4",
+    "bytes": 4490
+  },
+  "repair_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_O38_3_FLAT_COMPLETION_RETRY_2026_12_11.json",
+    "sha256": "d41f070469826b9b3e2cc4e10e7c7a22a3760d2a2f85bac99963857bb2638bbd",
+    "bytes": 3286
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-flat-completion-retry-r1/checkpoint-handoff-r1/b05-flat-completion-retry.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 original CPU O38/3..10 all8 PASS,current original positive11 unchanged. Actual precommit decoded Flat completion returns through existing ReturnedMeshResults and retains active revision/credit on allocation refusal;normal bounded consumers publish current CPU mesh from SourceLitCommitted21 without GPU token/progress. Flat validated publication ownership uses actual Flat/Baked input classification and existing revision/capture/cancel gates,no new dynamic owner or allocation request. LitApplyMeshProbe now queries actual GPU delivery role. Historical CPU3 FAIL retained. Independent52 references. Requested remaining22 pipeline positions now all have individual PASS evidence;all original pipeline31 individual positions complete across scoped qualified historical/current sources. Prior228 not replayed;236 unique original physical positions have PASS evidence,coverage581 remain. NEXT original O39-O51 coverage581,finite actual refusal/recovery contract before code,original arrays/order frozen. Retain real data/records/owners,normal bounded consumers,current successor and actual frame coalescing;unknown/insufficient rejection requires separate real normal recovery. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+}

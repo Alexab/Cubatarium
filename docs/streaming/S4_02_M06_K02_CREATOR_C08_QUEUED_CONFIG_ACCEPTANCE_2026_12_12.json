@@ -1,0 +1,160 @@
+{
+  "status": "PASS_C08_SHARED_ACTUAL_FACTORY_CONFIG_PREREQUISITE_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/queued-input/configuration",
+  "source_sha256": "e4140d00292b2f6ddf12d38ab7708a3507df850cc1cd48dbc9a19e5bdb207fa8",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_QUEUED_CONFIG_CONTRACT_2026_12_12.json",
+    "bytes": 3936,
+    "sha256": "1604c3e354e6c86ed91f972b0d290da220d1b56aaac5bb089ae5e29032766ae3"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r2\\verification.json",
+    "bytes": 11435,
+    "sha256": "599ce5b736f7fb0a0de8d3eb4ab7ce9fbfea3cb8c1d228260fba9cf10c43e4fa"
+  },
+  "fixture_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_QUEUED_CONFIG_FIXTURE_ADDENDUM_2026_12_12.json",
+    "bytes": 692,
+    "sha256": "212a5a0c2001a6946bd895ef001a09591d5b8361786452f7077d4b7199ffd022"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r2\\unit-build.outcome.json",
+    "bytes": 198,
+    "sha256": "3646f65babb085755c2dc007975b5140a94976b39668c31cfe71ef05a51a6557"
+  },
+  "cases": [
+    {
+      "id": "Q01",
+      "verdict": "PASS",
+      "evidence": "Six exact original factory configuration body projections;actual factories and descriptor reader call same private Config* builders. Remaining registry/defaults/descriptor table/fallback exact projection."
+    },
+    {
+      "id": "Q02",
+      "verdict": "PASS",
+      "evidence": {
+        "actual_factory_cases": 24,
+        "generators": 6,
+        "backends": 2,
+        "toggle_profiles": 2,
+        "all_config_members_compared": 18
+      }
+    },
+    {
+      "id": "Q03",
+      "verdict": "PASS",
+      "evidence": {
+        "pure_queries": 192,
+        "query_allocations": 0,
+        "settings_text_bytes_per_case": 4096,
+        "input_unchanged": true
+      }
+    },
+    {
+      "id": "Q04",
+      "verdict": "PASS",
+      "evidence": {
+        "unknown_descriptor_rejected": true,
+        "old_factory_fallback_preserved": true
+      }
+    },
+    {
+      "id": "Q05",
+      "verdict": "PASS",
+      "evidence": {
+        "descriptor_bytes": 56,
+        "config_value_bytes": 24,
+        "new_owned_fields": 0,
+        "new_heap_owners": 0,
+        "new_queues_or_quotas": 0,
+        "automatic_value_extent_not_stack_peak": true
+      }
+    },
+    {
+      "id": "Q06",
+      "verdict": "PASS",
+      "evidence": "Five Release routes,canonical Release/provenance,42 independently checked references. Failed r1 compilation kept and resolved solely by fixture public-accessor correction in r2."
+    }
+  ],
+  "release_routes": {
+    "config": {
+      "status": "PASS_SHARED_ACTUAL_FACTORY_CONFIG_ONLY_QUEUED_DOMAIN_OPEN",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-queued-config-source",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r2\\config.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.2159592000025441
+      }
+    },
+    "generation": {
+      "status": "PASS_C04_ACTUAL_GENERATION_CREATOR_CONTEXTS",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-generation-context",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r2\\generation.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.4520341000024928
+      }
+    },
+    "coop-direct": {
+      "status": "PASS_COOPERATIVE_DIRECT_CREATOR_CONTEXT_ONLY",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-cooperative-direct",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r2\\coop-direct.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.3147106000033091
+      }
+    },
+    "coop-worker": {
+      "status": "PASS_COOPERATIVE_WORKER_CREATOR_CONTEXT_ONLY",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-cooperative-worker",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r2\\coop-worker.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.21586769999703392
+      }
+    },
+    "worker": {
+      "status": "PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--cooperative-terrain-worker-source",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r2\\worker.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.31975319999764906
+      }
+    }
+  },
+  "canonical_release": {
+    "command": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "exit_code": 0,
+    "seconds": 12.453870900004404
+  },
+  "scope_limit": "Only actual factory raw configuration is now exposed without allocating another pipeline. Captured settings defaults,content/stage/write extents,queued plan lifetime and full terrain/five-source union are not implemented or qualified by this receipt.",
+  "shared_factory_config_complete": true,
+  "queued_plan_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08 queued-plan domains: shared actual6 factory configuration builders are Release-accepted(24 real factory comparisons,all18 fields,192 allocation-free reads);do not repeat or construct preview pipelines. Next share actual stage-runner write-extent calculation with captured worker settings/content and resolved defaults/stage mask before enqueue,then bind planned footprint to real request/grid/physical lease and retain older output envelopes. Twelve real input entries,prewrite core and strict declared-output methods stay accepted. No passive getter may build/re-read producer configuration;unknown/stale/missing/overflow rejects qualification and retains data/work. Complete terrain predecessor+admitted union,T04-T06 lifecycle/controls,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance remain OPEN. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no audit restart."
+}

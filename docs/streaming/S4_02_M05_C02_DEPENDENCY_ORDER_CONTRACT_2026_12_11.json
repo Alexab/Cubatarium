@@ -1,0 +1,39 @@
+{
+  "status": "REGISTERED_BEFORE_NG01_DEPENDENCY_ORDER_CHANGES",
+  "path": "S4.02/A05/N14/M05/C02",
+  "baseline_head": "0e3471d31abc55b5b474bb6bb85187755226e9fa",
+  "scope": "NG01 R02 actual dependency and stale-light queue consumers:both sort keys,3 active-ring distance gates,dependency enqueue budget. Reuse shared signed-distance helper;preserve order,activation thresholds,admission/retirement and per-frame slots.",
+  "finite_checks": {
+    "order_keys": 13122,
+    "sorted_vectors": 18,
+    "budgets": 13,
+    "retained": "All previous signed repair/source/sea/block/numeric-ingress domains and original test bodies"
+  },
+  "targets": [
+    "terrain_mesh_dirty_seam_test",
+    "mesh_neighbor_policy_test",
+    "relight_install_planner_test",
+    "mark_relit_characterization_test",
+    "mark_relit_integration_test",
+    "focus_ingress_policy_test",
+    "frame_streaming_budget_test",
+    "visual_ready_for_ring_policy_test",
+    "sticky_overlay_remesh_policy_test"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_test": 1200,
+    "canonical_build": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-dependency-order-r1",
+  "gates": [
+    "Independent biased-unsigned distance oracle and complete sorted vectors with XYZ ties;focus enabled/disabled",
+    "Wide budget reference equals original mathematical clamp for all13 signed edge inputs",
+    "Exact source consumer replacements;rest of queue processing unchanged",
+    "All9 current Release routes,canonical provenance,independent reader,receipt/index/ledger/commit witness"
+  ],
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

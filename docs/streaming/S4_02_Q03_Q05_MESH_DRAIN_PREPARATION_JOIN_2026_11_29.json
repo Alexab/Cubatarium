@@ -1,0 +1,211 @@
+{
+  "schema": "s4.02.limit.q03-q05.mesh-drain-preparation-join.v1",
+  "date": "2026-11-29",
+  "status": "SCOPED_NATIVE_AND_RELEASE_PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_commit": "732fcb23b14903fdea0f88720600e41c9e4ccfdb",
+  "source_sha256": "d76fcbce63835fce096bd2eb3e0e6d2adcc1086b6f96727558112bf96c3cc91f",
+  "executable_sha256": "99a36d70e309c837e03a25760e8aedf24f8c1d46ae0182dd0f5d3f77aca21570",
+  "scope": "The completed ring, tracked jobs, original retry table and concurrent task allocation are observed under the existing owner and completion locks before preparation. Publication-thread geometry, waiting results, pending GPU host storage and capture-cache backing come from the same unchanged caller state. The verifier adds the certified preparation upper once.",
+  "excluded": "Independent worker scratch, queue backing outside the named owners, shared light volumes and catalogs, other worlds, driver/OS/CRT and unlisted retained data remain separate E11/E12 obligations.",
+  "release_fixture": {
+    "ready_results": 32,
+    "pending_task_count": 1,
+    "pending_task_bytes": 38680,
+    "retained_named_bytes": 414703,
+    "observed_preparation_peak": 219119,
+    "preparation_upper": 219695,
+    "joined_observed": 633822,
+    "joined_upper": 634398,
+    "refusal_prefixes": 111,
+    "release_checks_passed": 17,
+    "python_tests_passed": 55
+  },
+  "native": {
+    "process_id": 26816,
+    "samples": [
+      {
+        "sample": 1,
+        "frame_epoch": 0,
+        "take": 5,
+        "retained_named_bytes": 1381138,
+        "preparation_upper_bytes": 31239,
+        "joined_upper_bytes": 1412377,
+        "task_bytes": 270760,
+        "capture_cache_entries": 12
+      },
+      {
+        "sample": 2,
+        "frame_epoch": 0,
+        "take": 7,
+        "retained_named_bytes": 1691890,
+        "preparation_upper_bytes": 43719,
+        "joined_upper_bytes": 1735609,
+        "task_bytes": 0,
+        "capture_cache_entries": 12
+      },
+      {
+        "sample": 3,
+        "frame_epoch": 0,
+        "take": 3,
+        "retained_named_bytes": 2511609,
+        "preparation_upper_bytes": 18759,
+        "joined_upper_bytes": 2530368,
+        "task_bytes": 270760,
+        "capture_cache_entries": 22
+      },
+      {
+        "sample": 4,
+        "frame_epoch": 0,
+        "take": 7,
+        "retained_named_bytes": 2782874,
+        "preparation_upper_bytes": 43719,
+        "joined_upper_bytes": 2826593,
+        "task_bytes": 0,
+        "capture_cache_entries": 22
+      },
+      {
+        "sample": 5,
+        "frame_epoch": 60,
+        "take": 2,
+        "retained_named_bytes": 40533814,
+        "preparation_upper_bytes": 12519,
+        "joined_upper_bytes": 40546333,
+        "task_bytes": 0,
+        "capture_cache_entries": 442
+      },
+      {
+        "sample": 6,
+        "frame_epoch": 125,
+        "take": 1,
+        "retained_named_bytes": 39292591,
+        "preparation_upper_bytes": 6279,
+        "joined_upper_bytes": 39298870,
+        "task_bytes": 0,
+        "capture_cache_entries": 392
+      },
+      {
+        "sample": 7,
+        "frame_epoch": 192,
+        "take": 1,
+        "retained_named_bytes": 37340600,
+        "preparation_upper_bytes": 6279,
+        "joined_upper_bytes": 37346879,
+        "task_bytes": 0,
+        "capture_cache_entries": 340
+      },
+      {
+        "sample": 8,
+        "frame_epoch": 255,
+        "take": 1,
+        "retained_named_bytes": 38015613,
+        "preparation_upper_bytes": 6279,
+        "joined_upper_bytes": 38021892,
+        "task_bytes": 0,
+        "capture_cache_entries": 358
+      }
+    ],
+    "maximum_sampled_named_join_upper_bytes": 40546333,
+    "route_chunks": 19,
+    "verified_captures": 24,
+    "relocations_after_start": 0,
+    "aggregate": "UNTESTED",
+    "aggregate_limits": "Visual reference and an approved matched performance baseline remain unavailable for this frontier profile.",
+    "resource_sampling": {
+      "available": true,
+      "samples": 374,
+      "app_rss_mb_max": 654.50390625,
+      "observed_thread_count_max": 34,
+      "scope": "Observed working set, CPU and threads of this run. These observations supply neither a source cap nor matched performance acceptance."
+    },
+    "windows_process_memory_after_loop": {
+      "observed": true,
+      "peak_private_commit_bytes": 1474490368,
+      "peak_working_set_bytes": 687919104,
+      "private_commit_bytes": 1458966528,
+      "working_set_bytes": 664961024
+    }
+  },
+  "negative_controls": [
+    {
+      "control": "slot_request",
+      "status": "REJECTED",
+      "reason": "mesh drain preparation backing does not match the pre-move ring"
+    },
+    {
+      "control": "missing_ready_backing",
+      "status": "REJECTED",
+      "reason": "mesh drain preparation backing does not match the pre-move ring"
+    },
+    {
+      "control": "missing_retained_owner",
+      "status": "REJECTED",
+      "reason": "missing or unexpected mesh drain preparation owner fields"
+    },
+    {
+      "control": "receiver_table",
+      "status": "REJECTED",
+      "reason": "mesh drain preparation does not match the original retry table"
+    },
+    {
+      "control": "missing_task_allocator",
+      "status": "REJECTED",
+      "reason": "mesh drain preparation does not match retained main-thread owners"
+    },
+    {
+      "control": "repeated_sample",
+      "status": "REJECTED",
+      "reason": "invalid or duplicate mesh drain preparation identity"
+    }
+  ],
+  "artifacts": {
+    "provenance": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/provenance.json",
+      "sha256": "6f2e79c48ea80d2bce6f2301074b561205f521582e3052466cc634d1b4e8e920"
+    },
+    "desktop_build": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/release-desktop.log",
+      "sha256": "e13fb87f8549c1aa715f030328d0b3db010a16ed804ec631120aa598485033ac"
+    },
+    "test_build": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/final-target-build.log",
+      "sha256": "3a495eecf915e6e016a6eafb265469bc797c10aa31502172f5e1f05e66fe39e5"
+    },
+    "ctest": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/final-ctest.log",
+      "sha256": "0c6851637254f6967eefcc35f6b83b3a8127fc535f2b82b2963d1a10b72b5344"
+    },
+    "verifier_tests": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/verifier-tests.log",
+      "sha256": "f4a00de7ab6a2eb679a62d12796d48aae000e7a51e76f0b9c4a123fc334e523f"
+    },
+    "memory_replay": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/retained-phases.json",
+      "sha256": "ba9764cd859b30306779d241b16825576033ec9451fd9f17f79859116b5da025"
+    },
+    "native_negative_controls": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/native-negative-controls.json",
+      "sha256": "926175b89d787a5f532aff11f7c3cb88997b3fb09d2d649cef10a76fd8df49cc"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/frontier/route.json",
+      "sha256": "67aab6f63fde744c12528224e54828109541daa231dfebe810b373b9e04a6a62"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/frontier/flight_sim_report.json",
+      "sha256": "7643451dd1ec026f491ee41a53f8887831d5376baba82056c18be2c9c792e6c3"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/frontier/smoke-verdict.json",
+      "sha256": "20d9368e38bf73c749bfbb40f760788b0a654a092d748bc146fe6edc8e205d2b"
+    },
+    "runtime_resources": {
+      "path": "build/desktop-msvc/s4-mesh-drain-preparation-join/frontier/legacy-gates.json",
+      "sha256": "b330785c414aa31c4f654692fb83d4425400aaa2f3d0f2444aafb08a61c9d4d3"
+    }
+  },
+  "remaining": "Compose the named join with the remaining world and worker owners and alternate mesh/backend scratch. Complete the E11/E12 driver, process and original native, visual and performance matrix. Keep S4.02 and S0-S6 open."
+}

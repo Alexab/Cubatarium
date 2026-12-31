@@ -1,0 +1,30 @@
+{
+  "base": "ee8fb81b2",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GPU_PROGRESS_2026_12_13.json",
+    "sha256": "bb1dd0a61d1035cfec28e510cb9728f099b44a0a3ac1b48094a2e269bf334bcb",
+    "bytes": 7697
+  },
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W58_WINDOWS_GPU_MEMORY_CERTIFICATE_2026_11_26.json",
+    "sha256": "cd29ccab4f86975b3e81031e775a8722724bc60ef412520b9f80518c30d6efbd",
+    "bytes": 33372
+  },
+  "artifacts": "build\\desktop-msvc\\a09-w58-detach-r1",
+  "command": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1\n$b=\"build/desktop-msvc/a09-w58-detach-r1\"\ncmake --build build/desktop-msvc --config Release --target decor_mesh_integration_test --parallel 8 *> \"$b/test-build.log\"\nGet-Content \"$b/test-build.log\" -Tail 4\nif($LASTEXITCODE){exit 1}\n@'\nimport subprocess,pathlib,json\nb=pathlib.Path(\"build/desktop-msvc/a09-w58-detach-r1\")\nfor case in (\"original\",\"detach\",\"detach-repeat\",\"original-repeat\"):\n cmd=[\"build/desktop-msvc/Release/decor_mesh_integration_test.exe\",\"--windows-gpu-memory\"+(\"-detach\" if case.startswith(\"detach\") else \"\"),str(b/(case+\".json\"))]\n with (b/(case+\".log\")).open('xb') as f:\n  x=subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,timeout=120)\n print(case,x.returncode,flush=True)\n (b/(case+\".outcome.json\")).write_text(json.dumps(dict(command=cmd,exit=x.returncode)))\n if x.returncode not in (0,1) or not (b/(case+\".json\")).is_file():raise SystemExit(1)\n'@ | python -B -\nexit $LASTEXITCODE",
+  "timeout_seconds": [
+    1800,
+    120,
+    120,
+    120,
+    120
+  ],
+  "ownership": [
+    "64 MiB authored RGBA8 upload -> current GL texture -> framebuffer attachment and 2D binding -> pixel readback and finish -> scope deletion of FBO and texture -> GL finish -> context and window destruction -> same physical node and segment WDDM usage",
+    "W79 verifies context, names and repeat, but cannot attribute physical backing."
+  ],
+  "gates": [
+    "Original, explicit attachment and binding removal, explicit repeat, original repeat. Diagnostic only. Verify both deleted object names and both binding states. Preserve upload, threshold 16777216, 12 samples at 50 ms, adapter identity and original exit semantics.",
+    "Do not average or sum adapters. FAIL remains FAIL. If explicit detach does not resolve, stop GL teardown variants and retain provider gap."
+  ]
+}

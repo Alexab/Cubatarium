@@ -20,6 +20,9 @@ struct HotbarSlotView
   int hotkey{-1};
   float wear{0.f};
   bool broken{false};
+  std::string CountLabel;
+  InventoryEntryRef
+      Entry; // Read-only frame snapshot; includes instance contents.
 };
 
 class IUHotbarViewModel
@@ -27,6 +30,7 @@ class IUHotbarViewModel
 public:
   virtual ~IUHotbarViewModel() = default;
   virtual size_t GetBarCount() const = 0;
+  virtual size_t GetInventorySignature() const { return 0; }
   virtual std::array<HotbarSlotView, 10> GetBarSlots(size_t barIndex) const = 0;
   virtual size_t GetSelectedSlot(size_t barIndex) const = 0;
   virtual void SelectSlot(size_t barIndex, size_t slotIndex) = 0;

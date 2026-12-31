@@ -1,0 +1,111 @@
+{
+  "status": "PASS_A08_Q11_SEAL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q11_SEAL_2026_12_13.json",
+    "sha256": "1f43c43ea39808ddc0077151600c0e7f5b966bef838e57eb6c332de03dd58f35",
+    "bytes": 3040
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\verification.json",
+    "sha256": "aeb9618fdfc7391da3ada5845fdf34e92ae7dc071cdae632f393656c08c4379d",
+    "bytes": 4506
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a08_q11_seal.py",
+    "sha256": "48a77b57f1ac1d8e426e52a7e62de060dc621dd1a3bd8ae62ce6c8488b4a1252",
+    "bytes": 3382
+  },
+  "result": {
+    "seal": {
+      "prefixes": [
+        {
+          "kind": 0,
+          "prior": 0,
+          "refused": 2
+        },
+        {
+          "kind": 0,
+          "prior": 8,
+          "refused": 3
+        },
+        {
+          "kind": 1,
+          "prior": 0,
+          "refused": 3
+        },
+        {
+          "kind": 1,
+          "prior": 8,
+          "refused": 3
+        },
+        {
+          "kind": 2,
+          "prior": 0,
+          "refused": 4
+        },
+        {
+          "kind": 2,
+          "prior": 8,
+          "refused": 5
+        },
+        {
+          "kind": 3,
+          "prior": 0,
+          "refused": 1
+        },
+        {
+          "kind": 3,
+          "prior": 8,
+          "refused": 2
+        }
+      ],
+      "status": "PASS",
+      "storage": {
+        "after_clear": 24693,
+        "after_destruction": 0,
+        "allocations": 1420,
+        "deque_upper": 5120,
+        "duplicate_allocations": 0,
+        "intra_count": 128,
+        "intra_index": 12359,
+        "live_growth": 77429,
+        "peak_growth": 78409,
+        "seed_count": 512,
+        "seed_index": 28751,
+        "seed_list": 20520,
+        "shore_count": 128,
+        "shore_index": 12359,
+        "upper": 79109
+      }
+    },
+    "refusals": 23,
+    "repeat_identical": true,
+    "metadata": "PASS_K03_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION",
+    "overlap": {
+      "lanes": [
+        1,
+        1,
+        1,
+        1,
+        96,
+        1
+      ],
+      "upper": 24431
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\postcommit-witness.json",
+    "sha256": "d0ce3b0cbe3b99b5db3451fde5fc42a93b4ad4a1698b293f5191159393a068cb",
+    "bytes": 2966
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A08_Q11_SEAL"
+  },
+  "next_action": "S4.02 -> A08. Q12 face repair and overlay queues, then joint pressure, resume and retirement including actual Q11 ingress and drain on the changed Release. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "All three shore producers share the XZ queue operation. Failed insertions remove only newly created markers. Earlier requests retain FIFO position and can be upgraded with intra-column work.",
+    "The allocation prefix sweep covers four shapes with zero and eight predecessors. Retained hash and deque storage after clear is charged separately from destruction. The 128-column profile is fixture evidence only. Native ingress and joint limits remain pending."
+  ],
+  "A08_complete": false
+}

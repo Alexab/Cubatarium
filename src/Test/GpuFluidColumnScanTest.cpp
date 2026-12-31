@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 
 #include <cstdlib>
@@ -7,16 +8,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -36,9 +28,9 @@ int main()
   Expect(tops[1] == 1, "col1 top=1");
   Expect(tops[static_cast<size_t>(n)] == -1, "empty col top=-1");
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "gpu_fluid_column_scan_test: " << gFails << " failures\n";
+    std::cerr << "gpu_fluid_column_scan_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "gpu_fluid_column_scan_test: ok\n";

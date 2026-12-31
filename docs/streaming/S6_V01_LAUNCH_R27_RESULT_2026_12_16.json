@@ -1,0 +1,541 @@
+{
+  "status": "R27_CPU_STALE_REMOVAL_HEALTHY_PASS_EXPECTED_FAIL_RESTORED_PASS_AGGREGATE_UNTESTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R27_2026_12_16.json",
+    "sha256": "c3c517a2a03602256837b88b0a1ee8187d0569b35ac23c7e1b6bd995632fc830",
+    "bytes": 4484
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_stale_source.py",
+      "sha256": "a27869d94545e2c4c5724aa5da261475d74eafe7d81bb16d5be139b485176585",
+      "bytes": 3053
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_stale_evidence.py",
+      "sha256": "3837db7601d9ca1fb06a4f69a3d95f6616109c5370826c5e157afa2989322c5b",
+      "bytes": 5730
+    }
+  ],
+  "judge": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_stale_evidence.py"
+  ],
+  "timeout_seconds": 240,
+  "healthy": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\analysis.json",
+    "sha256": "dbc7e7700ca6cb1f260a73ba59e5316d400fa8ec2743c631007b9597ff99f972",
+    "bytes": 16498
+  },
+  "results": {
+    "one-fault": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\one-fault.json",
+        "sha256": "f7cf662a32be06544859ab4e8eb191947b9f858c4482f46383f5d41b6b8084b0",
+        "bytes": 11112
+      },
+      "identity": {
+        "source": "bf2e2175f50c2ba3cccec53ebf6650c7c602001168f0a1df547ab7e88e7b015b",
+        "exe": "0e217007fe6336a39a7b9c98e2e678eb430dc3479018cd0e5ee1a9f4d402df47"
+      },
+      "build": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\one-fault-build.log",
+        "sha256": "762f1d74fcae2169c285595cbf0c442b604d51569eb73b45e8a754ff364ad4ed",
+        "bytes": 16090
+      },
+      "run": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\one-fault.log",
+        "sha256": "c4b9d9cbd59b584f495cd8138067fc604597dcea586d40216ef38db26f3e508f",
+        "bytes": 4908
+      },
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "camera": {
+        "schema": "engine-source-camera-reference.v1",
+        "status": "FAIL",
+        "reason": "frame_bound_declared_source_transport",
+        "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance",
+        "action_frame": 792,
+        "counts": {
+          "before_samples": 792,
+          "before_ready": 792,
+          "before_source_effect_samples": 792,
+          "unordered_action_frame": 1,
+          "after_samples": 2824,
+          "after_ready": 2824,
+          "faults": 782
+        },
+        "faults": 782,
+        "expected_paints": 3617,
+        "world_epoch": 4,
+        "observed_paints": 3617,
+        "transitions": [],
+        "examples": [
+          {
+            "frame": 793,
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "expected": 9,
+            "actual": 11,
+            "sky": 0
+          },
+          {
+            "frame": 794,
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "expected": 9,
+            "actual": 11,
+            "sky": 0
+          },
+          {
+            "frame": 795,
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "expected": 9,
+            "actual": 11,
+            "sky": 0
+          },
+          {
+            "frame": 796,
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "expected": 9,
+            "actual": 11,
+            "sky": 0
+          },
+          {
+            "frame": 797,
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "expected": 9,
+            "actual": 11,
+            "sky": 0
+          },
+          {
+            "frame": 798,
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "expected": 9,
+            "actual": 11,
+            "sky": 0
+          },
+          {
+            "frame": 799,
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "expected": 9,
+            "actual": 11,
+            "sky": 0
+          },
+          {
+            "frame": 800,
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "expected": 9,
+            "actual": 11,
+            "sky": 0
+          }
+        ],
+        "missing_coverage": [
+          "source_contribution_after"
+        ]
+      },
+      "draw": "FAIL",
+      "reason": "missing_verified_source_camera_contract"
+    },
+    "exact-restored": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\exact-restored.json",
+        "sha256": "61648b49ef32b39ea5d942c6a1bff54c4571a6e7af69256a352d41fc33900584",
+        "bytes": 7795
+      },
+      "identity": {
+        "source": "97dd6c743ed3e2a0505c6c7e10968a6fc63b205a3f090d353f0bf265e8acaf04",
+        "exe": "6ab54346e2afc1ad7651a349ee16db41c66f8a4a93f256b572d9db42081b7a25"
+      },
+      "build": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\exact-restored-build.log",
+        "sha256": "9e75eeb0d416eac7ca714fe7cc2af249bf2d3261f44582fc2a0d6abbb60df70d",
+        "bytes": 16090
+      },
+      "run": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\exact-restored.log",
+        "sha256": "9b45b07652230d844c492189f5ca5d6a65dad2b85664b5f04eea3a1fd985b2c9",
+        "bytes": 4909
+      },
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "camera": {
+        "schema": "engine-source-camera-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_declared_source_transport",
+        "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance",
+        "action_frame": 963,
+        "counts": {
+          "before_samples": 963,
+          "before_ready": 963,
+          "before_source_effect_samples": 963,
+          "unordered_action_frame": 1,
+          "after_samples": 2740,
+          "after_ready": 2740,
+          "after_source_effect_samples": 744
+        },
+        "faults": 0,
+        "expected_paints": 3704,
+        "world_epoch": 4,
+        "observed_paints": 3704,
+        "transitions": [
+          {
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "before": [
+              11
+            ],
+            "after": [
+              9
+            ]
+          }
+        ],
+        "examples": [],
+        "missing_coverage": []
+      },
+      "draw": "PASS",
+      "reason": "frame_bound_source_hole_transport"
+    }
+  },
+  "independent": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\independent.json",
+    "sha256": "7859322151c1881caa51f90e0921044f66032610758777fa78521f163965fd73",
+    "bytes": 6587
+  },
+  "draw": {
+    "schema": "engine-source-hole-draw-reference.v1",
+    "status": "FAIL",
+    "reason": "frame_bound_source_hole_transport",
+    "scope": "One verified glowstone-to-AIR action: declared-voxel light transport, ordinary floor and five new hole faces, same-frame GPU binding and independently witnessed constant opaque normal-color RGB; no roof/wall/whole-screen/wet/transparency/backend/latency acceptance",
+    "action_frame": 792,
+    "world_epoch": 4,
+    "counts": {
+      "before": {
+        "rows": 1460,
+        "field_checked": 555,
+        "field_faults": 0,
+        "field_unjoined": 0,
+        "missing_bound": 0,
+        "source_effect": 186,
+        "rgb_checked": 537,
+        "rgb_faults": 0,
+        "unwitnessed": 0,
+        "geometry_faults": 0
+      },
+      "after": {
+        "rows": 13320,
+        "field_checked": 4102,
+        "field_faults": 217,
+        "field_unjoined": 0,
+        "missing_bound": 0,
+        "source_effect": 0,
+        "rgb_checked": 3487,
+        "rgb_faults": 211,
+        "unwitnessed": 0,
+        "geometry_faults": 0
+      }
+    },
+    "unordered_action_rows": 0,
+    "field_hole_faces": [],
+    "rgb_hole_faces": [],
+    "draw_sources": {
+      "before": {
+        "1": 555
+      },
+      "after": {
+        "1": 4102
+      }
+    },
+    "missing_coverage": [
+      "after_source_effect",
+      "after_gpu_hole_face_0",
+      "after_gpu_hole_face_1",
+      "after_gpu_hole_face_2",
+      "after_gpu_hole_face_3",
+      "after_gpu_hole_face_4",
+      "after_rgb_hole_face_0",
+      "after_rgb_hole_face_1",
+      "after_rgb_hole_face_2",
+      "after_rgb_hole_face_3",
+      "after_rgb_hole_face_4"
+    ],
+    "examples": [
+      {
+        "frame": 3599,
+        "solid": [
+          21,
+          -49,
+          42
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 9.762560869729343,
+        "actual_depth": 9.76247,
+        "expected_packed": 32,
+        "actual_packed": 64,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": false
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          20,
+          -49,
+          42
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 10.025378086978096,
+        "actual_depth": 10.0253,
+        "expected_packed": 16,
+        "actual_packed": 48,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": false
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          21,
+          -49,
+          46
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 6.4824082816011765,
+        "actual_depth": 6.4824,
+        "expected_packed": 96,
+        "actual_packed": 128,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          20,
+          -49,
+          46
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 6.678039744949253,
+        "actual_depth": 6.67803,
+        "expected_packed": 80,
+        "actual_packed": 112,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          22,
+          -49,
+          48
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 4.999800229671437,
+        "actual_depth": 4.9998,
+        "expected_packed": 144,
+        "actual_packed": 176,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          22,
+          -49,
+          48
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 4.998589061165166,
+        "actual_depth": 4.99858,
+        "expected_packed": 144,
+        "actual_packed": 176,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          21,
+          -49,
+          48
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 5.149542895600727,
+        "actual_depth": 5.14954,
+        "expected_packed": 128,
+        "actual_packed": 160,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          20,
+          -49,
+          48
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 5.44000471178198,
+        "actual_depth": 5.43999,
+        "expected_packed": 112,
+        "actual_packed": 144,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          22,
+          -49,
+          49
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 4.309437927897204,
+        "actual_depth": 4.30943,
+        "expected_packed": 160,
+        "actual_packed": 192,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          22,
+          -49,
+          49
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 4.308514182900554,
+        "actual_depth": 4.3085,
+        "expected_packed": 160,
+        "actual_packed": 192,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          21,
+          -49,
+          49
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 4.424712142209448,
+        "actual_depth": 4.4247,
+        "expected_packed": 144,
+        "actual_packed": 176,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      },
+      {
+        "frame": 3599,
+        "solid": [
+          20,
+          -49,
+          49
+        ],
+        "face": 4,
+        "hole": false,
+        "expected_depth": 4.64926473231942,
+        "actual_depth": 4.64924,
+        "expected_packed": 128,
+        "actual_packed": 160,
+        "geometry_ok": true,
+        "field_fault": true,
+        "rgb_fault": true
+      }
+    ]
+  },
+  "stale_match": {
+    "camera": 782,
+    "field": 217,
+    "rgb_checked": 217,
+    "hole_faces": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "restored_source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+    "sha256": "97dd6c743ed3e2a0505c6c7e10968a6fc63b205a3f090d353f0bf265e8acaf04",
+    "bytes": 32933
+  },
+  "scope": "R26 healthy independently replayed. Native CPU Full direct one temporary source edit restored byte for byte. Relinked executable hash differs. Both smoke exits 2, visual/performance UNTESTED. Standard draw gate refused failed camera. Independent raw records show missing positive source and face matches on fault only, retained as failures. All changed bound samples and both RGB samples per hit match residual emitter including five hole faces. No aggregate matrix or performance acceptance."
+}

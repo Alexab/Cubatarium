@@ -2,7 +2,7 @@
 #define CONTENT_TYPE_REGISTRY_H
 
 #include "Content/ContentType.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include <unordered_map>
 #include <vector>
 
@@ -29,6 +29,8 @@ public:
   std::string GetTypeDisplayName(const std::string &typeId) const override;
   std::vector<CatalogEntry>
   GetEntries(ContentKind kind, const std::string &typeId) const override;
+  const std::vector<CatalogEntry> &GetEntriesView(ContentKind kind,
+                                                 const std::string &typeId) const;
 
 private:
   void EnsureDefaultTypes();

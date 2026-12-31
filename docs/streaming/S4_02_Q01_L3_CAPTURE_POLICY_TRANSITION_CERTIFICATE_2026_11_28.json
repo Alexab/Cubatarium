@@ -1,0 +1,298 @@
+{
+  "build": {
+    "path": "build/desktop-msvc/s4-capture-policy-verified/provenance.json",
+    "sha256": "cf31df798fb8456ff15343f9b04c3f1c59027a43d29217fa5f952d660387ee70"
+  },
+  "completed_packages": 23,
+  "date": "2026-11-28",
+  "executable_sha256": "edf05bf1339f8ea3798b6edc1367ae1556fbdcc65f21f24dd27e059e0c44b066",
+  "fixed": {
+    "allocation_scope": "Observed ordinary allocation attempts in the targeted captured/returned/worker fixtures. Peak live bytes for a production policy switch are open.",
+    "cutoff_count": 134,
+    "cutoffs": [
+      {
+        "attempts": 30,
+        "target": "baked",
+        "worker_completion": false
+      },
+      {
+        "attempts": 37,
+        "target": "baked",
+        "worker_completion": true
+      },
+      {
+        "attempts": 30,
+        "target": "physical",
+        "worker_completion": false
+      },
+      {
+        "attempts": 37,
+        "target": "physical",
+        "worker_completion": true
+      }
+    ],
+    "fixture": {
+      "path": "build/desktop-msvc/s4-capture-policy-verified/fixture.log",
+      "sha256": "176eb0cc471581a7640119e675f5a18f3271b304a87778bff2a0aa4017fe43d1"
+    },
+    "ownership": [
+      "capture policy generation",
+      "immutable capture store",
+      "pending capture coordinates and age",
+      "cache-returned completion",
+      "worker completion and active source",
+      "previous Dirty lane and age"
+    ],
+    "recovery": "A regular zero-budget drain retires the old generation after staging one replacement per resident coordinate. A repeated drain preserves the deduplicated backlog.",
+    "status": "PASS"
+  },
+  "fixed_commit": "0f69f3a64",
+  "native": {
+    "flat": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/flat/smoke-verdict.json",
+          "sha256": "7aaab98a27ce006be07a728e174eb926a2e7f785c366e5908ca19974aa35a76b"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/flat/scoped-profile.json",
+          "sha256": "a5e51d57697f839c35ec74b3aa76adf5bf25875970bcfd2199f8800033c6eb2f"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/flat/desktop-normal-shutdown.json",
+          "sha256": "85ae2236607d4dbf09b1dd5799f0d20b94422b5fee84fd4097d828e21fd7182d"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/flat/flight_sim_report.json",
+          "sha256": "553269545035ad5c728f11c04253807178aeeb88ff5cf1d95a6663bcbe76cba1"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/flat/terrain-save-probe/report.json",
+          "sha256": "2aacc15b4da910bb5602687654369f2dd75bab68b39b330f4e1138df9a5d4768"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "generation_shutdown": "PASS",
+        "normal_shutdown": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS"
+      },
+      "other_required_components": {
+        "inspection": "UNTESTED",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "save_error_ui": "UNTESTED",
+        "terrain_save_failure": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "relocations_after_start": 0
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "generation_shutdown"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "runner_exit": 2
+      }
+    },
+    "frontier": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/frontier/smoke-verdict.json",
+          "sha256": "b033b759ea73a3317ba622a169a6b25eb76bdd7a5c5ba74d188b1bb643cf7dab"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/frontier/scoped-profile.json",
+          "sha256": "58cf44f6e0fda8987c9d7bdd8a489ea97719114cac58fe77abac1eea8ae161ca"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/frontier/desktop-normal-shutdown.json",
+          "sha256": "a24cb130b1a4e6af9f7cd43f3bd73744b737d63b440abc45abed0d2e540dd779"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/frontier/flight_sim_report.json",
+          "sha256": "1a6c4c8b298438e71f741101b0c44c1d5235e074846e70c028740b8671ed6136"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/frontier/diagnostic_bot.jsonl",
+          "sha256": "b282bf92fbe530010c2984d0940a750045995516ab24b331b02d117299b379c7"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/frontier/ordered-route-path-evidence.json",
+          "sha256": "8ca6db1f31a576927b106e877b9e1e29cff9080bde16f9ba54171c08ec4062a1"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "normal_shutdown": "PASS",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS"
+      },
+      "other_required_components": {
+        "performance": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "external_position_assignments_after_start": 0,
+        "relocations_after_start": 0,
+        "rider_carry_position_assignments_after_start": 0,
+        "route_trace_samples": 434
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "captures": 24,
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "route",
+          "inspection",
+          "route_path"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "route": 19,
+        "runner_exit": 2
+      }
+    },
+    "synchronous": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/synchronous/smoke-verdict.json",
+          "sha256": "6f786a54c4d10694a747cfa895ca6546b1b12c5ceacce9e36e642cabb4dd6ab3"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/synchronous/scoped-profile.json",
+          "sha256": "382f4015b927ad07b09cf530d90234b99452981b7074872e5b1c5b44d5cd0922"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/synchronous/desktop-normal-shutdown.json",
+          "sha256": "41c819a3cf7c7e608601d1c0a7a8cc1a6cc4ef68963cd64619636a1f5d7d5a68"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/synchronous/flight_sim_report.json",
+          "sha256": "f27d7f77d4b6841cfac602ca8819dbfb1e35e937cecd453fc375317244e176ac"
+        },
+        {
+          "path": "build/desktop-msvc/s4-capture-policy-verified/synchronous/movement_diagnostics.json",
+          "sha256": "fb68a757d6f181bd1eb80411325dc4153e2c80d3f545a37622a371217c2ad5aa"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "normal_shutdown": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "synchronous_meshing": "PASS"
+      },
+      "other_required_components": {
+        "inspection": "UNTESTED",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "async_samples": 0,
+        "relocations_after_start": 0,
+        "synchronous_samples": 611
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "synchronous_meshing"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "runner_exit": 2
+      }
+    }
+  },
+  "negative_control": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-capture-policy-baseline/fixture.log",
+      "sha256": "39b3f57d98ca71e088838e57fbd8c9fcb0ce064a786a4b9d08ca5789da9b2ce8"
+    },
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--capture-policy-refusal-baseline"
+    ],
+    "policy_advanced": true,
+    "previous_capture_lost": true,
+    "retry_missing": true,
+    "source": "85bffd65f engine with controlled allocation-refusal fixture",
+    "status": "STRANDED_REBUILD_REPRODUCED"
+  },
+  "package_status": "OPEN",
+  "release_test_executable": {
+    "path": "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+    "sha256": "19806ef221a019fbd4a0bb09e6011f5a7a04229e89c88bd322e91eafc24c22e5"
+  },
+  "remaining": [
+    "Inject refusal at the staged GPU transfer and lighting dependency boundaries, including configuration entry before capture policy is selected.",
+    "Measure peak overlap of live and staged Dirty backing and completed worker results in the full E11/E12 memory composition.",
+    "Complete the original visual, backend, performance, process-memory and native matrix."
+  ],
+  "schema": "s4.02.q01.l3.capture-policy-transition.v1",
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-capture-policy-verified/cpu-ctest.log",
+      "sha256": "77db34912f03881f5fea152b59a0d785c9953553d82a3052bb044fa5bc3c5b23"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-capture-policy-verified/gl-ctest.log",
+      "sha256": "0454ce832848a2bebb570d440b49933ec3db5c7d7436e8ab8544b6fb6fa5353d"
+    }
+  },
+  "source_base_sha": "85bffd65fe77a98c008b099f1fb002b7a225ba3f",
+  "source_sha256": "30a7b0330043197935fb3f49002c55c2344a007ac963be770b7bc1dd2d128671",
+  "status": "PASS",
+  "total_packages": 42,
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+}

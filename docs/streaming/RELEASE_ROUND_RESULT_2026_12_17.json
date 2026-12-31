@@ -1,0 +1,498 @@
+{
+  "status": "ROUND_IN_PROGRESS_RELEASE_OPEN",
+  "contract": {
+    "path": "docs/streaming/RELEASE_ROUND_2026_12_17.json",
+    "sha256": "26bded2dba44096277637914f6fbdd7b9015ab441fe065d634bea413e69572d6"
+  },
+  "earlier": {
+    "path": "docs/streaming/R2_GROUND_FAST_RESULT_2026_12_17.json",
+    "sha256": "b5fac37bfaf3e6c7c7db46b6bfabb873038f79adc3ac04e9a814b0d7a984e295"
+  },
+  "binary": {
+    "path": "build/desktop-msvc/release-round-17/Cubatarium.exe",
+    "sha256": "1892c26adabe1630b7e6a5c58065e194573c5db01e64cf26afc09de92566a5a0"
+  },
+  "provenance": {
+    "path": "build/desktop-msvc/release-round-17/release-provenance.json",
+    "sha256": "a08128fd25e00d6f06910cbff66a18197799126846ff9700b8e91149d970d305"
+  },
+  "inputs": [
+    {
+      "path": "src/App/Platform/WindowManager.cpp",
+      "sha256": "06730fa6db188adb906d0a598c8d5d34c4ba8785298f3066750889b0b3ba24dd"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "dcc765c2c2af0aa8f658d77ed66866e12d0f28cf12fc434943c867b555f5c342"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "72a1bc4bb4ed8bb20c87d6e96d4bd5f2e7458b19b2f91b7bc19077a2f009c3f3"
+    }
+  ],
+  "unchanged_sources": true,
+  "restored": true,
+  "results": [
+    {
+      "name": "water-gpu",
+      "start": "2026-12-17T15:04:37.093063",
+      "exit": 1,
+      "seconds": 170.29,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/water-gpu.log",
+        "sha256": "fd232483e483ad6842eda7784ddc9a9cf52692ac0b9d6f7775d53e1c1164aaa1"
+      },
+      "verdict": "FAIL",
+      "components": {
+        "runtime": "PASS",
+        "route": "FAIL",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "FAIL",
+        "fixture": "PASS",
+        "fixture_opaque_depth": "PASS",
+        "fixture_air_light_service": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "vertical": {
+        "status": "PASS",
+        "reason": "transition_observations",
+        "phases": [
+          {
+            "wet": true,
+            "time": 5.00539,
+            "y": -58.88
+          },
+          {
+            "wet": false,
+            "time": 20.4529,
+            "y": -46.6899
+          },
+          {
+            "wet": true,
+            "time": 35.8441,
+            "y": -49.8896
+          },
+          {
+            "wet": false,
+            "time": 50.5899,
+            "y": -45.0899
+          }
+        ],
+        "captures": 52,
+        "directions": [
+          "down",
+          "up"
+        ]
+      },
+      "reasons": {
+        "route": "insufficient_travel",
+        "route_path": "route_excursion_too_short"
+      },
+      "inspection": 52,
+      "evidence": [
+        {
+          "path": "build/desktop-msvc/release-round-17/water-gpu/smoke-verdict.json",
+          "sha256": "4118286eb3cf123e59e46455f44b489b5e5c7a4ab016a8d3e664a0de23b36836"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-gpu/route.json",
+          "sha256": "bc9f2f6935e3194b557e1e78f940d997c2597a1f79ba649775a55fb98c6fa89f"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-gpu/flight_sim_report.json",
+          "sha256": "62f96552f66940f42a219c1d669fbc321eae6e27e25c2a9762063db39e3774a7"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-gpu/desktop-normal-shutdown.json",
+          "sha256": "ac2b30e935ea53976f421dbfdd9c79b4f5919a7fecf4f764f19ede69fcd36fc3"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-gpu/diagnostic_bot.jsonl",
+          "sha256": "cba46210f95be0377480b9e5882e5a541a457df48fc54cad06343a6f02f75c32"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-gpu/legacy-gates.json",
+          "sha256": "a44cf028c926b79f2e37d5f57369fabf6da3730e287bc1ef0b22e4e1b6cd0441"
+        }
+      ]
+    },
+    {
+      "name": "water-cpu",
+      "start": "2026-12-17T15:07:28.242026",
+      "exit": 1,
+      "seconds": 171.73,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/water-cpu.log",
+        "sha256": "e18f12474fb01e0ef75d5896c463c057b61324633d758912460818d7c1d4bddf"
+      },
+      "verdict": "FAIL",
+      "components": {
+        "runtime": "PASS",
+        "route": "FAIL",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "FAIL",
+        "fixture": "PASS",
+        "fixture_opaque_depth": "PASS",
+        "fixture_air_light_service": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "vertical": {
+        "status": "PASS",
+        "reason": "transition_observations",
+        "phases": [
+          {
+            "wet": true,
+            "time": 5.01087,
+            "y": -58.88
+          },
+          {
+            "wet": false,
+            "time": 20.8105,
+            "y": -46.8108
+          },
+          {
+            "wet": true,
+            "time": 36.4639,
+            "y": -49.8107
+          },
+          {
+            "wet": false,
+            "time": 51.7886,
+            "y": -45.1107
+          }
+        ],
+        "captures": 52,
+        "directions": [
+          "down",
+          "up"
+        ]
+      },
+      "reasons": {
+        "route": "insufficient_travel",
+        "route_path": "route_excursion_too_short"
+      },
+      "inspection": 52,
+      "evidence": [
+        {
+          "path": "build/desktop-msvc/release-round-17/water-cpu/smoke-verdict.json",
+          "sha256": "d0fa06bb417bea473c18cb1fa910e4d0e773835e610de17f2981b991aa602ae3"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-cpu/route.json",
+          "sha256": "491bf7bb71356cbf5f13e0bb6157ede87e4dd4e927492010248409a813be76c0"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-cpu/flight_sim_report.json",
+          "sha256": "61e48a8b50ec0d073f96149a5e03be3caaf76cf27b8e44f8d5d2f96ea55d891f"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-cpu/desktop-normal-shutdown.json",
+          "sha256": "2b8f337aff657b3d1ff47504721f8e6f107c1feba650efc009cef6b96cd006db"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-cpu/diagnostic_bot.jsonl",
+          "sha256": "02699d8263d61c6b4ee3803d78afda6ecb6223864e59ba3bd11178332de23817"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/water-cpu/legacy-gates.json",
+          "sha256": "216b3e7320f02eeaa634322dd1673a49696b760ac5844e5e1b1f4c72e0a9087f"
+        }
+      ]
+    },
+    {
+      "name": "save-ui",
+      "start": "2026-12-17T15:10:20.887256",
+      "exit": 1,
+      "seconds": 15.48,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/save-ui.log",
+        "sha256": "7c8fe78c60b846dee0fac0100739adf1207f53e1824244427092210000c5700b"
+      },
+      "verdict": "FAIL",
+      "components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "terrain_save_failure": "FAIL",
+        "save_error_ui": "PASS",
+        "normal_shutdown": "PASS"
+      },
+      "reasons": {
+        "terrain_save_failure": "failed_native_probe_report"
+      },
+      "inspection": null,
+      "evidence": [
+        {
+          "path": "build/desktop-msvc/release-round-17/save-ui/smoke-verdict.json",
+          "sha256": "3d428a9c9e916d2ecf23f62875e04f4a4fee3bbecf817a09aa87a7dcabc0023a"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/save-ui/route.json",
+          "sha256": "8d2cfe2bec69d5f852c8fa77c6eb67d76ca4d7d6b89c3ca39332c73c16630527"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/save-ui/flight_sim_report.json",
+          "sha256": "125d31c0fc8328ba826f82582a7095e41f5b83533d9f9921047facceeca4ac6a"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/save-ui/desktop-normal-shutdown.json",
+          "sha256": "9e59cd373e0742b9452b79be1b27d83b0971f0fd01baa784073a933037365649"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/save-ui/diagnostic_bot.jsonl",
+          "sha256": "89594f1291f6f31fff850aac4efbadaa533774e1df3b1528965e296564f07a90"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/save-ui/legacy-gates.json",
+          "sha256": "3b3a2a0a1fb978256a1083f5cff1b34009af3654bce7138f9a12c23f10a8a9a4"
+        }
+      ]
+    },
+    {
+      "name": "timing-unit",
+      "start": "2026-12-17T15:10:37.275168",
+      "exit": 0,
+      "seconds": 0.12,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/timing-unit.log",
+        "sha256": "4a203f958ef9d765ff1f89816631e1bdf553b4acf1d56449f1d10ad92bb46ff3"
+      }
+    },
+    {
+      "name": "play1",
+      "start": "2026-12-17T15:10:38.337058",
+      "exit": 2,
+      "seconds": 205.58,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/play1.log",
+        "sha256": "e4f89a25566cab054ea92e08df74484a96b0f853893fb915cbb3d6584ddd6dfc"
+      },
+      "verdict": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "reasons": {},
+      "inspection": 24,
+      "evidence": [
+        {
+          "path": "build/desktop-msvc/release-round-17/play1/smoke-verdict.json",
+          "sha256": "50b45accf0aeb5fc0f3edf46a25a9b0ed032ad664e3e256748154aed9d7c9c04"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play1/route.json",
+          "sha256": "9cca5f91f0010e1c61da35d37ad697c665b904dbdfa1b11859ab60e2522d9f37"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play1/flight_sim_report.json",
+          "sha256": "cbfb86a5e3f4e1bfc4388031fb667862ebef1b184c12ba45f46ab72b870ec37a"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play1/desktop-normal-shutdown.json",
+          "sha256": "9ecf62a12b95e3c903621ba8a1f790c41a46616923d1702a07c8b9d2d1945218"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play1/diagnostic_bot.jsonl",
+          "sha256": "e6bff7df20732bd6656e8ccb8649ae69e613c1a23667adb4d3b2656135c0ef33"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play1/legacy-gates.json",
+          "sha256": "ee560e8a12070baf80b404ffff772e75c4def40b97c84176494f92c06fe2749d"
+        }
+      ]
+    },
+    {
+      "name": "play2",
+      "start": "2026-12-17T15:14:04.709766",
+      "exit": 2,
+      "seconds": 203.6,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/play2.log",
+        "sha256": "5362f91f7a0c349a16aa87b30000597bfea8447d12d59fc5b06518f398c5cd5e"
+      },
+      "verdict": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "reasons": {},
+      "inspection": 24,
+      "evidence": [
+        {
+          "path": "build/desktop-msvc/release-round-17/play2/smoke-verdict.json",
+          "sha256": "0f1dc7d626bd496104ece0815e3d097560323eec37ecef6fdd86e84ed0b78747"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play2/route.json",
+          "sha256": "3df5224fb2ad152464d503b79f789d203e11fd523e5a4eb760d995360511a390"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play2/flight_sim_report.json",
+          "sha256": "99bee7d099c9ecc20f25853dc6ad318d680184bf32896c9153ea2c5bf4ab9d18"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play2/desktop-normal-shutdown.json",
+          "sha256": "7917249c7754c41a04ddee1986a1903ea3a816dd430c9c3c7e7f2985bfe30323"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play2/diagnostic_bot.jsonl",
+          "sha256": "c227e3a531a528bfe124ab5257b008f1e41ff23591b20e756283c5e37132822d"
+        },
+        {
+          "path": "build/desktop-msvc/release-round-17/play2/legacy-gates.json",
+          "sha256": "8285e39e62023ad8ed434a3522707a3e6730d4626bbf92f0d8c4a0a9666aa6cb"
+        }
+      ]
+    },
+    {
+      "name": "pair",
+      "start": "2026-12-17T15:17:29.090126",
+      "exit": 0,
+      "seconds": 0.37,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/pair.log",
+        "sha256": "0496036ca7ac74e31d58da624490ebc9e687273e45d0fb9be5ddd7f22d16f0f6"
+      }
+    },
+    {
+      "name": "release-targets",
+      "start": "2026-12-17T15:17:30.250359",
+      "exit": 0,
+      "seconds": 284.41,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/release-targets.log",
+        "sha256": "276221b85c8ae9939a06fee0e5c9f8fc37b347c9dc5daf05ef7635bf997a9a83"
+      }
+    },
+    {
+      "name": "ctest",
+      "start": "2026-12-17T15:22:15.421709",
+      "exit": 0,
+      "seconds": 46.99,
+      "log": {
+        "path": "build/desktop-msvc/release-round-17/ctest.log",
+        "sha256": "7751a24dfc498b7d717b53fc3049a37133dd2f818581af0c8e0dc1bdd138a503"
+      }
+    }
+  ],
+  "passed": 195,
+  "selected": 195,
+  "not_passed": [],
+  "rc16_passed": 181,
+  "timing": {
+    "path": "build/desktop-msvc/release-round-17/timing-result.json",
+    "sha256": "f895b6363702f234ec3b02e4fe494b35c8d3177c1b664717693e42379ec4acb3"
+  },
+  "motion": [
+    {
+      "fps": 33.82573459561694,
+      "median_ms": 26.9973,
+      "p95_ms": 52.284,
+      "max_ms": 247.4542,
+      "frames": 1803,
+      "over_100_ms": 6,
+      "stutter_review": true
+    },
+    {
+      "fps": 35.46342878495625,
+      "median_ms": 26.0382,
+      "p95_ms": 48.3012,
+      "max_ms": 226.2949,
+      "frames": 1877,
+      "over_100_ms": 2,
+      "stutter_review": false
+    }
+  ],
+  "preflight": {
+    "scope": "R8 input preflight only. No package or release decision. Recheck final candidate tree and version.",
+    "instructions": {
+      "path": "packaging/windows/installer/prepare-installer.ps1",
+      "sha256": "14b89fb25ea44e4714066cd3451dd7f123b8fa1b6198943e373dbc4f03018ecd"
+    },
+    "version": "inline constexpr const char* kCubatariumVersion = \"0.0.4.1-codex-engine-streaming-remediation2-c4914ac-dirty\";",
+    "runtime": {
+      "content/worldgen_refs.json": true,
+      "content/types.json": true,
+      "shaders/vshader_greedy.glsl": true,
+      "shaders/vshader_cross_instanced.glsl": true,
+      "prefabs": true,
+      "models": true,
+      "objects": true,
+      "resource_packs": true,
+      "fonts": true,
+      "icon.png": true,
+      "Cubatarium.exe": true
+    },
+    "repository": {
+      "config.json.example": true,
+      "THIRD_PARTY_NOTICES.md": true,
+      "LICENSE": true
+    },
+    "runtime_pack_count": 49,
+    "test_only_count": 28,
+    "missing_packs": [],
+    "repository_pack_names": [
+      "_example_creature_demo",
+      "cubatarium_cc0_base",
+      "cubatarium_geology_cc0",
+      "cubatarium_worldgen_cc0",
+      "cubatarium_worldgen_photo64_cc0",
+      "goncalo_patterns_16",
+      "kenney_pattern_lines_16",
+      "kenney_pattern_pixel_16",
+      "kenney_voxel_128",
+      "kenney_voxel_16",
+      "minetest_default_16",
+      "oga_mc_inspired_16",
+      "programmer_art_16",
+      "refi_textures_16",
+      "sbs_sandbox_terrain_16",
+      "seamless_patterns_16",
+      "snez_16",
+      "too_many_stones_16"
+    ],
+    "extra_non_smoke": [
+      "cubatarium_minetest_reference_qa",
+      "cubatarium_worldgen_cc0_perf_opaque_leaves"
+    ],
+    "omit": [
+      "worlds",
+      "logs",
+      "cache",
+      ".placeholder_cache",
+      "bin/config.json",
+      "EngineSmoke_*",
+      "minecraft_legacy_16"
+    ],
+    "note": "Source licensed packs only. Use example or clean factory config. No test-generated packs or personal settings. Stamp clean version before packaging."
+  },
+  "pending": "R5 five menu returns and R6 save/reopen on existing and new worlds. Then review all flagged observations, image coverage and missing cases together. First pass only, no RC acceptance or packaging release."
+}

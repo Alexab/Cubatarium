@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockDigRules.h"
 
@@ -5,14 +6,7 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "block_hardness_parse_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"block_hardness_parse_test"};
 
 int main()
 {

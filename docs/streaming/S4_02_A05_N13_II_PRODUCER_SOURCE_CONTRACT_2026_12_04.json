@@ -1,0 +1,31 @@
+{
+  "schema":"s4.02.a05.n13-ii-producer-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"311cb1d9386004f66fc2d6d4080a0271454e98ce",
+  "scope":"Original N13 E04 actual prefab writers and E05 actual physics/material producers. E06 real streaming/nonstreaming/cooperative handoff and E07/E08 full N13 remain mandatory. N13.I E01-E03 accepted at pinned source;requalify unchanged common source at final source. No full N/default18/process/S0-S6 acceptance.",
+  "cases":[
+    {"id":"P1","gate":"Actual UObjectLibrary load,immutable held old signed-wide prefab,live PlaceObjectAt with3 known signed horizontal destinations. Actual before-allocation hook sees declaration before owner creation. Reload library with different extent,place new definition,preserve/reuse old snapshot and all earlier data;skipOccupied is a true no-op."},
+    {"id":"P2","gate":"Actual explicit same-world,foreign-world and no-op ObjectVoxelWriter callbacks. Only actual destination manager gains declarations;foreign source rejects at nominal caller manager,nominal caller data/source unchanged. Placement stats alone never establish an actual destination."},
+    {"id":"P3","gate":"Actual BreakUnsupportedBlocksAbove removes3 decor cells,stops at structural solid,preserves solid and horizontal owner;creation declarations unchanged and old content source stale."},
+    {"id":"P4","gate":"All3 actual first/second/third cold prefab allocation refusal prefixes preserve installed prefix and conservative declaration;retry installs exact intended coordinates with bounded upper4 for3 columns. No manual replacement output/source injection."},
+    {"id":"P5","gate":"Both real definition/registry falling-rule overloads cross Y=0 into a cold lower slice,observe declaration before allocation,and respect floor/no-op. Actual preallocation refusal must preserve original falling block;retry installs exactly one lower block without losing original intent. First run records actual behavior;any demonstrated loss requires producer fix before acceptance."},
+    {"id":"P6","gate":"Actual fluid fill rejects missing geometry,including decoded AIR-only owner;loaded AIR/decor/solid/liquid/permeable transitions preserve fluid kind,decor identity and solid-clearing semantics without new creation declarations. Real AIR materialization remains bounded."},
+    {"id":"P7","gate":"Actual water/lava material reactions reject cold contact cells;after real decoded AIR install/materialization react only in loaded contact. Shadow/no-op controls do not write. Fire conversion and packed fluid clearing preserve actual semantics;creation bound and stale-content association remain correct."},
+    {"id":"P8","gate":"Eight passive actual producer source queries allocate0 and preserve strong owners. Fresh original N13.I common source and four original prefab/falling/fluid/material regression executables at final frozen source. No history peak or output census as production proof."},
+    {"id":"P9","gate":"Independent raw-report/source/executable/expected-control/restoration and immutable historical FAIL verification. Any demonstrated falling data-loss baseline remains FAIL;corrected production behavior must pass both overloads without weakening cases."},
+    {"id":"P10","gate":"Scoped E04/E05 receipt->index/ledger/plan->local commit->committed witness. At most N13 becomes5/8,phases remain1/3 until E06,original A05 stays12/32/P2 4/8. Preserve35/42 packages,23 cards and all original S0-S6 requirements."}
+  ],
+  "commands":[
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test object_placement_mode_test falling_blocks_stability_test fluid_fill_policy_test material_reaction_rules_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-direct-producer-source <fresh-report>",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-creation-source <fresh-report>",
+    "build/desktop-msvc/Release/object_placement_mode_test.exe",
+    "build/desktop-msvc/Release/falling_blocks_stability_test.exe",
+    "build/desktop-msvc/Release/fluid_fill_policy_test.exe",
+    "build/desktop-msvc/Release/material_reaction_rules_test.exe"
+  ],
+  "timeouts_seconds":{"each_build":1200,"each_test":1200,"independent_reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r1 then append-only changed-source attempts;freeze/build/raw/terminal/independent/checkpoint/commit witness. Baseline failure,if any,is preserved before code changes.",
+  "preserved":"Common creation declarations are an actual producer contribution since clear,not a configured global cap or proof of arbitrary pending prefab/callback/physics input ownership. E06/N15/N16 must qualify actual intervals and union/default admission. E07 current canonical/native/full original routes and E08 full N13 mandatory. No new tolerances,audit restart,W81/OS scan or agents. Release only,source frozen during checks,build/native/GL serial;full S0-S6 remains active."
+}

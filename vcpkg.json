@@ -1,6 +1,7 @@
 {
   "name": "cubatarium",
   "version-string": "0.0.1",
+  "builtin-baseline": "aa51188912cc6622d21fef9663697914f94e2855",
   "dependencies": [
     "glfw3",
     "glew",

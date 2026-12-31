@@ -1,0 +1,430 @@
+{
+  "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_2026_12_12.json",
+    "sha256": "5a662c0778592517222d20aea9fa7e5421349b158bc68736957f7cfbee050d46",
+    "bytes": 25081
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\verification.json",
+    "sha256": "ce9839bb9245693587f9989d888072602b74f161ce1f0c15f9ea803f942fc755",
+    "bytes": 14917
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a06_mapping.py",
+    "sha256": "16a822d42b4d675cd81eb2198b8a6b8c9dc4f0d0f6efd0354b462dfd05356c05",
+    "bytes": 7546
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A06_MAPPING"
+  },
+  "criteria": [
+    "Соединены реальные capture512, snapshot96MiB, result128MiB, shared work8, pool256, runtime positive completed capacities и returned/worker/packed tails.",
+    "Каждый legacy Enqueue связан с конечным producer envelope; OverflowCoords/DiscardedCoords получили numeric envelope и terminal outcome.",
+    "Q04 REUSE привязан к конкретному принятому receipt; GPU256MiB/slots/readback отделены от preallocated store/fields. Существующие caps не повышены."
+  ],
+  "case_ids": [
+    "LIMIT-C1.Q03_Q05",
+    "LIMIT-C1.Q04",
+    "LIMIT-C1.Q06"
+  ],
+  "mapping": [
+    {
+      "id": "Q03-C1",
+      "route": "capture_store_lifetime 0..3 + allocation refusals",
+      "records": [
+        {
+          "id": "Q03-C1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-capture-lifetime-acceptance-20261121.json",
+            "sha256": "173fc8fcca0db3b7b08bef7761152d269ee46b4631069636ac9e5ec1527de1ac",
+            "bytes": 1789
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q03-N1",
+      "route": "production worker disabled; opt-in direct handoff only",
+      "records": [
+        {
+          "id": "Q03-N1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshCaptureWorker.h",
+            "sha256": "1980a3acd7103063b82e07af4c35e4258cba7e696e69614ed21b42ec54e3d520",
+            "bytes": 3133
+          }
+        }
+      ],
+      "verdict": "INAPPLICABLE"
+    },
+    {
+      "id": "Q04-R1",
+      "route": "J31 actual overflow successor + retry pressure",
+      "records": [
+        {
+          "id": "Q04-R1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-overflow-acceptance-20261121.json",
+            "sha256": "fff36cca13b71df210586b2b93e126dd2333c514dbf2430e69a07dad0cd2d54f",
+            "bytes": 1766
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q04-R2",
+      "route": "J31 completed cancel and cache_cancel_successor",
+      "records": [
+        {
+          "id": "Q04-R2",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-cancel-acceptance-20261121.json",
+            "sha256": "7ce04e7cc29af069dcd6893c91ef9d3fa74e50b43d0f401d1d55562ee3b668f1",
+            "bytes": 1141
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q04-R3",
+      "route": "selective_mesh_lease_worker_case + protected cancel",
+      "records": [
+        {
+          "id": "Q04-R3",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-lease-worker-acceptance-20261121.json",
+            "sha256": "2d36e60c4199a93ef8c050b79fc8a5c81e78f0f47d395710ca199d35548fe9b4",
+            "bytes": 1346
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q04-R4",
+      "route": "same-key supersession + mixed saturation",
+      "records": [
+        {
+          "id": "Q04-R4",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-acceptance-20261121.json",
+            "sha256": "403ff9a0bdc3820d2b24b7ad5aafc6e2022cbdf5a152aab9c51bca99dd7ab0c6",
+            "bytes": 1596
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q04-C1",
+      "route": "live resize, distinct victim, stale acknowledgement",
+      "records": [
+        {
+          "id": "Q04-C1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-capacity-supersession-acceptance-20261121.json",
+            "sha256": "91f543ef0864b8b31e82c1a2227aae1b80d6c0220368e7b99e754b23bbf26fa0",
+            "bytes": 1617
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q04-C2",
+      "route": "forgotten_mesh_case, cache_remove/cancel_successor, outside_cpu_case",
+      "records": [
+        {
+          "id": "Q04-C2",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-outside-cpu-acceptance-20261121.json",
+            "sha256": "16ee62b7c45851112045a5264481bca71eda1653c8de2cfde13d6bd9e7dfcde9",
+            "bytes": 2561
+          }
+        },
+        {
+          "id": "Q04-C2.1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-retirement-acceptance-20261121.json",
+            "sha256": "dd5954807b83029aa78b1fcd2f5efb0972a45d3a480686cac5843efe3a0b05c5",
+            "bytes": 2643
+          }
+        },
+        {
+          "id": "Q04-C2.2",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-retirement-acceptance-20261121.json",
+            "sha256": "dd5954807b83029aa78b1fcd2f5efb0972a45d3a480686cac5843efe3a0b05c5",
+            "bytes": 2643
+          }
+        },
+        {
+          "id": "Q04-C2.3",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-cancellation-acceptance-20261121.json",
+            "sha256": "0e55b5d1842fd34c609f560f64e5c4c9011b193385a907c170c532aa7796929a",
+            "bytes": 2890
+          }
+        },
+        {
+          "id": "Q04-C2.4",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-outside-cpu-acceptance-20261121.json",
+            "sha256": "16ee62b7c45851112045a5264481bca71eda1653c8de2cfde13d6bd9e7dfcde9",
+            "bytes": 2561
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q04-C3",
+      "route": "mesh_admission_owner, cache_admission_debt and result cap",
+      "records": [
+        {
+          "id": "Q04-C3",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-admission-owner-debt-acceptance-20261121.json",
+            "sha256": "3eb68615f2138d6100e803a7cf9b532da3a07ad45d217d2ca6cc7ffecb5523f9",
+            "bytes": 2947
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q05-C1",
+      "route": "pool producer limits plus current CPU resize and cancellation",
+      "records": [
+        {
+          "id": "Q05-C1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-container-credit-acceptance-20261121.json",
+            "sha256": "68c2df99f2808fc145621a6ab8b398648f0d2aef3e96876b7180fe98af2a8471",
+            "bytes": 2073
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q06-R1",
+      "route": "section ownership reuse with current GL lifecycle and publication",
+      "records": [
+        {
+          "id": "Q06-R1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-section-owner-acceptance-20261120.json",
+            "sha256": "fc537871cee76472da960a88bcbac47e644fda64963d12f990df493bac731117",
+            "bytes": 7329
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q06-C1",
+      "route": "quota, staging denial, byte boundary and recovery",
+      "records": [
+        {
+          "id": "Q06-C1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-quota-acceptance-20261121.json",
+            "sha256": "fc87cb6187c4221edc7ee5ece657ad176954e9d5450ebece0aefc1fbef519441",
+            "bytes": 1694
+          }
+        },
+        {
+          "id": "Q06-C1.1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-quota-acceptance-20261121.json",
+            "sha256": "fc87cb6187c4221edc7ee5ece657ad176954e9d5450ebece0aefc1fbef519441",
+            "bytes": 1694
+          }
+        },
+        {
+          "id": "Q06-C1.2",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-slot-refusal-acceptance-20261121.json",
+            "sha256": "88e32d4a9553ac3226261a77cf3f0ded6599e4d9938d8ab35ffc479a075913cd",
+            "bytes": 887
+          }
+        },
+        {
+          "id": "Q06-C1.3",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-byte-acceptance-20261121.json",
+            "sha256": "509a313841d48a96499c881c57a5e053354105d047c50ebbf7ac2d3c46975e40",
+            "bytes": 2116
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q06-C2",
+      "route": "21 cancellation and 9 mixed successor cases, 9 replacement boundaries",
+      "records": [
+        {
+          "id": "Q06-C2",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-field-owner-acceptance-20261121.json",
+            "sha256": "5215de66f37548987f91216853f6467b026a051633325950ca032e1e57c87be5",
+            "bytes": 2634
+          }
+        },
+        {
+          "id": "Q06-C2.1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-pending-cancel-acceptance-20261121.json",
+            "sha256": "20527730c94c61cfc49062c9be41eb5daab79c8ef137a379cd885227932bcd87",
+            "bytes": 2068
+          }
+        },
+        {
+          "id": "Q06-C2.2",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-world-replacement-acceptance-20261121.json",
+            "sha256": "9422f75959065ab154d206ac3702980acdc42841e40240bc07577797d0f553ba",
+            "bytes": 2078
+          }
+        },
+        {
+          "id": "Q06-C2.3",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-field-owner-acceptance-20261121.json",
+            "sha256": "5215de66f37548987f91216853f6467b026a051633325950ca032e1e57c87be5",
+            "bytes": 2634
+          }
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ],
+  "parents": {
+    "q04_retry": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q04_RETRY_ACCEPTANCE_2026_12_12.json",
+        "sha256": "a43b4245c0bffe367401782eab223db2399fdd2f503b4130e02d47d12b8fb040",
+        "bytes": 4053
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q04-retry-r1\\postcommit-witness.json",
+        "sha256": "74182108425099847527d240e7bc38698df7104c026d039b62381278708a8455",
+        "bytes": 2711
+      },
+      "head": "55dded204af2408fc765f5374fb212bf4269ad78",
+      "test_deltas": [
+        "src/Test/DecorMeshIntegrationTest.cpp",
+        "src/Test/JobAdmissionLifetimeTest.cpp",
+        "src/Test/TerrainSaveAdmissionSourceFixture.h",
+        "src/Test/WorldOwnedStorageTest.cpp"
+      ],
+      "superseded": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+          "sha256": "a55927c79ec2294235497bac7e555b2a95b9064d1967d9763e12f77d355e1969",
+          "bytes": 9941504
+        }
+      ]
+    },
+    "q05_pool": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q05_POOL_ACCEPTANCE_2026_12_12.json",
+        "sha256": "9984e6a5eeb17405eb45714f19b88d95c468643e5b3f02b206cd504c62ee8cf8",
+        "bytes": 6767
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
+        "sha256": "b9f2d5c949d2593615257ea63f50609bd32435dbe5d000120f6ae62f53ebbc50",
+        "bytes": 3111
+      },
+      "head": "e3ae32cd6c6a7437443b781d6f178518a3e2b3a4",
+      "test_deltas": [
+        "src/Test/DecorMeshIntegrationTest.cpp"
+      ],
+      "superseded": []
+    },
+    "cpu_join": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+        "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+        "bytes": 5041
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+        "sha256": "63ad049baf0c7bf42310eeb6e62baa44637f4460fee69bcf8c3f03bb1c2b67ed",
+        "bytes": 2664
+      },
+      "head": "a8f28f8b3c9b8a5d6a89d0239a7a7ba984c259b9",
+      "test_deltas": [
+        "src/Test/DecorMeshIntegrationTest.cpp"
+      ],
+      "superseded": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+          "sha256": "0934ebcfdbcc6f081882c32974e586f72bf89e228f807157129b7f6bc7e367f5",
+          "bytes": 9951744
+        }
+      ]
+    },
+    "q06_gpu": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q06_GPU_ACCEPTANCE_2026_12_12.json",
+        "sha256": "96898c7c269bc3173244a32b6169ab30439a1ec00c38aa59cd411dd2b92c1b8c",
+        "bytes": 7488
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
+        "sha256": "93a0174c9ee7bd73f393c89c5586d243fee9616aabec455026826871efa29cca",
+        "bytes": 2630
+      },
+      "head": "340e24e6973381f551aac829837b69df4f5b1b30",
+      "test_deltas": [],
+      "superseded": []
+    }
+  },
+  "result": {
+    "capture": 512,
+    "completed": [
+      6,
+      11,
+      2,
+      13
+    ],
+    "retry": 1024,
+    "pool": 256,
+    "limits": [
+      96,
+      128,
+      256
+    ],
+    "work": 8,
+    "packed": {
+      "slots": 2048,
+      "ring": 8,
+      "packet": 38872,
+      "staging": 16384,
+      "minimum": 55256,
+      "commands": 20,
+      "rects": 589824,
+      "pool": 33595392,
+      "readback": 4849792,
+      "exact": 1,
+      "retired": 1
+    },
+    "upper_credit_only": 4858
+  },
+  "next_action": "S4.02 -> A07. Join Q08 relight FIFO, bands and maps with Q10 asynchronous IO counts and bytes, including returned results, pending/retry, index, registry and codec scratch. Reuse A05 and A06. S4.02, S6 and all stage exits remain open.",
+  "argument": [
+    "Q03_Q05: capture credits and task snapshots coexist under the shared snapshot ceiling. Q05 limits and producer-specific terminal paths verified for shared and split IO, flags and cooperative workers. A bounded pending count alone does not bound active, completed or returned owners.",
+    "Q04: historical retry receipt linked in q04_retry with obsolete allocator values excluded. Revalidated current production paths on the last Release executable. Live positive capacity, inactive and ready backing, resize overlap, transient drain staging, result transfers and active workers verified separately. Refer to the four scoped receipts for formulas and inputs.",
+    "Q06: same Release program, CPU and packed GL routes. Preallocated slot, readback, compute and light buffers separate from per-packet credits. Shared resource and platform totals retained for A03/A04/A09/A10. No change to production source, original limits or acceptance policy.",
+    "Current GL and CPU tests supersede earlier decor binaries. Only test inputs changed since native J31, so reuse its scoped world lifecycle proof. Its broader startup-only smoke is still UNTESTED. Optional capture worker remains disabled outside dedicated test targets."
+  ]
+}

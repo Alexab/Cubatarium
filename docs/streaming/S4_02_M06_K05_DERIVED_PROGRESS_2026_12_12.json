@@ -1,0 +1,142 @@
+{
+  "status": "PASS_K05_2_DERIVED_DIRECT_AND_EXTERNAL_PER_ITEM",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_DERIVED_2026_12_12.json",
+    "sha256": "0fef238771e0f7baba6e78dce0dfec2c3503170b39db0ce65f14af92872992c4",
+    "bytes": 6580
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-derived-r1\\verification.json",
+    "sha256": "09b8cfa72383087943f0feeea425bac2dd1bfe15fdee3e0397c016d14e425c89",
+    "bytes": 72674
+  },
+  "source_sha256": "df258e67611e2eda248e819bae22a9c105a436db8f1bf0b9553214c11d6ad31c",
+  "actual": {
+    "allocations": 0,
+    "external_keys": 1,
+    "passed": true,
+    "rows": [
+      {
+        "calls": 81,
+        "n": -2147483648,
+        "pending_limit": 64,
+        "recovery": 0,
+        "sticky": 2
+      },
+      {
+        "calls": 81,
+        "n": -1,
+        "pending_limit": 64,
+        "recovery": 0,
+        "sticky": 2
+      },
+      {
+        "calls": 81,
+        "n": 0,
+        "pending_limit": 64,
+        "recovery": 0,
+        "sticky": 2
+      },
+      {
+        "calls": 83,
+        "n": 1,
+        "pending_limit": 64,
+        "recovery": 1,
+        "sticky": 2
+      },
+      {
+        "calls": 111,
+        "n": 17,
+        "pending_limit": 68,
+        "recovery": 9,
+        "sticky": 8
+      },
+      {
+        "calls": 113,
+        "n": 2147483647,
+        "pending_limit": 2147483647,
+        "recovery": 9,
+        "sticky": 9
+      }
+    ]
+  },
+  "drain": {
+    "allocations": 0,
+    "corner": 4,
+    "passed": true,
+    "rows": [
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -2147483648
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -1
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": 0
+      },
+      {
+        "calls": 542,
+        "probes": 4,
+        "requested": 1
+      },
+      {
+        "calls": 552,
+        "probes": 8,
+        "requested": 2
+      },
+      {
+        "calls": 562,
+        "probes": 12,
+        "requested": 3
+      },
+      {
+        "calls": 572,
+        "probes": 16,
+        "requested": 4
+      },
+      {
+        "calls": 596,
+        "probes": 16,
+        "requested": 2147483647
+      }
+    ],
+    "sync_nodes": 3
+  },
+  "pressure": {
+    "all4_transferred": true,
+    "default_capacity": 1024,
+    "first_generation": 1026,
+    "partial_only_transferred_kinds_cleared": true,
+    "predecessor_nodes": 1026,
+    "remaining_generation": 1028,
+    "replay_upper": 256
+  },
+  "layout": {
+    "active_and_stale_query_requests": 0,
+    "empty_and_stale_query_requests": 0,
+    "fixed_store_source_bytes": 344,
+    "new_heap_owners": 0,
+    "new_per_record_fields": 0,
+    "prior_world_bytes": 19728,
+    "prior_world_coallocated_bytes": 19744,
+    "queries_per_state": 8,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "world_bytes": 20072,
+    "world_coallocated_bytes": 20088
+  },
+  "cutoffs": 121,
+  "validation": "23 world routes including all 19 flow cases and 8 world scenarios, 40 flow and 81 world isolated refusal indices, four lifecycle modes, scheduler and async lifecycle CTest and canonical desktop. Predecessor slots, capacity pressure, actual partial intent handoff and stage truth checked.",
+  "bounds": "TickDerived uses one first mesh, at most one orphan, recovery limited to one fallback or min(request,pending), two focus paths, six ring slots, sticky selection. Both waves allow 16 stale and 12 dark transfers each. Extra stale passes spend remaining slots. SetDesired can use first mesh key. World receives up to 24 void and sticky+16 repair notes. External callback per key at most three intent writes when bound, one staged.",
+  "limits": "Refresh before every invocation. Nested World writes, aggregate callback multiplicity and pre/post sweep union remain open. No native run here. Final K05 dependency and native review pending.",
+  "K05_2_complete": false,
+  "K05_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct drain, stage sync, TickDerived direct and per-item external limits checked. Next bind actual World pending/emerge/render-ready and focus/settled repair inputs including nested notes, plan/relit and coordinator groups. Join external call multiplicities before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open."
+}

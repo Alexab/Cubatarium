@@ -1,0 +1,19 @@
+{
+  "status": "PASS_EXACT_PREDECESSOR_CONTROL_SOURCE_DEPENDENCIES_PHYSICAL_NATIVE_OPEN",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-predecessor-control-dependencies-r1\\verification.json",
+    "sha256": "5542a9408f4da0bfb5b5b260d96f9566fe9ebc0ba86d2a292beb999e4ce76a44",
+    "bytes": 4150
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_predecessor_control_dependencies.py",
+    "sha256": "3098b98afb4b8594d1394e854d71bafa1e0e3a2d7059dacae6e81a49111381d0",
+    "bytes": 6169
+  },
+  "new_omission_executions": 0,
+  "source_only_scope": "Source-only reuse of accepted predecessor control paths. Current real physical publication, lifecycle/render recovery and startup dependencies remain bound to the exact affected native57 batch, not qualified by this inverse.",
+  "C07_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false
+}

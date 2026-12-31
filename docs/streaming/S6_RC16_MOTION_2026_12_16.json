@@ -1,0 +1,37 @@
+{
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-motion\\motion",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ]
+  ],
+  "timeout": [
+    630
+  ],
+  "logs": [
+    "motion.log"
+  ],
+  "criteria": "RC D03/D04 diagnostic. Native copy, no relocation, route >=16 chunks, stop recovery, publication, all original smoke and analyzer criteria preserved. Record each nonpass. No baseline approval or matrix substitution.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-motion",
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\release-provenance.json",
+    "sha256": "5b0abf21b293c25f3a3d8ee0491f8513c304ee3ef66a70a68f470fe4926e7a22",
+    "bytes": 365610
+  }
+}

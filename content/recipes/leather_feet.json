@@ -1,0 +1,21 @@
+{
+  "id": "leather_feet",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "leather",
+      "count": 2
+    },
+    {
+      "id": "cord",
+      "count": 1
+    }
+  ],
+  "output": {
+    "id": "leather_feet",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Armor",
+  "seconds": 0
+}

@@ -1,0 +1,103 @@
+{
+  "status": "PASS_SCOPED_M05_CONNECTED_POLICY_DISTANCE38_AND_CURRENT_RELEASE",
+  "path": "S4.02/A05/N14/M05/C02",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_POLICY_DISTANCE_CONTRACT_2026_12_11.json",
+    "sha256": "9feabcfa0bb23e36bcbb40a40d3e548a3009e527f878894565d8421c2165fe30",
+    "bytes": 3008
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-policy-distance-r1\\independent-verification.json",
+    "sha256": "d3a2c0e571e9a5a450f8848fe7d9ee01cdbb495962452f77a45dbff338b5ba35",
+    "bytes": 23505
+  },
+  "source_sha256": "a37c87b9f1050bd23a152419808fcf83b134fbf98b2cb70d2b6d11261c1f5bb6",
+  "implementation_commit": "e0f0cff39",
+  "resolved_source_candidates": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    8,
+    9,
+    18,
+    19,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    64,
+    65
+  ],
+  "source_distance_occurrences": 38,
+  "policy_headers": 20,
+  "wide_declarations": 105,
+  "wide_pipeline_inputs": 11,
+  "wide_input_structs": 5,
+  "original_silent_test_checks": [
+    16,
+    27,
+    3
+  ],
+  "reader_gate_map": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-policy-distance-r1\\silent-original-test-gate-map.json",
+    "sha256": "fe57d1c1422ed0f1bcf8ddf57f1e18fc8d4c145dac2b8ab759d7ca409532f8c0",
+    "bytes": 3332
+  },
+  "reader_corrections": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-policy-distance-r1\\reader-attempt-r1.json",
+      "sha256": "5b992870ae49cfe498d4ea4d65a6c30eff55a249632d173d07ceccddcd4434e8",
+      "bytes": 960
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-policy-distance-r1\\reader-attempt-r2.json",
+      "sha256": "4009d2352fce1440fd54cd0f612bdc194c1e7b2058ebbd6cdead4a29923ffb63",
+      "bytes": 779
+    }
+  ],
+  "unit_routes": 8,
+  "canonical_Release_compilation": true,
+  "original_assertions_preserved": true,
+  "no_implicit_narrowing_warnings": true,
+  "negative_controls": 4,
+  "verified_reference_count": 77,
+  "remaining_source_candidates": {
+    "total": 15,
+    "distance_occurrences": 0,
+    "neighbor_occurrences": 15
+  },
+  "C01_disposition": "REUSE_SOURCE_REVIEW_OWNER_QUEUE_CONSUMER_IDENTITIES_UNCHANGED_DISTANCE_WIDTH_ONLY",
+  "policy_distance_component_complete": true,
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-policy-distance-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Connected policy-distance family complete:all38 remaining mapped distance expressions now use exact wide helpers;105 distance declarations in20 connected headers and live locals/5 stack inputs wide.Original radii/thresholds/ownership/root/record layouts preserved;int priority output clamps only representability after wide boost.11 wide pipeline values,all original8 Release targets and current canonical Release/provenance PASS.Independent source/type/domain reader PASS;two reader-only assumptions about silent test output/minimum count preserved and corrected by exact original16/27/3 custom runtime assertion criteria;no engine/test reruns for reader correction. Numeric navigation54/69 resolved(all46 distance+8 band);remaining15 neighbor-offset expressions plus mapped slice/block conversion and removal loops. NEXT register finite connected checked-neighbor/slice package,retain unknown peer debt and legitimate owner through out-of-domain/clear transitions;then close full C02 by combined source/domain proof. C03 owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate remain OPEN. M05 stays1/8(C01 only),N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart, OS/disk enumeration,Debug,new agents,or unsupported native PASS."
+}

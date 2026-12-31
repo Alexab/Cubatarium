@@ -10,17 +10,31 @@ UGuiWindow::UGuiWindow(const GuiTheme *theme, std::string title)
 {
 }
 
+void UGuiWindow::SetTitle(std::string_view prefix, std::string_view suffix)
+{
+  Title.reserve(prefix.size() + suffix.size());
+  Title.assign(prefix);
+  Title.append(suffix);
+}
+
 GuiRect UGuiWindow::GetClientArea() const
 {
+  if (!ChromeVisible)
+    return Bounds;
   const int title_h = Theme ? Theme->TitleBarHeight : 24;
   return {Bounds.X, Bounds.Y + title_h, Bounds.W,
           std::max(0, Bounds.H - title_h)};
 }
 
-void UGuiWindow::Draw(UGuiRenderer &renderer)
+void UGuiWindow::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {
+    return;
+  }
+  if (!ChromeVisible)
+  {
+    UGuiWidget::Draw(renderer);
     return;
   }
   if (DrawBackground)

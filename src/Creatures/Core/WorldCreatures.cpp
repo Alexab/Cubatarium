@@ -1,13 +1,15 @@
+#include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Environment/CreatureEnvironment.h"
-#include "Creatures/Visual/CreatureAppearance.h"
-#include "Render/Camera/Camera.h"
-#include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Player/PlayerCapsule.h"
+#include "Creatures/Visual/CreatureAppearance.h"
+#include "World/View/IUWorldCameraView.h"
+#include "World/Core/World.h"
+#include "Creatures/Environment/CreatureTraverseQueries.h"
+#include "World/Items/WorldItemSystem.h"
 #include "World/Math/GridMath.h"
 #include "World/Streaming/WorldStreaming.h"
-#include "World/Core/World.h"
 #include <algorithm>
 
 namespace cutum
@@ -51,8 +53,9 @@ UWorld::QueryCreatureNeighborsOverlappingVolume(const CollisionVolume &vol,
   return Environment.QueryCreatureNeighborsOverlappingVolume(vol, skip_id);
 }
 
-std::vector<CreatureNeighborView> UWorld::QueryCreatureNeighborsInRadius(
-    const glm::vec3 &center, float radius, CreatureId skip_id) const
+std::vector<CreatureNeighborView>
+UWorld::QueryCreatureNeighborsInRadius(const glm::vec3 &center, float radius,
+                                       CreatureId skip_id) const
 {
   return Environment.QueryCreatureNeighborsInRadius(center, radius, skip_id);
 }
@@ -76,8 +79,8 @@ std::optional<glm::vec3> UWorld::GetCreatureBodyOrigin(CreatureId id) const
 }
 
 bool UWorld::CanCreatureOccupyAt(CreatureHabitat habitat,
-                               const glm::vec3 &bodyOrigin,
-                               const glm::vec3 &sizeBlocks) const
+                                 const glm::vec3 &bodyOrigin,
+                                 const glm::vec3 &sizeBlocks) const
 {
   return cutum::CanCreatureOccupyAt(*this, habitat, bodyOrigin, sizeBlocks);
 }
@@ -94,6 +97,109 @@ bool UWorld::HabitatAllowsMovementAt(CreatureHabitat habitat,
                                      const glm::vec3 &sizeBlocks) const
 {
   return cutum::HabitatAllowsMovementAt(*this, habitat, bodyOrigin, sizeBlocks);
+}
+
+bool UWorld::BlocksClearAt(const glm::vec3 &bodyOrigin,
+                           const glm::vec3 &sizeBlocks) const
+{
+  return AreBlocksClearAt(*this, bodyOrigin, sizeBlocks);
+}
+
+std::optional<CreatureSurfaceBelow>
+UWorld::SurfaceBelow(const glm::vec3 &position) const
+{
+  constexpr int kDepth = 48;
+  const UBlockRegistry &registry = GetBlockRegistry();
+  glm::ivec3 cell = WorldPosToBlock(position);
+  for (int n = 0; n < kDepth; ++n, --cell.y)
+  {
+    const BlockId id = GetBlockWorld().GetBlock(cell);
+    if (id == BLOCK_AIR)
+    {
+      continue;
+    }
+    if (registry.IsLiquid(id))
+    {
+      return CreatureSurfaceBelow{BlockTopY(cell.y), true};
+    }
+    if (registry.BlocksMovement(id))
+    {
+      return CreatureSurfaceBelow{BlockTopY(cell.y), false};
+    }
+  }
+  return std::nullopt;
+}
+
+CreatureSurroundings
+UWorld::SampleSurroundings(const glm::vec3 &bodyOrigin,
+                           const glm::vec3 &sizeBlocks) const
+{
+  const EnvironmentSample env =
+      ProbeEnvironmentAtMemoized(*this, bodyOrigin, sizeBlocks);
+  return {env.inWater, env.headInWater, env.inLava, env.onSolidGround};
+}
+
+std::optional<glm::vec3> UWorld::FindRefuge(CreatureHabitat habitat,
+                                            const glm::vec3 &bodyOrigin,
+                                            const glm::vec3 &sizeBlocks) const
+{
+  const bool land = habitat == CreatureHabitat::Terrestrial;
+  const int reach = land ? 16 : 6;
+  static const glm::vec2 kRays[] = {
+      {1.f, 0.f},        {-1.f, 0.f},        {0.f, 1.f},
+      {0.f, -1.f},       {0.707f, 0.707f},   {-0.707f, 0.707f},
+      {0.707f, -0.707f}, {-0.707f, -0.707f}};
+  // A swimmer gets its feet about a block above where they are now; a higher
+  // bank only counts if there is no lower one in reach.
+  constexpr float kClimb = 1.3f;
+  std::optional<glm::vec3> highBank;
+  // Rings outwards: the first hit is the nearest.
+  for (int ring = 1; ring <= reach; ++ring)
+  {
+    for (const glm::vec2 &ray : kRays)
+    {
+      const glm::vec3 at =
+          bodyOrigin + glm::vec3(ray.x * ring, land ? 2.f : 0.5f, ray.y * ring);
+      const auto surface = SurfaceBelow(at);
+      if (!surface)
+      {
+        continue;
+      }
+      if (!land)
+      {
+        const auto kind = habitat == CreatureHabitat::Lava;
+        const CreatureSurroundings there = SampleSurroundings(
+            glm::vec3(at.x, surface->y - 0.6f, at.z), glm::vec3(0.4f));
+        if (surface->fluid && (kind ? there.inLava : there.inWater) &&
+            surface->y > bodyOrigin.y - 4.f)
+        {
+          return glm::vec3(at.x, surface->y, at.z);
+        }
+        continue;
+      }
+      const glm::vec3 stand(at.x, surface->y, at.z);
+      if (!surface->fluid && surface->y > bodyOrigin.y - 2.f &&
+          CanCreatureStandAt(*this, stand, sizeBlocks))
+      {
+        if (surface->y <= bodyOrigin.y + kClimb)
+        {
+          return stand;
+        }
+        if (!highBank)
+        {
+          highBank = stand;
+        }
+      }
+    }
+  }
+  return highBank;
+}
+
+std::optional<ForageSpot> UWorld::FindForage(const CreatureDiet &diet,
+                                             const glm::vec3 &position,
+                                             float radius) const
+{
+  return GetCreatureEcology().FindForage(*this, diet, position, radius);
 }
 
 bool UWorld::IsWithinActivityRange(const glm::vec3 &body_origin) const
@@ -123,14 +229,13 @@ bool UWorld::IsWithinActivityRange(const glm::vec3 &body_origin) const
     return true;
   }
   const UCreature *controlled_creature = Environment.GetControlledCreature();
-  const auto camera = GetCurrentUserCamera();
+  const auto camera = GetCurrentCameraView();
   if (!controlled_creature || !camera)
   {
     return true;
   }
   const glm::vec3 eyePos = camera->GetPosition();
-  float feetY =
-      FeetYFromEye(eyePos, controlled_creature->GetEyeOffset().y);
+  float feetY = FeetYFromEye(eyePos, controlled_creature->GetEyeOffset().y);
   if (!camera->GetFreeMove() && camera->HasAnchoredFeet())
   {
     feetY = BoundsFeetY(controlled_creature->GetBodyOrigin());
@@ -146,6 +251,12 @@ void UWorld::SetActivityTickHz(float hz)
 {
   const float clamped_hz = std::max(hz, 1.0f);
   Environment.GetActivityDirector().SetActivityTickInterval(1.0f / clamped_hz);
+}
+
+void UWorld::SetCreatureSchedulerEnabled(bool enabled)
+{
+  CreatureSchedulerEnabled = enabled;
+  Environment.GetActivityDirector().SetDistanceStridesEnabled(enabled);
 }
 
 void UWorld::ClearCreaturesAndUsers()
@@ -181,7 +292,10 @@ const UCreature *UWorld::GetControlledCreature() const
   return Environment.GetControlledCreature();
 }
 
-UCreature *UWorld::GetPlayerCreature() { return Environment.GetPlayerCreature(); }
+UCreature *UWorld::GetPlayerCreature()
+{
+  return Environment.GetPlayerCreature();
+}
 
 const UCreature *UWorld::GetPlayerCreature() const
 {
@@ -190,11 +304,21 @@ const UCreature *UWorld::GetPlayerCreature() const
 
 bool UWorld::SetControlledCreature(CreatureId id)
 {
-  return Environment.SetControlledCreature(id);
+  if (!GetCreature(id))
+    return false;
+  if (auto *previous = GetControlledCreature();
+      previous && previous->GetId() != id)
+    GetItemSystem().ReleaseCarrier(*this, previous->GetId());
+  const auto result = Environment.SetControlledCreature(id);
+  if (result)
+    if (auto *creature = GetControlledCreature())
+      creature->GetInventory().SetCreative(GetGameMode() ==
+                                           WorldGameMode::Creative);
+  return result;
 }
 
-void UWorld::ApplyLocomotionDefinitionToCamera(UCamera &camera,
-                                               const CreatureDefinition &def) const
+void UWorld::ApplyLocomotionDefinitionToCamera(
+    IUWorldCameraView &camera, const CreatureDefinition &def) const
 {
   camera.ApplyCreatureLocomotion(def.locomotion, def.bounds, def.eyeHeight);
 }
@@ -231,7 +355,13 @@ CreatureId UWorld::SpawnCreature(const std::string &speciesId,
   return Environment.SpawnCreature(speciesId, bodyOrigin, skinId, source);
 }
 
-void UWorld::RemoveCreature(CreatureId id) { Environment.RemoveCreature(id); }
+void UWorld::RemoveCreature(CreatureId id)
+{
+  if (auto *creature = GetCreature(id);
+      creature && creature->GetVitals().health <= 0)
+    GetItemSystem().HandleDeath(*this, *creature);
+  Environment.RemoveCreature(id);
+}
 
 uint64_t UWorld::GetCreatureGeneration() const
 {
@@ -270,6 +400,11 @@ std::shared_ptr<const ResolvedCreatureAppearance>
 UWorld::GetResolvedAppearanceShared(const UCreature &creature) const
 {
   return Environment.GetResolvedAppearanceShared(creature);
+}
+
+std::string UWorld::GetEffectiveAppearanceSkinId(const UCreature &creature) const
+{
+  return Environment.GetEffectiveAppearanceSkinId(creature);
 }
 
 bool UWorld::SpawnCreatureByView(const std::string &speciesId)
@@ -312,7 +447,8 @@ void UWorld::ResetCreaturesBeforeEntityLoad()
 
 void UWorld::LoadCreatures(const std::string &file_name)
 {
-  Environment.LoadCreatures(file_name);
+  try { Environment.LoadCreatures(file_name); }
+  catch (...) { OwnershipWriteBlocked = true; throw; }
 }
 
 void UWorld::SaveCreatures(const std::string &file_name)

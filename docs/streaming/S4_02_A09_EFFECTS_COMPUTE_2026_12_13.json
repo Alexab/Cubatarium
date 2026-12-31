@@ -1,0 +1,42 @@
+{
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W68_EFFECTS_WINDOW_CAPTURE_GPU_CERTIFICATE_2026_11_27.json",
+      "sha256": "095380c42c7af65f14eb53893a6e7f57da3d43027461591b1b0a86fb7e33aa85",
+      "bytes": 104709
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W69_COMPUTE_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "d9fe6d4479c0ddf05dbefe8e29ebcc5bdaf964cede4e79d44c8526de8364b1b3",
+      "bytes": 112470
+    }
+  ],
+  "cases": "W68 64 then 65 lines and mixed bursts, retain 1536 byte store. W69 CPU and GL fluid scan height 32768, reject 32769, preserve output, shrink to height 7. Existing retry and teardown controls.",
+  "gate": "Count all generated GL lines and measure real stores. Exact top indices and unchanged sentinel on refusal. Two Release passes.",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-effects-compute-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-effects-compute-r1/repeat.json"
+  ],
+  "timeout_seconds": [
+    600,
+    120,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-effects-compute-r1/{build,first,repeat}.log and first/repeat.json",
+  "supplement": {
+    "commands": [
+      "cmake --build build/desktop-msvc --config Release --target gpu_fluid_column_scan_test --parallel 8",
+      "ctest --test-dir build/desktop-msvc -C Release -R \"^gpu_fluid_column_scan_test$\" --no-tests=error --timeout 60"
+    ],
+    "timeout_seconds": [
+      300,
+      90
+    ],
+    "gate": "existing CPU regression PASS",
+    "artifacts": [
+      "unit-build.log",
+      "unit.log"
+    ]
+  }
+}

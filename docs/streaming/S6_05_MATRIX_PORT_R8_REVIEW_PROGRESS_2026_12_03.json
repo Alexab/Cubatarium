@@ -1,0 +1,285 @@
+{
+  "schema": "s6.matrix-port-and-r8-review-progress.v1",
+  "status": "PASS_SCOPED_PORTABILITY_AND_SOURCE_REVIEW_ONLY",
+  "date": "2026-12-03",
+  "source_commit": "80ef1e182cac063507942ce2a6e020fb16a4a029",
+  "source_sha256": "69205989313d39f8f69b3a655587a912289fa6896300c40fd769b69b69867a7d",
+  "current_release": {
+    "exe": {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/verified-Cubatarium-r1.exe",
+      "size_bytes": 21017600,
+      "sha256": "f16c766c9bfdd5d1bc17db88dcfda54623254bf4d2696ada5c1d87261ab8b98f"
+    },
+    "provenance": {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/desktop-release-provenance-r1.json",
+      "size_bytes": 326246,
+      "sha256": "5f8f416535996ce5b9e00aee81a815d2e17fb94baa67aa428c00b46ff4b18324"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/desktop-release-build-r1.log",
+      "size_bytes": 16062,
+      "sha256": "4501ad52e35d9cbb3587f2fb02108553ab6afecf725cc8047e43b7ff4546e75d"
+    }
+  },
+  "V01": {
+    "status": "OPEN",
+    "completed_prerequisite": "Existing historical core verifier is now available from root and actually verified. Complete seed/save/backend/scenario membership remains unspecified.",
+    "positive_executions": 2,
+    "copied_negative_controls": 3,
+    "approved_core_rows": 7,
+    "historical_candidates": 5,
+    "route_families": 9,
+    "historical_ecology_is_not_current_issue_status": true,
+    "execution": {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/outcome.json",
+      "size_bytes": 648740,
+      "sha256": "482f3615e5dc8c1e02527083d4089034d75bbf0f87d3bb74b4537626c86ee4c1"
+    },
+    "independent_verification": {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/independent-verification-r1.json",
+      "size_bytes": 9397,
+      "sha256": "89ec893795dbd4608d1f358bddc6862723bb175725bbba51b37b5f9d58acb487"
+    }
+  },
+  "V02": {
+    "status": "OPEN",
+    "source_review": "ACCEPT_SOURCE_SAFETY_FOR_COORDINATED_RELEASE_AND_STATE_VERIFICATION",
+    "review": {
+      "path": "build/desktop-msvc/s6-wet-ordered-transparency-r8-independent-r1/passive-capture-review-r8.json",
+      "size_bytes": 6635,
+      "sha256": "a642bd01f67ba7901cce92e4bda913d4827c0aa24623d76ef6d5353b06240212"
+    },
+    "source_admission": {
+      "path": "build/desktop-msvc/s6-wet-ordered-transparency-r8-independent-r1/source-admission-r8.json",
+      "size_bytes": 9868,
+      "sha256": "be9f34b2c1629f3bfd42320fce631ec89471f84fe72aed0b5d17bd3c4f73e29f"
+    },
+    "patch_applied": false,
+    "Release_GL_state_verification": "NOT_RUN",
+    "missing_semantic_joins": "V03_OPEN_INCOMPLETE"
+  },
+  "A01": {
+    "status": "PREREGISTERING_IMPLEMENTATION",
+    "increments": [
+      "I entry/input/ActivePacks assignment/sorted copy",
+      "II same-call load/parser/Pending/map/definition/override",
+      "III atlas/memo/placeholder/runtime/IDs",
+      "IV whole eight-case acceptance/control/refusal/retry/retirement/compatibility"
+    ],
+    "whole_operation_accepted": false,
+    "candidate_cpp_applied": false
+  },
+  "historical_source_inputs": [
+    {
+      "path": "tools/engine_s6_matrix_freeze.py",
+      "git_commit": "80ef1e182cac063507942ce2a6e020fb16a4a029",
+      "git_blob_sha256": "286faefd6f8582bc8e6dc06015878ca96ca421a580d6f3fe83cf9b38ab51e5df",
+      "raw_sha256": "554eaed3bb35320535d499dba468e2ec5995ad9932760facbcb850dfb00ac33d",
+      "lf_sha256": "286faefd6f8582bc8e6dc06015878ca96ca421a580d6f3fe83cf9b38ab51e5df",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+    }
+  ],
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execute_root.py",
+      "size_bytes": 7498,
+      "sha256": "7af6731da6c332454ad92ff8fffadf9cd0e435d72bb3ae20aa65edbd672b59ae"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/backend-manifest-mutant.json",
+      "size_bytes": 44025,
+      "sha256": "2f56f199898d6d01ea322caf259789a1f4d62f70d9d4373c539d36442e2e086c"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/desktop-release-build-r1.log",
+      "size_bytes": 16062,
+      "sha256": "4501ad52e35d9cbb3587f2fb02108553ab6afecf725cc8047e43b7ff4546e75d"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/desktop-release-provenance-r1.json",
+      "size_bytes": 326246,
+      "sha256": "5f8f416535996ce5b9e00aee81a815d2e17fb94baa67aa428c00b46ff4b18324"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/independent-verification-r1.json",
+      "size_bytes": 9397,
+      "sha256": "89ec893795dbd4608d1f358bddc6862723bb175725bbba51b37b5f9d58acb487"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/membership-manifest-mutant.json",
+      "size_bytes": 41134,
+      "sha256": "18da19d2ddb77121ef3ffa0152ce2af0880cf6a853efefa0eb82af793523d43c"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-backend/outcome.json",
+      "size_bytes": 1297,
+      "sha256": "85126d046a598dad36ab0d5b93b689796cb63b6d191717242be9ea7b939ce33f"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-backend/stderr.log",
+      "size_bytes": 402,
+      "sha256": "694045711c003d184430b3f4ba7ec123be5a78364dcad0db40ebe430f2d261ee"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-backend/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-membership/outcome.json",
+      "size_bytes": 1310,
+      "sha256": "19b5f29676515d28af0025cac72c7bf713065ced09165b0595199fc58ea46c87"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-membership/stderr.log",
+      "size_bytes": 402,
+      "sha256": "694045711c003d184430b3f4ba7ec123be5a78364dcad0db40ebe430f2d261ee"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-membership/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-timeout/outcome.json",
+      "size_bytes": 1298,
+      "sha256": "1f29b8c16c68fcb1be17f4103860c83215f51db7c14cb956d6bb901715d29565"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-timeout/stderr.log",
+      "size_bytes": 402,
+      "sha256": "694045711c003d184430b3f4ba7ec123be5a78364dcad0db40ebe430f2d261ee"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/negative-timeout/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/outcome.json",
+      "size_bytes": 648740,
+      "sha256": "482f3615e5dc8c1e02527083d4089034d75bbf0f87d3bb74b4537626c86ee4c1"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/positive-after-copied-controls/outcome.json",
+      "size_bytes": 1511,
+      "sha256": "cf729a467685d1de7bc3a6e9183c1949f1afc60be5fa89659cc6bcb4a4878372"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/positive-after-copied-controls/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/positive-after-copied-controls/stdout.log",
+      "size_bytes": 336,
+      "sha256": "5c51218dc3ef6fa5d9c3f17307f8d7d5cbcb63a425aed8bb06575b54082101b3"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/positive-default-root/outcome.json",
+      "size_bytes": 1492,
+      "sha256": "dce96f5378f2277b83461b6087670628d273fad6698341ce93ef67d6978a96ea"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/positive-default-root/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/positive-default-root/stdout.log",
+      "size_bytes": 336,
+      "sha256": "5c51218dc3ef6fa5d9c3f17307f8d7d5cbcb63a425aed8bb06575b54082101b3"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/source-freeze.json",
+      "size_bytes": 324025,
+      "sha256": "cb3ed51a26ef9a37abef1e16e4ed3135247910fe93dfd1267c6aac5fe2870b74"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/timeout-manifest-mutant.json",
+      "size_bytes": 44025,
+      "sha256": "1f8fc9d4a6753f7724d4a8897d926d523d5659827311e50fcd77a4ef46dcf4d6"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/execution-r1/verified-Cubatarium-r1.exe",
+      "size_bytes": 21017600,
+      "sha256": "f16c766c9bfdd5d1bc17db88dcfda54623254bf4d2696ada5c1d87261ab8b98f"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/matrix-core-verifier-port-r1.patch",
+      "size_bytes": 65677,
+      "sha256": "4c6eba4e0da091c89f7b5504665040525578f8b21df0a961061ccae3696da6e6"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/preregistration-r1.json",
+      "size_bytes": 2215,
+      "sha256": "64960031a976326b995bfdd2dc5bf4139b7a38180ec535f2afcaec20b6e3d195"
+    },
+    {
+      "path": "build/desktop-msvc/s6-matrix-port-proposal-r1/source-pins-r1.json",
+      "size_bytes": 1229,
+      "sha256": "df6985a05f21f7706b7efe870d9d79c156c96e36b1af05c5dbca04fdfca4e93b"
+    },
+    {
+      "path": "build/desktop-msvc/s6-wet-ordered-transparency-r8-independent-r1/passive-capture-review-r8.json",
+      "size_bytes": 6635,
+      "sha256": "a642bd01f67ba7901cce92e4bda913d4827c0aa24623d76ef6d5353b06240212"
+    },
+    {
+      "path": "build/desktop-msvc/s6-wet-ordered-transparency-r8-independent-r1/source-admission-r8.json",
+      "size_bytes": 9868,
+      "sha256": "be9f34b2c1629f3bfd42320fce631ec89471f84fe72aed0b5d17bd3c4f73e29f"
+    },
+    {
+      "path": "build/desktop-msvc/s6-wet-ordered-transparency-r8-independent-r1/strict-raw-preflight-first-attempt-r1.json",
+      "size_bytes": 744,
+      "sha256": "19e8ff9dc2bb8c163ea70a0efb4a2c28c76e7075871fc01159803da65c52cbcf"
+    },
+    {
+      "path": "docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+      "size_bytes": 46288,
+      "sha256": "8de8ab8284ba660cbc02065ef3cc71cbcb1121da3ed79d00ac590bd7715f066f"
+    }
+  ],
+  "baseline_master_refs": {
+    "ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 217374,
+      "sha256": "e5ea26622018239e04fcf48b7f54f2ba35cd9d03933fdb78fdf9d4507a7cccea"
+    },
+    "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 219327,
+      "sha256": "dd99b9d412854ac459b92acd617b26af06e6436a115d088d9ed2b6320d180056"
+    },
+    "ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 158576,
+      "sha256": "932c478979fd35f2f0a473dc085b1fb3fd8d7da4f0d5b54f634ce9617fdea550"
+    },
+    "ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1074932,
+      "sha256": "0b575d5c446c3e460b6fe912176e119b82ca3600559bf6293c86faccff211c07"
+    },
+    "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json": {
+      "path": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 229189,
+      "sha256": "9acfb567fd6a24ab86b71d3430eb5fce3e19e19768ddd89f8f4da0b0f28e426a"
+    }
+  },
+  "completed_packages": 35,
+  "total_packages": 42,
+  "remaining_execution_cards": 25,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "application_cpp_shader_changes": false,
+  "native_runs": 0,
+  "goal_status_last_observed": "active",
+  "remaining_contracts": [
+    "C_PROVIDER",
+    "C_MATRIX",
+    "C_PERFORMANCE"
+  ],
+  "full_S0_S6_complete": false
+}

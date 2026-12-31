@@ -1,0 +1,83 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R42_RESULT_2026_12_16.json",
+    "sha256": "fc3e5d084cd18f47acd2778dcb6de626cb4319a24dcd4419d42573549cfa9a95",
+    "bytes": 63519
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r43",
+  "criteria": "One desktop gpu_full/gpu_greedy/gpu_frustum/mdi_vertex_pool pair, same Release and W261. CUBA_QHD_RAY_LIGHT both, opaque QHD fragment observer ON only. Verify fragment evidence, live modes, R41 controls and R42 joins. Preserve all horizontal and other failures. Compare 52 PNG pairs only on matching eye, projection and angles, no fitting or warping. Original 0.01 projection pixel, 1e-6 depth, RGB 2 gates retained. Any differing pose is INCOMPLETE. No physical or matrix credit from diagnostics.",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r43\\ON",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--fixture-scene",
+      "air-water-surface-transition",
+      "--qhd-window",
+      "--observe-bound-light"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r43\\OFF",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--fixture-scene",
+      "air-water-surface-transition",
+      "--qhd-window",
+      "--observe-bound-light"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "ON.log",
+    "OFF.log"
+  ],
+  "timeout": [
+    1800,
+    600,
+    600
+  ],
+  "environment": {
+    "ON": {
+      "CUBA_QHD_RAY_LIGHT": "1",
+      "CUBA_QHD_FRAGMENT_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r43\\opaque-fragments.jsonl"
+    },
+    "OFF": {
+      "CUBA_QHD_RAY_LIGHT": "1"
+    }
+  }
+}

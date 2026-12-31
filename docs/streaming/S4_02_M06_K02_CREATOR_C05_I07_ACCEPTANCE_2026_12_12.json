@@ -1,0 +1,79 @@
+{
+  "status": "PASS_C05_I07_CURRENT_ABI_AND_PRICING_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I07",
+  "baseline_head": "cd04758443be0638ceb8981565577512a53d924f",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I07_PRICING_CONTRACT_2026_12_12.json",
+    "bytes": 1840,
+    "sha256": "8065bb0e87af843a4d8d3f380d354c4ca33bcf8dc4601ea5dfa2cb840a28af8f"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i07-r1\\verification.json",
+    "bytes": 9588,
+    "sha256": "b842c5e614d4d07630b8b6d7be9fe778f13baecd147631691cc880d01a0013dd"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c05_i07_verify.py",
+    "bytes": 7636,
+    "sha256": "cefbd530263c5e04f1de179a0b2f45c63bc36ef8d2a939cca49bbc11aa05c672"
+  },
+  "source_sha256": "9af0531fb077db852df625280f1729da9b792fdcacd95fb6484772c0e6afeba7",
+  "verified_references": 31,
+  "reader_mutations_rejected": 10,
+  "actual_layout": {
+    "base": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1608,
+      "manager_bytes": 1056,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 40,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19744
+    },
+    "buffer_storage_bytes": 4680,
+    "credit_bytes": 32,
+    "ingress_source_value_bytes": 120,
+    "io_object_bytes": 2248,
+    "load_job_bytes": 248,
+    "load_result_bytes": 296,
+    "read_source_value_bytes": 256,
+    "scope_value_bytes": 24,
+    "slice_install_domain_bytes": 24,
+    "slice_write_source_bytes": 56,
+    "status": "MEASURED_IO_DELIVERY_LAYOUT_ONLY"
+  },
+  "layout_growth": {
+    "credit_bytes": 8,
+    "load_job_bytes": 16,
+    "load_result_bytes": 104,
+    "buffer_storage_bytes": 8
+  },
+  "prices": {
+    "read_ring_extra_bytes": 26624,
+    "common_credit_extra_bytes": 4112,
+    "queued_load_capture_extra_bytes": 4096,
+    "per_actual_buffer_storage_extra_bytes": 8,
+    "synchronous_borrowed_value_extents_bytes": 400,
+    "asynchronous_borrowed_value_extents_bytes": 456,
+    "install_four_node_handle_value_extents_bytes": 96
+  },
+  "production_compile_inputs_unchanged": true,
+  "full_process_bound_claimed": false,
+  "compiler_frame_or_peak_claimed": false,
+  "new_heap_TLS_classification_owners": 0,
+  "new_column_fields": 0,
+  "canonical_Release_current": true,
+  "C05_cases_complete": 7,
+  "C05_cases_total": 8,
+  "C05_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I08: independent all8 original-case mapping,source-bound actual results/registered controls,current canonical Release provenance,receipt/index/ledger/plan/commit/witness;accept C05 only. Then C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

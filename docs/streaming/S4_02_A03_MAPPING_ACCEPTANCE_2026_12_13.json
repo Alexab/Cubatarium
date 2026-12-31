@@ -1,0 +1,933 @@
+{
+  "status": "PASS_A03_MAPPING_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_2026_12_13.json",
+    "sha256": "bf1a6c82678faf20338c12d1f527593b45aa5ba00e5c3a8a674f592ab3cf570f",
+    "bytes": 2655
+  },
+  "refresh": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_REFRESH_2026_12_13.json",
+    "sha256": "e83f1b9895112e00c1b0f3d9cb95e6a45da1eba65b58e7e308e2ac7a9c39db73",
+    "bytes": 1339
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_mapping.py",
+    "sha256": "64034409f074365c36dd921f0d72bb3f53c0b5bf0668b153dd7a0929718dd623",
+    "bytes": 10107
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\verification.json",
+    "sha256": "ed1cb6916d3c1036cea2e9032aff155b0bdd7839dfd80c3b5110e6cfd834593b",
+    "bytes": 22939
+  },
+  "result": {
+    "mapping": [
+      {
+        "id": "G01",
+        "binding": "3 Active roots;Pack includes registry/image and Features diagnostics",
+        "families": [
+          "PackRegistry",
+          "FeaturesRefs"
+        ],
+        "lifetime": "Active content publication holds three handles through swap. Registry and diagnostics follow pack identity.",
+        "prior": [
+          "history",
+          "handoff",
+          "version",
+          "queued",
+          "child",
+          "liveversions"
+        ],
+        "apply": {
+          "roots": [
+            3,
+            3
+          ],
+          "forced": [
+            3,
+            3
+          ]
+        },
+        "native": {
+          "roots/menu": 3,
+          "roots/in-game": 3,
+          "forced/menu": 3,
+          "forced/in-game": 3
+        }
+      },
+      {
+        "id": "G02",
+        "binding": "supplied resource_roots;deduplicate shared wrappers/current catalogs",
+        "families": [
+          "BlockMerge",
+          "PrefabLibrary",
+          "CpuTexture",
+          "GpuPublication"
+        ],
+        "lifetime": "Launcher roots and live wrappers follow actual resource identities until replacement or last caller release.",
+        "prior": [
+          "registryowners",
+          "root",
+          "resource",
+          "publication",
+          "definition",
+          "prefab",
+          "liveversions",
+          "bootentry"
+        ],
+        "apply": {
+          "roots": [
+            10,
+            10
+          ],
+          "forced": [
+            10,
+            10
+          ]
+        },
+        "native": {
+          "roots/menu": 10,
+          "roots/in-game": 10,
+          "forced/menu": 10,
+          "forced/in-game": 10
+        }
+      },
+      {
+        "id": "G03",
+        "binding": "2 value roots/world;primary/template/populator source text in4*worlds bundles",
+        "families": [
+          "WorldInputs",
+          "RuntimeText"
+        ],
+        "lifetime": "World settings, templates and populator copies follow world and task lifetime. Shared catalog versions charged once.",
+        "prior": [
+          "root",
+          "input",
+          "jobtext"
+        ],
+        "apply": {
+          "roots": [
+            2,
+            2
+          ],
+          "forced": [
+            2,
+            2
+          ]
+        },
+        "native": {
+          "roots/menu": 2,
+          "roots/in-game": 2,
+          "forced/menu": 2,
+          "forced/in-game": 2
+        }
+      },
+      {
+        "id": "G04",
+        "binding": "each supplied escaped key can retain whole registry;unknown owner rejected",
+        "families": [
+          "PackRegistry"
+        ],
+        "lifetime": "Escaped biome keys pin a registry beyond old pack expiry. Shared keys alias it until final release. Reject detached owners.",
+        "prior": [
+          "escaped",
+          "root",
+          "biome",
+          "handoff",
+          "liveversions"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 0,
+          "forced/menu": 0,
+          "forced/in-game": 0
+        }
+      },
+      {
+        "id": "T01",
+        "binding": "shared work default8;4 content handles/job upper,reader cleanup before credit",
+        "families": [
+          "PackRegistry",
+          "FeaturesRefs",
+          "BlockMerge"
+        ],
+        "lifetime": "Admission credits bound dispatch. Pins and reader payload retire before the work slot is returned.",
+        "prior": [
+          "worker",
+          "generation_dispatch",
+          "mesh_dispatch",
+          "relight_dispatch",
+          "jobtext"
+        ],
+        "apply": {
+          "roots": [
+            32,
+            32
+          ],
+          "forced": [
+            32,
+            32
+          ]
+        },
+        "native": {
+          "roots/menu": 32,
+          "roots/in-game": 32,
+          "forced/menu": 32,
+          "forced/in-game": 32
+        }
+      },
+      {
+        "id": "T02",
+        "binding": "7 readers and4 pin cells per supplied thread;name history1/thread",
+        "families": [
+          "PackRegistry",
+          "FeaturesRefs",
+          "BlockMerge",
+          "PrefabLibrary",
+          "RuntimeText"
+        ],
+        "lifetime": "One caller plus supplied pool and replacement workers. Reader and pin cells live until thread cleanup.",
+        "prior": [
+          "thread",
+          "name",
+          "queued",
+          "definition",
+          "prefab"
+        ],
+        "apply": {
+          "roots": [
+            11,
+            176
+          ],
+          "forced": [
+            11,
+            176
+          ]
+        },
+        "native": {
+          "roots/menu": 110,
+          "roots/in-game": 264,
+          "forced/menu": 110,
+          "forced/in-game": 264
+        }
+      },
+      {
+        "id": "T03",
+        "binding": "one TLS pipeline/thread;6 weak owner controls E12,numeric key no text;active text/copy overlap<=6 bundles/thread",
+        "families": [
+          "RuntimeText"
+        ],
+        "lifetime": "Pipeline weak controls and text copies are separate thread factors, no extra strong slots. Charge per thread until exit.",
+        "prior": [
+          "thread",
+          "credit",
+          "worktext",
+          "jobtext"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 0,
+          "forced/menu": 0,
+          "forced/in-game": 0
+        }
+      },
+      {
+        "id": "T04",
+        "binding": "all supplied calling+member+constructing threads;default per-world8 named pools/27 workers,serialized component replacement<=8 extra;no OS-thread inference",
+        "families": [
+          "RuntimeText"
+        ],
+        "lifetime": "Count actual attached pools and construction overlap separately, including cancelled pools until reset. No extra strong slots.",
+        "prior": [
+          "thread",
+          "worker"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 0,
+          "forced/menu": 0,
+          "forced/in-game": 0
+        }
+      },
+      {
+        "id": "RQ01",
+        "binding": "separate cooperative3W<=12 callable roots plus main scheduling locals;4 handles/request,text2 bundles/request;not shared work8",
+        "families": [
+          "PackRegistry",
+          "FeaturesRefs",
+          "RuntimeText"
+        ],
+        "lifetime": "Cooperative callable retains inputs independently of shared credits. Completion drops payload, cancellation retains pool only.",
+        "prior": [
+          "worker",
+          "coop",
+          "queued",
+          "jobtext"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 0,
+          "forced/menu": 0,
+          "forced/in-game": 0
+        }
+      },
+      {
+        "id": "RQ02",
+        "binding": "shared work up to2 catalog versions/mesh;2*K_mesh completed roots;defaultK=6W<=48,positive supplied K overrides;cap0 no queue count bound",
+        "families": [
+          "BlockMerge"
+        ],
+        "lifetime": "Mesh results retain both versions through handoff. Require positive installed queue limit. Returned owners move to caller.",
+        "prior": [
+          "worker",
+          "mesh_dispatch",
+          "mesh"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            96
+          ],
+          "forced": [
+            0,
+            96
+          ]
+        },
+        "native": {
+          "roots/menu": 96,
+          "roots/in-game": 96,
+          "forced/menu": 96,
+          "forced/in-game": 96
+        }
+      },
+      {
+        "id": "RQ03",
+        "binding": "snapshot/result/certificate alias1 captured material catalog;K_relight completed roots;defaultK=8W<=32,actual positive K overrides",
+        "families": [
+          "BlockMerge"
+        ],
+        "lifetime": "Relight result and certificate share captured catalog. Bound installed queue separately from returned result until release.",
+        "prior": [
+          "worker",
+          "relight_dispatch",
+          "field"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 32,
+          "forced/menu": 0,
+          "forced/in-game": 32
+        }
+      },
+      {
+        "id": "R01",
+        "binding": "2 context roots/field+1 world memo;stale proofs still count;weak memo<=2*fields+1024 E12",
+        "families": [
+          "BlockMerge"
+        ],
+        "lifetime": "Field contexts retain stale proofs until eviction. World memo and weak entries have separate bounds.",
+        "prior": [
+          "field",
+          "definition"
+        ],
+        "apply": {
+          "roots": [
+            1,
+            1
+          ],
+          "forced": [
+            1,
+            1
+          ]
+        },
+        "native": {
+          "roots/menu": 1,
+          "roots/in-game": 3707,
+          "forced/menu": 1,
+          "forced/in-game": 3707
+        }
+      },
+      {
+        "id": "R02",
+        "binding": "actual geometry/light cells+2 cells/binding lease;packed and Cross range aliases deduplicate",
+        "families": [
+          "BlockMerge"
+        ],
+        "lifetime": "Cache cells and binding leases share catalog identities across packed and Cross ranges. Release on final binding drop.",
+        "prior": [
+          "mesh",
+          "definition"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 3500,
+          "forced/menu": 0,
+          "forced/in-game": 3659
+        }
+      },
+      {
+        "id": "R03",
+        "binding": "2 roots/awaiting result,2/pending GPU,1/captured snapshot;source32 awaiting and512 capture maxima supplied with byte caps;caller copies separate",
+        "families": [
+          "BlockMerge"
+        ],
+        "lifetime": "Capture, awaiting and GPU work retain inputs until completion or retirement. Track caller copies outside the queue.",
+        "prior": [
+          "mesh",
+          "capture",
+          "mesh_dispatch"
+        ],
+        "apply": {
+          "roots": [
+            10292,
+            10292
+          ],
+          "forced": [
+            10292,
+            10292
+          ]
+        },
+        "native": {
+          "roots/menu": 10292,
+          "roots/in-game": 10292,
+          "forced/menu": 10292,
+          "forced/in-game": 10292
+        }
+      },
+      {
+        "id": "R04",
+        "binding": "2 roots/actual backend lease;invalid/reset CPU ownership persists;all Greedy/Cross containers visited",
+        "families": [
+          "BlockMerge",
+          "GpuPublication"
+        ],
+        "lifetime": "Backend CPU ownership survives invalidation and reset while a lease exists. Deduplicate cache aliases through final callback.",
+        "prior": [
+          "mesh",
+          "publication"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 0,
+          "forced/menu": 0,
+          "forced/in-game": 0
+        }
+      },
+      {
+        "id": "R05",
+        "binding": "1 geometry catalog/no-surface proof including returned proof",
+        "families": [
+          "BlockMerge"
+        ],
+        "lifetime": "Published geometry and memoized no-surface proofs hold catalogs through replacement, including returned proofs.",
+        "prior": [
+          "proof",
+          "mesh"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 1118,
+          "forced/menu": 0,
+          "forced/in-game": 1153
+        }
+      },
+      {
+        "id": "R06",
+        "binding": "1 catalog/receipt+1/persistence signature+1/cooperative save session;IO bytes are not another catalog",
+        "families": [
+          "BlockMerge"
+        ],
+        "lifetime": "Receipt capacity plus signatures and cooperative save sessions. Reset retires session catalog, retry preserves pending edit.",
+        "prior": [
+          "save",
+          "io_dispatch"
+        ],
+        "apply": {
+          "roots": [
+            257,
+            258
+          ],
+          "forced": [
+            257,
+            258
+          ]
+        },
+        "native": {
+          "roots/menu": 257,
+          "roots/in-game": 258,
+          "forced/menu": 257,
+          "forced/in-game": 258
+        }
+      },
+      {
+        "id": "P01",
+        "binding": "explicit escaped/constructor roots;all admitted source/version maxima and managed arenas required;unknown history/callback/source model rejected",
+        "families": [
+          "PackRegistry",
+          "FeaturesRefs",
+          "BlockMerge",
+          "PrefabLibrary",
+          "WorldInputs",
+          "ManagedFiles",
+          "CpuTexture",
+          "GpuPublication",
+          "RuntimeText"
+        ],
+        "lifetime": "Callers, callbacks, escaped roots and typed construction intervals supplement idle slots. Match transfer to publication once. Reject stale or overlapping intervals.",
+        "prior": [
+          "callbacks",
+          "rowdomain",
+          "construct",
+          "joint",
+          "action",
+          "widget",
+          "dialog",
+          "refresh",
+          "loadui",
+          "createui",
+          "packcall",
+          "packworld",
+          "applyentry",
+          "bootentry",
+          "rebuildjoin",
+          "startupdraw",
+          "actionpacks",
+          "liveversions"
+        ],
+        "apply": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "native": {
+          "roots/menu": 0,
+          "roots/in-game": 0,
+          "forced/menu": 0,
+          "forced/in-game": 0
+        }
+      }
+    ],
+    "dependencies": {
+      "A01": {
+        "receipt": {
+          "path": "docs\\streaming\\S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
+          "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53",
+          "bytes": 42323
+        }
+      },
+      "A02": {
+        "receipt": {
+          "path": "docs\\streaming\\S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+          "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8",
+          "bytes": 36959
+        },
+        "proof": {
+          "path": "build\\desktop-msvc\\s4-blockmerge-source\\a02-runtime-text-rt3-full-execution-r1\\checkpoint-r1\\full30-acceptance.json",
+          "sha256": "55ecb7c7c8cd3dd366313da8210c96f9997afa666c847e30e7f9087d6d51e69c",
+          "bytes": 19921
+        }
+      },
+      "A05": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+          "bytes": 26965
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+          "sha256": "7e8933c15b8d436dcccdec2059d36914a4d59f15ee72498423c28100bf1ed768",
+          "bytes": 2522
+        }
+      },
+      "A06": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+          "bytes": 16708
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+          "sha256": "6db52d9c58f3fc9918b98aabde31c7d66ed9f1fb8fb6a62c5e33baa565359131",
+          "bytes": 2523
+        }
+      },
+      "A07": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+          "bytes": 18958
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+          "sha256": "2eddca2be9ca58f1cae312bdf54d54b4a10ca205a709d608775b967f4fa0b1b9",
+          "bytes": 2496
+        }
+      },
+      "A08": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+          "bytes": 16201
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+          "sha256": "8b592287c6144f0806c0c8af373e0682e31c9edc4d6d22b41fe4d4f908e372ba",
+          "bytes": 2511
+        }
+      }
+    },
+    "ingress": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-ingress-r2\\postcommit-witness.json",
+      "sha256": "a960103b7f7f2f63b615d2ee17d5813c9098112987ab6b20de29475640cac204",
+      "bytes": 5383
+    },
+    "source": "5fb8a15d91b3f22dcd8aaeae75231b95961ad9f792f90b9c6823a8698ee39307",
+    "outcomes": {
+      "catalog-worker-sources": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\catalog-worker-sources.outcome.json",
+        "sha256": "6f9ca1dccd6b215c936e9367d9a568c49d60341e3132af053874374d38c21a86",
+        "bytes": 593
+      },
+      "terrain-save-admission-source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\terrain-save-admission-source.outcome.json",
+        "sha256": "6f20c469c525af6e77aeec33ae91bf0e5932286fbe685e35575680019fa7e7d4",
+        "bytes": 615
+      }
+    },
+    "counts": {
+      "cancelled_workers": 28,
+      "completed_roots": 25,
+      "coop_roots": 52,
+      "cooperative": 4,
+      "lazy_pools": 0,
+      "mesh": 11,
+      "pools": 11,
+      "relight": 3,
+      "reset_workers": 24,
+      "retired_pools": 3,
+      "returned_relight": 1,
+      "shared_roots": 32,
+      "whole_domain": false,
+      "workers": 36,
+      "worlds": 2
+    },
+    "producer_rows": {
+      "roots": [
+        [
+          7,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1336,
+          1,
+          26,
+          8,
+          0,
+          0,
+          0,
+          256,
+          0,
+          10608
+        ],
+        [
+          39,
+          1,
+          0,
+          8,
+          1,
+          0,
+          6,
+          0,
+          15,
+          0,
+          1,
+          21376,
+          16,
+          116,
+          8,
+          0,
+          48,
+          0,
+          256,
+          1,
+          10870
+        ]
+      ],
+      "forced": [
+        [
+          7,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1336,
+          1,
+          26,
+          8,
+          0,
+          0,
+          0,
+          256,
+          0,
+          10608
+        ],
+        [
+          39,
+          1,
+          0,
+          8,
+          1,
+          0,
+          6,
+          0,
+          15,
+          0,
+          1,
+          21376,
+          16,
+          116,
+          8,
+          0,
+          48,
+          0,
+          256,
+          1,
+          10870
+        ]
+      ]
+    },
+    "construction": {
+      "roots": [
+        [
+          7,
+          5,
+          5,
+          10229,
+          10229,
+          0,
+          0,
+          1,
+          1,
+          4,
+          4,
+          2,
+          4972,
+          0,
+          130,
+          0
+        ],
+        [
+          39,
+          10229,
+          10229,
+          10233,
+          10233,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "forced": [
+        [
+          7,
+          5,
+          5,
+          10229,
+          10229,
+          0,
+          0,
+          1,
+          1,
+          4,
+          4,
+          2,
+          4972,
+          0,
+          130,
+          0
+        ],
+        [
+          39,
+          10229,
+          10229,
+          20453,
+          20453,
+          0,
+          0,
+          1,
+          1,
+          4,
+          4,
+          2,
+          4972,
+          0,
+          130,
+          0
+        ]
+      ]
+    },
+    "controls": {
+      "cpu_rows": 2,
+      "definitions": 2,
+      "depth": 4,
+      "files": 1,
+      "overlap_rejected": true,
+      "replace": 1,
+      "retry_idle": true,
+      "stale_rejected": true
+    },
+    "prior_groups": 48,
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "history_known": false,
+    "operation_admission": false
+  },
+  "criteria": [
+    "Все 18 owner rows получили реальные world/pool/caller/thread/completion/cooperative/publication/save/escaped/construction параметры.",
+    "Конечность counts/capacities доказана на producer ingress и lifetime; нулевая completion capacity не выдаётся за cap.",
+    "Общие владельцы учитываются однократно; saturation→resume и retirement возвращают кредиты. Двухмировой пример без фактического домена не закрывает шаг."
+  ],
+  "case_ids": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "RQ01",
+    "RQ02",
+    "RQ03",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "P01"
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_MAPPING"
+  },
+  "next_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits.",
+  "scope": "Production desktop owner counts and lifetime for supplied domain. No whole history, operation admission, E12 total, package or stage claim.",
+  "controls": [
+    "Each of 18 omissions, duplicates and evidence substitutions rejected.",
+    "Installed mesh and relight zero capacities rejected in CatalogWorkerSourcesFixture. Shared credit saturation followed by release, resume and final zero. Cancelled cooperative pool retained until reset.",
+    "A08 joint recovery checked with pause/refusal/readmission/resume/retirement mutations. Eight retirement cycles retained.",
+    "Both launch paths include menu and in-game observations. Five unrequested components remain untested."
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "catalog_worker_retirement_test",
+      "pipeline_retained_storage_test",
+      "runtime_name_storage_test",
+      "engine_thread_storage_test",
+      "log_allocation_lifecycle_test",
+      "allocator_owner_source_test",
+      "--parallel",
+      "8"
+    ],
+    "pipeline-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\pipeline_retained_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\pipeline-storage.json"
+    ],
+    "name-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\runtime_name_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\name-storage.json"
+    ],
+    "engine-tls": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\engine_thread_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\engine-tls.json"
+    ],
+    "worker-threads": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--allocator-workers",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\worker-threads.json"
+    ],
+    "worker-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--worker-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\worker-storage.json"
+    ],
+    "returned-controls": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--returned-controls",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\returned-controls.json"
+    ],
+    "allocator-owner": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\allocator_owner_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\allocator-owner.json"
+    ],
+    "control-refusal": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--control-refusal",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\control-refusal.json"
+    ],
+    "owner-census": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\allocator_owner_source_test.exe",
+      "--census",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\owner-census.json"
+    ],
+    "owner-graph": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--allocator-graph",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\owner-graph.json"
+    ],
+    "producer-retirement": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--producer-retirement",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\producer-retirement.json"
+    ],
+    "generation-buffer-ownership": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--generation-buffer-ownership",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\generation-buffer-ownership.json"
+    ],
+    "resident-generation-progress": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--resident-generation-progress",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\resident-generation-progress.json"
+    ],
+    "generation-scheduler-source": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\generation-scheduler-source.json"
+    ],
+    "fixed-directory": [
+      "build/desktop-msvc/Release/log_allocation_lifecycle_test.exe",
+      "--cold-directory",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\fixed-directory.json"
+    ],
+    "fixed-banner": [
+      "build/desktop-msvc/Release/log_allocation_lifecycle_test.exe",
+      "--cold-banner",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\fixed-banner.json"
+    ],
+    "logger": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\logger.json"
+    ],
+    "glog-source": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "--source-profile",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\glog-source.json"
+    ],
+    "glog-resources": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "--resources",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\glog-resources.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 900,
+    "each": 180,
+    "verify": 60
+  },
+  "cases": [
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12"
+  ],
+  "artifacts": [
+    "build\\desktop-msvc\\a09-thread-join-r1",
+    "S4_02_A09_THREAD_JOIN_PROGRESS_2026_12_15.json"
+  ],
+  "gates": [
+    "Release workers and logging return success",
+    "A03 worker counts and A04 profile compared with phase-specific registered seats",
+    "verify replacement and exit controls plus directory and banner rollback",
+    "reject double charged reader and residual allocation"
+  ],
+  "verify": "python -B docs/streaming/readers/a09_thread_join.py"
+}

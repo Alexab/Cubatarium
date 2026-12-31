@@ -1,0 +1,70 @@
+{
+  "status": "PASS_INVENTORY_ONLY",
+  "authority": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_RENDERING_REFACTOR_AUDIT_2026-09-24.md",
+      "sha256": "6298bccde91a82f12ee8469043bb5dc56bba553aa77a031f6a87d3e2143ab419",
+      "bytes": 1344101,
+      "lines": [
+        5286,
+        5308
+      ]
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_RENDERING_REFACTOR_AUDIT_2026-09-24.md",
+      "sha256": "6298bccde91a82f12ee8469043bb5dc56bba553aa77a031f6a87d3e2143ab419",
+      "bytes": 1344101,
+      "lines": [
+        5347,
+        5357
+      ]
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+      "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+      "bytes": 1026639,
+      "lines": [
+        4072,
+        4099
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "6a9cd3623567e6d9cf23203bd244bda8be212340101bdc50188ec58626e00c76",
+      "bytes": 677891,
+      "lines": [
+        3377,
+        3480
+      ]
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkRenderDemand.cpp",
+      "sha256": "b68f7e30a9d6b44e1bcfb0bf5f873211bc707fa5e0c1239dee9e2adc8bee202d",
+      "bytes": 57204,
+      "lines": [
+        [
+          90,
+          96
+        ],
+        [
+          1353,
+          1356
+        ],
+        [
+          1545,
+          1557
+        ]
+      ]
+    }
+  ],
+  "inventory": [
+    "Column emerge sampled at first eligible tick then now + 250 ms, focus radius 4, shadow counters retained.",
+    "Demand shadow enabled: O(1) cached breakdown query with incremental updates.",
+    "Scoped StopConverged uses separate 250 ms cache inside sample. Early out on blocker, otherwise full record traversal with peer and mesh eligibility lookups. Frequency limited only."
+  ],
+  "history": "M440 to M441 far west breakdown 10.59 to 0.00107 ms median periodic estimate. M441 stop west/east median 0.063/0.185 ms. Historical context only.",
+  "protocol": "V13 both builds retain same instrumentation, demand shadow setting, sample intervals, route, seed, save state, warmup, motion, duration, logging and phase boundaries. Compare actual switches and sample counts, age, elapsed stage totals and per-sample estimates for matched phases. Report missed samples and load differences. Reject unmatched comparisons. Never infer individual call percentiles from periodic totals.",
+  "scope": "No change to D01/D02 or engine. Actual equal load and frame performance open V13."
+}

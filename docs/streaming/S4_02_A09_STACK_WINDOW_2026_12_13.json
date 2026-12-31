@@ -1,0 +1,32 @@
+{
+  "base": "e6e2c4a30",
+  "artifacts": "build\\desktop-msvc\\a09-stack-window-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_A10_CHECKPOINT_PROGRESS_2026_12_13.json",
+    "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
+    "bytes": 15026
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test item_render_asset_test --parallel 8",
+  "tests": [
+    "ctest --test-dir build/desktop-msvc -C Release -R ^item_render_asset_test$ --no-tests=error --timeout 120",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-stack-window-r1/{case}.json",
+    "$env:CUBA_REGISTERED_STACK_CHECKPOINTS=\"1\"\npython -B tools/engine_smoke_run.py --world World_261 --artifacts \"$b/native\" --startup-only --normal-shutdown --fly-seconds 8 --idle-seconds 3 --stop-seconds 5 --process-timeout 300 *> \"$b/native.log\"\n$rc=$LASTEXITCODE\nWrite-Output \"native exit $rc\"\nexit $rc"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120,
+    120,
+    120,
+    300
+  ],
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "gates": [
+    "Opt-in engine registry only inside five desktop checkpoint windows. No new platform census. Detect cohort changes across before/after. Guard subset committed subset reserved, balanced active and sampled, main active, linked payload separately nested, never sum these with requested bytes.",
+    "W261 isolated startup runtime, startup, observation, provenance and normal shutdown PASS. Aggregate UNTESTED retained. Report incomplete windows separately. No inferred CRT/TLS or driver width. Reject changed revision and inconsistent dimensions."
+  ]
+}

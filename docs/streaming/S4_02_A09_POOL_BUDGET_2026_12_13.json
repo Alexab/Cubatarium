@@ -1,0 +1,27 @@
+{
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W59_TERRAIN_GPU_BUFFERS_CERTIFICATE_2026_11_27.json",
+      "sha256": "d6d34367acce1e9abfc4b7e4947d9edef6a22456e4607e5468a2275627ceb968",
+      "bytes": 44535
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+      "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+      "bytes": 3315
+    }
+  ],
+  "cases": "CPU and MDI RefreshPassRefs with opaque and transparent reserves and inactive cutout. 2 MiB reserve, 3 MiB cap, lower to 1, disable, destroy. Check W59 Flat and Full separately.",
+  "gate": "4 distinct stores 4 MiB, independent limits, no growth under reduced cap, no false shrink, disabled readback zero, retirement. Existing terrain GL tests PASS. Repeat.",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target decor_mesh_integration_test --parallel 8",
+    "build/desktop-msvc/Release/decor_mesh_integration_test.exe --terrain-gpu-buffers build/desktop-msvc/a09-pool-budget-r1/first.json",
+    "build/desktop-msvc/Release/decor_mesh_integration_test.exe --terrain-gpu-buffers build/desktop-msvc/a09-pool-budget-r1/repeat.json"
+  ],
+  "timeout_seconds": [
+    600,
+    120,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-budget-r1/{build,first,repeat}.log and first/repeat.json"
+}

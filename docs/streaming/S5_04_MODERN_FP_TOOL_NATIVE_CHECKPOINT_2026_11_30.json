@@ -1,0 +1,349 @@
+{
+  "schema": "s5.04.modern-fp-tool-native-checkpoint.v1",
+  "date": "2026-11-30",
+  "status": "BOTH_FIELD_UNIFORM_PREFIXES_VALID_LIT_RGB_PASS_DARK_RASTER_FAIL_OPEN",
+  "package_status": "OPEN",
+  "two_room_raster_acceptance": "OPEN",
+  "full_S0_S6_complete": false,
+  "tool": "wood_pickaxe",
+  "hand": "right",
+  "profile": [
+    1600,
+    900
+  ],
+  "canonical_release": {
+    "path": "build/desktop-msvc/s4-packed-active-worker/desktop-release-provenance-r2.json",
+    "size_bytes": 312606,
+    "sha256": "1ea69fa77499ed69062811d7c011f7e990a29b86a58cc9481fced726a8d664d7"
+  },
+  "retained_exe": {
+    "path": "build/desktop-msvc/s4-packed-active-worker/verified-Cubatarium-r2.exe",
+    "size_bytes": 20144640,
+    "sha256": "311ac61bf6ddd5dd103b7ecc9b70e8ed61c15d38c76abacac6f3df4d05fbef8f"
+  },
+  "preregistration": {
+    "path": "docs/streaming/S5_04_MODERN_FP_TOOL_NATIVE_SLICE_2026_11_30.json",
+    "size_bytes": 5213,
+    "sha256": "7c9870f872878eaccbec5a62cc783423402c61bc81bf095525a518f60b2801cb"
+  },
+  "launcher_only_amendment": {
+    "path": "docs/streaming/S5_04_MODERN_FP_TOOL_LAUNCHER_AMENDMENT_2026_11_30.json",
+    "size_bytes": 4366,
+    "sha256": "f95d79a944d157466c5d4c2c650a15f0ed1c3060137b288feb44b270b87ca9cb"
+  },
+  "original_launcher_failures": "Two argparse exit2 results before any app started; unsupported negative flag removed with default teleport_cruise=False and strict-no-relocation unchanged. Both actual rooms then attempted once. All original artifacts retained.",
+  "source_inputs": "Shipped glTF/model.bin/material/pose/tool-definition bytes are preserved; the staged definition changes only the model path, and its atlas is the predeclared2x2 constant RGBA.",
+  "fixture": {
+    "path": "build/desktop-msvc/s5-modern-fp-tool/fixture.json",
+    "size_bytes": 583,
+    "sha256": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e"
+  },
+  "frozen_reference_source": {
+    "path": "tools/engine_modern_fp_tool_reference.py",
+    "size_bytes": 17826,
+    "sha256": "e785fd2d4451efa2a087f34e3d6daaceaca7d7cce35c6bd28f9e098198ad7821"
+  },
+  "offline_unit_tests": {
+    "passed": 4,
+    "total": 4,
+    "log": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/offline-reference-tests.log",
+      "size_bytes": 775,
+      "sha256": "48eadb2f10d0ec050b9d68f66534df687cf42a9b46fac33516bd300e1c994ba6"
+    }
+  },
+  "cases": [
+    {
+      "case": "native-lit",
+      "native_readiness_fixture_pass": true,
+      "app_exit": 0,
+      "wrapper_exit": 0,
+      "normal_shutdown": "PASS",
+      "relocations_after_start": 0,
+      "teleport_cruise": false,
+      "reported_eye_packed": 192,
+      "identity": {
+        "world_epoch": 4,
+        "streaming_frame_epoch": 558,
+        "capture_sequence": 558,
+        "active_item": "wood_pickaxe",
+        "active_item_instance": 117703266874032129
+      },
+      "independent_full_raster_pass": true,
+      "uniform_and_field_prefix": "Frozen verifier verify_field and verify_draws completed before raster comparison, including all five primitives. The dark full verifier remains rejected.",
+      "native_report": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-lit/native.json",
+        "size_bytes": 18963,
+        "sha256": "a0b03bd77ff701f59797e385076193f70a456f2cfdfb74af5afa4e1cea43e175"
+      },
+      "png": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-lit/wood_pickaxe.png",
+        "size_bytes": 828088,
+        "sha256": "234b7c445729e7a62cdeafd9d8ccb0dd49096252e1bf12655a8855df907968b9"
+      },
+      "official_reference": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-lit/reference-r2.json",
+        "size_bytes": 2046,
+        "sha256": "a0963c863404746cd71bc4e34e0b31d28cda32a0a92bb08dfd1c1111fd117e07"
+      },
+      "flight": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-lit/flight.json",
+        "size_bytes": 5981,
+        "sha256": "7fd673a8b60f54a61f3288100bb28dac6554ec398fb6abb2336bc843d00c295f"
+      },
+      "normal_shutdown_receipt": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-lit/runtime-r2/desktop-normal-shutdown.json",
+        "size_bytes": 1716479,
+        "sha256": "0e5a80427eaf948c2c4c9dd379e8ea39932c279ef606c9f65fef55ae4a0c510e"
+      },
+      "effective_command": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-lit/command-r2.json",
+        "size_bytes": 923,
+        "sha256": "2bd5fb9f4f5229b6e894fcb24863a552fb240985d78a67f43c6f5cc41fe13a8d"
+      },
+      "pregame_argparse_failure": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-lit/flight-run.log",
+        "size_bytes": 2650,
+        "sha256": "72b50e4f8cfef08d560a5ce43f49b5e813c5a2ff0bf8cb0470efae4f92194df8"
+      }
+    },
+    {
+      "case": "native-dark",
+      "native_readiness_fixture_pass": true,
+      "app_exit": 0,
+      "wrapper_exit": 0,
+      "normal_shutdown": "PASS",
+      "relocations_after_start": 0,
+      "teleport_cruise": false,
+      "reported_eye_packed": 0,
+      "identity": {
+        "world_epoch": 4,
+        "streaming_frame_epoch": 658,
+        "capture_sequence": 658,
+        "active_item": "wood_pickaxe",
+        "active_item_instance": 117703271274643457
+      },
+      "independent_full_raster_pass": false,
+      "uniform_and_field_prefix": "Frozen verifier verify_field and verify_draws completed before raster comparison, including all five primitives. The dark full verifier remains rejected.",
+      "native_report": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-dark/native.json",
+        "size_bytes": 18941,
+        "sha256": "b17e5343000229b5898bd7b440885d89950a4cad0773a64c9cd11220b61386b0"
+      },
+      "png": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-dark/wood_pickaxe.png",
+        "size_bytes": 617333,
+        "sha256": "c944018c1e30978f109cd8e726b273c357c7de03a5d3b4456dfad235bbc64d2d"
+      },
+      "official_reference": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-dark/reference-r2.json",
+        "size_bytes": 180,
+        "sha256": "84ad2c4a679725d615338ee37bfb05fffd9c374f9b9d5241251fa79ef4944c58"
+      },
+      "flight": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-dark/flight.json",
+        "size_bytes": 5991,
+        "sha256": "93bc071565c095b531a23d5b8df0b5ec8d25551992d05960ba4b5c274b02cff5"
+      },
+      "normal_shutdown_receipt": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-dark/runtime-r2/desktop-normal-shutdown.json",
+        "size_bytes": 1715017,
+        "sha256": "38b53d82b171ba4c8d9b8fde86e74727e594127df41d9664ab681c962ede56fc"
+      },
+      "effective_command": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-dark/command-r2.json",
+        "size_bytes": 927,
+        "sha256": "54ba088b5698a7347a11345653151dc7e2627c03c317431dc03947500672bde4"
+      },
+      "pregame_argparse_failure": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool/native-dark/flight-run.log",
+        "size_bytes": 2650,
+        "sha256": "72b50e4f8cfef08d560a5ce43f49b5e813c5a2ff0bf8cb0470efae4f92194df8"
+      }
+    }
+  ],
+  "lit_reference": {
+    "schema": "modern-fp-tool-reference.v1",
+    "passed": true,
+    "item": "wood_pickaxe",
+    "room": "interior-lit",
+    "native_sha256": "a0b03bd77ff701f59797e385076193f70a456f2cfdfb74af5afa4e1cea43e175",
+    "fixture_sha256": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e",
+    "png_sha256": "234b7c445729e7a62cdeafd9d8ccb0dd49096252e1bf12655a8855df907968b9",
+    "asset_sha256": {
+      "model.gltf": "42bc6a4c244b996a24cf67990894d973d4d92eec55cdbdd193bb8252291c6243",
+      "model.bin": "f4fa851f46f87873ae54bbc07cda3979542f38abbb29942b0e8e725e32737eb8",
+      "textures/diffuse.png": "068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e"
+    },
+    "expected_gain": 0.0673211744448954,
+    "cpu_gain": 0.06732118874788284,
+    "field": {
+      "block_light": 12,
+      "cell": [
+        0,
+        5,
+        0
+      ],
+      "field_incarnation": 84,
+      "field_revision": 3,
+      "packed": 192,
+      "physical": true,
+      "ready": true,
+      "sky": 0,
+      "state": 2
+    },
+    "program": 97,
+    "texture": 307,
+    "probes": [
+      {
+        "pixel": [
+          1076,
+          713
+        ],
+        "primitive": 4,
+        "margin": 0.33043345613689884,
+        "expected": [
+          43,
+          25,
+          8,
+          255
+        ],
+        "actual": [
+          43,
+          25,
+          8,
+          255
+        ]
+      },
+      {
+        "pixel": [
+          1064,
+          345
+        ],
+        "primitive": 2,
+        "margin": 0.12193920097399116,
+        "expected": [
+          45,
+          27,
+          10,
+          255
+        ],
+        "actual": [
+          45,
+          27,
+          10,
+          255
+        ]
+      },
+      {
+        "pixel": [
+          964,
+          507
+        ],
+        "primitive": 2,
+        "margin": 0.1446454868994893,
+        "expected": [
+          42,
+          25,
+          7,
+          255
+        ],
+        "actual": [
+          42,
+          25,
+          7,
+          255
+        ]
+      }
+    ],
+    "scope": "Three raster probes from the reported pose. Independent pose and full occlusion remain open."
+  },
+  "dark_failure": {
+    "schema": "modern-fp-tool-reference.v1",
+    "passed": false,
+    "error": "tool framebuffer RGB mismatch at (1100, 879): expected (6, 3, 1, 255), got (190, 141, 106, 255)"
+  },
+  "dark_diagnosis": {
+    "summary": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/native-reference-r2-summary.json",
+      "size_bytes": 3187,
+      "sha256": "8ed10c9d9e65c95ec1f77771c7bee2e6600bea5b4dd705dd6fa41f049948d5dd"
+    },
+    "fixed_failed_probe": {
+      "xy": [
+        1100,
+        879
+      ],
+      "expected_rgba": [
+        6,
+        3,
+        1,
+        255
+      ],
+      "actual_rgba": [
+        190,
+        141,
+        106,
+        255
+      ]
+    },
+    "two_other_fixed_probes_match": [
+      [
+        1062,
+        605,
+        6,
+        3,
+        1,
+        255
+      ],
+      [
+        1066,
+        345,
+        7,
+        3,
+        1,
+        255
+      ]
+    ],
+    "qualification": "The observed failing pixel lies visibly on the foreground forearm. The frozen tool-only projection omits arm geometry. Independent arm pose/depth and arm shading are not verified; no engine shading defect or correct full occlusion is inferred. No probes, assets, pose, thresholds or captured data were retuned."
+  },
+  "actual_copy_controls": {
+    "scope": "LIT POSITIVE ONLY; dark controls not run due to failed dark positive",
+    "passed": 5,
+    "total": 5,
+    "receipt": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/actual-lit-offline-controls-r2/controls-summary.json",
+      "size_bytes": 4432,
+      "sha256": "9803f642ed3196be83fd395398d746d8bcaec4a42e2756d36d188ce0923c6479"
+    },
+    "pristine_bytes_and_full_checker_receipts_restored": true,
+    "initial_summary_disposition": "The initial native-reference summary NOT_RUN control field is historical; this separate lit-only receipt supersedes it for lit only."
+  },
+  "preservation": {
+    "path": "build/desktop-msvc/s5-modern-fp-tool/runtime-preservation-final.json",
+    "size_bytes": 1089,
+    "sha256": "2a68444bdd086f55c9457d4a7494ff22b701c202f9b9ffc6a9fd0b04dffb5be4"
+  },
+  "runtime_result": {
+    "path": "build/desktop-msvc/s5-modern-fp-tool/runtime-result-r2.json",
+    "size_bytes": 765,
+    "sha256": "fdaabce3d192422ae47e3dc2b12e6b17f0335b46cc29488a74ec4c13196f9dab"
+  },
+  "archive": {
+    "path": "build/desktop-msvc/s5-modern-fp-tool/runtime-archival.json",
+    "size_bytes": 821,
+    "sha256": "9ed15e5181fac8bef25a7f0a4ae7103122351dc0b3883f4247a2f71e99e681cf"
+  },
+  "metrics_enabled": false,
+  "old_raw_native_performance_FAILs_closed": false,
+  "next_slice": {
+    "path": "docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json",
+    "size_bytes": 7737,
+    "sha256": "6ecb899318621100c46f6a0f1da4b25954e5b7e0d3b34fb2814313ddf9f62516"
+  },
+  "remaining": [
+    "Dark full raster acceptance and independent arm/item pose and depth.",
+    "Other hands/tools, carrier/cargo, historical pending, creatures/wet/transparency/cave/backend endpoints.",
+    "Original full native, performance, memory and final frozen S6 matrices."
+  ]
+}

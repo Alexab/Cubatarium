@@ -1,0 +1,34 @@
+{
+  "base": "3f96c1d10",
+  "artifacts": "build\\desktop-msvc\\a09-stack-overlap-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_PROGRESS_2026_12_13.json",
+    "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
+    "bytes": 6307
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test item_render_asset_test --parallel 8",
+  "tests": [
+    "ctest --test-dir build/desktop-msvc -C Release -R ^item_render_asset_test$ --no-tests=error --timeout 120",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-stack-overlap-r1/{case}.json",
+    "$env:CUBA_REGISTERED_STACK_CHECKPOINTS=\"1\"\npython -B tools/engine_smoke_run.py --world World_261 --artifacts \"$b/native\" --startup-only --normal-shutdown --fly-seconds 8 --idle-seconds 3 --stop-seconds 5 --process-timeout 300 *> \"$b/native.log\"\n$rc=$LASTEXITCODE\nWrite-Output \"native exit $rc\"\nexit $rc"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120,
+    120,
+    120,
+    300
+  ],
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "gates": [
+    "Opt-in engine registry only inside five desktop checkpoint windows. No new platform census. Detect cohort changes across before/after. Guard subset committed subset reserved, balanced active and sampled, main active, linked payload separately nested, never sum these with requested bytes.",
+    "W261 isolated startup runtime, startup, observation, provenance and normal shutdown PASS. Aggregate UNTESTED retained. Report incomplete windows separately. No inferred CRT/TLS or driver width. Reject changed revision and inconsistent dimensions.",
+    "Capture actual simultaneous registered cohort on entry, no sum of per-role peaks. Link job pool active to CatalogThreadLifetime slots stable around checkpoints. Registered peak must cover between-sample frame capture and reproduce active count and stack reservations.",
+    "Verify all nine roles by lifecycle deltas, no borrowed double counts, pool slots retired after owners. Negative controls: inconsistent role peak, slot deficit and missing retirement. Do not treat observed concurrency as an admission limit."
+  ]
+}

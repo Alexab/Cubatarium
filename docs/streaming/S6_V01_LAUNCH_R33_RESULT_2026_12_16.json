@@ -1,0 +1,257 @@
+{
+  "status": "R33_CPU_CORRUPT_REFERENCE_HEALTHY_PASS_EXPECTED_FAIL_RESTORED_PASS_AGGREGATE_UNTESTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R33_2026_12_16.json",
+    "sha256": "ae6c23a00171a925e083bf3f13bfc63755a1c7c9deef14b07e64d3b19c2582f0",
+    "bytes": 5239
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_reference_pack.py",
+      "sha256": "3f4a5a3552d4a6800d6628cfe4135d871814a3c67007d5b46793176eb42ebede",
+      "bytes": 7683
+    }
+  ],
+  "artifacts": {
+    "healthy": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\healthy.json",
+        "sha256": "cb1860e2e2c596d2c62e9d017972f585c8a5f4c2f3736aabf9fa73c743af46d9",
+        "bytes": 7809
+      },
+      "scene": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\healthy-scene.json",
+        "sha256": "a019c9965e6fcd6e7b66aefb40c22625d76e44e6bdb973d3acc0357a815d86fe",
+        "bytes": 6120
+      },
+      "inputs": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\healthy-inputs.json",
+        "sha256": "b9984efd1f7e8dece6997ed65d1fe6a2ea154e5b54699fdb4ac8c989b6b06a80",
+        "bytes": 10008
+      },
+      "run": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\healthy.log",
+        "sha256": "ed7986d84e58c57ee2a7961a74e4fa4dbc2ce80b8ac5f753809a229a1bd9324c",
+        "bytes": 4907
+      },
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "texture": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\healthy-pack\\textures\\blocks\\reference_glowstone.png",
+        "sha256": "7ea3d24917422a0149f65d9c94f4ecb0068f676841e70c3dbc2bf51a27d7147b",
+        "bytes": 84
+      },
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\healthy\\logs\\perf_20261216-071113_14592.jsonl",
+        "sha256": "5d62d903c045959b256764f4473c6da84541421b0a51fa879a752c5a21456e60",
+        "bytes": 400790750
+      }
+    },
+    "one-fault": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\one-fault.json",
+        "sha256": "ba38361589993b75c3b94ad163372b5699d03a7bd323b4a372663e10cd1bac92",
+        "bytes": 12508
+      },
+      "scene": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\one-fault-scene.json",
+        "sha256": "6ff0661b323660e565be07998fa40d81a65ff74faf53e4ce67161383e9e0dac8",
+        "bytes": 6120
+      },
+      "inputs": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\one-fault-inputs.json",
+        "sha256": "4968664c69169592c9703b188d38f6a8c00ac2f25e4f927a17048e831ea7202d",
+        "bytes": 10012
+      },
+      "run": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\one-fault.log",
+        "sha256": "c87179b7f3f585a43adbf1ad40e96aaced268a3dd38927b94deb64a5df2f0ddc",
+        "bytes": 4908
+      },
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "texture": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\one-fault-pack\\textures\\blocks\\reference_glowstone.png",
+        "sha256": "f62a1aaf50565842b80d9c7f45507b674bc88170095cd891d15129ef1bc2568e",
+        "bytes": 84
+      },
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\one-fault\\logs\\perf_20261216-071948_13568.jsonl",
+        "sha256": "100afb54d5a16c663f26478401808bbd11415f1d61e9635c4426fc0e4285aa36",
+        "bytes": 408987286
+      }
+    },
+    "exact-restored": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\exact-restored.json",
+        "sha256": "8b62fb3a9d5b3849f88282e14e94c11ebe6c9f83d43e4e74790067d3e26beec2",
+        "bytes": 7747
+      },
+      "scene": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\exact-restored-scene.json",
+        "sha256": "a019c9965e6fcd6e7b66aefb40c22625d76e44e6bdb973d3acc0357a815d86fe",
+        "bytes": 6120
+      },
+      "inputs": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\exact-restored-inputs.json",
+        "sha256": "b244b04dfac77221e6631524f810f3cc8c06833859bfd2cdf2bac430f9e671c9",
+        "bytes": 10022
+      },
+      "run": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\exact-restored.log",
+        "sha256": "86a89962c78e15f104737be3ce1b493cfc6bd1d4c4988af99252cf76951d60db",
+        "bytes": 4906
+      },
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "texture": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\exact-restored-pack\\textures\\blocks\\reference_glowstone.png",
+        "sha256": "7ea3d24917422a0149f65d9c94f4ecb0068f676841e70c3dbc2bf51a27d7147b",
+        "bytes": 84
+      },
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\exact-restored\\logs\\perf_20261216-072822_312.jsonl",
+        "sha256": "fcab34d567d595aab701e2f800d52d0b3a15d630066aac04b54e82b1045281c9",
+        "bytes": 407493812
+      }
+    }
+  },
+  "comparison": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r33\\comparison.json",
+    "sha256": "27ba69f8bdbcdb78b569b3579b654ff16e4e4517b02363ee90956bb00ef7063d",
+    "bytes": 2317
+  },
+  "results": {
+    "healthy": {
+      "counts": {
+        "before": {
+          "rows": 1620,
+          "field_checked": 716,
+          "field_faults": 0,
+          "field_unjoined": 0,
+          "missing_bound": 0,
+          "source_effect": 204,
+          "rgb_checked": 675,
+          "rgb_faults": 0,
+          "unwitnessed": 0,
+          "geometry_faults": 0
+        },
+        "after": {
+          "rows": 12680,
+          "field_checked": 3624,
+          "field_faults": 0,
+          "field_unjoined": 0,
+          "missing_bound": 0,
+          "source_effect": 159,
+          "rgb_checked": 3109,
+          "rgb_faults": 0,
+          "unwitnessed": 0,
+          "geometry_faults": 0
+        }
+      },
+      "draw": "PASS",
+      "camera": "PASS"
+    },
+    "one-fault": {
+      "counts": {
+        "before": {
+          "rows": 1620,
+          "field_checked": 892,
+          "field_faults": 0,
+          "field_unjoined": 0,
+          "missing_bound": 0,
+          "source_effect": 253,
+          "rgb_checked": 864,
+          "rgb_faults": 23,
+          "unwitnessed": 0,
+          "geometry_faults": 0
+        },
+        "after": {
+          "rows": 13480,
+          "field_checked": 4262,
+          "field_faults": 0,
+          "field_unjoined": 0,
+          "missing_bound": 0,
+          "source_effect": 210,
+          "rgb_checked": 3636,
+          "rgb_faults": 19,
+          "unwitnessed": 0,
+          "geometry_faults": 0
+        }
+      },
+      "draw": "FAIL",
+      "camera": "PASS",
+      "measured": {
+        "changed_matches": [
+          23,
+          19
+        ],
+        "authored_misses": [
+          23,
+          19
+        ]
+      }
+    },
+    "exact-restored": {
+      "counts": {
+        "before": {
+          "rows": 1460,
+          "field_checked": 612,
+          "field_faults": 0,
+          "field_unjoined": 0,
+          "missing_bound": 0,
+          "source_effect": 188,
+          "rgb_checked": 592,
+          "rgb_faults": 0,
+          "unwitnessed": 0,
+          "geometry_faults": 0
+        },
+        "after": {
+          "rows": 13480,
+          "field_checked": 3887,
+          "field_faults": 0,
+          "field_unjoined": 0,
+          "missing_bound": 0,
+          "source_effect": 138,
+          "rgb_checked": 3267,
+          "rgb_faults": 0,
+          "unwitnessed": 0,
+          "geometry_faults": 0
+        }
+      },
+      "draw": "PASS",
+      "camera": "PASS"
+    }
+  },
+  "scope": "Three new saved CPU Full direct dry cave runs with private secondary pack. One well-formed PNG changed with matching file digest. All affected samples missed authored RGB in both buffers and matched changed prediction. Original source and configuration retained. Smoke exits 2, visual/performance UNTESTED. No aggregate matrix, wet, backend or performance acceptance."
+}

@@ -1,0 +1,13 @@
+{
+  "status": "REGISTERED_BEFORE_FINAL14_BUILD_EXECUTION",
+  "parent": "S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json B07",
+  "accepted_predecessor": "S4_02_M04_B06_COMMITTED_ACCEPTANCE_2026_12_11.json",
+  "source_head": "0023fbe451a70521810e025fbbe4bdb5718b6d98",
+  "unit_membership": "Exact original14 routes and eight targets from parent commands; no route removed or replaced by focused B06 tests",
+  "gates": ["Release build exit0 and frozen source snapshot","archive every tested binary","all original14 process exit0 without timeout","JSON routes retain original PASS assertions","non-JSON routes retain exact original OK/PASS terminal marker","actual stdout/stderr/raw/source/command identities","exact B06 source dependency disposition for accepted B01-B06 and actual native branches","current canonical Full/Flat physical evidence or precise unchanged logical branch proof","config/source-world restoration and original physical deadlines","independent reader, receipt/index/ledger/plan/commit/witness before M04 7/8"],
+  "native_plan": "After unit14 PASS refresh canonical Release via required provenance wrapper. Execute original g05-open-sky-consume Full/Flat cases (U34/U35 from native57) on qualified75 source world, original engine_smoke_run/flight_sim_run commands and original8/10s/220s/360s bounds. Bind remaining accepted native15+57 logical cases by exact unchanged renderer/producer/fixture/store mutation paths; B06 changed only byte snapshot representation/currentness metadata, not record data, allocations or rendering. If exact exclusion/equivalence cannot be proven for a case, mark it INCOMPLETE and execute that affected case; do not infer72 current launches from two.",
+  "scope": "Original M04 B07 only; B08/M04/N14/A05/S0-S6 remain OPEN. No repeated full audit, no blanket937-refusal/native72 replay, no OS/disk enumeration, no new agents.",
+  "limits_seconds": {"build":1200,"each_unit":1200,"canonical_build":2400,"native":220,"native_wrapper":360},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/m04-b07-final14-r1 and append-only canonical/native/source-reader directories",
+  "B07_complete": false,"M04_complete": false,"N14_complete": false,"full_S0_S6_complete": false
+}

@@ -1,11 +1,14 @@
 #include "Creatures/Visual/CreatureVisualRigid.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Definition/CreatureDefinition.h"
+#include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Creatures/Visual/CreatureDrawRequest.h"
 #include "Creatures/Visual/CreaturePartMeshData.h"
+#include "Creatures/Visual/CreatureTextureResolver.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
-#include "Render/Engine/GeometryEngine.h"
+#include "Creatures/Visual/RigidCreatureFieldAudit.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <optional>
 #include <unordered_map>
@@ -62,7 +65,9 @@ CreaturePartMesh MeshForPart(const ResolvedCreaturePart &part,
     }
   }
   else if (layout == CreatureTextureLayout::RigidCrop &&
-           UsesRigidFaceTexture(part.textureAssetKey))
+           UsesRigidFaceTexture(part.baseTextureAssetKey.empty()
+                                    ? part.textureAssetKey
+                                    : part.baseTextureAssetKey))
   {
     return CreaturePartMesh::RigidHead;
   }
@@ -171,10 +176,10 @@ FindPartPose(const std::unordered_map<std::string, CreaturePartPose> &poses,
 } // namespace
 
 void UCreatureVisualRigid::UpdatePose(const UCreature &creature,
-                                      const CreatureLocomotionFacts & /*facts*/,
+                                      const CreatureLocomotionFacts &facts,
                                       const CreaturePoseParams &pose,
                                       const CreatureDefinition &animDef,
-                                      float /*dt*/)
+                                      float dt)
 {
   BodyOrigin = creature.GetFeetPosition();
   BodyYawDeg = ComputeBodyYawDeg(creature, animDef);
@@ -184,6 +189,39 @@ void UCreatureVisualRigid::UpdatePose(const UCreature &creature,
   CrouchUpperDrop = CrouchUpperBodyDrop(creature, blend);
   SizeBlocks = creature.GetBounds().currentSizeBlocks;
   PartPoses = pose.Parts;
+  if (creature.ExternalMotion)
+    PartPoses.clear();
+  if (auto *audit = URigidCreatureFieldAuditScope::Current;
+      audit && audit->Actor == creature.GetId())
+  {
+    ++audit->PoseUpdates;
+    audit->Visual = this;
+    auto &source = audit->Pose;
+    source.Facts = facts;
+    source.CreatureId = creature.GetTypeId();
+    source.DefinitionId = animDef.Id;
+    source.Backend = Appearance.visualBackend;
+    source.TextureLayout = Appearance.textureLayout;
+    source.FeetPosition = BodyOrigin;
+    source.BoundsSize = SizeBlocks;
+    source.ActorYaw = creature.GetYaw();
+    source.DefYawOffset = animDef.visual.modelYawOffsetDeg;
+    source.BodyYaw = BodyYawDeg;
+    source.EyeHeight = creature.GetEyeOffset().y;
+    source.ViewEyeHeight = creature.GetLocomotion().GetViewEyeHeight();
+    source.StanceBlend = creature.GetLocomotion().GetStanceBlend();
+    source.PresenterCrouch = pose.crouchUpperDrop;
+    source.CrouchDrop = CrouchUpperDrop;
+    source.ExternalMotion = static_cast<bool>(creature.ExternalMotion);
+    source.Delta = dt;
+    source.WalkSpeed = animDef.locomotion.walkSpeed;
+    const auto &anim = animDef.visual.Animation;
+    source.LegSwing = anim.legSwingDeg;
+    source.TailSwing = anim.tailSwingDeg;
+    source.BodyBob = anim.bodyBobBlocks;
+    source.RunSpeedMultiplier = anim.runSpeedMultiplier;
+    source.FlyBodyPitch = anim.flyBodyPitchDeg;
+  }
 }
 
 void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
@@ -217,14 +255,14 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
     if (IsLegLimb(part) && torsoBottomY)
     {
       const glm::vec3 pivot = DefaultLegPivot(part, *torsoBottomY);
-      return BuildLimbPartModel(BodyOrigin, BodyYawDeg, pivot, part.offsetBlocks,
-                                part.sizeBlocks, partPose);
+      return BuildLimbPartModel(BodyOrigin, BodyYawDeg, pivot,
+                                part.offsetBlocks, part.sizeBlocks, partPose);
     }
     if (IsArmLimb(part))
     {
       const glm::vec3 pivot = DefaultArmPivot(part);
-      return BuildLimbPartModel(BodyOrigin, BodyYawDeg, pivot, part.offsetBlocks,
-                                part.sizeBlocks, partPose);
+      return BuildLimbPartModel(BodyOrigin, BodyYawDeg, pivot,
+                                part.offsetBlocks, part.sizeBlocks, partPose);
     }
     return BuildRigidPartModel(BodyOrigin, BodyYawDeg, offset, part.sizeBlocks,
                                partPose);
@@ -233,12 +271,18 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
   const CreatureTextureLayout textureLayout =
       ParseCreatureTextureLayout(Appearance.textureLayout);
 
+  auto *audit = URigidCreatureFieldAuditScope::Current;
+  if (audit && audit->Visual != this)
+    audit = nullptr;
+  if (audit)
+    audit->Pose.ViewProjection = viewProj;
   if (drawTextured && creatureTextures)
   {
+    CreatureDrawQueue::SourceRange parts(&queue, DrawSource::Rigid, Appearance.Parts.size());
     for (const ResolvedCreaturePart &part : Appearance.Parts)
     {
       const glm::mat4 model = drawPart(part);
-      const GLuint tex = creatureTextures->GetTexture(part.textureAssetKey);
+      const GLuint tex = ResolveCreaturePartTexture(*creatureTextures, part);
       if (tex != 0)
       {
         CreatureDrawRequest req;
@@ -246,6 +290,33 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
         req.Mvp = viewProj * model;
         req.Texture = tex;
         req.PartMesh = MeshForPart(part, textureLayout);
+        if (audit)
+        {
+          const size_t index = audit->Admissions++;
+          if (index < audit->Parts.size())
+          {
+            auto &row = audit->Parts[index];
+            row.Id = part.partId;
+            row.PrimaryTextureKey = part.textureAssetKey;
+            row.BaseTextureKey = part.baseTextureAssetKey;
+            row.TextureKey = creatureTextures->GetTexture(part.textureAssetKey)
+                                 ? part.textureAssetKey : part.baseTextureAssetKey;
+            row.SourceIndex = static_cast<size_t>(&part - Appearance.Parts.data());
+            row.QueueIndex = queue.Size();
+            row.MeshKind = req.PartMesh;
+            row.Model = model;
+            row.Issue.SubmittedMvp = req.Mvp;
+            row.Issue.SubmittedTexture = tex;
+            if (const auto *partPose = FindPartPose(PartPoses, part))
+            {
+              row.HasPartPose = true;
+              row.PoseOffset = partPose->offsetDelta;
+              row.PoseEuler = partPose->eulerDeg;
+            }
+          }
+          else if (!audit->Refusal)
+            audit->Refusal = "selected rigid visual exceeds its ten-part QA witness";
+        }
         queue.Push(std::move(req));
       }
       else if (settings.CreatureWireframeOverlay)
@@ -260,6 +331,7 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
   }
   else if (Appearance.useWireframeFallback || !drawTextured)
   {
+    CreatureDrawQueue::SourceRange fallback(&queue, DrawSource::Rigid, 1);
     const glm::vec3 localCenter(0.0f, SizeBlocks.y * 0.5f, 0.0f);
     const glm::mat4 model = BuildRigidPartModel(
         BodyOrigin, BodyYawDeg, localCenter, SizeBlocks, nullptr);
@@ -272,6 +344,7 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
 
   if (settings.CreatureWireframeOverlay && drawTextured)
   {
+    CreatureDrawQueue::SourceRange overlay(&queue, DrawSource::Rigid, Appearance.Parts.size());
     for (const ResolvedCreaturePart &part : Appearance.Parts)
     {
       CreatureDrawRequest req;

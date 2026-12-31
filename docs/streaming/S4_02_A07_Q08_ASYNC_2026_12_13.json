@@ -1,0 +1,110 @@
+{
+  "head": "168663cd6f9a5fcd0b8fb1c2e4e360f730db02cc",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
+    "sha256": "75e7279da17ca72f5efdc878fafca7c0acd92649e556ab2aea3dee26c068393e",
+    "bytes": 3578
+  },
+  "scope": "Q08 pending ranges and async overlapping captures, ready, returned and retry requests. Not global A07 acceptance.",
+  "cases": [
+    "Ready pair, one returned by actual drain, one retained. Hold both across two captures. Sum returned vector and payload with slots, captures, ready payload, retry nodes and deferred list exactly once. No observation allocations.",
+    "Cancel transfers all three requests unchanged, pressure retains all, resume delivers three unique exact results with returned predecessor still owned. Zero work credits, pending requests or results after drain.",
+    "Real 96 FIFO and pending ranges with signed disjoint sections, one scan entry per column, count actual table including buckets and list backing at fill, duplicate, partial and retirement. Previous retained queue states unchanged.",
+    "Original pressure, moving retirement, active worker, overflow refusal, resize, publication, capture, compute, AIR, lifecycle and pending coverage controls."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "async_relight_lifecycle_test",
+      "relight_result_install_test",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "pipeline-storage": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--pipeline-storage"
+    ],
+    "retry-pressure": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--retry-pressure"
+    ],
+    "retry-retirement": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--retry-retirement"
+    ],
+    "working-storage": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--working-storage"
+    ],
+    "overflow-refusal": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--overflow-refusal"
+    ],
+    "resize": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--resize"
+    ],
+    "storage": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--storage"
+    ],
+    "capture-domain": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--capture-domain"
+    ],
+    "compute-storage": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--compute-storage"
+    ],
+    "air-field-install": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe",
+      "--air-field-install"
+    ],
+    "lifecycle": [
+      "build/desktop-msvc/Release/async_relight_lifecycle_test.exe"
+    ],
+    "coverage": [
+      "build/desktop-msvc/Release/relight_result_install_test.exe",
+      "--pending-coverage"
+    ],
+    "queue": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-queue-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\queue.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "pipeline-storage": 240,
+    "retry-pressure": 240,
+    "retry-retirement": 240,
+    "working-storage": 240,
+    "overflow-refusal": 240,
+    "resize": 240,
+    "storage": 240,
+    "capture-domain": 240,
+    "compute-storage": 240,
+    "air-field-install": 240,
+    "lifecycle": 240,
+    "coverage": 240,
+    "queue": 240
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "queue.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a07_q08_async.py",
+  "reader_timeout": 120,
+  "acceptance": "Windows Release frozen inputs, original checks and extensions pass. Distinguish exact held storage from global bounds and transient scratch. Keep Q10 and integrated admission open."
+}

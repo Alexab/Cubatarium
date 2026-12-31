@@ -82,7 +82,7 @@ float PrecipitationEpisodeWeight(
 
 } // namespace
 
-void WeatherFrontField::Tick(float dt_seconds)
+void UWeatherFrontField::Tick(float dt_seconds)
 {
   if (std::isfinite(dt_seconds) && dt_seconds > 0.0f)
   {
@@ -90,12 +90,12 @@ void WeatherFrontField::Tick(float dt_seconds)
   }
 }
 
-void WeatherFrontField::SetSimulationTimeSec(double seconds)
+void UWeatherFrontField::SetSimulationTimeSec(double seconds)
 {
   SimulationTimeSec = std::isfinite(seconds) ? std::max(0.0, seconds) : 0.0;
 }
 
-WeatherSample WeatherFrontField::SampleAt(
+WeatherSample UWeatherFrontField::SampleAt(
     const glm::vec3 &position, const BiomeEnvironmentSample &biome,
     float sea_level, float temperature_lapse_per_block, float precip_fraction,
     float precip_heavy_fraction, float min_precip_minutes,
@@ -152,7 +152,7 @@ WeatherSample WeatherFrontField::SampleAt(
         continue;
       }
 
-      if (Unit(cloud_hash) < 0.34f)
+      if (Unit(cloud_hash) < 0.18f)
       {
         const float cloud_amount =
             edge *
@@ -161,15 +161,16 @@ WeatherSample WeatherFrontField::SampleAt(
       }
 
       // Every potential precipitation front carries a dense cloud body. The
-      // climate and episode masks below decide whether that body actually rains.
-      if (Unit(rain_hash) < 0.22f)
+      // climate and episode masks below decide whether that body actually
+      // rains.
+      if (Unit(rain_hash) < 0.14f)
       {
         const float storm_cloud =
             edge * (0.62f + Unit(Hash(rain_hash, cx, cz, 0x3C6EF372u)) * 0.38f);
         cloud = std::max(cloud, storm_cloud);
       }
 
-      if (Unit(rain_hash) < front_precip_chance * 0.22f)
+      if (Unit(rain_hash) < front_precip_chance * 0.14f)
       {
         const float episode_weight = PrecipitationEpisodeWeight(
             Seed, cx, cz, SimulationTimeSec, min_precip_minutes,
@@ -222,7 +223,7 @@ WeatherSample WeatherFrontField::SampleAt(
   return result;
 }
 
-float WeatherFrontField::SampleCloudCoverageAt(
+float UWeatherFrontField::SampleCloudCoverageAt(
     const glm::vec2 &position_xz) const
 {
   const float base_angle = Unit(Hash(Seed, 0, 0, 0xA511E9B3u)) * 6.2831853f;
@@ -242,9 +243,9 @@ float WeatherFrontField::SampleCloudCoverageAt(
       const int cz = cell_z + dz;
       const uint32_t cloud_hash = Hash(Seed, cx, cz, 0xC0A57E11u);
       const uint32_t rain_hash = Hash(Seed, cx, cz, 0xB5297A4Du);
-      if (Unit(cloud_hash) >= 0.34f)
+      if (Unit(cloud_hash) >= 0.18f)
       {
-        if (Unit(rain_hash) >= 0.22f)
+        if (Unit(rain_hash) >= 0.14f)
         {
           continue;
         }
@@ -262,17 +263,16 @@ float WeatherFrontField::SampleCloudCoverageAt(
           1.0f - Smoothstep(radius - kEdgeBlend, radius + kEdgeBlend,
                             glm::length(advected - center));
       float amount = 0.0f;
-      if (Unit(cloud_hash) < 0.34f)
+      if (Unit(cloud_hash) < 0.18f)
       {
         amount = edge *
-                 (0.45f +
-                  Unit(Hash(cloud_hash, cx, cz, 0x85EBCA6Bu)) * 0.55f);
+                 (0.45f + Unit(Hash(cloud_hash, cx, cz, 0x85EBCA6Bu)) * 0.55f);
       }
-      if (Unit(rain_hash) < 0.22f)
+      if (Unit(rain_hash) < 0.14f)
       {
         amount = std::max(
-            amount,
-            edge * (0.62f + Unit(Hash(rain_hash, cx, cz, 0x3C6EF372u)) * 0.38f));
+            amount, edge * (0.62f + Unit(Hash(rain_hash, cx, cz, 0x3C6EF372u)) *
+                                        0.38f));
       }
       cloud = std::max(cloud, amount);
     }

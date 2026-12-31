@@ -1,0 +1,71 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_RESULT_2026_12_16.json",
+    "sha256": "d713f1f350dd1f715e09797f3f1295aa253d606c9449793e0f4f79534f321951",
+    "bytes": 15063
+  },
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus-flights\\motion1",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus-flights\\motion2",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "motion1.log",
+    "motion2.log"
+  ],
+  "timeout": [
+    1800,
+    630,
+    630
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus-flights",
+  "criteria": "Retain all prior gates. Require stable Release identity, same route, verified inspections, normal retirement. Partition audited physics ticks into disjoint blocks, fluids, light and visual dispatch. Rank total elapsed and per tick distribution. No simulation or budget change. Retain all nonpass and separate instrumentation from performance approval.",
+  "environment": {
+    "CUBATARIUM_PHYSICS_TIMING": "1",
+    "CUBATARIUM_MESH_OWNER_TRACE": "1"
+  },
+  "change": "Two sequential World_261 runs after first mesh retention fix without temporary instrumentation. Each require 16 chunks, 24 frames, normal shutdown, original analyzer, no missing mesh tail. Preserve aggregate nonpasses, not V13 or baseline approval."
+}

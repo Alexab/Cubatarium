@@ -1,0 +1,190 @@
+{
+  "status": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_TEMPLATE_2026_12_13.json",
+    "sha256": "73c75ed2784f631a32dc1319473a0246f1853238fd77070ddb00def9a575bb8b",
+    "bytes": 870
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_thread_template.py",
+    "sha256": "122e7cef9b92ff5e88765c600d785e9a2d163ac05b74ebd8de552835f20afc00",
+    "bytes": 3739
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-template\\join.json",
+    "sha256": "ba35900c758ecb1aa0734b5f18e657a16f61e91a569eb37625a9f71ee158f03f",
+    "bytes": 6820
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-template\\thread.json",
+      "sha256": "0266a156315012ac4d4899344733779b7484d63a4798f5a0236b7d6a298e1715",
+      "bytes": 1314
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-template\\build.log",
+      "sha256": "00d6c4d8ea2e8d0b6d3afb649948b35ee5a0ab9d0747793ad6d44f5d75ad46d7",
+      "bytes": 17872
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-template\\test-build.log",
+      "sha256": "ddeb9db782ca5d69c89e46063ea05bbd08b28978f0d22d387bc56706dc403515",
+      "bytes": 228
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-template\\release-provenance.json",
+      "sha256": "95bb9c8f1164f0bfb9ff727bdbe4ef5d372e2ec7ed213ce4798877a2d098280a",
+      "bytes": 363128
+    }
+  ],
+  "result": {
+    "rows": {
+      "W51": {
+        "scope": "CRT file slot reuse",
+        "certificate": "S4_02_E12_W51_CRT_FILE_TABLES_CERTIFICATE_2026_11_26.json",
+        "sha256": "4a80e21b29de227a6f0694d0245ce48b4893d9241bf58a0b954c09f3a5d92fff",
+        "evidence": "scoped_lifetime",
+        "outstanding": {
+          "P_ALLOCATOR": "Requested data versus allocator metadata/slack/commit are separate; every required provider has exact supported proof and failure/release behavior.",
+          "P_PLATFORM_IO": "Each original provider obligation has exact source/provider evidence; unsupported byte/owner claims remain INCOMPLETE."
+        }
+      },
+      "W52": {
+        "scope": "Visual path lifetime",
+        "certificate": "S4_02_E12_W52_VISUAL_FILESYSTEM_CERTIFICATE_2026_11_26.json",
+        "sha256": "c32f5753a99738ee886a52b817efd1a85711e6999ebb7bdcc3b3a8c3e90ffd16",
+        "evidence": "scoped_lifetime",
+        "outstanding": {
+          "P_ENGINE": "Every required actual source domain/owner is bounded and represented once, including retained predecessors and worker/returned/synchronous/GPU transfers; no mandatory unmodeled source.",
+          "P_ALLOCATOR": "Requested data versus allocator metadata/slack/commit are separate; every required provider has exact supported proof and failure/release behavior.",
+          "P_PLATFORM_IO": "Each original provider obligation has exact source/provider evidence; unsupported byte/owner claims remain INCOMPLETE."
+        }
+      },
+      "W53": {
+        "scope": "Shared versus independent file ownership",
+        "certificate": "S4_02_E12_W53_WINDOWS_IO_RESOURCES_CERTIFICATE_2026_11_26.json",
+        "sha256": "d49f9eb84e3a606a56ff7005d2f14870c35da1520d7c1524e17cd831a01a5dfe",
+        "evidence": "scoped_lifetime",
+        "outstanding": {
+          "P_PLATFORM_IO": "Each original provider obligation has exact source/provider evidence; unsupported byte/owner claims remain INCOMPLETE.",
+          "P_KERNEL": "Original quantitative/lifetime requirement has adequate supported evidence; absence of a kernel size contract is not PASS or zero."
+        }
+      },
+      "W54": {
+        "scope": "Registered stack lifetime",
+        "certificate": "S4_02_E12_W54_NATIVE_THREAD_STACKS_CERTIFICATE_2026_11_26.json",
+        "sha256": "c952430ee966ee0c2e01b9d9796512ceb55869717ee9f2b9a925b6adee132b5d",
+        "evidence": "scoped_lifetime",
+        "outstanding": {
+          "P_THREAD": "All required live thread/runtime families and shared aliases accounted for at matching phases; no inference from thread count to unspecified byte width.",
+          "P_KERNEL": "Original quantitative/lifetime requirement has adequate supported evidence; absence of a kernel size contract is not PASS or zero."
+        }
+      },
+      "W55": {
+        "scope": "Thread runtime backing",
+        "certificate": "S4_02_E12_W55_WINDOWS_CRT_THREADS_CERTIFICATE_2026_11_26.json",
+        "sha256": "4d58ca3c216eb7ee847cbdc7752231b32dd619567d2bf9230019115a914b0cd6",
+        "evidence": "INCOMPLETE",
+        "outstanding": {
+          "P_ALLOCATOR": "Requested data versus allocator metadata/slack/commit are separate; every required provider has exact supported proof and failure/release behavior.",
+          "P_THREAD": "All required live thread/runtime families and shared aliases accounted for at matching phases; no inference from thread count to unspecified byte width."
+        }
+      },
+      "W56": {
+        "scope": "Shared locale backing",
+        "certificate": "S4_02_E12_W56_WINDOWS_CRT_LOCALE_CERTIFICATE_2026_11_26.json",
+        "sha256": "6983eb701c4d5e8c3e5f56de5cef247adf4cd54f27cac58302f602bcd8c5b708",
+        "evidence": "INCOMPLETE",
+        "outstanding": {
+          "P_ALLOCATOR": "Requested data versus allocator metadata/slack/commit are separate; every required provider has exact supported proof and failure/release behavior.",
+          "P_THREAD": "All required live thread/runtime families and shared aliases accounted for at matching phases; no inference from thread count to unspecified byte width."
+        }
+      },
+      "W57": {
+        "scope": "Executable thread payload inside loader backing",
+        "certificate": "S4_02_E12_W57_WINDOWS_EXECUTABLE_TLS_CERTIFICATE_2026_11_26.json",
+        "sha256": "b897d2de142d36dba16287383eb4e22768653a5c506fcb2b60c41494b09226d8",
+        "evidence": "INCOMPLETE",
+        "outstanding": {
+          "P_THREAD": "All required live thread/runtime families and shared aliases accounted for at matching phases; no inference from thread count to unspecified byte width.",
+          "P_ALLOCATOR": "Requested data versus allocator metadata/slack/commit are separate; every required provider has exact supported proof and failure/release behavior."
+        }
+      }
+    },
+    "unsupported": {
+      "windows_crt_threads": "UNSUPPORTED",
+      "windows_crt_locale": "UNSUPPORTED",
+      "windows_executable_tls": "UNSUPPORTED"
+    },
+    "fixture": {
+      "borrowed_binding_roots": true,
+      "checks": 8,
+      "clear_retains_capacity": true,
+      "final_requests": [
+        80,
+        0,
+        2427639,
+        262311,
+        5759,
+        0,
+        8247
+      ],
+      "fresh_no_backing": true,
+      "history_phase_alias_coverage_controls": true,
+      "inline_bytes": [
+        560,
+        440,
+        48,
+        8,
+        8,
+        8
+      ],
+      "large_slack": 39,
+      "large_threshold": 4096,
+      "linked_template": {
+        "compiler": 195237029,
+        "initialized": 1377,
+        "overflow_rejected": true,
+        "three_payload": 4131,
+        "zero_fill": 0
+      },
+      "ordinary_equality_checks": 8,
+      "ordinary_query_allocate0": true,
+      "ordinary_refusal_prefixes": 10,
+      "query_unchanged": true,
+      "retained": [
+        0,
+        13360,
+        2440999,
+        3227598,
+        2703246,
+        2725563,
+        2725563,
+        2704036
+      ],
+      "schema": "engine-thread-storage.v1",
+      "scope": "Actual owning-thread render/world/mesh/item/light TLS parents and default requested backing,including source-owned capture coallocations. Supplied stable factory/binding graph only;foreign threads,external item collectors,window/OS/CRT/GPU/whole process remain separate.",
+      "status": "PASS",
+      "thread_exit_live": 0,
+      "unmodeled_request_control": true,
+      "widths": [
+        80,
+        64,
+        8,
+        200,
+        88,
+        8160
+      ]
+    },
+    "io": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\io-owners.json",
+      "sha256": "126c91ef170d78add5ddb423924beb1ec7fd24b5e2b3281e0517087fe59183a9",
+      "bytes": 220446
+    },
+    "matched_totals": "Matched phases and units/lifetimes/aliases are proved; no summing engine requested upper with process commit or WDDM totals. Measurements do not replace missing source/provider upper proof.",
+    "whole_runtime_complete": false
+  },
+  "scope": "Earlier fixture lifetimes only for W51-W54. New executable template count is fixture-specific and nested in loader bytes. Desktop built but not sampled. No transfer of historical CRT layouts or loader allocation sizes.",
+  "next_action": "S4.02 -> A09 W58. Join existing GPU resource measurement to A10 and W59-W71 renderer owners. Keep W55-W57 unsupported on MSVC 195237029 vs 195136260 until exact ABI evidence. Verify linked_executable_thread_template on next native registered cohort. No W81 enumeration. Preserve motion 10/12s FAIL vs 4s and worker gaps, temporary holders, W72-W83, A10-A11, V01-V14 and all stage exits.",
+  "A09_complete": false
+}

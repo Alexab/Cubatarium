@@ -31,7 +31,7 @@ bool IsActivationKey(const GuiKeyEvent &event)
 }
 
 bool DispatchMouseDown(UGuiWidget *hit, const GuiMouseEvent &event,
-                       UGuiRenderer *renderer)
+                       IUGuiRenderer *renderer)
 {
   if (!hit)
   {
@@ -49,7 +49,7 @@ bool DispatchMouseDown(UGuiWidget *hit, const GuiMouseEvent &event,
 }
 
 bool DispatchMouseMove(UGuiWidget *widget, const GuiMouseEvent &event,
-                       UGuiRenderer *renderer)
+                       IUGuiRenderer *renderer)
 {
   if (!widget)
   {
@@ -66,17 +66,76 @@ bool DispatchMouseMove(UGuiWidget *widget, const GuiMouseEvent &event,
   return widget->OnMouseMove(event);
 }
 
+bool IsWidgetVisibleInTree(const UGuiWidget *node, const UGuiWidget *target)
+{
+  if (!node || !target || !node->IsVisible() || !node->IsEnabled())
+  {
+    return false;
+  }
+  if (node == target)
+  {
+    return true;
+  }
+  if (const auto *scroll = dynamic_cast<const UGuiScrollView *>(node))
+  {
+    if (IsWidgetVisibleInTree(&scroll->Content(), target))
+    {
+      return true;
+    }
+  }
+  for (const auto &child : node->GetChildren())
+  {
+    if (IsWidgetVisibleInTree(child.get(), target))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
 UGuiScrollView *FindDeepestScrollView(UGuiWidget *node, int x, int y)
 {
   if (!node || !node->IsVisible() || !node->GetBounds().Contains(x, y))
   {
     return nullptr;
   }
-  for (const auto &child : node->GetChildren())
+  const auto &children = node->GetChildren();
+  bool hasNonZeroZ = false;
+  for (const auto &child : children)
   {
-    if (UGuiScrollView *hit = FindDeepestScrollView(child.get(), x, y))
+    if (child->GetZOrder() != 0)
     {
-      return hit;
+      hasNonZeroZ = true;
+      break;
+    }
+  }
+  if (!hasNonZeroZ)
+  {
+    for (auto it = children.rbegin(); it != children.rend(); ++it)
+    {
+      if (UGuiScrollView *hit = FindDeepestScrollView(it->get(), x, y))
+      {
+        return hit;
+      }
+    }
+  }
+  else
+  {
+    std::vector<UGuiWidget *> sorted;
+    sorted.reserve(children.size());
+    for (const auto &child : children)
+    {
+      sorted.push_back(child.get());
+    }
+    std::stable_sort(sorted.begin(), sorted.end(),
+                     [](const UGuiWidget *a, const UGuiWidget *b)
+                     { return a->GetZOrder() < b->GetZOrder(); });
+    for (auto it = sorted.rbegin(); it != sorted.rend(); ++it)
+    {
+      if (UGuiScrollView *hit = FindDeepestScrollView(*it, x, y))
+      {
+        return hit;
+      }
     }
   }
   if (auto *scroll = dynamic_cast<UGuiScrollView *>(node))
@@ -114,11 +173,23 @@ void UGuiInputRouter::SetActiveScreen(UGuiScreenBase *screen)
 
 void UGuiInputRouter::ClearInteractionState()
 {
+  if (HoveredWidget)
+  {
+    HoveredWidget->OnMouseLeave();
+    HoveredWidget = nullptr;
+  }
   SetKeyboardFocus(nullptr, false);
   MousePressedWidget = nullptr;
-  HoveredWidget = nullptr;
   CaptureMouse = false;
   ModalKeyboard = false;
+}
+
+void UGuiInputRouter::ClearFocusIfHidden()
+{
+  if (KeyboardFocus && (!Root || !IsWidgetVisibleInTree(Root, KeyboardFocus)))
+  {
+    SetKeyboardFocus(nullptr, false);
+  }
 }
 
 void UGuiInputRouter::SetKeyboardFocus(UGuiWidget *widget, bool reveal)
@@ -306,7 +377,14 @@ bool UGuiInputRouter::OnMouseMove(const GuiMouseEvent &event)
     return false;
   }
   UGuiWidget *hit = Root->HitTest(event.X, event.Y);
-  HoveredWidget = hit;
+  if (HoveredWidget != hit)
+  {
+    if (HoveredWidget)
+    {
+      HoveredWidget->OnMouseLeave();
+    }
+    HoveredWidget = hit;
+  }
   if (hit)
   {
     return DispatchMouseMove(hit, event, Renderer);
@@ -316,6 +394,7 @@ bool UGuiInputRouter::OnMouseMove(const GuiMouseEvent &event)
 
 bool UGuiInputRouter::OnKey(const GuiKeyEvent &event)
 {
+  ClearFocusIfHidden();
   if (IsTabKey(event))
   {
     const bool reverse = (event.Mods & GLFW_MOD_SHIFT) != 0;
@@ -351,6 +430,7 @@ bool UGuiInputRouter::OnKey(const GuiKeyEvent &event)
 
 bool UGuiInputRouter::OnChar(const GuiCharEvent &event)
 {
+  ClearFocusIfHidden();
   if (KeyboardFocus && KeyboardFocus->OnChar(event))
   {
     return true;

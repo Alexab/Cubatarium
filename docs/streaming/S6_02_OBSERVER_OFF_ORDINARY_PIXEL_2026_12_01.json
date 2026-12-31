@@ -1,0 +1,347 @@
+{
+  "schema": "s6.02.observer-off-ordinary-pixel-scoped-progress.v1",
+  "status": "PASS_SCOPED_SAME_RELEASE_OBSERVER_ON_OFF_OPAQUE_PIXEL",
+  "root_accepted": true,
+  "package": "S6.02",
+  "package_status": "OPEN",
+  "actual": {
+    "canonical_release": {
+      "head": "da089ef77f5e8df0d6cd57fb9e0e75a12eebf566",
+      "source_sha256": "7dd5891a160d741cff42b878f1244e960f5d6945834bd6d2eef7c468df90456d",
+      "exe": {
+        "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/verified-Cubatarium-r1.exe",
+        "size_bytes": 21007872,
+        "sha256": "fed21e78513e7f67712ea7228de159df1ebde1b1b1d80a69ca5429a96c2893fd"
+      },
+      "provenance": {
+        "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/release-provenance-r1.json",
+        "size_bytes": 325531,
+        "sha256": "7e887fff65891a54523462a3a516779af50cf143b64eceb48b34f8388703e130"
+      },
+      "freeze": {
+        "path": "build/desktop-msvc/s6-wet-observer-off-build-r1/source-freeze-r1.json",
+        "size_bytes": 322447,
+        "sha256": "8e79b1802056266c10340ecc57a56958ea3d62b7ea60b04f6921894b3b138c6b"
+      },
+      "build_log": {
+        "path": "build/desktop-msvc/s6-wet-observer-off-build-r1/desktop-release-build-r1.log",
+        "size_bytes": 16062,
+        "sha256": "c35ccba44089b80ab5ef3e31c8e673f70997c6c842f27ad29b92107f7391a94e"
+      },
+      "build_session": 74539
+    },
+    "launch_prereg": {
+      "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/launch-prereg-r1.json",
+      "size_bytes": 2965,
+      "sha256": "3a389aa6d8db4a66c20bb40b7c40a4b1d50df55ec9ac87db76b3ee881b5e25ae"
+    },
+    "pair_terminal": {
+      "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/paired-native-execution-r1.json",
+      "size_bytes": 859,
+      "sha256": "ec88e4d34eeca3cc58bb639c48ae1b92d2c90d151653d38bf989fa39850e74d2"
+    },
+    "independent": {
+      "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/independent-ordinary-pixel-r1.json",
+      "size_bytes": 7949,
+      "sha256": "c2096094962c58806e5b1c3b2520561a19012644ca138337c12a57b727d207ed"
+    },
+    "first_pixel": [
+      640,
+      360
+    ],
+    "resolution": [
+      1280,
+      720
+    ],
+    "cases": {
+      "on": {
+        "actual": {
+          "frames": 146,
+          "wall_elapsed_sec": 17.0956,
+          "app_exit": 0,
+          "legacy_driver_exit": 1,
+          "restore_exit": 0,
+          "normal_shutdown": "PASS",
+          "diagnostic_relocations": 0
+        },
+        "outcome": {
+          "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/on-r1/native-execution-r1.json",
+          "size_bytes": 7605,
+          "sha256": "4b0951697655752a98c2d4997785d662d63210efaaac5c710796aaab7821c8db"
+        },
+        "reports": {
+          "flight": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/on-r1/native-west-first-r1/flight_sim_report.json",
+            "size_bytes": 2275,
+            "sha256": "c9e76b33866ba5b4b881a873cc15932435833a36e04c26d34a432241d00cc210"
+          },
+          "legacy": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/on-r1/native-west-first-r1/legacy-gates.json",
+            "size_bytes": 40567,
+            "sha256": "e6d53cdc97a2d77decaa0f00708bcfb6e2a5674f230ea827d997c71d6435e054"
+          },
+          "shutdown": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/on-r1/native-west-first-r1/desktop-normal-shutdown.json",
+            "size_bytes": 1598206,
+            "sha256": "740f131621bcd0fcb893cd0335a7d88a666c1fb6f9e1d2b622e68090cfd983f3"
+          },
+          "restoration": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/on-r1/native-west-first-r1/fixture-restoration.json",
+            "size_bytes": 952,
+            "sha256": "c11682674d8a49af0de448fd50c796d1839fd756d94a0928338c33b16e2a6f3f"
+          },
+          "route": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/on-r1/native-west-first-r1/bot-route.json",
+            "size_bytes": 180,
+            "sha256": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8"
+          }
+        },
+        "first_metadata_match": {
+          "event": {
+            "archive_line": 4363,
+            "archive_row_sha256": "5d86d8afb44196bdbd780f5c656852bc65e71681058060d0f403a6208ed1f679",
+            "frame_epoch": 1,
+            "renderer_pixel_opaque_chunk_content_revision": 5556,
+            "renderer_pixel_opaque_incarnation": 7,
+            "renderer_pixel_opaque_world_epoch": 4,
+            "renderer_pixel_probe_id": 2,
+            "world_epoch": 0
+          },
+          "measured_after_transparent_rgba": [
+            112,
+            128,
+            146,
+            191
+          ],
+          "measured_opaque_depth_serialized": 0.977617,
+          "measured_opaque_rgba": [
+            148,
+            93,
+            75,
+            255
+          ],
+          "opaque_rgb_residual": [
+            0.3939308848302403,
+            0.3224544497261803,
+            0.4203644021905717
+          ],
+          "original_independent_rgb": [
+            147.60606911516976,
+            92.67754555027382,
+            74.57963559780943
+          ],
+          "packet_join": {
+            "actual_medium_tag": 1,
+            "actual_resolver_path": 1,
+            "packet": {
+              "bytes": 95274,
+              "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/on-r1/native-west-first-r1/west-wet-production-packet.json",
+              "sha256": "42e1cf496948df6bbf44e210054576c117bf5cf91b647a225ec6ce31b8eb3b6b"
+            },
+            "progress": {
+              "bytes": 495443,
+              "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/on-r1/native-west-first-r1/west-wet-progress.jsonl",
+              "sha256": "0eb8735cbba333005e0e478f7ef044b11eb1e279d83b4f56b86c9dbf28072eaf"
+            }
+          },
+          "status": "PASS_SCOPED_ORDINARY_OPAQUE_PIXEL"
+        }
+      },
+      "off": {
+        "actual": {
+          "frames": 196,
+          "wall_elapsed_sec": 17.7977,
+          "app_exit": 0,
+          "legacy_driver_exit": 1,
+          "restore_exit": 0,
+          "normal_shutdown": "PASS",
+          "diagnostic_relocations": 0
+        },
+        "outcome": {
+          "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/off-r1/native-execution-r1.json",
+          "size_bytes": 6558,
+          "sha256": "6cad349f74a400c7e48dc9761c3a0a2d294036f8b47f6a5d3a1bf7cb7706011d"
+        },
+        "reports": {
+          "flight": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/off-r1/native-west-first-r1/flight_sim_report.json",
+            "size_bytes": 2278,
+            "sha256": "e5cce8a7a2e03cdfb4bbbd30a67078a15e28bbd305cf11d5a4f40a0c13cd7b61"
+          },
+          "legacy": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/off-r1/native-west-first-r1/legacy-gates.json",
+            "size_bytes": 40645,
+            "sha256": "95152d32d9f8cca3e6fe69df418011ac3f1fc8e2be3fff1966db4a30fa74d399"
+          },
+          "shutdown": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/off-r1/native-west-first-r1/desktop-normal-shutdown.json",
+            "size_bytes": 1598189,
+            "sha256": "6a29be072fa5d0de8f532e64c8425a77763edf9cfb905f892a6bab587a2b7e18"
+          },
+          "restoration": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/off-r1/native-west-first-r1/fixture-restoration.json",
+            "size_bytes": 956,
+            "sha256": "43edacaa03f6230866adac19ff24e04ea13a76727f1b83088cd88180d236e317"
+          },
+          "route": {
+            "path": "build/desktop-msvc/s6-wet-observer-off-proposal-r1/execution-r1/off-r1/native-west-first-r1/bot-route.json",
+            "size_bytes": 180,
+            "sha256": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8"
+          }
+        },
+        "first_metadata_match": {
+          "event": {
+            "archive_line": 5228,
+            "archive_row_sha256": "eb0dfc4a06d40ab2c9bc89280cb75a0f49d00b0951b085688d5b87aa479f04fd",
+            "frame_epoch": 1,
+            "renderer_pixel_opaque_chunk_content_revision": 5556,
+            "renderer_pixel_opaque_incarnation": 7,
+            "renderer_pixel_opaque_world_epoch": 4,
+            "renderer_pixel_probe_id": 2,
+            "world_epoch": 0
+          },
+          "measured_after_transparent_rgba": [
+            112,
+            128,
+            146,
+            191
+          ],
+          "measured_opaque_depth_serialized": 0.977617,
+          "measured_opaque_rgba": [
+            148,
+            93,
+            75,
+            255
+          ],
+          "opaque_rgb_residual": [
+            0.3939308848302403,
+            0.3224544497261803,
+            0.4203644021905717
+          ],
+          "original_independent_rgb": [
+            147.60606911516976,
+            92.67754555027382,
+            74.57963559780943
+          ],
+          "status": "PASS_SCOPED_ORDINARY_OPAQUE_PIXEL"
+        }
+      }
+    },
+    "opaque_rgb": [
+      148,
+      93,
+      75
+    ],
+    "rgb_delta_off_to_on": [
+      0,
+      0,
+      0
+    ],
+    "post_transparent_rgba_observed_only": [
+      112,
+      128,
+      146,
+      191
+    ],
+    "original_gates": {
+      "depth": 1e-06,
+      "rgb": 2,
+      "world_varying_projection_pixels": 0.01
+    },
+    "copy_controls": {
+      "first_eligible_outside_rgb_gate_despite_later_match": {
+        "event": {
+          "archive_line": 5228,
+          "archive_row_sha256": "eb0dfc4a06d40ab2c9bc89280cb75a0f49d00b0951b085688d5b87aa479f04fd",
+          "frame_epoch": 1,
+          "renderer_pixel_opaque_chunk_content_revision": 5556,
+          "renderer_pixel_opaque_incarnation": 7,
+          "renderer_pixel_opaque_world_epoch": 4,
+          "renderer_pixel_probe_id": 2,
+          "world_epoch": 0
+        },
+        "measured_after_transparent_rgba": [
+          112,
+          128,
+          146,
+          191
+        ],
+        "measured_opaque_depth_serialized": 0.977617,
+        "measured_opaque_rgba": [
+          150,
+          93,
+          75,
+          255
+        ],
+        "opaque_rgb_residual": [
+          2.3939308848302403,
+          0.3224544497261803,
+          0.4203644021905717
+        ],
+        "original_independent_rgb": [
+          147.60606911516976,
+          92.67754555027382,
+          74.57963559780943
+        ],
+        "status": "FAIL_ORIGINAL_OPAQUE_RGB_GATE"
+      },
+      "pristine_result_equal": true,
+      "wrong_pixel": {
+        "status": "UNTESTED_NO_ELIGIBLE_ORDINARY_PIXEL"
+      }
+    },
+    "original_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "original_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "qualification": {
+      "diagnostic_only": [
+        "Saved ordinary depth",
+        "post-transparent RGBA",
+        "alpha",
+        "CPU mesh-ray provenance"
+      ],
+      "full_S6_02": "OPEN",
+      "ordinary_off_missing": [
+        "Actual active program/uniform and current 3D source binding at selected draw",
+        "Actual consumed world point and full-precision projection/geometry",
+        "Full image coverage and independent ordered final transparency"
+      ],
+      "ordinary_off_shader_source": "ShaderManager.cpp selects desktop GLSL 330 from exact stock greedy shader files with all West observer env absent; default resolver disable flag absent.",
+      "possible_claim": "Same future binary. First qualified ordinary pretransparent framebuffer RGB at the fixed West sample. Report ON/OFF channel delta, with exact equality only if actually zero."
+    },
+    "applicable_source": {
+      "compilation_input_delta_to_v4": [
+        "src/ResourcePacks/BlockMergeRegistry.h",
+        "src/Test/MergeSourceFixture.h",
+        "src/Test/WorldGenScatterBlockResolveTest.cpp",
+        "src/WorldGen/Core/MergeSourceEnvelope.h"
+      ],
+      "freeze": {
+        "bytes": 322447,
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-observer-off-build-r1/source-freeze-r1.json",
+        "sha256": "8e79b1802056266c10340ecc57a56958ea3d62b7ea60b04f6921894b3b138c6b"
+      },
+      "renderer_inputs": {
+        "shaders/fshader_greedy.glsl": "d8f4aca72839cd1b21512216f9c404b12ac2dec3392c064770686beef3c304e4",
+        "shaders/vshader_greedy.glsl": "01901b5aa1b4cbb13d34ca3d2650529f6845038c1a0e8ae0f6be8e94c7d246c6",
+        "src/Render/Engine/FluidSurfaceMap.cpp": "08bf3bad4f6c053d429a72fc3fbcf9ff5d3dea7366993dbbc691201e4363acbe",
+        "src/Render/Engine/FluidSurfaceMap.h": "e17809e52c9a128d2c9e24268c183c562692a8ab051549216fd52a16f4cef575",
+        "src/Render/Engine/GeometryEngine.cpp": "fc962c5460a53f6474d73c939db3f04cb8317e1f34f941876a50995f4a10e21c",
+        "src/Render/Engine/ShaderManager.cpp": "202353d08924b5af0ddd0e47cc97ca31b82ba772426e273d8dd497c4cd3b5c33",
+        "src/World/Diagnostics/FramePerfMonitor.cpp": "8510a503d70ae8246ce075c91e870ffc4eff7d8fed8df672c02527c9daed2792",
+        "tools/flight_sim_run.py": "650e311a633e3fc14bd7da305c6671b2c0429aebbf5172bb6c67d2bc979a4c80"
+      }
+    },
+    "source_change_since_prior": false,
+    "new_historical_source_pins": 0
+  },
+  "completed": 35,
+  "total": 42,
+  "new_packages_closed": 0,
+  "full_goal_complete": false,
+  "prior_checkpoint": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/merge-prior-handoff-checkpoint-r1/post-commit-verification-r1.json",
+    "size_bytes": 722,
+    "sha256": "c21793db53509964b952f9112c19d5b60ac47e351c450a222444c42a930e5cb9"
+  },
+  "next_action": "35/42 complete. Continue S4.02 with the real PendingBlock parent Append operand under the existing Rebuild lock, then prospective whole-operation composition, all-nine actual owners and default owner binding. Preserve the accepted same-lock prior handoff. C05/C06/E12 and W81 remain open. S6.02 retains the V4 fixed scoped optical proof and this one same-binary ordinary observer-OFF opaque-pixel comparison. Independent ordered final transparent RGB/alpha, full-image observer-OFF, live OFF consumed point/current binding, GPU/GLES/MDI parity, original S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original native/backend/performance/memory/wet/transparency/ecology/2k matrix remain open. Preserve the original limits and all historical failures."
+}

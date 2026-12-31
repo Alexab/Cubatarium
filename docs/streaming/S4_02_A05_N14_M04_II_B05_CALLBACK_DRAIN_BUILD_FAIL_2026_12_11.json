@@ -1,0 +1,12 @@
+{
+  "status": "FAIL_RELEASE_COMPILE_RETAINED",
+  "head": "f91c628af",
+  "session": 12791,
+  "exit_code": 1,
+  "command": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "diagnostic": "MemberCallbackStorageFixture.h(28): C3861 GetColumnFlowExecutor identifier not found, compiling StreamingSchedulerReinitProbe.cpp",
+  "cause": "New test helper used the ColumnFlow accessor without including its declaration; unit translation unit previously supplied this declaration transitively.",
+  "correction": "Include World/Streaming/ColumnFlowExecutor.h directly.",
+  "runtime_cases_executed": 0,
+  "B05_complete": false
+}

@@ -1,21 +1,16 @@
+#include "Test/TestSupport.h"
+#include "World/Physics/MaterialReactionRules.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
-#include "World/Physics/MaterialReactionRules.h"
 
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <nlohmann/json.hpp>
 #include <unordered_map>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "material_reaction_rules_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"material_reaction_rules_test"};
 
 static void InstallReactionBlocks(
     const std::shared_ptr<cutum::UBlockDefinitionStorage> &definitions)
@@ -38,8 +33,8 @@ static void InstallReactionBlocks(
   cutum::BlockDefinition grass;
   grass.Name = "grass";
   grass.Id = 13;
-  grass.Physics = cutum::BlockPhysicsProfile::Solid();
-  grass.Physics.Flammable = true;
+  grass.Physics = cutum::ParsePhysicsFromJson(
+      nlohmann::json{{"preset", "solid"}, {"flammable", true}});
 
   cutum::BlockDefinition fire;
   fire.Name = "fire";
@@ -63,6 +58,15 @@ static void InstallReactionBlocks(
 
 int main()
 {
+  Expect(!cutum::ParsePhysicsFromJson(nlohmann::json::object()).Flammable,
+         "omitted flammability must preserve nonflammable default");
+  Expect(cutum::ParsePhysicsFromJson(nlohmann::json{{"flammable", true}})
+             .Flammable,
+         "explicit flammability without a preset must be loaded");
+  Expect(!cutum::ParsePhysicsFromJson(
+              nlohmann::json{{"preset", "solid"}, {"flammable", false}})
+              .Flammable,
+         "explicit nonflammable preset override must be respected");
   auto definitions = std::make_shared<cutum::UBlockDefinitionStorage>();
   InstallReactionBlocks(definitions);
   cutum::UBlockRegistry registry(nullptr, definitions);
@@ -89,6 +93,28 @@ int main()
   Expect(!fire_results.empty(), "fire should spread to flammable neighbor");
   Expect(block_world.GetBlock(glm::ivec3(1, 1, 0)) == 14,
          "flammable neighbor should become fire");
+
+  cutum::UBlockWorld boundary;
+  const glm::ivec3 water(0, 5, -1), lava(-1, 5, 0);
+  const glm::ivec3 contact(-1, 5, -1), other(0, 5, 0);
+  boundary.SetBlock(water, 10);
+  boundary.SetBlock(lava, 11);
+  auto &chunks = boundary.GetChunkManager();
+  Expect(chunks.GetResidentTerrainColumnCount() == 2 &&
+             boundary.QueryBlock(contact).IsUnloaded() && boundary.QueryBlock(other).IsUnloaded(),
+         "two diagonal fluids border two unloaded signed columns");
+  const auto cold = rules.EvaluateNeighbors(boundary, registry, water);
+  std::cout << "cold material contact reactions=" << cold.size()
+            << " terrain=" << chunks.GetResidentTerrainColumnCount() << '\n';
+  Expect(cold.empty() && chunks.GetResidentTerrainColumnCount() == 2 &&
+             boundary.QueryBlock(contact).IsUnloaded() && boundary.QueryBlock(other).IsUnloaded(),
+         "air contact must never materialize an unloaded terrain slice");
+  chunks.EnsureChunk(cutum::UChunkManager::WorldToChunk(contact));
+  const auto loaded = rules.EvaluateNeighbors(boundary, registry, water);
+  Expect(loaded.size() == 1 && loaded.front().BlockPos == contact &&
+             boundary.GetBlock(contact) == 12 && boundary.QueryBlock(other).IsUnloaded() &&
+             chunks.GetResidentTerrainColumnCount() == 3,
+         "a later check reacts only in the contact slice that now owns terrain");
 
   std::cout << "material_reaction_rules_test: OK" << std::endl;
   return 0;

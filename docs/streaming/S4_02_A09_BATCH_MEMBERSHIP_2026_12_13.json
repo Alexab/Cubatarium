@@ -1,0 +1,20 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W67_GEOMETRY_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+    "sha256": "e65506b25f7908949b67e93f1db167c293b8151a773c42a1156eaaff34c2dd6d",
+    "bytes": 96749
+  },
+  "cases": "W67 fallback same count/revision different ready membership, exact reuse, reordered materials, texture change, missing texture, empty, retry. Existing real GL payload tests.",
+  "gate": "Only current selected geometry retained. Unchanged payload reuses batch. Verify GPU matrix after replacement, no stale draw. Two Release passes.",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-batch-membership-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-batch-membership-r1/repeat.json"
+  ],
+  "timeout_seconds": [
+    600,
+    120,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-batch-membership-r1/{build,first,repeat}.log and first/repeat.json"
+}

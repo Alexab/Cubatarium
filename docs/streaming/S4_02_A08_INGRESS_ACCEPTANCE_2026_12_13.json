@@ -1,0 +1,49 @@
+{
+  "status": "PASS_A08_INGRESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_INGRESS_2026_12_13.json",
+    "sha256": "145deaf7aac89b7423ef66db84bc440ac0f47b6a3af5dac5d7bb32174eaa01b6",
+    "bytes": 2910
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\verification.json",
+    "sha256": "316dea7dbfe04d9a3a5747ec5ce003c182d6699e4f8361ffef2fa81f419c228f",
+    "bytes": 3488
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a08_ingress.py",
+    "sha256": "4a3b56cf12945b5bcc5ad72c2c5db76945b7a13114db86630dbc4c3389194758",
+    "bytes": 2568
+  },
+  "result": {
+    "ingress": {
+      "disk": {
+        "primary": 1403,
+        "seed_after": 1,
+        "seed_before": 0,
+        "seed_limit": 1412,
+        "shore_after": 1
+      },
+      "faces": 3,
+      "signed_seed_limit": 606,
+      "status": "PASS"
+    },
+    "repeat_identical": true,
+    "storage_profiles": 15
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\postcommit-witness.json",
+    "sha256": "707fa938ebabf88d13c7a1e3605270a29b3ba2a46509653d2b092e72e80cbc16",
+    "bytes": 3930
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A08_INGRESS"
+  },
+  "next_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "The same-call terrain certificate includes admitted and resident columns. Charge active scheduler homes in addition, signed restore and commit bands, home and four neighboring shore keys and a 3x3 seal mutation band per carried or new shore. Retain prior queued work through all admissions.",
+    "Face debt, overlay and published boundary can add only their exact target per callback. Read the bound before each call, including nonresident keys. The aggregate default-owner and process proof remains separate."
+  ],
+  "A08_complete": false
+}

@@ -1,0 +1,215 @@
+{
+  "status": "PASS_A03_FIELDS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_FIELDS_2026_12_13.json",
+    "sha256": "d0b588dea3e33d7303551b33a8651abd1668dd526e3a0a2024355d65b37a43e5",
+    "bytes": 8081
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\verification.json",
+    "sha256": "11ccd591fde9ed15bc114350622e33e30791a3f4f340efa26a2f4791f40cade0",
+    "bytes": 17992
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_fields.py",
+    "sha256": "18c49e3295b963e8d22384ac8d33bf2319ccf1d204dc33ed5dfdf154cea7d69f",
+    "bytes": 5530
+  },
+  "result": {
+    "statuses": {
+      "terrain-creator-source-layout": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "column-metadata-queue-bound": "PASS_K03_SHARED_FIFO_VISIBLE_PRODUCER_BOUNDS_ONLY",
+      "column-metadata-io-queue-bound": "PASS_K03_FIVE_INDEXED_IO_QUEUE_PRODUCER_BOUNDS_ONLY",
+      "column-deferred-admission-bound": "PASS_K03_DEFERRED_PREWRITE_AND_CONDITIONAL_POST_SWEEP_ONLY",
+      "column-metadata-producer-bound": "PASS_K03_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION",
+      "column-five-source-bound": "PASS_SAME_CONTEXT_FIVE_SOURCE_COARSE_BOUND_T07",
+      "terrain-creator-context": "PASS_CREATOR_CONTEXT_CORE_PUBLIC_ONLY_OTHER_PRODUCERS_OPEN",
+      "terrain-creator-generation-context": "PASS_C04_ACTUAL_GENERATION_CREATOR_CONTEXTS",
+      "terrain-creator-io-sync": "PASS_C05_I03_ACTUAL_SYNCHRONOUS_IO_CONTEXTS_ONLY",
+      "terrain-creator-io-async": "PASS_C05_I04_ACTUAL_ASYNC_IO_CONTEXTS_ONLY",
+      "terrain-union-protocol": "PASS_PRODUCTION_TERRAIN_UNION_PACKET_LIFECYCLE_AND_PRICE"
+    },
+    "times": {
+      "desktop": 262.6629233999993,
+      "units": 113.95171929999196,
+      "lighting": 2.227184000003035,
+      "terrain-creator-source-layout": 0.07588380000379402,
+      "column-metadata-queue-bound": 0.06755429999611806,
+      "column-metadata-io-queue-bound": 0.1155709000013303,
+      "column-deferred-admission-bound": 0.0784888000052888,
+      "column-metadata-producer-bound": 0.3508667999994941,
+      "column-five-source-bound": 0.27650849999918137,
+      "terrain-creator-context": 0.2115195000078529,
+      "terrain-creator-generation-context": 0.33549490000586957,
+      "terrain-creator-io-sync": 0.21751790000416804,
+      "terrain-creator-io-async": 0.24704440000641625,
+      "terrain-union-protocol": 0.20005450000462588,
+      "lease": 67.59249300000374
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "5a755198792682dcfbc771a7ca3e650ba3b7313d9cc6387566a4f977bc2a3a08",
+      "bytes": 22273536
+    },
+    "source": "bb9ddb334b6de578a4482d34ca5893f79d643fa768be2c13b9db8c54283e69c2",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "phases": {
+      "menu": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 0,
+          "memos": 1,
+          "publication_slots": 1,
+          "weak_entries": 0,
+          "weak_limit": 1024
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "phase": "menu",
+        "resources": 10,
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 80,
+          "extra": 0,
+          "locals": 0,
+          "names": 10,
+          "pins": 40,
+          "readers": 70,
+          "shared": 8,
+          "weak_bytes": 13360,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 9
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 9,
+        "worlds": 1
+      },
+      "in-game": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 1853,
+          "memos": 1,
+          "publication_slots": 3707,
+          "weak_entries": 207,
+          "weak_limit": 4730
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "phase": "in-game",
+        "resources": 10,
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 164,
+          "extra": 0,
+          "locals": 0,
+          "names": 24,
+          "pins": 96,
+          "readers": 168,
+          "shared": 8,
+          "weak_bytes": 32064,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 23
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 23,
+        "worlds": 1
+      }
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-threads-r1\\postcommit-witness.json",
+    "sha256": "eb9abfa1cdf7bdd8fd39135e9d7aa5875eacdfa2710f5304e63f673e629b8eff",
+    "bytes": 3678
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_FIELDS"
+  },
+  "next_action": "S4.02 -> A03. Bind R02-R05 mesh, captured, pending GPU and backend publication owners, R06 persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open.",
+  "argument": [
+    "R01 reads the canonical field table size once per distinct world, including absent air and stale proofs, reserving two contexts per field and one catalog per world memo. Resident chunks alias fields. Weak entry count is bounded at insertion and every removal, with two evictions at most per single field removal. The optional table moved from block world into its manager, preserving the enclosing layout.",
+    "Entry count does not bound retained bucket allocation. E12 must price backing separately. External fields and caller copies require P01. Flight snapshots verify integration only. R02-R06, P01, whole A03, A04 and later gates remain open."
+  ],
+  "A03_complete": false
+}

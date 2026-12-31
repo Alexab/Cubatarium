@@ -1,0 +1,234 @@
+{
+  "cases": [
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12",
+    "W13",
+    "W14",
+    "W15",
+    "W16",
+    "W17",
+    "W18",
+    "W19",
+    "W20",
+    "W21",
+    "W22",
+    "W23",
+    "W24",
+    "W25",
+    "W26",
+    "W27",
+    "W28",
+    "W29",
+    "W30",
+    "W31",
+    "W32",
+    "W33",
+    "W34",
+    "W35",
+    "W36",
+    "W37",
+    "W38",
+    "W39",
+    "W40",
+    "W41",
+    "W42",
+    "W43",
+    "W44",
+    "W45",
+    "W46",
+    "W47",
+    "W48",
+    "W49",
+    "W50",
+    "W51",
+    "W52",
+    "W53",
+    "W54",
+    "W55",
+    "W56",
+    "W57",
+    "W58",
+    "W59",
+    "W60",
+    "W61",
+    "W62",
+    "W63",
+    "W64",
+    "W65",
+    "W66",
+    "W67",
+    "W68",
+    "W69",
+    "W70",
+    "W71",
+    "W72",
+    "W73",
+    "W74",
+    "W75",
+    "W76",
+    "W77",
+    "W78",
+    "W79",
+    "W80",
+    "W81",
+    "W82",
+    "W83"
+  ],
+  "criteria": [
+    "Use W01-W83 evidence for engine-owned resources only. Map every required engine lifetime, release, cancellation, replacement and recovery to source or executed receipt. Keep unresolved engine gaps open.",
+    "Reuse the six visual event groups. No new platform inventory, individual library allocation tracing or driver teardown variants."
+  ],
+  "links": {
+    "graphics_exit": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GRAPHICS_EXIT_PROGRESS_2026_12_15.json",
+      "sha256": "9481fff4e9a89fd323b83dd13d5e59bb84ae37a83180a0c80d7314f946f28164",
+      "bytes": 10135
+    },
+    "visual_events": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_EVENTS_PROGRESS_2026_12_13.json",
+      "sha256": "e2ae350a1e870798b2701a9ff9ca0ee09068f48a1378a06e3db3c0cab277ec91",
+      "bytes": 2921
+    },
+    "thread_join": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_JOIN_PROGRESS_2026_12_15.json",
+      "sha256": "841bbb8406476ad57607f25dc08ff87f010afe216e1b1753a6d3a662ca20d96b",
+      "bytes": 7281
+    },
+    "callback_join": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CALLBACK_JOIN_PROGRESS_2026_12_15.json",
+      "sha256": "2da2e37d66dfedadec534af0951e8f91016622cfc6599dd27b5a52b96170ce0d",
+      "bytes": 1195
+    },
+    "io_retirement": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_RETIREMENT_PROGRESS_2026_12_13.json",
+      "sha256": "1c01d01ec1a584c5c3fc886ede2dc96c82f54a0f3c3bb826afc7a19a59c57700",
+      "bytes": 16364
+    },
+    "queue_limits": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+      "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+      "bytes": 3147
+    },
+    "limit_join": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+      "bytes": 5242
+    },
+    "watchdog_exit": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WATCHDOG_EXIT_PROGRESS_2026_12_15.json",
+      "sha256": "9037abe79ffd7b2ebd76c20f0d75af401bfbcc27ed9f4b81a23d9db85145b18b",
+      "bytes": 5170
+    },
+    "w58_detach": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+      "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+      "bytes": 9584
+    },
+    "tls_coverage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_COVERAGE_PROGRESS_2026_12_13.json",
+      "sha256": "25db4758c3a36f9f964f81be51009a7b135a51e0d2a29057813962389d60995d",
+      "bytes": 26780
+    },
+    "provider_window": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PROVIDER_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
+      "bytes": 42648
+    },
+    "desktop_thread": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DESKTOP_THREAD_PROGRESS_2026_12_13.json",
+      "sha256": "557336a7b8662baf2e00709e9f108dbb309a52a679e0bcad56c9c4d6397040fd",
+      "bytes": 36488
+    },
+    "diagnostic_thread": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DIAGNOSTIC_THREAD_PROGRESS_2026_12_13.json",
+      "sha256": "5b69fd1b8b7bc018a3bf7618dd8c898b039ea996ff88653899f4b5e40226f824",
+      "bytes": 19118
+    },
+    "fluid_owner": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_FLUID_OWNER_PROGRESS_2026_12_13.json",
+      "sha256": "386738365d7ae277a9b6001194142bc809b32f870a26156c3a6e5e07c419cd77",
+      "bytes": 2079
+    },
+    "sky_owner": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKY_OWNER_PROGRESS_2026_12_13.json",
+      "sha256": "66a83dff2f30cec1737d429ad3f170d38f709adc51d1c1a31cf40c1a47ab1f09",
+      "bytes": 2725
+    },
+    "thread_template": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_TEMPLATE_PROGRESS_2026_12_13.json",
+      "sha256": "6acd1757f4acb1690f58a1b73721b652254f0359f42f05900a5af6d3e28d8b9f",
+      "bytes": 9442
+    },
+    "io": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_ACCEPTANCE_2026_12_13.json",
+      "sha256": "334335eda2b46e6149cb8f511baee5490f07f361a948d515093fc8dfcd979619",
+      "bytes": 9076
+    },
+    "allocator": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ALLOCATOR_ACCEPTANCE_2026_12_13.json",
+      "sha256": "993199505bd33f255b359b5f9705444f99de34af7e2a0ce63d14276919073201",
+      "bytes": 9371
+    },
+    "worlds": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WORLDS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "ccbc45b0d43d7156dac8a74c0241f180a5f05d8d23816ccf4d127e7e82edbd7a",
+      "bytes": 10852
+    },
+    "gui": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GUI_ACCEPTANCE_2026_12_13.json",
+      "sha256": "9eb078c85b9dc86a3875d284fb2e4b08782443566a51907f0453de7a6586db2a",
+      "bytes": 6898
+    },
+    "capture_overlap": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CAPTURE_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "28a10f2f1e1a118ddc8808f7097c80aa05c60e285b0a73d5fca66d9d1d9f2e04",
+      "bytes": 3451
+    },
+    "loader_counts": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOADER_COUNTS_PROGRESS_2026_12_13.json",
+      "sha256": "203737e3f96f646de1be36797e9ec515fbd1a57f6247603b7c2e70f5f8c5c735",
+      "bytes": 7030
+    },
+    "phase": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PHASE_PROGRESS_2026_12_13.json",
+      "sha256": "8653ee7f86f0aad43585a2bfb88e6b5d51c84f67122b7c443bf4bc40087aa6e0",
+      "bytes": 24220
+    }
+  },
+  "handoff": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+    "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+    "bytes": 8310
+  },
+  "rerun": [
+    "graphics_exit",
+    "visual_events",
+    "thread_join",
+    "callback_join",
+    "io_retirement",
+    "queue_limits",
+    "limit_join"
+  ],
+  "command": "python -B docs/streaming/readers/a09_engine_acceptance.py",
+  "timeout_seconds": 300,
+  "artifacts": [
+    "build\\desktop-msvc\\a09-engine-acceptance-r1",
+    "S4_02_A09_ENGINE_ACCEPTANCE_PROGRESS_2026_12_15.json"
+  ],
+  "gates": [
+    "replay scoped release readers and match saved results",
+    "83 distinct original rows mapped to engine lifetimes or explicitly transferred provider-only obligations",
+    "IO credits and codecs, thread owners and logging, GL and callbacks, scheduler shutdown",
+    "preserve all mandatory platform gaps, admission and final Release requirements"
+  ]
+}

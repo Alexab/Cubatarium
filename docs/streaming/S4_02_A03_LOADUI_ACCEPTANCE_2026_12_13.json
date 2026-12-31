@@ -1,0 +1,223 @@
+{
+  "status": "PASS_A03_LOADUI",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_LOADUI_2026_12_13.json",
+    "sha256": "604e7dd156534dbc83a1bfd6762deee1a76ae1e736d7575dd443ac92ebda0cfb",
+    "bytes": 4451
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-loadui-r1\\verification.json",
+    "sha256": "24ecb47a9a964a8c7799db8fe4e9346bd56293c677ef1bf76d3474410f5ed1a7",
+    "bytes": 11656
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_loadui.py",
+    "sha256": "98b9b2c5fcedf3f89a507e17999f7afcc9cb3a0f6592dafd70a8e9926eb8d943",
+    "bytes": 17454
+  },
+  "result": {
+    "refresh": {
+      "menu": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 37,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 13,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 14,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 10803
+          }
+        ],
+        "stale": true
+      },
+      "in-game": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 43,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 19504
+          },
+          {
+            "build": 45,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 16,
+            "slots": 19504
+          },
+          {
+            "build": 45,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 17,
+            "slots": 19504
+          }
+        ],
+        "stale": true
+      }
+    },
+    "dialogs": {
+      "calls": 2,
+      "cancel": 1,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "load_callbacks": 3,
+      "passive": true,
+      "rejections": 5,
+      "selection": true,
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "2f77ccada25354ac3f4e932d6f77c066b4c9e776514837263665faf39610694d",
+      "bytes": 15451136
+    },
+    "times": {
+      "desktop": 84.3995494999981,
+      "units": 31.824763799988432,
+      "actions": 0.08064220000233036,
+      "repeat": 0.06890340000973083,
+      "members": 0.31212969998887274,
+      "operations": 0.7910291000007419,
+      "dialogs": 0.22663079999620095,
+      "again": 0.2184555999992881,
+      "lease": 69.12895040000149
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "79998a2c1f0f2a932a7f3826fc34a0543f570919094727b1b317ec18f2152df2",
+      "bytes": 22435840
+    },
+    "source": "3b6cf70b7a6b9f8d5aab167cb778c28fb01f959545e74087e5c2d528e43339fd",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-refresh-r1\\postcommit-witness.json",
+    "sha256": "83981cd0410cf0e8d34b4d319aeea1354f957df312340d1663d92c14a9101752",
+    "bytes": 3218
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-loadui-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_LOADUI"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including new-world and embedded controls beyond the accepted load dialog and create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Attached load dialog takes the otherwise empty menu row. Inspect the live tree before following borrowed widget addresses. Require the exact three typed owner captures and no unrecognized children, scroll pages or borrowed list storage.",
+    "Real GL dialog fixture twice covers empty and populated worlds, keyboard selection, cancel, five rejection cases, pending load delivery and retirement. Native menu and loaded world retain previous callback and source controls. Other dialogs, worker contexts and actual admission remain open."
+  ],
+  "A03_complete": false
+}

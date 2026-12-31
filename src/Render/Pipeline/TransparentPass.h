@@ -3,7 +3,7 @@
 
 #include "Render/Pipeline/GreedyShaderMode.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <array>
 
 namespace cutum
@@ -14,7 +14,6 @@ enum class TransparentPassId
   ShellDepth,
   BehindShell,
   ShellSurface,
-  FuzzyEdges,
 };
 
 struct TransparentPassDesc
@@ -30,7 +29,7 @@ struct TransparentPassDesc
   GreedyShaderMode shaderMode;
 };
 
-std::array<TransparentPassDesc, 4> GetGreedyTransparentPasses();
+std::array<TransparentPassDesc, 3> GetGreedyTransparentPasses();
 
 } // namespace cutum
 

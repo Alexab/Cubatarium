@@ -28,6 +28,7 @@ public:
   void End();
 
 private:
+  friend class UGuiRenderer;
   void GuiRectToShaderCoords(const GuiRect &rect, float &x0, float &y0,
                              float &x1, float &y1) const;
 
@@ -37,6 +38,7 @@ private:
   int WindowWidth{0};
   int WindowHeight{0};
   bool Initialized{false};
+  bool StaticRectUniform{false};
   bool DepthTestWasEnabled{false};
   bool BlendWasEnabled{false};
   GLuint BoundTexture{0};

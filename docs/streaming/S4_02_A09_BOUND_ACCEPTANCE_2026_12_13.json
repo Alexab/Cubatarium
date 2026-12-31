@@ -1,0 +1,251 @@
+{
+  "status": "PASS_A09_BOUND_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_BOUND_2026_12_13.json",
+    "sha256": "78465fb3e84cc7071b6d7695eff82cef10b64f437129564fe6c6d494a18a4b5c",
+    "bytes": 6157
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_bound.py",
+    "sha256": "9ec5517fb744c8b9be903189b9d762bf9d9ee1d4ccb90b69d438a61e405792cb",
+    "bytes": 10596
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\verification.json",
+    "sha256": "cad734a53e58aab62f150cff51c63bab95813254bfa4469010a0ea266dcf2427",
+    "bytes": 14883
+  },
+  "result": {
+    "times": {
+      "desktop": 61.162664900009986,
+      "lease": 63.50231109999004
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "5d1095d7951defe91166e6a3638900981159e31b3cb1fffee29b21d1731691c2",
+      "bytes": 22504960
+    },
+    "source": "0450c875b2e69d372fc48919d02bf1fd8a66da78147be0283b3281bed892d27a",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "phases": {
+      "menu": {
+        "entry": {
+          "registered": 10,
+          "epoch": 3,
+          "static_once": 314261,
+          "per_seat_inline": 33238,
+          "standalone_named": 646641,
+          "additional_named_if_E11_caller_included": 646481,
+          "expired_weak_upper": 13360,
+          "noise_all_seats_upper": 43111420,
+          "single_message_per_seat_upper": 544,
+          "config_retained": 640,
+          "username_backing": 0,
+          "selected_config_and_username": 640
+        },
+        "overlap": {
+          "registered": 12,
+          "epoch": 4,
+          "static_once": 314261,
+          "per_seat_inline": 33238,
+          "standalone_named": 713117,
+          "additional_named_if_E11_caller_included": 712957,
+          "expired_weak_upper": 16032,
+          "noise_all_seats_upper": 51733704,
+          "single_message_per_seat_upper": 640,
+          "config_retained": 640,
+          "username_backing": 0,
+          "selected_config_and_username": 640
+        },
+        "retired": {
+          "registered": 10,
+          "epoch": 7,
+          "static_once": 314261,
+          "per_seat_inline": 33238,
+          "standalone_named": 646641,
+          "additional_named_if_E11_caller_included": 646481,
+          "expired_weak_upper": 13360,
+          "noise_all_seats_upper": 43111420,
+          "single_message_per_seat_upper": 544,
+          "config_retained": 640,
+          "username_backing": 0,
+          "selected_config_and_username": 640
+        }
+      },
+      "in-game": {
+        "entry": {
+          "registered": 24,
+          "epoch": 12,
+          "static_once": 314261,
+          "per_seat_inline": 33238,
+          "standalone_named": 1111973,
+          "additional_named_if_E11_caller_included": 1111813,
+          "expired_weak_upper": 32064,
+          "noise_all_seats_upper": 103467408,
+          "single_message_per_seat_upper": 1216,
+          "config_retained": 1384,
+          "username_backing": 0,
+          "selected_config_and_username": 1384
+        },
+        "overlap": {
+          "registered": 26,
+          "epoch": 13,
+          "static_once": 314261,
+          "per_seat_inline": 33238,
+          "standalone_named": 1178449,
+          "additional_named_if_E11_caller_included": 1178289,
+          "expired_weak_upper": 34736,
+          "noise_all_seats_upper": 112089692,
+          "single_message_per_seat_upper": 1312,
+          "config_retained": 1384,
+          "username_backing": 0,
+          "selected_config_and_username": 1384
+        },
+        "retired": {
+          "registered": 24,
+          "epoch": 16,
+          "static_once": 314261,
+          "per_seat_inline": 33238,
+          "standalone_named": 1111973,
+          "additional_named_if_E11_caller_included": 1111813,
+          "expired_weak_upper": 32064,
+          "noise_all_seats_upper": 103467408,
+          "single_message_per_seat_upper": 1216,
+          "config_retained": 1384,
+          "username_backing": 0,
+          "selected_config_and_username": 1384
+        }
+      }
+    },
+    "bootstrap": [
+      [
+        7,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1336,
+        1,
+        26,
+        8,
+        0,
+        0,
+        0,
+        256,
+        0,
+        10608
+      ],
+      [
+        39,
+        1,
+        0,
+        8,
+        1,
+        0,
+        6,
+        0,
+        15,
+        0,
+        1,
+        21376,
+        16,
+        116,
+        8,
+        0,
+        48,
+        0,
+        256,
+        1,
+        10870
+      ]
+    ],
+    "profiles": [
+      [
+        262143,
+        511,
+        10608,
+        32,
+        1192,
+        1904,
+        12904,
+        33182688,
+        3073969242,
+        1,
+        32,
+        262143,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "rows": [
+      [
+        "W01",
+        "Six coallocations per registered seat at most after payload retirement. A04 compares the same upper. Add expired shells once outside live catalog payloads."
+      ],
+      [
+        "W02",
+        "Raw message and noise TLS per seat. All-seat cache peak and single-message requests are separate conditional scenarios. No assumption of an eight-thread process."
+      ],
+      [
+        "W03",
+        "Whole pipeline holder once. Deduct one 160-byte reader only when composing with the E11 calling-thread census. Diagnostic and provider roots outside the compiled layout remain separate."
+      ],
+      [
+        "W04",
+        "Count adapter, cleaner and flags once. Current directory/flag backing retained across phases. Startup path selection retires before directory swap, old flag survives until success. No absolute input-length limit inferred."
+      ]
+    ],
+    "remaining": [
+      "Noncatalog threads, replacement outside observed epochs, launch/stack/provider backing and additional diagnostic cells.",
+      "Nested message profile and dynamic launch/history inputs outside tested cases. Retained snapshots are not peak bounds.",
+      "W05-W83 and A10 platform totals remain separate. No aggregate process or S6 verdict."
+    ]
+  },
+  "criteria": [
+    "Registered callers and reserved worker seats at menu/game, replacement +2 and retirement. Check same epoch sources, six expired shells only, 7 readers, 4 pins. A04 checks weak upper, no extra charge for its comparison.",
+    "W02 compiled glog widths and W03 whole parent layout with and without E11 reader overlap. Reject stale epochs, unknown profile, excess overlap and overflow. Per-seat noise and log envelopes conditional on registered domain and nesting.",
+    "W04 quiescent actual retained config, separate username backing once, static flag/adapter once, old/new startup lifetime via W04 text and prune. Distinguish external thread, library and stack residuals.",
+    "Release startup and normal generation shutdown mandatory. Exact world/config preservation. No route/performance/whole-process verdict."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_BOUND"
+  },
+  "next_action": "S4.02 -> A09 W05-W09. Join allocator-owner, control-refusal, owner-census, owner-graph, worker-threads, returned-controls and producer-retirement outcomes to actual admission, drain and caller retention. Exclude mirrored requests. Carry W01-W04 registered composition, keep outside seats, additional diagnostics and message/launch profile residuals visible for W10-W12, W51-W57 and A10. Preserve W01-W83, no W81 enumeration, A11, V01-V14 and all stage exits.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\postcommit-witness.json",
+    "sha256": "f8ec0316844e495c354763adadd15f7783ca64da60431e46b27f301e50d8ca65",
+    "bytes": 3244
+  },
+  "A09_complete": false,
+  "scope": "S4.02 A09 W01-W04 named rows for registered catalog seat domain only. Keep other thread groups and platform scope explicit.",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\CatalogRootSourceFixture.h",
+    "sha256": "414575d449aa667073511eb434198816b2a7b663d09e36b53f2d6da9a6a0f2b7",
+    "bytes": 29347
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\release-provenance.json",
+    "sha256": "b04d947cde1fb62eeeb30fd86a6ad4ce337164a1ec365f7a93868e38674f2ccb",
+    "bytes": 362545
+  },
+  "limits": "Scope limited to registered seat ledger, named layout and selected retained logger storage. Startup-only lease exits 2 UNTESTED on excluded S6 checks. No process aggregate or user-visible rendering verdict."
+}

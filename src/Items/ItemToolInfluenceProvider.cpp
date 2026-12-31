@@ -1,5 +1,6 @@
 #include "Items/ItemToolInfluenceProvider.h"
 #include "Creatures/Core/Creature.h"
+#include "Creatures/Influence/StatusEffectSystem.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ToolCapabilities.h"
 #include <algorithm>
@@ -41,9 +42,8 @@ bool UItemToolInfluenceProvider::TryGetCapability(
         out.Channel = InfluenceChannel::Ranged;
         out.FullIntervalSec = def->Tool.FullPunchInterval;
         out.PunchAttackUses = def->Tool.PunchAttackUses;
-        out.RangeBlocks = def->Ranged.RangeBlocks > 0.f
-                              ? def->Ranged.RangeBlocks
-                              : 16.f;
+        out.RangeBlocks =
+            def->Ranged.RangeBlocks > 0.f ? def->Ranged.RangeBlocks : 16.f;
         out.Damage.Ratings.clear();
         if (!def->Tool.Damage.Groups.empty())
         {
@@ -62,6 +62,9 @@ bool UItemToolInfluenceProvider::TryGetCapability(
             std::max(1, def->Tool.Damage.FleshyOrMelee()));
         out.Id = def->Id;
         out.Channel = InfluenceChannel::Melee;
+        if (std::find(def->Types.begin(), def->Types.end(), "piercing") !=
+            def->Types.end())
+          out.RangeBlocks = 3.6f;
         out.FullIntervalSec = def->Tool.FullPunchInterval;
         out.PunchAttackUses = def->Tool.PunchAttackUses;
         out.Damage.Ratings.clear();
@@ -85,7 +88,8 @@ bool UItemToolInfluenceProvider::TryGetCapability(
   out = InfluenceCapability::DefaultBareHand(
       source.GetBareHandFleshyOverride() > 0
           ? source.GetBareHandFleshyOverride()
-          : BareHandFleshyDamage(source.GetAttributes()));
+          : BareHandFleshyDamage(
+                StatusEffectSystem::GetEffectiveAttributes(source)));
   if (source.GetBareHandIntervalOverride() > 0.f)
   {
     out.FullIntervalSec = source.GetBareHandIntervalOverride();

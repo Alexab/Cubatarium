@@ -1,0 +1,124 @@
+{
+  "schema": "engine-s4-05-streaming-reconciliation-acceptance.v1",
+  "date": "2026-11-30",
+  "package": "S4.05",
+  "status": "COMPLETE",
+  "scope": "Explain an incomplete section using its actual owner, needed input and next transition. Bound ordinary column-light reconciliation and prove progress of existing obligations under a fixed continuous arrival workload.",
+  "plan": {"contract": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md", "steps": [14, 15]},
+  "source": {
+    "red_loop_and_fixture_checkpoint": "55b8779f79127d5abaae63a6b6e5d48f303058b6",
+    "diagnostics_and_ordered_sticky_checkpoint": "84e082447a0fcffa0c0737cfbce8b59d0c5d8f07",
+    "green_reconciliation_commit": "3d60c0791679109c1cc4608ad86569253bcc7d2a",
+    "scope_of_revision_matching": "The CPU binaries were built while other coordinated work was present. The red and green commit identities pin the relevant S4.05 production functions and fixtures. Individual build and test artifacts identify the executed binaries.",
+    "selected_green_input_sha256": {
+      "src/App/Platform/TerrainSaveFailureProbe.h": "6c5e65b86af15dd4337434416e7e02b8c3f22197694fb9110ad3968936ed551b",
+      "src/Render/Mesh/ChunkMeshCache.cpp": "4eb362a81daa0c8acc98a6df61efedbe96604e5b9026b8b144195af3bfc51708",
+      "src/Render/Mesh/ChunkMeshCache.h": "872806269f2fe2420cbf03c246d12531ff8571a08a78ac72630b496d69e2266d",
+      "src/Test/WorldOwnedStorageFixture.h": "9aa02675a8d19b43c2c2eb9c8c96ebcb16ba0cc26c001410197a84d9bfd6d4a4",
+      "src/Test/WorldOwnedStorageTest.cpp": "baa020bbd3550fec8834eb52efc016666f67dcebe545690a7b8e8edacc386e6f",
+      "src/World/Core/World.cpp": "dedcd7a36d08d992b746a54f61d4a5895c8e41afc025811ee1ff443a6806d37d",
+      "src/World/Core/World.h": "b4e7610c05aadfed51325a427514de814b46c6c0bf83e53ea47bd64c6d3d89d4",
+      "src/World/Streaming/StickyRemeshColumns.h": "155354ddb9fe4a65f9bca19270c68b47640098fdd15ab2c4d9433ebd278367d0"
+    }
+  },
+  "negative_control": {
+    "argument": "--column-light-reconciliation",
+    "exit_code": 1,
+    "before": {"ordinary_pending_visits": 66, "ordinary_sticky_visits": 64, "retirement_budget": 1},
+    "interpretation": "The original ordinary recovery bounded successful retirements. With no eligible retirements it walked both whole collections.",
+    "artifacts_sha256": {
+      "build/desktop-msvc/s4-column-light-reconciliation/red-build.log": "033090cc9033471f176b9b3ebb2c40dd08ddcaedc144dafb29f20a81240d1840",
+      "build/desktop-msvc/s4-column-light-reconciliation/red-test.log": "f64298ccdbc8030ceadf963628a02f1ef0ff2d712a57e1e54133a35a78830128",
+      "build/desktop-msvc/s4-column-light-reconciliation/red-world-owned-storage-test.exe": "a44508b2cced23bffc8292f517a7ded9a8fdea5af697d85611570a9293577136"
+    }
+  },
+  "held_section_diagnostics": {
+    "previous_evidence": "The S4.04 R1 required-ring census recorded mesh_inflight=true and zero builder, completed, GPU and capture owners. It lacked a per-target hold and did not identify why a current physical field and an incomplete publication could coexist. The raw R1 report did not identify the per-target payload type directly.",
+    "change": "RequiredPresentationWitness records coordinate, world epoch, incarnation, actual geometry owner and mesh queue, separate input owner and scope, needed input and next transition. Async builder ownership covers its tracked work and completion phases. Geometry retained in GeometryAwaitingLight is described as retained geometry. A live relight job identified only by column is reported at column scope. Recorded queued relight bands identify the required section only if they cover its signed range.",
+    "cpu_control": {
+      "coord": [0, -3, 0], "world_epoch": 1, "incarnation": 4,
+      "owner": "geometry_awaiting_light", "input_owner": "none",
+      "stages": [
+        {"waiting_for": "current_physical_light_field", "physical_field_current": false, "settled": false, "next_transition": "install_current_light_calculation"},
+        {"waiting_for": "current_light_settlement", "physical_field_current": true, "settled": false, "next_transition": "confirm_current_light_calculation"},
+        {"waiting_for": "current_mesh_publication", "physical_field_current": true, "settled": true, "next_transition": "consume_retained_geometry"}
+      ],
+      "current_publication_once_without_new_geometry_revision": true,
+      "resource_adapter": "Headless CPU binding adapter. The geometry, physical calculation, settlement and cache publication use their production owners."
+    }
+  },
+  "bounded_reconciliation": {
+    "implementation": "Ordinary after-mesh recovery and pending range recovery share one stable list of live keys with independent scan positions. Rotation and erasure preserve the ordinary cursor, and teardown clears it. Sticky work retains the same logical owner in one indexed ordered container. Ordinary calls alternate the leading lane when both have work, preserve the former successful-retirement limit and use the existing section proof predicates.",
+    "workload": {"initial_waiters": 64, "new_waiters_per_tick": 1, "proof_profile_sections": 24, "max_visits_per_lane_per_call": 32, "max_section_proof_queries_per_reconciliation_lane_per_call": 768},
+    "cpu_results": {
+      "ordinary_first_pass": {"pending_visits": 32, "sticky_visits": 32, "section_checks": 0},
+      "continuous_pressure": {"passes": 6, "visits_each": 32, "max_section_checks": 768, "current_lower_retired_on_pass": 3, "partial_lower_cleared_on_pass": 3, "upper_remained_pending_through_pass": 4, "actual_current_upper_retired_on_pass": 5},
+      "mixed_predicates": {"passes": 3, "ordinary_visits_each": 32, "recovery_visits_each": 32, "recovery_section_checks": [745, 768, 768], "ordinary_left_recovery_only_target_on_pass": 1, "recovery_retired_exact_target_on_pass": 1},
+      "ordinary_sticky_target": {"retired_on_pass": 3, "sticky_visits_at_retirement": 1, "section_checks_at_retirement": 1},
+      "ordinary_legal_dark_target": {"retired_on_pass": 2, "pending_visits_at_retirement": 7, "section_checks_at_retirement": 1, "geometry": "Baked CPU drawable with actual dark output", "field": "Current Full physical calculation", "legal_dark_authority": "MarkRelitChunksForMesh"},
+      "new_waiters_preserved": true
+    }
+  },
+  "sticky_metadata_storage": {
+    "pinned_profile": "Windows x64 MSVC Release requested storage",
+    "storage_scope": "One sticky key indexed by a hash node whose value is the iteration position. The list owns visit order for the same keys. RequestedStorage combines the map and list requests once, including their sentinel requests and hash buckets. Inline metadata is separate from those requests.",
+    "previous_set_inline_bytes": 64,
+    "indexed_order_inline_bytes": 80,
+    "ordinary_pending_cursor_inline_bytes": 16,
+    "ordinary_lane_turn_flag_inline_bytes": 1,
+    "observed_wrapper": {"initial_requested_bytes": 632, "grown_requested_bytes": 1584, "failed_allocation_prefixes": 3, "query_rotate_and_erase_allocation_free": true, "exact_retry_order_preserved": true},
+    "actual_reconciliation_fixture": {"sticky_keys": 70, "sticky_owner_requested_bytes": 12207},
+    "remaining": "Whole-UWorld inline padding, all concurrent storage histories and aggregate process composition retain their S4.02 and S6 obligations. This receipt supplies the named sticky metadata requests and the source change for that join."
+  },
+  "release_cpu": {
+    "status": "PASS",
+    "passed": 12,
+    "tests": ["pending_light_coverage_test", "published_light_notification_test", "mesh_publication_notice_test", "mesh_cpu_lifecycle_handoff_test", "world_owned_storage_test", "visual_admission_height_ranges_test", "column_light_reconciliation_test", "decor_mesh_integration_test", "required_data_coverage_test", "chunk_render_demand_test", "gpu_extract_mesher_parity_test", "gpu_greedy_face_extract_test"],
+    "artifacts_sha256": {
+      "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-build-r4.log": "028a9d1b49319dd82f11a78a05fa256abce43f2cc4625c7b655993efc68b902f",
+      "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-ctest-r2.log": "b070708a521bea281fb762a9e358914054ad7d933b74295f2e9c4c1ecd99a9da",
+      "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-last-test-r2.log": "53086cf35feb7dd56a74e72994cdcfb6fc6e002109028d4549f68f806c39d2f5",
+      "build/desktop-msvc/s4-column-light-reconciliation/green-world-owned-storage-test.exe": "3a0e385cc7fb9a415e3b342efc0c8fed9d59a5326b21b3dbaedf8dde87b146ae"
+    }
+  },
+  "release_native": {
+    "status": "PASS",
+    "git_sha": "09eab9e23ca644a9afec141c136680e953e58e48",
+    "source_snapshot_sha256": "a841067dbe524cb68d9df22069e34b5f241cbe0a8387623702c6bc92f253d934",
+    "verified_compilation_inputs": 2645,
+    "exe_sha256": "84741a47abe069bd7780774ed141161abe815b644a4ff7ac9f90ce12e8cfd7bd",
+    "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "all_selected_s4_05_input_hashes_match_cpu": true,
+    "command": ["python", "tools/engine_smoke_run.py", "--world", "World_261", "--artifacts", "build/desktop-msvc/s4-column-light-reconciliation/native-current", "--startup-only", "--probe-terrain-save-failure", "--flat-publication", "--flow-only", "--force-cpu-backends", "--normal-shutdown", "--stop-seconds", "2", "--idle-seconds", "0", "--process-timeout", "240"],
+    "raw_terrain": {
+      "status": "PASS",
+      "case": "flow_signed_publication",
+      "existing_pressure_control": {"initial_ranges": 36, "added_waiters": 8, "rotated_32": true, "second_cleared": 2, "exact_partial": true, "stale_proof": true, "no_dispatch": true},
+      "current_reconciliation": {"ordinary_visits": [32, 32], "continuous_pressure_passes": 6, "max_section_checks": 768, "partial_lower_cleared_on_pass": 3, "upper_retired_on_pass": 5, "mixed_passes": 3, "ordinary_left_exact_ready_key_on_first_pass": true, "recovery_retired_exact_ready_key_on_first_pass": true, "ordinary_sticky_retired_on_pass": 3, "ordinary_legal_dark_retired_on_pass": 2},
+      "held_owner": {"coord": [0, -3, 0], "world_epoch": 1, "incarnation": 3500, "owner": "geometry_awaiting_light", "waiting_for": ["current_physical_light_field", "current_light_settlement", "current_mesh_publication"], "published_once": true}
+    },
+    "component_status": {"runtime": "PASS", "startup": "PASS", "observation": "PASS", "build_provenance": "PASS", "terrain_save_failure": "PASS", "save_error_ui": "PASS", "normal_shutdown": "PASS"},
+    "stationary_observation": {"samples": 4, "maximum_drift_blocks": 0},
+    "native_exit_code": 0,
+    "aggregate_smoke_status": "UNTESTED",
+    "aggregate_runner_exit_code": 1,
+    "wrapper_exit_code": 2,
+    "aggregate_scope": "The broad smoke verdict retains unrequested route, inspection and visual coverage and unmatched performance. The primary native assertions and startup scope passed.",
+    "artifacts_sha256": {
+      "build/desktop-msvc/s4-column-light-reconciliation/desktop-release-provenance.json": "a708ddd62a89e2438c147bc0c28fccccba8beaa29f4417a37c79b0fd66cab918",
+      "build/desktop-msvc/s4-column-light-reconciliation/verified-Cubatarium.exe": "84741a47abe069bd7780774ed141161abe815b644a4ff7ac9f90ce12e8cfd7bd",
+      "build/desktop-msvc/s4-column-light-reconciliation/native-current/route.json": "32c54428ded2ca93714ad6c83a9674c93892169766def50099b3d3b0ceead566",
+      "build/desktop-msvc/s4-column-light-reconciliation/native-current/terrain-save-probe/report.json": "387c23a99159d3c446c6a6ec2f277bbaaffd9f1d93ce6f35b9d80885288008f6",
+      "build/desktop-msvc/s4-column-light-reconciliation/native-current/terrain-save-probe/save-error-ui/report.json": "1efb743772abede98222f9b8e2dc7770d7ca4be1fa93e8c72ca4cdf0ea5da78d",
+      "build/desktop-msvc/s4-column-light-reconciliation/native-current/flight_sim_report.json": "7671ac8cd8016b1f6c42c1be58e6a80d65eda5681d5bf1ec6f3ef9780fc9332f",
+      "build/desktop-msvc/s4-column-light-reconciliation/native-current/desktop-normal-shutdown.json": "8b95cc3e9830489bcf22bb4fd42c82ff776e872a2531e1a7716721f64389e639",
+      "build/desktop-msvc/s4-column-light-reconciliation/native-current/smoke-verdict.json": "282f7f22fc0ece6361da31417147761be1ed8bd301d2a1c2bf32290b3fcfaa30",
+      "build/desktop-msvc/s4-column-light-reconciliation/native-run.log": "c7f165982bd72a07a1b984f7f29dc6c04aab52c4fccfaa06e23ab32a7bcf3cb3"
+    }
+  },
+  "limits": [
+    "Visit and proof counts describe these reconciliations and the supported signed profile. They are independent of wall-clock performance and whole-cache reconciliation scratch, which retain their S6 acceptance scopes.",
+    "The controlled reconstruction uses application-linked flow and headless CPU resources. Production shader rendering, all backends and the full S0 through S6 matrix retain their own requirements."
+  ],
+  "full_S0_S6_complete": false
+}

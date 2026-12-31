@@ -1,0 +1,480 @@
+{
+  "stage": "R4 endpoint test on CPU staging",
+  "source": "8f3dbb3058983f0afd61c7680e78b0241b57284e",
+  "before": [
+    {
+      "path": "shaders/fshader_greedy.glsl",
+      "sha256": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+    },
+    {
+      "path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "sha256": "cab4f35547186cde5cb66e475f6ab96ceb279e5dc413be5b4aa0735d0e68d99a"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "previous": {
+    "path": "docs/streaming/R4_SHORE_RESULT_2026_12_17.json",
+    "sha256": "0c15b0093ef1eb409303425b158f25317a092dc8641d0605c999199fbe405aa6"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-endpoint-17",
+  "criteria": {
+    "R4": "Keep ordinary fog, physical medium and opaque cells. Only when the traversed plane is exactly the endpoint of the visible segment, finish at parameter 1. No epsilon, no fog through solids. Observe same 39 inspection views per backend including 13 submerged and real transitions. Count pixels at 32<=x<928, 32<=y<688 excluding central reticle square 619..661 x 339..381 on inspections 13..25. Each vector: sampled pixels, B-R < 6, all channels < 22, R>B. Compare to first run as a diagnostic only, never waive visible artifacts. Reject if angular unfogged faces persist. Verify a positive length inside a solid is still refused."
+  },
+  "queue": [
+    {
+      "name": "tools",
+      "command": [
+        "python",
+        "-B",
+        "tools/test_engine_smoke_run.py"
+      ],
+      "timeout_seconds": 180,
+      "cwd": "."
+    },
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "shore",
+      "cwd": ".",
+      "command": [],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "entry-build",
+      "command": [
+        "cmake",
+        "--build",
+        "build/desktop-msvc",
+        "--config",
+        "Release",
+        "--target",
+        "decor_mesh_integration_test",
+        "miss_first_mesh_class_test",
+        "--parallel",
+        "8"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 700
+    },
+    {
+      "name": "entry-tests",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "build/desktop-msvc",
+        "-C",
+        "Release",
+        "-R",
+        "^(decor_mesh_integration_test|miss_first_mesh_class_test)$",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--timeout",
+        "180"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 440
+    }
+  ],
+  "order": [
+    0,
+    1,
+    3,
+    4,
+    2
+  ],
+  "new_file": "src/World/Core/SessionTerrainColumn.h",
+  "baseline": {
+    "gpu": [
+      {
+        "index": 13,
+        "counts": [
+          585927,
+          335,
+          15,
+          189
+        ]
+      },
+      {
+        "index": 14,
+        "counts": [
+          585927,
+          62,
+          2,
+          59
+        ]
+      },
+      {
+        "index": 15,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 16,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 17,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 18,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 19,
+        "counts": [
+          585927,
+          136,
+          0,
+          136
+        ]
+      },
+      {
+        "index": 20,
+        "counts": [
+          585927,
+          273,
+          0,
+          260
+        ]
+      },
+      {
+        "index": 21,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 22,
+        "counts": [
+          585927,
+          140,
+          2,
+          132
+        ]
+      },
+      {
+        "index": 23,
+        "counts": [
+          585927,
+          72,
+          1,
+          72
+        ]
+      },
+      {
+        "index": 24,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 25,
+        "counts": [
+          585927,
+          282,
+          1,
+          268
+        ]
+      }
+    ],
+    "cpu": [
+      {
+        "index": 13,
+        "counts": [
+          585927,
+          15209,
+          8650,
+          2669
+        ]
+      },
+      {
+        "index": 14,
+        "counts": [
+          585927,
+          3645,
+          994,
+          2511
+        ]
+      },
+      {
+        "index": 15,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 16,
+        "counts": [
+          585927,
+          7090,
+          6597,
+          1127
+        ]
+      },
+      {
+        "index": 17,
+        "counts": [
+          585927,
+          2298,
+          2054,
+          766
+        ]
+      },
+      {
+        "index": 18,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 19,
+        "counts": [
+          585927,
+          33162,
+          15875,
+          12497
+        ]
+      },
+      {
+        "index": 20,
+        "counts": [
+          585927,
+          11040,
+          1261,
+          9569
+        ]
+      },
+      {
+        "index": 21,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 22,
+        "counts": [
+          585927,
+          53253,
+          9814,
+          32280
+        ]
+      },
+      {
+        "index": 23,
+        "counts": [
+          585927,
+          33948,
+          2375,
+          25119
+        ]
+      },
+      {
+        "index": 24,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 25,
+        "counts": [
+          585927,
+          32117,
+          16024,
+          11693
+        ]
+      }
+    ]
+  },
+  "gpu": [
+    "python",
+    "-B",
+    "tools/flight_sim_run.py",
+    "--world",
+    "$fixture",
+    "--require-existing-world",
+    "--fly-stop",
+    "--strict-no-relocation",
+    "--diagnostic-route",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-endpoint-17\\gpu\\bot-route.json",
+    "--level-forward",
+    "--min-alt-above-sea",
+    "0",
+    "--idle-sec",
+    "3",
+    "--fly-phase-sec",
+    "300",
+    "--stop-phase-sec",
+    "2",
+    "--no-hold-forward",
+    "--normal-shutdown",
+    "--no-metrics",
+    "--process-timeout",
+    "510",
+    "--artifact-root",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-endpoint-17\\gpu",
+    "--report",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-endpoint-17\\gpu\\legacy-gates.json"
+  ],
+  "cpu": [
+    "python",
+    "-B",
+    "tools/flight_sim_run.py",
+    "--world",
+    "$fixture",
+    "--require-existing-world",
+    "--fly-stop",
+    "--strict-no-relocation",
+    "--diagnostic-route",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-endpoint-17\\cpu\\bot-route.json",
+    "--level-forward",
+    "--min-alt-above-sea",
+    "0",
+    "--idle-sec",
+    "3",
+    "--fly-phase-sec",
+    "300",
+    "--stop-phase-sec",
+    "2",
+    "--no-hold-forward",
+    "--normal-shutdown",
+    "--no-metrics",
+    "--process-timeout",
+    "510",
+    "--artifact-root",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-endpoint-17\\cpu",
+    "--report",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r4-endpoint-17\\cpu\\legacy-gates.json"
+  ],
+  "env": {
+    "CUBA_FLIGHT_PERIODIC_RECEIPTS": "1",
+    "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "0.3",
+    "CUBA_FLIGHT_CAPTURE_DELAY_SEC": "0"
+  },
+  "route": {
+    "schema": "diagnostic-flight-route.v1",
+    "relative": false,
+    "movement_mode": "fly",
+    "record_replay": false,
+    "waypoints": [
+      {
+        "position": [
+          21.5,
+          74,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -30,
+          69,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -15,
+            63,
+            51
+          ]
+        ]
+      },
+      {
+        "position": [
+          -52,
+          69,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -52,
+          61,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -76,
+          60,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -66,
+            52,
+            51
+          ]
+        ]
+      },
+      {
+        "position": [
+          -76,
+          69,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -64,
+            63,
+            51
+          ]
+        ]
+      }
+    ]
+  }
+}

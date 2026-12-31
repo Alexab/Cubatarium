@@ -14,7 +14,8 @@ class UGuiPanel : public UGuiWidget
 public:
   explicit UGuiPanel(const GuiTheme *theme);
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
+  const GuiTheme *GetTheme() const { return Theme; }
 
   void SetDrawBackground(bool draw)
   {

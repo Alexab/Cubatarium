@@ -1,0 +1,105 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.g05.unit-progress.v1",
+  "status": "PASS_G05_UNIT_REQUIRES_COMMITTED_WITNESS_NATIVE_G05_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "45675e0d074946bc48790b490ab4659e8e9892d0",
+  "source_sha256": "d1e7fbfa59e7bbcfb8b7201e4bc4290885e6cef88d6b05e73d94542ea30eb827",
+  "accepted_increment": "Original32 actual GPU/Flat Standard/Consume dispositions and all777 original ordinary allocation refusals/retries/consumers. Actual cutoff29 exposed an exception gap after terminal reservation but before Dirty;stack-only rollback preserves prior attempt/deadline on exception. It preserves real owners,publication,field,OpenSky debt and data. Success paths retain the exact original per-case allocation requests. No world/record/object-layout fields or allocator hooks added.",
+  "metrics": {
+    "original_positive_cases": 32,
+    "original_refusal_positions": 777,
+    "maximum_original_requests": 48,
+    "genuine_reservation_failure_controls": 1,
+    "affected_release_routes": 9
+  },
+  "protected_refs_verified": 3365,
+  "phases_complete": [
+    "I",
+    "II"
+  ],
+  "remaining_phases": [
+    "III",
+    "IV"
+  ],
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_FULL_QUALIFICATION_CONTRACT_2026_12_05.json",
+    "sha256": "9b5259d5f7c4345495c6235a88fa3a28505eab442caf3f2c392d35bf77dde9f8",
+    "size_bytes": 7649
+  },
+  "failure_map": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_REFUSAL_RESERVATION_MAP_2026_12_05.json",
+    "sha256": "8b52898d242c935a5a8c1a2a0c634f75b0308dd957fb8f9c6ab8c5b72c0f3850",
+    "size_bytes": 4628
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/source-freeze.json",
+    "sha256": "b3a76b1b379df470102ead279eb27e939ac785d4b92996f10feee56f0065411c",
+    "size_bytes": 340045
+  },
+  "original_membership": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r1/positive-membership.json",
+    "sha256": "442f29f4f96c7578724e80140411b0cb627ac1647f7d691eb3a798ade48eaeee",
+    "size_bytes": 16984
+  },
+  "positive_membership": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/positive-membership.json",
+    "sha256": "06370230538ff83b592e4b9221008f0713f18f84db4b52d0df94ef041bc85502",
+    "size_bytes": 18549
+  },
+  "refusal_outcome": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/refusal-outcome.json",
+    "sha256": "eff2dbdccf777fb12f8a87800421b7f55a25496d6d5ad22830f78f4e34b9de35",
+    "size_bytes": 387100
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/unit-independent-verification.json",
+    "sha256": "f22f645412d65dcc8268d4cee59de6da0eb52fd8c38f7a0b933846a789a2ce36",
+    "size_bytes": 962888
+  },
+  "affected_release_routes": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/affected-outcome.json",
+    "sha256": "88213b6dc8f1b726fad7ffaeffe43ee7c7688d21c5361433c6d7e64b14012e6f",
+    "size_bytes": 338863
+  },
+  "unit_receipt": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/unit-increment-receipt.json",
+    "sha256": "b40254742a9e40a5a13d0568d71a4312be310c4471906fd69bcfd57689cdcccb",
+    "size_bytes": 972752
+  },
+  "accepted_handoff": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_HANDOFF_PROGRESS_2026_12_05.json",
+    "sha256": "8e1c917fbc11ee1d51986b87dd84f18bcea472d55dc1515693c800172cc0115b",
+    "size_bytes": 4820
+  },
+  "accepted_G04": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G04_PLANNER_PROGRESS_2026_12_05.json",
+    "sha256": "82183b2cab50fb41e9e180cb99951f3ace9aca1f12066ae3f15c8dea974364b1",
+    "size_bytes": 10196
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/checkpoint-r1/g05-unit-increment-acceptance.json",
+  "G05_unit_qualified": true,
+  "G05_complete": false,
+  "G06_complete": false,
+  "C04_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "native_qualified": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "A05_cases": "13/32",
+  "N14_cases": "3/8",
+  "M04_cases": "2/8",
+  "B03_contract_cases": "2/6",
+  "limitations": [
+    "All777 prefix proofs apply to the pinned production/shared source and exact original operation;fixture counts are finite test membership,not production upper bounds.",
+    "No canonical G05 native adapter/matrix/launcher controls have yet executed. Native and full G05 remain OPEN.",
+    "Separate M04/B05 revision-domain reconciliation,remaining parent inventory/owner/default-owner/LIMIT requirements and full S0-S6 exits retained.",
+    "No full audit restart,agents,W81/OS scan,Debug,new tolerances or completion forecast."
+  ],
+  "next_action": "A05.N14.M04.II B03:G05 phases I/II scoped accepted only with committed unit witness:all32 real Full/Flat x Standard/Consume cases,all777 exact original ordinary-allocation refusal positions,zero-request passive source/strong-owner/retained accounting,actual current GPU/Flat consumers,and nine affected Release routes. Genuine original OpenSky standard/full cutoff29 failed with a stamped reservation and no Dirty;stack-only exception rollback now restores only prior attempt/deadline so identical immediate retry succeeds. All original per-case request sizes/counts unchanged(max48<64),all data/immutable publications/preexisting owners preserved and actual planner path observed. Next G05.III:append shared native32 application adapter and strict launcher acceptance controls;canonical Release provenance,all32 original native profiles/cases with six required components,original220s and bounded75-file/config restoration. Then phaseIV full G05 independent receipt/index/ledger/commit/witness and G06 all11 inventory/final-head/C01/C04-C06. Preserve accepted source-pinned unit proof unless actual production/shared dependencies change. G05/C04/B03 remain OPEN;B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN."
+}

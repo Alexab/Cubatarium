@@ -1,0 +1,74 @@
+{
+  "status": "PASS_J25_INTERVAL_STORAGE_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_STORAGE_2026_12_12.json",
+    "sha256": "8fbe8fc341456213c27e42f7432e9c7045f6c9710a87931170749de8feacb500",
+    "bytes": 2071
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1\\verification.json",
+    "sha256": "957fd827a2e916955f5ffb7ebf7cb46027fcb730c4876c1509dda966757aae81",
+    "bytes": 2987
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_storage.py",
+    "sha256": "83f2484185b251cde415694ffb044832658a5c23b2a37fe1e08b9126fa24ba8e",
+    "bytes": 4216
+  },
+  "intervals": [
+    {
+      "reserve": 0,
+      "coordinates": 259,
+      "retained": 384721,
+      "transient": 417528,
+      "peak": 144731
+    },
+    {
+      "reserve": 256,
+      "coordinates": 259,
+      "retained": 384721,
+      "transient": 417528,
+      "peak": 273392
+    },
+    {
+      "reserve": 320,
+      "coordinates": 259,
+      "retained": 385453,
+      "transient": 418260,
+      "peak": 145583
+    },
+    {
+      "reserve": 341,
+      "coordinates": 259,
+      "retained": 385705,
+      "transient": 418512,
+      "peak": 146339
+    },
+    {
+      "reserve": 342,
+      "coordinates": 259,
+      "retained": 385756,
+      "transient": 418563,
+      "peak": 146492
+    },
+    {
+      "reserve": 4096,
+      "coordinates": 259,
+      "retained": 683636,
+      "transient": 749211,
+      "peak": 568356
+    }
+  ],
+  "assumptions": [
+    "Pinned MSVC Release profile. Same stable owner, ordinary container backing only. Serial queue operations without direct mutable lane edits. Copies, assignments and moves reset the interval.",
+    "Input includes every distinct additional key, including absent deferred targets. The two lanes and two deferred sets conservatively count existing keys. Reserve is an explicit maximum. Missing or unsupported inputs decline qualification.",
+    "No global bound inferred from observations. No desktop, native, GL or aggregate smoke claim."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_INTERVAL"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.II. Bind the real Dirty coordinate producers, unqueued pins, reserve profiles and retained history through the current cache. J25.I covers an interval with explicit inputs only. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}

@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_BEFORE_READER_CONTROL_COMPLETION",
+  "prior_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-coverage534-reuse-r1\\independent-verification.json",
+    "sha256": "763c81cfd1c05f685c4d3992ecad8451297fdcd272a3b3cf74618e09ce46f456",
+    "bytes": 1021683
+  },
+  "gap": "r1 checks source hashes but omitted explicit wrong-source-hash negative mutation required by contract.",
+  "change": "Add explicit rejected source-hash mutation;append-only r2 artifact,retain r1. No source/engine/build/threshold change.",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-coverage534-reuse-r2",
+  "C04_complete": false
+}

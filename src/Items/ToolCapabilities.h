@@ -18,6 +18,7 @@ struct InventoryEntryRef;
 struct DigParams
 {
   bool Effective{false};
+  bool HarvestAllowed{true};
   float DurationSec{1.0f};
   float WearDelta{0.f};
   std::string MainGroup;

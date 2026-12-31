@@ -1,3 +1,5 @@
+#include "Test/TestSupport.h"
+#include "Creatures/Stats/CreatureExposure.h"
 #include "Creatures/Stats/CreatureAttributes.h"
 #include "Creatures/Stats/CreatureStatsDefaults.h"
 #include "Creatures/Stats/CreatureStatsJson.h"
@@ -15,17 +17,11 @@
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <set>
 #include <string>
 #include <vector>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_stats_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_stats_test"};
 
 int main()
 {
@@ -37,7 +33,7 @@ int main()
         CreatureHabitat::Terrestrial, "human");
     Expect(player.needsTick, "player needs tick");
     Expect(player.vitals.maxHealth == 100.f, "player hp 100");
-    Expect(player.vitals.maxFatalWounds == 3, "player fatal 3");
+    Expect(player.vitals.maxFatalWounds == 1, "player fatal 1");
     Expect(player.attributes.strength == 10, "player str 10");
   }
 
@@ -45,7 +41,7 @@ int main()
     const auto bot = CreatureStatsDefaults::For(
         CreatureRole::Bot, {"bot"}, CreatureHabitat::Terrestrial, "bot");
     Expect(bot.needsTick, "bot needs tick");
-    Expect(bot.vitals.maxFatalWounds == 3, "bot fatal 3");
+    Expect(bot.vitals.maxFatalWounds == 1, "bot fatal 1");
   }
 
   {
@@ -173,6 +169,24 @@ int main()
           ReadWorldDeathState(nlohmann::json::object());
       Expect(!legacyDeath.PlayerDead && !legacyDeath.HardcoreCompleted,
              "old world save does not restore a false hardcore death");
+      WriteAllowCheats(worldData, true);
+      Expect(ReadAllowCheats(worldData, WorldGameMode::Survival),
+             "allow_cheats persists true for survival");
+      WriteAllowCheats(worldData, false);
+      Expect(!ReadAllowCheats(worldData, WorldGameMode::Survival),
+             "allow_cheats persists false for survival");
+      Expect(ReadAllowCheats(nlohmann::json::object(), WorldGameMode::Creative) &&
+                 !ReadAllowCheats(nlohmann::json::object(),
+                                  WorldGameMode::Survival),
+             "missing allow_cheats defaults to true in creative and false in survival");
+      WriteKeepInventory(worldData, false);
+      Expect(!ReadKeepInventory(worldData), "keep_inventory persists false");
+      Expect(ReadKeepInventory(nlohmann::json::object()),
+             "missing keep_inventory defaults true");
+      WritePlayerDeadState(worldData, true);
+      Expect(ReadWorldDeathState(worldData).PlayerDead &&
+                 !ReadWorldDeathState(worldData).HardcoreCompleted,
+             "normal survival death state persists independently of hardcore");
     }
     const auto peacefulProfile =
         WorldDifficultyProfileFor(WorldDifficulty::Peaceful);
@@ -334,6 +348,16 @@ int main()
 
       Expect(definition->catalog.spawnable,
              "natural species are available to the spawn catalog");
+      const bool walksOnBottom =
+          id == "crab" || id == "hermitcrab" || id == "lobster";
+      Expect(definition->locomotion.neutralBuoyancy ==
+                 (definition->habitat == CreatureHabitat::Aquatic &&
+                  !walksOnBottom),
+             "swimmers hold their depth, bottom walkers and others do not");
+      const bool walker = definition->habitat == CreatureHabitat::Terrestrial ||
+                          definition->habitat == CreatureHabitat::Amphibious;
+      Expect(walker == (definition->behavior.wanderPauseMax > 0.f),
+             "walkers rest between wander legs, swimmers and flyers do not");
       Expect(definition->catalog.spawnWeight > 0.f,
              "natural species have positive selection weight");
       Expect(definition->catalog.spawnGroupMin >= 1 &&
@@ -368,6 +392,96 @@ int main()
       Expect(count > 0,
              "natural spawn catalog covers every creature habitat");
     }
+
+    // The ecology blocks of the shipped species, as the game reads them.
+    const auto deathOnLand = [&](const char *id)
+    {
+      const CreatureDefinition *def = storage.Get(id);
+      Expect(def != nullptr, "species with an ecology block is shipped");
+      const CreatureSurroundings dry{false, false, false, true};
+      float breath = 100.f;
+      int seconds = 0;
+      while (breath > 0.f && seconds < 1000)
+      {
+        breath = CreatureExposure::Step(def->habitat, def->ecology, dry, breath,
+                                        100.f, 40.f, 1.f)
+                     .breath;
+        ++seconds;
+      }
+      return seconds;
+    };
+    Expect(std::abs(deathOnLand("dolphin") - 60) <= 1 &&
+               std::abs(deathOnLand("whale") - 60) <= 1,
+           "stranded whales and dolphins last a minute");
+    Expect(std::abs(deathOnLand("trout") - 15) <= 1,
+           "other fish last fifteen seconds");
+    Expect(std::abs(deathOnLand("crab") - 120) <= 1, "crabs last two minutes");
+    Expect(deathOnLand("cow") == 1000, "a cow on land lives on");
+    Expect(storage.Get("dolphin")->ecology.landMotion ==
+                   CreatureLandMotion::Still &&
+               storage.Get("trout")->ecology.landMotion ==
+                   CreatureLandMotion::Flop &&
+               storage.Get("crab")->ecology.landMotion == CreatureLandMotion::Walk,
+           "and each moves on land in its own way");
+    Expect(storage.Get("fire_spirit")->ecology.fireproof &&
+               !storage.Get("owl")->ecology.fireproof &&
+               storage.Get("owl")->ecology.perches &&
+               !storage.Get("bee")->ecology.perches,
+           "fire spirits do not burn; owls sit down, bees do not");
+    std::set<std::string> foodKinds;
+    {
+      std::ifstream file(fs::path(CUBATARIUM_SOURCE_DIR) / "content" /
+                         "creature_food.json");
+      nlohmann::json food;
+      file >> food;
+      for (const auto &plant : food.at("plants"))
+      {
+        foodKinds.insert(plant.at("kind").get<std::string>());
+      }
+    }
+    const CreatureDefinition *wolf = storage.Get("wolf");
+    Expect(!HasCreatureTag(wolf->catalog.tags, "hostile") &&
+               wolf->behavior.Id == "wander" &&
+               wolf->ecology.temper == CreatureTemper::Bold &&
+               wolf->ecology.diet && wolf->ecology.diet->Hunts("sheep") &&
+               !wolf->ecology.diet->Hunts("human"),
+           "a wolf is an animal that hunts sheep and stands its ground");
+    Expect(storage.Get("fox")->stats.vitalsTemplate.maxHealth == 24.f &&
+               storage.Get("owl")->stats.vitalsTemplate.maxHealth == 12.f,
+           "small predators are not as tough as a wolf");
+    Expect(storage.Get("sheep")->ecology.diet &&
+               !storage.Get("golem")->ecology.diet &&
+               !storage.Get("zombie")->ecology.diet,
+           "sheep eat, golems and zombies do not");
+    for (const std::string &id : storage.ListAllIds())
+    {
+      const CreatureDefinition *def = storage.Get(id);
+      const bool hunts = def->behavior.Id == "melee_attack";
+      Expect(def->ecology.groupMax == 1 ||
+                 def->ecology.groupMax >= def->catalog.spawnGroupMax,
+             "a whole spawn group fits into one herd");
+      Expect(!hunts || def->ecology.groupMax == 1, "monsters come alone");
+      if (def->ecology.diet)
+      {
+        for (const std::string &prey : def->ecology.diet->prey)
+        {
+          const CreatureDefinition *food = storage.Get(prey);
+          Expect(food && food->catalog.naturalSpawnable &&
+                     !HasCreatureTag(food->catalog.tags, "hostile"),
+                 "hunters live on animals that exist in the wild");
+        }
+        for (const std::string &plant : def->ecology.diet->plants)
+        {
+          Expect(foodKinds.count(plant) != 0,
+                 "plant kinds of a diet are in creature_food.json");
+        }
+      }
+    }
+    Expect(storage.Get("trout")->ecology.groupMax >= 8 &&
+               storage.Get("sheep")->ecology.groupMax > 1 &&
+               storage.Get("shark")->ecology.groupMax == 1 &&
+               storage.Get("shark")->catalog.spawnGroupMax == 1,
+           "trout school, sheep herd, sharks swim alone");
   }
 
   std::cout << "creature_stats_test: OK" << std::endl;

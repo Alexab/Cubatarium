@@ -1,0 +1,118 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "r14": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R14_RESULT_2026_12_16.json",
+    "sha256": "4157c3b4bcbf1e252921b63b68486f59a9e1545d60f7de490c96b6046096176a",
+    "bytes": 16531
+  },
+  "api": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_hidden_face_native_control.py",
+    "sha256": "3f9efcfaef405de4402813a549d08d2636bdf8c6b7a10675ca311b6343178fb8",
+    "bytes": 17931
+  },
+  "runner": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "sha256": "1215182d4c27c6615632255f6835eaf36f081176b8d34480e3f65cba223fa00f",
+    "bytes": 96221
+  },
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "shader": {
+    "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+    "sha256": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+    "bytes": 50142
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r17",
+  "timeout_seconds": 240,
+  "options": {
+    "baseline": {
+      "world": "World_261",
+      "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r17\\baseline",
+      "fixture_scene": "dry-rgb-air-border",
+      "render_distance": 3,
+      "startup_only": true,
+      "normal_shutdown": true,
+      "idle_seconds": 15,
+      "fly_seconds": 15,
+      "stop_seconds": 10,
+      "process_timeout": 240,
+      "force_cpu_backends": true,
+      "yaw": 180,
+      "pitch": -25,
+      "hidden_face_phase": "baseline",
+      "unpacked_meshing": true
+    },
+    "omission": {
+      "world": "World_261",
+      "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r17\\omission",
+      "fixture_scene": "dry-rgb-air-border",
+      "render_distance": 3,
+      "startup_only": true,
+      "normal_shutdown": true,
+      "idle_seconds": 15,
+      "fly_seconds": 15,
+      "stop_seconds": 10,
+      "process_timeout": 240,
+      "force_cpu_backends": true,
+      "yaw": 180,
+      "pitch": -25,
+      "hidden_face_phase": "omission",
+      "unpacked_meshing": true
+    },
+    "restored": {
+      "world": "World_261",
+      "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r17\\restored",
+      "fixture_scene": "dry-rgb-air-border",
+      "render_distance": 3,
+      "startup_only": true,
+      "normal_shutdown": true,
+      "idle_seconds": 15,
+      "fly_seconds": 15,
+      "stop_seconds": 10,
+      "process_timeout": 240,
+      "force_cpu_backends": true,
+      "yaw": 180,
+      "pitch": -25,
+      "hidden_face_phase": "restored",
+      "unpacked_meshing": true
+    }
+  },
+  "commands": {
+    "baseline": [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_cpu_hidden.py",
+      "baseline"
+    ],
+    "omission": [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_cpu_hidden.py",
+      "omission"
+    ],
+    "restored": [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_cpu_hidden.py",
+      "restored"
+    ],
+    "verify": [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_cpu_hidden.py",
+      "verify"
+    ]
+  },
+  "criteria": [
+    "R14 CPU direct with packed meshing disabled as R15. Verify controller normal shutdown, strict existing world, actual CPU direct, exact source restoration.",
+    "Run unchanged hidden.verify on native scene and archived rays. >=3 common epochs with exact probe IDs. Healthy and restored PASS, omission depth FAIL only target, neighbor unchanged. Preserve aggregate and outstanding visual/performance results."
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "head": "21ffd2680687a305a2126c0f055732600963d226",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\postcommit-witness.json",
+    "sha256": "0f08ea27b083163c61f80fca8e387e0a97c60c0e3717e042d3c0a5a05dd6d336",
+    "bytes": 3936
+  },
+  "scope": "A03 P01 detached diagnostic children of features published by desktop loaders and observer storage. No whole history claim.",
+  "cases": [
+    "Two distinct published decoration diagnostic revisions retained across feature replacement, callback aliases, release one at a time. While parent remains charge no extra child. When detached include vector requests plus one factory per child exactly once. Prune expired parent control even when child remains.",
+    "Verify typed nine projection and checked additive binding including overflow. Separate inline storage from conservative expired-only weak coallocation capacity between stable samples. Confirm expired-only capacity covers six allocations per row, fails closed outside default profile.",
+    "Repeat, reject overflow from child-only records. Preserve prior queue, cooperative, composition, pack and weak controls.",
+    "Require valid biomes, exactly two compiled decoration rules and one vegetation rule with requested length. Assert independent maximum exceeds both individual real pairs, preserve r1 and original queue results."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "worldgen_scatter_block_resolve_test",
+      "catalog_worker_retirement_test",
+      "--parallel",
+      "8"
+    ],
+    "history": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\history.json"
+    ],
+    "repeat2": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\repeat2.json"
+    ],
+    "composition": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--catalog-owner-composition",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\composition.json"
+    ],
+    "pack": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pack-registry-input-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\pack.json"
+    ],
+    "weak": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pipeline-weak-shells",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\weak.json"
+    ],
+    "queued1": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\queued1.json"
+    ],
+    "queued2": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\queued2.json"
+    ],
+    "cooperative": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--cooperative-owners",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\cooperative.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "history": 240,
+    "repeat2": 240,
+    "composition": 240,
+    "pack": 240,
+    "weak": 240,
+    "queued1": 240,
+    "queued2": 240,
+    "cooperative": 240
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "history.json",
+    "repeat2.json",
+    "composition.json",
+    "queued1.json",
+    "queued2.json",
+    "cooperative.json",
+    "pack.json",
+    "weak.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a03_children.py",
+  "reader_timeout": 120,
+  "acceptance": "Unchanged sources, exit zero per command, all requested controls pass including old R23-R25, two successful independent runs. No new asset quota.",
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r1\\failure.json",
+    "sha256": "6ac5ddab6f631f9959fc54d1777f09d3d439e5a6027d58096d5a1ac5a5d530fd",
+    "bytes": 7031
+  }
+}

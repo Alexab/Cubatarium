@@ -1,15 +1,9 @@
+#include "Test/TestSupport.h"
 #include "World/Physics/FluidSpreadSystem.h"
 #include <glm/glm.hpp>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "liquid_viscosity_gate_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"liquid_viscosity_gate_test"};
 
 static uint32_t FluidPhase(glm::ivec3 block_pos, int spread_period)
 {

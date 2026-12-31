@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Lighting/GpuSkylightColumnSeed.h"
 
 #include <cstdlib>
@@ -6,16 +7,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -44,9 +36,9 @@ int main()
   Expect(sky[static_cast<size_t>((5 * CHUNK_SIZE) * CHUNK_SIZE)] == 15,
          "above overhang sky=15");
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "gpu_skylight_column_seed_test: " << gFails << " failures\n";
+    std::cerr << "gpu_skylight_column_seed_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "gpu_skylight_column_seed_test: ok\n";

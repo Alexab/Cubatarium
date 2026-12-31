@@ -4,14 +4,14 @@
   "catalog": {
     "tags": [
       "mobs",
-      "passive"
+      "predator"
     ],
     "spawnable": true,
     "sort_order": 50,
     "natural_spawnable": true,
     "spawn_weight": 1.0,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 1,
+    "spawn_group_max": 2,
     "spawn_biomes": [
       "forest",
       "tundra",
@@ -48,9 +48,27 @@
     "jump_height": 1.0,
     "walk_speed": 2.8
   },
+  "ecology": {
+    "wariness": 7.0,
+    "tameable": true,
+    "guards": true,
+    "prey": [
+      "chicken",
+      "bunny",
+      "rat"
+    ]
+  },
+  "vitals": {
+    "max_health": 24
+  },
+  "attributes": {
+    "strength": 7
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.8,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },
@@ -195,7 +213,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.7843137254901961,
         0.39215686274509803,
@@ -208,7 +226,7 @@
     "texture": "diffuse",
     "texture_size": [
       64,
-      32
+      64
     ],
     "animation_profile": "fox"
   }

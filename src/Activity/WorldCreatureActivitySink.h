@@ -19,6 +19,18 @@ public:
   GetBehaviorSnapshot(CreatureId Id) const override;
   void SetIntent(CreatureId Id, const CreatureIntent &intent) override;
   const UWorld &GetWorld() const override { return World; }
+  bool HabitatSurvivalEnabled() const override;
+  bool EcologyEnabled() const override;
+  bool EatPlant(CreatureId Id, const ForageSpot &spot) override;
+  bool IsPrey(CreatureId hunter, CreatureId other) const override;
+  bool MayFight(CreatureId self, CreatureId other) const override;
+  bool BondsEnabled() const override;
+  bool SeesTreat(CreatureId Id) const override;
+  CreatureId GuardTarget() const override;
+  CreatureId FindMate(CreatureId Id) const override;
+  void MeetMate(CreatureId self, CreatureId mate) override;
+  UCreatureGroupRegistry *Groups() override;
+  std::optional<glm::vec3> LeaderOrigin(CreatureId Id) const override;
 
 private:
   UWorld &World;

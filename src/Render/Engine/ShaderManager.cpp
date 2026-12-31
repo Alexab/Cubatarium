@@ -1,14 +1,74 @@
 #include "Render/Engine/ShaderManager.h"
-#include "App/Platform/IUPlatformPaths.h"
-#include "App/Platform/Log.h"
-#include "Render/GlIncludes.h"
+#include "Render/Pipeline/RenderTextureUnits.h"
+#include "Core/Platform/IUPlatformPaths.h"
+#include "Core/Platform/Log.h"
+#include "Gpu/GlIncludes.h"
+#include "Render/Lighting/SectionLightBindingTable.h"
+#include <algorithm>
+#include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <sstream>
+#include <string_view>
+#include <vector>
 
 namespace cutum
 {
+namespace
+{
+// GLSL ES does not allow uniform initializers. Keep the file assets' render
+// defaults explicit and identical on both backends, before publication.
+bool InitializeFileUniformDefaults(GLuint program, const std::string &path)
+{
+  const auto slash = path.find_last_of("/\\");
+  const auto filename = path.substr(slash == std::string::npos ? 0 : slash + 1);
+  const bool greedy = filename == "fshader_greedy.glsl";
+  const bool creature = filename == "fshader_creature.glsl" ||
+                        filename == "fshader_creature_skinned.glsl";
+  if (!greedy && !creature)
+    return true;
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  GLint previous = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &previous);
+  glUseProgram(program);
+  const auto scalar = [&](const char *name, float value)
+  { glUniform1f(glGetUniformLocation(program, name), value); };
+  if (greedy)
+  {
+    scalar("uFluidAlpha", 1.f);
+    // Active integer samplers require distinct units even while physical
+    // surface sampling is disabled (Flat and the Cross vertex-light path).
+    glUniform1i(glGetUniformLocation(program, "uSectionLightAtlas"), 7);
+    glUniform1i(glGetUniformLocation(program, "uSectionLightBindings"), 8);
+    glUniform1i(glGetUniformLocation(program, "uFluidMediumPages"),
+                RenderTextureUnitIndex(RenderTextureUnit::FluidMedium));
+    glUniform1i(glGetUniformLocation(program, "uFluidMediumPageTags"),
+                RenderTextureUnitIndex(RenderTextureUnit::FluidMediumTags));
+    glUniform1i(glGetUniformLocation(program, "uRegionalWeatherMap"),
+                RenderTextureUnitIndex(RenderTextureUnit::RegionalWeather));
+    glUniform1i(glGetUniformLocation(program, "uUseRegionalWeatherMap"), 0);
+  }
+  else
+  {
+    glUniform4f(glGetUniformLocation(program, "uTint"), 1, 1, 1, 1);
+    glUniform2f(glGetUniformLocation(program, "uCreatureLight"), 1, 0);
+    scalar("uCreatureLitEnabled", 0);
+    scalar("uEnvMinAmbient", .12f);
+    scalar("uEnvDayFactor", 1);
+    scalar("uEnvNightFactor", 0);
+    scalar("uEnvSkyLightScale", 1);
+    scalar("uCreatureFogFactor", 0);
+    glUniform3f(glGetUniformLocation(program, "uFogColor"), .7f, .8f, 1);
+    scalar("uFogEnabled", 0);
+  }
+  const bool initialized = glGetError() == GL_NO_ERROR;
+  glUseProgram(static_cast<GLuint>(previous));
+  return initialized && glGetError() == GL_NO_ERROR;
+}
+} // namespace
 
 UShaderProgram::UShaderProgram() : programID(0) {}
 
@@ -32,44 +92,125 @@ bool UShaderProgram::CreateFromFiles(const std::string &vertexPath,
     return false;
   }
 
-  return CreateFromStrings(vertexSource, fragmentSource);
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  // The indexed desktop pair owns the source plane. Shared packed/Cross
+  // fragment programs and GLES keep their existing interface.
+  const auto basename = [](const std::string &path)
+  { const auto slash=path.find_last_of("/\\"); return path.substr(slash==std::string::npos?0:slash+1); };
+  const auto *packetPath=std::getenv("CUBA_WEST_WET_PACKET_PATH");
+  const auto *packetWorld=std::getenv("CUBA_WEST_WET_PACKET_WORLD");
+  if (basename(vertexPath)=="vshader_greedy.glsl" && basename(fragmentPath)=="fshader_greedy.glsl")
+  {
+    const bool packet = packetPath && *packetPath && packetWorld && *packetWorld;
+    const std::string version="#version 330 core";
+    if (vertexSource.rfind(version,0)==0 && fragmentSource.rfind(version,0)==0)
+    {
+      std::string preamble = packet ? "#version 430 core\n#define CUBA_WEST_WET_PACKET 1"
+                                    : version;
+      preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1";
+      const auto *fragmentLog = std::getenv("CUBA_QHD_FRAGMENT_LOG");
+      if (fragmentLog && *fragmentLog && !packet)
+      {
+        GLint major = 0, minor = 0, slots = 0, blocks = 0;
+        glGetIntegerv(GL_MAJOR_VERSION, &major);
+        glGetIntegerv(GL_MINOR_VERSION, &minor);
+        const bool core = major > 4 || (major == 4 && minor >= 3);
+        const bool extension = glewIsExtensionSupported("GL_ARB_shader_storage_buffer_object");
+        const auto *glsl = reinterpret_cast<const char *>(glGetString(GL_SHADING_LANGUAGE_VERSION));
+        CubatariumLogInfo("FragmentProbe", "core=" + std::to_string(core) +
+                          " ssbo=" + std::to_string(extension) + " glsl=" + (glsl ? glsl : "unknown"));
+        if ((core || (extension && glsl && std::string_view(glsl).substr(0, 4) >= "4.30")) &&
+            glMemoryBarrier && glGetBufferSubData)
+        {
+          glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS, &slots);
+          glGetIntegerv(GL_MAX_FRAGMENT_SHADER_STORAGE_BLOCKS, &blocks);
+          if (slots >= 8 && blocks > 0)
+          {
+            preamble = "#version 430 core";
+            preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1\n#define CUBA_QHD_FRAGMENT 1";
+            if (std::getenv("CUBA_QHD_OWNER_LOG"))
+              preamble += "\n#define CUBA_QHD_OWNER 1";
+          }
+        }
+      }
+      if (packet)
+      {
+        const auto *transparentPacket=std::getenv("CUBA_WEST_TRANSPARENT_PACKET_PATH");
+        if (transparentPacket && *transparentPacket)
+          preamble += "\n#define CUBA_WEST_TRANSPARENT_PACKET 1";
+        const auto *projectionWitness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
+        if (projectionWitness && projectionWitness[0]=='1' && projectionWitness[1]=='\0')
+          preamble += "\n#define CUBA_WEST_WET_PROJECTION_WITNESS 1";
+      }
+      vertexSource.replace(0,version.size(),preamble);
+      fragmentSource.replace(0,version.size(),preamble);
+    }
+    else if (packet)
+      return false;
+  }
+#endif
+  return CreateProgramCandidate(vertexSource, fragmentSource, fragmentPath);
 }
 
 bool UShaderProgram::CreateFromStrings(const std::string &vertexSource,
                                        const std::string &fragmentSource)
 {
-  GLuint vertexShader, fragmentShader;
+  return CreateProgramCandidate(vertexSource, fragmentSource, {});
+}
+
+bool UShaderProgram::CreateProgramCandidate(const std::string &vertexSource,
+                                            const std::string &fragmentSource,
+                                            const std::string &fragmentPath)
+{
+  struct Candidate
+  {
+    GLuint vertex{0}, fragment{0}, program{0};
+    ~Candidate()
+    {
+      if (program)
+        glDeleteProgram(program);
+      if (vertex)
+        glDeleteShader(vertex);
+      if (fragment)
+        glDeleteShader(fragment);
+    }
+  } candidate;
 
   // Vertex shader compilation
-  if (!CompileShader(vertexShader, GL_VERTEX_SHADER, vertexSource))
+  if (!CompileShader(candidate.vertex, GL_VERTEX_SHADER, vertexSource))
   {
     return false;
   }
 
   // Fragment shader compilation
-  if (!CompileShader(fragmentShader, GL_FRAGMENT_SHADER, fragmentSource))
+  if (!CompileShader(candidate.fragment, GL_FRAGMENT_SHADER, fragmentSource))
   {
-    glDeleteShader(vertexShader);
     return false;
   }
 
   // Program creation
-  programID = glCreateProgram();
-  glAttachShader(programID, vertexShader);
-  glAttachShader(programID, fragmentShader);
+  candidate.program = glCreateProgram();
+  if (!candidate.program)
+    return false;
+  glAttachShader(candidate.program, candidate.vertex);
+  glAttachShader(candidate.program, candidate.fragment);
 
   // Program linking
-  if (!LinkProgram())
+  if (!LinkProgram(candidate.program))
   {
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
     return false;
   }
+  if (!InitializeFileUniformDefaults(candidate.program, fragmentPath))
+    return false;
 
-  // Delete shaders after linking
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
-
+  // Publish only a complete linked program. Failed replacements keep the
+  // predecessor and its cached uniform locations, including queued draws.
+  const GLuint previous = programID;
+  programID = candidate.program;
+  candidate.program = 0;
+  uniformLocations.clear();
+  if (previous)
+    glDeleteProgram(previous);
   return true;
 }
 
@@ -175,22 +316,28 @@ GLint UShaderProgram::GetUniformLocation(const std::string &Name)
 bool UShaderProgram::CompileShader(GLuint &shaderID, GLenum shaderType,
                                    const std::string &source)
 {
+  const auto expanded = SectionLightBindingTable::ExpandShaderInterface(source);
   shaderID = glCreateShader(shaderType);
-  const char *sourcePtr = source.c_str();
+  if (!shaderID)
+    return false;
+  const char *sourcePtr = expanded.c_str();
   glShaderSource(shaderID, 1, &sourcePtr, nullptr);
   glCompileShader(shaderID);
 
-  CheckCompileErrors(shaderID,
-                     shaderType == GL_VERTEX_SHADER ? "VERTEX" : "FRAGMENT");
-
-  return shaderID != 0;
+  if (!CheckCompileErrors(
+          shaderID, shaderType == GL_VERTEX_SHADER ? "VERTEX" : "FRAGMENT"))
+  {
+    glDeleteShader(shaderID);
+    shaderID = 0;
+    return false;
+  }
+  return true;
 }
 
-bool UShaderProgram::LinkProgram()
+bool UShaderProgram::LinkProgram(GLuint candidate)
 {
-  glLinkProgram(programID);
-  CheckCompileErrors(programID, "PROGRAM");
-  return programID != 0;
+  glLinkProgram(candidate);
+  return CheckCompileErrors(candidate, "PROGRAM");
 }
 
 namespace
@@ -201,16 +348,18 @@ void LogShaderDiagnostic(const char *type, const char *infoLog)
 #if defined(__ANDROID__)
   CubatariumLogError("Shader", std::string(type) + ": " + infoLog);
 #else
+  if (std::getenv("CUBA_QHD_FRAGMENT_LOG"))
+    CubatariumLogError("FragmentProbe", std::string(type) + ": " + infoLog);
   std::cerr << type << ": " << infoLog << std::endl;
 #endif
 }
 
 } // namespace
 
-void UShaderProgram::CheckCompileErrors(GLuint shader, const std::string &type)
+bool UShaderProgram::CheckCompileErrors(GLuint shader, const std::string &type)
 {
-  GLint success;
-  GLchar infoLog[1024];
+  GLint success = GL_FALSE;
+  GLchar infoLog[1024]{};
 
   if (type != "PROGRAM")
   {
@@ -230,6 +379,7 @@ void UShaderProgram::CheckCompileErrors(GLuint shader, const std::string &type)
       LogShaderDiagnostic("Shader program link error", infoLog);
     }
   }
+  return success == GL_TRUE;
 }
 
 namespace
@@ -255,21 +405,211 @@ std::string ResolveShaderPath(const std::string &filepath)
 #endif
 }
 
-} // namespace
-
-std::string UShaderProgram::ReadFile(const std::string &filepath)
+bool TryReadRawShaderText(const std::string &path, std::string &out)
 {
-  const std::string resolved = ResolveShaderPath(filepath);
   if (auto *paths = IUPlatformPaths::TryGet())
   {
-    std::string text;
-    if (paths->ReadAssetText(resolved, text))
+    if (paths->ReadAssetText(path, out))
     {
-      return text;
+      return true;
     }
   }
-  std::ifstream file(resolved);
+  std::ifstream file(path);
   if (!file.is_open())
+  {
+    return false;
+  }
+  std::stringstream buffer;
+  buffer << file.rdbuf();
+  out = buffer.str();
+  return true;
+}
+
+std::string NormalizeShaderKey(const std::string &path)
+{
+  std::string normalized = std::filesystem::path(path).lexically_normal().generic_string();
+  return normalized;
+}
+
+bool IsSafeIncludeRelativePath(const std::string &includeRel)
+{
+  if (includeRel.empty() || includeRel.front() == '/' ||
+      includeRel.front() == '\\' || includeRel.find(':') != std::string::npos)
+  {
+    return false;
+  }
+  const std::filesystem::path rel(includeRel);
+  for (const auto &part : rel)
+  {
+    if (part == "..")
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool TryReadShaderInclude(const std::string &parentResolved,
+                          const std::string &includeRel,
+                          std::string &outResolved, std::string &outText)
+{
+  if (!IsSafeIncludeRelativePath(includeRel))
+  {
+    return false;
+  }
+  const std::filesystem::path parentDir =
+      std::filesystem::path(parentResolved).parent_path();
+  std::vector<std::string> candidates;
+  candidates.push_back((parentDir / includeRel).lexically_normal().string());
+  // Also allow shared includes relative to the shaders/ root (e.g. from shaders/gles/).
+  const std::filesystem::path parentName = parentDir.filename();
+  if (parentName == "gles" || parentName == "compute")
+  {
+    candidates.push_back(
+        (parentDir.parent_path() / includeRel).lexically_normal().string());
+  }
+  candidates.push_back((std::filesystem::path("shaders") / includeRel).lexically_normal().string());
+  if (auto *paths = IUPlatformPaths::TryGet())
+  {
+    candidates.push_back(
+        (paths->AssetRoot() / "shaders" / includeRel).lexically_normal().string());
+  }
+  for (const std::string &candidate : candidates)
+  {
+    if (TryReadRawShaderText(candidate, outText))
+    {
+      outResolved = candidate;
+      return true;
+    }
+  }
+  return false;
+}
+
+bool ParseIncludeDirective(const std::string &line, std::string &outInclude)
+{
+  size_t pos = 0;
+  while (pos < line.size() && (line[pos] == ' ' || line[pos] == '\t'))
+  {
+    ++pos;
+  }
+  if (pos >= line.size() || line[pos] != '#')
+  {
+    return false;
+  }
+  ++pos;
+  while (pos < line.size() && (line[pos] == ' ' || line[pos] == '\t'))
+  {
+    ++pos;
+  }
+  constexpr std::string_view kInclude = "include";
+  if (line.compare(pos, kInclude.size(), kInclude) != 0)
+  {
+    return false;
+  }
+  pos += kInclude.size();
+  if (pos >= line.size() || (line[pos] != ' ' && line[pos] != '\t'))
+  {
+    return false;
+  }
+  while (pos < line.size() && (line[pos] == ' ' || line[pos] == '\t'))
+  {
+    ++pos;
+  }
+  if (pos >= line.size() || line[pos] != '"')
+  {
+    return false;
+  }
+  const size_t start = ++pos;
+  const size_t close = line.find('"', start);
+  if (close == std::string::npos)
+  {
+    return false;
+  }
+  for (size_t tail = close + 1; tail < line.size(); ++tail)
+  {
+    if (line[tail] != ' ' && line[tail] != '\t' && line[tail] != '\r')
+    {
+      return false;
+    }
+  }
+  outInclude = line.substr(start, close - start);
+  return true;
+}
+
+bool ExpandShaderIncludes(const std::string &resolvedPath,
+                          const std::string &source,
+                          std::vector<std::string> &includeStack,
+                          std::string &outExpanded)
+{
+  constexpr size_t kMaxIncludeDepth = 8;
+  if (includeStack.size() > kMaxIncludeDepth)
+  {
+    LogShaderDiagnostic("Shader include error",
+                        ("Include depth exceeded in " + resolvedPath).c_str());
+    return false;
+  }
+  const std::string key = NormalizeShaderKey(resolvedPath);
+  if (std::find(includeStack.begin(), includeStack.end(), key) !=
+      includeStack.end())
+  {
+    LogShaderDiagnostic("Shader include error",
+                        ("Include cycle detected: " + resolvedPath).c_str());
+    return false;
+  }
+  includeStack.push_back(key);
+
+  std::istringstream input(source);
+  std::string line;
+  bool firstLine = true;
+  while (std::getline(input, line))
+  {
+    if (!firstLine)
+    {
+      outExpanded.push_back('\n');
+    }
+    firstLine = false;
+    std::string includeRel;
+    if (ParseIncludeDirective(line, includeRel))
+    {
+      std::string childResolved;
+      std::string childText;
+      if (!TryReadShaderInclude(resolvedPath, includeRel, childResolved,
+                                childText))
+      {
+        LogShaderDiagnostic(
+            "Shader include error",
+            ("Missing #include \"" + includeRel + "\" from " + resolvedPath)
+                .c_str());
+        includeStack.pop_back();
+        return false;
+      }
+      if (!ExpandShaderIncludes(childResolved, childText, includeStack,
+                                outExpanded))
+      {
+        includeStack.pop_back();
+        return false;
+      }
+    }
+    else
+    {
+      outExpanded.append(line);
+    }
+  }
+  if (!source.empty() && source.back() == '\n')
+  {
+    outExpanded.push_back('\n');
+  }
+  includeStack.pop_back();
+  return true;
+}
+
+} // namespace
+
+std::string UShaderProgram::LoadShaderSource(const std::string &filepath)
+{
+  const std::string resolved = ResolveShaderPath(filepath);
+  std::string rawText;
+  if (!TryReadRawShaderText(resolved, rawText))
   {
     const std::string message = "Shader file open error: " + resolved;
 #if defined(__ANDROID__)
@@ -279,10 +619,19 @@ std::string UShaderProgram::ReadFile(const std::string &filepath)
 #endif
     return "";
   }
+  std::string expanded;
+  expanded.reserve(rawText.size());
+  std::vector<std::string> includeStack;
+  if (!ExpandShaderIncludes(resolved, rawText, includeStack, expanded))
+  {
+    return "";
+  }
+  return expanded;
+}
 
-  std::stringstream buffer;
-  buffer << file.rdbuf();
-  return buffer.str();
+std::string UShaderProgram::ReadFile(const std::string &filepath)
+{
+  return LoadShaderSource(filepath);
 }
 
 // UShaderManager implementation

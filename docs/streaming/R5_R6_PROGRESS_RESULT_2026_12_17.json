@@ -1,0 +1,313 @@
+{
+  "stage": "FIRST_SWEEP_FINISHED_RELEASE_BLOCKED",
+  "contract": {
+    "path": "docs/streaming/R5_R6_PROGRESS_2026_12_17.json",
+    "sha256": "58c5e70aeca11c75c78929e5fd2f21eba5b01c57b2eb718c134cc3daa8678f20"
+  },
+  "before": "294db82dd2a45efb1423e0d7aa829f09293d950a",
+  "inputs": [
+    {
+      "path": "src/App/Platform/FlightMenuCycles.h",
+      "sha256": "6055b192e36f8fba3be138ebbba1d266e202cd4810a23fed5abc428cfe4a42cf"
+    },
+    {
+      "path": "src/App/Platform/AppRunner.cpp",
+      "sha256": "6fccff784defbe5a050d9d0cb2a90d771c22e2577447be57a561c0424a2605bd"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "07397b4c1744ac39b659d418e6cad0ec4844cf466a06f78287c7375fbb31ca88"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "9fb545c831159971c2ca6c73dde06f178a33184f984e426a3d6af38b7d77b70f"
+    },
+    {
+      "path": "src/App/Platform/FlightSaveProgress.h",
+      "sha256": "e1d7e7a918aea1ba6c75bc50fcd2f26a6928b109a39db5d23b9e6e1656914a2c"
+    },
+    {
+      "path": "tools/release_save_progress.py",
+      "sha256": "ea98f62d515a032446beca39e8fa106bc3d569c1c78c45e4a814ce3e7352ce51"
+    }
+  ],
+  "binary": {
+    "path": "build/desktop-msvc/r5-r6-progress-17/Cubatarium.exe",
+    "sha256": "e1af6474de59cdfead60b10b85131402e0c3e7b26fc00571700087796f739108"
+  },
+  "provenance": {
+    "path": "build/desktop-msvc/r5-r6-progress-17/release-provenance.json",
+    "sha256": "a364313feda506469dc78086da55cd749b79207873638e7ec47626f0379d80ad"
+  },
+  "logs": [
+    {
+      "name": "tools",
+      "start": "2026-12-17T15:23:31.957702",
+      "exit": 0,
+      "seconds": 2.77,
+      "log": {
+        "path": "build/desktop-msvc/r5-r6-progress-17/tools.log",
+        "sha256": "799c74e64681908e48d3f1d04470bf93d1280d7af610b71d23ce55e98de76fcc"
+      }
+    },
+    {
+      "name": "build",
+      "start": "2026-12-17T15:23:35.484908",
+      "exit": 0,
+      "seconds": 58.75,
+      "log": {
+        "path": "build/desktop-msvc/r5-r6-progress-17/build.log",
+        "sha256": "5438b9b44421eb4e445498533e2133081763bdca46a63e6a55ccc43c7340380f"
+      }
+    },
+    {
+      "name": "cycles",
+      "start": "2026-12-17T15:24:38.202116",
+      "exit": 1,
+      "seconds": 396.46,
+      "log": {
+        "path": "build/desktop-msvc/r5-r6-progress-17/cycles.log",
+        "sha256": "47e0e7f7e77b9b77292f26edb2155e47ee73570c010803b422dcb8142db49358"
+      }
+    },
+    {
+      "name": "existing",
+      "start": "2026-12-17T15:31:17.324706",
+      "exit": 1,
+      "seconds": 107.11,
+      "log": {
+        "path": "build/desktop-msvc/r5-r6-progress-17/existing.log",
+        "sha256": "f7137765f01e7c02b0531a0952320fd8caa85f9bfce5e9cf7e858a88bf6cd3d1"
+      }
+    },
+    {
+      "name": "create",
+      "start": "2026-12-17T15:33:07.111020",
+      "exit": 0,
+      "seconds": 2.54,
+      "log": {
+        "path": "build/desktop-msvc/r5-r6-progress-17/create.log",
+        "sha256": "b59fda5049a55b93bcc47aaffa34a4225fcc00b09d65afcb14be9792a4eef580"
+      }
+    },
+    {
+      "name": "fresh",
+      "start": "2026-12-17T15:33:12.212004",
+      "exit": 1,
+      "seconds": 113.66,
+      "log": {
+        "path": "build/desktop-msvc/r5-r6-progress-17/fresh.log",
+        "sha256": "22dcdb66c507d299a622657fce8d3af761419af4b6b1d1759734ae2467841209"
+      }
+    }
+  ],
+  "restored": true,
+  "tests_passed": 47,
+  "R5": {
+    "status": "INCOMPLETE",
+    "raw": {
+      "raw": {
+        "path": "build/desktop-msvc/r5-r6-progress-17/cycles/menu-cycles.jsonl",
+        "sha256": "a84c6c5b98a5d948cbfd8e5bf864c7366c140e7f044c1b2df2b8315311274dfa"
+      },
+      "observations": [
+        {
+          "phase": "world",
+          "pid": 23688,
+          "cycle": 0,
+          "hold": 2.004206299999993,
+          "complete": true,
+          "private": 745095168,
+          "0_70932_0_local": 363737088,
+          "0_70932_0_non_local": 0,
+          "0_39030_0_local": 363737088,
+          "0_39030_0_non_local": 0,
+          "0_42790_0_local": 0,
+          "0_42790_0_non_local": 0,
+          "chunks": 2182,
+          "light_fields": 2195,
+          "vertices": 391520,
+          "buffers": 167,
+          "images": 2077,
+          "buffer_bytes": 173684380,
+          "image_bytes": 62492668
+        },
+        {
+          "phase": "menu",
+          "pid": 23688,
+          "cycle": 0,
+          "hold": 5.0009198000000055,
+          "complete": true,
+          "private": 745095168,
+          "0_70932_0_local": 363737088,
+          "0_70932_0_non_local": 0,
+          "0_39030_0_local": 363737088,
+          "0_39030_0_non_local": 0,
+          "0_42790_0_local": 0,
+          "0_42790_0_non_local": 0,
+          "chunks": 2182,
+          "light_fields": 2195,
+          "vertices": 391520,
+          "buffers": 167,
+          "images": 2077,
+          "buffer_bytes": 173684524,
+          "image_bytes": 62492668
+        }
+      ],
+      "range_last_four": {},
+      "sessions": [
+        {
+          "cycle": 0,
+          "phase": "begin",
+          "schema": "flight-menu-cycles.v1",
+          "warmup": true,
+          "world": "EngineSmoke_3f0b7b54c7694db4ae5a3fd4f1c28278"
+        },
+        {
+          "cycle": 0,
+          "eye": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "load_seconds": 89.9912654,
+          "phase": "entered",
+          "warmup": true
+        },
+        {
+          "cycle": 0,
+          "eye": [
+            21.03270721435547,
+            74.32083892822266,
+            51.20009231567383
+          ],
+          "frames": 779,
+          "max_gap_ms": 103.22490000000073,
+          "minimum_x": -25.911808013916016,
+          "phase": "returned",
+          "relocations": 0,
+          "seconds": 21.2951068,
+          "warmup": true,
+          "waypoints": 3
+        }
+      ]
+    },
+    "stopped": {
+      "ObservedAt": "2026-12-17T15:31:03",
+      "World": "EngineSmoke_3f0b7b54c7694db4ae5a3fd4f1c28278",
+      "Process": 23688,
+      "Retries": 90,
+      "First": "E20261217 15:26:45.756001 19244 Log.cpp:646] [Save] ERROR: Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.",
+      "Last": "E20261217 15:31:03.362990 19244 Log.cpp:646] [Save] ERROR: Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.",
+      "Note": "No progress for four minutes after warmup. Early stop only for isolated flight. R5 incomplete. R6 needs save investigation after sweep."
+    },
+    "errors": {
+      "path": "build/desktop-msvc/r5-r6-progress-17/cycles/logs/Cubatarium.exe.RYZEN7-5825U.User.log.ERROR.20261217-152645.23688",
+      "sha256": "87cd78ef5bfc6f9a24b42600f52a966ce9578e3178352fe85d512ddbbccdcd06"
+    },
+    "note": "CloseMainWindow returned false. Stopped the single verified throwaway game process after 90 errors in 257 s on save before reloading. No measured cycles and no shutdown acceptance."
+  },
+  "R6": {
+    "existing": {
+      "legacy_status": 1,
+      "native_exit": 1,
+      "bot": {
+        "enabled": true,
+        "startup_observation": false,
+        "state": "blocked",
+        "waypoints_visited": 0,
+        "plan_attempts": 5,
+        "plan_expansions": 245,
+        "inspection_capture_requested_n": 0,
+        "inspection_capture_queued_n": 0,
+        "reason": "no_safe_local_path"
+      },
+      "shutdown": "PASS",
+      "report": "831865e962cdf271576852c73510cc0683955540426d775e8fabf0659add8d09",
+      "teardown": "573f8cc768bcd4194de0272b892646a4eb0d7db58752aa887ba2e3aa2a394552"
+    },
+    "fresh": {
+      "status": "FAIL",
+      "source": "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2",
+      "original": "23fba346f115c20580e023ffa242ff17f08659166108bc2bf6892457af0a7566",
+      "fixture": "EngineSmoke_fbd9e51ac3274685a2465ab64ab212c1",
+      "exe": "e1af6474de59cdfead60b10b85131402e0c3e7b26fc00571700087796f739108",
+      "checks": {
+        "block_changed": true,
+        "block_reopened": true,
+        "inventory_changed": true,
+        "inventory_reopened": false,
+        "player_moved": true,
+        "position_reopened": true,
+        "source_unchanged": true,
+        "config_restored": true
+      },
+      "sessions": {
+        "write": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": false,
+            "state": "complete",
+            "waypoints_visited": 1,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "6b7adc76f854bc6af0983d3db0c147464007a405312d6c3bd2b1187d243fcde6",
+          "teardown": "e23d6f7225b6f0940fe06556bd7b0dce3894b14c34eb4e47df31d30988bb69b0"
+        },
+        "read": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": true,
+            "state": "complete",
+            "waypoints_visited": 0,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "7007190112a4da5d504ee1b40a4c6e58fa7171d57722282d3ddc0cb7349fe788",
+          "teardown": "ddf03d783c0a30247a3a0632ae6c7182e40ea4b106767b0b593907d03ab762fd"
+        }
+      },
+      "position_error": 0.0
+    },
+    "creation": {
+      "path": "build/desktop-msvc/r5-r6-progress-17/created.json",
+      "sha256": "4362df6a6f78f66911c245483ea7341e470878fa719971980c4ab6b759b46af4"
+    },
+    "observations": [
+      {
+        "path": "build/desktop-msvc/r5-r6-progress-17/fresh/entered.json",
+        "sha256": "02a909d9b874aba4a638eb0e3cf0922b508c2e32fcc332059a9557a2b2f0aa0e"
+      },
+      {
+        "path": "build/desktop-msvc/r5-r6-progress-17/fresh/saved.json",
+        "sha256": "1a7183db420a50f4427ee32881f873959271d1da927e4054cad2024fd361f924"
+      },
+      {
+        "path": "build/desktop-msvc/r5-r6-progress-17/fresh/reopened.json",
+        "sha256": "1750bc61fcdf7a761e89c20314a36564d6ef1cb7b9bf1899ba2ddd0a6b4978db"
+      }
+    ],
+    "difference": {
+      "active_slot": [
+        2,
+        1
+      ],
+      "was_empty": true
+    },
+    "source_unchanged": true,
+    "scope": "Existing fixture could not walk west, did not reach save. Fresh world retained changed block, exact position and contents. Selected empty slot changed. Prior menu recovery passed. Investigate actual terrain save loop before release."
+  }
+}

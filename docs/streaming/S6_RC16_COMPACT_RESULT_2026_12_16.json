@@ -1,0 +1,184 @@
+{
+  "status": "PASS_GL43_GL33_AND_FRESH_STORAGE_PREVIOUS_CTEST_FIXTURE_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_COMPACT_2026_12_16.json",
+    "sha256": "fea8cd8bac9807b5935697b7b7c05ae8988f038d0395d516fe923d59a90833c0",
+    "bytes": 4904
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "79c2b4d84364b96cdb187c60bd5a18a2e10614d5c296ab5c7f7cf722691dbe6c",
+      "bytes": 7621
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GpuRelightSnapshotDriverTest.cpp",
+      "sha256": "66321fdabebc6247227b20f69a5f234bf14ba7aaf10cbec607f2f010123fcdff",
+      "bytes": 20930
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GpuLightTransportDriverTest.cpp",
+      "sha256": "1a682154eb41ffca0c57dd08b2e4097f04bff0ae3d411fd8236e0827f7781d16",
+      "bytes": 6592
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ComputeGpuStorageFixture.h",
+      "sha256": "fa98ea8bf0b4ade0773ce356657eb4a287a4203e1f2c425e14cf58b84746e07c",
+      "bytes": 18909
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\before-build.log",
+      "sha256": "ad0e72173a1c4cd481fd6d9ea974eedfebad5daad37f37e10c98f56859d07b31",
+      "bytes": 233
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\before43.log",
+      "sha256": "e790494836fe9160c5c2f149d24eafa677ad1dcd8cf9c49d1fb1a0ff14641e5f",
+      "bytes": 1293
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\before33.log",
+      "sha256": "c73de00bf7af3fdd0d548808d482ae2907c138059cd055f7a243a3537af38751",
+      "bytes": 1290
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\after-build.log",
+      "sha256": "4e4674e3198b47583c3359fa62b3d7ade730abefde4d95ba18cb28d4f116bfbe",
+      "bytes": 291
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\after43.log",
+      "sha256": "7f792bfff43b76bb0e98d11300f5d56e522c1125287997d06ab74d80f67a1f27",
+      "bytes": 1289
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\after33.log",
+      "sha256": "db75a47da67575517f42369b764b3685751c78bfcb027d82e774b57300a246c0",
+      "bytes": 1287
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\regression-build.log",
+      "sha256": "7d4f16239e7db1bd256ec6d6c1b05f0ed8b0de2bb59368e0f0eecdbd9276681d",
+      "bytes": 16868
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\regression.log",
+      "sha256": "d7a96e0044cce5f976e7da051a91c2c90b30743e68539fa2489f26d499d12115",
+      "bytes": 1611
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\fresh.log",
+      "sha256": "d793b8e185b9970fa035aa4287f198541120ff0d7a604c69846a426c706189ae",
+      "bytes": 94082
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\driver.log",
+      "sha256": "62e5ea01b26491767dedebf5e88aadd5638512dc449c1c87581f063e1bf0a605",
+      "bytes": 402
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-compact\\storage.json",
+      "sha256": "9dbe2544784541992ba239cf27490766dc397803d7240804cc815359bbfc0bb2",
+      "bytes": 136314
+    }
+  ],
+  "drivers": {
+    "before43.log": "desktop_owner=no_context_cpu_fallback PASS\nGPU: AMD Radeon (TM) Graphics GL: 4.3.0 Core Profile Context 26.12.1.261116\nsnapshot_phase=0 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=1 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=2 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=3 targets=2 padded_cells=16000 GPU PASS\nsnapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\ndesktop_owner=gpu PASS\ngpu_transport_memory cells=65536 host_peak=327758 gpu_buffer_bytes=1048576 after_release=0\ngpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=950467 result=45029 retired=0\ndense_snapshot targets=36 repeats=9 median_ms=11.9883\ndense cells=17 sky_only=0 profile=0 repeats=1 median_ms=0.7263\ndense cells=3933 sky_only=0 profile=0 repeats=1 median_ms=0.7193\ndense cells=819200 sky_only=0 profile=0 repeats=9 median_ms=10.8791\ndense cells=17 sky_only=1 profile=0 repeats=1 median_ms=0.9122\ndense cells=3933 sky_only=1 profile=0 repeats=1 median_ms=0.4741\ndense cells=819200 sky_only=1 profile=0 repeats=9 median_ms=10.9676\ndense cells=3933 sky_only=0 profile=1 repeats=1 median_ms=0.4835\ndense cells=3933 sky_only=0 profile=2 repeats=1 median_ms=0.6627\ndense cells=819200 sky_only=1 profile=3 repeats=9 median_ms=9.9171\n",
+    "before33.log": "desktop_owner=no_context_cpu_fallback PASS\nGPU: AMD Radeon (TM) Graphics GL: 3.3.0 Core Profile Context 26.12.1.261116\nsnapshot_phase=0 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=1 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=2 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=3 targets=2 padded_cells=16000 GPU PASS\nsnapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\ndesktop_owner=gpu PASS\ngpu_transport_memory cells=65536 host_peak=329198 gpu_buffer_bytes=1048576 after_release=0\ngpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=951907 result=45029 retired=0\ndense_snapshot targets=36 repeats=9 median_ms=11.3196\ndense cells=17 sky_only=0 profile=0 repeats=1 median_ms=0.6107\ndense cells=3933 sky_only=0 profile=0 repeats=1 median_ms=0.6117\ndense cells=819200 sky_only=0 profile=0 repeats=9 median_ms=10.8894\ndense cells=17 sky_only=1 profile=0 repeats=1 median_ms=0.5639\ndense cells=3933 sky_only=1 profile=0 repeats=1 median_ms=0.78\ndense cells=819200 sky_only=1 profile=0 repeats=9 median_ms=10.8898\ndense cells=3933 sky_only=0 profile=1 repeats=1 median_ms=0.4814\ndense cells=3933 sky_only=0 profile=2 repeats=1 median_ms=0.6116\ndense cells=819200 sky_only=1 profile=3 repeats=9 median_ms=9.721\n",
+    "after43.log": "desktop_owner=no_context_cpu_fallback PASS\nGPU: AMD Radeon (TM) Graphics GL: 4.3.0 Core Profile Context 26.12.1.261116\nsnapshot_phase=0 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=1 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=2 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=3 targets=2 padded_cells=16000 GPU PASS\nsnapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\ndesktop_owner=gpu PASS\ngpu_transport_memory cells=65536 host_peak=327758 gpu_buffer_bytes=524288 after_release=0\ngpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=950467 result=45029 retired=0\ndense_snapshot targets=36 repeats=9 median_ms=10.473\ndense cells=17 sky_only=0 profile=0 repeats=1 median_ms=0.5644\ndense cells=3933 sky_only=0 profile=0 repeats=1 median_ms=0.4731\ndense cells=819200 sky_only=0 profile=0 repeats=9 median_ms=9.3478\ndense cells=17 sky_only=1 profile=0 repeats=1 median_ms=0.7915\ndense cells=3933 sky_only=1 profile=0 repeats=1 median_ms=0.5175\ndense cells=819200 sky_only=1 profile=0 repeats=9 median_ms=9.4409\ndense cells=3933 sky_only=0 profile=1 repeats=1 median_ms=0.8424\ndense cells=3933 sky_only=0 profile=2 repeats=1 median_ms=0.4495\ndense cells=819200 sky_only=1 profile=3 repeats=9 median_ms=8.6496\n",
+    "after33.log": "desktop_owner=no_context_cpu_fallback PASS\nGPU: AMD Radeon (TM) Graphics GL: 3.3.0 Core Profile Context 26.12.1.261116\nsnapshot_phase=0 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=1 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=2 targets=2 padded_cells=16000 GPU PASS\nsnapshot_phase=3 targets=2 padded_cells=16000 GPU PASS\nsnapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\ndesktop_owner=gpu PASS\ngpu_transport_memory cells=65536 host_peak=329102 gpu_buffer_bytes=524288 after_release=0\ngpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=951811 result=45029 retired=0\ndense_snapshot targets=36 repeats=9 median_ms=11.3983\ndense cells=17 sky_only=0 profile=0 repeats=1 median_ms=0.6573\ndense cells=3933 sky_only=0 profile=0 repeats=1 median_ms=0.453\ndense cells=819200 sky_only=0 profile=0 repeats=9 median_ms=8.8529\ndense cells=17 sky_only=1 profile=0 repeats=1 median_ms=0.5724\ndense cells=3933 sky_only=1 profile=0 repeats=1 median_ms=0.7003\ndense cells=819200 sky_only=1 profile=0 repeats=9 median_ms=8.695\ndense cells=3933 sky_only=0 profile=1 repeats=1 median_ms=0.8037\ndense cells=3933 sky_only=0 profile=2 repeats=1 median_ms=0.4483\ndense cells=819200 sky_only=1 profile=3 repeats=9 median_ms=8.519\n"
+  },
+  "storage": {
+    "context_recreation": true,
+    "draw_overlap": {
+      "after_draw_release": 133888,
+      "at_dispatch": 149784,
+      "before_refusal": 149688,
+      "retained": 149592
+    },
+    "fluid_refusal_dispatched": false,
+    "max_fluid_bytes": 8389632,
+    "max_height": 32768,
+    "max_transport_bytes": 8388608,
+    "retained": {
+      "failed_queries": 0,
+      "logical_bytes": 133888,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 7,
+      "roles": {
+        "blocklight_flood": {
+          "logical_bytes": 65536,
+          "objects": 4
+        },
+        "fluid_column_scan": {
+          "logical_bytes": 2816,
+          "objects": 2
+        },
+        "light_transport_scratch": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "transparent_sort": {
+          "logical_bytes": 65536,
+          "objects": 1
+        }
+      },
+      "schema": "compute-gpu-buffers.v1",
+      "shared_across_roles": 0,
+      "status": "PASS",
+      "unique_objects": 7,
+      "whole_runtime_complete": false
+    },
+    "retired_compute_names": 7,
+    "sort_excess_refused": true,
+    "sort_refusal_dispatched": false,
+    "status": "PASS",
+    "transport_at_first_dispatch": {
+      "failed_queries": 0,
+      "logical_bytes": 192,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 2,
+      "roles": {
+        "blocklight_flood": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "fluid_column_scan": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "light_transport_scratch": {
+          "logical_bytes": 192,
+          "objects": 2
+        },
+        "transparent_sort": {
+          "logical_bytes": 0,
+          "objects": 0
+        }
+      },
+      "schema": "compute-gpu-buffers.v1",
+      "shared_across_roles": 0,
+      "status": "PASS",
+      "unique_objects": 2,
+      "whole_runtime_complete": false
+    },
+    "transport_refusal_dispatched": false
+  },
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    8,
+    0,
+    0
+  ],
+  "scope": "2 buffers 8 MiB maximum logical request within prior 16 MiB limit. One immutable transmission byte and two light nibbles per call state, 15 dispatches and one readback. Historical higher bounds retained. Fresh output passes. Default CTest output already had console fixture. No driver release, process, V13 or movement acceptance."
+}

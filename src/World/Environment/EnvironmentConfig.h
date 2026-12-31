@@ -28,15 +28,15 @@ struct EnvironmentCelestialBodySpec
 struct WeatherAutoSettings
 {
   bool AutoChange{true};
-  float DryFraction{0.7f};
-  float PrecipFraction{0.3f};
-  float DryClearFraction{0.55f};
-  float MinPrecipMinutes{2.0f};
-  float MinDryMinutes{1.0f};
+  float DryFraction{0.78f};
+  float PrecipFraction{0.22f};
+  float DryClearFraction{0.65f};
+  float MinPrecipMinutes{3.0f};
+  float MinDryMinutes{8.0f};
   float TransitionSeconds{45.0f};
-  float EpisodeMinMinutes{3.0f};
-  float EpisodeMaxMinutes{12.0f};
-  float PrecipHeavyFraction{0.35f};
+  float EpisodeMinMinutes{4.0f};
+  float EpisodeMaxMinutes{10.0f};
+  float PrecipHeavyFraction{0.30f};
 };
 
 enum class WeatherAutoEpisodeMode
@@ -59,8 +59,8 @@ struct WeatherAutoRuntime
 
 struct EnvironmentConfig
 {
-  float TimeOfDay{0.35f};
-  float DayLengthMinutes{10.0f};
+  float TimeOfDay{0.08f};
+  float DayLengthMinutes{20.0f};
   float MinAmbient{0.12f};
   float CelestialHorizonFade{0.15f};
   std::vector<EnvironmentCelestialBodySpec> CelestialBodies;

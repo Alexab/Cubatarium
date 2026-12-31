@@ -7,6 +7,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <limits>
 
 namespace cutum
 {
@@ -33,9 +34,8 @@ struct GltfPrimitiveCpu
   std::vector<float> jointWeights;
   std::string textureStem;
   bool skinned{false};
-  /// Content hash for the GPU VAO cache (pos/uv/indices + joints/weights),
-  /// computed once at load time; mutable for lazy fill by the cache.
-  mutable size_t GpuHash{0};
+  /// Content hash for the GPU VAO cache (pos/uv/indices + joints/weights).
+  size_t GpuHash{0};
 };
 
 struct GltfAnimationChannelCpu
@@ -65,6 +65,9 @@ struct CreatureGltfMeshAsset
   bool loaded{false};
   /// Lowest bind-pose vertex Y in model space (Luanti b3d meshes extend below origin).
   float bindMinY{0.f};
+  /// All-clip/crossfade model-space radius, computed once by the loader.
+  /// Infinity disables visual frustum rejection for unsupported assets.
+  float conservativeRenderRadius{std::numeric_limits<float>::infinity()};
 };
 
 } // namespace cutum

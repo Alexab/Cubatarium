@@ -1,0 +1,75 @@
+{
+  "status": "REGISTERED_BEFORE_FIXTURE_INPUT_CORRECTION",
+  "path": "S4.02/A05/N14/M05/C04",
+  "prior_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r1\\summary.json",
+    "sha256": "6ca15bc4f3ca6354d33a63bcc8f5f4b46c8bea42a5bcab9eedf1d2aa8b6ed006",
+    "bytes": 4879
+  },
+  "prior_setup_failures": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r1\\approach\\raw.json",
+      "sha256": "28f41d53dfc6828a58d977845d268902786873ef859bd31153caf0e3fcf9d0d7",
+      "bytes": 431
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r1\\approach-missing\\raw.json",
+      "sha256": "e90fc2a790676b6392367304d454c5a253e66e16579e91bdca345b7137497ebc",
+      "bytes": 439
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r1\\sea\\raw.json",
+      "sha256": "eb09f5934543b050ace20a68b15bb53928e0eeca9da2f98517c3e2c8cd0193ea",
+      "bytes": 426
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r1\\sea-outside\\raw.json",
+      "sha256": "83acc72b67d3e6f8cc2e7053672d788b9662af359af8a50e48f8f6514e73c82d",
+      "bytes": 434
+    }
+  ],
+  "facts": [
+    "All4 prior processes stopped at entry before actual operation: missing-west overlay precondition failed. They are fixture failures, not engine counterexamples.",
+    "ChunkMeshSnapshot::IsAbsentOpenSkyChunk delegates in-profile absence to HasKnownOpenSkyAbsentProof; true classifies absent west KnownAir and suppresses missing face.",
+    "ConfigureCapturePolicy chooses Baked for actual Flat settings already used; no policy setter or lighting/backend change required. PhysicalField conservatively defers missing-neighbor publication, outside this Flat ingress baseline."
+  ],
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\BoundaryRepairPhysicalIngressFixture.h",
+      "sha256": "ba3f0aa8748e940e85c2c505c503430acfd912fa767c7bd3cdb1da4654e62a96",
+      "bytes": 9499
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshSnapshot.cpp",
+      "sha256": "bd8846e91d7a91faec3bdad861ce747425ac59823ac629fb80d54e6f08383774",
+      "bytes": 29605
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "aec4ab46f5c6920f1941a4b0fc241139d432f871be3e25dfdda7cc8500d549cb",
+      "bytes": 674548
+    }
+  ],
+  "change": [
+    "Return false only for actual west coordinate in known-open-sky absent query; all other existing fixture evidence unchanged.",
+    "Report actual selected capture policy, west absence/proof and actual target drawable/overlay before require; require actual Baked policy without changing it."
+  ],
+  "cases": [
+    "approach",
+    "approach-missing",
+    "sea",
+    "sea-outside"
+  ],
+  "gates": "Original4 branch/identity/data/record/queue/current-successor gates and original10s bound unchanged. Real renderer computes overlay; no manual mask or callback mutation. Baseline measures engine effects only after preconditions verified.",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c04_physical_ingress_baseline_run.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-physical-ingress-baseline-r2",
+  "timeouts_seconds": {
+    "build": 1200,
+    "process": 1200,
+    "physical": 10
+  },
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

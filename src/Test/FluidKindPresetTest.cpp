@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Physics/FluidBlockResolver.h"
@@ -15,14 +16,7 @@ constexpr cutum::BlockId kStone = 8;
 constexpr cutum::BlockId kWeirdWater = 9;
 constexpr cutum::BlockId kWeirdLava = 11;
 
-void Expect(bool condition, const char *message)
-{
-  if (!condition)
-  {
-    std::cerr << kTestName << ": " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{kTestName};
 
 std::shared_ptr<cutum::UBlockDefinitionStorage> MakeDefinitions()
 {

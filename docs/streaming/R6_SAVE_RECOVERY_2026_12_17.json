@@ -1,0 +1,175 @@
+{
+  "stage": "R6 recovery and failed column evidence",
+  "source": "01d93e0a135d3c58c23bdb53207da7fe68877f9a",
+  "before": [
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "8bda2af13dff90d856259cd5ae1c4749b5bbfc421c932cf612a5668a7487c792"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "sha256": "22f9d46ba37c9f4b70acab9c63e3f103dff25372ef42695520dd0ddb0d007b31"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "07397b4c1744ac39b659d418e6cad0ec4844cf466a06f78287c7375fbb31ca88"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "9fb545c831159971c2ca6c73dde06f178a33184f984e426a3d6af38b7d77b70f"
+    },
+    {
+      "path": "tools/engine_terrain_probe_evidence.py",
+      "sha256": "ad4e611ebf956cda7466bb01c00e042492a432622f9047ceb0468b3a09303470"
+    },
+    {
+      "path": "tools/test_engine_terrain_probe_evidence.py",
+      "sha256": "81a05788f6a264a4aac0ee8046a562863fea8087eec886213395a44e4433f44c"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "previous": {
+    "path": "docs/streaming/R6_SAVE_EDGE_RESULT_2026_12_17.json",
+    "sha256": "3d0aeb912911c5fb345680581153c47896f12be5045e9ff0d3413cb052c1c542"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-recovery-17",
+  "criteria": {
+    "R5": "Single-process sequence requires warmup and five menu returns. No substitution by restarting game. Use 5 s quiet menu holds, compare after warmup and all five. Predeclare peak-to-peak of last four menu samples <= max(32 MiB,5% median) process private bytes, <= max(32 MiB,5% median) GPU usage per segment, no persistent positive trend or accumulation of live objects. Ambiguous results remain open. Load same isolated save after each return. One warmup plus five identical 48-block out and back routes. Two seconds in world, five seconds in menu. Keep initial load and normal shutdown. Check counts of resident chunks, light fields, selected GPU buffers and render images.",
+    "R6": "On a copy of existing World_261 and of a newly created flat world, walk >=1 block by normal input, change one nearby loaded block and add two stone blocks to inventory. Use cooperative save. Launch a second process. First observation must recover the full inventory, edited cell and player position within 0.1 block. Preserve original sources and configuration. Completed save recovery UI check in first round remains separate.",
+    "R6_focus": "Observe failed candidates after the actual save failure, including changed, decoded and resident sections, gaps, emergence. Keep full suite unchanged. Run the standalone recovery subset plus UI. Require refusal with preservation of an upper-only registered edit, incomplete and write-failure recovery, timeout and late-edit coverage, temporary autosave and foreground silent retry, disk-full menu and cold relocation, no claims for the allocator or full Flat suite. World_261 walk and any required menu rerun on isolated copies."
+  },
+  "queue": [
+    {
+      "name": "tools",
+      "command": [
+        "python",
+        "-B",
+        "tools/test_engine_smoke_run.py"
+      ],
+      "timeout_seconds": 180,
+      "cwd": "."
+    },
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "cycles",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-recovery-17\\cycles",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "1000",
+        "--idle-seconds",
+        "1",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "1230",
+        "--startup-only",
+        "--menu-cycles"
+      ],
+      "timeout_seconds": 1330,
+      "cwd": "."
+    },
+    {
+      "name": "existing",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-recovery-17\\existing",
+        "--world",
+        "World_261"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    },
+    {
+      "name": "use-existing-new-fixture",
+      "cwd": ".",
+      "command": [],
+      "timeout_seconds": 0
+    },
+    {
+      "name": "fresh",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-recovery-17\\fresh",
+        "--world",
+        "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    },
+    {
+      "name": "evidence",
+      "command": [
+        "python",
+        "-B",
+        "tools\\test_engine_terrain_probe_evidence.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60
+    },
+    {
+      "name": "save-recovery",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-recovery-17\\recovery",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "300",
+        "--idle-seconds",
+        "0",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "360",
+        "--startup-only",
+        "--probe-terrain-save-failure",
+        "--save-recovery-only"
+      ],
+      "timeout_seconds": 480,
+      "cwd": "."
+    }
+  ],
+  "order": [
+    0,
+    1,
+    6,
+    3,
+    7,
+    2
+  ],
+  "launch_note": "First recovery dispatch stopped before starting any child process due to missing working directory. Re-dispatch from the project directory."
+}

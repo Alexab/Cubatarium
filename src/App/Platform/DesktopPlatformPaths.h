@@ -1,7 +1,7 @@
 #ifndef DESKTOP_PLATFORM_PATHS_H
 #define DESKTOP_PLATFORM_PATHS_H
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 
 namespace cutum
 {

@@ -1,0 +1,264 @@
+{
+  "schema": "s5.05.three-backend-acceptance.v1",
+  "date": "2026-11-30",
+  "status": "PASS",
+  "package": "S5.05",
+  "package_status": "COMPLETE",
+  "authority": {
+    "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+    "size_bytes": 52951,
+    "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7",
+    "locators": [
+      65,
+      131,
+      184,
+      185
+    ],
+    "package_locator": "ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json packages[5].steps[4]; finish checklist S5.05. Three real backend joins and negative controls."
+  },
+  "scope": "Original MDI, CPU construction/draw and GLES fallback source-binding-independent framebuffer criterion, including refusal/invalid binding and material controls. This accepts the original backend package; original stage-wide final-source native/performance/memory reconciliation remains separate.",
+  "verification": {
+    "path": "build/desktop-msvc/s5-backend-final-r1/verification-r1.json",
+    "size_bytes": 19645,
+    "sha256": "d14584aefda5f261996cb04b4fa7ba6919eeb762dbb66097e1bf8412abca4b38"
+  },
+  "prereg": {
+    "path": "build/desktop-msvc/s5-backend-final-r1/prereg.json",
+    "size_bytes": 2756,
+    "sha256": "3a8c8c975c0ba5e8401c6750130915901ddeb859d41fdd3584d9f95ee885401e"
+  },
+  "actual_release_build": {
+    "actual_target": "decor_mesh_integration_test Release",
+    "targeted_source_commit": "d4529ff1b",
+    "current_canonical_source_commit": "33fdad63010c751eeb8cfbe554d04b0377281d56",
+    "delta": "33fd only changes the separate LegacyFpItemFieldDriverTest.cpp target. Root confirmed the archived Decor executable is the unchanged targeted d452 build. Decor after 809 has only the separate selected-light-publication CLI hook; normal-material fixture unchanged.",
+    "targeted_build_log": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/focused-build-r1.log",
+      "size_bytes": 24090,
+      "sha256": "88023d5ba0f1fd4d37b8fe1471e0696812bba1132303eaedbba1c5fe62a8b39f"
+    },
+    "retained_exe": {
+      "path": "build/desktop-msvc/s5-backend-final-r1/verified-decor-r1.exe",
+      "size_bytes": 9498112,
+      "sha256": "cd650c37fc892b2ee9248a09589f20681422b8d1d06bba5695cc61201471fbfe"
+    }
+  },
+  "source_checkpoint": [
+    {
+      "repository_path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "size_bytes_at_33fd": 791241,
+      "sha256_at_33fd": "bf4e1bc6e316638bb760e3f9e3aa3272acd6b64e66b34d5c8c19b9dba239e409",
+      "git_commit": "33fdad63010c751eeb8cfbe554d04b0377281d56"
+    },
+    {
+      "repository_path": "src/Test/CrossMaterialReferenceFixture.h",
+      "size_bytes_at_33fd": 23126,
+      "sha256_at_33fd": "6e066538254fd6e3be8e0500abe178bd5fc6ce55dec49d214d6bd24b888d2f44",
+      "git_commit": "33fdad63010c751eeb8cfbe554d04b0377281d56"
+    },
+    {
+      "repository_path": "shaders/fshader_greedy.glsl",
+      "size_bytes_at_33fd": 32975,
+      "sha256_at_33fd": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "git_commit": "33fdad63010c751eeb8cfbe554d04b0377281d56"
+    },
+    {
+      "repository_path": "shaders/gles/fshader_greedy.glsl",
+      "size_bytes_at_33fd": 30187,
+      "sha256_at_33fd": "415f20a3955135474944ac487ba232a1f01d6138c3b993b356c7ae010f13ece5",
+      "git_commit": "33fdad63010c751eeb8cfbe554d04b0377281d56"
+    }
+  ],
+  "normal_surface_reference": {
+    "rgb_per_channel_exact": [
+      46,
+      46,
+      46,
+      46,
+      46,
+      46,
+      46,
+      46,
+      46,
+      46,
+      46,
+      46,
+      46,
+      47,
+      62,
+      77
+    ],
+    "alpha_exact": 255,
+    "covered_pixels_per_draw": 16,
+    "driver_assertions": 7,
+    "scope": "The compiled driver asserts all 16 independent RGBA values. Compact raw logs retain first and final three RGB entries, binding flags and PASS after the full loop. The offline verification joins command membership, signatures and log hashes, not unrecorded raw pixel bytes."
+  },
+  "actual_normal_paths": {
+    "desktop-r1.log": {
+      "artifact": {
+        "path": "build/desktop-msvc/s5-backend-final-r1/desktop-r1.log",
+        "size_bytes": 6362,
+        "sha256": "071259fc949bad8aace8723b2c72f120b2313f1cb8fdcbbed6ed6e63900768b7"
+      },
+      "context": "GPU: AMD Radeon (TM) Graphics GL: 4.3.0 Core Profile Context 22.20.27.09.230330",
+      "commands": [
+        "direct_arrays",
+        "mdi_cpu_command_row1",
+        "mdi_gpu_command_row1",
+        "direct_indexed",
+        "mdi_legacy_reserved_zero"
+      ],
+      "terminal": "gpu_material_visibility_driver_test: PASS (actual production compute mask)"
+    },
+    "gles-r1.log": {
+      "artifact": {
+        "path": "build/desktop-msvc/s5-backend-final-r1/gles-r1.log",
+        "size_bytes": 1735,
+        "sha256": "8a1f7db5a166f1ea76306ce5b8edeee2eb6694bc75229310888b1ea1e61f68ca"
+      },
+      "context": "GPU: AMD Radeon (TM) Graphics GL: OpenGL ES 3.1.0 OGLP-230330",
+      "commands": [
+        "direct_arrays"
+      ],
+      "terminal": "gpu_material_visibility_driver_test: PASS (actual production compute mask)"
+    },
+    "gles-cross-r1.log": {
+      "artifact": {
+        "path": "build/desktop-msvc/s5-backend-final-r1/gles-cross-r1.log",
+        "size_bytes": 7088,
+        "sha256": "87779a14a3baa90402e5905c71216ff735b6f7c21eeea79036072bde08afffbc"
+      },
+      "context": "GPU: AMD Radeon (TM) Graphics GL: OpenGL ES 3.1.0 OGLP-230330",
+      "commands": [
+        "direct_arrays"
+      ],
+      "terminal": "section_render_light_bindings_driver_test: PASS (physical proof/publication/resource lifetime; no world shader acceptance)"
+    }
+  },
+  "original_backend_disposition": {
+    "mdi": {
+      "status": "PASS",
+      "evidence": "Actual desktop MDI entry point. CPU and GPU indirect row 1 have assembled physical draw table and 16 exact normal RGBA observations. Direct indexed and legacy reserved-zero uniform controls match. Retained raw probes verify invalid physical handles discard and Flat uses the baked path. Separate real native MDI profile proves runtime, opaque depth and floor source field within its original limits.",
+      "retained": [
+        {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-034213.6304",
+          "size_bytes": 33688170,
+          "sha256": "94c135f87c84d8b0e731b0776ce0fca8d5409d0cc4ca7c8c261f3c93438a52f7"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/route.json",
+          "size_bytes": 328539,
+          "sha256": "6dadf8784d07bb886823b0efce7f23e55a5c2d37c0b3f82d89b84a3030cef184"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/flight_sim_report.json",
+          "size_bytes": 2279,
+          "sha256": "d995ae14a2f0dde249cb83e765f43cf5582a56538d6f097270448217c23772a7"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/smoke-verdict.json",
+          "size_bytes": 8944,
+          "sha256": "863a1ecdef15e03c6eabea9724942714518c0ebaf53c1c3ba84d8b5057e0535f"
+        }
+      ]
+    },
+    "cpu_construction_and_direct": {
+      "status": "PASS",
+      "evidence": "Retained actual GL-induced GPU upload refusal runs CPU geometry extraction/publication and verifies both material streams and retained generations. Actual Full Windows CPU native proof observes cpu_greedy/cpu_staging/cpu_frustum, actual same-paint physical field/binding and three source RGBA/depth joins, 21 indexed submissions. The present fixture independently matches the direct arrays and indexed material strips.",
+      "retained": [
+        {
+          "path": "docs/streaming/S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+          "size_bytes": 6846,
+          "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+        },
+        {
+          "path": "build/desktop-msvc/s4-face-batch-storage/cache-corrected-gl.log",
+          "size_bytes": 944,
+          "sha256": "225b833c83baf2c58ac68d90069ffb65da688b8f41a3781df3c97e0620943e16"
+        },
+        {
+          "path": "docs/streaming/S5_04_FULL_TRANSPARENT_FIELD_ACCEPTANCE_2026_11_30.json",
+          "size_bytes": 32783,
+          "sha256": "b86fe99740c8d0360b1ec87cec0ef8ac1f7e096ecae7d1d2b4671c4174993071"
+        },
+        {
+          "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-121659.24444",
+          "size_bytes": 33704771,
+          "sha256": "727de6114a480807a26f3dc6a1ae72f0f05e6466298f2858be5e78460ea84324"
+        },
+        {
+          "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/release-provenance.json",
+          "size_bytes": 318347,
+          "sha256": "926cb20f3620181d4e5e0a42dad49f748daa410cd4f6a28266741117a872f31b"
+        },
+        {
+          "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/runtime/flight_sim_report.json",
+          "size_bytes": 2102,
+          "sha256": "4ee8e71f0271ecdb05bf31a3aa30d80e92fa6fb6e6f89138b54d09599a1432b7"
+        },
+        {
+          "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/native-reference-r2-source-corrected.json",
+          "size_bytes": 13717,
+          "sha256": "d0d461ce0bcebbe124a9eb3f370b5cae1ea787ec5674a45008b984c096c231c6"
+        }
+      ]
+    },
+    "gles_fallback": {
+      "status": "PASS",
+      "evidence": "Actual AMD OpenGL ES 3.1.0 context. GLES production vertex/fragment path presents the direct physical-light fallback with the same independent normal-color strip. Existing Cross fixture proves independent normal RGB/D24, binding, alpha and wrong-field controls on all 24 original rows. Its depth-only corruption changes 32 measured depths while RGBA remains exact; ordinary redraw restores. This is actual driver fallback evidence in the pinned context."
+    }
+  },
+  "cross_gles": {
+    "unique_shape_field_rows": 24,
+    "source_fields": {
+      "direct_sky": [
+        15,
+        0,
+        "192,128,64"
+      ],
+      "roofed_zero": [
+        0,
+        0,
+        "1,1,0"
+      ],
+      "roofed_block13": [
+        0,
+        13,
+        "58,39,19"
+      ]
+    },
+    "shape_set": [
+      "Cross",
+      "Tuft",
+      "Cluster",
+      "Reed",
+      "Flame",
+      "Pad",
+      "Mushroom",
+      "Torch"
+    ],
+    "depth_bridge": {
+      "line": 30,
+      "values": "cross_gles_depth_readback bits=24 normalized=1 clear0=1 clear_half=1 clear1=1 state_restored=1 PASS"
+    },
+    "depth_only_control": {
+      "line": 31,
+      "values": "cross_gles_depth_control rgba_unchanged=32 wrong_depth_mismatches=32 exact_restore=1 PASS"
+    },
+    "prior_formula_failure_and_correction": {
+      "path": "docs/streaming/S5_05_GLES_CROSS_MATERIAL_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 13109,
+      "sha256": "4043e18489aa92f349cec402877f455798575291b1f3cd255061cefe298b6176"
+    }
+  },
+  "source_applicability": "Current targeted Decor is linked at d4529ff1b. The sole subsequent 33fd source delta changes the separate material readback driver window. Earlier actual CPU construction/native and MDI native receipts retain their exact archived source/executable and aggregate limits; they prove those real paths, not a newly executed final-source full matrix.",
+  "negative_controls": "Existing physical invalid handles, Flat/baked fallback, integer MDI draw-table row, upload allocation refusal/retained generation, wrong field/alpha and GLES wrong depth are detected. Cross redraw restores exactly. Normal surface asserts all16 exact RGBA per command, compact logs retain binding and first/final3 values.",
+  "unmet_original_S5_05_criteria": [],
+  "remaining": "S4.02 cumulative provider/whole-runtime memory; S5.04 original pending material and named source joins; S5.06/07; all original final S6 backend/native/startup/motion/outer-ring/cave/wet/transparency/performance/memory and requested2k actual1924x1055 gates. Prior FAIL and UNTESTED verdicts are preserved.",
+  "package_progress": {
+    "completed": 31,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

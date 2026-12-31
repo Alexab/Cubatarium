@@ -1,0 +1,60 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R40_RESULT_2026_12_16.json",
+    "sha256": "8119ccad17cc01ec72f01d40401280146273d4fe7c1327f45bad54d30bcbd578",
+    "bytes": 9940
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_s6_transition_route.py",
+      "sha256": "93ca094dd3fe375951847a706ca69c9df85b308152ed1f6a57a8728f163d64e2",
+      "bytes": 5808
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_fixtures.py",
+      "sha256": "0a00cb583b0655408bcd5821ef80d56b42f3dd8df4da5e2ad2b4bdd82fbbaaee",
+      "bytes": 21698
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_fixture_reference.py",
+      "sha256": "b9887f9a10b9d13c51ed6b9935d5b819bb979f0806d3d195a8f8c92b345811af",
+      "bytes": 10173
+    }
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r41",
+  "criteria": "Reuse R40 only with exact SHA256. No modification of legacy movement verdicts. Four ordered inspections within existing .7 tolerance at all captures, observed up down up, complete bot, zero relocation and no assignment increments. Reject wrong route, missing down, time regression, wrong water material, wrong surface, invalid eye interval, assignment, missing capture, wrong phase, incomplete bot, relocation and out of bounds. Same opaque cave depth gates. No RGB or general acceptance.",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools\\engine_s6_transition_route.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools\\engine_s6_transition_checks.py",
+      "build\\desktop-msvc\\s6-v01-r40\\gpu"
+    ],
+    [
+      "python",
+      "-B",
+      "tools\\engine_fixture_reference.py",
+      "--fixture",
+      "build\\desktop-msvc\\s6-v01-r40\\gpu\\fixture.json",
+      "--perf",
+      "build\\desktop-msvc\\s6-v01-r40\\gpu\\logs\\perf_20261216-121755_8784.jsonl",
+      "--out",
+      "build\\desktop-msvc\\s6-v01-r41\\depth.json"
+    ]
+  ],
+  "logs": [
+    "static.log",
+    "controls.log",
+    "depth.log"
+  ],
+  "timeout": [
+    60,
+    60,
+    180
+  ]
+}

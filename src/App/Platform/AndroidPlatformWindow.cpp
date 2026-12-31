@@ -3,16 +3,16 @@
 #include "App/Application.h"
 #include "App/Core.h"
 #include "App/Platform/InputManager.h"
-#include "App/Platform/Log.h"
 #include "App/Settings/AppState.h"
 #include "App/Settings/UiSettings.h"
+#include "Core/Platform/Log.h"
 #include "Creatures/Player/User.h"
 #include "Game/GameSession.h"
+#include "Gpu/GlIncludes.h"
 #include "Gui/Core/GuiScale.h"
+#include "Render/Camera/Camera.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/ViewEngine.h"
-#include "Render/GlIncludes.h"
-#include "Render/Camera/Camera.h"
 #include "World/Core/World.h"
 #include "android_jni.h"
 #include "android_soft_keyboard.h"
@@ -106,7 +106,6 @@ int QueryDensityDpi(android_app *app)
 UAndroidPlatformWindow::UAndroidPlatformWindow(android_app *app) : App(app)
 {
   LastFrame = std::chrono::high_resolution_clock::now();
-  LastAutosave = std::chrono::steady_clock::now();
   BlockInput = std::make_unique<UBlockInputController>();
 }
 
@@ -154,8 +153,12 @@ void UAndroidPlatformWindow::OnAppCmd(int32_t cmd)
       }
     }
     break;
+  case APP_CMD_LOST_FOCUS:
+  case APP_CMD_PAUSE:
+    CancelTouchInput();
+    break;
   case APP_CMD_TERM_WINDOW:
-    Touch.ResetJoystick();
+    CancelTouchInput();
     Egl.Shutdown();
     break;
   case APP_CMD_WINDOW_RESIZED:
@@ -221,38 +224,75 @@ void UAndroidPlatformWindow::Run()
   }
 }
 
+void UAndroidPlatformWindow::DrainAndroidInputBuffer()
+{
+  if (!App)
+  {
+    return;
+  }
+  if (android_input_buffer *input = android_app_swap_input_buffers(App))
+  {
+    ProcessInputBuffer(input);
+    android_app_clear_motion_events(input);
+    android_app_clear_key_events(input);
+  }
+}
+
 void UAndroidPlatformWindow::ProcessFrame()
 {
   try
   {
-    const auto now = std::chrono::high_resolution_clock::now();
-    FrameDeltaTime = std::chrono::duration<double>(now - LastFrame).count();
-    LastFrame = now;
+    const auto frameBegin = std::chrono::high_resolution_clock::now();
+    FrameDeltaTime =
+        std::chrono::duration<double>(frameBegin - LastFrame).count();
+    LastFrame = frameBegin;
 
-    if (App)
-    {
-      if (android_input_buffer *input = android_app_swap_input_buffers(App))
-      {
-        ProcessInputBuffer(input);
-        android_app_clear_motion_events(input);
-        android_app_clear_key_events(input);
-      }
-    }
+    UFrameLoopCoordinator::PrepareFrameDelta(World.get(), FrameDeltaTime);
 
-    ProcessInput();
+    FrameLoopContext loopCtx;
+    loopCtx.Core = Core.get();
+    loopCtx.World = World;
+    loopCtx.Geometries = Geometries;
+    loopCtx.Views = Views.get();
+    loopCtx.Application = Application.get();
+    loopCtx.BlockInput = BlockInput.get();
+
+    FrameLoop.TickFrame(
+        loopCtx, FrameDeltaTime,
+        [this]()
+        {
+          DrainAndroidInputBuffer();
+          ProcessInput();
+        },
+        [this]()
+        {
+          if (Application)
+          {
+            AndroidSoftKeyboardProcess(Application.get());
+          }
+        });
+
+    const auto renderBegin = std::chrono::high_resolution_clock::now();
+    Render();
     if (World)
     {
-      World->SetWallFrameDelta(FrameDeltaTime);
+      World->SetLastRenderTotalMs(
+          std::chrono::duration<double, std::milli>(
+              std::chrono::high_resolution_clock::now() - renderBegin)
+              .count());
     }
-    if (Application)
-    {
-      AndroidSoftKeyboardProcess(Application.get());
-      Application->Update(FrameDeltaTime);
-    }
-    Update();
-    Render();
+
+    const auto swapBegin = std::chrono::high_resolution_clock::now();
     SwapBuffers();
+    const auto frameEnd = std::chrono::high_resolution_clock::now();
     Touch.Update();
+
+    const double swapWaitMs =
+        std::chrono::duration<double, std::milli>(frameEnd - swapBegin).count();
+    const double frameWallMs =
+        std::chrono::duration<double, std::milli>(frameEnd - frameBegin)
+            .count();
+    UFrameLoopCoordinator::RecordFrameTiming(loopCtx, swapWaitMs, frameWallMs);
   }
   catch (const std::exception &e)
   {
@@ -265,7 +305,28 @@ void UAndroidPlatformWindow::ProcessFrame()
   }
 }
 
-void UAndroidPlatformWindow::PollEvents() {}
+void UAndroidPlatformWindow::PollEvents()
+{
+  if (!App)
+  {
+    return;
+  }
+  int events = 0;
+  android_poll_source *source = nullptr;
+  while (ALooper_pollOnce(0, nullptr, &events,
+                          reinterpret_cast<void **>(&source)) >= 0)
+  {
+    if (source)
+    {
+      source->process(App, source);
+    }
+    if (App->destroyRequested != 0)
+    {
+      Running = false;
+      break;
+    }
+  }
+}
 
 void UAndroidPlatformWindow::SwapBuffers() { Egl.SwapBuffers(); }
 
@@ -275,8 +336,6 @@ glm::ivec2 UAndroidPlatformWindow::GetFramebufferSize() const
 }
 
 bool UAndroidPlatformWindow::ShouldClose() const { return !Running; }
-
-void UAndroidPlatformWindow::RequestClose() { Running = false; }
 
 void UAndroidPlatformWindow::Shutdown() { Egl.Shutdown(); }
 
@@ -295,6 +354,9 @@ void UAndroidPlatformWindow::SetApplication(
     std::shared_ptr<UApplication> application)
 {
   Application = std::move(application);
+  LastDensityDpi = 0;
+  LastUiWidth = 0;
+  LastUiHeight = 0;
   if (Application)
   {
     Application->SetTouchInputBridge(&Touch);
@@ -307,17 +369,20 @@ void UAndroidPlatformWindow::SetTextRenderer(
   TextRenderer = std::move(text_renderer);
 }
 
-void UAndroidPlatformWindow::SetCharCallback(CharCallbackFn callback)
+void UAndroidPlatformWindow::CancelTouchInput()
 {
-  CharCallback = std::move(callback);
+  // Android CANCEL is not UP. Dispatching UP here can throw the item or
+  // activate a menu button as the app leaves the foreground.
+  UiPointerCapture.fill(false);
+  Touch.CancelGestures();
+  if (Application)
+  {
+    Application->CancelTouchInput();
+  }
 }
 
 void UAndroidPlatformWindow::ProcessInput()
 {
-  if (Application && Application->WantsCaptureKeyboard())
-  {
-    return;
-  }
   if (!World || !Application || Application->GetState() != AppState::InGame)
   {
     return;
@@ -335,6 +400,16 @@ void UAndroidPlatformWindow::ProcessInput()
     BlockInput->CancelPointerInteraction(ctx);
   }
 
+  if (Application->WantsCaptureKeyboard() || Application->WantsCaptureMouse())
+  {
+    if (BlockInput)
+    {
+      BlockInput->CancelPointerInteraction(ctx);
+    }
+    Touch.CancelGestures();
+    return;
+  }
+
   glm::vec2 placeTapPos{};
   if (Touch.ConsumePendingPlaceTap(placeTapPos))
   {
@@ -343,11 +418,11 @@ void UAndroidPlatformWindow::ProcessInput()
     {
       if (auto camera = World->GetCurrentUserCamera())
       {
-        glm::vec3 ray_origin;
-        glm::vec3 ray_dir;
-        if (camera->TryGetCenterViewRay(ray_origin, ray_dir))
+        glm::vec3 rayOrigin;
+        glm::vec3 rayDir;
+        if (camera->TryGetCenterViewRay(rayOrigin, rayDir))
         {
-          World->UpdateIntersection(ray_origin, ray_dir);
+          World->UpdateIntersection(rayOrigin, rayDir);
         }
       }
       BlockInput->OnQuickTap(ctx);
@@ -385,11 +460,11 @@ void UAndroidPlatformWindow::ProcessInput()
       if (!Application->WantsCaptureMouse())
       {
         camera->ApplyRelativeMouseMove(lookDelta.x, -lookDelta.y);
-        glm::vec3 ray_origin;
-        glm::vec3 ray_dir;
-        if (camera->TryGetCenterViewRay(ray_origin, ray_dir))
+        glm::vec3 rayOrigin;
+        glm::vec3 rayDir;
+        if (camera->TryGetCenterViewRay(rayOrigin, rayDir))
         {
-          World->UpdateIntersection(ray_origin, ray_dir);
+          World->UpdateIntersection(rayOrigin, rayDir);
         }
       }
     }
@@ -412,66 +487,6 @@ void UAndroidPlatformWindow::ProcessInput()
   }
 }
 
-void UAndroidPlatformWindow::Update()
-{
-  if (Views)
-  {
-    Views->UpdateFrameTime();
-  }
-  if (World && Application && Application->GetState() == AppState::InGame)
-  {
-    if (!World->IsStepUpEnabled())
-    {
-      World->SetStepUpEnabled(true);
-    }
-    {
-      const auto t0 = std::chrono::steady_clock::now();
-      World->DoMovement();
-      World->GetPhysicsTelemetryMutable().DoMovementMs =
-          std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - t0)
-              .count();
-    }
-    {
-      const auto t0 = std::chrono::steady_clock::now();
-      World->TickWorldStreamingPhase();
-      World->GetPhysicsTelemetryMutable().WorldStreamingPhaseMs =
-          std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - t0)
-              .count();
-    }
-    if (BlockInput)
-    {
-      BlockInputContext ctx;
-      ctx.World = World;
-      ctx.Geometries = Geometries.get();
-      ctx.Ui = Core ? &Core->GetUiSettings() : nullptr;
-      ctx.App = Application.get();
-      BlockInput->Tick(static_cast<float>(FrameDeltaTime), ctx);
-    }
-    if (Core)
-    {
-      const auto now = std::chrono::steady_clock::now();
-      const double elapsed =
-          std::chrono::duration<double>(now - LastAutosave).count();
-      if (elapsed >= 60.0)
-      {
-        // UX U5: the Android in-game autosave ran the full synchronous
-        // snapshot (QuiesceBackgroundWork up to 2s + whole-world column
-        // dump) inside one frame. The 180s budgeted coop autosave already
-        // covers persistence; this 60s path now saves metadata only when
-        // the background quiesce is already finished, otherwise it defers
-        // to the coop path - no multi-second frozen frame on pause.
-        if (World->IsBackgroundQuiesceFinished())
-        {
-          Core->SaveWorld(World->GetWorldName());
-        }
-        LastAutosave = now;
-      }
-    }
-  }
-}
-
 void UAndroidPlatformWindow::Render()
 {
   if (!Application)
@@ -489,21 +504,18 @@ void UAndroidPlatformWindow::Render()
   QueryViewportInsets(App, insetLeft, insetTop, insetRight, insetBottom);
   Touch.SetScreenSize(Width, Height);
   Touch.SetContentInsets(insetLeft, insetTop, insetRight, insetBottom);
-  static int lastDensityDpi = 0;
-  static int last_ui_width = 0;
-  static int last_ui_height = 0;
   const int densityDpi = QueryDensityDpi(App);
-  PlatformUiMetrics platform;
-  platform.DensityDpi = densityDpi;
-  platform.ScreenWidthPx = Width;
-  platform.ScreenHeightPx = Height;
-  if (densityDpi != lastDensityDpi || Width != last_ui_width ||
-      Height != last_ui_height)
+  if (densityDpi != LastDensityDpi || Width != LastUiWidth ||
+      Height != LastUiHeight)
   {
+    PlatformUiMetrics platform;
+    platform.DensityDpi = densityDpi;
+    platform.ScreenWidthPx = Width;
+    platform.ScreenHeightPx = Height;
     Application->UpdateUiScale(Width, Height, platform);
-    lastDensityDpi = densityDpi;
-    last_ui_width = Width;
-    last_ui_height = Height;
+    LastDensityDpi = densityDpi;
+    LastUiWidth = Width;
+    LastUiHeight = Height;
   }
   if (Core)
   {
@@ -523,6 +535,11 @@ bool UAndroidPlatformWindow::HandleGameMotionEvent(
 {
   const int Action = event.action;
   const int masked = Action & AMOTION_EVENT_ACTION_MASK;
+  if (masked == AMOTION_EVENT_ACTION_CANCEL)
+  {
+    CancelTouchInput();
+    return true;
+  }
   const int pointer = (Action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK) >>
                       AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT;
   if (pointer < 0 || static_cast<uint32_t>(pointer) >= event.pointerCount)
@@ -567,7 +584,7 @@ bool UAndroidPlatformWindow::HandleGameMotionEvent(
            masked == AMOTION_EVENT_ACTION_POINTER_UP)
   {
     const int pointerIndex = NormalizePointerIndex(pointerId);
-    if (Application)
+    if (Application && UiPointerCapture[pointerIndex])
     {
       Application->RouteMouseButton(static_cast<int>(MouseButton::Left), false,
                                     static_cast<int>(x), static_cast<int>(y),
@@ -576,29 +593,7 @@ bool UAndroidPlatformWindow::HandleGameMotionEvent(
     Touch.OnTouchUp(pointerId, x, y);
     UiPointerCapture[pointerIndex] = false;
   }
-  else if (masked == AMOTION_EVENT_ACTION_CANCEL)
-  {
-    for (uint32_t i = 0; i < event.pointerCount; ++i)
-    {
-      const int cancelPointerId = static_cast<int>(event.pointers[i].id);
-      const float cx = GameActivityPointerAxes_getX(&event.pointers[i]);
-      const float cy = GameActivityPointerAxes_getY(&event.pointers[i]);
-      const int pointerIndex = NormalizePointerIndex(cancelPointerId);
-      if (Application)
-      {
-        Application->RouteMouseButton(
-            static_cast<int>(MouseButton::Left), false, static_cast<int>(cx),
-            static_cast<int>(cy), cancelPointerId);
-      }
-      Touch.OnTouchUp(cancelPointerId, cx, cy, true);
-      UiPointerCapture[pointerIndex] = false;
-    }
-    Touch.ResetJoystick();
-    if (Application)
-    {
-      Application->ReleaseHudJoystickCapture();
-    }
-  }
+
   return true;
 }
 

@@ -1,0 +1,581 @@
+{
+  "schema": "s4-q01-producer-envelope.v1",
+  "status": "OPEN",
+  "scope": "Existing LIMIT-C1.Q01 only; records identified production ingress, not a new S0..S6 audit or proof all producer branches executed.",
+  "source_files": [
+    {
+      "path": "src/World/Core/World.cpp",
+      "sha256": "ca8c6c500ab756517184a21183d112900dde500618f145fc97ca17c96fc713e1"
+    },
+    {
+      "path": "src/World/Core/MarkRelitInstall.cpp",
+      "sha256": "918d08dda5311dc0608069381509c650de8a3e3499b9304b28fad052bb8b71b1"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "sha256": "e5e708403689415c4bc0f889155ad7f0c6cce9a6dadc34c21a300f9ffc1e7b07"
+    },
+    {
+      "path": "src/World/Streaming/WorldStreaming.cpp",
+      "sha256": "f681590aa9b433c0cf32b3072e12e470a43e361357e54be87f34dfca62628714"
+    },
+    {
+      "path": "src/World/Persistence/WorldPersistence.cpp",
+      "sha256": "35f59d69b6c168b38e713c04a6562d81ffe05dea1b53d5b48801a272eec77d0d"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "sha256": "90c302ba3cb992d1e5e5b2b745ba472ff958cb5ba172b12d10004cced354a70e"
+    }
+  ],
+  "identified_ingress_sites": [
+    {
+      "file": "src/World/Core/World.cpp",
+      "line": 9218,
+      "statement": "GetColumnFlowExecutor().Enqueue(key,\n                                            ColumnWorkKind::RelightThenMesh,\n                                            /*priority=*/80);"
+    },
+    {
+      "file": "src/World/Core/World.cpp",
+      "line": 13744,
+      "statement": "GetColumnFlowExecutor().Enqueue(col, ColumnWorkKind::FirstMesh,\n                                      /*priority=*/100);\n    }"
+    },
+    {
+      "file": "src/World/Core/World.cpp",
+      "line": 13799,
+      "statement": "GetColumnFlowExecutor().Enqueue(col, ColumnWorkKind::RelightThenMesh,\n                                      /*priority=*/80);\n      EnqueueVoidDarkColumnRelightNote(col);"
+    },
+    {
+      "file": "src/World/Core/World.cpp",
+      "line": 14035,
+      "statement": "GetColumnFlowExecutor().Enqueue(col, ColumnWorkKind::RelightThenMesh,\n                                      /*priority=*/80);\n      // OpenSky inject is a light delta — remesh via ColumnFlow (not direct"
+    },
+    {
+      "file": "src/World/Core/World.cpp",
+      "line": 14042,
+      "statement": "GetColumnFlowExecutor().Enqueue(col, ColumnWorkKind::FirstMesh,\n                                        /*priority=*/85);\n      }"
+    },
+    {
+      "file": "src/World/Core/World.cpp",
+      "line": 15598,
+      "statement": "GetColumnFlowExecutor().Enqueue(item);\n    }\n  }"
+    },
+    {
+      "file": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 565,
+      "statement": "GetColumnFlowExecutor().Enqueue(fm_col, ColumnWorkKind::FirstMesh,\n                                    /*priority=*/70);\n    ++PhysicsTelemetryData.MarkRelitEnqueueFirstMeshN;"
+    },
+    {
+      "file": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 1213,
+      "statement": "GetColumnFlowExecutor().Enqueue(key, ColumnWorkKind::FirstMesh,\n                                      /*priority=*/65);\n    }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 160,
+      "statement": "GetColumnFlowExecutor().Enqueue(item);\n}"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 826,
+      "statement": "exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),\n                     ColumnWorkKind::FirstMesh, 40 + admit_n);\n        note_column_flow_drain(4, admit_n);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 1584,
+      "statement": "exec.Enqueue(item);\n        }\n        if (allow_own && !stable_face_debt)"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 1637,
+      "statement": "exec.Enqueue(relight);\n            }\n            if (phys_telem.DarkFaceVoidNearN > 200 &&"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 1670,
+      "statement": "exec.Enqueue(item);\n            if (!age_drain_done)\n            {"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 1838,
+      "statement": "exec_uf.Enqueue(pin);\n        note_column_flow_drain(2, 1);\n      }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 1910,
+      "statement": "exec.Enqueue(pin);\n        SoftDeferEmptyOwned.insert(stuck);\n        SoftDeferEmptyAgeFrames[stuck] = 0;"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 1930,
+      "statement": "exec.Enqueue(pin);\n    SoftDeferEmptyOwned.insert(stuck);\n    note_column_flow_drain(2, 2);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 2056,
+      "statement": "exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),\n                 ColumnWorkKind::FirstMesh, 110);\n  }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 2119,
+      "statement": "GetColumnFlowExecutor().Enqueue(uf, ColumnWorkKind::FirstMesh, 120);\n    }\n  }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3288,
+      "statement": "exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),\n                 ColumnWorkKind::FirstMesh, 80);\n    // Audit16 R1: also ticket SoftDefer empty-stuck witness so rim holes get"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3297,
+      "statement": "exec.Enqueue(\n          glm::ivec2(pt_cu.SoftDeferEmptyStuckCx, pt_cu.SoftDeferEmptyStuckCz),\n          ColumnWorkKind::FirstMesh, 85);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3571,
+      "statement": "exec.Enqueue(focus_xz, ColumnWorkKind::RelightThenMesh, relight_prio);\n        }\n      }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3645,
+      "statement": "exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),\n                     ColumnWorkKind::FirstMesh, 80);\n      }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3655,
+      "statement": "exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),\n                   ColumnWorkKind::FirstMesh, 60);\n    }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3671,
+      "statement": "exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),\n                     ColumnWorkKind::FirstMesh, 40);\n        note_column_flow_drain(sticky_sync, 1);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3738,
+      "statement": "GetColumnFlowExecutor().Enqueue(glm::ivec2(hole.x, hole.z),\n                                        ColumnWorkKind::FirstMesh, 110);\n      }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3881,
+      "statement": "GetColumnFlowExecutor().Enqueue(glm::ivec2(coord.x, coord.z),\n                                              ColumnWorkKind::PromoteRelight,\n                                              100);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 3886,
+      "statement": "GetColumnFlowExecutor().Enqueue(glm::ivec2(coord.x, coord.z),\n                                            ColumnWorkKind::FirstMesh, 110);\n            mesh_service.MarkMissingSlicesDirtyPriority("
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4083,
+      "statement": "exec.Enqueue(glm::ivec2(hole.x, hole.z), ColumnWorkKind::FirstMesh,\n                       70 + ingress.first_mesh_admit * 10);\n        }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4094,
+      "statement": "exec.Enqueue(hole_xz, ColumnWorkKind::FirstMesh, 85);\n          }\n        }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4130,
+      "statement": "exec.Enqueue(glm::ivec2(hole.x, hole.z),\n                           ColumnWorkKind::FirstMesh, 75);\n            }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4151,
+      "statement": "exec.Enqueue(glm::ivec2(neighbor.x, neighbor.z),\n                                 ColumnWorkKind::FirstMesh, 65);\n                  }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4385,
+      "statement": "GetColumnFlowExecutor().Enqueue(glm::ivec2(hole.x, hole.z),\n                                      ColumnWorkKind::FirstMesh, 100);\n      note_column_flow_drain(1, 1);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4723,
+      "statement": "exec.Enqueue(escalate);\n          ++world.GetPhysicsTelemetryMutable().MissSlaKickN;\n        }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4736,
+      "statement": "exec.Enqueue(hole_work);\n        }\n        exec.RequestPromoteRelight(hole_col, /*priority=*/55);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4748,
+      "statement": "exec.Enqueue(hole);\n      }\n    }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4799,
+      "statement": "exec.Enqueue(tail_scan);\n      note_column_flow_drain(5, 4);\n    }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4811,
+      "statement": "exec.Enqueue(focus_scan);\n      FocusScanCd =\n          (far_rim_force_scan || adm.mode == MeshWorkAdmission::Mode::Normal)"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4874,
+      "statement": "exec.Enqueue(xfer);\n          }\n          return;"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4891,
+      "statement": "exec.Enqueue(miss_xz, ColumnWorkKind::RelightThenMesh,\n                           first_mesh_prio);\n            }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4909,
+      "statement": "exec.Enqueue(xfer);\n            }\n            return;"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4918,
+      "statement": "exec.Enqueue(miss_xz, ColumnWorkKind::FirstMesh, first_mesh_prio);\n        }\n        return;"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4935,
+      "statement": "exec.Enqueue(xfer);\n          }\n        }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4949,
+      "statement": "exec.Enqueue(xfer);\n      }\n      // Ticket-only without Dirty is incomplete ownership — transfer to Dirty."
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 4966,
+      "statement": "exec.Enqueue(xfer);\n      }\n    };"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5065,
+      "statement": "exec.Enqueue(owned);\n          }\n        }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5097,
+      "statement": "exec.Enqueue(renew);\n        }\n        // I9-D1: nh≤1 stuck miss — pin when age>60 frames without owner."
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5141,
+      "statement": "exec.Enqueue(pin);\n          }\n          if (queued_stuck || kicked_stuck)"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5165,
+      "statement": "exec.Enqueue(owned);\n          }\n        }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5222,
+      "statement": "exec.Enqueue(fm);\n              }\n            }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5268,
+      "statement": "exec.Enqueue(fm);\n              note_column_flow_drain(2, 1);\n            }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5288,
+      "statement": "exec.Enqueue(fm);\n              note_column_flow_drain(2, 1);\n              mesh_service.SetFmDirtyEnqueueReserve(1);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5353,
+      "statement": "exec.Enqueue(rim_pin);\n              note_column_flow_drain(2, 1);\n            }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5446,
+      "statement": "exec.Enqueue(heal_scan);\n          note_column_flow_drain(3, 3);\n        }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5464,
+      "statement": "exec.Enqueue(pin);\n          if (stop_tail_ownership_mode)\n          {"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5543,
+      "statement": "exec.Enqueue(focus_scan);\n    note_column_flow_drain(moving ? 2 : 3, moving ? 2 : 3);\n  }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 5640,
+      "statement": "GetColumnFlowExecutor().Enqueue(\n        glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),\n        ColumnWorkKind::FirstMesh, 105);"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 6408,
+      "statement": "exec.Enqueue(bump);\n      }\n      else if (!exec.Scheduler().ContainsColumn(col_xz))"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 6417,
+      "statement": "exec.Enqueue(fm);\n      }\n    };"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 6562,
+      "statement": "exec_stuck.Enqueue(fm);\n          }\n        }"
+    },
+    {
+      "file": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 6914,
+      "statement": "GetColumnFlowExecutor().Enqueue(key, ColumnWorkKind::RelightThenMesh,\n                                        /*priority=*/70);\n        if (GetColumnFlowExecutor().HasRepairTicket(key))"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 550,
+      "statement": "exec.Enqueue(fm);\n            }\n            else if (admit_far_dirty)"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 664,
+      "statement": "exec.Enqueue(relight);\n                if (world.PhysicsTelemetryData.DarkFaceVoidNearN > 200 ||\n                    world.PhysicsTelemetryData.FocusMissingMesh != 0)"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 689,
+      "statement": "exec.Enqueue(fm);\n              }\n            };"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 741,
+      "statement": "exec.Enqueue(fm);\n          }\n        }"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 2095,
+      "statement": "exec.Enqueue(relight);\n            flow_after = exec.Scheduler().Contains(\n                column, ColumnWorkKind::RelightThenMesh);"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 2138,
+      "statement": "exec.Enqueue(fm);\n        const bool flow_after =\n            exec.Scheduler().Contains(column, ColumnWorkKind::FirstMesh);"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 4724,
+      "statement": "exec.Enqueue(repair_xz, ColumnWorkKind::FirstMesh, 100);\n    }\n    else if (ingress.first_mesh_admit > 0)"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 4728,
+      "statement": "exec.Enqueue(repair_xz, ColumnWorkKind::FirstMesh, 80);\n    }\n    if (!rim_first_mesh_sla)"
+    },
+    {
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "line": 5155,
+      "statement": "exec.Enqueue(item);\n        }\n      }"
+    },
+    {
+      "file": "src/World/Persistence/WorldPersistence.cpp",
+      "line": 4669,
+      "statement": "GetColumnFlowExecutor().Enqueue(n, ColumnWorkKind::RelightThenMesh,\n                                          /*priority=*/50);\n          ++world.GetPhysicsTelemetryMutable().DiskLightRepairedN;"
+    },
+    {
+      "file": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 468,
+      "statement": "SchedulerState.Enqueue(item);\n  // Era17: do NOT arm last_dispatch at Enqueue — HasRepairTicket is Contains\n  // only. last_dispatch_frame_ remains enqueue cooldown after Dispatch."
+    },
+    {
+      "file": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 607,
+      "statement": "SchedulerState.Enqueue(work);\n    }\n    else"
+    },
+    {
+      "file": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 651,
+      "statement": "SchedulerState.Enqueue(retry);\n    }\n    break;"
+    },
+    {
+      "file": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 803,
+      "statement": "SchedulerState.Enqueue(item);\n  }\n  telemetry.ColumnFlowProbedN = std::max(telemetry.ColumnFlowProbedN, probed);"
+    },
+    {
+      "file": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 889,
+      "statement": "Enqueue(item);\n    // Phase 3: ticket → ColumnRecord.desired dual-write.\n    const ColumnTicketLevel ticket = TicketLevelForRing(0);"
+    }
+  ],
+  "findings": [
+    "Global live scheduler has no count cap; one entry/XZ and no tombstones limit amplification, not distinct-key count.",
+    "Dispatch and retry cooldown stores have separate source-composed bounds48 each; these do not bound live tickets or stage metadata.",
+    "Focus/radius and per-scan caps are not a global envelope: completion callbacks, persistence neighbours, repairs and retries feed the same scheduler.",
+    "Unload retirement occurs after save ACK; it cannot be treated as guaranteed immediate reclamation under save veto.",
+    "Non-Absent stage is written by focus truth sync, actual dispatch and lit-column promotion; current code also permits storing stage before residency."
+  ],
+  "remaining_steps": [
+    {
+      "id": "Q01.L1",
+      "action": "Central live admission contract",
+      "done_when": "Count/byte envelope declared before implementation; accepted same-key merge remains lossless at saturation. Refused distinct-key work has authoritative retained demand and guaranteed bounded re-admission. No one-shot completion obligation dropped.",
+      "files": [
+        "src/World/Streaming/ColumnFlowScheduler.h",
+        "src/World/Streaming/ColumnFlowScheduler.cpp",
+        "src/World/Streaming/ColumnFlowExecutor.cpp"
+      ],
+      "status": "OPEN",
+      "wip": "1024 admitted tickets; owned retained refusal and actual automatic readmission/current successor PASS. Both scheduler containers allocator-accounted: MSVC inline184+empty16512+128 per live ticket; measured full/peak147584 requested bytes. World-record retained demand cardinality remains Q01.L2 dependency; Q01 group not closed.",
+      "local_evidence": "build/desktop-msvc/s4-flow-intent-test-20261121.log",
+      "cursor_evidence": "build/desktop-msvc/s4-flow-intent-cursor-test-20261121.log",
+      "connection_build": "build/desktop-msvc/s4-flow-intent-connect-build-20261121.log",
+      "connection_test": "build/desktop-msvc/s4-flow-intent-connect-test-20261121.log",
+      "retirement_test": "build/desktop-msvc/s4-flow-intent-retire-test-20261121.log",
+      "owned_ingress_build": "build/desktop-msvc/s4-flow-owned-ingress-build-20261121.log",
+      "capacity_receipt": "build/desktop-msvc/s4-flow-cap-acceptance-20261121.json",
+      "allocator_evidence": "build/desktop-msvc/s4-scheduler-allocator-acceptance-20261121.json"
+    },
+    {
+      "id": "Q01.L2",
+      "action": "Stage ownership envelope",
+      "done_when": "Store only current-world live column projections, define numeric/producer-derived peak storage and release points including unload veto, absent, world retirement. Cache eviction must not falsely report readiness or suppress live repair.",
+      "status": "OPEN",
+      "wip": "World-owned stage/intent and allocator charge/release verified. Bounded old-interest retirement accepted: all8 live guards preserved,100 orphan records retired,max32 visits,fresh actual publication. No bound on live-owner cardinality yet; resident/save-veto and other queue envelopes remain dependencies. MSVC charge64+280*(N+1), excluding OS heap overhead.",
+      "partial_evidence": "build/desktop-msvc/s4-flow-stage-projection-acceptance-20261121.json",
+      "allocator_evidence": "build/desktop-msvc/s4-world-record-allocator-acceptance-20261121.json",
+      "interest_retirement_evidence": "build/desktop-msvc/s4-world-record-interest-acceptance-20261121.json",
+      "streamer_residency_evidence": "S4_02_Q01_RESIDENCY_ADMISSION_CERTIFICATE_2026_11_27.json",
+      "streamer_residency_scope": "Apply one residency threshold to cold streamer data, view, collision and prefetch ingress. It derives from the keep footprint with one-column advance headroom and the independent required-data footprint. Existing resident and accepted requests keep their paths. At saturation the unload scan continues from its cursor and receives an early bounded opportunity in the frame. The physical control preserves a failed column's edits and record, saves a later column despite the first veto, resumes the deferred load and then retries the failed save. A synchronous disk load refreshes cached completeness before its terrain is accepted.",
+      "streamer_residency_remaining": "The threshold applies to new streamer ingress. Already admitted generation and disk workers can still produce results. The whole-world proof still needs their output footprint, owner cardinality for cooperative loading and direct edits, relight and record-only owners, and registry and live-index composition during travel. Full S0-S6 acceptance remains open at 23 of 42 packages.",
+      "ready_disk_residency_evidence": "S4_02_Q01_READY_DISK_RESIDENCY_CERTIFICATE_2026_11_27.json",
+      "ready_disk_residency_scope": "The normal streaming tick limits a near-full ranked batch by remaining residency slots. At saturation the existing ready selector leaves live cold results on their credited completion owners. It selects resident slices and retires obsolete results as usual. Both preferred field input and ordinary ranking use the same filter. An all-blocked selection requests no backing. The Flat native control uses both signed slices, one remaining slot and two peers. It proves exact resumption and compares the normal scoped drain with an unrestricted drain placing a 51st column. Cooperative bootstrap and teardown retain their existing drain scopes.",
+      "ready_disk_residency_remaining": "Whole-world cardinality, generation footprints including cross-column output, cooperative loading and direct edits, record-only owners and the joined live index and registry remain open. Test resident-read progress when held cold reads use all physical I/O credits. Startup-only evidence leaves motion, outer-ring, cave, wet, visual and performance acceptance open. Full S0-S6 acceptance remains open at 23 of 42 packages.",
+      "resident_read_progress_evidence": "S4_02_Q01_RESIDENT_READ_PROGRESS_CERTIFICATE_2026_11_27.json",
+      "resident_read_progress_scope": "Physical slice scheduling and active and combined retry owner admission each leave the last slot available for resident terrain. The Release baseline keeps 256 cold slice results ready and applies zero resident slices at terrain capacity. The corrected Flat fixture keeps 255 cold credits, uses the existing 256th for the resident, and completes its full signed column before any cold publication. It preserves the original cold owner and subsequently installs the deferred streaming demand. The existing hard limits remain 256 physical reads, 32 concurrent column plans and 256 combined active plans and retry timers.",
+      "resident_read_progress_remaining": "Whole-world cardinality still needs procedural generation including cross-column writes, cooperative loading, direct edits, record-only owners and the live disk index and registry. The startup-only runs leave motion, outer-ring, cave, wet, visual and performance acceptance open. Full S0-S6 acceptance remains open at 23 of 42 packages.",
+      "generation_publication_evidence": "S4_02_Q01_GENERATION_PUBLICATION_RESIDENCY_CERTIFICATE_2026_11_27.json",
+      "generation_publication_scope": "Both normal and deadline-limited gameplay generation drains check physical output at terrain saturation. A ready buffer that writes a cold block, explicit light, light section or weather section keeps its owner. Existing-only peers can still apply. Whole results starting below the threshold preserve every cross-column write. With a fixed threshold T and a direct output horizon W, one such buffer can raise residency to T minus one plus W. Later adding buffers wait until residency falls below T. The control at full capacity adds four columns without the gate. The held exact successor publishes after space becomes available.",
+      "generation_publication_remaining": "Compose the numeric maximum output footprint for supported world data and the synchronous, cooperative, direct edit and record-only owners. The generation buffer budget can grow for a valid isolated job. Prove progress with every generation result owner occupied and join the disk index and registry. The supplementary route and startup evidence leave the full movement, outer-ring, cave, wet, visual and performance matrix open. Full S0-S6 acceptance remains open at 23 of 42 packages.",
+      "resident_generation_progress_evidence": "S4_02_Q01_RESIDENT_GENERATION_PROGRESS_CERTIFICATE_2026_11_27.json",
+      "resident_generation_progress_scope": "At terrain capacity a queued resident continuation can advance while all eight result owners are occupied. After ranking ready results the owner thread returns one blocked publication to its exact original request when no other result frees a slot. The request carries a cold destination witness and waits for that destination or room below the terrain threshold. The baseline commits zero resident results and retains all eight outputs. The corrected case progresses through the resident update, a same-cardinality neighbor transition and the originally waiting cold request. Immutable settings now travel with a returned result and the source census accounts for their shared ownership.",
+      "resident_generation_progress_remaining": "Derive the maximum supported direct generation footprint from the content and generators, compose synchronous, cooperative and direct edit sources, record-only state and the live disk index and registry. This case starts with an already registered resident request. Movement on this exact executable and the full outer-ring, cave, wet, visual and performance matrix remain open. Full S0-S6 acceptance remains open at 23 of 42 packages.",
+      "synchronous_generation_residency_evidence": "S4_02_Q01_SYNCHRONOUS_GENERATION_RESIDENCY_CERTIFICATE_2026_11_27.json",
+      "synchronous_generation_residency_scope": "The synchronous streamer checks current terrain residency between generated XZ samples. A deferred sample preserves its cursor. Flat and LegacyHash finish before feature stages and their synchronous terrain and fluid writes remain within one physical column. They can continue an already resident column at capacity. Rich modes defer before writing. A call starting below threshold T can cross it by one direct sample footprint W, yielding at most T minus one plus W from that source. The Release control at threshold 50 reaches 113 columns across 32 samples before the fix and reaches 51 after one sample with the fix. The two configured local worker modes each publish exactly one column in the native case.",
+      "synchronous_generation_residency_remaining": "Compose W for feature-capable generation from the supported content and stage write domains. Join cooperative generation, direct edits, record-only owners and the live disk index and registry. The current supplementary World_261 case leaves the full outer-ring, cave, wet, visual and performance matrix open. Full S0-S6 acceptance remains open at 23 of 42 packages.",
+      "generation_write_extents_evidence": "S4_02_Q01_FEATURE_WRITE_EXTENTS_CERTIFICATE_2026_11_27.json",
+      "generation_write_extents_scope": "The query joins the generator stage mask and resolved stage order with the same feature rules and strategy registry used by placement. It covers aligned local stages, signed prefab offset minus anchor and surface-water search, scatter, authored tree and shrub profiles, lava, fire and the separate synchronous and chunk ravine write domains. The rectangle is a conservative column bound for stable content and valid engine coordinates. An unmodeled strategy yields an unknown bound. The model counts direct terrain columns for one sample or one aligned worker result.",
+      "generation_write_extents_remaining": "Apply the bounds to cooperative startup generation and load, including disk input and overlap with other owners. Join direct edits, record-only owners and the live disk index and registry. The whole-world, outer-ring, cave, wet visual and performance acceptance matrix remains open at 23 of 42 packages.",
+      "cooperative_terrain_bounds_evidence": "S4_02_Q01_COOPERATIVE_TERRAIN_BOUNDS_CERTIFICATE_2026_11_27.json",
+      "cooperative_terrain_bounds_scope": "The legacy load scan holds one directory cursor across frames. The budget covers ignored entries, the completed scan sorts its candidates, and cancellation retires the cursor and path list. Loading retires the consumed list and keeps the candidate count for diagnostics. Each legacy candidate contributes at most one XZ. The startup spatial path covers its requested square. The cooperative generation domain projects its signed block patch directly and its aligned chunk patch through the supplied matching extents. The combined upper bound counts disk/generation rectangular overlap once and adds the count of legacy file candidates. The diagnostic preserves unknown extents. Native cases cover Flat sync and worker generation with the isolated direct mesh observer detached, actual legacy saved files with duplicate formats and both sync and async spatial disk loads. The wide fixture verifies projection using the previously proved prefab offsets. The result accounts for incoming terrain from these operations.",
+      "cooperative_terrain_bounds_remaining": "Join existing terrain at operation handoff and the remaining direct edits, record-only owners, live disk index and registry. The active legacy scan and file loads still scale with input files. Measure synchronous cooperative generation with the production mesh observer in the full performance scope. Verify the remaining whole-world, outer-ring, cave, wet visual and performance acceptance matrix. Full S0-S6 acceptance remains open at 23 of 42 packages.",
+      "direct_edit_residency_evidence": "S4_02_Q01_DIRECT_EDIT_RESIDENCY_CERTIFICATE_2026_11_27.json",
+      "direct_edit_residency_scope": "With active streaming, direct solid placement and direct replacement use the existing terrain threshold. A resident edit can write another vertical slice. The prefab holds its definition and counts unique cold XZ destinations of resolved, writable voxels before mutation when the simple voxel-count test cannot establish capacity. Refusal publishes no partial placement and leaves dirty state intact. An exact retry uses the newly available slots. Fluid placement still requires a loaded receiver. The test also exercises the nonstreamed admission path and the current limit when streaming resumes with pre-existing columns above it.",
+      "direct_edit_residency_remaining": "Join the pre-existing terrain handoff, deferred physics including cold material-reaction destinations, relight owners, record-only owners, the live disk index and registry. For modeled steady producers with fixed threshold T, previous resident count N0 and largest one-result generation write W, the induction bound is max(N0, T minus one plus max(1,W)). Prove the handoff and remaining producers before using it as a whole-world bound. Full S0-S6 acceptance remains open at 23 of 42 packages.",
+      "physics_material_residency_evidence": "S4_02_Q01_PHYSICS_MATERIAL_RESIDENCY_CERTIFICATE_2026_11_27.json",
+      "physics_material_residency_scope": "World block events and liquid updates publish applied material reactions through the same edit path. Water and lava materialize stone only in a known AIR voxel. At the configured 50-column limit a block event creates no cold contact columns. After loading one decoded AIR slice, the next block event changes exactly that slice and queues mesh and collision rebuilds. Visual rebuild dependencies add no save obligations. The ordinary unload save acknowledges the edit and a fresh disk read recovers the stone.",
+      "physics_material_residency_remaining": "Account for pre-existing terrain at the streaming handoff, deferred relight, record-only owners, the live disk index and registry. Verify fluid frontier wake on normal terrain arrival across the original routes. The isolated material fixture explicitly republishes the water block event after the disk read. Complete the original S0-S6 native, visual, performance and memory matrix. Package count remains 23 of 42.",
+      "disk_fluid_frontier_wake_evidence": "S4_02_Q01_DISK_FLUID_FRONTIER_WAKE_CERTIFICATE_2026_11_27.json",
+      "disk_fluid_frontier_wake_scope": "Both ordinary streamer disk routes queue existing signed terrain slices for deferred physics after successful load. Synchronous read recognizes a validated all-air frame. Deferred frontier work queues possible water and lava reactions independently of ordinary flow. With room in the gameplay frame, mesh debt allows one near section in the reduced budget. Entry keeps its prior first-paint priority. Horizontal flow wakes its eligible receiver within the same section enqueue budget. At cy=-3 a normal streaming tick and physics tick resume water into a loaded geometry receiver or form stone in decoded AIR. Each of four cases serves one signed seed and records the changed section for saving without creating a separate terrain column.",
+      "disk_fluid_frontier_wake_remaining": "The fixture uses reachable, sparse horizontal contact cells and the real frame-budgeted consumer. Dense or covered fronts, vertical seams, sustained queue pressure and the cooperative startup loader remain separate verification. The memory and residency composition for startup handoff, deferred relight, record-only owners, disk index and registry remains open. Original S0-S6 acceptance stays at 23 of 42 packages.",
+      "disk_fluid_section_faces_evidence": "S4_02_Q01_DISK_FLUID_SECTION_FACES_CERTIFICATE_2026_11_27.json",
+      "disk_fluid_section_faces_scope": "For an accepted terrain section, discover fluid candidates in its complete resident volume and on the facing layers of all six neighboring sections. Current stored blocks and a single catalog snapshot define eligibility. With 16-cube sections the maximum is 5632 block positions before the existing event admission budget. No additional persistent scan storage is introduced. Both regular disk routes resume covered horizontal flow, covered water and lava contact and downward flow from section -2 to -3. Each changed receiver is marked for saving, and resident column count is unchanged.",
+      "disk_fluid_section_faces_remaining": "The native fixtures exercise sparse real seams and the supported signed height profile. At the per-section enqueue budget the current scanner still stops. Retain and resume dense frontier work and prove retirement and admission under sustained load. The cooperative startup loader, memory composition at streaming handoff, deferred relight, record-only owners, disk index and registry remain open. Complete the original S0-S6 acceptance matrix. Package count remains 23 of 42.",
+      "fluid_seed_continuation_evidence": "S4_02_Q01_FLUID_SEED_CONTINUATION_CERTIFICATE_2026_11_27.json",
+      "fluid_seed_continuation_scope": "A section seed with a cell and action cursor retains ownership when a per-frame budget or an eligible physics queue slot is exhausted. Each section has one active entry. Later arrivals coalesce and can request a new pass, and incomplete entries move behind the other entries in the same lane. A disk section under pressure reaches all 49 independent receivers while the fluid queue admits at most three cells. Existing retry records keep their unserved suffix when the fluid queue refills. The exact nine-cell control drains in order through that cap.",
+      "fluid_seed_continuation_remaining": "The evidence covers a near seed under controlled pressure and the existing sparse disk seams. Verify multiple concurrent near and far sections, changes during a scan, unload with a retained cursor, and downstream block queue eviction. Compose the streaming handoff and the live section key and queue allocation maxima with relight, record-only owners, the disk index and the registry. The original S0-S6 acceptance matrix stays open at 23 of 42 packages.",
+      "fluid_seed_lifecycle_evidence": "S4_02_Q01_FLUID_SEED_LIFECYCLE_CERTIFICATE_2026_11_27.json",
+      "fluid_seed_lifecycle_scope": "A repeated terrain arrival coalesces into the started section record and runs the changed prefix after the original suffix. A read veto preserves the exact cursor. Successful unload removes it, then normal disk reload starts at zero under a new section incarnation. When the existing idle gate grants both lanes a budget, the production drain carries a deferred far turn across full queues and returns priority to near when far submits work or finishes. Both the normal and fixed-priority controls run the same bounded production drain with actual saved sections and actual block physics at the admission boundary.",
+      "fluid_seed_lifecycle_remaining": "Promotion from an actively rendering near backlog is still governed by the existing idle policy. Whole-workload motion/render budgets, downstream block queue eviction, and streaming handoff residency, allocation ceilings, relight, record-only owners, disk index and registry remain open. Original S0-S6 acceptance stays at 23 of 42 packages.",
+      "terrain_handoff_evidence": "S4_02_Q01_TERRAIN_HANDOFF_CERTIFICATE_2026_11_27.json",
+      "matched_phase_memory_evidence": "S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json",
+      "mesh_publication_overlap_evidence": "S4_02_Q01_E12_MESH_PUBLICATION_OVERLAP_CERTIFICATE_2026_11_28.json",
+      "mesh_publication_overlap_scope": "Five allocation-refusal prefixes retain the original geometry candidate and its obligation. The same candidate is admitted and retired after refusal ends. OpenGL observes a packed predecessor and waiting CPU successor with an 8016-byte light volume that retires at publication. In World_261 the Full queue reaches 32 waiting sections at cooperative completion. Two moving observations each retain two predecessors with waiting successors. The Flat and Full sample sets reconcile aliases with the live world and preserve packed staging charges. All 16 selected Release checks pass. Full travels 19 chunks without relocation, verifies 24 captures and shuts down normally.",
+      "mesh_publication_overlap_remaining": "Keep a durable caller-side owner across continuing allocation refusal and verify the exact successor, mesh and dependency handoffs. Include renderer and worker-held copies, driver-retained allocations, generation, active and returned codec data, service and allocator costs. Preserve the original complete S0–S6 matrix.",
+      "matched_phase_memory_scope": "World_261 provides 3 Flat startup samples and 10 Full startup, motion and save samples. Independent checks reconcile the named engine subtotal, Windows commit and address space, registered stack pages and WDDM segment readings for the same process. A moving frame has 24 write credits and two resident save holds. Fifteen selected Release tests pass. Full travels 19 chunks without relocation, verifies 24 captures and shuts down normally.",
+      "matched_phase_memory_remaining": "Bound the overlap of current and predecessor fields and mesh publications, live generation and mesh payloads, active and returned codec data, and service and allocator memory. Verify exact successor under pressure and subsequent mesh and dependency handoffs. Preserve the complete original S0-S6 acceptance matrix.",
+      "terrain_handoff_scope": "Normal saved World_261 startup visits 121 spatial positions. Both profiles hold 109 physical columns at cooperative completion. Flat enters gameplay with 109. Full reaches 185 during application GPU warmup and enters gameplay with 185. The active gameplay admission thresholds sampled at the handoff are 458 and 514.",
+      "terrain_handoff_remaining": "Account for the additional warmup producer output in the supported startup domain. Compose that bound with the other physical terrain, relight, record-only, live disk index and registry owners under travel. The sampled thresholds and observed starting counts apply to these runs.",
+      "block_queue_pressure_evidence": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
+      "block_queue_pressure_scope": "The five Release controls cover duplicate admission, soft refusal, same-distance priority and local age, zero capacity, and a smaller positive capacity with live backlog. Genuine admission at capacity replaces one event using the existing event slot and deduplication node. A linear victim scan and heap rebuild use the queue's backing in place.",
+      "block_queue_pressure_remaining": "Carry genuinely displaced work to an identifiable current-world owner and verify processing after pressure clears or retirement with the section. Keep the original producer allocation and workload acceptance open.",
+      "block_displacement_evidence": "S4_02_Q01_BLOCK_DISPLACEMENT_CERTIFICATE_2026_11_27.json",
+      "block_displacement_scope": "The pending cell state is retained before a genuine heap replacement or after initial capacity refusal. Each current loaded section owns at most one 5832-bit mask for its cells and one-face boundary requests. Active and deferred consumers share the frame budget. Removal retires the record and the incarnation gates active effects. Native material work resumes during saturation and survives a zero-capacity pause in a fresh incarnation.",
+      "block_displacement_remaining": "Verify falling checks, cold boundary and unload-veto ownership during pressure. Join section and active heap high-water, producer lifetime and full traversal cost with the remaining world bounds.",
+      "block_boundaries_evidence": "S4_02_Q01_BLOCK_BOUNDARIES_CERTIFICATE_2026_11_27.json",
+      "block_boundaries_scope": "One displaced falling check survives zero falling quota and moves sand across the Y=-2 to Y=-3 section boundary at resume. Both sections keep save ownership. One cold X face retains material work under a pending-save unload veto and runs outside the falling radius. The cold neighbor remains unloaded and the saved reaction survives a cold read. The retained record has one pending mask and one falling-only mask, each 5832 bits before container overhead.",
+      "block_boundaries_remaining": "Join event and record backing with the maximum live section domain, entry warmup, relight, record-only, disk index and registry. Test broader boundary owners and multi-section movement in the original workload matrix.",
+      "relight_column_owners_evidence": "S4_02_Q08_COLUMN_OWNERS_CERTIFICATE_2026_11_27.json",
+      "relight_column_owners_scope": "Block-space aliases share one FIFO key per terrain XZ column and accumulate the signed band. The last finalize timestamp lives inline on pending light coverage. Cancellation and scheduling reset clear the timestamp while preserving incomplete coverage. Completion and world replacement retire the relevant owners.",
+      "relight_column_owners_remaining": "Bound repair-scan entries and deferred relight owners under continuous ingress and retirement, then join their backing and record-only domains with the remaining producer and workload bounds.",
+      "relight_repair_scan_evidence": "S4_02_Q08_REPAIR_SCAN_CERTIFICATE_2026_11_27.json",
+      "relight_repair_scan_scope": "Each pending light range owns one scan node until retirement. A scan visit rotates the node without allocation. After retiring 96 temporary ranges, one node remains for the surviving range. A newly ready range is admitted in one pass and actual light completion removes its node. A second proof installed through the lighting pipeline lets the scanner retire its own node with no new admission.",
+      "relight_repair_scan_remaining": "Bound live pending ranges and their section backing along with deferred relight and record-only owners. Compose these with startup, physics, index and registry backing. Verify the original movement and full workload matrix.",
+      "relight_deferred_transfer_evidence": "S4_02_Q08_DEFERRED_TRANSFER_CERTIFICATE_2026_11_27.json",
+      "relight_deferred_transfer_scope": "Deferred work joins its full signed band to a queued successor before retirement. A same-pass FIFO victim receives a new deferred record that survives the pass. The production discovery window bounds candidate visits or coordinate lookups and scratch keys to 81, independent of the outside backlog. The actual unload path holds the owner at a save veto and retires it when terrain leaves. World replacement retires the old backlog.",
+      "relight_deferred_transfer_remaining": "Join per-column deferred storage with the maximum live owner domain, including record-only and boundary producers. Preserve independent unfinished ranges after settlement. Compose runtime backing with startup, physics, disk index and registry, then verify movement and the original workload matrix.",
+      "relight_independent_band_settlement_evidence": "S4_02_Q08_INDEPENDENT_BANDS_CERTIFICATE_2026_11_27.json",
+      "relight_independent_band_settlement_scope": "Physical lower-band proof clears its pending-range and scan ownership while the upper boundary request keeps its deferred entry and exact marker. Direct and FIFO lower calculations exercise the same reconciliation. Upper service transfers the interval and the Full CPU consumer retires it after coverage. No new retained container is required.",
+      "relight_independent_band_settlement_remaining": "Prove retirement of deferred, boundary and record-only keys outside retention without resident terrain or active I/O, generation or relight ownership. Compose the live domain with pending section, Full warmup, physics, disk index and registry backing and the original workload matrix.",
+      "relight_deferred_interest_evidence": "S4_02_Q08_DEFERRED_INTEREST_CERTIFICATE_2026_11_27.json",
+      "relight_deferred_interest_scope": "An ordered deferred map supplies a cursor and at most 32 keys per pass in the same vector used by record retirement. The live node count matches deferred key count. Outside-interest deferred entries and associated markers retire once current terrain, I/O, generation, and other light owners are gone. Current terrain AIR and late reentry retain their existing semantics.",
+      "relight_deferred_interest_remaining": "Derive joined live counts for resident and geometry-free owners and for any boundary or FIFO state outside the deferred domain. Measure the composed backing during movement and join it with Full warmup, physics, disk index and registry. Retain the original workload matrix.",
+      "relight_marker_interest_evidence": "S4_02_Q08_MARKER_INTEREST_CERTIFICATE_2026_11_27.json",
+      "relight_marker_interest_scope": "Marker maps keep ordered keyed nodes and one cursor each. Together they visit at most 32 keys per streaming pass and use the existing scratch vector. Unowned marker-only keys retire beyond the retention radius even without a column record. Current terrain, I/O, worker and queue owners preserve their markers.",
+      "relight_marker_interest_remaining": "Bound executable FIFO and record-only domains including keys without terrain, measure the same live ownership terms and frame costs during motion, and compose them with Full warmup, physics, disk index and registry. Retain the original workload matrix.",
+      "relight_fifo_terrain_evidence": "S4_02_Q08_FIFO_TERRAIN_CERTIFICATE_2026_11_27.json",
+      "relight_fifo_terrain_scope": "Select up to 64 keys in each existing lane. Known demanded AIR or resident terrain permits capture. Current ownership retains a missing-data waiter. Stale FIFO fronts retire with their markers without a second queue traversal. FramePerf reports the simultaneous current FIFO, record, marker and terrain counts in moving samples.",
+      "relight_fifo_terrain_remaining": "Derive numeric maxima for the full priority FIFO, coordinate-vector requests from player edits, pending range storage, and record-only ownership. Compose warmup, physics, disk index, registry and the full motion, visual, performance and memory workload.",
+      "player_edit_queue_evidence": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
+      "player_edit_queue_scope": "The dormant queue has no game ingress and is removed. Retained request/vector entries for that lane are zero. Real place and break settle current light inline and the diagnostic full relight remains executable.",
+      "player_edit_queue_remaining": "Bound synchronous edit scratch and live terrain FIFO, pending range sections and geometry-free record ownership in the joined workload."
+    },
+    {
+      "id": "Q01.L3",
+      "action": "Saturation and current successor acceptance",
+      "returned_mesh_refusal_evidence": "S4_02_Q01_L3_RETURNED_MESH_REFUSAL_CERTIFICATE_2026_11_28.json",
+      "returned_mesh_refusal_scope": "Two physical CPU worker completions keep their original result credits through four persistent allocation refusals during owner-thread delivery. Same-source recovery publishes both results without recapture. Explicit eviction refunds the head and the original following result publishes. The returned FIFO prefix is bounded by 32 and is measured separately from the worker ring. Sixteen selected Release checks and the required Flat and Full gates pass. Full travels 19 chunks without relocation and verifies 24 captures.",
+      "returned_mesh_refusal_remaining": "Verify the same refusal and ownership contract for synchronous and packed-GPU results and dependency handoffs. Preserve original renderer, worker, platform, visual, performance and native coverage.",
+      "packed_delivery_refusal_evidence": "S4_02_Q01_L3_PACKED_DELIVERY_REFUSAL_CERTIFICATE_2026_11_28.json",
+      "packed_delivery_refusal_scope": "The Release OpenGL control keeps the original staging slot, all six quad records and both credits through four owner-thread allocation refusals in each of three modes. Recovery publishes the same slot. Explicit eviction and world-epoch expiry release the exact original slot. The stale owner transfers current demand to Dirty. Sixteen selected Release checks and the required World_261 Flat and Full gates pass. Full traverses 19 chunks without relocation and verifies 24 captures.",
+      "packed_delivery_refusal_remaining": "Verify the synchronous mesh result and subsequent dependency handoffs under continuing refusal. Retain the original renderer, worker, platform, visual, performance and native coverage.",
+      "ready_field_handoff_evidence": "S4_02_Q01_L3_READY_FIELD_HANDOFF_CERTIFICATE_2026_11_28.json",
+      "ready_field_handoff_scope": "The Release controls preserve original CPU backing and packed staging generation and bytes through four actual allocation refusals per mode after a current field becomes ready. Recovery publishes the exact candidate, eviction refunds the result credit, and CPU eviction from the callback suppresses publication. All 18 selected checks pass. World_261 Flat and Full runtime, startup and normal shutdown pass. The Full route travels 19 chunks, records zero external camera assignments and confirms 24 captures.",
+      "ready_field_handoff_remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix.",
+      "synchronous_delivery_refusal_evidence": "S4_02_Q01_L3_SYNCHRONOUS_DELIVERY_REFUSAL_CERTIFICATE_2026_11_28.json",
+      "synchronous_delivery_refusal_scope": "The Release fixture preserves the same in-memory vertex backing through four owner-thread allocation refusals after one completed synchronous physical CPU build in each mode. Its pending delivery holds 7600 bytes. A regular tick publishes the exact geometry after recovery. Eviction retires the pending result with no publication. All 16 selected Release checks and the World_261 Flat gates pass. Full startup and normal shutdown pass. The Full route fails after 95 external camera position assignments. Inspection verifies 18 of 24 captures.",
+      "synchronous_delivery_refusal_remaining": "Identify the external camera assignments and incomplete inspection receipts in Full. Verify the exact CPU and packed handoff when a dependency becomes ready and allocation remains refused. Retain synchronous input and pre-completion bounds, baked and legacy coverage, and the complete worker, platform, visual, performance and native criteria.",
+      "done_when": "At capacity, existing demand coalesces; refused new demand remains discoverable; release one owner and finish exact successor without manual ingress. Verify two signed slices, expiry, neighbour isolation and world retirement once on final source. Record source/EXE/config and retain overall UNTESTED.",
+      "status": "OPEN",
+      "partial_evidence": "build/desktop-msvc/s4-flow-cap-acceptance-20261121.json"
+    }
+  ],
+  "next_action": "LIMIT-C1.Q04 retry history coalescing/keyed retirement; then existing independent LIMIT subgroups. Q01.L2 depends on live producer envelopes listed here; preserve outstanding closure requirement.",
+  "verified_one_shot_paths": [
+    {
+      "file": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 565,
+      "finding": "plan.enqueue_first_mesh issues void Enqueue after relight completion; local branch does not inspect acceptance or register a rejection retry."
+    },
+    {
+      "file": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 1213,
+      "finding": "relit band seam path issues FirstMesh only if not already queued; local branch does not inspect capacity refusal."
+    },
+    {
+      "file": "src/World/Persistence/WorldPersistence.cpp",
+      "line": 4669,
+      "finding": "trusted-disk seam repair selects at most one incomplete cardinal neighbour and breaks immediately after void Enqueue; global refusal would lose this local one-shot notification."
+    }
+  ],
+  "implementation_constraint": "Capacity refusal must first preserve intent in an existing authoritative current-world record and bounded re-admission path. An additional uncapped overflow queue is not an acceptable memory bound. Accepted requests may not be evicted to make room.",
+  "cardinality_dependencies": {
+    "status": "OPEN",
+    "reason": "No finite global record cap follows from current code: resident/save-veto owners are protected; input admission is not globally limited by MaxResidentChunks, which only caps free-list pool. Bounded32 visits retires history but does not bound arbitrarily larger distinct-key ingress.",
+    "required_before_closure": [
+      "Q09 requested/active/ready generation admission envelope",
+      "Q10 load/save/flag admission and save-veto backpressure retaining dirty data",
+      "Q08 live light obligations and pending-band envelope",
+      "Q02/Q11/Q12 distinct resident/interest producer envelopes",
+      "Ingress-orphan lifetime/rate proof, including no-streaming and quiesce paths"
+    ],
+    "execution": "Continue existing LIMIT subgroups with exact partial receipts; return to Q01.L2 after upstream admission envelopes. Do not mark Q01 REUSE or COMPLETE."
+  }
+}

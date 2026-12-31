@@ -1,13 +1,18 @@
+#include "Audio/ItemAudio.h"
 #include "Creatures/Influence/InfluenceApplier.h"
+#include "Audio/AudioApi.h"
 #include "Creatures/Core/Creature.h"
+#include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Influence/InfluenceEvent.h"
 #include "Creatures/Influence/StatusEffectSystem.h"
 #include "Creatures/Stats/CreatureVitalsSystem.h"
+#include "Game/Economy/ResourceEconomy.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Game/ModePolicy.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ToolCapabilities.h"
 #include "World/Core/World.h"
+#include "World/Items/WorldItemSystem.h"
 #include <algorithm>
 #include <cmath>
 #include <optional>
@@ -28,8 +33,8 @@ std::mt19937 &ApplierRng()
 }
 
 // Survival combat: wear a random equipped armor piece on a damaging hit.
-void ApplyArmorWearForHit(UWorld &world, UCreature &target,
-                          WorldGameMode mode, float amount)
+void ApplyArmorWearForHit(UWorld &world, UCreature &target, WorldGameMode mode,
+                          float amount)
 {
   if (ModePolicy::AllowsCombatDamage(mode) &&
       ModePolicy::AllowsToolWear(mode, world.GetDifficulty()))
@@ -39,7 +44,7 @@ void ApplyArmorWearForHit(UWorld &world, UCreature &target,
     if (items)
     {
       std::vector<size_t> worn;
-      for (size_t slot = 0; slot < 6; ++slot)
+      for (size_t slot = 0; slot < UCreatureInventory::kArmorSlotCount; ++slot)
       {
         const InventoryEntryRef &e = inv.GetEquippedArmor(slot);
         if (!e.empty && !e.broken && e.kind == InventoryEntryKind::Item)
@@ -49,21 +54,16 @@ void ApplyArmorWearForHit(UWorld &world, UCreature &target,
       }
       if (!worn.empty())
       {
-        const size_t pick =
-            worn[std::uniform_int_distribution<size_t>{
-                0, worn.size() - 1}(ApplierRng())];
+        const size_t pick = worn[std::uniform_int_distribution<size_t>{
+            0, worn.size() - 1}(ApplierRng())];
         InventoryEntryRef armor = inv.GetEquippedArmor(pick);
         if (const ItemDefinition *def = items->Get(armor.Id))
         {
           const float armorWear = 0.01f * amount;
-          if (ApplyItemWear(armor, *def, armorWear, true))
-          {
-            inv.UnequipArmor(pick, *items);
-          }
-          else
-          {
-            inv.EquipArmor(pick, armor, *items);
-          }
+          if (BreaksOnWear(inv.GetEquippedArmor(pick), [&] {
+                inv.WearArmor(pick, armorWear, *items);
+              }))
+            PostBreakAudio(target, armor.Id);
         }
       }
     }
@@ -105,19 +105,16 @@ void ApplyShieldWearForBlock(UWorld &world, UCreature &target,
     uses = 100;
   }
   const float shieldWear = 1.f / static_cast<float>(uses);
-  if (ApplyItemWear(off, *shield, shieldWear, true))
-  {
-    inv.UnequipOffhand(*items);
-  }
-  else
-  {
-    inv.EquipOffhand(off, *items);
-  }
+  if (BreaksOnWear(inv.GetEquippedOffhand(), [&] {
+        inv.WearOffhand(shieldWear, *items);
+      }))
+    PostBreakAudio(target, off.Id);
 }
 
 /// Consume one arrow from storage, then hotbar slots (negative storage
 /// counts are unlimited creative stock).
-void ConsumeRangedAmmo(UWorld &world, UCreature &source, const std::string &capabilityId)
+void ConsumeRangedAmmo(UWorld &world, UCreature &source,
+                       const std::string &capabilityId)
 {
   const UItemDefinitionStorage *items = world.GetItemDefinitionStorage();
   if (!items)
@@ -129,44 +126,9 @@ void ConsumeRangedAmmo(UWorld &world, UCreature &source, const std::string &capa
   {
     return;
   }
-  auto &storage = source.GetInventory().GetStorageMutable();
-  const auto it = storage.find(bow->Ranged.AmmoId);
-  if (it != storage.end() && it->second < 0)
-  {
-    // Unlimited creative stock.
-    return;
-  }
-  if (it != storage.end() && it->second > 0)
-  {
-    --it->second;
-    if (it->second <= 0)
-    {
-      storage.erase(it);
-    }
-    return;
-  }
-  auto &hotbars = source.GetInventory().GetHotbarsMutable();
-  for (auto &bar : hotbars)
-  {
-    for (auto &slot : bar.slots)
-    {
-      if (slot.entry.empty || slot.entry.kind != InventoryEntryKind::Item ||
-          slot.entry.Id != bow->Ranged.AmmoId)
-      {
-        continue;
-      }
-      if (slot.entry.count > 1)
-      {
-        --slot.entry.count;
-      }
-      else
-      {
-        slot.entry = InventoryEntryRef{};
-        slot.empty = true;
-      }
-      return;
-    }
-  }
+  (void)ResourceEconomyService::ConsumeUnits(
+      world.GetGameMode(), source.GetInventory(), InventoryEntryKind::Item,
+      bow->Ranged.AmmoId, 1);
 }
 
 void ApplyMeleeToolWear(UWorld &world, UCreature &source,
@@ -194,13 +156,69 @@ void ApplyMeleeToolWear(UWorld &world, UCreature &source,
   const float wear_delta = 1.f / static_cast<float>(cap.PunchAttackUses);
   const bool wear_on =
       IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty());
-  if (ApplyItemWear(*active, *def, wear_delta, wear_on))
-  {
-    // Slot cleared (destroy).
-  }
+  if (BreaksOnWear(*active, [&] {
+        ApplyItemWear(*active, *def, wear_delta, wear_on);
+      }))
+    PostBreakAudio(source, def->Id);
 }
 
 } // namespace
+
+void InfluenceApplier::ApplyImpact(UWorld &world, uint64_t id, uint64_t thrower,
+                                   float damage, glm::vec3 hitFrom,
+                                   std::optional<InventoryDomain> domain)
+{
+  UWorldItemSystem::DamageScope damageScope(world.GetItemSystem(), domain);
+  auto *target = world.GetCreature(id);
+  if (!target || damage <= 0.f)
+    return;
+  const auto armor = target->GetArmorGroups();
+  if (armor.IsImmortal())
+    return;
+  damage *= std::clamp(armor.Get("fleshy") / 100.f, 0.f, 2.f);
+  const auto &off = target->GetInventory().GetEquippedOffhand();
+  const auto *items = world.GetItemDefinitionStorage();
+  const auto *shield = !off.empty && items ? items->Get(off.Id) : nullptr;
+  if (target->CarryHandCount == 0 && target->BowCharge <= 0 && shield &&
+      shield->Block.Enabled && !off.broken)
+  {
+    auto direction = hitFrom - target->GetBodyOrigin();
+    direction.y = 0;
+    const auto forward = glm::vec3(std::sin(glm::radians(target->GetYaw())), 0,
+                                   std::cos(glm::radians(target->GetYaw())));
+    bool frontal = glm::length(direction) > .001f &&
+                   glm::dot(glm::normalize(direction), forward) >=
+                       std::cos(glm::radians(shield->Block.AngleDeg * .5f));
+    if (frontal && target->IsBlocking())
+    {
+      damage *= shield->Block.DamageMul;
+      ApplyShieldWearForBlock(world, *target, world.GetGameMode());
+    }
+    else
+      damage *= shield->Block.PassiveDamageMul;
+  }
+  const auto position = target->GetBodyOrigin();
+  InfluenceEvent impact;
+  impact.Kind = InfluenceEventKind::Applied;
+  impact.SourceId = thrower;
+  impact.CapabilityId = "physical_impact";
+  impact.Channel = InfluenceChannel::Melee;
+  impact.SourcePos = hitFrom;
+  impact.TargetPos = position;
+  impact.TargetIds.push_back(id);
+  impact.DamageDealt = damage;
+  impact.Effects.Target.FlashStrength = .6f;
+  impact.Effects.Target.DurationSec = .2f;
+  InfluenceEvents::Emit(impact);
+  if (CreatureVitalsSystem::ApplyDamage(
+          world, *target, damage, world.GetGameMode(), "influence", thrower))
+  {
+    world.NoteCreatureKilled(thrower, *target);
+    world.RemoveCreature(id);
+    return;
+  }
+  ApplyArmorWearForHit(world, *target, world.GetGameMode(), damage);
+}
 
 InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
                                              InfluencePrediction &pred,
@@ -258,6 +276,15 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
       progress_ev.SourcePos = pred.SourcePos;
       progress_ev.TargetPos = glm::vec3(pred.DigBlockPos);
       InfluenceEvents::Emit(progress_ev);
+      // Dig hit on the block surface, synced to the progress tick.
+      UAudioEvent audio;
+      audio.Kind = AudioEventKind::DigHit;
+      audio.X = progress_ev.TargetPos.x + 0.5f;
+      audio.Y = progress_ev.TargetPos.y + 0.5f;
+      audio.Z = progress_ev.TargetPos.z + 0.5f;
+      audio.MaterialId = world.ResolveAudioMaterialAt(pred.DigBlockPos);
+      audio.EntityId = static_cast<std::uint32_t>(pred.SourceId);
+      UAudioApi::Post(audio);
       result.Applied = true;
       return result;
     }
@@ -283,10 +310,27 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
 
   if (pred.Capability.Channel == InfluenceChannel::Use && pred.UseSelf)
   {
+    if (const auto *defs = world.GetItemDefinitionStorage())
+      if (const auto *def = defs->Get(pred.UseItemId);
+          def && def->Use.Interaction == "container" &&
+          !source->GetInventory().IsCreative())
+      {
+        auto *active = source->GetInventory().GetActiveEntryRef();
+        if (!active || active->Id != pred.UseItemId ||
+            active->contentsId != "water" || active->contentsUnits <= 0)
+          return result;
+        if (--active->contentsUnits == 0)
+          active->contentsId.clear();
+      }
+    if (pred.UseConsumes && !ResourceEconomyService::ConsumeUnits(
+                                mode, source->GetInventory(),
+                                InventoryEntryKind::Item, pred.UseItemId, 1))
+      return result;
     CreatureVitals &v = source->GetVitals();
     if (pred.UseSatietyDelta != 0.f)
     {
-      v.satiety = std::clamp(v.satiety + pred.UseSatietyDelta, 0.f, v.maxSatiety);
+      v.satiety =
+          std::clamp(v.satiety + pred.UseSatietyDelta, 0.f, v.maxSatiety);
     }
     if (pred.UseThirstDelta != 0.f)
     {
@@ -298,35 +342,6 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
     }
     v.ClampCurrents();
 
-    // Consume one from storage and active hotbar if present.
-    auto &storage = source->GetInventory().GetStorageMutable();
-    const auto it = storage.find(pred.UseItemId);
-    if (it != storage.end() && it->second > 0)
-    {
-      --it->second;
-      if (it->second <= 0)
-      {
-        storage.erase(it);
-      }
-    }
-    if (InventoryEntryRef *active = source->GetInventory().GetActiveEntryRef())
-    {
-      if (!active->empty && active->kind == InventoryEntryKind::Item &&
-          active->Id == pred.UseItemId)
-      {
-        if (active->count > 1)
-        {
-          --active->count;
-        }
-        else
-        {
-          const size_t bar = source->GetInventory().GetActiveBarIndex();
-          const size_t slot = source->GetInventory().GetActiveSlotIndex();
-          source->GetInventory().ClearHotbarSlot(bar, slot);
-        }
-      }
-    }
-
     source->ResetInfluenceCooldown();
     InfluenceEvent ev;
     ev.Kind = InfluenceEventKind::Applied;
@@ -337,6 +352,16 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
     ev.TargetPos = pred.SourcePos;
     ev.Effects = pred.Capability.Effects;
     InfluenceEvents::Emit(ev);
+    // Eat/drink feedback right at the consume moment.
+    UAudioEvent audio;
+    audio.Kind = (pred.UseItemId == "waterskin" || pred.UseItemId == "bucket" ||
+                  (pred.UseThirstDelta > 0 && pred.UseSatietyDelta <= 0))
+                     ? AudioEventKind::Drink : AudioEventKind::Eat;
+    audio.X = pred.SourcePos.x;
+    audio.Y = pred.SourcePos.y;
+    audio.Z = pred.SourcePos.z;
+    audio.EntityId = static_cast<std::uint32_t>(pred.SourceId);
+    UAudioApi::Post(audio);
     result.Applied = true;
     return result;
   }
@@ -345,10 +370,9 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
   {
     CreatureVitals &av = source->GetVitals();
     const float endMul =
-        1.f /
-        std::max(0.5f,
-                 0.5f + static_cast<float>(source->GetAttributes().endurance) /
-                            20.f);
+        1.f / std::max(0.5f, 0.5f + static_cast<float>(
+                                        source->GetAttributes().endurance) /
+                                        20.f);
     av.fatigue =
         std::min(av.maxFatigue, av.fatigue + pred.SourceFatigueDelta * endMul);
     av.ClampCurrents();
@@ -372,6 +396,7 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
                                             "influence", pred.SourceId))
       {
         result.AnyTargetRemoved = true;
+        world.NoteCreatureKilled(pred.SourceId, *target);
         world.RemoveCreature(delta.TargetId);
         continue;
       }
@@ -415,6 +440,41 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
     ev.TargetIds.push_back(t.TargetId);
   }
   InfluenceEvents::Emit(ev);
+  if ((pred.Capability.Channel == InfluenceChannel::Melee ||
+       pred.Capability.Channel == InfluenceChannel::Ranged) &&
+      !source->IsPlayerCharacter())
+  {
+    UAudioEvent call;
+    call.Kind = AudioEventKind::CreatureAttack;
+    call.SetSubject(source->GetTypeId());
+    call.X = pred.SourcePos.x;
+    call.Y = pred.SourcePos.y;
+    call.Z = pred.SourcePos.z;
+    call.EntityId = static_cast<std::uint32_t>(pred.SourceId);
+    UAudioApi::Post(call);
+  }
+  // Combat feedback: the bow reports at the shooter, the hit lands on the
+  // target only when damage was actually dealt.
+  if (pred.Capability.Channel == InfluenceChannel::Ranged)
+  {
+    UAudioEvent audio;
+    audio.Kind = AudioEventKind::RangedShot;
+    audio.X = pred.SourcePos.x;
+    audio.Y = pred.SourcePos.y;
+    audio.Z = pred.SourcePos.z;
+    audio.EntityId = static_cast<std::uint32_t>(pred.SourceId);
+    UAudioApi::Post(audio);
+  }
+  if (total_damage > 0.f && pred.Capability.Channel == InfluenceChannel::Melee)
+  {
+    UAudioEvent audio;
+    audio.Kind = AudioEventKind::MeleeHit;
+    audio.X = primary_target_pos.x;
+    audio.Y = primary_target_pos.y;
+    audio.Z = primary_target_pos.z;
+    audio.EntityId = static_cast<std::uint32_t>(pred.SourceId);
+    UAudioApi::Post(audio);
+  }
   result.Applied = true;
   return result;
 }

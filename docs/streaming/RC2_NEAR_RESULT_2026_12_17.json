@@ -1,0 +1,2330 @@
+{
+  "observation": {
+    "processor": {
+      "path": "build/desktop-msvc/rc2-near-17/processor.jsonl",
+      "sha256": "e8cb45762b7d2b75107c737334593464fcf787d6e9e0387e41a09fcd6620fc8e"
+    },
+    "scope": "Time-weighted overlaps of all whole-PC samples in each moving frame. No frame exclusions.",
+    "count": 3618,
+    "origin": 518860.854,
+    "spread_ms": 1.2299999361857772,
+    "median_interval_ms": 60.26100000599399,
+    "motion_median": 196.85,
+    "minimum": 19.52,
+    "threshold": 118.10999999999999,
+    "spikes": [
+      {
+        "frame": 995,
+        "x": -11.29,
+        "wall": 343.78,
+        "speed": 39.63,
+        "minimum": 19.39,
+        "busy": 15.45,
+        "samples": 6
+      },
+      {
+        "frame": 1062,
+        "x": -27.16,
+        "wall": 122.98,
+        "speed": 46.3,
+        "minimum": 19.48,
+        "busy": 23.23,
+        "samples": 3
+      },
+      {
+        "frame": 1063,
+        "x": -27.5,
+        "wall": 233.57,
+        "speed": 25.63,
+        "minimum": 19.08,
+        "busy": 23.23,
+        "samples": 5
+      },
+      {
+        "frame": 1338,
+        "x": -65.17,
+        "wall": 106.36,
+        "speed": 186.05,
+        "minimum": 182.34,
+        "busy": 36.48,
+        "samples": 3
+      },
+      {
+        "frame": 2108,
+        "x": -189.87,
+        "wall": 226.11,
+        "speed": 47.54,
+        "minimum": 19.14,
+        "busy": 39.57,
+        "samples": 5
+      },
+      {
+        "frame": 2109,
+        "x": -190.27,
+        "wall": 210.18,
+        "speed": 43.18,
+        "minimum": 19.27,
+        "busy": 33.13,
+        "samples": 4
+      },
+      {
+        "frame": 2212,
+        "x": -217.27,
+        "wall": 170.88,
+        "speed": 40.15,
+        "minimum": 19.46,
+        "busy": 35.54,
+        "samples": 4
+      },
+      {
+        "frame": 2213,
+        "x": -217.67,
+        "wall": 222.9,
+        "speed": 41.21,
+        "minimum": 19.34,
+        "busy": 24.87,
+        "samples": 5
+      },
+      {
+        "frame": 2452,
+        "x": -267.08,
+        "wall": 202.59,
+        "speed": 19.52,
+        "minimum": 19.15,
+        "busy": 43.23,
+        "samples": 4
+      }
+    ],
+    "threshold_met": true
+  },
+  "route": {
+    "verdict": {
+      "overall": "UNTESTED",
+      "parts": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "raw": {
+        "path": "build/desktop-msvc/rc2-near-17/play1/smoke-verdict.json",
+        "sha256": "17608c09d90acd21c45b3ee1e0da35fad34f298bb0d7e676364f73a76b95c85d"
+      }
+    },
+    "near": [],
+    "blocked": 0,
+    "unsupported": 0,
+    "rendered": 4019,
+    "images": 213,
+    "hold_frames": 938,
+    "hold_seconds": 19.9831366,
+    "hold_max_ms": 74.5549,
+    "raw": [
+      {
+        "path": "build/desktop-msvc/rc2-near-17/play1/flight-frames.csv",
+        "sha256": "e8b25118e4ac8278141d25560ad1677e72f296c8a0485c734c3c09f37a98208b"
+      },
+      {
+        "path": "build/desktop-msvc/rc2-near-17/play1/rendered-route.jsonl",
+        "sha256": "01a428217c3acfdb067fc8c4b33b8f0590f420a7d708c747ce67285cb29c2da9"
+      }
+    ],
+    "hold": {
+      "label": "play1",
+      "hold_frame": 3082,
+      "frames": 938,
+      "stable_pose": true,
+      "sample_count": 58,
+      "sample_start_end": [
+        14,
+        926
+      ],
+      "count": {
+        "3": 58
+      },
+      "columns": [
+        [
+          -13,
+          5,
+          58
+        ],
+        [
+          -13,
+          6,
+          58
+        ],
+        [
+          -13,
+          7,
+          58
+        ]
+      ],
+      "last": [
+        -18,
+        3
+      ],
+      "radius": 5,
+      "last_resident": [
+        {
+          "xzy_id": [
+            -13,
+            5,
+            -4,
+            4705
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4705,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": -4
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            5,
+            -3,
+            4703
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4703,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -3
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            5,
+            -2,
+            4706
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4706,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -2
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            5,
+            -1,
+            4704
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4704,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -1
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            5,
+            0,
+            4709
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4709,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": 0
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            5,
+            1,
+            4707
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4707,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 1
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            5,
+            2,
+            4702
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4702,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 2
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            5,
+            3,
+            4708
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4708,
+            "max_emitted": 0,
+            "max_sky": 15,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 3
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            6,
+            -4,
+            4719
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4719,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": -4
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            6,
+            -3,
+            4721
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4721,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -3
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            6,
+            -2,
+            4717
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4717,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -2
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            6,
+            -1,
+            4718
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4718,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -1
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            6,
+            0,
+            4720
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4720,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": 0
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            6,
+            1,
+            4716
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4716,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 1
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            6,
+            2,
+            4723
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4723,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 2
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            6,
+            3,
+            4722
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4722,
+            "max_emitted": 0,
+            "max_sky": 15,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 3
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            7,
+            -4,
+            4753
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4753,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": -4
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            7,
+            -3,
+            4754
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4754,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -3
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            7,
+            -2,
+            4751
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4751,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -2
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            7,
+            -1,
+            4752
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4752,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -1
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            7,
+            0,
+            4755
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 4755,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": 0
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            7,
+            1,
+            4750
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4750,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 1
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            7,
+            2,
+            4756
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4756,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 2
+          }
+        },
+        {
+          "xzy_id": [
+            -13,
+            7,
+            3,
+            4757
+          ],
+          "observations": 58,
+          "same_as_last": 58,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 4757,
+            "max_emitted": 0,
+            "max_sky": 15,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 3
+          }
+        }
+      ],
+      "images": [
+        [
+          7,
+          "frame_174.png"
+        ],
+        [
+          32,
+          "frame_175.png"
+        ],
+        [
+          55,
+          "frame_176.png"
+        ],
+        [
+          80,
+          "frame_177.png"
+        ],
+        [
+          103,
+          "frame_178.png"
+        ],
+        [
+          128,
+          "frame_179.png"
+        ],
+        [
+          153,
+          "frame_180.png"
+        ],
+        [
+          176,
+          "frame_181.png"
+        ],
+        [
+          201,
+          "frame_182.png"
+        ],
+        [
+          225,
+          "frame_183.png"
+        ],
+        [
+          251,
+          "frame_184.png"
+        ],
+        [
+          277,
+          "frame_185.png"
+        ],
+        [
+          301,
+          "frame_186.png"
+        ],
+        [
+          327,
+          "frame_187.png"
+        ],
+        [
+          351,
+          "frame_188.png"
+        ],
+        [
+          374,
+          "frame_189.png"
+        ],
+        [
+          397,
+          "frame_190.png"
+        ],
+        [
+          416,
+          "frame_191.png"
+        ],
+        [
+          441,
+          "frame_192.png"
+        ],
+        [
+          464,
+          "frame_193.png"
+        ],
+        [
+          490,
+          "frame_194.png"
+        ],
+        [
+          516,
+          "frame_195.png"
+        ],
+        [
+          540,
+          "frame_196.png"
+        ],
+        [
+          564,
+          "frame_197.png"
+        ],
+        [
+          582,
+          "frame_198.png"
+        ],
+        [
+          602,
+          "frame_199.png"
+        ],
+        [
+          624,
+          "frame_200.png"
+        ],
+        [
+          648,
+          "frame_201.png"
+        ],
+        [
+          674,
+          "frame_202.png"
+        ],
+        [
+          698,
+          "frame_203.png"
+        ],
+        [
+          722,
+          "frame_204.png"
+        ],
+        [
+          743,
+          "frame_205.png"
+        ],
+        [
+          765,
+          "frame_206.png"
+        ],
+        [
+          791,
+          "frame_207.png"
+        ],
+        [
+          817,
+          "frame_208.png"
+        ],
+        [
+          841,
+          "frame_209.png"
+        ],
+        [
+          867,
+          "frame_210.png"
+        ],
+        [
+          891,
+          "frame_211.png"
+        ],
+        [
+          917,
+          "frame_212.png"
+        ]
+      ]
+    },
+    "residual": [
+      {
+        "xzy_id": [
+          -13,
+          5,
+          -4,
+          4705
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4705,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": -4
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          5,
+          -3,
+          4703
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4703,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -3
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          5,
+          -2,
+          4706
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4706,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -2
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          5,
+          -1,
+          4704
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4704,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -1
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          5,
+          0,
+          4709
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4709,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": 0
+        },
+        "outside_planes": [
+          "left",
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          5,
+          1,
+          4707
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4707,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 1
+        },
+        "outside_planes": [
+          "left",
+          "below",
+          "near"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          5,
+          2,
+          4702
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4702,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 2
+        },
+        "outside_planes": [
+          "left",
+          "below",
+          "near"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          5,
+          3,
+          4708
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4708,
+          "max_emitted": 0,
+          "max_sky": 15,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 3
+        },
+        "outside_planes": [
+          "left",
+          "right",
+          "below",
+          "near"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          6,
+          -4,
+          4719
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4719,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": -4
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          6,
+          -3,
+          4721
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4721,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -3
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          6,
+          -2,
+          4717
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4717,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -2
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          6,
+          -1,
+          4718
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4718,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -1
+        },
+        "outside_planes": [
+          "left",
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          6,
+          0,
+          4720
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4720,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": 0
+        },
+        "outside_planes": [
+          "left",
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          6,
+          1,
+          4716
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4716,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 1
+        },
+        "outside_planes": [
+          "left",
+          "below",
+          "near"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          6,
+          2,
+          4723
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4723,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 2
+        },
+        "outside_planes": [
+          "left",
+          "below",
+          "near"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          6,
+          3,
+          4722
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4722,
+          "max_emitted": 0,
+          "max_sky": 15,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 3
+        },
+        "outside_planes": [
+          "left",
+          "below",
+          "near"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          7,
+          -4,
+          4753
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4753,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": -4
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          7,
+          -3,
+          4754
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4754,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -3
+        },
+        "outside_planes": [
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          7,
+          -2,
+          4751
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4751,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -2
+        },
+        "outside_planes": [
+          "left",
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          7,
+          -1,
+          4752
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4752,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": -1
+        },
+        "outside_planes": [
+          "left",
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          7,
+          0,
+          4755
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": false,
+          "field": 1,
+          "incarnation": 4755,
+          "meshed": 0,
+          "pending": false,
+          "settled": false,
+          "stale_dark": false,
+          "y": 0
+        },
+        "outside_planes": [
+          "left",
+          "below"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          7,
+          1,
+          4750
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4750,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 1
+        },
+        "outside_planes": [
+          "left",
+          "below",
+          "near"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          7,
+          2,
+          4756
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4756,
+          "max_emitted": 0,
+          "max_sky": 0,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 2
+        },
+        "outside_planes": [
+          "left",
+          "below",
+          "near"
+        ]
+      },
+      {
+        "xzy_id": [
+          -13,
+          7,
+          3,
+          4757
+        ],
+        "observations": 58,
+        "same_as_last": 58,
+        "last": {
+          "air": false,
+          "dark_face": false,
+          "drawable": true,
+          "field": 1,
+          "incarnation": 4757,
+          "max_emitted": 0,
+          "max_sky": 15,
+          "meshed": 1,
+          "pending": true,
+          "settled": false,
+          "stale_dark": false,
+          "y": 3
+        },
+        "outside_planes": [
+          "left",
+          "below",
+          "near"
+        ]
+      }
+    ],
+    "gallery": [
+      "frame_000.png",
+      "frame_016.png",
+      "frame_032.png",
+      "frame_048.png",
+      "frame_065.png",
+      "frame_081.png",
+      "frame_097.png",
+      "frame_114.png",
+      "frame_130.png",
+      "frame_146.png",
+      "inspection_0020.png",
+      "frame_174.png",
+      "frame_179.png",
+      "frame_181.png",
+      "frame_189.png",
+      "frame_195.png",
+      "frame_196.png",
+      "frame_204.png",
+      "frame_212.png"
+    ]
+  },
+  "comparisons": [
+    {
+      "spikes": [
+        {
+          "frame": 970,
+          "wall_ms": 114.2183,
+          "x": -10.5282001495,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 1.220368699999998,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 971,
+          "wall_ms": 262.8453,
+          "x": -10.8682003021,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 1.4832140000000003,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2144,
+          "wall_ms": 317.3336,
+          "x": -188.165390015,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 32.5126983,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2145,
+          "wall_ms": 134.983,
+          "x": -188.565414429,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 32.6476813,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2286,
+          "wall_ms": 146.6186,
+          "x": -220.967391968,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 38.066699400000005,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2287,
+          "wall_ms": 183.5605,
+          "x": -221.367416382,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 38.2502599,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2450,
+          "wall_ms": 135.8181,
+          "x": -254.569442749,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 43.795344,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2451,
+          "wall_ms": 207.2772,
+          "x": -254.969467163,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 44.00262120000001,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        }
+      ],
+      "markers": [
+        {
+          "frame": 945,
+          "wall_ms": 77.2963,
+          "x": -3.89819788933,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            945
+          ]
+        },
+        {
+          "frame": 947,
+          "wall_ms": 60.3464,
+          "x": -4.57819795609,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            947
+          ]
+        }
+      ],
+      "data": {
+        "path": "build/desktop-msvc/early-rc2-17/play1/flight-frames.csv",
+        "sha256": "6f847b708903109e92d55e7c06fe4dd716baed90e88d854a69b8128563141e96"
+      }
+    },
+    {
+      "spikes": [
+        {
+          "frame": 904,
+          "wall_ms": 148.0847,
+          "x": 8.41759300232,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 1.1509576999999993,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 905,
+          "wall_ms": 200.0401,
+          "x": 8.07759284973,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 1.3509978000000018,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1043,
+          "wall_ms": 278.0073,
+          "x": -14.3824157715,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 2.8064278000000016,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2193,
+          "wall_ms": 302.5829,
+          "x": -171.673599243,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 30.2873725,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2311,
+          "wall_ms": 227.715,
+          "x": -201.375411987,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 35.33674980000001,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2312,
+          "wall_ms": 112.5577,
+          "x": -201.775436401,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 35.4493075,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2479,
+          "wall_ms": 214.1436,
+          "x": -234.877456665,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 41.06192680000001,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2480,
+          "wall_ms": 109.4415,
+          "x": -235.277481079,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 41.1713683,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2586,
+          "wall_ms": 183.6244,
+          "x": -255.878738403,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 44.658227100000005,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2587,
+          "wall_ms": 138.2455,
+          "x": -256.278747559,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 44.7964726,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        }
+      ],
+      "markers": [
+        {
+          "frame": 872,
+          "wall_ms": 53.3651,
+          "x": 13.7725954056,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            872
+          ]
+        },
+        {
+          "frame": 972,
+          "wall_ms": 69.5589,
+          "x": -1.06240844727,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            972
+          ]
+        }
+      ],
+      "data": {
+        "path": "build/desktop-msvc/early-rc2-17/play2/flight-frames.csv",
+        "sha256": "4905d10af9b1210265e6d81f1fe50273a552fd83d499992c8dfbd74772999df9"
+      }
+    },
+    {
+      "spikes": [
+        {
+          "frame": 995,
+          "wall_ms": 343.7833,
+          "x": -11.289973259,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1062,
+          "wall_ms": 122.9824,
+          "x": -27.1598567963,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1063,
+          "wall_ms": 233.5732,
+          "x": -27.4998531342,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1338,
+          "wall_ms": 106.3551,
+          "x": -65.1694564819,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2108,
+          "wall_ms": 226.1096,
+          "x": -189.872268677,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2109,
+          "wall_ms": 210.1815,
+          "x": -190.272293091,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2212,
+          "wall_ms": 170.8777,
+          "x": -217.27394104,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2213,
+          "wall_ms": 222.8995,
+          "x": -217.673965454,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2452,
+          "wall_ms": 202.5863,
+          "x": -267.076965332,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        }
+      ],
+      "markers": [],
+      "data": {
+        "path": "build/desktop-msvc/rc2-near-17/play1/flight-frames.csv",
+        "sha256": "e8b25118e4ac8278141d25560ad1677e72f296c8a0485c734c3c09f37a98208b"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "epoch": 994,
+      "frame": 995,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 5,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -11,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_051.png",
+            "sha256": "ff296f5125df91bbb4e225cd1b8447fd98add2fed5411a0c3a2810b3f0205727"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_052.png",
+            "sha256": "32f7bd4b3918f1a2fd2336ba6b627f135ba87002119ee572ac7dd22837541b85"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 1061,
+      "frame": 1062,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 3,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -13,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_057.png",
+            "sha256": "8e9700d466c46c43d4954f104916bcdd38e1c1903fb082df9a5bd5b393168747"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_058.png",
+            "sha256": "7705b592e61d6246ed2f54dcd51341ec44d0cf175ff2e867b542ab34f5c91752"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 1062,
+      "frame": 1063,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 3,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -1,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_058.png",
+            "sha256": "7705b592e61d6246ed2f54dcd51341ec44d0cf175ff2e867b542ab34f5c91752"
+          }
+        },
+        {
+          "delta": 8,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_059.png",
+            "sha256": "d03a53a27940ba0bb6268c73f08b64f203b4694614adb493e21a9662e92c6549"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 1337,
+      "frame": 1338,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 1,
+        "distance": 5,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 1,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          -10,
+          3,
+          -2
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -12,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_072.png",
+            "sha256": "dd5eddd5338670a163285a6a5cb5e38985a89db35f4d008b6f9e82c2857ae54b"
+          }
+        },
+        {
+          "delta": 2,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_073.png",
+            "sha256": "8905852b2ed2c35f49787dbc9b8fced3f5e6e8692f35d79e939977527664e00e"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2107,
+      "frame": 2108,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 4,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -8,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_112.png",
+            "sha256": "403a7cb36c52a98c4532243c7fa0bc53ff957cc98ee9d8f2b7a548d7d025a044"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_113.png",
+            "sha256": "f4e2b1ca185c4e3f65a5b7b57da39f690fe23bd55cc59d22a3056bd43b718cab"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2108,
+      "frame": 2109,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 6,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -1,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_113.png",
+            "sha256": "f4e2b1ca185c4e3f65a5b7b57da39f690fe23bd55cc59d22a3056bd43b718cab"
+          }
+        },
+        {
+          "delta": 5,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_114.png",
+            "sha256": "cf1045c70a81aa024e890472094bce210030d3686d6767216c8170199416ac07"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2211,
+      "frame": 2212,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 8,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -16,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_121.png",
+            "sha256": "4de37e0320a799777cd045ee4202176b3bfb6564cd7fafccd62cc7225a2b6806"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_122.png",
+            "sha256": "9bec6fa5575a85b26d89d55ba075c7c3103e52f8b9912faacfe47e2d9f9e23ca"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2212,
+      "frame": 2213,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 8,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -1,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_122.png",
+            "sha256": "9bec6fa5575a85b26d89d55ba075c7c3103e52f8b9912faacfe47e2d9f9e23ca"
+          }
+        },
+        {
+          "delta": 9,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_123.png",
+            "sha256": "accaf6f45fbf102d669049e55b55d043a9763fd924af26769d00a9f0aec16734"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2451,
+      "frame": 2452,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 0,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -3,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_138.png",
+            "sha256": "03496899c8c0e4576a4d3e463d1ba11a0e8a5aff82cf68a866887c88e9d7ab14"
+          }
+        },
+        {
+          "delta": 4,
+          "img": {
+            "path": "build/desktop-msvc/rc2-near-17/play1/captures/frame_139.png",
+            "sha256": "dcbb0bbe98cebe8c8e4508db1fa21ffc826ae28461d75c94e58e28df8cb40292"
+          }
+        }
+      ]
+    }
+  ],
+  "clips": [
+    "frame_051.png",
+    "frame_052.png",
+    "frame_057.png",
+    "frame_058.png",
+    "frame_058.png",
+    "frame_059.png",
+    "frame_072.png",
+    "frame_073.png",
+    "frame_112.png",
+    "frame_113.png",
+    "frame_113.png",
+    "frame_114.png",
+    "frame_121.png",
+    "frame_122.png",
+    "frame_122.png",
+    "frame_123.png",
+    "frame_138.png",
+    "frame_139.png"
+  ],
+  "contract": {
+    "path": "docs/streaming/RC2_NEAR_2026_12_17.json",
+    "sha256": "5f489b2c33a03cf944aec1abe028f3f81715896d2cf49cef9a72cdbbf10b13f8"
+  },
+  "proof": {
+    "path": "build/desktop-msvc/early-rc2-17/release-provenance.json",
+    "sha256": "175b46d72e8e1f9b26c01a71bb404f9755aaecb8dfe83a0f9dd4c690fcce43db"
+  },
+  "images": [
+    {
+      "path": "build/desktop-msvc/rc2-near-17/clips.jpg",
+      "sha256": "904afc348de888d9e3066d23523b08a4d9249206cfbf80fd13f93e878e459626"
+    },
+    {
+      "path": "build/desktop-msvc/rc2-near-17/route.gallery.jpg",
+      "sha256": "205347fe6c8ef554ae309d80a478514cd9d4abd02741f41bafd42482a8a93b96"
+    }
+  ],
+  "decision": "Original RC2 pair had 18 moving frames over 100ms, none with a missing mesh, near-hole marker or loss of support. Four markers at least 1.15s away. Additional instrumented normal-speed run had 9 moving frames over 100 ms and no near marker, loss of support or collision block. One distant marker at 5 chunks. Stable surface in the available captures. Nearest images cannot exclude all artifacts between images. Timing debt retained by owner decision."
+}

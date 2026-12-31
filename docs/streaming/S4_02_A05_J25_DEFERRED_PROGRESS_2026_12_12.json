@@ -1,0 +1,376 @@
+{
+  "status": "PASS_J25_DEFERRED_TRANSFER_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_DEFERRED_R2_2026_12_12.json",
+    "sha256": "7c2e2ff11b1dc0cb4a99fc6cbc50615cacb3fcda5aeb953140a72787c604b9af",
+    "bytes": 12196
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-deferred-r2\\verification.json",
+    "sha256": "552ec9cc22213160f043e8a8957820d3e0dfe28af76d34b5bf6b78e9afdf5762",
+    "bytes": 23203
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_deferred.py",
+    "sha256": "21a4a5bc012405dbf2e8e19f934516e91de7b9a5ba6ebd0c99f90d16a77c909e",
+    "bytes": 8699
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "deferred": {
+    "drains": [
+      [
+        256,
+        0,
+        0,
+        2,
+        4,
+        1808,
+        2824
+      ],
+      [
+        256,
+        256,
+        64,
+        65,
+        68,
+        33773,
+        97767
+      ],
+      [
+        192,
+        3,
+        3,
+        68,
+        70,
+        34085,
+        98455
+      ],
+      [
+        189,
+        256,
+        47,
+        115,
+        117,
+        39537,
+        114611
+      ],
+      [
+        142,
+        256,
+        35,
+        150,
+        152,
+        44017,
+        200391
+      ],
+      [
+        107,
+        256,
+        26,
+        176,
+        178,
+        46721,
+        209335
+      ],
+      [
+        81,
+        256,
+        20,
+        196,
+        198,
+        48801,
+        216215
+      ],
+      [
+        61,
+        256,
+        15,
+        211,
+        213,
+        50361,
+        221363
+      ],
+      [
+        46,
+        256,
+        11,
+        222,
+        224,
+        52765,
+        225159
+      ],
+      [
+        35,
+        256,
+        8,
+        230,
+        232,
+        53597,
+        227989
+      ],
+      [
+        27,
+        256,
+        6,
+        236,
+        238,
+        54221,
+        230053
+      ],
+      [
+        21,
+        256,
+        5,
+        241,
+        243,
+        54741,
+        231761
+      ],
+      [
+        16,
+        256,
+        4,
+        245,
+        247,
+        55157,
+        233137
+      ],
+      [
+        12,
+        256,
+        3,
+        248,
+        250,
+        55469,
+        234181
+      ],
+      [
+        9,
+        256,
+        2,
+        250,
+        252,
+        55677,
+        234869
+      ],
+      [
+        7,
+        256,
+        1,
+        251,
+        253,
+        55781,
+        235201
+      ],
+      [
+        6,
+        256,
+        1,
+        252,
+        254,
+        55885,
+        235557
+      ],
+      [
+        5,
+        256,
+        1,
+        253,
+        255,
+        55989,
+        235889
+      ],
+      [
+        4,
+        256,
+        1,
+        254,
+        256,
+        56093,
+        236245
+      ],
+      [
+        3,
+        256,
+        1,
+        255,
+        257,
+        56197,
+        384033
+      ],
+      [
+        2,
+        256,
+        1,
+        256,
+        258,
+        56301,
+        384389
+      ],
+      [
+        1,
+        256,
+        1,
+        257,
+        259,
+        56405,
+        384721
+      ]
+    ],
+    "prefixes": [
+      3,
+      4
+    ],
+    "status": "PASS_DIRTY_DEFERRED"
+  },
+  "assumptions": [
+    "One deferred FIFO drain at an existing focus or schedule call. Bound additional Dirty keys by minimum of requested and quarter ring with one ticket minimum on nonempty positive request. Full FIFO still leaves additional Dirty work.",
+    "Only transfer semantics here. J26 backing and RAA still open. Full schedule, world and native acceptance remain open."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-deferred-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_DEFERRED"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind rebuild scheduling, streaming traversal and remaining ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation and deferred transfer bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}

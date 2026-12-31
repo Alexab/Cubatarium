@@ -1,0 +1,226 @@
+{
+  "status": "PASS_A09_MAIN_LOG_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_MAIN_LOG_2026_12_13.json",
+    "sha256": "3b8cbf7577de4593bcf0108114506cab1b9d2fa4dd821ad6b44047a8d2e40cf1",
+    "bytes": 6733
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_main_log.py",
+    "sha256": "b062fbadb138ecd1f9954802781bdf95c618b6ae0c0b8f3591debd431739e4e1",
+    "bytes": 9175
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-main-log-r1\\verification.json",
+    "sha256": "9bba97abbee6875f6bec162d5a72b1ced5480764000fd8fd580e5a004efe4cc0",
+    "bytes": 7052
+  },
+  "result": {
+    "original_requests": [
+      {
+        "size": 30312,
+        "stack": [
+          [
+            "f2182",
+            "?Allocate@observation@@YAPEAX_K@Z",
+            226
+          ],
+          [
+            "138100",
+            "?Init@LogMessage@google@@AEAAXPEBDHW4LogSeverity@2@P812@EAAXXZ@Z",
+            304
+          ],
+          [
+            "1358b9",
+            "??0LogMessage@google@@QEAA@PEBDH@Z",
+            57
+          ],
+          [
+            "a5604",
+            "?CubatariumLogInfo@cutum@@YAXPEBDAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z",
+            132
+          ],
+          [
+            "56eb4",
+            "?LoadMerged@UObjectLibrary@cutum@@QEAAXAEBVpath@filesystem@std@@AEBV?$vector@UResourcePackManifest@cutum@@V?$allocator@UResourcePackManifest@cutum@@@std@@@5@AEAVUBlockRegistry@2@@Z",
+            2212
+          ],
+          [
+            "db406",
+            "??$ObserveWorker@V<lambda_44779b9aa8fb1f77752e2328e7981197>@@@prefab_composition_fixture@@YA?AUCounts@observation@@V<lambda_44779b9aa8fb1f77752e2328e7981197>@@_KAEA_N@Z",
+            166
+          ],
+          [
+            "feca6",
+            "?Run@prefab_composition_fixture@@YAHPEBD@Z",
+            7046
+          ],
+          [
+            "1307b8",
+            "main",
+            824
+          ],
+          [
+            "1497cf",
+            "?__scrt_common_main_seh@@YAHXZ",
+            271
+          ]
+        ]
+      },
+      {
+        "size": 16,
+        "stack": [
+          [
+            "f2182",
+            "?Allocate@observation@@YAPEAX_K@Z",
+            226
+          ],
+          [
+            "1d460",
+            "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+            80
+          ],
+          [
+            "135a94",
+            "??0LogStream@LogMessage@google@@QEAA@PEADH_J@Z",
+            212
+          ],
+          [
+            "13812e",
+            "?Init@LogMessage@google@@AEAAXPEBDHW4LogSeverity@2@P812@EAAXXZ@Z",
+            350
+          ],
+          [
+            "1358b9",
+            "??0LogMessage@google@@QEAA@PEBDH@Z",
+            57
+          ],
+          [
+            "a5604",
+            "?CubatariumLogInfo@cutum@@YAXPEBDAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z",
+            132
+          ],
+          [
+            "56eb4",
+            "?LoadMerged@UObjectLibrary@cutum@@QEAAXAEBVpath@filesystem@std@@AEBV?$vector@UResourcePackManifest@cutum@@V?$allocator@UResourcePackManifest@cutum@@@std@@@5@AEAVUBlockRegistry@2@@Z",
+            2212
+          ],
+          [
+            "db406",
+            "??$ObserveWorker@V<lambda_44779b9aa8fb1f77752e2328e7981197>@@@prefab_composition_fixture@@YA?AUCounts@observation@@V<lambda_44779b9aa8fb1f77752e2328e7981197>@@_KAEA_N@Z",
+            166
+          ],
+          [
+            "feca6",
+            "?Run@prefab_composition_fixture@@YAHPEBD@Z",
+            7046
+          ],
+          [
+            "1307b8",
+            "main",
+            824
+          ]
+        ]
+      },
+      {
+        "size": 16,
+        "stack": [
+          [
+            "f2182",
+            "?Allocate@observation@@YAPEAX_K@Z",
+            226
+          ],
+          [
+            "139bf",
+            "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+            111
+          ],
+          [
+            "135ac4",
+            "??0LogStream@LogMessage@google@@QEAA@PEADH_J@Z",
+            260
+          ],
+          [
+            "13812e",
+            "?Init@LogMessage@google@@AEAAXPEBDHW4LogSeverity@2@P812@EAAXXZ@Z",
+            350
+          ],
+          [
+            "1358b9",
+            "??0LogMessage@google@@QEAA@PEBDH@Z",
+            57
+          ],
+          [
+            "a5604",
+            "?CubatariumLogInfo@cutum@@YAXPEBDAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z",
+            132
+          ],
+          [
+            "56eb4",
+            "?LoadMerged@UObjectLibrary@cutum@@QEAAXAEBVpath@filesystem@std@@AEBV?$vector@UResourcePackManifest@cutum@@V?$allocator@UResourcePackManifest@cutum@@@std@@@5@AEAVUBlockRegistry@2@@Z",
+            2212
+          ],
+          [
+            "db406",
+            "??$ObserveWorker@V<lambda_44779b9aa8fb1f77752e2328e7981197>@@@prefab_composition_fixture@@YA?AUCounts@observation@@V<lambda_44779b9aa8fb1f77752e2328e7981197>@@_KAEA_N@Z",
+            166
+          ],
+          [
+            "feca6",
+            "?Run@prefab_composition_fixture@@YAHPEBD@Z",
+            7046
+          ],
+          [
+            "1307b8",
+            "main",
+            824
+          ]
+        ]
+      }
+    ],
+    "current_routes": [
+      {
+        "attempts": 660,
+        "pass": true,
+        "peak": 6582,
+        "prefixes": 660,
+        "route": 0,
+        "upper": 728286706
+      },
+      {
+        "attempts": 15,
+        "pass": true,
+        "peak": 656,
+        "prefixes": 15,
+        "route": 1,
+        "upper": 152926
+      },
+      {
+        "attempts": 9,
+        "pass": true,
+        "peak": 880,
+        "prefixes": 9,
+        "route": 2,
+        "upper": 93760
+      }
+    ],
+    "retries": 684
+  },
+  "criteria": [
+    "original: route 0 normal 660, route 1 normal 16, refusal 15, 30344 live in three requests. Require map-resolved LoadMerged and glog stacks for 30312/16/16, no sum-only inference. Stop on first retained refusal.",
+    "current: same objects and caller, all three routes all prefixes, rollback, retry and release, graph zero, PASS"
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-main-log-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_MAIN_LOG"
+  },
+  "next_action": "S4.02 -> A09 W04. Bind W02 static, TLS and configuration terms to active log sites, cleaner and utility lifetimes. Keep the reconstructed prefab main-thread comparison separate from the original worker sample. Keep CRT internal terms in A10. No W81 enumeration. Remaining A09 owners, A10, A11, V01-V14 and all stage exits stay open.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\postcommit-witness.json",
+    "sha256": "a394c4e955e208c0b95dc348f759cd2382d248a4300f452da1aba90dcede2be4",
+    "bytes": 2998
+  },
+  "A09_complete": false,
+  "scope": "S4.02 A09 W04 historical prefab main-thread comparison only. Reconstruct caller with archived overlay, main-thread observation, local maps. No desktop changes. Not original executable attribution or W04 closure.",
+  "limits": "The retained request stacks belong to the paired replay. The archived epoch proves counts only. Earlier worker evidence is separate. Current library tested with historical caller, not a reinstated game call."
+}

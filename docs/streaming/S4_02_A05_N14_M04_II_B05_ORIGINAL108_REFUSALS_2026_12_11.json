@@ -1,0 +1,19 @@
+{
+  "schema":"s4.02.original-b05-nonGL108-refusal-contract.v1",
+  "status":"REGISTERED_BEFORE_ACCEPTED_DEBT_WITNESS_AND_DENIAL_NOT_ACCEPTED",
+  "date":"2026-12-11",
+  "parent_contract":"S4_02_A05_N14_M04_II_B05_COORDINATOR_WRITERS_CONTRACT_2026_12_11.json",
+  "operations":"S4_02_A05_N14_M04_II_B05_ACTUAL_OPERATIONS_2026_12_11.json",
+  "accepted_positive31":"S4_02_A05_N14_M04_II_B05_ACTUAL31_PROGRESS_2026_12_11.json",
+  "original_membership":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-actual31-r1/original-request-membership.json",
+  "original_positive_indices":[0,1,3,4,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35],
+  "original_cutoff_positions":108,
+  "gate":"Preserve every original31 operation,input,ordinary request array and original108 cutoff index. Before each actual ordinary allocation,the read-only nonallocating witness records actual already-written target column face-debt,per-section peer/overlay debt and pending intent from precomputed real store references. Immediately after refusal and before retry,verify all observed accepted bits/intent remain at the real producer. Do not equate later reconstruction with preservation. Then same unmodified operation retry must reach the original real hold/debt/demand/queue result and preserve unrelated accepted record/data. One fresh process per original cutoff;all actual failures retained. No engine fix without localized evidence and registered concrete repair.",
+  "witness_constraints":"No allocations,Snapshot,cache/mesh/clock lazy getters or callback replacements inside ordinary-new hook. Real record/demand references are obtained outside the hook;Find and scalar/stack copies only. Additional observation cannot mint source,write debt,enqueue work or change the operation. Capture actual operands for independent raw verification. No source/fixture/backend/criterion drift during the matrix.",
+  "aggregate_rule":"A real unexpected child FAIL must propagate to aggregate FAIL,even while other physical cases remain INCOMPLETE. Missing physical cases stay INCOMPLETE and cannot become PASS.",
+  "sequence":["Exact fixture-only delta and unchanged production/source inputs;current Release build.","Requalify original31 positives against every pinned original request array before denial.","One fresh process for each of the exact original108 indices;stop unexpected failure for localization,do not automatically retry it.","Independent source/raw/process/membership/accepted-before-refusal/after-refusal/retry reader;receipt,index/ledger/plan,commit/witness for achieved scope only."],
+  "commands":{"environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","case":"world_owned_storage_test.exe --column-coordinator-record-writers-case <original-index> <-1|original-cutoff> <fresh-report>","environment_values":{"CUBATARIUM_FORCE_CPU":"1"}},
+  "timeout_seconds":1200,
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-original108-r1;append-only frozen source/original arrays/build/current31 positives/exact108 fresh-process attempts/accepted scalar snapshots/independent reader/scoped registration and committed witness",
+  "scope_preserved":"Original non-GL31/108 only;all original20 physical operations and their measured cutoffs remain required. Whole51/C03/C04/C05/C06/C07/C08/B05 remain OPEN until original scope proven. M04 4/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. No new acceptance levels,no threshold relaxation,no full audit restart,no OS/disk enumeration,no agents;Windows Release only."
+}

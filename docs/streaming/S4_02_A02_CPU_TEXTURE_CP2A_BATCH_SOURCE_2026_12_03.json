@@ -1,0 +1,289 @@
+{
+  "schema": "s4.02.a02.cpu-texture-cp2a-batch-source.v1",
+  "status": "PASS_SCOPED_CP2A_BATCH_WITH_ORIGINAL_CPU_GL",
+  "date": "2026-12-03",
+  "source_commit": "d22f81fcb14790f7d1455007743b211098ddb52c",
+  "source_sha256": "451cb4e73f7f3604f07f4979bb794c6dd527fd31bcf11be48da9072cca27e374",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 10788,
+    "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
+  },
+  "prior_CP1": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP1_BASE_SOURCE_2026_12_03.json",
+    "size_bytes": 25371,
+    "sha256": "44dfd0fb10e8cbc74fbb3da0a61093f2a1924aa744ed85a64e7649e2320d7613"
+  },
+  "accepted_increment": "CP2a actual filename-keyed decoded cache birth/current-shape/clear and normalized decoder/control request source only. Private atlas/legacy producers and typed family binding remain CP2;no CpuTexture family acceptance.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_6_OF_9_UNCHANGED",
+  "family_mask": 63,
+  "CpuTexture_family_qualified": false,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 1,
+  "phase_steps_total": 3,
+  "phase_gates": [
+    {
+      "id": "B01",
+      "pass": true
+    },
+    {
+      "id": "B02",
+      "pass": true
+    },
+    {
+      "id": "B03",
+      "pass": true
+    },
+    {
+      "id": "B04",
+      "pass": true
+    },
+    {
+      "id": "B05",
+      "pass": true
+    },
+    {
+      "id": "B06",
+      "pass": true
+    },
+    {
+      "id": "B07",
+      "pass": true
+    },
+    {
+      "id": "B08",
+      "pass": true
+    },
+    {
+      "id": "B09",
+      "pass": true
+    },
+    {
+      "id": "B10",
+      "pass": true
+    },
+    {
+      "id": "B11",
+      "pass": true
+    },
+    {
+      "id": "B12",
+      "pass": true
+    }
+  ],
+  "newly_complete_original_cases": [
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C20"
+  ],
+  "partial_original_cases": {
+    "C21": "Batch final ordinary/decoder refusal,safe partial cache,retirement and fresh-owner identical retry PASS;owned atlas portion not run.",
+    "C25": "Batch/base current metadata0requests and checked revision/arithmetic overflow PASS;owned atlas/legacy portions not run."
+  },
+  "cases_complete_across_CP1_CP2a": 19,
+  "cases_total": 32,
+  "remaining_original_cases": [
+    "C19",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C26",
+    "C27",
+    "C28",
+    "C29",
+    "C30",
+    "C31",
+    "C32"
+  ],
+  "acceptance": {
+    "retained": {
+      "decoder": 48,
+      "decoder_attempts": 3,
+      "ordinary": 512,
+      "retired": true,
+      "source": 560
+    },
+    "negative_and_clear": {
+      "clear_retained_buckets": 224,
+      "pass": true,
+      "retained": 480
+    },
+    "ordinary_refusal": {
+      "attempts": 6,
+      "caught": true,
+      "offset": 5,
+      "pass": true,
+      "retired": true,
+      "retry": true,
+      "safe_current_cache": true
+    },
+    "decoder_refusal": {
+      "attempts": 3,
+      "negative_cache_semantics": true,
+      "offset": 2,
+      "pass": true,
+      "retired": true,
+      "retry": true
+    },
+    "layout": {
+      "atlas_public": 40,
+      "batch": 112,
+      "batch_inline_delta": 48,
+      "cache_node": 96,
+      "decoder_control": 32
+    },
+    "expected_control": "Actual successful map insertion and all semantic bytes unchanged;only source feed omitted. Both full atlas pixel checks PASS;source known predicate FAIL,rc1,no later cases. Exact source restoration PASS.",
+    "metadata": "48 new inline bytes per actual batch (64->112);no per-entry metadata. LoadedStem and public CubeAtlasPixels data unchanged. Exact decoder control32 and normalized request48 included once in payload.",
+    "producer": "Actual LoadStemRgba -> private Remember -> successful try_emplace -> source feed. Negative keys feed without decoder/control;aliases of filename reuse same cached owner. Borrowed in-memory pixels remain in base owner.",
+    "snapshot": "O(1) current hash shape and private scalar aggregate;decoder component already included. No posthoc graph scan,history peak or test reread production source.",
+    "same_batch_fresh_batch": "Existing batch preserves old decoded bytes after file rewrite;fresh batch sees changed bytes.",
+    "unchanged_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "unchanged_GL_prefixes": 607,
+    "WorldInputs_related_route": "PASS_CPU27_PENDING_WORLD_BY_EXISTING_FULL28_RECEIPT"
+  },
+  "artifacts": {
+    "preregistration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/preregistration.json",
+      "size_bytes": 4848,
+      "sha256": "6dd511972ae520028535583c32f86ed79a8e5a467b37d94ffeeb6d4b182b8037"
+    },
+    "source-review.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/source-review.json",
+      "size_bytes": 783,
+      "sha256": "e852e1ac231d1b776c0afc7f6f52536d76c0e8caa2179ef3f567b9dad9131f21"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/source-freeze.json",
+      "size_bytes": 330747,
+      "sha256": "53daa8af836bbcc8ee1ccadd26da5193aa7d84672e6527b24773ea175d30c523"
+    },
+    "source-change.patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/source-change.patch",
+      "size_bytes": 18123,
+      "sha256": "4a47e285d373a6e9675c6b18f4f06946cab9f1977b86a7c68cbbf728effd58be"
+    },
+    "run_batch.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/run_batch.py",
+      "size_bytes": 8435,
+      "sha256": "4aff4f31de0d91a0ca24d9d74722caaf01d1705f0b39356af0f7cdb8269f9107"
+    },
+    "control-r1/restoration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/control-r1/restoration.json",
+      "size_bytes": 327913,
+      "sha256": "7d7bdf23ac0fad4a598547c36d1a840667149c78dde29c306b0d78d512fd6977"
+    },
+    "positive-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/positive-outcome.json",
+      "size_bytes": 328521,
+      "sha256": "2bf6933c5ddce03c12a4838d8e80b09c6b7628145e19182190d81eee5f5e2e4d"
+    },
+    "gl-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/gl-outcome.json",
+      "size_bytes": 328154,
+      "sha256": "5c111ea1737fad207be1559dc71cded9143f1b3ccc2985b0ee63cb556c096d50"
+    },
+    "independent_reader.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/independent_reader.py",
+      "size_bytes": 11199,
+      "sha256": "4ca596d529ea762ac34c7069110591bdba14f8e1fc1ee844b2c9935ec41ff4dd"
+    },
+    "independent-verification.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/independent-verification.json",
+      "size_bytes": 17069,
+      "sha256": "79e6550da097c41ae72fdf157cef9188e8bbbbb29b652443e79b23d09539e1be"
+    },
+    "independent-reader-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2a-batch-execution-r1/independent-reader-r1/outcome.json",
+      "size_bytes": 1009,
+      "sha256": "8a54702b665a3d73e9b0bc1bb4ef730cdfe4959c351b9641ecc240bc7944f032"
+    }
+  },
+  "protected_ref_count": 47,
+  "historical_source_pins": {
+    "src/Core/Memory/CpuTextureRetainedSource.h": {
+      "commit": "d22f81fcb14790f7d1455007743b211098ddb52c",
+      "git_blob_lf_sha256": "00429f3a1895c2edce46d3bd99a38c63f829d25f090d44231baef88f7b1cfa78",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2a-batch-execution-r1\\postimages\\src\\Core\\Memory\\CpuTextureRetainedSource.h",
+        "sha256": "00429f3a1895c2edce46d3bd99a38c63f829d25f090d44231baef88f7b1cfa78",
+        "bytes": 928
+      }
+    },
+    "src/Render/Textures/TextureCube.h": {
+      "commit": "d22f81fcb14790f7d1455007743b211098ddb52c",
+      "git_blob_lf_sha256": "66826b5000f5d8502da452c16cfe1999a93c321d14232bd89ac5e753708eaf25",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2a-batch-execution-r1\\postimages\\src\\Render\\Textures\\TextureCube.h",
+        "sha256": "797c9ff47b520a089323a77b0a54b9db5c736744eb414af1c0efaf1d14fc76ac",
+        "bytes": 6558
+      }
+    },
+    "src/Render/Textures/TextureCube.cpp": {
+      "commit": "d22f81fcb14790f7d1455007743b211098ddb52c",
+      "git_blob_lf_sha256": "8e122ce8bb0de375f95f6689adf2a6749cde114eb8afe60ee9db0c810b994e5c",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2a-batch-execution-r1\\postimages\\src\\Render\\Textures\\TextureCube.cpp",
+        "sha256": "602aad9d071f94f155608f6706333748aed9666a80d28d33b6f3c26f4b9fabfd",
+        "bytes": 26540
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "d22f81fcb14790f7d1455007743b211098ddb52c",
+      "git_blob_lf_sha256": "ac975a7850bbc8ea961278709698bd157ae995304ca535938bdaa6c8abd065f8",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2a-batch-execution-r1\\postimages\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "4756a5706453f5e0bd62509bbfb6cf9c73c0abb7f89eeedca87e73da13181609",
+        "bytes": 37190
+      }
+    },
+    "src/Test/CpuTextureBatchSourceFixture.h": {
+      "commit": "d22f81fcb14790f7d1455007743b211098ddb52c",
+      "git_blob_lf_sha256": "524f105712c1501b780e877901ce9c939f44dac997c0f3743a244f916dd6e983",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2a-batch-execution-r1\\postimages\\src\\Test\\CpuTextureBatchSourceFixture.h",
+        "sha256": "524f105712c1501b780e877901ce9c939f44dac997c0f3743a244f916dd6e983",
+        "bytes": 11407
+      }
+    }
+  },
+  "metrics": {
+    "scope": "Measured CP2a actual decode-batch source only",
+    "coding_active_seconds": null,
+    "focused_checks": 12,
+    "original_cases_newly_complete": 5,
+    "original_cases_partial": 2,
+    "actual_refusals": 2,
+    "related_routes": 1,
+    "original_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "original_GL_prefixes": 607,
+    "build_seconds": 58.478678699815646,
+    "verification_seconds": 2.7497650999575853,
+    "positive_attempts": 1,
+    "failed_hypotheses": 0,
+    "timing_note": "Coding active duration not instrumented;no estimate invented."
+  },
+  "canonical": "Historical application binary;final CpuTexture CP3 canonical build and consumers pending. No new native/game/performance run.",
+  "scope_preserved": "Original A02 nine families/A03-A04 full18owners/default admission/C05/C06/E12/LIMIT-C1 and all other A/V/S0-S6 obligations unchanged. All stage exits remain open.",
+  "next_action": "CP2b actual private owned atlas builder/resize/copy/replace/disposal and legacy descriptor parse/file/copy sources;then CP2 typed identity/version/alias/control/expiry/unfed controls and actual7-family127 missing2 guard;CP3 full32/canonical/consumers/receipt.",
+  "agent_policy": "Sequential root work;no agents launched."
+}

@@ -1,16 +1,10 @@
+#include "Test/TestSupport.h"
 #include "World/Physics/BlockUpdateQueue.h"
 
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "block_update_queue_order_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"block_update_queue_order_test"};
 
 int main()
 {

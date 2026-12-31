@@ -1,0 +1,136 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WATER_RESULT_2026_12_16.json",
+    "sha256": "397a7423870a0254e765f93c348cbdeb9e4088078c643a2857e760ea3a509598",
+    "bytes": 70237
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.cpp",
+      "sha256": "bdaaa001a8ef630c31b45d34b2ec4bef7b0f73b92060fa201be45c100b9f735b",
+      "bytes": 54329
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.h",
+      "sha256": "6e562b6eebd182111e9cf903dfd4f7cb75f029773db7898a8bfdace266406ed5",
+      "bytes": 24161
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\EditMeshRemeshPolicy.h",
+      "sha256": "ef73a85094b65034266912309f32db4b7302114fecb6832b116de333dc85504d",
+      "bytes": 2593
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Physics\\WorldBlockPhysicsService.cpp",
+      "sha256": "b2fff8a7d98b599c417f558b3db4794f9d3352908d6491b62ff29b2e6ee4404b",
+      "bytes": 16603
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "sha256": "d7dd51c2a041a9b0ea901af5a29f831222f8330b1f921ade7d327cbaa05c427d",
+      "bytes": 65189
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RequiredFirstMeshFixture.h",
+      "sha256": "340e39a8b82c7a3bccf3bea733ab2785ea192cf7863b16e3c60b3b03b5e3e7f1",
+      "bytes": 7680
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "9781d3856310adda4f9a13f22d4d3ac4b3aa582045ce40239bb69da305159c3b",
+      "bytes": 680889
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.h",
+      "sha256": "5335de7906ee738ea41323a7caff682c9bad7c585883d729f7f3b8cc20f88895",
+      "bytes": 103413
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "edit_mesh_remesh_policy_test",
+      "world_mesh_service_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--physics-immediate",
+      "baseline",
+      "build\\desktop-msvc\\s6-rc16-wet-mesh\\baseline.json"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "edit_mesh_remesh_policy_test",
+      "world_mesh_service_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--physics-immediate",
+      "full",
+      "build\\desktop-msvc\\s6-rc16-wet-mesh\\full.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--physics-immediate",
+      "flat",
+      "build\\desktop-msvc\\s6-rc16-wet-mesh\\flat.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--dirty-edit-source",
+      "build\\desktop-msvc\\s6-rc16-wet-mesh\\ingress.json"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build\\desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(world_mesh_service|edit_mesh_remesh_policy)_test$",
+      "--output-on-failure",
+      "--no-tests=error",
+      "--timeout",
+      "180"
+    ]
+  ],
+  "environment": {
+    "CUBATARIUM_FORCE_CPU": "1"
+  },
+  "logs": [
+    "before-build.log",
+    "baseline.log",
+    "after-build.log",
+    "full.log",
+    "flat.log",
+    "ingress.log",
+    "ctest.log"
+  ],
+  "timeout": [
+    1800,
+    120,
+    1800,
+    120,
+    120,
+    120,
+    420
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-wet-mesh",
+  "criteria": "Actual GL publication. Compare duplicate singleton edit calls before and after within one tick. Keep every notification, collision, modified entry, boundary owner and per-call budget. Only reuse successful current synchronous outputs. Changed inputs, missing sections, new tick and capacity overflow must still build. Flat and Full, ingress and policy tests. Follow with native runs."
+}

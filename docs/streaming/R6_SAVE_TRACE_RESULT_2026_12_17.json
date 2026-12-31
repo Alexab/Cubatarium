@@ -1,0 +1,685 @@
+{
+  "scope": "R6 diagnosis, R5 blocked",
+  "contract": {
+    "path": "docs/streaming/R6_SAVE_TRACE_2026_12_17.json",
+    "sha256": "1c96e9a3870c8994f896bb48b86c715544bca4c07b3ff2b965c3c2008621e5b7"
+  },
+  "before": "af24c2d9a3e4788c2b66cac13baaf60454cd801c",
+  "inputs": [
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "cf120e01369b95a0168fb9b7c97093cf7161595dbad62c706e499c689eede6a6"
+    },
+    {
+      "path": "src/App/Platform/FlightMenuCycles.h",
+      "sha256": "8118ca3b9f9e8aae9dfdd78e50d1109672cb347e626b7f03a28e1915e83dbcdb"
+    },
+    {
+      "path": "src/App/Platform/FlightSaveProgress.h",
+      "sha256": "c8febd120503e9d2d0f8848e09c7d4c6a6f409e48aaa12d600bf9d82a7b8e7f9"
+    },
+    {
+      "path": "tools/release_save_progress.py",
+      "sha256": "0792ad934642d654e410d575ebcbba88a35f4e149478d34bb52ef7b1698bed26"
+    }
+  ],
+  "build": {
+    "path": "build/desktop-msvc/r6-save-trace-17/Cubatarium.exe",
+    "sha256": "188e00f8166cbbb6622fbfd3857e0188ec64908dd9b08c94ffcf17c8b9de2668"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "start": "2026-12-17T15:38:04.238051",
+      "exit": 0,
+      "seconds": 71.82,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-trace-17/build.log",
+        "sha256": "5bc3c21f9d64fdd8372bb815fe96d4022b3e4e66c3dd788dcc1b15e1f240b6bb"
+      }
+    },
+    {
+      "name": "cycles",
+      "start": "2026-12-17T15:39:20.368212",
+      "exit": 1,
+      "seconds": 143.21,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-trace-17/cycles.log",
+        "sha256": "4142c47cd8abf34ed1955263ae9d4528529ed90ef3973ad3f9dbe4014c9c57ec"
+      }
+    },
+    {
+      "name": "existing",
+      "start": "2026-12-17T15:41:46.288431",
+      "exit": 1,
+      "seconds": 102.94,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-trace-17/existing.log",
+        "sha256": "22e64061c297ee0e2295c86d26dceffe8c870c31e7227c9036335c03895637a0"
+      }
+    },
+    {
+      "name": "fresh",
+      "start": "2026-12-17T15:43:31.857769",
+      "exit": 0,
+      "seconds": 114.43,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-trace-17/fresh.log",
+        "sha256": "3a4e3469d6f0c37f86878adb0ccdc41bc790d1b71fca5fda2adfab3ca6effb5c"
+      }
+    },
+    {
+      "name": "tools",
+      "start": "2026-12-17T15:38:00.516826",
+      "exit": 0,
+      "seconds": 2.91,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-trace-17/tools.log",
+        "sha256": "89d4c51f56b82ed7a479f661fa28d6ffbdf9aa7af7ede592a0fac2a90b27c505"
+      }
+    }
+  ],
+  "R5": {
+    "warmup": true,
+    "cycles": 0,
+    "last": {
+      "cycle": 1,
+      "error": "Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.",
+      "phase": "save_error",
+      "seconds": 16.797317799999988,
+      "warmup": false
+    },
+    "identical_scans": 6,
+    "trace": {
+      "path": "build/desktop-msvc/r6-save-trace-17/cycles/menu-cycles.jsonl.terrain",
+      "sha256": "7961d9a3d23ccc577c8b78ed7fb122057911ef02cda546946914a099fc65002b"
+    },
+    "sample": {
+      "ground_count": 259,
+      "incomplete": [
+        {
+          "candidate": true,
+          "column": [
+            -7,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 45,
+              "y": 4
+            },
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 2,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            8,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 72,
+              "y": 4
+            },
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 9,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            4,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 16,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            5,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 14,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            0,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 39,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            1
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 37,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            3
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 60,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            5
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 10,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            6
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 1,
+              "y": 2
+            },
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 120,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            7
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 1,
+              "y": 3
+            },
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 85,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            8
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 3,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            9
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 22,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            -5,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 91,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            -4,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 46,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            -6,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 37,
+              "y": 4
+            },
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 8,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            -3,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 8,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            1,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 8,
+              "y": 4
+            },
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 6,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            -1,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 12,
+              "y": 4
+            },
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 20,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            2,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 20,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            10
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 22,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            9,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 5,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            6,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 62,
+              "y": 4
+            },
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 5,
+              "y": 5
+            }
+          ],
+          "unresolved": false
+        },
+        {
+          "candidate": true,
+          "column": [
+            7,
+            11
+          ],
+          "slices": [
+            {
+              "decoded": false,
+              "dirty": true,
+              "loaded": true,
+              "modified": false,
+              "non_air": 11,
+              "y": 4
+            }
+          ],
+          "unresolved": false
+        }
+      ]
+    }
+  },
+  "R6": {
+    "existing": {
+      "status": "FAIL",
+      "route": {
+        "schema": "diagnostic-bot-trace.v1",
+        "time": 4.34406,
+        "steady_tick_ms": 505493761,
+        "position": [
+          23.1829,
+          68.5833,
+          51.1971
+        ],
+        "state": "complete",
+        "waypoints_visited": 1,
+        "forward": 0,
+        "up": 0,
+        "down": 0,
+        "flying": 0,
+        "mount_support_id": 0,
+        "external_position_assignments": 2,
+        "rider_carry_position_assignments": 0,
+        "grounded": true,
+        "feet_anchored": true,
+        "walking_ready": true,
+        "yaw": 0.125733,
+        "pitch": 0,
+        "eye_in_fluid": false,
+        "eye_fluid_id": 0,
+        "eye_column_valid": false,
+        "eye_surface_y": 0,
+        "eye_surface_block_y": 0,
+        "eye_bottom_block_y": 0,
+        "water_block_id": 575,
+        "capture_ready": 1,
+        "capture_request": 0,
+        "capture_id": 0,
+        "plan_expansions": 0,
+        "reason": ""
+      },
+      "error": "E20261217 15:43:28.793381 16888 Log.cpp:646] [FlightSim] ERROR: exception: cooperative progress save failed",
+      "legacy": {
+        "path": "build/desktop-msvc/r6-save-trace-17/existing/write/legacy-gates.json",
+        "sha256": "27e21035e20eb84de1b4060eabf133e52a28df73236d249ad56bb4c4839d67cd"
+      },
+      "saved": false
+    },
+    "fresh": {
+      "status": "PASS",
+      "source": "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2",
+      "original": "23fba346f115c20580e023ffa242ff17f08659166108bc2bf6892457af0a7566",
+      "fixture": "EngineSmoke_76ed3d956df14203aa635257e733ecda",
+      "exe": "188e00f8166cbbb6622fbfd3857e0188ec64908dd9b08c94ffcf17c8b9de2668",
+      "checks": {
+        "block_changed": true,
+        "block_reopened": true,
+        "inventory_changed": true,
+        "inventory_reopened": true,
+        "player_moved": true,
+        "position_reopened": true,
+        "source_unchanged": true,
+        "config_restored": true
+      },
+      "sessions": {
+        "write": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": false,
+            "state": "complete",
+            "waypoints_visited": 1,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "7744bb8215290fa42ab96af940f2345714d3c89d1c1ad196260b40f1c7379ee2",
+          "teardown": "b589c9c2e932d339e7210271cb445d7f0ebe975803f7bcdfbf60e1b06ab4697c"
+        },
+        "read": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": true,
+            "state": "complete",
+            "waypoints_visited": 0,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "662abb654f1f9b916af3a0b4991a3bc6cf52dc3e8a020f24f0954a25e478d405",
+          "teardown": "bf52fac31d7bd12098c3d3dd8b79a31c99b1126c9977d619781873f824a86dd6"
+        }
+      },
+      "position_error": 0.0
+    }
+  },
+  "config_and_world_preserved": true
+}

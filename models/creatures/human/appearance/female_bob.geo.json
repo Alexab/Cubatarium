@@ -1,0 +1,576 @@
+{
+  "format_version": "1.8.0",
+  "geometry.zombie.v1.8": {
+    "texturewidth": 256,
+    "textureheight": 256,
+    "visible_bounds_width": 2,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+      0,
+      1,
+      0
+    ],
+    "bones": [
+      {
+        "name": "waist",
+        "pivot": [
+          0.0,
+          12.0,
+          0.0
+        ],
+        "cubes": []
+      },
+      {
+        "name": "body",
+        "pivot": [
+          0.0,
+          24.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              -3.5,
+              12.0,
+              -2.0
+            ],
+            "size": [
+              7,
+              12,
+              4
+            ],
+            "uv": [
+              1,
+              34
+            ]
+          }
+        ],
+        "parent": "spine"
+      },
+      {
+        "name": "head",
+        "pivot": [
+          0.0,
+          24.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              -4.0,
+              24.0,
+              -4.0
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ],
+            "uv": [
+              27,
+              34
+            ]
+          }
+        ],
+        "parent": "body"
+      },
+      {
+        "name": "hat",
+        "pivot": [
+          0.0,
+          24.0,
+          0.0
+        ],
+        "cubes": [],
+        "parent": "head"
+      },
+      {
+        "name": "rightArm",
+        "pivot": [
+          -5.0,
+          22.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              -6.5,
+              18.0,
+              -2.0
+            ],
+            "size": [
+              3,
+              6,
+              4
+            ],
+            "uv": [
+              1,
+              65
+            ]
+          }
+        ],
+        "parent": "body"
+      },
+      {
+        "name": "rightItem",
+        "pivot": [
+          -6.0,
+          15.0,
+          1.0
+        ],
+        "cubes": [],
+        "parent": "rightHand"
+      },
+      {
+        "name": "rightLeg",
+        "pivot": [
+          -2.0,
+          12.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              -4.0,
+              6.0,
+              -2.0
+            ],
+            "size": [
+              4,
+              6,
+              4
+            ],
+            "uv": [
+              16,
+              65
+            ]
+          }
+        ],
+        "parent": "waist"
+      },
+      {
+        "name": "leftArm",
+        "pivot": [
+          5.0,
+          22.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              3.5,
+              18.0,
+              -2.0
+            ],
+            "size": [
+              3,
+              6,
+              4
+            ],
+            "uv": [
+              33,
+              65
+            ]
+          }
+        ],
+        "parent": "body"
+      },
+      {
+        "name": "leftItem",
+        "pivot": [
+          6.0,
+          15.0,
+          1.0
+        ],
+        "cubes": [],
+        "parent": "leftHand"
+      },
+      {
+        "name": "leftLeg",
+        "pivot": [
+          2.0,
+          12.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              0.0,
+              6.0,
+              -2.0
+            ],
+            "size": [
+              4,
+              6,
+              4
+            ],
+            "uv": [
+              48,
+              65
+            ]
+          }
+        ],
+        "parent": "waist"
+      },
+      {
+        "name": "spine",
+        "pivot": [
+          0.0,
+          12.0,
+          0.0
+        ],
+        "cubes": [],
+        "parent": "waist"
+      },
+      {
+        "name": "rightForearm",
+        "pivot": [
+          -5.0,
+          18.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              -6.5,
+              12.0,
+              -2.0
+            ],
+            "size": [
+              3,
+              6,
+              4
+            ],
+            "uv": [
+              65,
+              65
+            ]
+          },
+          {
+            "origin": [
+              -6.0,
+              17.0,
+              -1.5
+            ],
+            "size": [
+              2,
+              2,
+              3
+            ],
+            "uv": [
+              80,
+              65
+            ]
+          }
+        ],
+        "parent": "rightArm"
+      },
+      {
+        "name": "rightHand",
+        "pivot": [
+          -5.0,
+          12.0,
+          0.0
+        ],
+        "cubes": [],
+        "parent": "rightForearm"
+      },
+      {
+        "name": "rightShin",
+        "pivot": [
+          -2.0,
+          6.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              -4.0,
+              2.0,
+              -2.0
+            ],
+            "size": [
+              4,
+              4,
+              4
+            ],
+            "uv": [
+              91,
+              65
+            ]
+          },
+          {
+            "origin": [
+              -3.5,
+              5.0,
+              -1.5
+            ],
+            "size": [
+              3,
+              2,
+              3
+            ],
+            "uv": [
+              108,
+              65
+            ]
+          }
+        ],
+        "parent": "rightLeg"
+      },
+      {
+        "name": "rightFoot",
+        "pivot": [
+          -2.0,
+          2.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              -4.0,
+              0.0,
+              -2.0
+            ],
+            "size": [
+              4,
+              2,
+              4
+            ],
+            "uv": [
+              121,
+              65
+            ]
+          }
+        ],
+        "parent": "rightShin"
+      },
+      {
+        "name": "leftForearm",
+        "pivot": [
+          5.0,
+          18.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              3.5,
+              12.0,
+              -2.0
+            ],
+            "size": [
+              3,
+              6,
+              4
+            ],
+            "uv": [
+              138,
+              65
+            ]
+          },
+          {
+            "origin": [
+              4.0,
+              17.0,
+              -1.5
+            ],
+            "size": [
+              2,
+              2,
+              3
+            ],
+            "uv": [
+              153,
+              65
+            ]
+          }
+        ],
+        "parent": "leftArm"
+      },
+      {
+        "name": "leftHand",
+        "pivot": [
+          5.0,
+          12.0,
+          0.0
+        ],
+        "cubes": [],
+        "parent": "leftForearm"
+      },
+      {
+        "name": "leftShin",
+        "pivot": [
+          2.0,
+          6.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              0.0,
+              2.0,
+              -2.0
+            ],
+            "size": [
+              4,
+              4,
+              4
+            ],
+            "uv": [
+              164,
+              65
+            ]
+          },
+          {
+            "origin": [
+              0.5,
+              5.0,
+              -1.5
+            ],
+            "size": [
+              3,
+              2,
+              3
+            ],
+            "uv": [
+              181,
+              65
+            ]
+          }
+        ],
+        "parent": "leftLeg"
+      },
+      {
+        "name": "leftFoot",
+        "pivot": [
+          2.0,
+          2.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              0.0,
+              0.0,
+              -2.0
+            ],
+            "size": [
+              4,
+              2,
+              4
+            ],
+            "uv": [
+              194,
+              65
+            ]
+          }
+        ],
+        "parent": "leftShin"
+      },
+      {
+        "name": "hair",
+        "pivot": [
+          0.0,
+          24.0,
+          0.0
+        ],
+        "cubes": [
+          {
+            "origin": [
+              -4.5,
+              32.02,
+              -4.5
+            ],
+            "size": [
+              9,
+              1,
+              9
+            ],
+            "uv": [
+              1,
+              130
+            ]
+          },
+          {
+            "origin": [
+              -4.5,
+              27.0,
+              3.25
+            ],
+            "size": [
+              9,
+              5,
+              1
+            ],
+            "uv": [
+              39,
+              130
+            ]
+          },
+          {
+            "origin": [
+              -4.5,
+              29.0,
+              -4.25
+            ],
+            "size": [
+              5,
+              3,
+              1
+            ],
+            "uv": [
+              61,
+              130
+            ]
+          },
+          {
+            "origin": [
+              -4.3,
+              26.0,
+              -3.0
+            ],
+            "size": [
+              1,
+              6,
+              7
+            ],
+            "uv": [
+              75,
+              130
+            ]
+          },
+          {
+            "origin": [
+              3.3,
+              26.0,
+              -3.0
+            ],
+            "size": [
+              1,
+              6,
+              7
+            ],
+            "uv": [
+              93,
+              130
+            ]
+          }
+        ],
+        "parent": "head"
+      }
+    ],
+    "human_rig_version": 2,
+    "model_scale": 0.9,
+    "semantic_bindings": {
+      "pelvis": "waist",
+      "spine": "spine",
+      "right_elbow": "rightForearm",
+      "left_elbow": "leftForearm",
+      "right_knee": "rightShin",
+      "left_knee": "leftShin",
+      "right_foot": "rightFoot",
+      "left_foot": "leftFoot"
+    }
+  }
+}

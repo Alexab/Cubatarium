@@ -1,0 +1,71 @@
+{
+  "stage": "R1.3 single scheduling change for movement.",
+  "source": "eb5aa3ce185e8ace7f7f5b7a88732466e867783b",
+  "candidate": 2,
+  "previous": {
+    "path": "docs/streaming/EARLY_RC1_RESULT_2026_12_17.json",
+    "sha256": "ce860fb97c3b9cb424dc0b90aee5cd19a3db87436d417d8effef79da2bf8fbc9"
+  },
+  "costs": [
+    {
+      "moving": 1721,
+      "over50": 117,
+      "stream_excluding_mesh_p95": 21.28,
+      "between_50_60": 83,
+      "stream_ms": 24.21134096385542,
+      "mesh_ms": 7.44036265060241,
+      "relight_ms": 16.24454939759036
+    },
+    {
+      "moving": 1800,
+      "over50": 133,
+      "stream_excluding_mesh_p95": 21.1991,
+      "between_50_60": 84,
+      "stream_ms": 23.368967857142856,
+      "mesh_ms": 6.730229761904762,
+      "relight_ms": 15.132465476190477
+    }
+  ],
+  "prior_experiment": {
+    "path": "docs/streaming/R1_TERRAIN_DRAIN_RESULT_2026_12_17.json",
+    "sha256": "b8d51555937418fb1ec3fd5f6b8f5b983c673c1be7ee508cc54e88ef2c3de21d"
+  },
+  "before": [
+    {
+      "path": "src/World/Chunks/ChunkLoadScheduler.cpp",
+      "sha256": "2e8064fce93af7534839367cef6ebb6ef11f9113335de9a582f2dd4682bd0ecc"
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "chunk_load_priority_test",
+      "resident_generation_progress_test",
+      "frame_streaming_budget_test",
+      "chunk_streamer_committed_column_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(chunk_load_priority_test|resident_generation_progress_test|frame_streaming_budget_test|chunk_streamer_committed_column_test)$",
+      "--output-on-failure",
+      "--timeout",
+      "180",
+      "--no-tests=error"
+    ]
+  ],
+  "timeout": 600,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r1-drain-rc2-17",
+  "criteria": "Moving only. Check completed generation cost before taking another column at 3ms instead of 6ms. Preserve first commit, priorities, memory limits, caller overrides, 3-column catch-up bound and stopped policy. Require four named tests, then all 18 candidate stages. Compare p95 of motion and stream excluding mesh, FPS, support, actual geometry and settling. Require both p95 metrics to improve on average with no loss of 30 FPS, coverage or progress. All original acceptance thresholds including 50/250 ms retained."
+}

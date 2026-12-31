@@ -1,7 +1,8 @@
 #ifndef UNDERWATERFOGPASS_H
 #define UNDERWATERFOGPASS_H
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
+#include "Render/Engine/CaveFog.h"
 #include "Render/Engine/FluidSurfaceMap.h"
 #include "Render/Engine/ShaderManager.h"
 #include "World/Math/BlockTypes.h"
@@ -12,21 +13,23 @@
 namespace cutum
 {
 
+class IUWorldRenderReadModel;
 class UCamera;
-class UWorld;
 struct WeatherSample;
 
 class UUnderwaterFogPass
 {
 public:
-  void Update(UWorld &world, const RenderSettings &render,
+  void Update(IUWorldRenderReadModel &world, const RenderSettings &render,
               UFluidSurfaceMap &surface_map, const glm::vec3 &base_sky_color,
               const glm::mat3 &inv_view_rot = glm::mat3(1.0f),
-              const WeatherSample *weather = nullptr);
+              const WeatherSample *weather = nullptr,
+              bool physicalMedium = false);
   void ApplyUniforms(const std::shared_ptr<UShaderProgram> &shader,
                      const glm::vec3 &camera_pos,
                      const UFluidSurfaceMap &surface_map,
-                     bool apply_underwater_fog = true) const;
+                     bool apply_underwater_fog = true,
+                     const IUWorldRenderReadModel *mediumWorld = nullptr) const;
   void ResetSkyTint(const glm::vec3 &base_sky_color);
   void ResetAtmosphericColors(const glm::vec3 &sky_tint,
                               const glm::vec3 &fog_color);
@@ -34,6 +37,8 @@ public:
   const glm::vec3 &GetSkyTint() const { return SmoothedSkyTint; }
   const glm::vec3 &GetFogColor() const { return SmoothedFogColor; }
   const glm::vec3 &GetTargetFogColor() const { return TargetFogColor; }
+  /// Distance fog and background of a camera that the sky does not reach.
+  const CaveFogState &GetCaveFog() const { return CaveFog; }
   float GetFogStart() const { return FogStart; }
   float GetFogEnd() const { return FogEnd; }
   float GetFogMinBlend() const { return FogMinBlend; }
@@ -58,6 +63,12 @@ public:
   BlockId GetOverlayBlockId() const { return OverlayBlockId; }
 
 private:
+  void UpdateCaveFog(const IUWorldRenderReadModel &world, const glm::vec3 &eye);
+
+  CaveFogState CaveFog;
+  glm::ivec3 RoofScanCell{0};
+  int RoofScanAge{30};
+  float RoofEnclosure{0.0f};
   glm::vec3 SmoothedSkyTint{0.5f, 0.7f, 1.0f};
   glm::vec3 SmoothedFogColor{0.05f, 0.15f, 0.35f};
   glm::vec3 TargetFogColor{0.05f, 0.15f, 0.35f};

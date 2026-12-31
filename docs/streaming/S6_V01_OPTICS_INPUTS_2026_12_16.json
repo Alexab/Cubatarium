@@ -1,0 +1,913 @@
+{
+  "candidate": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "cards": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+      "sha256": "9addb5caccfbbc9cef8b47bfd5a05d25bfa8de53ca69df017f55338f337ddbeb",
+      "bytes": 15072
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json",
+      "sha256": "b27ae7f1e547495d58b108a1eef0cd25503b1092d53c98c8a602ef0c569f1fc0",
+      "bytes": 32303
+    }
+  ],
+  "revision": "120ec3b10858e2da0d842dbf40f5ac917adcc56c",
+  "models": {
+    "transparent_layers": {
+      "name": "transparent_layers",
+      "camera": [
+        18.0,
+        -36.88,
+        51.0
+      ],
+      "yaw": 180,
+      "pitch": -53.13010235415599,
+      "recipe": {
+        "eye_y": -36.88,
+        "water": false,
+        "pocket": false,
+        "atmosphere": false,
+        "layers": [
+          {
+            "y": -38.5,
+            "rgba": [
+              232,
+              24,
+              96,
+              64
+            ]
+          },
+          {
+            "y": -44.5,
+            "rgba": [
+              232,
+              24,
+              96,
+              64
+            ]
+          },
+          {
+            "y": -42.88,
+            "rgba": [
+              16,
+              144,
+              240,
+              128
+            ]
+          }
+        ],
+        "eye_x": 18.0,
+        "floor_y": -43.5,
+        "water_top_y": -30.5,
+        "direction": [
+          -0.6,
+          -0.8,
+          0.0
+        ],
+        "air_range": [
+          4.0,
+          12.0
+        ],
+        "air_tint": [
+          168,
+          192,
+          224
+        ]
+      },
+      "prediction": {
+        "distance": 8.274999999999997,
+        "submerged": false,
+        "water_distance": 0.0,
+        "atmospheric_weight": 0.0,
+        "water_weight": 0.0,
+        "pretransparent_rgb": [
+          180.0,
+          96.0,
+          48.0
+        ],
+        "final_rgb": [
+          131.39051134179164,
+          95.9763783160323,
+          132.23492502883505
+        ],
+        "transparent_layers": 2
+      }
+    },
+    "wet_near": {
+      "name": "wet_near",
+      "camera": [
+        22.0,
+        -41.9,
+        51.0
+      ],
+      "yaw": 180,
+      "pitch": -53.13010235415599,
+      "recipe": {
+        "eye_y": -41.9,
+        "water": true,
+        "pocket": false,
+        "atmosphere": true,
+        "layers": [],
+        "eye_x": 22.0,
+        "floor_y": -43.5,
+        "water_top_y": -30.5,
+        "direction": [
+          -0.6,
+          -0.8,
+          0.0
+        ],
+        "air_range": [
+          4.0,
+          12.0
+        ],
+        "air_tint": [
+          168,
+          192,
+          224
+        ]
+      },
+      "prediction": {
+        "distance": 2.0000000000000018,
+        "submerged": true,
+        "water_distance": 2.0000000000000018,
+        "atmospheric_weight": 0.0,
+        "water_weight": 0.2500000000000002,
+        "pretransparent_rgb": [
+          140.99999999999997,
+          92.0,
+          80.00000000000003
+        ],
+        "final_rgb": [
+          140.99999999999997,
+          92.0,
+          80.00000000000003
+        ],
+        "transparent_layers": 0
+      }
+    },
+    "wet_far": {
+      "name": "wet_far",
+      "camera": [
+        22.0,
+        -37.1,
+        51.0
+      ],
+      "yaw": 180,
+      "pitch": -53.13010235415599,
+      "recipe": {
+        "eye_y": -37.1,
+        "water": true,
+        "pocket": false,
+        "atmosphere": true,
+        "layers": [],
+        "eye_x": 22.0,
+        "floor_y": -43.5,
+        "water_top_y": -30.5,
+        "direction": [
+          -0.6,
+          -0.8,
+          0.0
+        ],
+        "air_range": [
+          4.0,
+          12.0
+        ],
+        "air_tint": [
+          168,
+          192,
+          224
+        ]
+      },
+      "prediction": {
+        "distance": 7.999999999999998,
+        "submerged": true,
+        "water_distance": 7.999999999999998,
+        "atmospheric_weight": 0.4999999999999998,
+        "water_weight": 0.9999999999999998,
+        "pretransparent_rgb": [
+          134.99999999999997,
+          139.99999999999997,
+          168.0
+        ],
+        "final_rgb": [
+          134.99999999999997,
+          139.99999999999997,
+          168.0
+        ],
+        "transparent_layers": 0
+      }
+    },
+    "wet_native_handoff": {
+      "name": "wet_native_handoff",
+      "camera": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "yaw": 180,
+      "pitch": -45.73784101390645,
+      "recipe": {
+        "eye_y": -41.88,
+        "water": true,
+        "pocket": false,
+        "atmosphere": true,
+        "layers": [],
+        "eye_x": 22.0,
+        "floor_y": -60.5,
+        "water_top_y": -16.5,
+        "direction": [
+          -0.6979424536729754,
+          -0.716153846153846,
+          0.0
+        ],
+        "air_range": [
+          16.0,
+          36.0
+        ],
+        "air_tint": [
+          24,
+          80,
+          176
+        ]
+      },
+      "prediction": {
+        "distance": 26.0,
+        "submerged": true,
+        "water_distance": 26.0,
+        "atmospheric_weight": 0.5,
+        "water_weight": 1.0,
+        "pretransparent_rgb": [
+          63.0,
+          84.0,
+          144.0
+        ],
+        "final_rgb": [
+          63.0,
+          84.0,
+          144.0
+        ],
+        "transparent_layers": 0
+      }
+    },
+    "air_pocket": {
+      "name": "air_pocket",
+      "camera": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "yaw": 180,
+      "pitch": -53.13010235415599,
+      "recipe": {
+        "eye_y": -41.88,
+        "water": true,
+        "pocket": true,
+        "atmosphere": true,
+        "layers": [],
+        "eye_x": 22.0,
+        "floor_y": -43.5,
+        "water_top_y": -30.5,
+        "direction": [
+          -0.6,
+          -0.8,
+          0.0
+        ],
+        "air_range": [
+          4.0,
+          12.0
+        ],
+        "air_tint": [
+          168,
+          192,
+          224
+        ]
+      },
+      "prediction": {
+        "distance": 2.024999999999997,
+        "submerged": false,
+        "water_distance": 0.0,
+        "atmospheric_weight": 0.0,
+        "water_weight": 0.0,
+        "pretransparent_rgb": [
+          180.0,
+          96.0,
+          48.0
+        ],
+        "final_rgb": [
+          180.0,
+          96.0,
+          48.0
+        ],
+        "transparent_layers": 0
+      }
+    }
+  },
+  "entries": {
+    "optics-desktop-gpu-full-mdi-dry-two-transparent-layers": {
+      "pointer": "/rows/21",
+      "backend": "desktop-gpu-full-mdi",
+      "scene": "dry-two-transparent-layers",
+      "ray": "transparent_layers",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "gpu_greedy",
+        "lighting": "gpu_full",
+        "store": "mdi_vertex_pool",
+        "cull": "gpu_frustum"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-dry-two-transparent-layers": {
+      "pointer": "/rows/27",
+      "backend": "desktop-cpu-full-direct",
+      "scene": "dry-two-transparent-layers",
+      "ray": "transparent_layers",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "cpu_greedy",
+        "lighting": "cpu_full",
+        "store": "cpu_staging"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-gles-full-dry-two-transparent-layers": {
+      "pointer": "/rows/33",
+      "backend": "gles-full",
+      "scene": "dry-two-transparent-layers",
+      "ray": "transparent_layers",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": [
+        "real GLES context",
+        "actual fallback draw/binding/framebuffer",
+        "Full light source parity"
+      ],
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-wet-near": {
+      "pointer": "/rows/22",
+      "backend": "desktop-gpu-full-mdi",
+      "scene": "wet-near",
+      "ray": "wet_near",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "gpu_greedy",
+        "lighting": "gpu_full",
+        "store": "mdi_vertex_pool",
+        "cull": "gpu_frustum"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-wet-near": {
+      "pointer": "/rows/28",
+      "backend": "desktop-cpu-full-direct",
+      "scene": "wet-near",
+      "ray": "wet_near",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "cpu_greedy",
+        "lighting": "cpu_full",
+        "store": "cpu_staging"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-gles-full-wet-near": {
+      "pointer": "/rows/34",
+      "backend": "gles-full",
+      "scene": "wet-near",
+      "ray": "wet_near",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": [
+        "real GLES context",
+        "actual fallback draw/binding/framebuffer",
+        "Full light source parity"
+      ],
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-wet-far-original": {
+      "pointer": "/rows/23",
+      "backend": "desktop-gpu-full-mdi",
+      "scene": "wet-far-original",
+      "ray": "wet_far",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "gpu_greedy",
+        "lighting": "gpu_full",
+        "store": "mdi_vertex_pool",
+        "cull": "gpu_frustum"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-wet-far-original": {
+      "pointer": "/rows/29",
+      "backend": "desktop-cpu-full-direct",
+      "scene": "wet-far-original",
+      "ray": "wet_far",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "cpu_greedy",
+        "lighting": "cpu_full",
+        "store": "cpu_staging"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-gles-full-wet-far-original": {
+      "pointer": "/rows/35",
+      "backend": "gles-full",
+      "scene": "wet-far-original",
+      "ray": "wet_far",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": [
+        "real GLES context",
+        "actual fallback draw/binding/framebuffer",
+        "Full light source parity"
+      ],
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff": {
+      "pointer": "/rows/24",
+      "backend": "desktop-gpu-full-mdi",
+      "scene": "atmospheric-wet-handoff",
+      "ray": "wet_native_handoff",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "gpu_greedy",
+        "lighting": "gpu_full",
+        "store": "mdi_vertex_pool",
+        "cull": "gpu_frustum"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-atmospheric-wet-handoff": {
+      "pointer": "/rows/30",
+      "backend": "desktop-cpu-full-direct",
+      "scene": "atmospheric-wet-handoff",
+      "ray": "wet_native_handoff",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "cpu_greedy",
+        "lighting": "cpu_full",
+        "store": "cpu_staging"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-gles-full-atmospheric-wet-handoff": {
+      "pointer": "/rows/36",
+      "backend": "gles-full",
+      "scene": "atmospheric-wet-handoff",
+      "ray": "wet_native_handoff",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": [
+        "real GLES context",
+        "actual fallback draw/binding/framebuffer",
+        "Full light source parity"
+      ],
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-air-pocket": {
+      "pointer": "/rows/25",
+      "backend": "desktop-gpu-full-mdi",
+      "scene": "air-pocket",
+      "ray": "air_pocket",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "gpu_greedy",
+        "lighting": "gpu_full",
+        "store": "mdi_vertex_pool",
+        "cull": "gpu_frustum"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-air-pocket": {
+      "pointer": "/rows/31",
+      "backend": "desktop-cpu-full-direct",
+      "scene": "air-pocket",
+      "ray": "air_pocket",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "cpu_greedy",
+        "lighting": "cpu_full",
+        "store": "cpu_staging"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-gles-full-air-pocket": {
+      "pointer": "/rows/37",
+      "backend": "gles-full",
+      "scene": "air-pocket",
+      "ray": "air_pocket",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": [
+        "real GLES context",
+        "actual fallback draw/binding/framebuffer",
+        "Full light source parity"
+      ],
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-air-water-surface-transition": {
+      "pointer": "/rows/26",
+      "backend": "desktop-gpu-full-mdi",
+      "scene": "air-water-surface-transition",
+      "ray": null,
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "gpu_greedy",
+        "lighting": "gpu_full",
+        "store": "mdi_vertex_pool",
+        "cull": "gpu_frustum"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-air-water-surface-transition": {
+      "pointer": "/rows/32",
+      "backend": "desktop-cpu-full-direct",
+      "scene": "air-water-surface-transition",
+      "ray": null,
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": {
+        "mesher": "cpu_greedy",
+        "lighting": "cpu_full",
+        "store": "cpu_staging"
+      },
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    },
+    "optics-gles-full-air-water-surface-transition": {
+      "pointer": "/rows/38",
+      "backend": "gles-full",
+      "scene": "air-water-surface-transition",
+      "ray": null,
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "gates": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_backend": [
+        "real GLES context",
+        "actual fallback draw/binding/framebuffer",
+        "Full light source parity"
+      ],
+      "blockers": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "full_image_reference": null,
+      "native_argv": null,
+      "transition_route": null,
+      "execution_ready": false
+    }
+  },
+  "scope": "Authored fixed rays only. Native pose, live OFF binding, full image and transition remain open."
+}

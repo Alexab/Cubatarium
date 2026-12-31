@@ -1,0 +1,100 @@
+{
+  "status": "PASS_CACHE_SERVICE_FIXED_WORKLOAD",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_DISPATCH_2026_12_16.json",
+    "sha256": "86c874304231ae3df0c63eba909b00048c8fef73845a55ca4ddb2e7d03bfe9d0",
+    "bytes": 7519
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_COLUMNS_RESULT_2026_12_16.json",
+    "sha256": "1fa85e888521378c1b08514e705213318ccca5db9753fc952054c2ede76bbea6",
+    "bytes": 6720
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "90e125b3624b8482c2f44cf61e8cc277790c680401bee5cb9068053ebe327cfa",
+      "bytes": 861671
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+      "sha256": "c8915058e57012bc1cdfbfffc986ef498cf93c86e927c09313d362bd69e057b4",
+      "bytes": 198708
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "e8270d2d62a98b32b7fcb6e77fdf5e04df9af3bd9f3017cdeefdde15196dd95e",
+      "bytes": 47299
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "60ff3364687205d06bf550e6572305db139896d156d0618892c27831ca610d49",
+      "bytes": 11997
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "758c476b4ef8cb1a89368418ea014fb60d24637d079e3d3ffde3a0b97046e5a2",
+      "bytes": 666008
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-dispatch\\build.log",
+      "sha256": "75363ac3a24cc22ce44b70676f37428c9ac1c7789686c81843c3d0cdd7c5a191",
+      "bytes": 3130
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-dispatch\\r2-build.log",
+      "sha256": "4ee053ec1e34c346731a8f671e75b649b92186b3dc20b3664bc14cc1e0a48ac1",
+      "bytes": 3321
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-dispatch\\r2-dispatch.log",
+      "sha256": "3fcb42bc75debd8ed8affbe59b24a9093a9bf93eb4106e6ab7b5d6087933b754",
+      "bytes": 3552
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-dispatch\\r3-build.log",
+      "sha256": "5a5173889554bee8738de96e57c8fea8e6ce10be28db20b0481b81f0004045a8",
+      "bytes": 5799
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-dispatch\\r3-dispatch.log",
+      "sha256": "3fcb42bc75debd8ed8affbe59b24a9093a9bf93eb4106e6ab7b5d6087933b754",
+      "bytes": 3552
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-dispatch\\r3-repeat.log",
+      "sha256": "27c17a776be1ac0f762cb632ca94dd966547c25fcb399f7ed775132b0d6cfb3f",
+      "bytes": 12775
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-dispatch\\r3-suite.log",
+      "sha256": "62d1da538dd87a74cf1ecc845d30d48bf95400e1b42d73d61fa54c3ff8d614af",
+      "bytes": 1014
+    }
+  ],
+  "checks": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start  87: mesh_dispatch_bound_test\n1/6 Test  #87: mesh_dispatch_bound_test ..........   Passed    0.32 sec\n    Start  88: mesh_ghost_prune_bound_test\n2/6 Test  #88: mesh_ghost_prune_bound_test .......   Passed    0.09 sec\n    Start  89: mesh_dirty_handoff_test\n3/6 Test  #89: mesh_dirty_handoff_test ...........   Passed    0.11 sec\n    Start 105: stale_mesh_dirty_handoff_test\n4/6 Test #105: stale_mesh_dirty_handoff_test .....   Passed    0.09 sec\n    Start 242: world_mesh_service_test\n5/6 Test #242: world_mesh_service_test ...........   Passed    0.09 sec\n    Start 243: chunk_dirty_storage_source_test\n6/6 Test #243: chunk_dirty_storage_source_test ...   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 6\n\nLabel Time Summary:\nintegration    =   0.62 sec*proc (4 tests)\nmemory         =   0.29 sec*proc (3 tests)\nstreaming      =   0.62 sec*proc (4 tests)\nunit           =   0.11 sec*proc (2 tests)\n\nTotal Test time (real) =   0.76 sec\n",
+  "history": "Initial fixture MSVC macro name clash far corrected to farKey before first native execution. 3/3 repeated CTest exact ticks and 6/6 combined.",
+  "service": {
+    "first": [
+      13,
+      15,
+      14
+    ],
+    "priority": [
+      32,
+      33,
+      35
+    ],
+    "caps": [
+      18,
+      36
+    ],
+    "repeats": 3,
+    "measured_ticks": 162
+  },
+  "bound": "One enabled CPU slot, previous result pumped, 257 external keys, 3 in-focus older owners, two newer arrivals each tick. For the finite fixture N<=332, two active age visits cover a persistent cohort. At 12/30 plus three such rounds the three eligible old targets must have been issued. Each measured tick returned one scheduled and one completed work item. Per-key WasScheduledThisFrame was required.",
+  "scope": "Real CPU cache with loaded stone and prior drawable remesh. Measured in scheduling calls, not elapsed frames or FPS. Does not bound stalled consumers, unavailable inputs, unsatisfied budgets or perpetual screen ray reservations. Legacy view costs open.",
+  "next_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits."
+}

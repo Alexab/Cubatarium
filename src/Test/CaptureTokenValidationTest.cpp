@@ -20,6 +20,14 @@ int main()
   snap.coord = coord;
   snap.sourceRevision = rev;
 
+  auto partial_owner = snap;
+  partial_owner.sourceCaptureGeneration = store.CapturePolicyGeneration();
+  if (store.TryCommit(coord, rev, store.WorldEpoch(), partial_owner))
+  {
+    std::cerr << "FAIL: generation without capture epoch must be rejected\n";
+    return 1;
+  }
+
   if (!store.TryCommit(coord, rev, store.WorldEpoch(), snap))
   {
     std::cerr << "FAIL: initial TryCommit\n";
@@ -110,6 +118,32 @@ int main()
       refreshed->GetBlockLocal({1, 1, 1}) != static_cast<cutum::BlockId>(1))
   {
     std::cerr << "FAIL: shell refresh must recapture stale interior inputs\n";
+    return 1;
+  }
+
+  // A world query can reenter the capture owner. Preserve the generation from
+  // before reading any payload; a same-mode return cannot rebind this capture.
+  UMeshCaptureStore reentrant_store;
+  cutum::UBlockWorld reentrant_world;
+  reentrant_world.GetChunkManager().EnsureChunk(coord);
+  bool changed_policy = false;
+  reentrant_world.SetKnownOpenSkyAbsentQuery(
+      [&](glm::ivec3)
+      {
+        if (!changed_policy)
+        {
+          changed_policy = true;
+          reentrant_store.SetLightInputsPolicy(
+              cutum::MeshLightInputs::PhysicalField);
+          reentrant_store.SetLightInputsPolicy(cutum::MeshLightInputs::Baked);
+        }
+        return true;
+      });
+  if (reentrant_store.CaptureAndStore(reentrant_world, coord, rev) ||
+      !changed_policy || reentrant_store.Size() != 0)
+  {
+    std::cerr
+        << "FAIL: reentrant capture must keep original policy generation\n";
     return 1;
   }
 

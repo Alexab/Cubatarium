@@ -1,0 +1,21 @@
+{
+  "id": "gold_axe",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "gold_ingot",
+      "count": 3
+    },
+    {
+      "id": "stick",
+      "count": 2
+    }
+  ],
+  "output": {
+    "id": "gold_axe",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Tools",
+  "seconds": 0
+}

@@ -1,0 +1,2253 @@
+{
+  "status": "INCOMPLETE_COVERAGE_VERIFIED_WINNER_LIGHT_UNMEASURED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R8_2026_12_16.json",
+    "sha256": "f789d78a455744bcbb9e4b42f1c61244a855d4295b101c6080b258b9a4f5ade3",
+    "bytes": 1586
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_coverage.py",
+    "sha256": "b7e8b1e10a6604ca0b10a251fa5418baf54eb0a9dd5a49d0f634e1fcbb920e75",
+    "bytes": 5031
+  },
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r8\\coverage.json",
+    "sha256": "b5c15c25e4dd18eb3123b2f67d6617920441e706f7c85fb6321bda4702d0adf2",
+    "bytes": 37932
+  },
+  "cases": {
+    "stock": [
+      {
+        "key": [
+          488,
+          487,
+          320,
+          450
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "26680548091/377487360",
+          "8072648203/125829120"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -26,
+          71,
+          64
+        ],
+        "winner_cell": [
+          -27,
+          71,
+          64
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          -1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [
+          [
+            2,
+            0.0
+          ]
+        ],
+        "faces": [
+          1,
+          3
+        ]
+      },
+      {
+        "key": [
+          488,
+          487,
+          192,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-160011135/8126464",
+          "508296059/9142272"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -20,
+          72,
+          56
+        ],
+        "winner_cell": [
+          -20,
+          73,
+          56
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          480,
+          479,
+          448,
+          450
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "12096653263/167772160",
+          "87635423941/1509949440"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -20,
+          72,
+          58
+        ],
+        "winner_cell": [
+          -19,
+          72,
+          58
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          480,
+          479,
+          704,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-18564636495/942669824",
+          "14870245615/265125888"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -20,
+          70,
+          56
+        ],
+        "winner_cell": [
+          -20,
+          71,
+          56
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          480,
+          479,
+          320,
+          90
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-25199720535/1320157184",
+          "21736732255/371294208"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -19,
+          69,
+          59
+        ],
+        "winner_cell": [
+          -19,
+          70,
+          59
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          451,
+          450,
+          192,
+          720
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-698920193/22806528",
+          "9536655659/128286720"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -31,
+          74,
+          94
+        ],
+        "winner_cell": [
+          -31,
+          74,
+          95
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          403,
+          402,
+          192,
+          810
+        ],
+        "offsets": {
+          "ray": -9.5367431640625e-07,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "7226551351/94371840",
+          "1478145281/18874368"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -3,
+          77,
+          78
+        ],
+        "winner_cell": [
+          -2,
+          77,
+          78
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          403,
+          402,
+          2240,
+          630
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "2481404431/33554432",
+          "14271716957/301989888"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          12,
+          74,
+          47
+        ],
+        "winner_cell": [
+          13,
+          74,
+          47
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          360,
+          359,
+          1088,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "9003384054/517100137",
+          "14459883260071815/191702465389462"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          17,
+          75,
+          48
+        ],
+        "winner_cell": [
+          17,
+          75,
+          49
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          360,
+          359,
+          832,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "15613183733/960642952",
+          "26869336095799403/356135319023152"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          16,
+          75,
+          49
+        ],
+        "winner_cell": [
+          16,
+          75,
+          50
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [
+          [
+            1,
+            4.76837158203125e-07
+          ]
+        ],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          360,
+          359,
+          1216,
+          90
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "130888247133740091/7983258837633274",
+          "597024470255109437/7983258837633274"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          16,
+          75,
+          46
+        ],
+        "winner_cell": [
+          16,
+          75,
+          47
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          360,
+          359,
+          960,
+          90
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "18283478605390839/244823284551938",
+          "64125987161/1320777526"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          16,
+          75,
+          49
+        ],
+        "winner_cell": [
+          17,
+          75,
+          49
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [
+          [
+            0,
+            1.7881393432617188e-07
+          ]
+        ],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          240,
+          239,
+          2496,
+          450
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "60639410439320527/827477309320882",
+          "82719260655436453/1654954618641764"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          17,
+          73,
+          50
+        ],
+        "winner_cell": [
+          18,
+          73,
+          50
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          240,
+          239,
+          2368,
+          450
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "56570938724189647/772733723309746",
+          "77574955400556709/1545467446619492"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          17,
+          73,
+          50
+        ],
+        "winner_cell": [
+          18,
+          73,
+          50
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          240,
+          239,
+          2496,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "8509065750537601/117001057966606",
+          "11683795728524299/234002115933212"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          17,
+          73,
+          50
+        ],
+        "winner_cell": [
+          18,
+          73,
+          50
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          240,
+          239,
+          2496,
+          90
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "58487510068205887/810537502211602",
+          "80853879543903733/1621075004423204"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          17,
+          72,
+          50
+        ],
+        "winner_cell": [
+          18,
+          72,
+          50
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          240,
+          239,
+          2240,
+          90
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "100701043926450465/1402099425096206",
+          "141130415414369899/2804198850192412"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          18,
+          72,
+          50
+        ],
+        "winner_cell": [
+          17,
+          72,
+          50
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          -1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [
+          [
+            3,
+            1.1920928955078125e-07
+          ]
+        ],
+        "faces": [
+          1,
+          3
+        ]
+      },
+      {
+        "key": [
+          120,
+          119,
+          1728,
+          1350
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "1911446957630607/19570418339728",
+          "125184989779687/4892604584932"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          98,
+          69,
+          26
+        ],
+        "winner_cell": [
+          98,
+          70,
+          26
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          120,
+          119,
+          1088,
+          1350
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "44221059815702099/603284018545359",
+          "5141262414104041/134063115232302"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          30,
+          73,
+          38
+        ],
+        "winner_cell": [
+          31,
+          73,
+          38
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          120,
+          119,
+          1088,
+          1170
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "51328496974065391/1758139120052596",
+          "31286874161955220/439534780013149"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          29,
+          71,
+          39
+        ],
+        "winner_cell": [
+          29,
+          71,
+          40
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          120,
+          119,
+          2496,
+          810
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "6563573823066381/275298544367996",
+          "7169560128698405/137649272183998"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          24,
+          73,
+          52
+        ],
+        "winner_cell": [
+          24,
+          74,
+          52
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          120,
+          119,
+          192,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "19886036455922997/1022908487813956",
+          "24585570879565947/511454243906978"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          19,
+          71,
+          48
+        ],
+        "winner_cell": [
+          19,
+          72,
+          48
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [
+          [
+            4,
+            6.556510925292969e-07
+          ]
+        ],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          1,
+          0,
+          1088,
+          990
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "95875384405487216/3255215356974879",
+          "467162817946523867/6510430713949758"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          29,
+          72,
+          38
+        ],
+        "winner_cell": [
+          29,
+          72,
+          39
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      }
+    ],
+    "cpu": [
+      {
+        "key": [
+          360,
+          359,
+          192,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-9370367125/471334912",
+          "1025439343/18284544"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -20,
+          72,
+          56
+        ],
+        "winner_cell": [
+          -20,
+          73,
+          56
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          331,
+          330,
+          192,
+          720
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-1812515417/57016320",
+          "95621356643/1282867200"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -32,
+          75,
+          92
+        ],
+        "winner_cell": [
+          -32,
+          75,
+          91
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          -1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          0,
+          2
+        ]
+      },
+      {
+        "key": [
+          331,
+          330,
+          64,
+          720
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-9422681789/318636032",
+          "106873892195/1433862144"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -30,
+          75,
+          92
+        ],
+        "winner_cell": [
+          -30,
+          75,
+          93
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          331,
+          330,
+          832,
+          630
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-3163568661/187695104",
+          "215457889/2949120"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -17,
+          73,
+          58
+        ],
+        "winner_cell": [
+          -17,
+          73,
+          59
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          320,
+          319,
+          320,
+          810
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-15946481555/503054336",
+          "88754925299/1131872256"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -32,
+          78,
+          92
+        ],
+        "winner_cell": [
+          -32,
+          78,
+          93
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          320,
+          319,
+          704,
+          630
+        ],
+        "offsets": {
+          "ray": -1.9073486328125e-06,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "21911036117/301989888",
+          "2141505503/33554432"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -16,
+          73,
+          64
+        ],
+        "winner_cell": [
+          -17,
+          73,
+          64
+        ],
+        "cpu_sample": 15,
+        "same_handle": false,
+        "delta": [
+          -1,
+          0,
+          0
+        ],
+        "issues": [
+          "chunk",
+          "command",
+          "cpu_face",
+          "cpu_handle",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          1,
+          3
+        ]
+      },
+      {
+        "key": [
+          277,
+          276,
+          1088,
+          810
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "9611537539/125829120",
+          "20818000891/377487360"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          0,
+          76,
+          55
+        ],
+        "winner_cell": [
+          1,
+          76,
+          55
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          3,
+          1
+        ]
+      },
+      {
+        "key": [
+          277,
+          276,
+          320,
+          810
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "-2582603269/503054336",
+          "87260311283/1131872256"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          -5,
+          77,
+          78
+        ],
+        "winner_cell": [
+          -5,
+          77,
+          79
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [
+          [
+            14,
+            5.960464477539063e-08
+          ]
+        ],
+        "faces": [
+          2,
+          0
+        ]
+      },
+      {
+        "key": [
+          277,
+          276,
+          2496,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "3233670031/235667456",
+          "25686161555/530251776"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          14,
+          73,
+          48
+        ],
+        "winner_cell": [
+          14,
+          74,
+          48
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          277,
+          276,
+          2112,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "2856182671/235667456",
+          "25165556627/530251776"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          12,
+          72,
+          47
+        ],
+        "winner_cell": [
+          12,
+          73,
+          47
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          277,
+          276,
+          2112,
+          90
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "3927590551/330039296",
+          "35054789747/742588416"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          12,
+          71,
+          47
+        ],
+        "winner_cell": [
+          12,
+          72,
+          47
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          150,
+          149,
+          1280,
+          720
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "11406452630508857/153854833655808",
+          "18530456153/260848717"
+        ],
+        "material": 401,
+        "cpu_cell": [
+          41,
+          74,
+          71
+        ],
+        "winner_cell": [
+          40,
+          74,
+          71
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          -1,
+          0,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [
+          [
+            5,
+            0.0
+          ]
+        ],
+        "faces": [
+          1,
+          3
+        ]
+      },
+      {
+        "key": [
+          120,
+          119,
+          2112,
+          270
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "2192603052984647/88902881260812",
+          "1012684898084515/19756195835736"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          25,
+          74,
+          51
+        ],
+        "winner_cell": [
+          25,
+          75,
+          51
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          5,
+          4
+        ]
+      },
+      {
+        "key": [
+          1,
+          0,
+          1088,
+          990
+        ],
+        "offsets": {
+          "ray": 0.0,
+          "fragment": 0.0
+        },
+        "tests": {
+          "center": [
+            "inside",
+            "inside"
+          ],
+          "ray": [
+            "inside",
+            "inside"
+          ],
+          "fragment": [
+            "inside",
+            "inside"
+          ]
+        },
+        "center": [
+          "95875384405487216/3255215356974879",
+          "467162817946523867/6510430713949758"
+        ],
+        "material": 2304,
+        "cpu_cell": [
+          29,
+          72,
+          38
+        ],
+        "winner_cell": [
+          29,
+          72,
+          39
+        ],
+        "cpu_sample": 15,
+        "same_handle": true,
+        "delta": [
+          0,
+          0,
+          1
+        ],
+        "issues": [
+          "cpu_face",
+          "cpu_primitive",
+          "cpu_indices",
+          "cpu_points"
+        ],
+        "alternatives": [],
+        "faces": [
+          2,
+          0
+        ]
+      }
+    ]
+  },
+  "controls": [
+    "off plane mesh",
+    "degenerate",
+    "edge",
+    "outside"
+  ],
+  "scope": "Offline R7 Release records. Verified tags on all 2631 valid probes. 37 current conflicts strictly inside both projected triangles, adjacent light cells, CPU packed value 15. 36 same handles. Initial strict plane test rejected CPU ray positions. Retained two nonzero normal offsets separately from tangent containment. Exact mesh planes unchanged. Neither raster discard nor actual shader light byte inferred. No native rerun.",
+  "next_action": "S6.05 V01 R9 World_261. Capture actual physicalLight at tagged shader hit and compare against same-frame bound section sampled at winner face and surface. Preserve CPU selection and distinguish different handles. No inferred discard or visual acceptance. Retain R7 281 missing, 4 geometry, 37 conflicts including chunk/command/handle mismatch, R2/R5/R6, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open."
+}

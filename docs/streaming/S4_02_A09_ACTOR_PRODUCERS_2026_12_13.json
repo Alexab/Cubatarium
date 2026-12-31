@@ -1,0 +1,29 @@
+{
+  "base": "144493fff",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-actor-producers-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-actor-producers-r1/repeat.json"
+  ],
+  "timeouts": [
+    900,
+    120,
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-actor-producers-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SOURCES_PROGRESS_2026_12_13.json",
+    "sha256": "68c61f7be1b76245f18abe831f6f8d9bf1128b01d8bb03aca9d4eebc7441f456",
+    "bytes": 6669
+  },
+  "cases": [
+    "rigid textured plus overlay",
+    "sprite textured and arms excluded",
+    "worn two attachments",
+    "held legacy and authored",
+    "shared item references and retained vector after Clear"
+  ],
+  "gates": [
+    "Invoke production submission with GL context. Require each family nonempty, no untracked push, expected request kind and count. Check census and capacity. Repeat twice, preserve failures. No native world or global bound claim."
+  ]
+}

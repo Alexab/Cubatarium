@@ -1,0 +1,56 @@
+{
+  "status": "PASS_CURRENT_NATIVE_GPU32_WITH_INTERRUPTION_PRESERVED_C08_OPEN",
+  "summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+    "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+    "bytes": 140315
+  },
+  "independent_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-independent-verification.json",
+    "sha256": "9d52a6ab583cc9cfa40a0d35600094c4669dfdc63b4fd31ff730e86b9ae8230a",
+    "bytes": 2245
+  },
+  "verifier_adapter": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-verifier-adapter.json",
+    "sha256": "48ae7f81a513eb185978050ebb86933e5d77617c1fd809e961d82fa750a8e4e7",
+    "bytes": 1708
+  },
+  "interruption_recovery": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\interruption-recovery.json",
+    "sha256": "284dfc02ae9a053dcb10a9c734cfee6f443094c1def1ba0cf167bf26ec39b800",
+    "bytes": 5046
+  },
+  "continuation_registration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\registration.json",
+    "sha256": "ca9840fda7c8899fa1ef8b16672d186f685766d56a2b0514e61d656d1fea8b7d",
+    "bytes": 344022
+  },
+  "source_join": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-test-only-dependency-join-r1\\verification.json",
+    "sha256": "f967c456969c3fce9677c1843aeb1f347409d8fd4cb8452ee5f96fe0ec89a00b",
+    "bytes": 512940
+  },
+  "physical25": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_NATIVE_PHYSICAL25_PROGRESS_2026_12_11.json",
+    "sha256": "c747e5be3730a06db3b627bc6055f0e9a6aa5bcce2ea9d4211863cc4828f8e22",
+    "bytes": 2296
+  },
+  "coordinator15": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_CURRENT_NATIVE15_PROGRESS_2026_12_11.json",
+    "sha256": "858ac335e8aa47efa5b9d09701eb70e25072cbf3f7bf11b9973e8a880d947392",
+    "bytes": 13079
+  },
+  "current_gpu_cases": 32,
+  "unchanged_completed_cases_reused": 11,
+  "new_completed_cases_after_interruption": 21,
+  "interrupted_attempts_not_qualified": 1,
+  "current_original_predecessor_native_ids": 57,
+  "canonical_coordinator_cases": 15,
+  "full_smoke": "UNTESTED outside selected startup-only physical scope; mandatory B05 components PASS",
+  "C07_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Execute registered b05_final_aggregate.py: original C01-C08/E01-E09/G01-G12,51 operations/937 cutoff positions, source/raw/allocator/owner/inventory/queue/physical/control/restoration, old/current exact identities and test-only dependency reuse. Receipt/index/queue ledger/plan/commit/committed witness before M04 5/8. All original S0-S6 retained."
+}

@@ -1,0 +1,100 @@
+{
+  "status": "PASS_A03_HISTORY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HISTORY_2026_12_13.json",
+    "sha256": "b71629a6d8ee6216facdff21c12f87616773df6f153241418d46b540b4e7dd66",
+    "bytes": 3118
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\verification.json",
+    "sha256": "63594eac3807de55aaf8c71eb5a56dd3dadca2e3cb54de33d413fee96c300824",
+    "bytes": 6400
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_history.py",
+    "sha256": "98c0f6f54aa17ba3fee681d86ccff1f62b87be5d2b089f89a8638fc52a3c4926",
+    "bytes": 3038
+  },
+  "result": {
+    "times": {
+      "build": 81.84070369999972,
+      "history": 2.0292640999978175,
+      "repeat": 2.0627013000048464,
+      "composition": 2.869839100007084,
+      "weak": 1.9897775999997975,
+      "recheck": 0.04654510000545997
+    },
+    "reports": {
+      "history": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 680,
+        "owner_rows": 0,
+        "retired_text": 29454,
+        "status": "PASS",
+        "whole_history": false
+      },
+      "repeat": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 664,
+        "owner_rows": 0,
+        "retired_text": 29454,
+        "status": "PASS",
+        "whole_history": false
+      },
+      "composition": "PASS",
+      "weak": "PASS",
+      "recheck": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 680,
+        "owner_rows": 0,
+        "retired_text": 29454,
+        "status": "PASS",
+        "whole_history": false
+      }
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "sha256": "bc6ce19d45deea41539e8d17dc699d6305900b1ee1ab3519cc55d90538c8744c",
+      "bytes": 3416576
+    },
+    "source": "9d5c2ba97fdbbd5fdea50fab51c02499583c59ae4e0641483d251936b19198a8"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
+    "sha256": "d80c15c282fc939130c3b7f99eb7d9729feca1d5a887ba01c0e36bdc937b709d",
+    "bytes": 3320
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_HISTORY"
+  },
+  "next_action": "S4.02 -> A03 P01. Bind real holder inventories, callback and construction lifetimes including transient proof copies to the typed version projection. Verify refresh, source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+  "path_control": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\path-control.json",
+    "sha256": "b85586d14e092c1498847819155992b0680f79e7f79d1e98ec060f72b57078ef",
+    "bytes": 1250
+  },
+  "argument": [
+    "Single stable operation with typed current and additional weak records. Active pack and feature publications are checked at projection time. Additional held versions update per-family maxima. Managed retirement storage and decoder components stay inside the corresponding payload. Same identity and control aliases are charged once. Unknown or stale supplied inputs reject.",
+    "Release typed-nine integration includes a real pack replacement, retained callback, construction settings and a managed document. Equal-length history and recheck paths reproduce identical payloads. Repeat uses a shorter path with a 16-byte managed payload difference. No automatic completeness claim for caller inventory, arbitrary callbacks, controls, source profile or P01. Desktop and native tests were not run for this unit-only change."
+  ],
+  "A03_complete": false
+}

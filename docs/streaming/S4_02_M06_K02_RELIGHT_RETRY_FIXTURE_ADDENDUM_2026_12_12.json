@@ -1,0 +1,9 @@
+{
+  "status": "FIXTURE_PROCESS_LIFETIME_WARMUP_BEFORE_FRESH_WORLDS",
+  "original_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-relight-retry-r1",
+  "observed": "Release compiled; first measured drain retained process-lifetime backing beyond world destruction, so fixture stopped before any ownership verdict. Original FAIL and exact fixture/driver preserved.",
+  "correction": "One unobserved real drain warms process-lifetime tuning/diagnostic owners. Every measured allocation-prefix attempt still constructs a fresh real world, performs actual cancellation clearing the index and parks its actual worker. Exact one-owner and per-world release checks unchanged.",
+  "original_engine_changes": 0,
+  "fresh_original_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-relight-retry-r1b",
+  "engine_patch_still_requires_observed_original_gap": true
+}

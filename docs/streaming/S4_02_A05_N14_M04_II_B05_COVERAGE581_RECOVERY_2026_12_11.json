@@ -1,0 +1,29 @@
+{
+  "schema": "s4.02.b05-original-coverage581-recovery.v1",
+  "status": "REGISTERED_BEFORE_NEGATIVE_FIXTURE_IMPLEMENTATION_NOT_ACCEPTED",
+  "baseline_head": "31b79ddef2f25ed5b7cfadc90c53b25837326774",
+  "original_manifest": "S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+  "membership": {
+    "O39_original_cutoffs": 29,
+    "O40_O51_original_cutoffs": 552,
+    "total": 581,
+    "original_arrays_order_unchanged": true
+  },
+  "sequence": [
+    "Implement and run original O39 legacy coverage29 first,stop at first real failure and retain raw process/source/evidence.",
+    "Then extend actual regimes/signed neighbors/vertical/pair consumers without weakening original positives.",
+    "Unknown and recreated insufficient generation rejection is separate from required normal recovery;unresolved rejection alone cannot pass recovery."
+  ],
+  "O39_contract": {
+    "operation": "Original Shared::Operation unchanged,real first drawable CPU Flat publication and original coordinator callback. Sustained ordinary allocation refusal from each original prefix0..28,scope ends before inspection/recovery.",
+    "preservation": "Real target/corner voxel data,accepted record identity and corner publication;publisher chunk incarnation/world epoch;actual executable owner or already current publication before retry. Active revision alone is insufficient.",
+    "recovery": "At most8 normal RebuildDirtyChunksWithStats quanta,drain8/schedule8/force_sync/max_sync8/budget50ms/skip_gpu. No new edit,reissue immediate publication,record deletion,manual readiness/generation/counter assignment. Existing normal publication/delivery/followup/notice/dirty consumers must finish current drawable publisher and clear its actual column debt.",
+    "oracle": "Strict original positive remains unchanged,including target publication unchanged during selected operation. Negative recovery may normally publish target;measure actual current publisher and cleared publisher column debt separately from target predecessor count. Data/accepted record/corner publication and identities remain required.",
+    "observation": "Original operation request array through refusal exactly equals frozen original prefix. Hot record birth/source state must stay unchanged during selected original operation. Normal recovery source creation observed separately,never counted as selected operation allocation sequence.",
+    "bounds": "Original total physical fixture10seconds;no relaxation. Actual queried GL/Release executable.",
+    "acceptance": "Fresh immutable artifacts,independent reference/prefix/owner/data/recovery validation then scoped receipt/commit. Does not close whole581/B05/current aggregate/native."
+  },
+  "B05_complete": false,
+  "M04_complete": false,
+  "full_S0_S6_scope_preserved": true
+}

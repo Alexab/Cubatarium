@@ -56,11 +56,20 @@ void UFluidUpdateSet::EnqueueFrontier(
   }
 }
 
+int UFluidUpdateSet::GetTickBudget() const
+{
+  return std::max(0, Budgets.FluidBlocksPerTickMax > 0
+                         ? Budgets.FluidBlocksPerTickMax
+                         : Budgets.LiquidEventsPerTickMax);
+}
+
 std::vector<glm::ivec3> UFluidUpdateSet::PopBudgeted()
 {
-  const int budget = std::max(
-      0, Budgets.FluidBlocksPerTickMax > 0 ? Budgets.FluidBlocksPerTickMax
-                                             : Budgets.LiquidEventsPerTickMax);
+  return PopBudgeted(GetTickBudget());
+}
+
+std::vector<glm::ivec3> UFluidUpdateSet::PopBudgeted(int budget)
+{
   std::vector<glm::ivec3> out;
   out.reserve(static_cast<size_t>(budget));
   while (!Fifo.empty() && static_cast<int>(out.size()) < budget)
@@ -84,21 +93,42 @@ std::vector<glm::ivec3> UFluidUpdateSet::PopBudgeted()
           : static_cast<size_t>(std::max(1, Budgets.LiquidQueueHardLimit)) / 2;
   if (!DroppedRetry.empty() && Keys.size() < retry_threshold)
   {
-    size_t retried = 0;
-    while (!DroppedRetry.empty() && retried < kRetryBatchMax)
+    const size_t pending = std::min(DroppedRetry.size(), kRetryBatchMax);
+    const size_t limit = static_cast<size_t>(Budgets.LiquidQueueHardLimit);
+    for (size_t attempt = 0; attempt < pending && Keys.size() < limit; ++attempt)
     {
       const glm::ivec3 pos = DroppedRetry.front();
       DroppedRetry.pop_front();
-      // The retry re-enters Enqueue; if the queue is full again the position
-      // lands back in DroppedRetry via the bounded push above.
-      if (Enqueue(pos))
-      {
-        ++retried;
-      }
+      Enqueue(pos);
     }
   }
   Stats.Depth = Keys.size();
   return out;
+}
+
+size_t UFluidUpdateSet::RemoveSection(glm::ivec3 section)
+{
+  if (Keys.empty() && DroppedRetry.empty())
+    return 0;
+  const auto in_section = [section](const glm::ivec3 &cell) {
+    return UChunkManager::WorldToChunk(cell) == section;
+  };
+  // Remove both representations. A stale FIFO entry could otherwise
+  // consume the key for a newly loaded incarnation of the same cell.
+  const auto queued = Fifo.size();
+  Fifo.erase(std::remove_if(Fifo.begin(), Fifo.end(), [&](const glm::ivec3 &cell) {
+    if (!in_section(cell))
+      return false;
+    Keys.erase(cell);
+    return true;
+  }), Fifo.end());
+  size_t removed = queued - Fifo.size();
+  const auto retry_before = DroppedRetry.size();
+  DroppedRetry.erase(std::remove_if(DroppedRetry.begin(), DroppedRetry.end(), in_section),
+                     DroppedRetry.end());
+  removed += retry_before - DroppedRetry.size();
+  Stats.Depth = Keys.size();
+  return removed;
 }
 
 void UFluidUpdateSet::Clear()

@@ -1,0 +1,51 @@
+{
+  "status": "PASS_SCOPED_CPU_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_MIXED_2026_12_16.json",
+    "sha256": "b88dcb5be247f606d819858d6e71333f55fc5ab8bb902fb988071f07fe59d790",
+    "bytes": 2516
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkLighting.cpp",
+      "sha256": "4f77521ebdc0928348770dcef05a4388d6e2621676653de73d2062ef5cc85659",
+      "bytes": 19351
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkLightingPropagationTest.cpp",
+      "sha256": "9547b31a2b2c625f43d2252c30ca0c18be29aeb594b451b6b0e3c513cc54af8a",
+      "bytes": 66900
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-mixed\\before-build.log",
+      "sha256": "dd21344959678d00577e77e86c3bd778c9e2644ca02d155b57f3fef8326de84b",
+      "bytes": 440
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-mixed\\before.log",
+      "sha256": "86187ae45e19a80585cd8e3e588a60b0daada9f263cadca28f04192d9fd3ddc2",
+      "bytes": 250
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-mixed\\after-build.log",
+      "sha256": "6342a72b33c74583e097f6e4ccd9a1ec88f1bfe8483d6abd1bc4bc14869f4162",
+      "bytes": 425
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-mixed\\after.log",
+      "sha256": "c06696894b02d4774db8bd0fed79ba49ee51c3c4845324daedc72a84ad5b4b88",
+      "bytes": 227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-mixed\\ctest.log",
+      "sha256": "e051412c54d2ef3dcacf497e56985553cadb9e741b2dab24c5b56ff10dde0108",
+      "bytes": 1553
+    }
+  ],
+  "before": "edit_flood queued_seeds=48 popped=17520 peak_pending=2496 queue_peak_bytes=67261\nedit_flood queued_seeds=128 popped=16406 peak_pending=2362 queue_peak_bytes=51277\nchunk_lighting_propagation_test: mixed edit retains both independent current proofs\n",
+  "after": "edit_flood queued_seeds=48 popped=17520 peak_pending=2496 queue_peak_bytes=67261\nedit_flood queued_seeds=128 popped=16406 peak_pending=2362 queue_peak_bytes=51277\nfluid_light_input_identity: OK\nsync_light_contract_test: OK\n",
+  "checks": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n      Start  53: light_sync-noop_test\n 1/11 Test  #53: light_sync-noop_test ..............   Passed    0.01 sec\n      Start  54: light_sync-neighbor_test\n 2/11 Test  #54: light_sync-neighbor_test ..........   Passed    0.01 sec\n      Start  55: light_sync-halo_test\n 3/11 Test  #55: light_sync-halo_test ..............   Passed    0.01 sec\n      Start  56: light_unknown-boundary_test\n 4/11 Test  #56: light_unknown-boundary_test .......   Passed    0.01 sec\n      Start  57: light_sparse-sky_test\n 5/11 Test  #57: light_sparse-sky_test .............   Passed    0.01 sec\n      Start  58: light_sync-parity_test\n 6/11 Test  #58: light_sync-parity_test ............   Passed    0.01 sec\n      Start  59: light_edit-contract_test\n 7/11 Test  #59: light_edit-contract_test ..........   Passed    0.03 sec\n      Start  60: light_edit-memory_test\n 8/11 Test  #60: light_edit-memory_test ............   Passed    0.02 sec\n      Start  61: light_six-faces_test\n 9/11 Test  #61: light_six-faces_test ..............   Passed    0.13 sec\n      Start 220: relight_result_install_test\n10/11 Test #220: relight_result_install_test .......   Passed    0.15 sec\n      Start 279: chunk_lighting_propagation_test\n11/11 Test #279: chunk_lighting_propagation_test ...   Passed    0.06 sec\n\n100% tests passed, 0 tests failed out of 11\n\nLabel Time Summary:\nlighting     =   0.23 sec*proc (9 tests)\nstreaming    =   0.38 sec*proc (10 tests)\nunit         =   0.43 sec*proc (11 tests)\n\nTotal Test time (real) =   0.46 sec\n",
+  "scope": "Baseline failed proof retention, fixed placement and removal match both full padded outputs and 11/11 Release tests. No native FPS or GPU inference."
+}

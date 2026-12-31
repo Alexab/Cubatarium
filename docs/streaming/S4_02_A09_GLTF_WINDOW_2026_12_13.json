@@ -1,0 +1,39 @@
+{
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-gltf-window-r1/before.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-gltf-window-r1/trial1.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-gltf-window-r1/trial2.json",
+    "python -B tools/release_build_with_provenance.py",
+    "cmake --build build/desktop-msvc --config Release --target creature_gltf_loader_test --parallel 8",
+    "build/desktop-msvc/Release/creature_gltf_loader_test.exe"
+  ],
+  "timeout_seconds": [
+    900,
+    120,
+    120,
+    120,
+    1800,
+    300,
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-gltf-window-r1",
+  "cases": [
+    "late success after failed sibling",
+    "late failure after published sibling",
+    "parallel successes",
+    "Clear while previous request suspended",
+    "negative-only key"
+  ],
+  "gates": [
+    "Isolated glTF cache and existing synthetic test data only. Retain predecessor. Pause after binary read with no file active. Second load runs before first publication. Two independent 1 MiB binary requests overlap.",
+    "One live model and zero negative records whenever either same-generation candidate succeeded. Later hits return same owner without decoding. Negative-only key suppresses repeat. Clear rejects old generation.",
+    "Release all cache and model requests. Record baseline and repeat Release. No gameplay peak claim.",
+    "Nonempty skinned species loader suite. Clear case rejects stale success in new negative generation. Singleton cache cleared between cases with persistent hash buckets outside observation."
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ICON_WINDOW_PROGRESS_2026_12_13.json",
+    "sha256": "a6d2e3205dfd14c516266f0ad1cd4241f0f58cc2159cf8eaeb101538938a80b1",
+    "bytes": 5585
+  }
+}

@@ -6,17 +6,11 @@
 
 | ID | Added in | Item | Why deferred | Target |
 |----|----------|------|--------------|--------|
-| TD-AUD-010 | 2026-06 | UWorld god-class (~3400 LOC) | `UWorldCreatureFacade` spawn slice extracted; further slices backlog | partial |
-| TD-AUD-011 | 2026-06 | UApplication god-class (~1800 LOC) | `ScreenNavigator` overlay close helpers | partial |
-| TD-AUD-012 | 2026-06 | GeometryEngine coupling | `USkyGradientPass` extracted; `UUnderwaterFogPass` prior | partial |
 | TD-AUD-014 | 2026-06 | Remaining perf_hints (push_back without nearby reserve) | ChunkMeshCache reserve(512), diagnostics reserve; GreedyMesher done | partial |
 | TD-AUD-015 | 2026-06 | Dead-code candidates (callers=1) | P0 World symbols removed; registry FP whitelisted | partial |
 | TD-AUD-016 | 2026-06 | Duplicate code clusters (scan_duplicates) | module review done; fixes in backlog | PR-C/D backlog |
 | TD-AUD-017 | 2026-06 | Orphan tools/scripts | fix_*.py archived; tools/README + scan_tools_usage improved | closed |
-| TD-AUD-026 | 2026-07 | AUDIT-APP-003 UCore god-class | WorldLifecycleFacade + ResourcePackBootstrap + EnterGameWorld | partial |
-| TD-AUD-027 | 2026-07 | AUDIT-WORLD-006 World→Render headers | `URenderMeshSink` invalidation counter; read-model on arch_refactor3 | partial |
 | TD-AUD-032 | 2026-10 | 11 unit tests fail (pre-existing, exposed by full ctest registration): capture_incremental_test, deterministic_replay_test, mark_relit_characterization_test, fluid_surface_slice_test, fluid_surface_map_logic_test, liquid_non_renewable_flow_test, fluid_sim_mesh_integration_test, fluid_placement_liquid_decor_test, column_job_graph_stage_test, worldgen_vegetation_placement_test, fluid_permeable_decor_test | These tests were never ctest-registered and rotted while unrun (fluid/worldgen behavior evolved; goldens stale). Auto-registration in CMake (label `unit`, run via `ctest -L unit`) now keeps them visible | per-module fix PRs |
-| TD-AUD-033 | 2026-10 | TickMeshEmerge 7291→6345 lines: one-time SoftDefer callback install (948 lines) extracted to `InstallSoftDeferCallbacks`; remainder is per-frame phase logic (1089 top-level stmts, ~150 locals) — further phase-method split needs a TickContext struct + flight_sim gate run per slice | hot streaming path; silent frame-pacing regressions only visible in flight_sim gates; split incrementally, one phase per PR | incremental |
 | TD-AUD-034 | 2026-10 | `tools/audit_style.py` finds 58 violations on develop (25 classes without U/I prefix in WorldGen/Creatures/Roles/Diagnostics, 28 trailing_ members in Streaming/EnterVisualGate/ColumnFlowScheduler, 1 struct field) — CI "Style audit" step already red before the 2026-10 refactor branches | violations arrived via creature-spawn-survival / textures_exp merges; mechanical renames but wide blast radius | rename PR per module |
 
 
@@ -45,6 +39,10 @@
 | TD-AUD-029 | 2026-07 | Main menu BACK shows quit confirmation (removed ResumeGame on ESCAPE); inventory/world chain unchanged |
 | TD-AUD-030 | 2026-07 | Per-pointer `ReleaseJoystickCaptureForPointer`; multitouch test AND-16 |
 | TD-AUD-031 | 2026-07 | Android: deferred `WarmupGreedyGpuFromWorld` (5 frames), load chunk budget 4/frame |
+| TD-AUD-010, TD-AUD-027, TD-AUD-033 | 2026-12 | Phases 2–5 + Plan Closure: decomposed `UWorld`, `UWorldStreaming`, `UChunkEmergeCoordinator` (`TickMeshEmerge` split into phase modules), `UWorldPersistence`, `WorldGen`; full DAG include gate (`dag burn-down allowlist=0`, `ALLOWLIST_H=0`, `ALLOWLIST_CPP=0`) |
+| TD-AUD-011, TD-AUD-026 | 2026-12 | Phase 4: decomposed `UApplication`, `UCore`, `UFrameLoopCoordinator`, `UOverlayManager`, `UInputRouter`; `cubatarium_gui` and `cubatarium_game` static libraries |
+| TD-AUD-012 | 2026-12 | Phase 6 + Plan Closure: extracted `UTerrainRenderPass`, `USelectionOutlinePass`, `ULegacyHudPass`, `UBiomeDebugOverlayPass`, `UFluidMedium3DPager`, `UGpuCompactCuller`, `UMdiCullDiagnostics`, `UGlBuffer`/`UGlVao`, `GlCaps`, 6 `ChunkMeshCache` domain TUs, `ChunkDirtySetRanking`, and shared `shaders/common/*.glsl` `#include` modules; `GRANDFATHERED_LONG_FUNCTIONS` reduced from 34 to 10 (`main` removed, `RunFlightSim`/`DrawCubeGeometry`/`ApplyPublicationDelta` tightened) |
+| TD-PERF-2026 | 2026-12 | Performance optimization wave (PRs 1–5): edit relight fast-path + SIMD sky seed (`ScopedEditFastLight`), regional weather GPU texture + opaque MDI batching (5,454 → 49 draw commands) + `CrossGpuBackend` instancing + `WorldVisualReadinessService` memoization, `UGreedyVertexPool` 1.5× geometric growth + upfront upload pre-reserve + reused GPU opaque emit SSBOs + disk slice delete guard (load RSS 7.6–17.0 GB → <1 GB, enter handoff 8–15 s → ~50 ms), `UTerrainRelightQueue` O(1) short-circuits (`O10`), and standalone 5-kernel `cubatarium_microbench` target |
 
 ## Android UX acceptance notes
 
@@ -114,3 +112,16 @@
 | Module agents ×8 | done | 71 findings in audit/modules/ (manual pass 2026-06-27) |
 | Human gate | approved | P0 fixes applied; arch refactor phases 0–5 landed 2026-07 |
 | Remediation DoD | done | 2026-07-05: FluidSpread coordinator 183 LOC, audit_style 0, block migration script applied, QA runbook + CI surface-map test |
+
+
+## Items/inventory final audit
+
+[Evidence and scope](research/items-completion-2026-11-13/final-audit/README.md):
+style gate and include gate pass, no grandfathered size limits were increased,
+no include exceptions were added. Shared mesh/fluid/view contracts were relocated,
+GPU telemetry goes through the adapter, and native-only probes live under Test.
+The eight lexical/negative audit tests remain fail-closed for real violations.
+The existing legacy dependency inventory and large grandfathered functions remain
+architectural backlog. Twenty selected Release tests pass, including
+worldgen_vegetation_placement_test; TD-AUD-032 is a historical full-suite finding,
+not a claim that all listed failures were reproduced by this scoped run.

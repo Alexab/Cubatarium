@@ -1,0 +1,145 @@
+{
+  "status": "R31_PADDED_PARITY_28_PASS_NATIVE_RETURN_PASS_R29B_MATCHED_REPEAT_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R31_2026_12_16.json",
+    "sha256": "8f7c8b909031c1eca8afa41de789b09edee1c116efc3162ca8b2b117dcb85c22",
+    "bytes": 4487
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_padded_light.py",
+      "sha256": "83a730109fb1c27915639bdf2b94927aece6da091c90067e77e8cd89f80e9cfc",
+      "bytes": 1147
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "sha256": "55d9562d238e2fc7ade0f29b6bc230e8dbebaaa0fc1cda993693f3fc89987405",
+      "bytes": 33447
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkLightingPropagationTest.cpp",
+      "sha256": "d2521f590cff37748339464eae6508f4b9e940a8374a1e1a650772320d01683b",
+      "bytes": 64664
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GpuRelightSnapshotDriverTest.cpp",
+      "sha256": "58a69a74ca7112a4ac72bffe0381ca6e8b8fbd8f955e9d2d17829656531b471c",
+      "bytes": 15997
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\repeat0.log",
+      "sha256": "3a23f87a55a588dc036e7126301c70e012090cdc3c5563c82e9afed7bb85ebd1",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\repeat1.log",
+      "sha256": "2c1e3fd7e830d0be2015241294ecbdc8456488402728bdd254786ff0f5c303b3",
+      "bytes": 1181
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\repeat2.log",
+      "sha256": "bbb9c9330bae56242968efd9ec6ef204f3a3afa174f51ffbaabc468e1df30cd6",
+      "bytes": 3977
+    }
+  ],
+  "details": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\ctest-details.log",
+    "sha256": "c0d7981a8ca57d3f6f3b4fa03156576c6dfddd8f521f4a099c702ad5baeb81cb",
+    "bytes": 26756
+  },
+  "gpu": [
+    "gpu_transport_memory cells=65536 host_peak=327758 gpu_buffer_bytes=1048576 after_release=0",
+    "gpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=950467 result=45029 retired=0",
+    "gpu_transport_memory cells=65536 host_peak=329006 gpu_buffer_bytes=1048576 after_release=0",
+    "gpu_snapshot_compute_memory cells=98304 capture=343955 compute_peak=951715 result=45029 retired=0"
+  ],
+  "analysis": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\analysis.json",
+    "sha256": "785c42110f16d00ae17f0328ea395613d278b66ef287cc73497d139ccc0addd7",
+    "bytes": 9811
+  },
+  "smoke": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\run.log",
+    "sha256": "45e7ba335f8ea0b0e0b0e4837c109358a4701e499e3eaf29278baf4d2cad52cb",
+    "bytes": 4908
+  },
+  "smoke_exit": 2,
+  "components": {
+    "runtime": "PASS",
+    "route": "PASS",
+    "startup": "PASS",
+    "visual": "UNTESTED",
+    "inspection": "PASS",
+    "route_path": "PASS",
+    "world_actions": "PASS",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS"
+  },
+  "draw": "PASS",
+  "camera": "PASS",
+  "counts": {
+    "before": {
+      "rows": 1780,
+      "field_checked": 766,
+      "field_faults": 0,
+      "field_unjoined": 0,
+      "missing_bound": 0,
+      "source_effect": 225,
+      "rgb_checked": 729,
+      "rgb_faults": 0,
+      "unwitnessed": 0,
+      "geometry_faults": 0
+    },
+    "after": {
+      "rows": 13000,
+      "field_checked": 3883,
+      "field_faults": 0,
+      "field_unjoined": 0,
+      "missing_bound": 0,
+      "source_effect": 146,
+      "rgb_checked": 3288,
+      "rgb_faults": 0,
+      "unwitnessed": 0,
+      "geometry_faults": 0
+    }
+  },
+  "cost": {
+    "sync_in_camera_interval_seconds": {
+      "apply": 11520,
+      "reuse": 47921,
+      "incomplete": 7571,
+      "unchanged": 7079,
+      "capture_ms": 11.681,
+      "compute_ms": 146.651
+    },
+    "timeout": false,
+    "visits": [
+      27.4585,
+      211.256,
+      370.828
+    ],
+    "bot_complete": 390.784,
+    "first_camera": 80.073,
+    "last_camera": 471.002,
+    "last_info": 474.95,
+    "shutdown": [
+      474.95
+    ],
+    "edits": 59441,
+    "last_edit": 470.989,
+    "paints": 3817,
+    "spikes": 877,
+    "incomplete_perf_lines": 0,
+    "sampled_seconds": {
+      "wall_ms": 180.087,
+      "physics_block_ms": 143.905,
+      "render_total_ms": 14.761,
+      "world_streaming_phase_ms": 18.545,
+      "swap_wait_ms": 0.06
+    }
+  },
+  "scope": "R29B original renderer restored, updated solver. 27 lookups per padded output instead of per in-profile cell. Initial GPU assertion stale after e2f81fd23, host upper tightened to <6 from <10, lower matches readback and output. Missing prediction executable built. Single pilot, no aggregate performance or visual acceptance. Prior timeouts retained."
+}

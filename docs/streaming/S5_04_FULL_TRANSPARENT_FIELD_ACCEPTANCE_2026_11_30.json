@@ -1,0 +1,977 @@
+{
+  "schema": "s5.04.full-transparent-field-acceptance.v1",
+  "status": "PASS_SCOPED_FULL_CPU_FIXED_TRANSPARENT_RAY_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "One reused fixed-transparency-negative-cave / transparent_layers pose, Windows Release CPU direct staging/Full physical lighting,1280x720 center640,360; two visible layers plus opaque background and hidden layer depth guard.",
+  "native_source": {
+    "git_sha": "7e7745ca678580aa929abd88b1ca9eb0b47183c4",
+    "source_sha256": "50ba0fd70493c6ca05ee8c7ee5b77974fa585f8bee04c42e2d7280122df2a6a8",
+    "exe_sha256": "fbd9d23f8526948869ef539beb1244cf14d4f6ca33650d3565ddb9f8062179bb"
+  },
+  "verifier_commit": "b0a10a08639bf40c2964b5b0d1640a35e3e698ed",
+  "current_release": {
+    "git_sha": "b0a10a08639bf40c2964b5b0d1640a35e3e698ed",
+    "source_sha256": "f51eaebb041814484541f5d904cf6401098f31d8b60ee6e67739f946e6fbdaa8",
+    "exe_sha256": "3421186f8435befa0b499b1e93888b57fa78a1a548413b1991c637adb39a89a2"
+  },
+  "artifacts": {
+    "staging-manifest.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/staging-manifest.json",
+      "size_bytes": 7388,
+      "sha256": "e7e6ff7fc1257314887aabd3ebf48943baf8af6f0144fbae94cef919ab5aa994"
+    },
+    "staging-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/staging-prereg-r1.json",
+      "size_bytes": 2248,
+      "sha256": "4001557bd646dc9e936fdf7da5dec3c42802cd5e4fb4610f17c98b34be6cf33b"
+    },
+    "r2-scheduler-prereg.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/r2-scheduler-prereg.json",
+      "size_bytes": 3232,
+      "sha256": "0d3f532f495627a05aa725b70ef2b916141dd3428068acb54ebdc8faf67351ea"
+    },
+    "request.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/request.json",
+      "size_bytes": 2546,
+      "sha256": "ce9adac519394f73cd6b2fae4aaa2fa061398e4ef931892430a20bd0655a97fe"
+    },
+    "release-provenance.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/release-provenance.json",
+      "size_bytes": 318347,
+      "sha256": "926cb20f3620181d4e5e0a42dad49f748daa410cd4f6a28266741117a872f31b"
+    },
+    "verified-Cubatarium.exe": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/verified-Cubatarium.exe",
+      "size_bytes": 20441088,
+      "sha256": "fbd9d23f8526948869ef539beb1244cf14d4f6ca33650d3565ddb9f8062179bb"
+    },
+    "flight.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/flight.json",
+      "size_bytes": 6197,
+      "sha256": "3d4905cd9041ad7a1136c3f6aa8039f4914ca035db79e1dafda4a2a8dc2eb15e"
+    },
+    "runtime/flight_sim_report.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/runtime/flight_sim_report.json",
+      "size_bytes": 2102,
+      "sha256": "4ee8e71f0271ecdb05bf31a3aa30d80e92fa6fb6e6f89138b54d09599a1432b7"
+    },
+    "runtime-restoration.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/runtime-restoration.json",
+      "size_bytes": 440,
+      "sha256": "19bf323c0b4def944f17aa698f8456ac4229138919251ddcd8050ad8a54294ce"
+    },
+    "runtime-archive.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/runtime-archive.json",
+      "size_bytes": 889,
+      "sha256": "3a924dfe975dbace78e479fb18eac4a1ec3d2f97fb42120989630281764321bf"
+    },
+    "native-reference-r2.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/native-reference-r2.json",
+      "size_bytes": 1388,
+      "sha256": "fc5419d240fe274bdb2b390731c6bcfdce6a9f7199f5885d2dca7bdbb55d5a24"
+    },
+    "native-reference-r2-source-corrected.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/native-reference-r2-source-corrected.json",
+      "size_bytes": 13717,
+      "sha256": "d0d461ce0bcebbe124a9eb3f370b5cae1ea787ec5674a45008b984c096c231c6"
+    },
+    "actual-copy-controls-r2/controls-summary.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/actual-copy-controls-r2/controls-summary.json",
+      "size_bytes": 42850,
+      "sha256": "56d52c5fae03aa28c0014abbaf9e12f1503a4ee4fad0904cf1fae7474c53dc98"
+    },
+    "first-paint-gate-r2.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/first-paint-gate-r2.json",
+      "size_bytes": 3287,
+      "sha256": "b1944b2ae46171340bf9946fe80f70aedc546ab75d33bf45c565a929d45d740f"
+    },
+    "python-source-only-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/python-source-only-reference-r1.json",
+      "size_bytes": 2877,
+      "sha256": "20889295a77bb8e858e6ccec1945f2f07d2dab10e69f23611841fed758d70e98"
+    },
+    "source-correction-amendment-r2.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/source-correction-amendment-r2.json",
+      "size_bytes": 7537,
+      "sha256": "5baf32b0eafe5c89a5e86ba01ab5dc62f4a2a3d68d8a6fc04f5add181decc302"
+    },
+    "actual-copy-controls-r1.py": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/actual-copy-controls-r1.py",
+      "size_bytes": 12759,
+      "sha256": "e059aa4fd18dddf9930d626d930bd17b1f31c6206d90a40c476bef7dae95d5a5"
+    },
+    "stage-fixture-r1.py": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/stage-fixture-r1.py",
+      "size_bytes": 13165,
+      "sha256": "bfd7f2f9450c637676dfad65a6e75e79f583300efc03ba4be65895aae956cd19"
+    },
+    "stage-fixture-r2.py": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/stage-fixture-r2.py",
+      "size_bytes": 13744,
+      "sha256": "4c3083079b3de5c4a1dc78728cf098b82fbca63b38f6f4c447a4d603a0d668d3"
+    },
+    "run-native-r1.py": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/run-native-r1.py",
+      "size_bytes": 4249,
+      "sha256": "f2c22878730bcd6c95cf9fa421d5355bb1bfc00e975fc87c34ba0ad84bdd149f"
+    },
+    "run-native-r2.py": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/run-native-r2.py",
+      "size_bytes": 4806,
+      "sha256": "241e757324390986254f757761e6894341cb1fcd6fce413c1b84f859d6a2a284"
+    },
+    "desktop-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/desktop-release-build-r1.log",
+      "size_bytes": 16084,
+      "sha256": "5d941f0a36d062279ab00e2e8ebe0308b508b5c959ddb8257d8d594da7db6a43"
+    },
+    "desktop-release-build-r2.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/desktop-release-build-r2.log",
+      "size_bytes": 20935,
+      "sha256": "9153b053dcb6ac94a01d67be2350c2af9181b8f856ee5f2de3290b82d16c8a49"
+    },
+    "desktop-release-build-verifier-correction.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/desktop-release-build-verifier-correction.log",
+      "size_bytes": 16062,
+      "sha256": "529735db15888736a820642f7d69786679865bf5e3cf5281b04fec1564a19407"
+    },
+    "current-release-provenance.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/current-release-provenance.json",
+      "size_bytes": 318347,
+      "sha256": "f4eeca1859b794c4c1a9a7a693a342fa82c87258de3d228cf266320f4ae89dbd"
+    },
+    "runtime-preservation-r2-final.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/runtime-preservation-r2-final.json",
+      "size_bytes": 1401,
+      "sha256": "8c010ce2ad28dcae74b6e10a635fb905a55fad63f82e0286a297140ca2798153"
+    },
+    "input-diagnosis-r1.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/input-diagnosis-r1.json",
+      "size_bytes": 17167,
+      "sha256": "60b28c6078b7d515faafa6b003d5c881c62829259f5ee4cda1649ceb62ac86c7"
+    },
+    "staging-r1/source-light-proof.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/staging-r1/source-light-proof.json",
+      "size_bytes": 34547,
+      "sha256": "0087f09a21d4de89d4cec5136261167e09aa7a558908c446c0acd4f696b7dd61"
+    },
+    "staging-r1/source-palette-proof.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/staging-r1/source-palette-proof.json",
+      "size_bytes": 3788,
+      "sha256": "13ff288f1bba53626a91c7d1f6747f30912a981477886e5fe852801d5a44c64b"
+    },
+    "staging-r1/staging-status.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/staging-r1/staging-status.json",
+      "size_bytes": 2617,
+      "sha256": "91e5553c4f65e1293e59c5580cdf475859575182e3088320f701f2d717fc693a"
+    },
+    "staging-r1/staging-status-r2.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/staging-r1/staging-status-r2.json",
+      "size_bytes": 3695,
+      "sha256": "af3b188e1944130f040e7d5cd5770306dd1d56399eafe79a10b3ff93064935fc"
+    },
+    "native-r1/first-native-outcome.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/first-native-outcome.json",
+      "size_bytes": 2370,
+      "sha256": "467e9be9356597f67811db476fb32d4d0eb66543a5011cfee3371bb01fbba8e4"
+    },
+    "native-r1/native-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/native-reference-r1.json",
+      "size_bytes": 3121,
+      "sha256": "4a47d7726cde4ce4e382c8e5380a0809dc608ee30c24f2ab561b6edb1599e74a"
+    },
+    "native-r1/runtime-archive.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/runtime-archive.json",
+      "size_bytes": 845,
+      "sha256": "3adae7a5e38838e64f1afe9bbc83b2e8cc13775ceafbf2635ed9e3eb440259d0"
+    },
+    "R2_raw_log_0": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-121659.24444",
+      "size_bytes": 33704771,
+      "sha256": "727de6114a480807a26f3dc6a1ae72f0f05e6466298f2858be5e78460ea84324"
+    },
+    "R2_raw_log_1": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-121854.24444",
+      "size_bytes": 33704536,
+      "sha256": "4d27871b1f5b1010c003568733559958ec21ae50a8a92aede79c6f023be8b1ae"
+    },
+    "R2_raw_log_2": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-121909.24444",
+      "size_bytes": 19585928,
+      "sha256": "93ccb8e62062ae2f294370f868245ae8c0bb64d01f03723041563be3a10f6bfe"
+    },
+    "R1_raw_log_0": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-115655.16536",
+      "size_bytes": 33707993,
+      "sha256": "4b65019040a6d04cdc9b22bf11191a28a7dcfd6528161d158fa59204c0bc3ed6"
+    },
+    "R1_raw_log_1": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-115856.16536",
+      "size_bytes": 33707908,
+      "sha256": "2b133b96a4bea828b55905bcaef6405a7939beb8679d770b92c1e971c0ea41f8"
+    },
+    "R1_raw_log_2": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-115921.16536",
+      "size_bytes": 33707780,
+      "sha256": "52eb7109b921eee493a791355d09fbf3a247ad3b054615573c4694c254caa2ec"
+    },
+    "R1_raw_log_3": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-115944.16536",
+      "size_bytes": 33707823,
+      "sha256": "95c57d711e87cc67133f6ef6348c007f5c0b8835c2cf9adffc58f266318a8b1c"
+    },
+    "R1_raw_log_4": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-120009.16536",
+      "size_bytes": 33707834,
+      "sha256": "2e2864b62e6d475ab04152a8260ce230ddce1451eb74c6b3a9556e28d56309d7"
+    },
+    "R1_raw_log_5": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-120033.16536",
+      "size_bytes": 2971339,
+      "sha256": "418140c26ba3b485bddc8d07d3f4a73b161e32c21dacfd7f2ad5cb580fed98e1"
+    }
+  },
+  "baseline_masters": [
+    {
+      "path": "build/desktop-msvc/s5-full-transparent-field/baseline-masters-0231a61ae/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 172650,
+      "sha256": "4ce60f8eed62c4568605af71802b50bd6c2f0285dc4da8cf1af101577d19c2d2",
+      "logical_source": "docs/streaming/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "baseline_commit": "0231a61ae3ce7cb561fd6e2c29d5951033630dac"
+    },
+    {
+      "path": "build/desktop-msvc/s5-full-transparent-field/baseline-masters-0231a61ae/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 173887,
+      "sha256": "c27f21b6f9ce7e133769ab8b055b06991a743c10edfd02fbdc63c992f4a18cc1",
+      "logical_source": "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "baseline_commit": "0231a61ae3ce7cb561fd6e2c29d5951033630dac"
+    },
+    {
+      "path": "build/desktop-msvc/s5-full-transparent-field/baseline-masters-0231a61ae/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 113271,
+      "sha256": "15a64f270e1ba52ab492864d563ae6189d4e8349eb3eeb5e0c071643a17ed254",
+      "logical_source": "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "baseline_commit": "0231a61ae3ce7cb561fd6e2c29d5951033630dac"
+    },
+    {
+      "path": "build/desktop-msvc/s5-full-transparent-field/baseline-masters-0231a61ae/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1013122,
+      "sha256": "f45f80f4fd31f974d3fc14a920cf20b1fe069e90351ece10a34efa296820cfc1",
+      "logical_source": "docs/streaming/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "baseline_commit": "0231a61ae3ce7cb561fd6e2c29d5951033630dac"
+    },
+    {
+      "path": "build/desktop-msvc/s5-full-transparent-field/baseline-masters-0231a61ae/S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md",
+      "size_bytes": 1217105,
+      "sha256": "43df85b15b35c6b48541aa7526c49a4b06154726cc3c8f60607d7b46c4a6e755",
+      "logical_source": "docs/streaming/S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md",
+      "baseline_commit": "0231a61ae3ce7cb561fd6e2c29d5951033630dac"
+    },
+    {
+      "path": "build/desktop-msvc/s5-full-transparent-field/baseline-masters-0231a61ae/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 184465,
+      "sha256": "fb7b0edd7c921f146bdfda4a0ece354f879e5b84f24ef74c18129bbf437dfe06",
+      "logical_source": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "baseline_commit": "0231a61ae3ce7cb561fd6e2c29d5951033630dac"
+    }
+  ],
+  "synchronous_queue_fix": {
+    "path": "docs/streaming/S4_04_SYNC_CPU_MESH_ADMISSION_2026_11_30.json",
+    "size_bytes": 5234,
+    "sha256": "988142310bfe7dae1c0838f99cf3a7a1c7f12c3a059a11e55c8b038a6ffae3ad"
+  },
+  "independent_source": {
+    "source_cells": {
+      "near": {
+        "sample_cell": [
+          17,
+          -38,
+          51
+        ],
+        "packed": 0,
+        "sky": 0,
+        "block": 0,
+        "known_cells": 3137,
+        "roof_columns": 293
+      },
+      "far": {
+        "sample_cell": [
+          14,
+          -43,
+          51
+        ],
+        "packed": 0,
+        "sky": 0,
+        "block": 0,
+        "known_cells": 2247,
+        "roof_columns": 293
+      },
+      "opaque": {
+        "sample_cell": [
+          13,
+          -43,
+          51
+        ],
+        "packed": 0,
+        "sky": 0,
+        "block": 0,
+        "known_cells": 2247,
+        "roof_columns": 293
+      },
+      "hidden": {
+        "sample_cell": [
+          12,
+          -44,
+          51
+        ],
+        "packed": 0,
+        "sky": 0,
+        "block": 0,
+        "known_cells": 1899,
+        "roof_columns": 267
+      }
+    },
+    "expected": {
+      "light_multiplier": {
+        "near": 0.096,
+        "far": 0.096,
+        "opaque": 0.096,
+        "hidden": 0.096
+      },
+      "lit_source_rgb": {
+        "near": [
+          22.272000000000002,
+          2.3040000000000003,
+          9.216000000000001
+        ],
+        "far": [
+          1.536,
+          13.824,
+          23.04
+        ],
+        "opaque": [
+          17.28,
+          9.216000000000001,
+          4.6080000000000005
+        ],
+        "hidden": [
+          22.272000000000002,
+          2.3040000000000003,
+          9.216000000000001
+        ]
+      },
+      "source_alpha": {
+        "near": 0.25098039215686274,
+        "far": 0.5019607843137255,
+        "opaque": 1.0,
+        "hidden": 0.25098039215686274
+      },
+      "color_draw_order": [
+        "far",
+        "near"
+      ],
+      "opaque_rgb": [
+        17.28,
+        9.216000000000001,
+        4.6080000000000005
+      ],
+      "after_far_rgb": [
+        9.377129411764706,
+        11.529035294117648,
+        13.860141176470588
+      ],
+      "final_rgb": [
+        12.613489088811995,
+        9.213732318339101,
+        12.694552802768166
+      ]
+    },
+    "basis": "Authored section geometry/emission0 and sealed roof/frontier independently prove four packed0 cells. Uploaded face RGBA bounds checked against exact source palette; observed field/RGB never set expectations."
+  },
+  "actual_native": {
+    "pid": 24444,
+    "app_exit": 0,
+    "wrapper_exit": 0,
+    "ingame_frames": 779,
+    "wall_elapsed_sec": 138.078,
+    "requested_seconds": 45,
+    "resolution": [
+      1280,
+      720
+    ],
+    "diagnostic_relocations_after_start": 0,
+    "teleport_cruise": false,
+    "metrics_enabled": false,
+    "ready_frames": [
+      1,
+      2,
+      3
+    ],
+    "actual_indexed_draws_per_ready_frame": 7,
+    "total_actual_indexed_draws": 21,
+    "pixel": [
+      640,
+      360
+    ]
+  },
+  "optical_join": {
+    "accepted_frames": [
+      {
+        "world_epoch": 4,
+        "frame_epoch": 1,
+        "probe_id": 2,
+        "pixel": [
+          640,
+          360
+        ],
+        "observed_opaque_rgba": [
+          17,
+          9,
+          5,
+          255
+        ],
+        "observed_final_rgba": [
+          12,
+          9,
+          13,
+          159
+        ],
+        "observed_opaque_depth": 0.9881208539009094,
+        "color_draw_order": [
+          "far",
+          "near"
+        ],
+        "draws": [
+          {
+            "role": "opaque",
+            "pass": -1,
+            "draw_order": 0,
+            "distance_depth": 0.9881209415744492,
+            "texture": 2278,
+            "sample_cell": [
+              13,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 0,
+            "draw_order": 1,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 0,
+            "draw_order": 1,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 0,
+            "draw_order": 2,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 1,
+            "draw_order": 3,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 1,
+            "draw_order": 3,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 1,
+            "draw_order": 4,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 2,
+            "draw_order": 5,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 2,
+            "draw_order": 5,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 2,
+            "draw_order": 6,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          }
+        ]
+      },
+      {
+        "world_epoch": 4,
+        "frame_epoch": 2,
+        "probe_id": 3,
+        "pixel": [
+          640,
+          360
+        ],
+        "observed_opaque_rgba": [
+          17,
+          9,
+          5,
+          255
+        ],
+        "observed_final_rgba": [
+          12,
+          9,
+          13,
+          159
+        ],
+        "observed_opaque_depth": 0.9881208539009094,
+        "color_draw_order": [
+          "far",
+          "near"
+        ],
+        "draws": [
+          {
+            "role": "opaque",
+            "pass": -1,
+            "draw_order": 0,
+            "distance_depth": 0.9881209415744492,
+            "texture": 2278,
+            "sample_cell": [
+              13,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 0,
+            "draw_order": 1,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 0,
+            "draw_order": 1,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 0,
+            "draw_order": 2,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 1,
+            "draw_order": 3,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 1,
+            "draw_order": 3,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 1,
+            "draw_order": 4,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 2,
+            "draw_order": 5,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 2,
+            "draw_order": 5,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 2,
+            "draw_order": 6,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          }
+        ]
+      },
+      {
+        "world_epoch": 4,
+        "frame_epoch": 3,
+        "probe_id": 4,
+        "pixel": [
+          640,
+          360
+        ],
+        "observed_opaque_rgba": [
+          17,
+          9,
+          5,
+          255
+        ],
+        "observed_final_rgba": [
+          12,
+          9,
+          13,
+          159
+        ],
+        "observed_opaque_depth": 0.9881208539009094,
+        "color_draw_order": [
+          "far",
+          "near"
+        ],
+        "draws": [
+          {
+            "role": "opaque",
+            "pass": -1,
+            "draw_order": 0,
+            "distance_depth": 0.9881209415744492,
+            "texture": 2278,
+            "sample_cell": [
+              13,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 0,
+            "draw_order": 1,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 0,
+            "draw_order": 1,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 0,
+            "draw_order": 2,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 1,
+            "draw_order": 3,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 1,
+            "draw_order": 3,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 1,
+            "draw_order": 4,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "far",
+            "pass": 2,
+            "draw_order": 5,
+            "distance_depth": 0.9868346475804577,
+            "texture": 2094,
+            "sample_cell": [
+              14,
+              -43,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "hidden",
+            "pass": 2,
+            "draw_order": 5,
+            "distance_depth": 0.9897055051117405,
+            "texture": 2094,
+            "sample_cell": [
+              12,
+              -44,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          },
+          {
+            "role": "near",
+            "pass": 2,
+            "draw_order": 6,
+            "distance_depth": 0.950854317674942,
+            "texture": 2094,
+            "sample_cell": [
+              17,
+              -38,
+              51
+            ],
+            "packed": 0,
+            "revision": 1
+          }
+        ]
+      }
+    ],
+    "RGB_triplets": 6,
+    "RGB_channel_comparisons": 18,
+    "one_repeated_pixel": true,
+    "source_color_order": [
+      "far",
+      "near"
+    ],
+    "hidden_layer": "Rejected by actual depth/state plus independently projected opaque foreground.",
+    "framebuffer_alpha": "Observed final alpha159 retained; RGB composition and source/material alpha/state qualified. No new independent full-frame alpha output claim."
+  },
+  "thresholds": {
+    "rgb": 2.0,
+    "depth": 2e-05,
+    "pixel": 0.01,
+    "camera": 0.025,
+    "ray": 0.005
+  },
+  "copied_controls": {
+    "count": 4,
+    "all_detected": true,
+    "restored_full_reference_byte_equal": true,
+    "originals_unchanged": true
+  },
+  "source_correction": {
+    "first_R2_FAIL_preserved": true,
+    "corrections": [
+      "Ordinary enabled opaque straight-alpha blend is qualified with source floor alpha255, exact factors/equations and shader fluid alpha1.",
+      "Opaque/ShellDepth source depth guard is0; color passes guard1 with source sampler5/viewport/bias."
+    ],
+    "same_archived_R2_capture_only": true,
+    "extra_native_after_correction": false,
+    "scene_pose_palette_RGB_and_D24_tolerances_unchanged": true,
+    "D24_measurement_tolerance": 2e-05,
+    "separate_source_opaque_guard_bias": 2e-05,
+    "focused_tests_before_native": 7,
+    "focused_tests_after_correction": 9
+  },
+  "historical_failures": "Original Flat210RGB proof, all old failures, R1 watchdog/UNTESTED and first R2 verifier FAIL remain immutable. R1 is not converted to PASS.",
+  "preserved_requirements": [
+    "S4.02 E11/C06/E12 provider/whole-runtime bounds remain OPEN at existing W81 boundary; no new filesystem-object enumeration, presumed locks or invented caps.",
+    "Full S5.04 remaining rigid/skinned/FP-arm/UI/static coverage; other transparent materials/poses and direct-unobserved legacy2/3 RGB not inferred.",
+    "S5.05 CPU/GPU/backend parity, S5.06 merge-key/invalidation changes and S5.07 reuse/reload/lifecycle remain OPEN.",
+    "Full S6 native/performance/memory/backend/RGB/wet/transparency and final stage reconciliation remain OPEN. Historical9pending and requested2k/actual1924x1055 retained.",
+    "Qualified actual same-host/cache performance baseline/numerical contract absent; full matrix refresh once at final frozen source.",
+    "Silent transient save recovery, fatal menu decisions and full transactional relocation preserved."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

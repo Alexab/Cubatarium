@@ -1,0 +1,107 @@
+{
+  "schema": "s4.02.save-recovery-owner-delta.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_OWNER_DELTA",
+  "review_tree": "b499a1493b9cdb22bbbf3a559b36d9872cf4098b",
+  "measured_release_source": "26eac95f62f98a55768a0d42d23f8652b57b927f",
+  "profile": "Windows x64 Release, MSVC 14.51.36231, MSVC STL 145 / 202604, iterator debug level 0",
+  "scope": "S4.06 additions to existing S4.02 requested-byte and owner-count profiles. The prior C05/C06 acceptance and existing process-level requirements retain their original scope.",
+  "owners": {
+    "retry_slots": {
+      "desktop_window": "UDesktopPlatformWindow embeds UWindowManager. AutosaveRetryAt is one 8-byte clock field per window in that shell. The existing autosave request and in-progress flags still gate one cooperative writer.",
+      "foreground": "SaveRetryAt is one 8-byte clock field in the existing UWorldOperationRunner. WorldRunnerRequest adds retryTransientSave and relocationParent, and the runner adds one unique_ptr to its optional relocation. The request, continuation and retry deadline are reused across attempts.",
+      "world_settings": "WorldMetadataRetryAt is one 8-byte field on the existing UWorldPersistence allocation, keyed by that owner's active world folder. Current settings are serialized synchronously when due. Current-folder write and durable relocation acknowledgement use the same slot.",
+      "application": "SaveFolderProbeChoice is one borrowed pointer on the application shell. The fixture supplies the optional path at the picker boundary. Production leaves the pointer empty.",
+      "join": "Count embedded fields through current enclosing requested allocations. These fields introduce zero additional asynchronous jobs, timer objects, copied world payloads or callback owners."
+    },
+    "runner": {
+      "w15_before_function_runner_request_bytes": [64, 736, 544],
+      "current_function_runner_request_bytes": [64, 784, 584],
+      "requested_runner_inline_delta_bytes": 48,
+      "join": "WorldOperationStorage::requests[0] already includes the request shell and retry timestamp. requests[5] includes the observed backing of Request.relocationParent.native() and the transaction storage if present, alongside pre-existing Error and PendingWorldName. Empty path length after clear() can retain MSVC string capacity. Reuse the observed backing rather than subtracting it when the length reaches zero.",
+      "c06_cardinality": "One runner per participating application, one transaction at most per runner, one cooperative session at most per participating world. JoinApplicationOperations deduplicates repeated application observations. Distinct independent apps or explicit direct runners still require caller-supplied counts."
+    },
+    "transaction": {
+      "retained_members": {
+        "paths": ["Source", "Parent", "Staging", "Destination"],
+        "recursive_iterators": 1,
+        "directory_identities": 2,
+        "identity_field_bytes": 32,
+        "high_water_size_t_fields": 2,
+        "bool_fields": 4
+      },
+      "shell_bytes_derived": 200,
+      "shell_derivation": "Four 32-byte paths (one native string each), one 16-byte iterator slot, two 16-byte identities, two 8-byte size_t fields and four bool fields, rounded to 8-byte alignment. Derived for the pinned layout from the installed header and C05 iterator layout. The live path uses sizeof(WorldSaveRelocation).",
+      "join": "Under one application inspection, charge the transaction shell and the four actual external native-path capacities once. The cursor shell belongs to that object. The private iterator implementation and search-cell backing belong to the C05 traversal term. Copy source entries and the write overlay are streamed through their existing file and save paths. There is no copy of the entire world in memory.",
+      "retirement": "The transaction pointer resets after durable commit or after failed-stage cleanup before replay. Verified rename or locator retry keeps the same transaction. Concurrently retained disk candidates and archive files are separate from the heap owner."
+    },
+    "world_cooperative_save": {
+      "additions": "One StagedSaveSource std::string and one uint64_t LightFlagsRevision on UWorldCooperativeSession. Existing FolderPath holds the staging write folder for the operation. Source and target strings have independent backing even when associated with the same world.",
+      "lifetime": "StagedSaveSource is swapped out at successful commit. Failed or cancelled staged save can retain it and FolderPath until the next session reset or destruction. The runner can release its transaction while the cooperative record still holds these paths.",
+      "join": "Charge those fields in the cooperative allocation and observe new source string backing separately from existing FolderPath. The existing SaveChunkCoords, WrittenColumns/TerrainColumnSaveStamp, shared catalog pin and source World owners keep their ordinary save ownership. Relocation does not add a second copy of those owners."
+    },
+    "screen_and_callbacks": {
+      "cold_w22_requested_bytes": 1192,
+      "cold_current_requested_bytes": 1200,
+      "cold_screen_inline_delta_bytes": 8,
+      "current_cpu_chooser_requested_bytes": 1440,
+      "chooser_same_fixture_delta_bytes": {"button": 184, "child_backing": 24, "label_backing": 32, "callback_backing": 0},
+      "native_fatal_requested_bytes": 1616,
+      "native_fatal_components": {"screen": 160, "widgets": 1136, "children": 80, "text": 240, "callbacks": 0},
+      "callbacks": "ApplicationScheduleChooseSaveFolderAction is stored in the optional button. Its 8-byte borrowed application capture schedules ApplicationChooseSaveFolderAction in the existing PendingMenuAction slot. The latter is also an 8-byte borrowed capture and moves to one local std::function before invocation. Both use inline storage in the pinned profile. Widget and callback wrappers are embedded in their already-censused parent owners.",
+      "overlap": "SetScreen destroys the outgoing tree before building incoming widget children. At handoff the old tree overlaps the incoming unbuilt screen object. Button insertion can overlap old and new child-vector backing, and LayoutCentered creates a temporary widget-pointer list. The 1440 and 1616 values are retained snapshots, with different text states; neither is a construction peak."
+    }
+  },
+  "current_transaction_disk_roles": {
+    "source_world_roots_max": 1,
+    "owned_staging_roots_max": 1,
+    "owned_provisional_destination_roots_max": 1,
+    "owned_staging_plus_provisional_max": 1,
+    "locator_directories_per_config": 1,
+    "simultaneous_listed_distinct_roles_upper": 3,
+    "bound_domain": "One live transaction with one selected parent and one config; rename transfers the same candidate identity from staging to provisional destination. Source remains available after successful relocation. Existing chosen parent, settings parent, nested world folders and an independently occupied destination are separate directory identities.",
+    "files": "One old locator record and one temporary locator file can coincide within that locator directory. An already existing terminal .tmp blocker is an external input. Completed older relocations keep their predecessor directories. Interrupted process or refused cleanup can leave on-disk residues, so the per-transaction cardinality gives no history-wide directory cap."
+  },
+  "c05_c06_composition": {
+    "retained_source_cursor": {
+      "implementation": "WorldSaveRelocation::InspectRequestedStorage uses only C05 traversal_heap_upper with W equal to the historical maximum full source entry/root path or current cursor entry length, whichever is larger. D records attempted plain directory descents including empty descendants before increment. The result requires the supported profile and non-overflowing arithmetic.",
+      "ordinary_heap_upper_formula_bytes": "642 + 16*W + 32*D",
+      "search_handle_upper": "D + 1 source search handles in the C05 model, separate from allocation bytes",
+      "formula_scope": "120-byte recursive shared block plus four native backings and the handle-vector allowance for supplied W and D. The iterator slot, external path capacities and operation-local path allocations are separate. No active-copy allocator high-water or numeric W/D sample was captured by S4.06."
+    },
+    "rollback_and_retirement": {
+      "ordering": "Rollback resets the source cursor before scanning the owned candidate. The validation scan retires before remove_all. Thus these iterator phases take a maximum across a single transaction. They do not add three simultaneous cursor peaks.",
+      "recursive_cleanup": "The installed MSVC _Remove_all_dir uses nested ordinary directory_iterators, one per recursion frame, unlike the recursive_directory_iterator handle vector. For supplied cleanup W and D, the named iterator requests can compose through C05's simple bound per active ancestor, with at most D+1 such owners. The runtime does not collect cleanup W or D. Native recursion stack, deletion internals and kernel memory remain unbound."
+    },
+    "related_path_profiles": "W52 supplies separate named lexical-relative and native-string allowances for matching input profiles. Its weakly-canonical route does not establish the strict canonical, equivalent, rename or copy calls here. C05 error formatting remains conditional on the supplied path and localized message domains.",
+    "cold_and_warm": {
+      "cold": "First entry acquires the chooser and candidate, then opens the source traversal. The chooser locals retire before the first copy tick. Carry the selected path and existing progress/runner roots across that transition. The warm-profile C05 traversal proof does not cover first creation of CRT, Windows shell or logger roots.",
+      "warm": "An incomplete retry drops the old transaction before creating a new candidate. A prepared retry retains one candidate and does not reacquire a copy cursor. Include old and new path or container backing when an individual owner grows; replace that owner's prior measured term with the current capacity. Existing save codec/request and world/callback roots remain in their prior C05/C06 terms subject to their original declared input profiles."
+    },
+    "operation_local_peak_overlap": [
+      "Copying uses one recursive source cursor plus one relative/target path construction and a single physical copy/readback at a time. The two verification streams coexist with two 32768-byte stack buffers for one file. File and CRT source resources are distinct from those buffers. Overlay writes use the existing codecs and a separate 4096-byte verification buffer.",
+      "Metadata from the UI and metadata from the ordinary cooperative save serialize on the same main thread. Their writer scratch takes a maximum across the two calls. Already-live cooperative save arrays and source data can remain while settings serialize. Staging drains actual older source writes and acknowledges no new source-world data during the overlay.",
+      "Locator commit holds the retained transaction and old live Core and persistence paths while new native and narrow paths are prepared. Old locator parsing completes before writing the new locator, while resolved old path backing remains. Current-folder and destination shells move into existing owners at cutover. Include simultaneous distinct path backings once each.",
+      "Locator listing appends names to the existing WorldList with no new retained locator map. The ordinary world-root scan and locator sidecar scan run sequentially. Their current-entry traversal heaps take a maximum. WorldList capacity and stored name capacity still depend on the union of observed roots and its prior high-water history."
+    ]
+  },
+  "uncovered_quantities": [
+    "Current native joined samples for active copy and cleanup W and D, simultaneous transient path expansion and error formatting at canonical, equivalent, relative, rename, rollback and locator calls. C05 source arithmetic admits supplied domains. C06 still needs their actual caller join and completeness for the participating apps and worlds.",
+    "Cooperative path backing and retained histories at inactive/failure boundaries and the expanded WorldList capacity driven by locator keys. The runner and GUI snapshots do not observe these separate allocations.",
+    "Locator read parser/DOM backing and conversion scratch depend on actual input file bytes, nesting and extra keys, including malformed or externally supplied files. The writer's known three-field document is not a proof for the read path. Locator write DOM/dump and stage ownership/metadata parse and verification scratch need their new overlap with live paths and save storage.",
+    "Optional chooser button construction or refusal peak. The scoped CPU probe verifies the resulting subtree's live allocation sum and actual callback retirement. Its ordinary empty-screen refusal controls do not exercise every insertion refusal of the optional button.",
+    "Cold chooser COM object state, CoTaskMem shell path, apartment/loader and Win32 file/copy/directory resources, CRT stream backing and first-use history, native stack commitment, logger/error/runtime and process peaks. S4.06 supplied the chooser result at the OS boundary. Its filesystem controls and retained CPU/GUI snapshots do not measure these peaks."
+  ],
+  "evidence": {
+    "docs/streaming/S4_02_C05_FILESYSTEM_SOURCE_CERTIFICATE_2026_11_22.json": "d4e04130259c3c7c63602ed45db87540b38ee4f05da7207ae0b5bffb90bbd971",
+    "docs/streaming/S4_02_C05_FILESYSTEM_ERROR_CERTIFICATE_2026_11_22.json": "0bf72de78166d0a13aef1ef76b7b057608de76edb95cc90da0273bf783ae0bcd",
+    "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json": "1c6d521ee36c00a22049d5aa17c962f2bf24068ba62437999e29562c734c0d34",
+    "docs/streaming/S4_02_E12_W15_APPLICATION_OPERATIONS_CERTIFICATE_2026_11_26.json": "d3352c72fa7eea1f79967ff6f1f4c8af618c6c7b14cd8e566a1412fb6c4771f2",
+    "docs/streaming/S4_02_E12_W22_PROGRESS_SCREEN_CERTIFICATE_2026_11_26.json": "c17e73b4ad0ab830b439d649f8215fbb8392f5352ac712e010d611989f2cff72",
+    "docs/streaming/S4_02_E12_W52_VISUAL_FILESYSTEM_CERTIFICATE_2026_11_26.json": "c32f5753a99738ee886a52b817efd1a85711e6999ebb7bdcc3b3a8c3e90ffd16",
+    "docs/streaming/S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d",
+    "build/desktop-msvc/application-operation-storage.json": "8ccd9efa2684289f1518b25f2ec8db95b39d4363376f0162bc50948b0a04d9eb",
+    "build/desktop-msvc/s4-save-relocation/native-current/terrain-save-probe/save-error-ui/report.json": "854f560d0c7d09ba65ccac86815fd674f22f96a37cff0e4c861ee40cf254bb98",
+    "installed_msvc_14.51.36231_include_filesystem": "443c33b031b1a1794429227d4bcc1970524117ad8d6e3991f38ec0764ea0efd1"
+  }
+}

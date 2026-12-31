@@ -10,8 +10,8 @@
     "sort_order": 79,
     "natural_spawnable": true,
     "spawn_weight": 1.0,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 3,
+    "spawn_group_max": 5,
     "spawn_biomes": [
       "ocean"
     ]
@@ -38,11 +38,20 @@
   "habitat": "aquatic",
   "locomotion_archetype": "aquatic",
   "locomotion": {
+    "neutral_buoyancy": true,
     "can_fly": false,
     "can_crouch": false,
     "can_jump": false,
     "jump_height": 1.0,
     "walk_speed": 3.2
+  },
+  "ecology": {
+    "group_max": 7,
+    "out_of_habitat_sec": 60,
+    "land_motion": "still",
+    "prey": [
+      "trout"
+    ]
   },
   "behavior": "wander",
   "behavior_params": {
@@ -137,7 +146,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.5098039215686274,
         0.5490196078431373,
@@ -149,9 +158,9 @@
     "geometry_file": "geometry.geo.json",
     "texture": "diffuse",
     "texture_size": [
-      64,
-      32
+      128,
+      128
     ],
-    "animation_profile": "aquatic"
+    "animation_profile": "dolphin"
   }
 }

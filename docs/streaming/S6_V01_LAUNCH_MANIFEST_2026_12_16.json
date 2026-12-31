@@ -1,0 +1,1083 @@
+{
+  "candidate": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "working_directory": "C:\\Projects\\Cubatarium",
+  "entries": {
+    "startup": {
+      "pointer": "/rows/0",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\startup",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "65",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--startup-only",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "frontier": {
+      "pointer": "/rows/1",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\frontier",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "300",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "roundtrip": {
+      "pointer": "/rows/2",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\roundtrip",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "600",
+        "--minimum-chunks",
+        "16",
+        "--process-timeout",
+        "900",
+        "--round-trip",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 900,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "rgb-air-packed": {
+      "pointer": "/rows/3",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\rgb-air-packed",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "300",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--fixture-scene",
+        "dry-rgb-air-border",
+        "--observe-bound-light",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "rgb-air-sync": {
+      "pointer": "/rows/4",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-sync-unpacked-core",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\rgb-air-sync",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "300",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--fixture-scene",
+        "dry-rgb-air-border",
+        "--observe-bound-light",
+        "--synchronous-meshing",
+        "--no-packed-meshing",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "wet-cave": {
+      "pointer": "/rows/5",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\wet-cave",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "300",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--fixture-scene",
+        "wet-negative-cave",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "read-fault": {
+      "pointer": "/rows/6",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\read-fault",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "600",
+        "--minimum-chunks",
+        "16",
+        "--process-timeout",
+        "900",
+        "--fixture-scene",
+        "dry-rgb-air-border",
+        "--observe-bound-light",
+        "--round-trip",
+        "--secondary-residency-column",
+        "1",
+        "5",
+        "--probe-disk-read-failure",
+        "--prepare-read-failure-air",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 900,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "air-pocket-load": {
+      "pointer": "/rows/7",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600.0,
+      "producer": "existing_api_plus_owned_world_chain_adapter",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "source-edit-return": {
+      "pointer": "/rows/8",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 900.0,
+      "producer": "existing_api_plus_owned_world_chain_adapter",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "source-edit-cold-reload": {
+      "pointer": "/rows/9",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 900.0,
+      "producer": "existing_api_plus_owned_world_chain_adapter",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "source-removal-return": {
+      "pointer": "/rows/10",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 900.0,
+      "producer": "existing_api_plus_owned_world_chain_adapter",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "source-removal-cold-reload": {
+      "pointer": "/rows/11",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 900.0,
+      "producer": "existing_api_plus_owned_world_chain_adapter",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "world164-startup": {
+      "pointer": "/rows/12",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "c4d2747399bc981a49239645307c53419c1164716018535ab93d11ef21b8bb4c",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_164",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\world164-startup",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "65",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--startup-only",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "world164-frontier": {
+      "pointer": "/rows/13",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "c4d2747399bc981a49239645307c53419c1164716018535ab93d11ef21b8bb4c",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_164",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\world164-frontier",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "300",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "world164-roundtrip": {
+      "pointer": "/rows/14",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "c4d2747399bc981a49239645307c53419c1164716018535ab93d11ef21b8bb4c",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_164",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\world164-roundtrip",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "600",
+        "--minimum-chunks",
+        "16",
+        "--process-timeout",
+        "900",
+        "--round-trip",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 900,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "desktop-cpu-full-direct-dry-parity": {
+      "pointer": "/rows/15",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\desktop-cpu-full-direct-dry-parity",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "300",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--fixture-scene",
+        "dry-rgb-air-border",
+        "--observe-bound-light",
+        "--force-cpu-backends",
+        "--no-packed-meshing",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "desktop-cpu-full-direct-wet-parity": {
+      "pointer": "/rows/16",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\desktop-cpu-full-direct-wet-parity",
+        "--render-distance",
+        "4",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--fly-seconds",
+        "300",
+        "--minimum-chunks",
+        "8",
+        "--process-timeout",
+        "600",
+        "--fixture-scene",
+        "wet-negative-cave",
+        "--force-cpu-backends",
+        "--no-packed-meshing",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ],
+      "timeout": 600,
+      "producer": "existing_python_function",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "desktop-cpu-full-direct-source-edit-removal-chain": {
+      "pointer": "/rows/17",
+      "phases": [
+        "edit-return",
+        "edit-cold-reload",
+        "removal-return",
+        "removal-cold-reload"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 900,
+      "producer": "OWNED_WORLD_CHAIN_ADAPTER_REQUIRED",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "gles-full-dry-parity": {
+      "pointer": "/rows/18",
+      "phases": [
+        "normal"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "MISSING_REAL_GLES_NATIVE_ADAPTER",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "gles-full-wet-parity": {
+      "pointer": "/rows/19",
+      "phases": [
+        "normal"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "MISSING_REAL_GLES_NATIVE_ADAPTER",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "gles-full-source-edit-removal-chain": {
+      "pointer": "/rows/20",
+      "phases": [
+        "edit-return",
+        "edit-cold-reload",
+        "removal-return",
+        "removal-cold-reload"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 900,
+      "producer": "OWNED_WORLD_CHAIN_ADAPTER_REQUIRED",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-dry-two-transparent-layers": {
+      "pointer": "/rows/21",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-wet-near": {
+      "pointer": "/rows/22",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-wet-far-original": {
+      "pointer": "/rows/23",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff": {
+      "pointer": "/rows/24",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-air-pocket": {
+      "pointer": "/rows/25",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-gpu-full-mdi-air-water-surface-transition": {
+      "pointer": "/rows/26",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-dry-two-transparent-layers": {
+      "pointer": "/rows/27",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-wet-near": {
+      "pointer": "/rows/28",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-wet-far-original": {
+      "pointer": "/rows/29",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-atmospheric-wet-handoff": {
+      "pointer": "/rows/30",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-air-pocket": {
+      "pointer": "/rows/31",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-desktop-cpu-full-direct-air-water-surface-transition": {
+      "pointer": "/rows/32",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-gles-full-dry-two-transparent-layers": {
+      "pointer": "/rows/33",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-gles-full-wet-near": {
+      "pointer": "/rows/34",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-gles-full-wet-far-original": {
+      "pointer": "/rows/35",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-gles-full-atmospheric-wet-handoff": {
+      "pointer": "/rows/36",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-gles-full-air-pocket": {
+      "pointer": "/rows/37",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "optics-gles-full-air-water-surface-transition": {
+      "pointer": "/rows/38",
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "backend": "gles-full",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "negative-hidden-face": {
+      "pointer": "/rows/39",
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 240,
+      "producer": "existing_historical_control_adapter_requires_final_source_join",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "negative-zero-blocklight": {
+      "pointer": "/rows/40",
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "existing_historical_control_adapter_requires_final_source_join",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "negative-stale-removal": {
+      "pointer": "/rows/41",
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "existing_historical_control_adapter_requires_final_source_join",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "negative-air-without-field": {
+      "pointer": "/rows/42",
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "existing_historical_control_adapter_requires_final_source_join",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "negative-wrong-binding": {
+      "pointer": "/rows/43",
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "existing_historical_control_adapter_requires_final_source_join",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "negative-corrupt-reference": {
+      "pointer": "/rows/44",
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": "existing_historical_control_adapter_requires_final_source_join",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "ecology-full-original": {
+      "pointer": "/rows/45",
+      "phases": [
+        "normal"
+      ],
+      "backend": "cpu-functional-release",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": 600,
+      "producer": null,
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "qhd2560x1440-desktop-gpu-full-mdi": {
+      "pointer": "/rows/46",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\qhd2560x1440-desktop-gpu-full-mdi",
+        "--qhd-window",
+        "--normal-shutdown",
+        "--record-replay",
+        "--minimum-chunks",
+        "8",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25",
+        "--fly-seconds",
+        "300",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--process-timeout",
+        "510",
+        "--observe-bound-light"
+      ],
+      "timeout": 600,
+      "producer": "EXISTING_FRONTIER_PRODUCER_PLUS_WINDOW_PROFILE_ADAPTER",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "qhd2560x1440-desktop-cpu-full-direct": {
+      "pointer": "/rows/47",
+      "phases": [
+        "normal"
+      ],
+      "backend": "desktop-cpu-full-direct",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved\\qhd2560x1440-desktop-cpu-full-direct",
+        "--qhd-window",
+        "--normal-shutdown",
+        "--record-replay",
+        "--minimum-chunks",
+        "8",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25",
+        "--fly-seconds",
+        "300",
+        "--idle-seconds",
+        "5",
+        "--stop-seconds",
+        "20",
+        "--process-timeout",
+        "510",
+        "--force-cpu-backends",
+        "--no-packed-meshing",
+        "--observe-bound-light"
+      ],
+      "timeout": 600,
+      "producer": "EXISTING_FRONTIER_PRODUCER_PLUS_WINDOW_PROFILE_ADAPTER",
+      "status": "CLI_PARSED_ONLY",
+      "execution_ready": false
+    },
+    "long-matched-w261": {
+      "pointer": "/rows/48",
+      "phases": [
+        "matched-baseline",
+        "candidate"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "argv": null,
+      "timeout": null,
+      "producer": "existing_native_frontier_producer_with_V12_protocol",
+      "status": "UNBOUND",
+      "execution_ready": false
+    },
+    "long-matched-w164": {
+      "pointer": "/rows/49",
+      "phases": [
+        "matched-baseline",
+        "candidate"
+      ],
+      "backend": "desktop-gpu-full-mdi",
+      "save_snapshot_sha256": "c4d2747399bc981a49239645307c53419c1164716018535ab93d11ef21b8bb4c",
+      "argv": null,
+      "timeout": null,
+      "producer": "existing_native_frontier_producer_with_V12_protocol",
+      "status": "UNBOUND",
+      "execution_ready": false
+    }
+  },
+  "C_MATRIX": "NOT_APPROVED",
+  "pending": [
+    "argv",
+    "working_directory",
+    "source_snapshot_sha256",
+    "release_provenance_sha256",
+    "effective_config_sha256",
+    "save_snapshot_sha256",
+    "reference_manifest_sha256"
+  ],
+  "scope": "CLI arguments only. No diagnostic environment inherited from R9. Recheck inputs and bind final Release, effective config, references and artifacts before execution."
+}

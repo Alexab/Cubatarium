@@ -1,0 +1,110 @@
+{
+  "head": "73be9454ee2cd96aadba09375cd1c3d77fdb78f8",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\postcommit-witness.json",
+    "sha256": "0b6ec969cde7030cf2ae8a4269310e25111e1eb072aecd9cba1a4b3558586c0d",
+    "bytes": 2844
+  },
+  "source": "5c5e74ecc833dc86e6ba16dc2cc0403d21dd9c26d2e5e5dd92b69184c7fc2136",
+  "history": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W10_PIPELINE_STORAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "dbe9a8c67ea47e76c3a5e1f4a707287e76c25a1a808686a65ff97604fefbeba8",
+      "bytes": 72611
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W11_NAME_STORAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "c9f01c8dbe1a97489ec13883162722886918bf969c6e2b986847d6e2c8017117",
+      "bytes": 79223
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W12_ENGINE_TLS_CERTIFICATE_2026_11_26.json",
+      "sha256": "edf0b779b577981eaab7887f0cd3a94087eb9c3f8ba40c39633dacf01db044c5",
+      "bytes": 342344
+    }
+  ],
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CatalogWorkerRetirementTest.cpp",
+      "sha256": "d34a86725c6d6044a2c2a67414f372a07a2a997d05ef293709a2d75bf7a6fb0c",
+      "bytes": 50837
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\AllocatorWorkerThreadFixture.h",
+      "sha256": "4b55c13e8ea4706915b51d614a283e8da77546f27ec626246de90b57c2caf0ce",
+      "bytes": 24620
+    }
+  ],
+  "commands": {
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "catalog_worker_retirement_test",
+      "pipeline_retained_storage_test",
+      "runtime_name_storage_test",
+      "engine_thread_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "pipeline-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\pipeline_retained_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\pipeline-storage.json"
+    ],
+    "name-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\runtime_name_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\name-storage.json"
+    ],
+    "engine-tls": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\engine_thread_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\engine-tls.json"
+    ],
+    "worker-threads": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--allocator-workers",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\worker-threads.json"
+    ],
+    "worker-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--worker-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\worker-storage.json"
+    ],
+    "returned-controls": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--returned-controls",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\returned-controls.json"
+    ],
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ]
+  },
+  "timeout_seconds": {
+    "units": 900,
+    "pipeline-storage": 180,
+    "name-storage": 180,
+    "engine-tls": 180,
+    "worker-threads": 180,
+    "worker-storage": 180,
+    "returned-controls": 180,
+    "desktop": 1800
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1",
+  "reader": "python -B docs/streaming/readers/a09_storage.py",
+  "outputs": [
+    "per-command logs and outcomes, six JSON reports",
+    "release-provenance.json",
+    "verification.json"
+  ],
+  "cases": [
+    "W10 retained source layout and requests, real pipeline replacement via seed change on all generation workers, one rebuild per mode, scratch metadata allocator already in W05-W09, inline parents W03 counted once.",
+    "W11 fresh, long, short and replacement merge names, actual cache insertion with known typed source, caller histories, exact bounds and thread exit.",
+    "W12 actual engine TLS controls, explicit fixture-only publication string and shared light capture ownership on the same worker cohort, no GL. All previous captures expire on replacement and final ones on join, no ownership by snapshots.",
+    "Reconcile stable post-task packets with worker identity and independent sums, three modes commit/cancel/quota retry. Missing participants, stale epochs, duplicate alias, closed phase rejected or deduplicated. Unmodified default cohort and returned controls regression."
+  ],
+  "scope": "Isolated desktop Release generation workers. Nonempty name, mesh and light inputs exercised by test only. No assertion that production generation jobs perform render work. Other threads, platform and total process separate."
+}

@@ -1,0 +1,207 @@
+{
+  "status": "PASS_SCOPED_LAB_TARGET_OVERLAP_AND_NATIVE_PANELS_A09_OPEN",
+  "contracts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_TARGET_2026_12_13.json",
+      "sha256": "fe8b58794c89487bb45ecabe9fc1209d1821f4dfe81be8e87ac552bd735f33a7",
+      "bytes": 2375
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_TARGET_R2_2026_12_13.json",
+      "sha256": "a944a6a24fdb8d2a68b8365d8f1b4445c4242182c456df15f2638a7632fdbffc",
+      "bytes": 1906
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\0.log",
+      "sha256": "f3c89adab69a034aaabae65309af97da76defcd8b8ae1aa649f3e271f640e5dc",
+      "bytes": 18727
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\1.log",
+      "sha256": "25b6f3de13067579b7d99d930b4c16c6c5e9dcb651598e383084121f7894305c",
+      "bytes": 336
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\2.log",
+      "sha256": "8a183bd559248bef1f8875ab8fbe2410528d30dc918abf38991705bfc7b1ea21",
+      "bytes": 86934
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\3.log",
+      "sha256": "022a10a79af513636fc0a8f1f6a75058abc66c1dbe8aa667423d3273757b7584",
+      "bytes": 86942
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\4.log",
+      "sha256": "c6377a4790fba8ebfc412e8a07ddc73667eefae2c7faa8fd33406b46f81df98b",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\5.log",
+      "sha256": "7c6475000a935b4be547bfa1c714458cba5b9d0fe611d31315182cbbb1353c08",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\first.json",
+      "sha256": "dc9afab70a042ec7af0dcf1803c033ee91f1f87373a25f5c34471948955d5b52",
+      "bytes": 126917
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\first.json.history-fixture.txt",
+      "sha256": "434f320e7ff2a486399c2971c061c66ac939b0478442a1d89e51bcb509066dfe",
+      "bytes": 2241258
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\lab.json",
+      "sha256": "11e95438ce999be269805f45aaa52d6511404e725946d96c1c29abe5f647d248",
+      "bytes": 12167
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\release-provenance.json",
+      "sha256": "9beb65c77413a6f92a2fb71b39b18f312e38f1cf969a43ae364703619fcf1664",
+      "bytes": 364265
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\repeat.json",
+      "sha256": "f3b3cd586b8469734246f962688b48eae20b1296c8a3af1db05e08c383bdce1e",
+      "bytes": 126919
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\repeat.json.history-fixture.txt",
+      "sha256": "434f320e7ff2a486399c2971c061c66ac939b0478442a1d89e51bcb509066dfe",
+      "bytes": 2241258
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r2\\0.log",
+      "sha256": "ac1b860ab289385be79a54e83b0083062efafaae97eef266528cb6dfc161cfdb",
+      "bytes": 15997
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r2\\1.log",
+      "sha256": "2fe6a8f3f01a45ac413f0e897e9190b12ff780ce120bdd94cb9c3a4e5ef582fa",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r2\\lab.json",
+      "sha256": "eba96102de806f6a7870af352af34efb8504a4a701ab997b476c71f6c6c4e824",
+      "bytes": 12761
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r2\\release-provenance.json",
+      "sha256": "b468c5c6453bd16e66e380c8ae7e28d1465a927b8717049ca8438f021f9061f1",
+      "bytes": 364265
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemLabSceneRenderer.cpp",
+      "sha256": "a975bb57f150744a86b297d11fdb70ebc668bb8b9382d7928db8c5a07cfe1f6a",
+      "bytes": 13971
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\PreviewRenderResources.h",
+      "sha256": "fee51312dd219b7d1b791b3aa01fa1f6e226a6f62cfbc5378af1918a678af52b",
+      "bytes": 7133
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureItemIconStorageFixture.h",
+      "sha256": "1eca2f7ad4a8a879cb8a3898c943b79f8c7ccc74d262bfdcb05b68f1dc358ea4",
+      "bytes": 29282
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewGpuQa.h",
+      "sha256": "81a9c74c13f377cd65a7e03cd90824cf10f3cdaef556007599069c37f092e647",
+      "bytes": 9425
+    }
+  ],
+  "trials": [
+    {
+      "logical_peak": 8286208,
+      "transferred_bytes": 1048576,
+      "unpack_bytes": 4
+    },
+    {
+      "logical_peak": 8286208,
+      "transferred_bytes": 1048576,
+      "unpack_bytes": 4
+    }
+  ],
+  "native": [
+    {
+      "smoke": "UNTESTED",
+      "lab": true,
+      "images": 4,
+      "contacts": 60,
+      "studio": null,
+      "reports": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\native\\smoke-verdict.json",
+          "sha256": "18d881948afdf4015b03ebdc19f37c0c52e2a2e77f8175f087eedc04f19b3961",
+          "bytes": 3273
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r1\\native\\route.json",
+          "sha256": "829af9f30050e6bd1838c1ca3dfa875c41e21413a139af27bad3582e0e96311d",
+          "bytes": 383396
+        }
+      ]
+    },
+    {
+      "smoke": "UNTESTED",
+      "lab": true,
+      "images": 4,
+      "contacts": 60,
+      "studio": [
+        {
+          "draws": 1,
+          "height": 512,
+          "panel": 0,
+          "passed": true,
+          "scene": 1,
+          "width": 512
+        },
+        {
+          "draws": 1,
+          "height": 512,
+          "panel": 1,
+          "passed": true,
+          "scene": 1,
+          "width": 512
+        },
+        {
+          "draws": 3,
+          "height": 512,
+          "panel": 0,
+          "passed": true,
+          "scene": 5,
+          "width": 512
+        },
+        {
+          "draws": 3,
+          "height": 512,
+          "panel": 1,
+          "passed": true,
+          "scene": 5,
+          "width": 512
+        }
+      ],
+      "reports": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r2\\native\\smoke-verdict.json",
+          "sha256": "d040c725edf2e157c95a648c2ee296ae01187c3b195f320dc89fe126a060e6ee",
+          "bytes": 3273
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r2\\native\\route.json",
+          "sha256": "11cd54d2a01ed3d0d0e5a4d09e201050d91445d16dca8daa6f0b09fe935cbc08",
+          "bytes": 383396
+        }
+      ]
+    }
+  ],
+  "scope": "GL fixture measures simultaneous logical RGBA8 and depth24 for two shared targets. Four byte pixel unpack buffer restored. Independent native R1/R2 startup-only smoke exit 2 UNTESTED. R2 adds first person and thumbnail panel checks. Draw counts and texture extents only, no visual parity, physical driver retention or total memory verdict.",
+  "next_action": "S4.02 A09 W59-W71 reconcile retained panel output with transient item upload, old/current asset and detached owner during change. Use lab target, item_stage, item_generation and lab_pair evidence. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

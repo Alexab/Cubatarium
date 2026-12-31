@@ -1,0 +1,47 @@
+{
+  "status": "REGISTERED_BEFORE_CORRECTED_C03_PRICE_RETRY",
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C03_OWNER_PRICING_CONTRACT_2026_12_11.json",
+    "sha256": "6d8e9ffcebb29ed1ef4b4602427df4f5b3fd5f421cb287776f5ce3c841da3d51",
+    "bytes": 3691
+  },
+  "path": "S4.02/A05/N14/M05/C03/P02",
+  "original_attempts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r1\\pricing\\outcome.json",
+      "sha256": "5d495c88ae0a97490294f7bcf2ec6c130c16b95cb32a2a8cd70cd4909991c67c",
+      "bytes": 934
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r2\\pricing\\outcome.json",
+      "sha256": "10c875151c3c6585d585edf2cc822422a6055023e6040c2d2d76e18e4305848c",
+      "bytes": 936
+    }
+  ],
+  "diagnostic": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r2\\pricing\\stderr.log",
+    "sha256": "922033bca6a64178660f57135789ab6afb00f88072742a07cb94bd14de458749",
+    "bytes": 483
+  },
+  "actual_constructor_requested": 984,
+  "original_model_requested": 968,
+  "missing_component": "Empty deque allocates one std::_Container_proxy even at iterator-debug0: _Deque_val inherits _Container_base12 and deque() calls _Alloc_proxy with rebound allocator. Its2 pointer fields have sizeof16 on this pinned x64 library.",
+  "deque_source": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\deque",
+    "sha256": "590aafc3beb77ddafee8b55cffebe4313e3e299e67428d17cb7a42baa1d7d019",
+    "bytes": 67819
+  },
+  "proxy_source": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\xmemory",
+    "sha256": "e35ef7c550113f2c529a9df7fca9cb6e1d90d9f9c1cb9c2967d15aa54fc509c7",
+    "bytes": 115040
+  },
+  "source_map": "real unique owner request -> coordinator constructor -> 6 hash sentinel/bucket owners plus deque proxy -> full source query -> coalescing mutations -> clear/destructor. Last known exact delta is984-968=16 at initial sample0,request index10. No engine runtime error claimed.",
+  "correction": "Add typed sizeof(std::_Container_proxy) to this fixture model of the empty deque constructor. Original P02 no-deque-allocation assumption superseded by exact source fact;all source==observed,refusal,retry,retirement and original C03 gates unchanged.",
+  "next_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c03-owner-pricing-r3",
+  "thresholds_weakened": false,
+  "C03_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

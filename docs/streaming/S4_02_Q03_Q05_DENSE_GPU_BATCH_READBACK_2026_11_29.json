@@ -1,0 +1,896 @@
+{
+  "schema": "s4.02.limit.q03-q05.desktop-dense-gpu-readback.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "bc58a96ca",
+  "source_commit": "c50c9c0c89f8501229a15d4117e249249f9512be",
+  "source_sha256": "80840495d8a0dafc3f8de99a2c9a66579697cdd09a32a3578cb1442c01df4a48",
+  "executable_sha256": "4f73704c2b98a440a361e0fe0b35e70e965e473b1da72c90ed94d6a7874bd33b",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/provenance.json",
+    "sha256": "c8d4456e896789975efb61f947f31355ecde0a16b59d8d066f9fb2ffd576f00f"
+  },
+  "scope": {
+    "readback": "Material scan, vertex assembly and index assembly use separate temporary streams. A rectangle-to-batch pointer tracks each stable material node, and the new vertex and index vectors reserve exact per-material extents. The previously used material insertion and iteration order is preserved.",
+    "requested_bytes": "The upper covers one active readback from accepted rectangle count through output delivery. It composes the allocated pointers, map nodes and possible overlapping bucket arrays, individual aligned request surcharges, staged streams and newly admitted output arrays. The earlier upload has an independent lifetime.",
+    "ownership": "At the delivery call site, the active result shell, input snapshot, credit and cross geometry backing are still live. The checkpoint adds their requested allocations and the CPU geometry and cross backing of the previous drawable for the same slice. This is a conservative sum when reusing existing output vector capacity.",
+    "retry": "A CPU allocation refusal during deferred GPU extraction or its CPU conversion keeps the original result and capture for the normal delivery retry. The test confirms the old draw and both queued snapshot addresses survive and that the next drain accepts both results.",
+    "limits": "Other concurrently returned results and remaining retained owners, dependent light and catalog allocations, and GL driver/runtime backing require separate composition."
+  },
+  "fixture": {
+    "fixed_gpu_stores": {
+      "objects": 8,
+      "logical_bytes": 3660400,
+      "upload_live": 57955,
+      "dispatch_live": 2048,
+      "cpu_peak": 295829,
+      "cpu_prefixes": 21,
+      "gpu_prefixes": 8,
+      "upload_prefixes": 4
+    },
+    "exact_rectangle_limit": {
+      "rectangles": 16384,
+      "materials": 3,
+      "cpu_peak": 5374652,
+      "upper": 5390986,
+      "output": 3015028,
+      "prefixes": 29,
+      "materials_read_live": 723254,
+      "vertices_read_live": 2753134,
+      "indices_read_live": 3146428,
+      "overflow_cpu_rectangles": 16388
+    },
+    "independent_host_request_totals": {
+      "materials_read_live": 723254,
+      "vertices_read_live": 2753134,
+      "cpu_peak": 5374652,
+      "indices_read_live": 3146428,
+      "output": 3015028
+    },
+    "rectangles_per_material": [
+      8190,
+      8189,
+      5
+    ],
+    "retained_snapshots": 2,
+    "recovered_deliveries": 2,
+    "previous_geometry_preserved": true
+  },
+  "maximum_pinned_readback_upper_bytes": 5521519,
+  "focused_tests": {
+    "checks": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_greedy_face_extract_test"
+    ],
+    "log": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/targeted-ctest.log",
+      "sha256": "d920853d978b83b3cf67be07ae39c7c8111af2e4c933a1ac688773d0d88c7003"
+    }
+  },
+  "selected_regressions": {
+    "cpu": {
+      "tests": [
+        "position_assignment_audit_test",
+        "mesh_reconcile_snapshot_test",
+        "light_cache_certificate_test",
+        "ready_data_admission_test",
+        "rider_carry_test",
+        "section_light_field_ownership_test",
+        "async_relight_lifecycle_test",
+        "async_relight_storage_test",
+        "async_relight_overflow_refusal_test",
+        "async_relight_pipeline_storage_test",
+        "async_relight_working_storage_test",
+        "async_relight_capture_domain_test",
+        "relight_compute_storage_test",
+        "mesh_worker_overflow_refusal_test",
+        "mesh_dirty_handoff_test",
+        "mesh_capture_policy_refusal_test",
+        "mesh_capture_allocation_refusal_test",
+        "mesh_capture_worker_handoff_test",
+        "mesh_worker_allocation_refusal_test",
+        "mesh_pre_credit_memory_test",
+        "published_light_refusal_test",
+        "published_light_cancel_refusal_test",
+        "published_light_notification_test",
+        "mesh_publication_notice_test",
+        "mesh_boundary_repair_notice_test",
+        "mesh_orphan_first_repair_test",
+        "mesh_enter_rejected_cpu_repair_test",
+        "mesh_soft_defer_hold_admission_test",
+        "mesh_cpu_lifecycle_handoff_test",
+        "stale_mesh_dirty_handoff_test",
+        "catalog_publication_roots_test",
+        "catalog_mesh_queue_owners_test",
+        "allocator_owner_source_test",
+        "allocator_owner_census_test",
+        "allocator_owner_graph_test",
+        "allocator_worker_threads_test",
+        "allocator_returned_controls_test",
+        "generation_producer_retirement_test",
+        "scheduler_control_refusal_test",
+        "resident_generation_progress_test",
+        "generation_buffer_ownership_test",
+        "movement_integration_test",
+        "completed_job_queue_test",
+        "fluid_chunk_io_test",
+        "normal_shutdown_test",
+        "column_flow_scheduler_test",
+        "capture_token_validation_test",
+        "decor_mesh_integration_test",
+        "relight_result_install_test",
+        "chunk_streamer_committed_column_test",
+        "negative_height_storage_test",
+        "chunk_mesh_revision_test",
+        "terrain_mesh_dirty_seam_test",
+        "locomotion_state_derive_test",
+        "creature_movement_diag_test",
+        "capture_worker_integration_test",
+        "capture_incremental_test",
+        "movement_chunk_boundary_test",
+        "chunk_lighting_propagation_test",
+        "mesh_schedule_retry_test",
+        "chunk_buffer_capture_test",
+        "worldgen_scatter_block_resolve_test",
+        "catalog_worker_retirement_test"
+      ],
+      "log": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/cpu-ctest.log",
+        "sha256": "ad96983b462a9808c22c4dda917862c26f8523bb7bdb823a7967160690747f4b"
+      }
+    },
+    "gl": {
+      "tests": [
+        "gpu_material_visibility_driver_test",
+        "section_render_light_bindings_driver_test",
+        "gpu_geometry_light_lifecycle_driver_test",
+        "gpu_packed_settings_handoff_driver_test",
+        "gpu_packed_publication_notice_driver_test",
+        "gpu_packed_boundary_notice_driver_test",
+        "gpu_packed_parked_repair_driver_test",
+        "gpu_packed_first_reject_driver_test",
+        "gpu_packed_stale_dark_reject_driver_test",
+        "gpu_packed_expired_lit_reject_driver_test",
+        "gpu_packed_live_lit_reject_driver_test",
+        "gpu_relight_snapshot_driver_test",
+        "gpu_relight_snapshot_gl33_driver_test"
+      ],
+      "log": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/gl-ctest.log",
+        "sha256": "c0eabd32fda0e5f49cb8b97e11852961e5b7c149b6c591d85039707ce64b827f"
+      }
+    }
+  },
+  "dedicated_test_receipts": {
+    "application_operation_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/application_operation_storage_test-runtime.json",
+        "sha256": "973273adefd692fa8691b34d42ac40b1ac0334250df939edc51b8bda3a7e480f"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/application_operation_storage_test.log",
+        "sha256": "21cc353c393a02681ff71e29656c9fd27854855493ebae2b8f55ecf5a5f1ec4b"
+      }
+    },
+    "async_io_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/async_io_storage_test.json",
+        "sha256": "77753775abb31753599d10047d548124e282c11191a8298007ef5f3b3fefeb1b"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/async_io_storage_test.log",
+        "sha256": "79fb531090eab22833d5a6c8c67e5428515819d9e985bae48f49101bf33cf527"
+      }
+    }
+  },
+  "decor_refusal_flags": {
+    "--sync-mesh-build-refusal": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/sync-mesh-build-refusal.log",
+      "sha256": "e55ae55e661fbaa7e21400f96d361ac0754f3be022458c881c3746413ed70643"
+    },
+    "--sync-mesh-delivery-refusal": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/sync-mesh-delivery-refusal.log",
+      "sha256": "4bd29314c2147d1a75f24b9fc9a6a1b72250c4814f880c49f7095429d6afb872"
+    },
+    "--cold-sync-mesh-admission-refusal": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/cold-sync-mesh-admission-refusal.log",
+      "sha256": "1b47c89859b645c1b84fb671d81f833bd46732a7212bef162ec6e2c6cb92f7f4"
+    },
+    "--synchronous-baked-legacy-refusal": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/synchronous-baked-legacy-refusal.log",
+      "sha256": "399800956d9f7118e0d34e3d3612361a6a1c09e9c2a96babd49a0ffdbb2a2d11"
+    }
+  },
+  "unique_release_checks": 83,
+  "catalog_worker_retirement_receipt": {
+    "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/catalog-worker-retirement.json",
+    "sha256": "ebbd17a7a41a6c827d40a6e5dc40412d206ed9757bd875dfab656672f7926aca"
+  },
+  "native": {
+    "world": "World_261",
+    "mode": "async meshing with desktop GPU greedy batches and packed output disabled",
+    "aggregate_smoke_status": "UNTESTED",
+    "components_not_passed": {
+      "visual": "UNTESTED",
+      "performance": "UNTESTED"
+    },
+    "scoped_checks": [
+      "runtime",
+      "build_provenance",
+      "startup",
+      "normal_shutdown",
+      "route",
+      "inspection",
+      "route_path"
+    ],
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "diagnostic_relocations_after_start": 0,
+    "normal_shutdown": "PASS",
+    "process_id": 12104,
+    "first_result_samples": 4,
+    "retained_cpu_samples": 4,
+    "largest_initial_result": {
+      "schema": "gpu-batch-readback-storage.v1",
+      "cache": 1829496284128,
+      "world_epoch": 4,
+      "capture_generation": 2,
+      "source_revision": 1,
+      "coord": [
+        0,
+        2,
+        4
+      ],
+      "job_id": 78,
+      "sample": 4,
+      "prior_draw": false,
+      "prior_cpu_bytes": 0,
+      "snapshot_bytes": 38400,
+      "result_owners_bytes": 44664,
+      "rectangles": 82,
+      "materials": 1,
+      "delivered_bytes": 15199,
+      "readback_upper_bytes": 43605,
+      "joined_upper_bytes": 88269
+    },
+    "largest_active_with_previous_cpu_mesh": {
+      "schema": "gpu-batch-readback-storage.v1",
+      "cache": 2409199910352,
+      "world_epoch": 4,
+      "capture_generation": 2,
+      "source_revision": 5,
+      "coord": [
+        4,
+        1,
+        3
+      ],
+      "job_id": 23464,
+      "sample": 2,
+      "prior_draw": true,
+      "prior_cpu_bytes": 4184,
+      "snapshot_bytes": 38400,
+      "result_owners_bytes": 44664,
+      "rectangles": 21,
+      "materials": 2,
+      "delivered_bytes": 4008,
+      "readback_upper_bytes": 27938,
+      "joined_upper_bytes": 76786
+    },
+    "frontier_samples": [
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 1829496284128,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "coord": [
+          3,
+          2,
+          1
+        ],
+        "job_id": 20,
+        "sample": 1,
+        "prior_draw": false,
+        "prior_cpu_bytes": 0,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 9,
+        "materials": 1,
+        "delivered_bytes": 1728,
+        "readback_upper_bytes": 27306,
+        "joined_upper_bytes": 71970
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 1829496284128,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "coord": [
+          2,
+          3,
+          4
+        ],
+        "job_id": 27,
+        "sample": 2,
+        "prior_draw": false,
+        "prior_cpu_bytes": 0,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 4,
+        "materials": 1,
+        "delivered_bytes": 808,
+        "readback_upper_bytes": 27086,
+        "joined_upper_bytes": 71750
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 1829496284128,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "coord": [
+          1,
+          3,
+          2
+        ],
+        "job_id": 49,
+        "sample": 3,
+        "prior_draw": false,
+        "prior_cpu_bytes": 0,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 9,
+        "materials": 3,
+        "delivered_bytes": 1872,
+        "readback_upper_bytes": 27514,
+        "joined_upper_bytes": 72178
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 1829496284128,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "coord": [
+          0,
+          2,
+          4
+        ],
+        "job_id": 78,
+        "sample": 4,
+        "prior_draw": false,
+        "prior_cpu_bytes": 0,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 82,
+        "materials": 1,
+        "delivered_bytes": 15199,
+        "readback_upper_bytes": 43605,
+        "joined_upper_bytes": 88269
+      }
+    ],
+    "low_floor_samples": [
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "coord": [
+          3,
+          2,
+          5
+        ],
+        "job_id": 3,
+        "sample": 1,
+        "prior_draw": false,
+        "prior_cpu_bytes": 0,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 71618
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "coord": [
+          3,
+          1,
+          5
+        ],
+        "job_id": 4,
+        "sample": 2,
+        "prior_draw": false,
+        "prior_cpu_bytes": 0,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 71618
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "coord": [
+          3,
+          0,
+          5
+        ],
+        "job_id": 5,
+        "sample": 3,
+        "prior_draw": false,
+        "prior_cpu_bytes": 0,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 71618
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "coord": [
+          3,
+          -1,
+          5
+        ],
+        "job_id": 6,
+        "sample": 4,
+        "prior_draw": false,
+        "prior_cpu_bytes": 0,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 71618
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 7,
+        "coord": [
+          4,
+          -3,
+          2
+        ],
+        "job_id": 23369,
+        "sample": 1,
+        "prior_draw": true,
+        "prior_cpu_bytes": 432,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 72050
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 5,
+        "coord": [
+          4,
+          1,
+          3
+        ],
+        "job_id": 23464,
+        "sample": 2,
+        "prior_draw": true,
+        "prior_cpu_bytes": 4184,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 21,
+        "materials": 2,
+        "delivered_bytes": 4008,
+        "readback_upper_bytes": 27938,
+        "joined_upper_bytes": 76786
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 7,
+        "coord": [
+          4,
+          -4,
+          5
+        ],
+        "job_id": 23477,
+        "sample": 3,
+        "prior_draw": true,
+        "prior_cpu_bytes": 432,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 72050
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 7,
+        "coord": [
+          4,
+          -4,
+          6
+        ],
+        "job_id": 23489,
+        "sample": 4,
+        "prior_draw": true,
+        "prior_cpu_bytes": 432,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 72050
+      }
+    ],
+    "same_slice_previous_geometry_samples": [
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 7,
+        "coord": [
+          4,
+          -3,
+          2
+        ],
+        "job_id": 23369,
+        "sample": 1,
+        "prior_draw": true,
+        "prior_cpu_bytes": 432,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 72050
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 5,
+        "coord": [
+          4,
+          1,
+          3
+        ],
+        "job_id": 23464,
+        "sample": 2,
+        "prior_draw": true,
+        "prior_cpu_bytes": 4184,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 21,
+        "materials": 2,
+        "delivered_bytes": 4008,
+        "readback_upper_bytes": 27938,
+        "joined_upper_bytes": 76786
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 7,
+        "coord": [
+          4,
+          -4,
+          5
+        ],
+        "job_id": 23477,
+        "sample": 3,
+        "prior_draw": true,
+        "prior_cpu_bytes": 432,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 72050
+      },
+      {
+        "schema": "gpu-batch-readback-storage.v1",
+        "cache": 2409199910352,
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 7,
+        "coord": [
+          4,
+          -4,
+          6
+        ],
+        "job_id": 23489,
+        "sample": 4,
+        "prior_draw": true,
+        "prior_cpu_bytes": 432,
+        "snapshot_bytes": 38400,
+        "result_owners_bytes": 44664,
+        "rectangles": 1,
+        "materials": 1,
+        "delivered_bytes": 256,
+        "readback_upper_bytes": 26954,
+        "joined_upper_bytes": 72050
+      }
+    ],
+    "low_floor": {
+      "report": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-retained-phases.json",
+        "sha256": "8244dae4d683a8c6dccab9fe769e7dbc913f5e44f60107b03d8f008587ffa9ca"
+      },
+      "fixture": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/fixture.json",
+        "sha256": "1e958e32f3b05155365d868867ed3fb5dd8a7163757773a065baed5fed04be17"
+      },
+      "checked_components": [
+        "runtime",
+        "build_provenance",
+        "startup",
+        "normal_shutdown",
+        "inspection",
+        "route_path"
+      ],
+      "other_components": {
+        "route": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture": "PASS",
+        "fixture_opaque_depth": "PASS",
+        "fixture_floor_draw_source_light": "FAIL",
+        "fixture_air_light_service": "PASS",
+        "fixture_camera_field_light": "UNTESTED",
+        "fixture_first_person_field_light": "UNTESTED",
+        "fixture_creature_field_light": "PASS",
+        "performance": "UNTESTED"
+      },
+      "route": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/route.json",
+        "sha256": "bc8d2fdb8029156873e33971761b6db326398372a7b08aa64a34cafa7486d43a"
+      },
+      "flight": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/flight_sim_report.json",
+        "sha256": "041b594af60be6b80628554554429b806ffa37cde9caaa9c036830aa23171bf5"
+      },
+      "verdict": {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/smoke-verdict.json",
+        "sha256": "e7726b0c1543e9d1a27cca3a5d004ff98d430f7e0ba4e36ef27b193f6931226d"
+      },
+      "logs": [
+        {
+          "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-104901.26896",
+          "sha256": "98d219c5071c13d35052b5531efc2986ad55843c77b1451affeb10d0052b7b22"
+        },
+        {
+          "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-105045.26896",
+          "sha256": "f3742dbf40ac870f8df20c5ad032f1a7b19dc86809a5beea49729b336d248149"
+        },
+        {
+          "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-105056.26896",
+          "sha256": "4e678ceb2e12fe7de6ad51cd7350711f69c7c369d1ae322fff0b4f70788a6efe"
+        },
+        {
+          "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-105123.26896",
+          "sha256": "20bf35233eb9eec6bc6684886d218dc806c8e50e5095c9d26b0d0546ef5f7c79"
+        },
+        {
+          "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-105149.26896",
+          "sha256": "cdda55ba4fc7d39355bb608236da65b3910784bb777f3cda16e485adeb8eac00"
+        },
+        {
+          "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-105223.26896",
+          "sha256": "eb5bd30594cddf396eea3429c1ef523298d187146d4c8251bc3a99408ae18201"
+        },
+        {
+          "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-105241.26896",
+          "sha256": "7c3e56abd83fae604fe22cfd7ba62dca99c8068fc6cd656cdd2d9f909ac68ab6"
+        }
+      ]
+    },
+    "successful_emit_rows_by_kind": {
+      "spike": 112,
+      "period": 17,
+      "blink": 2,
+      "near_focus_witness_resolved_before_fog": 14
+    },
+    "max_successful_emit_records_by_kind": {
+      "spike": 5314,
+      "period": 5314,
+      "blink": 5314,
+      "near_focus_witness_resolved_before_fog": 5
+    },
+    "logical_greedy_store": {
+      "logical_bytes": 3660400,
+      "objects": 8
+    },
+    "phase_report": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier-phases.json",
+      "sha256": "9238e4c14b87ca329ed41e9a901184e55b332317f4d1f9b6a0d4071bb4bf7d21"
+    },
+    "ambient_memory_logs": [
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103313.12104",
+        "sha256": "c02fd7cb723f2cbdcad78d066e06b8ad65915747adde89427f9daf191ef54803"
+      },
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103513.12104",
+        "sha256": "b9f1818923a3a09de8752c18de8025049a0afea2f672305e0199d74b71fff9c8"
+      },
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103524.12104",
+        "sha256": "73e388040199d2d46cec2171e24251ba519251f9d1867ee3d2f95e582c401308"
+      },
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103607.12104",
+        "sha256": "24c11191c2807d1ed24dcc8aa5c6dc858040f0e4fd64fa08f46ab43bb4090fcb"
+      },
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103703.12104",
+        "sha256": "c5cef9012f68213b00908713e84e1c9a7decaae60b6f10f0e0822968d1cb1613"
+      },
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103748.12104",
+        "sha256": "9fb9f508a79b8aa1e9d25d6020c7590594eeafe4e61fed14b00d9f3acf96f7dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103834.12104",
+        "sha256": "94b8495fb6539809f69f47de0d3bdc030414262891cb72d4e23d01513429adfb"
+      },
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103909.12104",
+        "sha256": "4057b82a18807a10918df0bedca7902908be02f7c40db389a56421eb2baa5377"
+      },
+      {
+        "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-103923.12104",
+        "sha256": "238dd8f336acae59532ed90125327c7ac65e8043075eeb00700591055bed8769"
+      }
+    ],
+    "perf": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/logs/perf_20261129-103317_12104.jsonl",
+      "sha256": "1627254c528645bd53b0706ae8741ee82d04cb14e52c6cb07611c5d6ce7da212"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/route.json",
+      "sha256": "3a742a1606b6c11e442be789eba5a091e48f1a005cabd484ee7367088683b4e9"
+    },
+    "scoped_profile": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/scoped-profile.json",
+      "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/smoke-verdict.json",
+      "sha256": "0eebc83db3e44118c968647e7102e952c2a33a1f574d994122b133fe72041516"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier/flight_sim_report.json",
+      "sha256": "82ca0f9ad9d7bb08725d862158514940d14507a126cb52dc4ba0087c0ac8464c"
+    }
+  },
+  "floor_reference_context": {
+    "current_floor_verdict": "FAIL",
+    "current_floor_receipt": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/low-floor-roundtrip/fixture-floor-light-reference.json",
+      "sha256": "30411b9275293b2bab9874b5c1bd93210ae6db72a8b29b58e6d9fdfc87295e19"
+    },
+    "reason_for_separate_reference": "The uninstrumented direct-sky check reads the vertex sky fallback. Physical-field meshes carry zero baked sky, and final light requires the bound-field witness. The archived baselines below retain their respective route and backend limitations.",
+    "prechange_nonpacked_route": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/route.json",
+      "sha256": "23c9e410c81c19d18eaf13fd22c871aa39bf572af5517050957c21f4d1bdf489"
+    },
+    "prechange_nonpacked_perf": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/perf_20261129-100845_16072.jsonl",
+      "sha256": "9bec1776a107c54772f305eee22f38732cd194a9af71ea838459448dca3fb564"
+    },
+    "prechange_nonpacked_driver": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/targeted-ctest.log",
+      "sha256": "411f91a91483b31ae7c73af573d5e25f810b04d514a2b8671b2dee8b6ebcc8ff"
+    },
+    "historical_packed_floor_receipts": [
+      {
+        "path": "build/desktop-msvc/s1-surface-rd4-20261120-native/fixture-floor-light-reference.json",
+        "sha256": "845ab2d3bfb1b28adb15bf58e87e5710b8e152585f15531f7d0e3dea9d5a42a7"
+      },
+      {
+        "path": "build/desktop-msvc/s1-debt-walk-rd4-20261120-native/fixture-floor-light-reference.json",
+        "sha256": "cbd4812918c191cf96cbd4664ce44775cc7e62d4605488790a8ac88978a7f816"
+      }
+    ],
+    "historical_nonpacked_bound_field": {
+      "path": "build/desktop-msvc/engine-source-hole-unpacked-precise-20261120-native/source-draw-reference.json",
+      "sha256": "324db86170f1332537cab82d3358f4f5ed47b2e03a346ae99e0badd3ce85aad6"
+    },
+    "historical_synchronous_bound_field": {
+      "path": "build/desktop-msvc/physical-current-rgb-air-sync-rd4-20261120-native/fixture-floor-light-reference.json",
+      "sha256": "0ff358da35bcc47928749d1e407ebe2e6bf1b3a9fb8af95ec755cafa1010acdd"
+    }
+  },
+  "negative_controls": {
+    "synchronous_default_backend": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage/frontier/flight_sim_report.json",
+        "sha256": "818963ce753488c609f095cf6891d88686d373492e297596e28fb9ce2864f4f6"
+      },
+      "rejection": "native route lacks the complete greedy compute stores"
+    },
+    "default_packed_frontier": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/flight_sim_report.json",
+        "sha256": "77be5ebb932899eb911db1a2b0bbb59e1d2576a63733e070b13617c0608d9955"
+      },
+      "rejection": "native route lacks the complete greedy compute stores"
+    },
+    "prior_nonpacked_route_without_owner_receipts": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/historical-rejection.log",
+      "sha256": "299084908c32a6d03f7c991f71de29117112edde28863e1750995db536ed7b40"
+    },
+    "unedited_frontier_lacks_previous_mesh": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/frontier-owner-rejection.log",
+      "sha256": "299084908c32a6d03f7c991f71de29117112edde28863e1750995db536ed7b40"
+    },
+    "out_of_reach_action": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/out-of-reach-control.json",
+      "sha256": "1666bca71af3bc4f6a28af965e3bc2b1f444b1cf862480d06fe0a5c7cec78b23"
+    },
+    "out_of_reach_native_receipt": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/edited-roundtrip/world-actions.json",
+      "sha256": "137a54341fa4b6e9b9ccf44104099989b10abcc5e593d4516e9e1124d2cf0461"
+    },
+    "mutated_native_rows": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/native-storage-controls.json",
+      "sha256": "82371ecc6730fca1042747771203cce58134652fc6fd1ddd002611bbec06cdc0"
+    },
+    "verifier_units": {
+      "path": "build/desktop-msvc/s4-dense-gpu-batch-readback/verifier-tests.log",
+      "sha256": "47dfd64b66f5f4950987ae05be240f740671ae517e728821406728e5a2cc1056"
+    },
+    "verifier_tests_passed": 45
+  },
+  "remaining": [
+    "Compose the rest of the active delivery batch, inactive retained results, first allocation during upload and other concurrently live world and queue owners with this per-result upper.",
+    "Measure alternate mask readback and CPU fallback scratch, baked and legacy native routes, packed pipeline scratch and GLES backends.",
+    "Confirm direct-sky floor lighting on the async nonpacked route with the actual bound GPU field witness.",
+    "Compose later generation and light solver stages, driver and whole-process E11/E12 and the full S0–S6 native, backend, visual and performance acceptance."
+  ]
+}

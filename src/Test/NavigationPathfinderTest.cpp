@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Navigation/UNavigationPathfinder.h"
 #include "Navigation/UWaypointFollower.h"
 #include "Navigation/NavigationPathBudget.h"
@@ -5,7 +6,9 @@
 
 #include <glm/glm.hpp>
 
+#include <algorithm>
 #include <cstdlib>
+#include <iterator>
 #include <iostream>
 #include <unordered_set>
 
@@ -82,19 +85,14 @@ public:
 
 } // namespace
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "navigation_pathfinder_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"navigation_pathfinder_test"};
 
 int main()
 {
-  cutum::UNavigationPathBudget::SetExpandsPerTick(100000);
-  cutum::UNavigationPathBudget::BeginActivityTick();
+  cutum::UNavigationPathBudget budget;
+  cutum::UNavigationPathfinder::PathfindScratch scratch;
+  budget.SetExpandsPerTick(100000);
+  budget.BeginActivityTick();
 
   UFlatNavigationMock navigation(64);
   cutum::NavigationQuery query;
@@ -104,7 +102,7 @@ int main()
 
   const cutum::NavigationPath path = cutum::UNavigationPathfinder::FindTerrestrialPath(
       navigation, glm::vec3(0.0f, 64.5f, 0.0f), glm::vec3(3.0f, 64.5f, 0.0f),
-      query);
+      query, budget, scratch);
   Expect(path.valid, "path on flat plane should succeed");
   Expect(!path.partial, "reachable goal should not be partial");
   Expect(path.waypoints.size() >= 2, "path should contain start and goal");
@@ -114,7 +112,7 @@ int main()
   const glm::vec3 eye_goal(3.0f, 64.5f + 1.62f, 0.0f);
   const cutum::NavigationPath eye_path =
       cutum::UNavigationPathfinder::FindTerrestrialPath(
-          navigation, feet_body, eye_goal, query);
+          navigation, feet_body, eye_goal, query, budget, scratch);
   Expect(!eye_path.valid,
          "path to eye-height goal should fail on feet-anchored stand nodes");
   Expect(eye_path.failReason == "goal_invalid",
@@ -123,13 +121,14 @@ int main()
   const glm::vec3 body_goal(3.0f, 64.5f, 0.0f);
   const cutum::NavigationPath body_path =
       cutum::UNavigationPathfinder::FindTerrestrialPath(
-          navigation, feet_body, body_goal, query);
+          navigation, feet_body, body_goal, query, budget, scratch);
   Expect(body_path.valid, "path to body/feet goal should succeed");
 
   // Start slightly above stand Y within jumpHeight must snap (zombie float).
   const cutum::NavigationPath float_start =
       cutum::UNavigationPathfinder::FindTerrestrialPath(
-          navigation, glm::vec3(0.0f, 64.5f + 0.4f, 0.0f), body_goal, query);
+          navigation, glm::vec3(0.0f, 64.5f + 0.4f, 0.0f), body_goal, query,
+          budget, scratch);
   Expect(float_start.valid,
          "start floating within jumpHeight should snap to stand node");
 
@@ -161,17 +160,17 @@ int main()
   const cutum::NavigationPath edge_path =
       cutum::UNavigationPathfinder::FindTerrestrialPath(
           edge_nav, glm::vec3(0.2f, 64.5f, 0.0f), glm::vec3(1.0f, 64.5f, 0.0f),
-          query);
+          query, budget, scratch);
   Expect(edge_path.valid,
          "start on invalid cell should snap to XZ neighbor stand node");
 
   // Partial path: goal beyond wall at x>=3.
-  cutum::UNavigationPathBudget::BeginActivityTick();
+  budget.BeginActivityTick();
   UWalledNavigationMock walled;
   const cutum::NavigationPath partial =
       cutum::UNavigationPathfinder::FindTerrestrialPath(
           walled, glm::vec3(0.0f, 64.5f, 0.0f), glm::vec3(5.0f, 64.5f, 0.0f),
-          query);
+          query, budget, scratch);
   Expect(partial.valid, "blocked goal should yield partial corridor");
   Expect(partial.partial, "blocked goal path should be marked partial");
   Expect(partial.waypoints.size() >= 2, "partial path needs usable waypoints");
@@ -220,18 +219,18 @@ int main()
       return true;
     }
   };
-  cutum::UNavigationPathBudget::BeginActivityTick();
+  budget.BeginActivityTick();
   USteppedNavigationMock stepped;
   const cutum::NavigationPath climb_path =
       cutum::UNavigationPathfinder::FindTerrestrialPath(
           stepped, glm::vec3(0.0f, 63.5f, 0.0f), glm::vec3(2.0f, 64.5f, 0.0f),
-          query);
+          query, budget, scratch);
   Expect(climb_path.valid, "path should climb one block out of a pit");
   Expect(!climb_path.partial, "reachable plateau should not be partial");
 
   // Global expand budget: N parallel searches stay within cap.
-  cutum::UNavigationPathBudget::SetExpandsPerTick(12);
-  cutum::UNavigationPathBudget::BeginActivityTick();
+  budget.SetExpandsPerTick(12);
+  budget.BeginActivityTick();
   int searches = 0;
   for (int i = 0; i < 8; ++i)
   {
@@ -240,19 +239,50 @@ int main()
     const cutum::NavigationPath budget_path =
         cutum::UNavigationPathfinder::FindTerrestrialPath(
             navigation, glm::vec3(0.0f, 64.5f, 0.0f),
-            glm::vec3(20.0f, 64.5f, 0.0f), budget_query);
+            glm::vec3(20.0f, 64.5f, 0.0f), budget_query, budget, scratch);
     ++searches;
     (void)budget_path;
   }
   Expect(searches == 8, "should attempt parallel searches");
-  Expect(cutum::UNavigationPathBudget::GetExpandsUsed() <= 12,
+  Expect(budget.GetExpandsUsed() <= 12,
          "expand use must not exceed tick budget");
-  Expect(!cutum::UNavigationPathBudget::HasRemainingBudget() ||
-             cutum::UNavigationPathBudget::GetExpandsUsed() > 0,
+  Expect(!budget.HasRemainingBudget() || budget.GetExpandsUsed() > 0,
          "budget should be consumed across searches");
 
-  cutum::UNavigationPathBudget::SetExpandsPerTick(
-      cutum::UNavigationPathBudget::kDefaultExpandsPerTick);
+  // Fair shares: ten creatures with unreachable goals, always asked in the
+  // same order. Without a queue the last ones would never get a search.
+  {
+    cutum::UNavigationPathBudget fairBudget;
+    fairBudget.SetExpandsPerTick(200);
+    fairBudget.BeginActivityTick();
+    fairBudget.BeginActivityTick();
+    Expect(fairBudget.RequestSearch(1) == 200,
+           "a lone creature may use the whole tick budget");
+    int lastServed[11];
+    std::fill(std::begin(lastServed), std::end(lastServed), -1);
+    for (int tick = 0; tick < 12; ++tick)
+    {
+      fairBudget.BeginActivityTick();
+      for (std::uint64_t id = 1; id <= 10; ++id)
+      {
+        const int expands = fairBudget.RequestSearch(id);
+        Expect(tick == 0 || expands <= cutum::UNavigationPathBudget::kMinSearchExpands,
+               "one search must not take more than its share");
+        if (expands > 0)
+        {
+          lastServed[id] = tick;
+        }
+        // Four searches fit a tick, so ten creatures take turns in three.
+        Expect(tick - lastServed[id] <= 3,
+               "no creature waits longer than one round");
+        for (int i = 0; i < expands; ++i)
+        {
+          fairBudget.TryConsumeExpand();
+        }
+      }
+      Expect(fairBudget.GetExpandsUsed() <= 200, "shares stay within the budget");
+    }
+  }
 
   std::cout << "navigation_pathfinder_test: OK" << std::endl;
   return 0;

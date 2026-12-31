@@ -1,0 +1,92 @@
+{
+  "head": "eb1c8791471eb62ed596f3f902c06def50ebb3fa",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gate": {
+    "id": "N16",
+    "gate": "Actual frame/entry/quiesce/world replacement associations and transient overlap;default supported domain must qualify"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r2",
+  "scope": "N16 startup. Same configured Full distance4 profile. No producer runs between retries, no unbounded wait, no exclusion of epoch zero.",
+  "cases": [
+    "Before blocked load relight publish actual streamer ingress. Accept empty callback table only in blocked Load/RelightColumns before scheduler installation. All normal unknown and omitted sources must still reject.",
+    "Refresh full same-call source after concurrent revision change, at most four reads. Preserve initial failure counts and every final failure.",
+    "Release original union, terrain, lifecycle, protocol, five guards. Native exact prior launch except new artifact path. Inspect every startup and gameplay record, count cap, config and source restoration, shutdown. Whole smoke not inferred.",
+    "Opt-in bounded diagnostic only. Reject cap hit, missing or incomplete frame, any non-ok row. All original cases and launch arguments retained."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+    "world_owned_storage_test.exe --terrain-union-source <fresh-json>",
+    "world_owned_storage_test.exe --cooperative-terrain-lifecycle-source <fresh-json>",
+    "world_owned_storage_test.exe --terrain-union-protocol <fresh-json>",
+    "world_owned_storage_test.exe --column-five-source-bound <fresh-json>",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "native": [
+    "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "tools/engine_smoke_run.py",
+    "--world",
+    "EngineSmoke_N12Qualification_20261204_r1",
+    "--artifacts",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r2\\native",
+    "--startup-only",
+    "--normal-shutdown",
+    "--probe-generation-shutdown",
+    "--minimum-chunks",
+    "16",
+    "--fly-seconds",
+    "300",
+    "--idle-seconds",
+    "5",
+    "--stop-seconds",
+    "20",
+    "--process-timeout",
+    "220"
+  ],
+  "trace": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r2\\frame.csv",
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "desktop": 2400,
+    "native": 360
+  },
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N16_FRAME_2026_12_12.json",
+    "sha256": "59887048bad11959e2232ceae4e37da9f97bccd1dadf8523b0ebc421f91de417",
+    "bytes": 2991
+  },
+  "r1": {
+    "status": "INCOMPLETE_TRACE_LIMIT",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N16_STARTUP_2026_12_12.json",
+      "sha256": "0509ae8ae5b9c946a60a7ed76b297f53707553920a95f08586b1841aee5d2c3b",
+      "bytes": 3282
+    },
+    "trace": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r1\\frame.csv",
+      "sha256": "d2c34bf7bd54bff28b0181b5a7bc8c79f8e1bafbec97c3a5172548b08a9228b7",
+      "bytes": 369468
+    },
+    "result": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r1\\smoke.outcome.json",
+      "sha256": "ac7f6d18eec5a98a0e516571e81613ab2e707be9238a3df5ae6b2be5955681d9",
+      "bytes": 745
+    },
+    "last_frame": 479
+  },
+  "trace_limit": 32768,
+  "reader": "python -B docs/streaming/readers/n16_startup.py",
+  "reader_timeout": 120
+}

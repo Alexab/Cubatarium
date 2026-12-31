@@ -1,0 +1,64 @@
+{
+  "base": "7e614c98e",
+  "artifacts": "build\\desktop-msvc\\s6-window-r2",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test": "python -B -m unittest discover -s tools -p test_engine_window_profile.py -v",
+  "timeout_seconds": [
+    1800,
+    120,
+    480,
+    480
+  ],
+  "gates": [
+    "Explicit QHD hidden flight in GPU and CPU on isolated qualification copies. Default 1280x720 unchanged. Every observed in-game client, framebuffer and GL viewport exact 2560x1440 with positive stable GLFW content scale, default framebuffer, first camera, continuous sequence and terminal count.",
+    "Reject malformed, resized, shifted, wrong target, missing end, sequence gap and nonfinite pose. Require build identity, normal shutdown, source and config restoration. Not final V01 route/reference or V12 performance."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\stock",
+      "--startup-only",
+      "--normal-shutdown",
+      "--qhd-window",
+      "--process-timeout",
+      "390"
+    ],
+    "env": {}
+  },
+  "cpu": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\cpu",
+      "--startup-only",
+      "--normal-shutdown",
+      "--qhd-window",
+      "--process-timeout",
+      "390",
+      "--force-cpu-backends"
+    ],
+    "env": {}
+  },
+  "previous": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r1\\stock\\smoke-verdict.json",
+      "sha256": "3bf3229003e8b145a0441ded18ebdedf2c565e05261e3203e9f51fa64fd84cfc",
+      "bytes": 3399
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r1\\cpu\\smoke-verdict.json",
+      "sha256": "3bf3229003e8b145a0441ded18ebdedf2c565e05261e3203e9f51fa64fd84cfc",
+      "bytes": 3399
+    }
+  ],
+  "change": "Hidden QHD flight only. Undecorated non-resizable client, same gates and original config."
+}

@@ -1,0 +1,193 @@
+{
+  "status": "PASS_SCOPED_ACTOR_QUEUE_GROWTH_RELEASE_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_GROWTH_2026_12_13.json",
+    "sha256": "d210e1eaaa948ffcc149c2320df17e8d1dd57b9dee29a3658dbaef609630415a",
+    "bytes": 1863
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-growth-r1\\build.log",
+      "sha256": "e1e711d847cc0340ec803bbc12cf2a947dbff955839aa6b9d6657c4e5905b652",
+      "bytes": 222
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-growth-r1\\desktop.log",
+      "sha256": "7899fa7ba7381c25d0308aa06b9d7bd568492ab60ca5ea8de2134d2db6271ba9",
+      "bytes": 16084
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-growth-r1\\release-provenance.json",
+      "sha256": "1b6abcfa65070f7e9e67f559a8fce81c98e596a29c72bfdf6a371d8b92dbad5a",
+      "bytes": 364150
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-growth-r1\\test.log",
+      "sha256": "2bc0ede6c7b972c95bffdba3a62dc6c1c1d4cfeaf1ee58d44467f9a658ba56f5",
+      "bytes": 3957
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\CreatureQueueStorage.h",
+      "sha256": "1237680b7cd03f1127213d4e8e1589e2fbecdfde079c44883b9c187e71d4fa01",
+      "bytes": 2004
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureDrawQueue.h",
+      "sha256": "d32e5b66ce0a14f66568461d714696f7de5b9c64815d900c80e4485dac2a79fd",
+      "bytes": 3756
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureDrawQueue.cpp",
+      "sha256": "01b0e7647f0419f37cf4a61c2adc946881cfa3af8433cd89599146af6b6dadb7",
+      "bytes": 1335
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\DynamicMeshStorage.h",
+      "sha256": "e893f9dfb55e0aeb230be178221af1e33e2ef1b448fd1e27cfab4fa9c5219656",
+      "bytes": 3795
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureDrawQueueTest.cpp",
+      "sha256": "9b34d1d1bc3cd61404fd1bf5093209ed1fc3125c8965ac01aef1d9dfd671b330",
+      "bytes": 13907
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\OrdinaryNewObservation.h",
+      "sha256": "d332c78d1c70032dd1e9d40f1032bdf1171f99001d7caea4cc18abd5b17f92a6",
+      "bytes": 3660
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\VisualAssetCensus.h",
+      "sha256": "d866659838115cf299b3eea0e7eea26dd18dacd577ef74bb4af597a4a31bde9c",
+      "bytes": 9985
+    }
+  ],
+  "columns": [
+    "requests",
+    "refuse_each_then_retry",
+    "growth_count",
+    "growth_peak",
+    "retained_after_clear",
+    "flush_peak"
+  ],
+  "rows": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1,
+      216,
+      216,
+      216
+    ],
+    [
+      1,
+      1,
+      1,
+      216,
+      216,
+      216
+    ],
+    [
+      18,
+      0,
+      8,
+      6951,
+      4143,
+      4143
+    ],
+    [
+      18,
+      1,
+      8,
+      6951,
+      4143,
+      4143
+    ],
+    [
+      19,
+      0,
+      8,
+      6951,
+      4143,
+      4143
+    ],
+    [
+      19,
+      1,
+      8,
+      6951,
+      4143,
+      4143
+    ],
+    [
+      36,
+      0,
+      10,
+      15198,
+      9111,
+      9111
+    ],
+    [
+      36,
+      1,
+      10,
+      15198,
+      9111,
+      9111
+    ],
+    [
+      37,
+      0,
+      10,
+      15198,
+      9111,
+      13215
+    ],
+    [
+      37,
+      1,
+      10,
+      15198,
+      9111,
+      13215
+    ],
+    [
+      4096,
+      0,
+      22,
+      1942350,
+      1165359,
+      1607727
+    ],
+    [
+      4096,
+      1,
+      22,
+      1942350,
+      1165359,
+      1607727
+    ]
+  ],
+  "proof": "MSVC vector 877-918,2014-2030. 216 bytes per capacity slot plus 39 bytes from 4096 per vector buffer. Old plus new until commit. Retained capacity aliases VisualAssetCensus.AddQueue. Flush uses current storage and scratch only. Shared palette created outside observation. Destruction zero. Rejected replacement-only and overflow controls.",
+  "scope": "Current queue and one append only. Refusal retry is fixture-driven. Excludes sink, allocator overhead, stack, provider and global count. Release desktop compiled. No native run.",
+  "next_action": "S4.02 A09: derive producer request counts for CreatureDrawPass before discard, including per-actor palettes, equipment, items and retained capacity. Use checked phase peaks from actor_growth. No assumption that 4096 or observed values are maxima. Preserve A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

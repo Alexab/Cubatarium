@@ -1,0 +1,190 @@
+{
+  "status": "PASS_V07_D04_BOUNDED_ORDERING",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_SYNC_2026_12_16.json",
+    "sha256": "988e116429dcbc49bac2b48f07a4037902edc3764b505720a74568d462ab6080",
+    "bytes": 10318
+  },
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_PREFIX_RESULT_2026_12_16.json",
+      "sha256": "7316260209e57d47281166c50c1055b7fc497229becb1da7b3f99f723e64a353",
+      "bytes": 5136
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_WINDOW_RESULT_2026_12_16.json",
+      "sha256": "bd430423e183ff9b66100327444eb3512fd2e7bfb27feceee837ae425c4d5f4d",
+      "bytes": 4938
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_RANKING_RESULT_2026_12_16.json",
+      "sha256": "3d4349b1bbf5cd30eff86170c0705c77fd29dca2aea4c961a099e92689864e25",
+      "bytes": 5153
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_AGE_RESULT_2026_12_16.json",
+      "sha256": "6b2359d8eaf78f22c256054e848bb854f51f8c8007ff8fd2117185676d983389",
+      "bytes": 5306
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_COLUMNS_RESULT_2026_12_16.json",
+      "sha256": "1fa85e888521378c1b08514e705213318ccca5db9753fc952054c2ede76bbea6",
+      "bytes": 6720
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_DISPATCH_RESULT_2026_12_16.json",
+      "sha256": "b0fb5f51e327a94753212900fb64810f80694fa386b4286be10a34ed0fc798cf",
+      "bytes": 5501
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_VIEW_RESULT_2026_12_16.json",
+      "sha256": "820573854801a793a1e6afadbb719274114025047de631c79eed15a53a3e650f",
+      "bytes": 7911
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "09aa74d69cc0a78294091cc05cd0ab0b34a2d35805ba1856fa13e20201d6f68e",
+      "bytes": 862203
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "5e5ef0e9f24ece06c68f413ac53faaa8e0893f034465aa1c9f90a3a58bee423b",
+      "bytes": 49624
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "f803c96aefe3acf2dfb42b80ab24f665e2475a08e6475ac281ce1057909101cc",
+      "bytes": 14194
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "397ce84eff0cdc66d3c9f032ddcaae415da1fa93c324af4bd0b06a921ee71745",
+      "bytes": 665498
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "084d840991cd04bf0926cc508caa4d0849993fe7cbd216307ce5c97e4aa5b78a",
+      "bytes": 25236
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.h",
+      "sha256": "ffacaad1f29c4286422f215637baf46a137e8ca0554404111826ecb81a1cc713",
+      "bytes": 101526
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtyStorageDomain.h",
+      "sha256": "01cea552127c2d2273752b269f832c196c2093f932575f60467663e9cd0c6872",
+      "bytes": 5271
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\DeferredRemeshStorage.h",
+      "sha256": "1dc1f41f253a2db3af257572fe4532f2244c6bda708d6ce1aeba4bc8bd41275e",
+      "bytes": 4530
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshMaintenanceOrder.h",
+      "sha256": "25618b300e40304635159656b26560937e31a35a8cc041891f70aec730455892",
+      "bytes": 3131
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\backing.json",
+      "sha256": "dd8028dd918e133d858ab516c1efe2c9701271641b7c2dffec813d9541fd7094",
+      "bytes": 690
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\backing.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\deferred.json",
+      "sha256": "eb1f375142ebe6be0c983dfd275ae4815309e44263f2e94107c8a4600dc3d744",
+      "bytes": 2289
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\deferred.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\final.json",
+      "sha256": "01ef0deb653b06afa0dfe6620b682b2827ca501fc53c88e24265b39594761ba1",
+      "bytes": 84970
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\owners.log",
+      "sha256": "c4824321118193b4178891b12ff467344bce1611829fab7f66dbafd4807c8d2c",
+      "bytes": 24799
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\repairs.json",
+      "sha256": "53fcbb77a0d2a09701b0302a1c4c30397ccbcf213d5bffc9f8d3bff79459d53e",
+      "bytes": 6094
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\repairs.log",
+      "sha256": "af76611d562a96a7594c81584b7ed00bcf62ada0c9e2e651b30689afe6ac6a98",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\repeat.log",
+      "sha256": "34ce68da52a4d5fff982d93e210ca19ce6931e7456c35bf4f63f1a349c012137",
+      "bytes": 14395
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\storage.log",
+      "sha256": "cc4e9b95ab866274b49efa57797bfd8f178d8eb84539d875d2bd7f3ae14acfe5",
+      "bytes": 51
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\suite-build.log",
+      "sha256": "12d0874dcd13cb18325f83e004857e5980db32c974988089fb09d17dfecb5598",
+      "bytes": 4033
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\suite.log",
+      "sha256": "7ca00b8a4546a3a3bf07891e9c668d9948809878649a8874fb562f7cab0aa8c3",
+      "bytes": 1131
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\sync-repeat.log",
+      "sha256": "a1a1ec797b3799485c484bc68a153c9ec2b3f3c01fd617d73749f7fa1ad698f4",
+      "bytes": 4775
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\traversal.json",
+      "sha256": "dd524d3b4f027cc6163842899e6cbdf86af507e1eeadcb8102828dfff928c682",
+      "bytes": 1888
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-sync\\traversal.log",
+      "sha256": "d53dff8e2fa91e7547fcfb68599efa7a8c5ea2f609c35fd1948dfcdd102c1b0a",
+      "bytes": 268
+    }
+  ],
+  "checks": {
+    "deferred": "PASS_DIRTY_DEFERRED",
+    "backing": "PASS_DEFERRED_BACKING",
+    "traversal": "PASS_DIRTY_TRAVERSAL",
+    "repairs": "PASS_DIRTY_REPAIRS",
+    "final": "PASS_SCOPED_DIRTY_BACKING_REQUIRES_OWNER_BRIDGE"
+  },
+  "suite": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start  87: mesh_dispatch_bound_test\n1/7 Test  #87: mesh_dispatch_bound_test ..........   Passed    0.34 sec\n    Start  88: mesh_ghost_prune_bound_test\n2/7 Test  #88: mesh_ghost_prune_bound_test .......   Passed    0.08 sec\n    Start  89: mesh_dirty_handoff_test\n3/7 Test  #89: mesh_dirty_handoff_test ...........   Passed    0.10 sec\n    Start 102: sync_mesh_dirty_progress_test\n4/7 Test #102: sync_mesh_dirty_progress_test .....   Passed    0.09 sec\n    Start 105: stale_mesh_dirty_handoff_test\n5/7 Test #105: stale_mesh_dirty_handoff_test .....   Passed    0.11 sec\n    Start 242: world_mesh_service_test\n6/7 Test #242: world_mesh_service_test ...........   Passed    0.12 sec\n    Start 243: chunk_dirty_storage_source_test\n7/7 Test #243: chunk_dirty_storage_source_test ...   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 7\n\nLabel Time Summary:\nintegration    =   0.71 sec*proc (5 tests)\nmemory         =   0.38 sec*proc (4 tests)\nstreaming      =   0.71 sec*proc (5 tests)\nunit           =   0.14 sec*proc (2 tests)\n\nTotal Test time (real) =   0.88 sec\n",
+  "criteria": [
+    "Устранена либо доказательно ограничена работа full sort/partition.",
+    "Сохранены urgent/order semantics; измеримы worst-case visited/copied и upper service delay под непрерывным ingress.",
+    "Selection threshold96 не трактуется как visitation cap; порядок и fairness проверены на тех же конечных входах."
+  ],
+  "bounds": {
+    "large": "N>256: 256 fair plus 2x64 lane and 2x64 column inputs, two sorts of <=512, <=512 missing lookups and splices. No unified or per-lane vector refresh by large ranking. Independent age pass per lane >256 visits 256+2, one splice. Smaller age lanes <=256 each. Prefix boundaries constant neighbour updates.",
+    "small": "N<=256: missing scan <=256. Threshold 96 selects algorithm only. Distance and boost calls each on <=256 keys, at most three distance/approach/relit stages before age. Refresh/publish per call at most 256 records each. STL internal moves excluded from source-level counts.",
+    "sync": "K=min(N,max(drain,schedule)) for nonnegative budgets. K transient tickets, K successor steps, at most two lookahead tickets. No vector refresh to seek cursors. Revalidate admission and lane before consumption. Diagnostic sync_cursors now records admission IDs rather than offsets.",
+    "dispatch": "Three async repeats, 54 one-slot ticks each, sustained two arrivals per tick. No unified entries in 162 ticks. First 13/15/14, priority 32/33/35, limits 18/36 in fixed workload. Ten one-slot sync repeats demonstrated ready first mesh and remesh publication behind retained unready head by tick 4."
+  },
+  "scope": "Ordering only. Linear diagnostic queries and availability scans outside ranking remain distinct. No unconditional latency bound for unavailable inputs or closed budgets. No FPS, native matrix, S6.04 package or release acceptance.",
+  "next_action": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits."
+}

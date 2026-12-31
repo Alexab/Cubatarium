@@ -1,0 +1,51 @@
+{
+  "schema": "s5.04.legacy-loose-field-slice.v1",
+  "date": "2026-11-30",
+  "status": "OPEN",
+  "reviewed_head": "b89cf4ce61247eccccdf9d762a7ea69604fa6880",
+  "scope": "An uncarried physical legacy glTF item and its own certified scene light in the desktop world pass.",
+  "current_path": {
+    "submit": "UWorldItemSystem::Draw in src/World/Items/WorldItemSystem.cpp submits resident and dormant bodies, then distance and clip culls each actual item request range. The uncarried body reaches WornEquipmentDrawer::SubmitLoose with its existing world transform, texture and inventory instance.",
+    "legacy": "SubmitLoose and DrawMeshImmediateOrQueue in src/Creatures/Visual/WornEquipmentDrawer.cpp queue one CreatureDrawKind::SkeletalMesh per old glTF primitive with the mesh owner, world bounds, texture and MVP. CreatureDrawRequest.Light defaults to sky1/block0. No legacy own-cell request or stamp follows admission.",
+    "modern": "QueueItemSurface carries LightSamplePosition and LightSampleInstance for loose items. UCreatureDrawPass::DrawItemSurface resolves CreatureLightSampleCell, then RequestSceneLightSample(Item) under ItemLocalLight. A ready packed sample drives ItemWorldLightIntensity. Pending draws retain their separate presentation fallback.",
+    "material": "CreatureDrawQueue::Flush applies the individual request Light and Fog before calling the sink. UCreatureDrawPass::DrawBoneSkeletonMesh issues the legacy loose indices with the existing creatureShader and binds uCreatureLight, environment, uTint and uCreatureFogFactor. No new shader or global shader edit is required.",
+    "other_owners": "Inventory-held and worn requests are submitted with the creature and stamped by CreatureDrawPass with SampleCreatureLight from the carrier body-center cell and its presentation easing. Physical cargo is a distinct WorldItemSystem branch: SubmitCarried currently sends modern requests with an own-sample position, and its legacy fallback calls SubmitLoose without the creature-range stamp. Validate cargo separately. Preview and immediate draws have their own sinks or shader bindings."
+  },
+  "bounded_change": [
+    "Identify the accepted request range of an uncarried old glTF body using the existing SubmitLoose branch or its local result. Keep the existing distance and clip rejection before the light request. Preserve existing transforms, textures, mesh lifetime, render ordering and draw admission.",
+    "When ItemLocalLight is enabled, take the existing CreatureLightSampleCell of the legacy loose world position, including the one-cell upward correction on solid ground. Use RequestSceneLightSample(Item) once per accepted body, then stamp that range with the unpacked sky/block pair using CreatureDrawQueue::StampLight. Reuse the same cell policy as modern items and keep the modern route's behavior unchanged.",
+    "Record the actual source and physical sample state in the opt-in witness. A pending or missing sample can still have a visible provisional presentation. Preserve the draw and do not claim physical Ready until the current certified sample is ready. Any chosen fallback must be reported independently of the Physical result.",
+    "Keep body classification and the callback or helper local to submission. The existing request Light field suffices for the binder. Avoid a new retained last-light table, a second queue, or larger per-primitive request shells. Inventory-held, worn, physical cargo, block/cube-only fallback, studio and GUI contracts stay outside this slice.",
+    "At opt-in actual issue, join the admission witness for body ID, item instance, world, frame, legacy mesh/MVP and own sample to the actual SkeletalMesh draw. Read uniforms at issue while the creature shader belongs to that draw, since its program is reused later in the same frame."
+  ],
+  "finite_acceptance": {
+    "fixture": "Use the contained ItemVisualPerfQA copies and legacy raw_meat resource overlay from S5_04_LEGACY_FP_FIELD_NATIVE_ACCEPTANCE_2026_11_30.json. The old reference model and binary hashes, three mesh hashes, and fixed 2x2 RGBA [192,128,64,255] atlas remain fixed. UItemWorldVisualQa::SetItem already spawns an actual loose body in the room at Base+[-0.55,1.1,2.1]. Observe that body's uncarried settled pose, actual IDs and current ready own cell under ordinary physics.",
+    "runs": "One normal native observer scenario in interior-lit and interior. Use pin_actor:false, no-fly and strict-no-relocation, with the isolated pack and normal Release world pass. The body must remain visible and the two certified own-cell samples must produce distinct material intensity. Observe the canonical cell and the prior sky1/block0 binder in a pre-change witness or an explicit controlled default replay.",
+    "world_draw_witness": "Capture the three actual 36-index primitive issues with preregistered mesh hashes and per-draw model/MVP, program, texture, uCreatureLight, uCreatureLitEnabled, environment, tint and fog in the same frame as the PNG. The existing ordered FP glTF hashes are the same content keys for this asset's unskinned POSITION/UV/index data. Join the world item body/enabled state and field incarnation/revision. Disallow identity inference from a shared mesh hash alone. Retain body position and authored room evidence for the independent cell calculation.",
+    "pixel_oracle": "Use source triangles and actual draw MVP to select three spread strict-interior pixel centers before decoding their colors. Evaluate fshader_creature.glsl's unpowered creatureLit curve from the observed current certified packed sky/block and environment. Apply encoded atlas RGB times material light and tint, then the existing fog mix and alpha rule. Keep the existing legacy creature encoding; the first-person shader's piecewise sRGB curve is a separate oracle. Check actual uniforms and RGB against the independent calculation, reject a wrong light pair and a blank PNG with fixed coordinates, then verify the restored positive. Independent pose, depth and occlusion stay separate.",
+    "queue_controls": "Check that a culled legacy body issues no extra sample or draw, a visible pending body does not advertise certified light and is still submitted, and an ordinary inventory-held/worn request retains its existing stamped carrier light. These controls need no new content types or renderer backend.",
+    "status": "OPEN. No implementation, build, driver test or native test was run while preparing this source slice."
+  },
+  "modern_historical_nine": {
+    "status": "OPEN, with original FAIL retained",
+    "dataset": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native",
+    "retained_inputs": ["route.json", "fixture.json", "bot-route.json", "config.original.json"],
+    "retained_witnesses": ["fixture-world-item-reference.json", "unready-item-field-observation.json", "logs/Cubatarium.exe.TIMLENOVO.Bakhshiev.log.INFO.20261118-003500.42240"],
+    "original_git_sha": "996a3e223ce960d025f2f7b45dca2810f9808f60",
+    "source_world": "World_261",
+    "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "prepared_world_sha256": "4a420288076b2c0b35c3beb367167f585c32a9220cce5b4ac56a79fb0c032e5f",
+    "bot_route_sha256": "b879947441d38d89f944a9be3446085a18fada93bb1db826dd0debc6f832b3de",
+    "modern_model_sha256": "0a881185ee4ddaf2122f9d4cabb7187e04c9befe91b6cfd44b0e559fd7a26039",
+    "coordinate_window": {
+      "body_instance": 117625122491269154,
+      "cell": [-326, -60, 51],
+      "first_camera": [-302, -39, 51],
+      "world_epoch": 4,
+      "frames": [1177, 1185],
+      "sample": "Transient, ready0, field incarnation15276, revision0, three issued primitives each frame"
+    },
+    "current_replay_entry": "tools/engine_smoke_run.py --world World_261 --fixture-scene open-sky-items --render-distance 4 --yaw 180 --pitch -25 --minimum-chunks 19 --fly-seconds 300 --stop-seconds 8 --idle-seconds 2 --artifacts <fresh-path> reaches prepare_visible_items_plane. Current source and runtime model.gltf hashes match the archived modern hash. The historical live fixture directory is absent and the preparation/runner have changed since the archived commit. Match the prepared world, view, route and body identity before treating a new observation as exact reproduction.",
+    "gates": "The retained failure records CPU sample and actual primitive issue only. Current exact-scope pending reachability, actual bound light and framebuffer evidence remain required. Do not hide the item, seed Ready from a provisional pair or weaken the existing verifier."
+  }
+}

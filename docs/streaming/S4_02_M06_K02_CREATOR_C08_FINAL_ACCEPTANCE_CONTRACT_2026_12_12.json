@@ -1,0 +1,24 @@
+{
+  "status": "REGISTERED_BEFORE_C08_T08_ACCEPTANCE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T08",
+  "head": "0b48454d719895f67d868acfa6fe18d51ab6c78a",
+  "scope": "Original C08 T01-T08 reconciliation using accepted receipts and exact final-source dependency projections;no accepted full audit restart,no new production change,no unnecessary build/native replay.",
+  "original_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 9054,
+    "sha256": "7d1e8554f07fd29475af152d47401ef6a4a1b8349440f7fa3603061695e8dc81"
+  },
+  "cases": {
+    "AC01": "Rehash selected accepted C08 receipt records and immutable verification/runtime artifacts;verify receipt commits are ancestors,not current green flags alone. Preserve historical partial scopes and FAILs.",
+    "AC02": "Map each exact original T01-T08 gate to concrete source/runtime evidence. All twelve BeginTerrainProducerInput call argument expressions must match accepted input-binding commit;later aggregate readers must not alter existing methods.",
+    "AC03": "Final five-source snapshot equals actual current source;all24 Release routes PASS,canonical EXE/source provenance valid;reuse unchanged source dependencies by exact bytes/Git ancestry. Borrowed2944-byte source and owned World19752/manager1064/record240/session1960 pricing retained.",
+    "AC04": "Terrain expression R+H+E+G+Qs+Qc and full I+T+G+R+IO join;known/unknown,currentness,overflow,lifecycle/refusal/cancel/last-owner proofs,actual5 guards,8 query alloc0;original config/text/provider/physical input proofs retained.",
+    "AC05": "Receipt->four authority documents->commit->postcommit witness;C08 becomes8/8 and creator8/8 only. K02 requires separate whole-five-source acceptance;M06/N14/A05/packages/A/V/stage exits unchanged."
+  },
+  "command": "python -B docs/streaming/readers/n14_m06_k02_creator_c08_acceptance_verify.py --output <fresh>/verification.json",
+  "timeout_seconds": 1200,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-final-acceptance-r1",
+  "C08_complete": false,
+  "K02_complete": false,
+  "full_S0_S6_complete": false
+}

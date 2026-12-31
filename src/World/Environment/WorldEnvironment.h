@@ -3,21 +3,25 @@
 
 #include "Activity/CreatureActivityDirector.h"
 #include "Activity/CreatureActivityTypes.h"
+#include "Activity/Groups/CreatureGroupRegistry.h"
+#include "Creatures/Bonds/CreatureBonds.h"
 #include "Creatures/Core/Creature.h"
-#include "Creatures/Core/CreatureRemovalQueue.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
+#include "Creatures/Ecology/CreatureEcology.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
-#include "Creatures/Spawning/CreaturePopulationRules.h"
-#include "Creatures/Spawning/UCreatureSpawnPlanner.h"
-#include "World/Environment/CreatureSpatialIndex.h"
+#include "World/Collision/IUCreatureCollisionQuery.h"
+#include "World/Environment/CreatureAppearanceCache.h"
+#include "World/Environment/CreaturePopulationController.h"
+#include "World/Environment/CreatureRegistry.h"
 #include <functional>
 #include <map>
 #include <memory>
+#include <nlohmann/json_fwd.hpp>
 #include <optional>
-#include <random>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace cutum
@@ -31,8 +35,10 @@ class UUser;
 class UCamera;
 struct ResolvedCreatureAppearance;
 
-class UWorldEnvironment
+class UWorldEnvironment : public IUCreatureCollisionQuery
 {
+  friend class ActorStorageCensus;
+
 public:
   explicit UWorldEnvironment(UWorld &owner);
 
@@ -51,6 +57,22 @@ public:
     return SkinDefinitions;
   }
 
+  UCreatureRegistry &GetRegistry() { return Registry; }
+  const UCreatureRegistry &GetRegistry() const { return Registry; }
+  UCreaturePopulationController &GetPopulationController()
+  {
+    return Population;
+  }
+  const UCreaturePopulationController &GetPopulationController() const
+  {
+    return Population;
+  }
+  UCreatureAppearanceCache &GetAppearanceCache() { return AppearanceCache; }
+  const UCreatureAppearanceCache &GetAppearanceCache() const
+  {
+    return AppearanceCache;
+  }
+
   UCreature *GetCreature(CreatureId id);
   const UCreature *GetCreature(CreatureId id) const;
   UCreature *GetControlledCreature();
@@ -58,10 +80,19 @@ public:
   UCreature *GetPlayerCreature();
   const UCreature *GetPlayerCreature() const;
 
-  CreatureId GetControlledCreatureId() const { return ControlledCreatureId; }
-  CreatureId GetPlayerCreatureId() const { return PlayerCreatureId; }
-  void SetPlayerCreatureId(CreatureId id) { PlayerCreatureId = id; }
-  void SetControlledCreatureId(CreatureId id) { ControlledCreatureId = id; }
+  CreatureId GetControlledCreatureId() const override
+  {
+    return Registry.GetControlledCreatureId();
+  }
+  CreatureId GetPlayerCreatureId() const
+  {
+    return Registry.GetPlayerCreatureId();
+  }
+  void SetPlayerCreatureId(CreatureId id) { Registry.SetPlayerCreatureId(id); }
+  void SetControlledCreatureId(CreatureId id)
+  {
+    Registry.SetControlledCreatureId(id);
+  }
 
   bool SetControlledCreature(CreatureId id);
   void RegisterDefaultActivityAgents();
@@ -73,17 +104,16 @@ public:
   std::vector<CreatureNeighborView>
   QueryCreatureNeighborsInRadius(const glm::vec3 &center, float radius,
                                  CreatureId skip_id) const;
-  /// Neighbors whose AABB overlaps the volume (sees big bodies whose origin
-  /// is far from the volume - used by depenetration and mounts).
   std::vector<CreatureNeighborView> QueryCreatureNeighborsOverlappingVolume(
       const CollisionVolume &vol, CreatureId skip_id) const;
   bool AnyCreatureVolumeOverlapsExcluding(const CollisionVolume &vol,
                                           CreatureId skipA,
-                                          CreatureId skipB) const;
+                                          CreatureId skipB) const override;
+  void QueryOverlappingNonPlayerCreatureVolumes(
+      const CollisionVolume &vol, CreatureId skipCreatureId,
+      CreatureId skipSecondId,
+      std::vector<CreatureCollisionBox> &out) const override;
 
-  /// Rider mount discovery (runtime issue 5): the creature whose back the
-  /// given body stands on, if it is large enough to ride. Returns its id
-  /// and the world-space Y of its back.
   std::optional<std::pair<CreatureId, float>>
   FindMountUnder(const glm::vec3 &feetPos, const glm::vec3 &halfExtents,
                  CreatureId skipId) const;
@@ -92,7 +122,8 @@ public:
                            const glm::vec3 &bodyOrigin,
                            const std::string &skinId = "",
                            CreatureSpawnSource source =
-                               CreatureSpawnSource::CreativeManual);
+                               CreatureSpawnSource::CreativeManual,
+                           CreatureId savedPlayerId = 0);
   bool SpawnCreatureByView(const std::string &speciesId);
   bool CanSpawnCreatureByView(const std::string &speciesId);
   std::string GetCreatureSpawnBlockedHint(const std::string &speciesId);
@@ -102,50 +133,44 @@ public:
   bool TryApplySkin(CreatureId target, const std::string &skinId,
                     std::string *outError = nullptr);
 
-  /// Inside ForEachCreature the removal is deferred to the end of the
-  /// outermost iteration; the creature is hidden from lookups at once.
   void RemoveCreature(CreatureId id);
-  /// Apply removals deferred during a const iteration (non-const iteration
-  /// flushes by itself).
   void FlushPendingCreatureRemovals();
   void ForEachCreature(const std::function<void(UCreature &)> &fn);
   void ForEachCreature(
       const std::function<void(const UCreature &)> &fn) const;
 
   void ClearCreatures();
-  /// Changes whenever this environment's creature set starts over (new
-  /// environment, ClearCreatures): creature ids restart then, so caches keyed
-  /// by id must be dropped. Unique across the process.
-  uint64_t GetCreatureGeneration() const { return CreatureGeneration; }
+  uint64_t GetCreatureGeneration() const { return Registry.GetGeneration(); }
   void ResetBeforeEntityLoad();
 
   void LinkUsersToPlayerCreatures(
       std::map<std::string, std::shared_ptr<UUser>> &users);
 
-  void LoadCreatures(const std::string &file_name);
+  void LoadCreatures(const std::string &file_name,
+                     const nlohmann::json *staged = nullptr);
   void SaveCreatures(const std::string &file_name);
   void ReloadAllCreatureVisuals();
 
   void TickActivity(class IUWorldPerception &perception,
                     class UWorldCreatureActivitySink &sink, float dt,
-                    bool stress_tick = false);
+                    CreatureFrameLoad load = CreatureFrameLoad::Calm);
   void SyncCreatureSpatialIndex();
-  /// Per-move spatial index maintenance (skips player characters).
   void UpdateCreatureInSpatialIndex(const UCreature &creature);
 
-  CreaturePopulationCounts CountNaturalPopulation(
-      const glm::vec3 &playerOrigin);
-  /// Spawns at most one natural group; returns 1 when a group appeared.
+  using NearbyPrey = UCreaturePopulationController::NearbyPrey;
+  CreaturePopulationCounts CountNaturalPopulation(const glm::vec3 &playerOrigin,
+                                                  NearbyPrey *nearby);
+  int HunterRoom(const CreatureDefinition &definition, const NearbyPrey &nearby,
+                 const CreaturePopulationCounts &counts) const;
   int TryNaturalPopulationSpawn(
       const glm::vec3 &playerOrigin, const CreaturePopulationCounts &counts,
+      const NearbyPrey &nearby,
       const std::vector<WeightedSpawnOption<const CreatureDefinition *>>
           &eligible,
       bool isNight);
-  /// Removes natural spawns that wandered far from every player so they do
-  /// not occupy the world population budget forever.
   void DespawnDistantNaturalCreatures(const glm::vec3 &playerOrigin);
   void TickNaturalPopulation(float dt);
-  void ValidateLoadedCreaturePositions();
+  void TickCreaturePositionRecovery(float dt);
   int GetLastActivityAgentsTicked() const
   {
     return ActivityDirector.GetLastAgentsTicked();
@@ -156,22 +181,33 @@ public:
   }
 
   bool CheckCreatureCollisionVolume(const CollisionVolume &vol,
-                                    CreatureId skipCreatureId) const;
+                                    CreatureId skipCreatureId) const override;
 
   std::string ResolveAnimationTypeId(const UCreature &creature) const;
-  const CreatureDefinition *GetCreatureDefinition(const std::string &typeId) const;
+  const CreatureDefinition *
+  GetCreatureDefinition(const std::string &typeId) const;
   ResolvedCreatureAppearance
   GetResolvedAppearance(const UCreature &creature) const;
-  /// Cached appearance shared with the visuals (no per-frame copy); the
-  /// pointer changes when the species/skin or the storages change.
   std::shared_ptr<const ResolvedCreatureAppearance>
   GetResolvedAppearanceShared(const UCreature &creature) const;
+  std::string GetEffectiveAppearanceSkinId(const UCreature &creature) const;
 
   UCreatureActivityDirector &GetActivityDirector() { return ActivityDirector; }
   const UCreatureActivityDirector &GetActivityDirector() const
   {
     return ActivityDirector;
   }
+  UCreatureGroupRegistry &GetCreatureGroups() { return CreatureGroups; }
+  const UCreatureGroupRegistry &GetCreatureGroups() const
+  {
+    return CreatureGroups;
+  }
+  UCreatureEcology &GetCreatureEcology() { return Ecology; }
+  const UCreatureEcology &GetCreatureEcology() const { return Ecology; }
+  UCreatureBonds &GetCreatureBonds() { return Bonds; }
+  const UCreatureBonds &GetCreatureBonds() const { return Bonds; }
+  bool MoveCreatureUnseen(UCreature &creature, const glm::vec3 &beside);
+  bool IsVisibleToPlayer(const glm::vec3 &origin, float height) const;
   UCreaturePosePresenterRegistry &GetPosePresenterRegistry()
   {
     return PosePresenterRegistry;
@@ -182,44 +218,17 @@ public:
   }
 
 private:
-
   UWorld &Owner;
-
-  std::unordered_map<CreatureId, std::unique_ptr<UCreature>> Creatures;
-  mutable UCreatureRemovalQueue CreatureRemovals;
-  uint64_t CreatureGeneration{0};
-  CreatureId NextCreatureId{1};
-  CreatureId PlayerCreatureId{0};
-  CreatureId ControlledCreatureId{0};
+  UCreatureRegistry Registry;
+  UCreatureAppearanceCache AppearanceCache;
+  UCreaturePopulationController Population;
   std::shared_ptr<UCreatureDefinitionStorage> CreatureDefinitions;
   std::shared_ptr<USkinDefinitionStorage> SkinDefinitions;
   UCreatureActivityDirector ActivityDirector;
+  UCreatureGroupRegistry CreatureGroups;
+  UCreatureEcology Ecology;
+  UCreatureBonds Bonds;
   UCreaturePosePresenterRegistry PosePresenterRegistry;
-  UCreatureSpatialIndex CreatureSpatialIndex;
-  bool CreatureSpatialIndexReady{false};
-  float NaturalPopulationTimer{0.f};
-  /// Initial-population burst left for a fresh world (no creatures.json was
-  /// loaded): the spawner runs at a short interval until this runs out.
-  int NaturalPopulationBurstRemaining{8};
-  /// True once creatures were loaded from a save file — disables the
-  /// initial burst for existing worlds.
-  bool LoadedFromPersistedCreatures{false};
-  float LoadedCreaturePositionValidationTimer{0.f};
-  bool LoadedCreaturePositionValidationPending{true};
-  std::mt19937 NaturalPopulationRng{0xC0BA7AULL};
-  UCreatureSpawnPlanner SpawnPlanner;
-
-  // Resolved-appearance cache keyed "speciesskin"; validated against
-  // storage revisions/pointers so any reload invalidates it (audit V6).
-  mutable std::unordered_map<std::string,
-                             std::shared_ptr<const ResolvedCreatureAppearance>>
-      CreatureAppearanceCache;
-  /// Reused key buffer: the lookup runs per visible creature per frame.
-  mutable std::string AppearanceKeyScratch;
-  mutable uint64_t AppearanceCacheDefsRevision{0};
-  mutable uint64_t AppearanceCacheSkinsRevision{0};
-  mutable const UCreatureDefinitionStorage *AppearanceCacheDefsPtr{nullptr};
-  mutable const USkinDefinitionStorage *AppearanceCacheSkinsPtr{nullptr};
 };
 
 /// Body origin `aheadBlocks` ahead of the viewer camera (falls back to the

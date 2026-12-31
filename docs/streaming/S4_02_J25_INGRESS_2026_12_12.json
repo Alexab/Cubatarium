@@ -1,0 +1,31 @@
+{
+  "head": "1f38d54087d92f5ac8943a0db8eb5a5399f58fc8",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reserve-r1\\postcommit-witness.json",
+    "sha256": "0201a1ef4671ef1eab1d829ef7af00829a5042b7ce6f8de163a0f5eb76f4f223",
+    "bytes": 652
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-ingress-r1",
+  "scope": "J25.IIb coordinate ingress. One mutation or declared signed terrain interval. Lifetime and full pass composition remain open.",
+  "cases": [
+    "Project all five production Dirty entry methods before mutation with actual owner and predecessor. Reject foreign, out-of-range, missing and unrepresentable intervals. No allocations or materialization by projection. Include pins on absent coordinates, duplicate and transfer.",
+    "Actual service signed seamed priority and ordinary calls, center only, nine neighbors, plain column, overlap, retained reserve and empty reversed range. Check all actual requests against signed footprints and all 12 cells. Overflow control at full signed height range.",
+    "Keep D01-D08 and six J25.I intervals, J25.IIa profiles and owner retirement."
+  ],
+  "steps": [
+    "build",
+    "storage",
+    "owner"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_ingress.py"
+}

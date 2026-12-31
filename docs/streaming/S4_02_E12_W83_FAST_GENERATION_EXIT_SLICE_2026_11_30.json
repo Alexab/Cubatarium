@@ -1,0 +1,136 @@
+{
+  "schema": "s4.02.e12.w83.fast-generation-exit-slice.v1",
+  "status": "PLANNED_UNTESTED",
+  "parent": {
+    "ledger": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/baseline-queue-outcome-ledger-4169aef5a.json",
+      "size_bytes": 164750,
+      "sha256": "ed6e3050abf26dfbc7f5c60d21931b4a491721d5da51a5b35caaf8cb2d2e8955",
+      "logical_source": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "baseline_commit": "4169aef5a",
+      "row": "LIMIT-C1",
+      "subcase": "LIMIT-C1.Q09",
+      "status": "CHECK"
+    },
+    "producer_envelope": {
+      "path": "docs/streaming/S4_02_Q09_PRODUCER_ENVELOPE_2026_11_21.json",
+      "sha256": "9f814381a72d3b309f199a2b461a6d3bb124b2916bd9706e91c2c3fbccdddc42",
+      "status": "OPEN_E12_C01_C06_SUPPLIED_SOURCE_PROFILES_ACCEPTED"
+    },
+    "execution_order_prefix": "Continue S4.02 LIMIT.Q09 E12 from W83. W82 closes the live generation producer retirement check across cooperative save and world replacement. W83 verifies the ordinary close runner and direct world shutdown while generation is still active. Keep the deliberate fast process-exit boundary open."
+  },
+  "accepted_scope": {
+    "c06_supplied_source_profiles": {
+      "path": "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json",
+      "sha256": "1c6d521ee36c00a22049d5aa17c962f2bf24068ba62437999e29562c734c0d34",
+      "status": "PROPERTY_ACCEPTED_C01_C06_SUPPLIED_SOURCE_PROFILES_E12_PROCESS_OPEN"
+    },
+    "running_a_current_b_driver": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/driver-r1.json",
+      "sha256": "ca8cecc725c496be2dac239b33f9d3b8bfbe13de2a05d8282eccdbb8366b63ec",
+      "status": "PASS"
+    },
+    "running_a_current_b_strict_replay": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/validator-replay-r1.json",
+      "sha256": "a22873b052ba0fcdd04e4407854f4d93905d887ae9e1af22cd79756620378358",
+      "status": "PASS_SCOPED_RUNNING_MESH_A_CURRENT_B_CATALOG_JOIN"
+    },
+    "world_replacement_and_cooperative_save": {
+      "path": "docs/streaming/S4_02_E12_W82_WORLD_GENERATION_RETIREMENT_CERTIFICATE_2026_11_27.json",
+      "sha256": "d9dc3d3f3aaef497a94b448254265165995eb6f6fabb59bbc9c7aa598e7387a9",
+      "status": "SCOPED_WORLD_GENERATION_RETIREMENT_PASS_E12_OPEN"
+    },
+    "normal_close_and_direct_world_shutdown": {
+      "path": "docs/streaming/S4_02_E12_W83_NORMAL_GENERATION_SHUTDOWN_CERTIFICATE_2026_11_27.json",
+      "sha256": "1ad92c9b9dbff363a8c7bea174443e2b4c1fc3c8b3cb8af2c2ab13e5b8b412dc",
+      "status": "SCOPED_NORMAL_GENERATION_SHUTDOWN_PASS_E12_OPEN"
+    },
+    "historical_fast_exit_post_request_checkpoint_and_terminal": {
+      "path": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "sha256": "1f66ea06645431003dbc1cf7d1a8aa5eb77e5b073355a9f7a4d2759bf65957e3",
+      "status": "SCOPED_WINDOWS_MEMORY_CHECKPOINT_PASS_E12_OPEN"
+    },
+    "historical_fast_exit_profiles": {
+      "flat": {
+        "checkpoint": {
+          "path": "build/desktop-msvc/s4-process-memory-checkpoint-final-flat-native/flight-memory-after-shutdown-request.json",
+          "sha256": "ed904195ba5b5238c01c3ed6387a30e59be6de9d663076b96cea8dfb6359a596"
+        },
+        "terminal": {
+          "path": "build/desktop-msvc/s4-process-memory-checkpoint-final-flat-native/legacy-gates.json",
+          "sha256": "d39e2f08057c66fc8cc182028e595990d16e674bf8d9e4461ba293506568c8a6",
+          "process_rc": 0,
+          "hang_killed": false
+        }
+      },
+      "full": {
+        "checkpoint": {
+          "path": "build/desktop-msvc/s4-process-memory-checkpoint-final-full-native/flight-memory-after-shutdown-request.json",
+          "sha256": "2551038ee1ff94b0dde3d59686123bd8d3caef123743654b7d97562f4852163c"
+        },
+        "terminal": {
+          "path": "build/desktop-msvc/s4-process-memory-checkpoint-final-full-native/legacy-gates.json",
+          "sha256": "1245fced917cdf029b9f75fd37ccc797da9ff29fc322d0f58d2bdb9a6d1e8eb9",
+          "process_rc": 0,
+          "hang_killed": false
+        }
+      }
+    },
+    "matched_flat_and_full_memory_phases": {
+      "path": "docs/streaming/S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json",
+      "sha256": "5f6fe8614c6fa24244c0da379b7ee8be8f45f4c39e67834740f633ab8ef1fe04",
+      "status": "PASS"
+    },
+    "matched_mesh_publication_overlap": {
+      "path": "docs/streaming/S4_02_Q01_E12_MESH_PUBLICATION_OVERLAP_CERTIFICATE_2026_11_28.json",
+      "sha256": "19e8bbcf6623930152415065d0371322a8e0b1575003d51cdce9987f8902c78c",
+      "status": "PASS"
+    }
+  },
+  "open_edge": {
+    "missing": "Join one deterministically live generation callable and a queued successor to the actual busy branch, owner retention and terminal fast exit in the same application invocation.",
+    "current_proof_limit": "W72 covers the process checkpoint after the shutdown request and parent-observed terminal. W83 covers active generation during normal join. Neither binds the busy detach to that fast terminal.",
+    "source": {
+      "flight_exit": "src/App/Platform/AppRunner.cpp:3593-3622",
+      "preparation": "src/World/Core/World.cpp:11710-11748",
+      "idle_reset_or_busy_detach_and_release": "src/World/Streaming/WorldStreaming.cpp:6331-6355",
+      "pending_and_completed_retirement": "src/World/Chunks/ChunkLoadScheduler.cpp:548-554",
+      "pool_join_or_detach": "src/Core/Jobs/JobThreadPool.cpp:73-104",
+      "existing_normal_probe": "src/App/Platform/StreamingSchedulerReinitProbe.cpp:332-345",
+      "existing_producer_rendezvous": "src/Test/GenerationProducerRetirementFixture.h:9-29",
+      "existing_normal_probe_guard": "tools/engine_smoke_run.py:447"
+    }
+  },
+  "one_proposed_execution": {
+    "profile": {
+      "path": "build/desktop-msvc/s4-normal-generation-shutdown-fixed-full/route.json",
+      "sha256": "4524186bdeeade2264086005ca1b2014f610820d2578f9e40dce4f5b73f6602c",
+      "world": "World_261",
+      "seed": 3940561794,
+      "startup_only": true,
+      "profile": "Full",
+      "existing_process_timeout_seconds": 220
+    },
+    "launcher": "Canonical Windows Release with provenance and engine_smoke_run.py invoking flight_sim_run.py against its isolated clone. Preserve startup/profile/budget gates. The existing --probe-generation-shutdown flag requires --normal-shutdown, so the missing edge needs a distinct opt-in receipt at the actual fast branch.",
+    "checks": [
+      "Reuse the existing real scheduler admission and gated populator recipe. Observe one live worker and one queued request immediately before the actual fast branch. Keep gate, world and dependent owners alive through exit and provide bounded safe cleanup before handoff if qualification fails.",
+      "Join cancellation and removal of the queued successor/completed state to the actual busy detach. Record exact scheduler/populator owner continuity and no generation publication at the last in-process observation. The held worker is still live there. Flush before std::_Exit.",
+      "Bind current Release provenance, clone/config, PID and receipt to parent-observed process_rc=0 and hang_killed=false with preserved startup artifacts. An idle or normal terminal is a different case.",
+      "Replay one copy with the busy same-process receipt absent or swapped, require rejection and verify pristine restoration. Preserve W72/W82/W83 and all previous negatives."
+    ],
+    "stop": "One qualified busy native terminal and one verified rejection. If the producer seam cannot safely hold the actual owners through std::_Exit or a gate fails, record the exact gap and stop. The 220-second inherited runner limit does not supply a performance threshold."
+  },
+  "explicitly_open_after_slice": [
+    "E12 W81 transient search backing and remaining CRT, provider, kernel, platform, driver and unmatched process owners.",
+    "Broader C06/E11 shared-pointee domains and escaped owners outside the supplied source profiles.",
+    "Whole-runtime memory composition and the original backend/native/performance/memory matrix under S6.05/S6.06.",
+    "S4.02, original ecology acceptance and full S0-S6 package scope."
+  ],
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s4-running-mesh-catalog-join/next-e12-fast-exit-proposal.json",
+    "size_bytes": 7982,
+    "sha256": "9037dad91ef41f391cd8f589f7d605eade9cd3b2b1ddd59e8ea6f5c78095825c"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false
+}

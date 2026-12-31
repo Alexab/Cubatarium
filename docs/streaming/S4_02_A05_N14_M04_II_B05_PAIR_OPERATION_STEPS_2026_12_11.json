@@ -1,0 +1,23 @@
+{
+  "schema": "s4.02.b05-pair-operation-continuation-observation.v1",
+  "status": "REGISTERED_BEFORE_OBSERVER_NOT_ACCEPTED",
+  "baseline_head": "b6a097e504e6951b783d04f55ba233b41cd63b84",
+  "cases": [
+    {
+      "id": "O48",
+      "index": 47,
+      "original_positions": 79
+    },
+    {
+      "id": "O49",
+      "index": 48,
+      "original_positions": 80
+    }
+  ],
+  "observer": "Fixed POD step bits only:1 first publication entered,2 returned,4 real BeginFrame returned,8 second publication entered,16 returned,32 final capture complete. A returned call is not a committed publication;actual mesh/data/owner observations remain separate. No allocation,callback replacement,readiness/generation/counter assignment or production field added.",
+  "prerequisite": "Original positive arrays79/80 and strict same-frame1 versus next-frame2 admission increments must remain exact in Release,real source operations and original physical10seconds unchanged. Positive observation is not acceptance of original159 refusal positions.",
+  "next": "Use actual step and both real publication owners to register finite recovery continuation. Never repeat an already executed publication,manufacture historical frame boundaries,or label two same-frame callbacks as next-frame proof. Account for unexecuted second producer after first-call propagation and naturally scheduled callbacks;stop first actual ambiguity/failure.",
+  "remaining_original_positions": 245,
+  "B05_complete": false,
+  "full_S0_S6_scope_preserved": true
+}

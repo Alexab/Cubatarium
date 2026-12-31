@@ -1,0 +1,338 @@
+{
+  "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_POSE_2026_12_13.json",
+    "sha256": "ce22c0b8ee19e1f2427698bff844e830cd058a6b9ae7c7b5ccfc64b70af17610",
+    "bytes": 2592
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_pose.py",
+    "sha256": "852b1e57fc2a2535712608b309043be1ead6765ada1360d0f9602ed764154cce",
+    "bytes": 6908
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pose-r1\\join.json",
+    "sha256": "a0699ee23a9b84475d1a0eee0506a6f764d8c66fa4a3bfb86b2e805c015222f5",
+    "bytes": 7995
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pose-r1\\stock.outcome.json",
+      "sha256": "7aaeaa372715527f20823b949ce07afacf979ef999dfed2f2015d4bdc82d006e",
+      "bytes": 660
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pose-r1\\cpu.outcome.json",
+      "sha256": "c4d9e61b03d41d7af4c6f217abfb556f7e85cad0be3c697c2e17e350500a17db",
+      "bytes": 715
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pose-r1\\release-provenance.json",
+      "sha256": "3be804849fef3fff4cdca9aa2fdb98cad537cf9064f9a6bd6ba3592e4cba9f84",
+      "bytes": 363351
+    }
+  ],
+  "result": {
+    "stock": {
+      "case": "qhd2560x1440-desktop-gpu-full-mdi",
+      "prepared": "f0227df28c0e40613cbf045c23ec025ee84cb6d76a6c1023a56fe49c8c4b001e",
+      "config": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+      "frames": {
+        "status": "PASS",
+        "frames": 1183,
+        "first_rendered": {
+          "angles": [
+            -43.75,
+            -8.25
+          ],
+          "client": [
+            2560,
+            1440
+          ],
+          "eye": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "frame": 20097,
+          "framebuffer": [
+            2560,
+            1440
+          ],
+          "scale": [
+            1.25,
+            1.25
+          ],
+          "target": 0,
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ]
+        },
+        "sha256": "d33e2e0859d63ed0ce3a988a673bfe7f6ed409000b066e69d33f3043bfc83ecb",
+        "scope": "Post-render target only. Route and reference acceptance separate."
+      },
+      "first_tick": {
+        "capture_ready": true,
+        "grounded": true,
+        "pitch": -8.25,
+        "position": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "time": 5.0523185,
+        "walking_ready": true,
+        "yaw": -43.75
+      },
+      "backend": [
+        "gpu_greedy",
+        "mdi_vertex_pool",
+        "gpu_frustum"
+      ],
+      "lighting_labels": {
+        "gpu_full": 76
+      },
+      "lighting_execution": "INCOMPLETE",
+      "controls": 4,
+      "smoke": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "controller_replay": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "qhd_window": "PASS",
+        "normal_shutdown": "PASS"
+      },
+      "path": {
+        "schema": "engine-route-path-evidence.v1",
+        "status": "PASS",
+        "reason": "ordered_route_path_observed",
+        "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+        "waypoints": [
+          {
+            "waypoint": 0,
+            "time": 6.28035,
+            "position": [
+              21.533,
+              74.1187,
+              51.1984
+            ]
+          },
+          {
+            "waypoint": 1,
+            "time": 129.298,
+            "position": [
+              -154.037,
+              74.3187,
+              51.1984
+            ]
+          }
+        ],
+        "samples": 263,
+        "excursion_blocks": 175.57,
+        "cave_containment": false
+      },
+      "hashes": {
+        "route.json": "46f88f75615bc747e7254675dcb70fffe78445e2515ec06aa765b444e4f25280",
+        "bot-route.json": "2efcdd5b512de895c2bada293741b433f2df6592483084f1e51129973200e194",
+        "flight_sim_report.json": "0cd00317e4bebdf583dec642084fb9137be20886b787d4298abfc101185bedee",
+        "smoke-verdict.json": "d3d50a2eb8795c91f3754f8be0cd84a6532fd3f33a47aac272942cc04e784b98",
+        "controller-replay-evidence.json": "550f5b3d84a69a8cf13a179b80a3a44e2baaa47a037aaa128f59d8d4cba738a2",
+        "legacy-gates.json": "2a30edfb67249c078df6771785666bd089fe5de589c15af6ad7f8a05f2d39edc",
+        "diagnostic_bot.jsonl": "51346232d75ca1c41edf847d310d168ed6310252600740383553ecc56c1f5c71"
+      },
+      "replay": {
+        "schema": "engine-controller-replay-evidence.v1",
+        "status": "PASS",
+        "reason": "recorded_controller_decisions_reproduced",
+        "scope": "deterministic controller decisions from recorded observations/probes; not deterministic world simulation",
+        "replayed_ticks": 1122,
+        "transcript_sha256": "477d6f0e60ac00077fcfb4243121bd46e424329dfa502f04e59ea484c823c16c",
+        "verifier_sha256": "9931d778fbe1f5ebc40702da7d729d9f34c8588ec4c1ddde8611d65b6f07d650"
+      },
+      "perf_sha256": "5a6fcf35220756b5e15eda9596d42f83edff270327dc97c52d89fd94be7b0cc7",
+      "legacy_failed": {
+        "gates": [
+          "stream_pressure_red_rate_le_0_30",
+          "wall_ms_med_le_25",
+          "spawn_soft_defer_progress",
+          "miss_stuck_max_run_sec_le_4",
+          "opaque_idle_churn_max_le_120",
+          "chunk_not_ready_med_le_4",
+          "mesh_schedule_retry_after_capture_gt_0",
+          "witness_latch_diet_share_ge_0_70",
+          "wall_ms_fly_le_120",
+          "effective_holes_blink_rate_le_0_05",
+          "policy_headers_have_budget",
+          "wall_ms_fly_le_33",
+          "wall_ms_fly_le_16_6",
+          "scene_ms_le_5",
+          "stream_phase_ms_le_5"
+        ],
+        "gates_stop": []
+      },
+      "motion_seconds": 16.0,
+      "captures": 24
+    },
+    "cpu": {
+      "case": "qhd2560x1440-desktop-cpu-full-direct",
+      "prepared": "f0227df28c0e40613cbf045c23ec025ee84cb6d76a6c1023a56fe49c8c4b001e",
+      "config": "9d6ab0812cc6f02773c35cec792b3d29b138312a9705a99dde4fd24ec00f7f38",
+      "frames": {
+        "status": "PASS",
+        "frames": 1294,
+        "first_rendered": {
+          "angles": [
+            -43.75,
+            -8.25
+          ],
+          "client": [
+            2560,
+            1440
+          ],
+          "eye": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "frame": 17467,
+          "framebuffer": [
+            2560,
+            1440
+          ],
+          "scale": [
+            1.25,
+            1.25
+          ],
+          "target": 0,
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ]
+        },
+        "sha256": "6417c80938f14a86a0ae1095e85a2d2b380136209baebbcb8f827548b190964d",
+        "scope": "Post-render target only. Route and reference acceptance separate."
+      },
+      "first_tick": {
+        "capture_ready": true,
+        "grounded": true,
+        "pitch": -8.25,
+        "position": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "time": 5.0157786,
+        "walking_ready": true,
+        "yaw": -43.75
+      },
+      "backend": [
+        "cpu_greedy",
+        "cpu_staging",
+        "cpu_frustum"
+      ],
+      "lighting_labels": {
+        "full": 66
+      },
+      "lighting_execution": "INCOMPLETE",
+      "controls": 4,
+      "smoke": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "controller_replay": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "qhd_window": "PASS",
+        "normal_shutdown": "PASS"
+      },
+      "path": {
+        "schema": "engine-route-path-evidence.v1",
+        "status": "PASS",
+        "reason": "ordered_route_path_observed",
+        "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+        "waypoints": [
+          {
+            "waypoint": 0,
+            "time": 6.09624,
+            "position": [
+              21.533,
+              74.0174,
+              51.1984
+            ]
+          },
+          {
+            "waypoint": 1,
+            "time": 105.628,
+            "position": [
+              -154.152,
+              74.4724,
+              51.1984
+            ]
+          }
+        ],
+        "samples": 234,
+        "excursion_blocks": 175.685,
+        "cave_containment": false
+      },
+      "hashes": {
+        "route.json": "028b8be77a6ee72de2130089392582d814d30db8b2f503a9ea01445138c80d9e",
+        "bot-route.json": "2efcdd5b512de895c2bada293741b433f2df6592483084f1e51129973200e194",
+        "flight_sim_report.json": "73cc64089855ddde1c99e80a184385d40cc67365da564fce6f65f0e6aacd0695",
+        "smoke-verdict.json": "b081b36a476410b97dc8fd5973c951e3a85dc7384a543bb24feaae35831e371d",
+        "controller-replay-evidence.json": "631408207f2e3ad2814f742c69b8d841ca1d8aecd5c276e4370bbfa92bd35d8c",
+        "legacy-gates.json": "8dbdb985a8ba05fbfe77c37554a28a845e1be288415235278fa59506ba2de0bf",
+        "diagnostic_bot.jsonl": "d0c429bdf9ffbfbee0b5f01a0d561edd61aa36e177c81ddfb79ecb01e5068606"
+      },
+      "replay": {
+        "schema": "engine-controller-replay-evidence.v1",
+        "status": "PASS",
+        "reason": "recorded_controller_decisions_reproduced",
+        "scope": "deterministic controller decisions from recorded observations/probes; not deterministic world simulation",
+        "replayed_ticks": 1215,
+        "transcript_sha256": "71da33b2f2db154412853aba252c5973559821b41e5c8c86225f4717d69b5906",
+        "verifier_sha256": "9931d778fbe1f5ebc40702da7d729d9f34c8588ec4c1ddde8611d65b6f07d650"
+      },
+      "perf_sha256": "eab96907d1987dabc69a8146b960aba1ff7de5d7e20b1e5826c905570c440c10",
+      "legacy_failed": {
+        "gates": [
+          "stream_pressure_red_rate_le_0_30",
+          "wall_ms_med_le_25",
+          "spawn_soft_defer_progress",
+          "mesh_async_floor_when_dirty",
+          "miss_stuck_max_run_sec_le_4",
+          "emerge_spike_frac_le_0_05",
+          "mesh_schedule_retry_after_capture_gt_0",
+          "witness_latch_diet_share_ge_0_70",
+          "wall_ms_fly_le_120",
+          "effective_holes_blink_rate_le_0_05",
+          "policy_headers_have_budget",
+          "wall_ms_fly_le_33",
+          "wall_ms_fly_le_16_6",
+          "scene_ms_le_5",
+          "stream_phase_ms_le_5"
+        ],
+        "gates_stop": []
+      },
+      "motion_seconds": 26.0,
+      "captures": 24
+    }
+  },
+  "scope": "Current diagnostic pair on sealed W261 source with independently reconstructed fixed-day payload. Exact first replay tick and rendered natural pose. Requested orientation controls route only. Neither images nor reported lighting labels qualify as an independent reference. No performance or matrix approval.",
+  "next_action": "V01 next verify actual lighting solver and fallback from producer evidence; GeometryEngine backend_lighting_mode follows mesher and cannot prove execution. Bind independent references and remaining case commands. Preserve W261 QHD 16/26s and earlier 10/12s motion FAIL vs 4, worker gaps, V12 pending numbers, A09/A10 14 obligations, W58 FAIL, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "V01_complete": false
+}

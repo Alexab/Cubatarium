@@ -1,0 +1,84 @@
+{
+  "base": "91b5f2d9b",
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "test_build": "cmake --build build/desktop-msvc --config Release --target decor_mesh_integration_test miss_first_mesh_class_test diagnostic_flight_replay --parallel 8",
+  "test": [
+    "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+    "build/desktop-msvc/Release/miss_first_mesh_class_test.exe"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    300,
+    120,
+    600,
+    600
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1",
+  "gates": [
+    "Worker carries snapshot epoch and incarnation with absent, matching or unrelated demand. Preserve matching attempt only. Full decor and miss policy Release tests.",
+    "Two isolated motor routes, same settings and replay. Require exact nonzero world epoch, incarnation, job and coordinate for each observed waiting job through publication, cancellation or retirement. Reject altered identity and earlier terminals. Preserve legacy aggregate and original 4 s moving gate.",
+    "Reproduce longest steady interval sequence from original analysis, count distinct sampled coordinates without changing thresholds."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_MISS_FRAME_TRACE": "1"
+    }
+  },
+  "cpu": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480",
+      "--force-cpu-backends"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_MISS_FRAME_TRACE": "1"
+    }
+  }
+}

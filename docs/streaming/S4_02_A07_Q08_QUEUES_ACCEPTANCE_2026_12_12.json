@@ -1,0 +1,288 @@
+{
+  "status": "PASS_A07_Q08_QUEUES",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_QUEUES_2026_12_12.json",
+    "sha256": "aec09ba3797c654c2c285f621d86fe167146fa7d9d2df1c146fe68aba7bc949d",
+    "bytes": 3408
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\verification.json",
+    "sha256": "394d8748c8581af02f80b9e59d6d7ce91ddbefdab67c444d3e3e2d06426f0e7d",
+    "bytes": 9588
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a07_q08_queues.py",
+    "sha256": "05c0b796d37d9282729b5693c49cb316fcdcf69332211580e8d8cdb9cbb97e1d",
+    "bytes": 3575
+  },
+  "result": {
+    "storage": {
+      "cleared": {
+        "allocations": 0,
+        "d": 0,
+        "deferred": 88,
+        "deferred_node": 88,
+        "fifo": 3072,
+        "key_buckets": 512,
+        "keys": 10559,
+        "lanes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "live": [
+          0,
+          0,
+          96
+        ],
+        "m": 0,
+        "marker_node": 96,
+        "markers": 96,
+        "upper": 15127,
+        "visible": 1312,
+        "visible_buckets": 8
+      },
+      "full": {
+        "allocations": 0,
+        "d": 0,
+        "deferred": 88,
+        "deferred_node": 88,
+        "fifo": 3072,
+        "key_buckets": 512,
+        "keys": 10559,
+        "lanes": [
+          0,
+          0,
+          0,
+          0,
+          96,
+          8
+        ],
+        "live": [
+          96,
+          96,
+          9312
+        ],
+        "m": 96,
+        "marker_node": 96,
+        "markers": 9312,
+        "upper": 24343,
+        "visible": 1312,
+        "visible_buckets": 8
+      },
+      "idle": {
+        "allocations": 0,
+        "d": 0,
+        "deferred": 88,
+        "deferred_node": 88,
+        "fifo": 3072,
+        "key_buckets": 8,
+        "keys": 10559,
+        "lanes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "live": [
+          0,
+          0,
+          96
+        ],
+        "m": 0,
+        "marker_node": 96,
+        "markers": 96,
+        "upper": 15127,
+        "visible": 1312,
+        "visible_buckets": 8
+      },
+      "merged": {
+        "allocations": 0,
+        "d": 13,
+        "deferred": 1232,
+        "deferred_node": 88,
+        "fifo": 3072,
+        "key_buckets": 512,
+        "keys": 10559,
+        "lanes": [
+          0,
+          0,
+          0,
+          12,
+          0,
+          0
+        ],
+        "live": [
+          0,
+          0,
+          96
+        ],
+        "m": 0,
+        "marker_node": 96,
+        "markers": 96,
+        "upper": 16271,
+        "visible": 1312,
+        "visible_buckets": 8
+      },
+      "partial": {
+        "allocations": 0,
+        "d": 13,
+        "deferred": 1232,
+        "deferred_node": 88,
+        "fifo": 3072,
+        "key_buckets": 512,
+        "keys": 10559,
+        "lanes": [
+          0,
+          0,
+          0,
+          11,
+          0,
+          0
+        ],
+        "live": [
+          0,
+          0,
+          96
+        ],
+        "m": 0,
+        "marker_node": 96,
+        "markers": 96,
+        "upper": 16271,
+        "visible": 1312,
+        "visible_buckets": 8
+      },
+      "promoted": {
+        "allocations": 0,
+        "d": 7,
+        "deferred": 704,
+        "deferred_node": 88,
+        "fifo": 3072,
+        "key_buckets": 512,
+        "keys": 10559,
+        "lanes": [
+          0,
+          0,
+          0,
+          7,
+          96,
+          1
+        ],
+        "live": [
+          98,
+          96,
+          9312
+        ],
+        "m": 96,
+        "marker_node": 96,
+        "markers": 9312,
+        "upper": 24959,
+        "visible": 1312,
+        "visible_buckets": 8
+      },
+      "reset": {
+        "allocations": 0,
+        "d": 0,
+        "deferred": 88,
+        "deferred_node": 88,
+        "fifo": 3072,
+        "key_buckets": 512,
+        "keys": 10559,
+        "lanes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "live": [
+          0,
+          0,
+          96
+        ],
+        "m": 0,
+        "marker_node": 96,
+        "markers": 96,
+        "upper": 15127,
+        "visible": 1312,
+        "visible_buckets": 8
+      },
+      "shared": {
+        "allocations": 0,
+        "d": 1,
+        "deferred": 176,
+        "deferred_node": 88,
+        "fifo": 3072,
+        "key_buckets": 512,
+        "keys": 10559,
+        "lanes": [
+          0,
+          0,
+          0,
+          1,
+          96,
+          8
+        ],
+        "live": [
+          98,
+          97,
+          9408
+        ],
+        "m": 97,
+        "marker_node": 96,
+        "markers": 9408,
+        "upper": 24527,
+        "visible": 1312,
+        "visible_buckets": 8
+      }
+    },
+    "overlap": {
+      "lanes": [
+        1,
+        1,
+        1,
+        1,
+        96,
+        1
+      ],
+      "upper": 24431
+    },
+    "checks": {
+      "queue": "PASS_K03_SHARED_FIFO_VISIBLE_PRODUCER_BOUNDS_ONLY",
+      "deferred": "PASS_K03_DEFERRED_PREWRITE_AND_CONDITIONAL_POST_SWEEP_ONLY",
+      "marker": "PASS_K03_FOUR_KIND_MARKER_PREWRITE_AND_POST_SWEEP_ONLY",
+      "union": "PASS_K03_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION",
+      "relight": "PASS_CURRENT_RELIGHT_COARSE_COMPONENT_TERRAIN_AND_K02_JOIN_OPEN"
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+    "sha256": "6db52d9c58f3fc9918b98aabde31c7d66ed9f1fb8fb6a62c5e33baa565359131",
+    "bytes": 2523
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A07_Q08_QUEUES"
+  },
+  "next_action": "S4.02 -> A07. Join Q08 pending bands, asynchronous relight workers, returned results, pressure, retry and retirement with retained queue storage. Then Q10 read/save/flag IO, scratch, index and registry overlap and integrated A05 admission. S4.02 and S6 remain open.",
+  "prior_reader_failure": {
+    "reader": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\reader-v1.py",
+      "sha256": "ee7a1e577aec29ca4491b37094459d72aaf307c3e42f97b46c31f4d57181e79c",
+      "bytes": 3465
+    },
+    "status": "FAIL_EXPECTED_12_ACTUAL_13",
+    "reason": "DeferFarRelightColumn calls BeforeInput(size,1) before try_emplace even for duplicate keys. 12 live columns after merge, 11 after erase. Upper remains 13 in both reports. Corrected reader only, identical Release outputs."
+  },
+  "argument": [
+    "Pinned Windows Release retained allocations only. Each deque can retain a doubling map of 64 two-coordinate blocks at 96 entries even after transfers. Hash buckets priced at 512 and 64 including alignment, sentinel and maximum admitted node counts. The two trees use actual MSVC node types including sentinel and A05 per-owner admissions. PMR requests checked against live marker columns, not kind count.",
+    "Inline shells, transient growth, async captures, returned data and IO are outside this component. Use the same admission snapshot at composition. Do not charge marker or deferred nodes again."
+  ],
+  "A07_complete": false
+}

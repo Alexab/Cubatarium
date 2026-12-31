@@ -1,0 +1,861 @@
+{
+  "schema": "s4.02.blockmerge-declared-source-abi144-acceptance.v1",
+  "status": "PASS_SCOPED_ORDINARY_AND_EXACT_CLONE_SOURCE_ABI144",
+  "head": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+  "source_snapshot_sha256": "444188ef5eacf1b12f853bc32a5c37542f6a0c9c26a6fd45bd9c674900903037",
+  "progress": {
+    "original_control_points_closed": 35,
+    "total": 42,
+    "package_scope_change": false
+  },
+  "original_requirement": "S4.02 LIMIT-C1.Q09. This draft joins the source-time requested heap declarations for two creation routes of immutable block definition catalogs and revalidates supplied owner accounting at ABI144.",
+  "existing_C06_property": "Retain the accepted conditional supplied-domain property and separately retained historical ABI136 proofs. The current whole-runtime C06 instance remains unsupported while admitted source maxima and live-domain composition are incomplete.",
+  "source": {
+    "reviewed_stable_profile": "MSVC STL145 / 202604L x64 Release, iterator debug 0, default containers and ordinary allocator requests. Each copied hash table must have a finite positive max load and actual binary32 load within it.",
+    "producer_paths": {
+      "ordinary": "src/ResourcePacks/BlockMergeRegistry.cpp:705 and :717. Select source leaves and calculate declaration inside the same shared CatalogMutex interval before creating/reserving ById and copying NameToId.",
+      "exact_predecessor": "src/Blocks/BlockDefinitionStorage.cpp:214 and :245. Existing identity, validation and no-op checks finish before reading immutable copy operands. Candidate receives its own declaration before CAS; losing or stale paths expose no candidate owner.",
+      "shared_envelope": "src/WorldGen/Core/MergePublicationEnvelope.h:20 and :66. Common table policy and checked saturated MergeCensusUpper, applied to the actual source profile for each route.",
+      "metadata": "src/Blocks/BlockDefinitionStorage.h:44 and :64. One 8-byte inline size_t on the exact immutable publication. Shared aliases retain identity and tag. Detached value copies and generally supplied ReplaceAll stay at zero."
+    },
+    "inline_source_and_actual": {
+      "catalog_prior_bytes": 136,
+      "catalog_current_bytes": 144,
+      "coallocation_prior_bytes": 152,
+      "coallocation_current_bytes": 160,
+      "storage_wrapper_bytes": 24,
+      "publication_input_bytes": 32,
+      "ordinary_inspector_inline_bytes": 448
+    },
+    "algebra": {
+      "ordinary_rows": "R=max(BlocksByName definitions + RuntimeOverlay definitions, NameToId reserve rows), including names without a current definition. H counts selected borrowed definition leaves and the NameToId backing.",
+      "clone_rows": "R=max(actual predecessor ById rows, actual predecessor NameToId rows). H includes both complete retained source maps and every copied deep definition member. The prior tag and mutable Merge are outside the exact predecessor operand.",
+      "common": "U=16544+8H+3328R for the confirmed ABI144 and pinned node widths. U is the new construction request upper. Charge other declared live owners separately at entry. After temporaries retire, U can be carried conservatively by the exact output because its backing was included in construction.",
+      "unsupported": "For checked arithmetic overflow or an unsupported policy, the ordinary functional copy/publication follows the existing route with tag zero. Zero means unqualified. This source gate does not reject player inputs or force a new runtime cap.",
+      "phase_limits": "Keep separate the measured ordinary allocation peak, the source request upper, the distinct retained-owner census, and the remaining weak-only coallocation. Neither MSVC term estimates RSS, another allocator, graphics/OS storage, or the complete process."
+    }
+  },
+  "ordinary_publication": {
+    "witness_f562": "build/desktop-msvc/s4-blockmerge-source/execution-r1/independent-verification-r1.json",
+    "witness_current_2b516": "build/desktop-msvc/s4-blockmerge-source/execution-r1/ordinary-shared-guard-independent-r2.json",
+    "bounded_qualified_cases": [
+      {
+        "definitions": 0,
+        "namespace_reserve": 0,
+        "H": 223,
+        "U": 18328,
+        "actual_new_request_peak": 1872,
+        "actual_attempts": 11
+      },
+      {
+        "definitions": 17,
+        "namespace_reserve": 17,
+        "H": 24687,
+        "U": 270616,
+        "actual_new_request_peak": 26895,
+        "actual_attempts": 165
+      },
+      {
+        "definitions": 65,
+        "namespace_reserve": 65,
+        "H": 75631,
+        "U": 837912,
+        "actual_new_request_peak": 79798,
+        "actual_attempts": 597
+      }
+    ],
+    "real_orphan": {
+      "source_definitions": 16,
+      "published_ById": 16,
+      "source_and_published_NameToId": 17,
+      "U": 199568,
+      "if_reserve_omitted": 196240,
+      "reserve_term": 3328
+    },
+    "successive_owner_join": {
+      "prior_A_tag": 837912,
+      "current_B_tag": 270616,
+      "actual_both_live": 104533,
+      "actual_both_peak": 105613,
+      "prior_plus_candidate_source_upper": 1108528,
+      "retained_max_after_A_strong_release": 270616,
+      "old_weak_only_coallocation": 160,
+      "terminal_live_bytes": 0,
+      "preservation": "First allocation refusal preserves A, current snapshot, source tag and TLS. The omission control detects losing the larger TLS-only owner while B is current. Early weak expiry retires the payload; the weak handle retains the coallocation through its own release."
+    },
+    "all_ordinary_allocation_prefixes": 773,
+    "original_actual_copy_controls": 8,
+    "source_join": "The current shared-helper test reports the same qualified definitions, H, U, actual peaks, allocator attempts, orphan and TLS owner bytes as f562. The current independent checker reused the frozen ordinary formula without altering the original report.",
+    "allocation_free_scope": "The shared read-only inspection produced zero ordinary requests under forced first request refusal. Source ordering joins it to the producer before candidate allocation within the same lock.",
+    "actual_unsupported_control": {
+      "input": "An ordinary runtime definition used +infinity as DigGroups max_load_factor. The actual register, flush and ordinary publication preserved the scalar/data and the hash policy.",
+      "copied_source_rows": 2,
+      "namespace_rows": 1,
+      "source_supported": false,
+      "source_overflow": false,
+      "published_tag": 0,
+      "payload_preserved": true
+    }
+  },
+  "exact_predecessor_emission_clone": {
+    "witness": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/independent-verification-r1.json",
+    "source_fixture": {
+      "old_definition_count": 2,
+      "old_name_count": 3,
+      "one_orphan_name": true,
+      "ById_buckets": 1024,
+      "NameToId_buckets": 2048,
+      "extra_DigGroups_buckets": 1024,
+      "extra_DisplayName_length": 8193,
+      "first_source_DisplayName_capacity": 32783,
+      "first_source_Types_capacity": 64
+    },
+    "actual": [
+      {
+        "emission_before": 14,
+        "emission_after": 6,
+        "old_tag": 0,
+        "H": 102890,
+        "U": 849648,
+        "additional_requested_bytes": 76068,
+        "ordinary_requests": 25,
+        "actual_retained_same_epoch": 76068
+      },
+      {
+        "emission_before": 6,
+        "emission_after": 9,
+        "old_tag": 849648,
+        "H": 76298,
+        "U": 636912,
+        "additional_requested_bytes": 76068,
+        "ordinary_requests": 25,
+        "actual_retained_same_epoch": 152136
+      },
+      {
+        "emission_before": 9,
+        "emission_after": 3,
+        "old_tag": 636912,
+        "H": 76298,
+        "U": 636912,
+        "additional_requested_bytes": 76068,
+        "ordinary_requests": 25,
+        "actual_retained_same_epoch": 228204
+      }
+    ],
+    "source_causality": "Both outer table shapes and nested buckets are retained. The first copied owning string shrinks to capacity 8207 and vector to capacity 1, so the next H falls. Labels use the new copy operands, never the previous U. Independently derived exact H, U and 76068 requested bytes matched all actual outputs.",
+    "semantics": "Same geometry lineage accompanies distinct catalog snapshots. Actual no-op and stale combined request count zero. The no-op receipt retains the last owner until release. Existing concurrent driver established one winning successor and one conflicting caller without a candidate receipt; the barrier does not guarantee both candidates reached post-copy CAS.",
+    "first_request_refusal_prefixes": 25,
+    "negative_copied_reports": 8,
+    "final_live_bytes": 0,
+    "unsupported_copy": {
+      "source_nested_buckets": 1024,
+      "new_nested_buckets": 2048,
+      "binary32_load": 0.0009765625,
+      "binary32_limit": 0.00048828125,
+      "published_tag": 0,
+      "ordinary_publication_succeeded": true
+    }
+  },
+  "abi144_supplied_world_and_allocator_rechecks": {
+    "worlds": {
+      "witness": "build/desktop-msvc/s4-blockmerge-source/execution-r1/two-world-current-abi144-independent-r1.json",
+      "profile_arithmetic": "Per catalog: 144 inline + 344 map values + 848 other node/sentinel/bucket backing + 4112 external display bytes = 5448 named. Add 39*(3 strings+3 tables) and 64 per distinct ownership group for the existing requested source upper. Storage wrapper24 and its own distinct control allowance count once.",
+      "one_worker_local": {
+        "named": 5448,
+        "requested_source_upper": 5746
+      },
+      "one_catalog_with_wrapper": {
+        "named": 5472,
+        "requested_source_upper": 5834
+      },
+      "two_catalogs_with_one_wrapper": {
+        "named": 10920,
+        "requested_source_upper": 11580
+      },
+      "owner_accounting": "Two actual supplied worlds, caches and pre-credit active worker jobs with two idle auxiliary capture pools. Work credits 0→2→1→0. Cancel revokes permission while a held worker and its credit remain real. Initial A only expires after both release; current B remains active. Omission affects root membership even when catalog byte union is unchanged.",
+      "copy_negative_controls": 12,
+      "pristine_replay_exact": true,
+      "scope": "Direct ReplaceAll sources in this topology are unqualified. This validates current owner accounting and ABI width over these supplied roots."
+    },
+    "single_clone": {
+      "witness": "build/desktop-msvc/s4-blockmerge-source/execution-r1/clone-measurement-abi144-independent-r1.json",
+      "source_old_retained_upper": 1746,
+      "source_candidate_construction_upper": 32096,
+      "source_composition_upper": 33842,
+      "matched_same_epoch_old_and_new_requests": [
+        1464,
+        1464
+      ],
+      "same_epoch_peak": 2928,
+      "historical_entry_construction_peak_observed_separately": 2544,
+      "ownership_phases_live_bytes": [
+        2928,
+        2928,
+        1624,
+        160,
+        0
+      ],
+      "actual_refusal_prefixes": 12,
+      "actual_copy_negative_controls": 8,
+      "details": "One actual typed clone and its old snapshot have the same lineage but separate owners. The 160-byte weak tail is charged after old payload expiry until the final weak owner leaves. The earlier entry construction peak is outside the same-epoch combined peak. Actual rollback prefixes match all 12 source request widths. The Merge-source construction formula in this fixture is distinct from the exact-predecessor tag proof."
+    }
+  },
+  "preserved_initial_failures": [
+    {
+      "kind": "COMPILE_FAIL_BEFORE_TARGET_RUN",
+      "head": "5d731560e5e6968cc65fba817f2e21f9fb025624",
+      "log": "build/desktop-msvc/s4-blockmerge-source/execution-r1/build-original-control-r1.log",
+      "amendment": "build/desktop-msvc/s4-blockmerge-source/execution-r1/compile-amendment-r1.json",
+      "detail": "Windows SDK rpcndr.h expands local fixture identifier small as char. f562 changed only the identifiers large and small to largerEnvelope and smallerEnvelope. The first failed build remains the first recorded build."
+    },
+    {
+      "kind": "GENUINE_ORIGINAL_ORDINARY_MISSING_DECLARATION",
+      "actual_process_exit": 1,
+      "driver_status": "FAIL",
+      "failed_cases": 5,
+      "raw": "build/desktop-msvc/s4-blockmerge-source/execution-r1/original-control-first-r1-driver.json",
+      "outcome": "build/desktop-msvc/s4-blockmerge-source/execution-r1/original-control-first-r1-outcome.json",
+      "detail": "The byte-exact old14a ordinary Populate function with the new observer and ABI produced normal payload/layout/heap but zero tag for all three representative populations. The runner passed the expected-negative predicate; the raw fixture result remains FAIL. First restored positive f562 remains separate."
+    },
+    {
+      "kind": "GENUINE_ORIGINAL_CLONE_MISSING_DECLARATION",
+      "actual_process_exit": 1,
+      "driver_status": "FAIL",
+      "raw": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/original-control-first-r1-driver.json",
+      "outcome": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/original-control-first-r1-outcome.json",
+      "detail": "The byte-exact old f562 TryReplaceEmission function with the same new observer verified the first payload/lineage/buckets/heap observation, then failed only at the missing candidate tag. The raw first fixture result remains FAIL. Exact current positive2b516 is separate."
+    }
+  ],
+  "affected_release_regression_executions": [
+    {
+      "outcome": "build/desktop-msvc/s4-blockmerge-source/execution-r1/block-emission-concurrency-r1-outcome.json",
+      "status": "PASS",
+      "actual_source_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "scope": "committed and conflicting writer behavior"
+    },
+    {
+      "outcome": "build/desktop-msvc/s4-blockmerge-source/execution-r1/cutover-abi144-r1-outcome.json",
+      "status": "PASS",
+      "actual_source_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "scope": "light-only publication and binding"
+    },
+    {
+      "outcome": "build/desktop-msvc/s4-blockmerge-source/execution-r1/decor-cpu-abi144-r1-outcome.json",
+      "status": "PASS",
+      "actual_source_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "scope": "existing Decor CPU suite"
+    },
+    {
+      "outcome": "build/desktop-msvc/s4-blockmerge-source/execution-r1/field-lifecycle-abi144-r1-outcome.json",
+      "status": "PASS",
+      "actual_source_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "scope": "field lifecycle"
+    },
+    {
+      "outcome": "build/desktop-msvc/s4-blockmerge-source/execution-r1/geometry-field-abi144-r1-outcome.json",
+      "status": "PASS",
+      "actual_source_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "scope": "actual geometry/light driver"
+    },
+    {
+      "outcome": "build/desktop-msvc/s4-blockmerge-source/execution-r1/page-reuse-abi144-r1-outcome.json",
+      "status": "PASS",
+      "actual_source_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "scope": "actual light binding eviction/page reuse driver"
+    }
+  ],
+  "canonical_release_native_join": {
+    "status": "PASS_SCOPED_CURRENT_RELEASE_COMPATIBILITY",
+    "source_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+    "source_sha256": "444188ef5eacf1b12f853bc32a5c37542f6a0c9c26a6fd45bd9c674900903037",
+    "exe_sha256": "91f4d71aecd711d17b1325bd98545f110266b6b22198880fb75f2f6cfc2fc337",
+    "provenance": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/release-provenance-r1.json",
+      "size_bytes": 323461,
+      "sha256": "0db5e739bd009b1e49b25ac166c0c9893f36ade8dcea10f838e99b9d7bc0101d"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/verified-Cubatarium-r1.exe",
+      "size_bytes": 20830720,
+      "sha256": "91f4d71aecd711d17b1325bd98545f110266b6b22198880fb75f2f6cfc2fc337"
+    },
+    "native_preregistration": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/native-startup-prereg-r1.json",
+      "size_bytes": 1701,
+      "sha256": "6e46e2a14b32288b93bb8f537d508766e70aef82078e5eaaf8a417f623affe31"
+    },
+    "native_verification": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/native-verification-r1.json",
+      "size_bytes": 4415,
+      "sha256": "5f66d7adb97008070fb7847344a9a49d44755d185e38a7bced2a8becdbe26246"
+    },
+    "restoration": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/final-restoration-r1.json",
+      "size_bytes": 662,
+      "sha256": "c2b8aa031ffd3042e340a0c2b45e45baef9df4e732a2964c71abca01325516b2"
+    },
+    "scope": "Startup-only first-paint readiness and normal shutdown, not route/visual/performance/full matrix acceptance."
+  },
+  "remaining": [
+    {
+      "name": "default empty catalog origin",
+      "status": "PLANNED_UNBUILT_UNTESTED",
+      "proposed_source_bytes": 792,
+      "design": "build/desktop-msvc/s4-c06-current-reconciliation/m-blockmerge-initial-empty-and-prepared-replace-prereg-r1.json",
+      "detail": "Proposed amount for five heap requests under the pinned ABI profile:160+320+56+128+128. The separate ignored proposal has no build or acceptance here."
+    },
+    {
+      "name": "generic prepared ReplaceAll transfer",
+      "status": "OPEN",
+      "detail": "Qualify the exact caller-supplied source preparation or constructor transfer before allocation. Preserve distinct ownership and account prepared backing separately."
+    },
+    {
+      "name": "headless Load",
+      "status": "OPEN",
+      "detail": "Join declared stable inventory, parsed bytes, paths, parser and diagnostics to the actual creation phase."
+    },
+    {
+      "name": "mutable ordinary Merge/overlay, live scope and all nine maxima",
+      "status": "OPEN",
+      "detail": "Current ordinary and exact-clone declarations are two source routes. Same-declared-domain owner/multiplicity completeness and mutable retained-source bounds are still required."
+    },
+    {
+      "name": "W81 provider and C05/C06/E12/full package and final matrix",
+      "status": "OPEN",
+      "detail": "Original budgets, remaining provider/whole-runtime coverage, backend/native/performance requirements and S0–S6 matrix remain in force."
+    }
+  ],
+  "artifact_pins": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/preregistration-r1.json",
+      "bytes": 4421,
+      "sha256": "6b3ded7cca02d9650e45f34687f008b3867a35dbd5f19806068cb1ffc867fefc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/positive-source-freeze-r1.json",
+      "bytes": 323783,
+      "sha256": "480fcae804401833efa8d44363848318e6bb12a2b9242caf86793415f0ddbfa5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/positive-source-freeze-r2.json",
+      "bytes": 323586,
+      "sha256": "1a0e0899a6b42c998ed2a5448179d70f7b454f9cba734fb5406170eb074ac1ef"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/original-control-source-r1.json",
+      "bytes": 825,
+      "sha256": "d2ac5cae87e98c63820129dd53d6b5be4d42dd3218fc41793d33f9705cf35396"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/control-build-source-freeze-r2.json",
+      "bytes": 323457,
+      "sha256": "cd3f92ba7ea1eb4e084f3355f1b2b24dc8d7ca5a1dbb3bb5fc6ccd0bf4e870a3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/root-reviewed-source-r3.patch",
+      "bytes": 23996,
+      "sha256": "6a34588eac5ee2c97c8908eb2975b6c7dab1c7ade39c312d3bc508ededd1e4b0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/compile-amendment-r1.json",
+      "bytes": 1386,
+      "sha256": "a5b540d6c1fb3b4a544e9eb99a2fe659a39ab556ca1b73dc901205e204bd0ac8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/build-original-control-r1.log",
+      "bytes": 2249,
+      "sha256": "03b65d8f6a7b6671584f364eab2feaaad38a04a427f2c270be49251acd75c714"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/build-original-control-r2.log",
+      "bytes": 253,
+      "sha256": "2d34278299b158829b75bd1311b7ed3c86c5746cbc792e21e21dcdf802275390"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/build-positive-r1.log",
+      "bytes": 240,
+      "sha256": "191759288b837018c8f880ea8c5c304cd1595b5bd50c086c49d133455feb32c3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/build-related-r1.log",
+      "bytes": 41033,
+      "sha256": "963ddf839686c8d95b80a512ce14d24b24cbf11146f7347f1e42faf134fd2a26"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/original-control-first-r1-driver.json",
+      "bytes": 4574,
+      "sha256": "b45bb3797f8c1a7cfa841aa2213e42204e1dc67e2b71b2741f31dd30462e3d3e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/original-control-first-r1-outcome.json",
+      "bytes": 324860,
+      "sha256": "25fbf853f7bbf4a32b1522819bb7358912c8a9ec91cb3ad4d00d8137c06cedbe"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/verified-original-control-first-r1.exe",
+      "bytes": 1754112,
+      "sha256": "0bcd7d921d64a6570edc7f044bb2c859e73889b25ade184211f8ef5e1aec4285"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/positive-first-r1-driver.json",
+      "bytes": 4600,
+      "sha256": "bd5b6ec213a3ab2acf9f6ef4f92ad653fe93ec35e4535a4d7a6ada1912a69192"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/positive-first-r1-outcome.json",
+      "bytes": 324755,
+      "sha256": "92f864d598d36ce6c3c996f2ec7b96c5bcfbf7be58c9245faade25df2b0742f5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/verified-positive-first-r1.exe",
+      "bytes": 1755136,
+      "sha256": "4b3ed62d3bb8855ec39d67b8293f7aab2596b042948a823dc07258abfd60331e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/independent-verification-r1.json",
+      "bytes": 14564,
+      "sha256": "704a478b754846cb0541483491632b5721ce6e03bf6ef25777d5ccb172ac4b15"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/shared-guard-positive-r2-driver.json",
+      "bytes": 4868,
+      "sha256": "d0095c541234367e398c170c3fd2a623e09b0a8e212b3c05a330f173d1acf698"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/shared-guard-positive-r2-outcome.json",
+      "bytes": 324798,
+      "sha256": "5658353b6148dea1a61a26ebbadd8ee05110fb68a99f0c152a6888704c608aab"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/verified-shared-guard-positive-r2.exe",
+      "bytes": 1796608,
+      "sha256": "d5b9a8191e2567b48456530b8161d1825ff3b56daeea511511fe94b022083c4a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/ordinary-shared-guard-independent-r2.json",
+      "bytes": 5490,
+      "sha256": "6c64c2c41d907419628775afe5598c1fa00523fb0adb9d1e6f807907f41c7df4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/two-world-current-abi144-prereg-r1.json",
+      "bytes": 3128,
+      "sha256": "ee06024581a450b99bf01e18285939c8597f80b11b179ce07ea6046a4f150b3c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/two-world-current-abi144-r1.json",
+      "bytes": 17874,
+      "sha256": "071bdf7041ae85c2e6cce3aebf36dcfd8ae4b48594070d85ac13f8fd2cd23551"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/two-world-current-abi144-r1-outcome.json",
+      "bytes": 324428,
+      "sha256": "ec9a4ef73a5daed2659a742501cf2bfee7d76f402a7a749585e9d75b05fe9c9f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/verified-two-world-current-abi144-r1.exe",
+      "bytes": 11572736,
+      "sha256": "aad200c04509669bbc9b303decabaf1d32569965945f22e42c85e5b981af186a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/two-world-current-abi144-independent-r1.json",
+      "bytes": 17395,
+      "sha256": "fd50ce1a3a2e5dec72ddea135fd508bd439b443a8ed3f6efd78efb9a0d5119ed"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/clone-measurement-abi144-r1.json",
+      "bytes": 7366,
+      "sha256": "e668074f300c650b327c533802b3c35e4237eb6f64d6ebe5215d91419ecbda37"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/clone-measurement-abi144-r1-outcome.json",
+      "bytes": 324558,
+      "sha256": "77c0d1208d9ab1e080c5c1fbbf5feff14e7db9223709ffbdb31e23b0fab7c454"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/verified-clone-measurement-abi144-r1.exe",
+      "bytes": 1796608,
+      "sha256": "d5b9a8191e2567b48456530b8161d1825ff3b56daeea511511fe94b022083c4a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/clone-measurement-abi144-independent-r1.json",
+      "bytes": 7735,
+      "sha256": "61872c2a86c7e3173030d8d19d6ea506f58621de6f288a4c02e52e502610d071"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/block-emission-concurrency-r1-outcome.json",
+      "bytes": 324437,
+      "sha256": "2cd8060d496bba92533e95c1699d841b9bd17511eba2235c812b57eab68cc051"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/cutover-abi144-r1-outcome.json",
+      "bytes": 324415,
+      "sha256": "1ce176f7e05bd1e35dada3687101297b52ed857f52dfe7c8a43d9ed92b33b215"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/decor-cpu-abi144-r1-outcome.json",
+      "bytes": 324244,
+      "sha256": "a15f2266ad21d35d76972b16d55117b4ee2f772bd0c050ea94bde94ccde43854"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/field-lifecycle-abi144-r1-outcome.json",
+      "bytes": 324455,
+      "sha256": "6934a1047e2bbd4363c087c9ba8e6b9e2f4f371d35b9ad50e5d71fdd1dc1fa89"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/geometry-field-abi144-r1-outcome.json",
+      "bytes": 324314,
+      "sha256": "b91224691dcc0eea848a08d32161d667e39bfd23c1042117587058f692bbbc98"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/page-reuse-abi144-r1-outcome.json",
+      "bytes": 324291,
+      "sha256": "d43d489d1309e4dbed63e32d0e00f947dfa1fc9d733b8e3e442114f6b4925636"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/cutover-abi144-r1.json",
+      "bytes": 53801,
+      "sha256": "257bc12972962f988f23bdb0ad6745dc4b3fdc4750ec534fd72e05de42744ae4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/field-lifecycle-abi144-r1.json",
+      "bytes": 1068490,
+      "sha256": "99fa55a9122375824756e97465d558848f64f7a467f5daf4ba9ae1016ae907f9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/preregistration-r1.json",
+      "bytes": 3633,
+      "sha256": "d964cdc972e04f75ad12053de258f74404d56963730fc56b4209144610bed039"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/positive-source-freeze-r1.json",
+      "bytes": 324199,
+      "sha256": "d8fb5884d8d2b29e0925a06a45a7a869f46b4f61c7b2cd1ae0d886a34482aa85"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/positive-source-freeze-r2.json",
+      "bytes": 323409,
+      "sha256": "4d37d5711c18fabb6b1e0b93369b02026dfa091efa62f8ab6d5aabbaaf1d1155"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/original-control-source-r1.json",
+      "bytes": 720,
+      "sha256": "d6caa22d420ba8dd0d276d16876e47a1eeac02f3d143f76b18357ae4df24d201"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/root-reviewed-source-r3.patch",
+      "bytes": 23658,
+      "sha256": "70f17d8f91e77302de78e8fcddf516836d83eb686f6c9ac0762f7c477b2b9cff"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/build-original-control-r1.log",
+      "bytes": 331,
+      "sha256": "e0b0dbfaabdaaeffa8bb69456185f078ffc167d3fc951b543e2d6fd18f402249"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/build-positive-r1.log",
+      "bytes": 244,
+      "sha256": "8cded90acc27a251f350efc5beeb6ef9d93fdb34e653ee57ec7bdb458d29c8f4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/original-control-first-r1-driver.json",
+      "bytes": 913,
+      "sha256": "8e468596fef2209356e58e94e3c0f1e8be9923984f88e367dbf46db1d24e1847"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/original-control-first-r1-outcome.json",
+      "bytes": 325076,
+      "sha256": "504d161ca42735b4bba48c7b81f80ed49b17549e09c62d4f6101d15525de9377"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/verified-original-control-first-r1.exe",
+      "bytes": 1796096,
+      "sha256": "9a2f739da44860d68669b6cd1948f0f738141dc110fa7e67e069c7971b010c9c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/positive-first-r1-driver.json",
+      "bytes": 8004,
+      "sha256": "8db9ec938307bc20e40db173b8ce080339787b7356e0df4e209f877a5c6ac272"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/positive-first-r1-outcome.json",
+      "bytes": 324929,
+      "sha256": "1ab3d42978f33a3e3ef8d76f61f0912090850aad35b4a61746d66cf75532789a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/verified-positive-first-r1.exe",
+      "bytes": 1796608,
+      "sha256": "d5b9a8191e2567b48456530b8161d1825ff3b56daeea511511fe94b022083c4a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/exact-clone-r1/independent-verification-r1.json",
+      "bytes": 13883,
+      "sha256": "e544478ccb32a603c1266719bf15de09f4f837cc2e07b17c984581409c18cb8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-c06-current-reconciliation/m-blockmerge-source-independent-design-r1.json",
+      "bytes": 10781,
+      "sha256": "f6eea29d0dff3d2b572a12d2ac80becb7ad320e1560b9adbd169259a3c13e470"
+    },
+    {
+      "path": "build/desktop-msvc/s4-c06-current-reconciliation/exact-clone-source-independent-design-r1.json",
+      "bytes": 9965,
+      "sha256": "4486b73dfa4351203c5cb1585f2b17f89faf5ecb4abb4998a8b45f5ad2f92647"
+    },
+    {
+      "path": "build/desktop-msvc/s4-c06-current-reconciliation/m-blockmerge-initial-empty-and-prepared-replace-prereg-r1.json",
+      "bytes": 13392,
+      "sha256": "ffb202001c2f56a4428d25ee2518f49e801f14fa27afcfdd3c249effed973186"
+    },
+    {
+      "path": "build/desktop-msvc/s4-c06-current-reconciliation/m-blockmerge-initial-empty-source-r1-addendum.json",
+      "bytes": 3995,
+      "sha256": "0e010d4c86d8b48d913c228a2313d2f3d6dd55f801c035b87c701e969ad358d8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-c06-current-reconciliation/m-blockmerge-initial-empty-source-r1.patch",
+      "bytes": 10625,
+      "sha256": "248d356dbfee657b31a11115d0e8dd1f1f94bfbe634dc93d0e63a048db342c2f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/verification-c06-two-world-current-r4.json",
+      "bytes": 17651,
+      "sha256": "36ad8194c2b6fe93bb480dde541ffd3ce65c77b420a31be3bc33f5cdea313c86"
+    },
+    {
+      "path": "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json",
+      "bytes": 62718,
+      "sha256": "1c6d521ee36c00a22049d5aa17c962f2bf24068ba62437999e29562c734c0d34"
+    },
+    {
+      "path": "docs/streaming/S4_02_C06_TWO_WORLD_CATALOG_OWNER_JOIN_ACCEPTANCE_2026_11_30.json",
+      "bytes": 32255,
+      "sha256": "21a565b99f1f4723d7cd8748d0fd6483b93b366b6f82d47a1ff56594e487a839"
+    },
+    {
+      "path": "docs/streaming/S4_02_CURRENT_CATALOG_ABI136_CLONE_ACCEPTANCE_2026_11_30.json",
+      "bytes": 16918,
+      "sha256": "423f008da9a825ba381f6f5bb429f6e5638eb4dbdb1d396fda9ce969b67065ac"
+    }
+  ],
+  "root_accepted": true,
+  "package": "S4.02",
+  "package_status": "OPEN",
+  "source_checkpoint": [
+    {
+      "path": "src/Blocks/BlockDefinitionStorage.cpp",
+      "sha256": "d9f23b72cbc2ca48b09ca9f9fe0159019718e5feeffd2a97585d89d9ec58c213",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "5d731560e5e6968cc65fba817f2e21f9fb025624",
+      "git_blob_sha256": "0bb14509622190a3605e98bd90c12b7a6a6508a1aa1c061af84795ae364d8a3e",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Blocks/BlockDefinitionStorage.h",
+      "sha256": "db1e3c45caa27960eed810ea54da5600393c0a8cbe05887bb624e12662e48ba8",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "5d731560e5e6968cc65fba817f2e21f9fb025624",
+      "git_blob_sha256": "5467f8b81657ebc7710822a0a2a81b86edc59c833a038fc10e4f0d358491b957",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/ResourcePacks/BlockMergeRegistry.cpp",
+      "sha256": "23ee948723bf620c6d1e27b54de09a788c61da9f0dfcc91953134ba54112f04c",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "5d731560e5e6968cc65fba817f2e21f9fb025624",
+      "git_blob_sha256": "abadedbe6cf1002e2bc2ca2a57e650e876158fd445a4b43964fe223f7faabcb1",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/ResourcePacks/BlockMergeRegistry.h",
+      "sha256": "4d5e3fb4469a034be1ee81e6f3d39d1a42b60c375eeb1284dd8783cd46dbeaf0",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "5d731560e5e6968cc65fba817f2e21f9fb025624",
+      "git_blob_sha256": "c8311edd5d62ec86ab14083122e50bfd1107ec5ca9f346a4a4e42f5e98a8d67d",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/MergePublicationFixture.h",
+      "sha256": "7ff879c22d9abf1423000be9ed38ebf263b0d8254becb9582f9ea1662c3e9abb",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "5d731560e5e6968cc65fba817f2e21f9fb025624",
+      "git_blob_sha256": "a12776c05030344669ff3405f25f2c893e4f338fb645ee434d7f136589c84d6c",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/WorldGen/Core/MergePublicationEnvelope.h",
+      "sha256": "17e7451af1f2990913038289b554be9a8c0f4288fbf013f5ee11f3c9613f7d5a",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "5d731560e5e6968cc65fba817f2e21f9fb025624",
+      "git_blob_sha256": "ddfefdf4e1dc7672412a756feed0e99e4da59b8bafc9341f24f2a1591611c72f",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Blocks/BlockDefinitionStorage.cpp",
+      "sha256": "d9f23b72cbc2ca48b09ca9f9fe0159019718e5feeffd2a97585d89d9ec58c213",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "f56229bf47ee34d061de26c4e3b133ff68ca6bb8",
+      "git_blob_sha256": "0bb14509622190a3605e98bd90c12b7a6a6508a1aa1c061af84795ae364d8a3e",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Blocks/BlockDefinitionStorage.h",
+      "sha256": "db1e3c45caa27960eed810ea54da5600393c0a8cbe05887bb624e12662e48ba8",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "f56229bf47ee34d061de26c4e3b133ff68ca6bb8",
+      "git_blob_sha256": "5467f8b81657ebc7710822a0a2a81b86edc59c833a038fc10e4f0d358491b957",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/ResourcePacks/BlockMergeRegistry.cpp",
+      "sha256": "23ee948723bf620c6d1e27b54de09a788c61da9f0dfcc91953134ba54112f04c",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "f56229bf47ee34d061de26c4e3b133ff68ca6bb8",
+      "git_blob_sha256": "abadedbe6cf1002e2bc2ca2a57e650e876158fd445a4b43964fe223f7faabcb1",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/ResourcePacks/BlockMergeRegistry.h",
+      "sha256": "4d5e3fb4469a034be1ee81e6f3d39d1a42b60c375eeb1284dd8783cd46dbeaf0",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "f56229bf47ee34d061de26c4e3b133ff68ca6bb8",
+      "git_blob_sha256": "c8311edd5d62ec86ab14083122e50bfd1107ec5ca9f346a4a4e42f5e98a8d67d",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/MergePublicationFixture.h",
+      "sha256": "13af6165ed8bbe4a3df8c083489a93ec18b06166653709d9aea1666655bd3125",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "f56229bf47ee34d061de26c4e3b133ff68ca6bb8",
+      "git_blob_sha256": "77caef29d9829adb1dfda7107d2450fea09e37759011987843cab0cffd3b3d10",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/WorldGen/Core/MergePublicationEnvelope.h",
+      "sha256": "17e7451af1f2990913038289b554be9a8c0f4288fbf013f5ee11f3c9613f7d5a",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "f56229bf47ee34d061de26c4e3b133ff68ca6bb8",
+      "git_blob_sha256": "ddfefdf4e1dc7672412a756feed0e99e4da59b8bafc9341f24f2a1591611c72f",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Blocks/BlockDefinitionStorage.cpp",
+      "sha256": "bc025ebe889a64976eab93d358bf6c78d8cf0d0e38f85f0fd29309d54acfec4d",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "git_blob_sha256": "7c26cfaca450fe223d6cdf6798238b6f17151490df986bd3b15b6e386cb2dc2f",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Blocks/BlockDefinitionStorage.h",
+      "sha256": "db1e3c45caa27960eed810ea54da5600393c0a8cbe05887bb624e12662e48ba8",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "git_blob_sha256": "5467f8b81657ebc7710822a0a2a81b86edc59c833a038fc10e4f0d358491b957",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/ResourcePacks/BlockMergeRegistry.cpp",
+      "sha256": "23ee948723bf620c6d1e27b54de09a788c61da9f0dfcc91953134ba54112f04c",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "git_blob_sha256": "abadedbe6cf1002e2bc2ca2a57e650e876158fd445a4b43964fe223f7faabcb1",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/ResourcePacks/BlockMergeRegistry.h",
+      "sha256": "4d5e3fb4469a034be1ee81e6f3d39d1a42b60c375eeb1284dd8783cd46dbeaf0",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "git_blob_sha256": "c8311edd5d62ec86ab14083122e50bfd1107ec5ca9f346a4a4e42f5e98a8d67d",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/BlockEmissionPublicationFixture.h",
+      "sha256": "caf857f92cf669cc061f2ece84f12611af255ad564c02829b80ae4e1644357ee",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "git_blob_sha256": "136b8e61ff6a12b17f824f47ba9cadbb9679b0a50de8bf21244a6cb26ab500ce",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/MergePublicationFixture.h",
+      "sha256": "481a75f66116256724a0e6307e7aa5947178b2614394a6a98f44b79eab236a66",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "git_blob_sha256": "62ef69b4e69d4d4621b4fc6954e4ad89aa212debe7354af7fcb7e2aa645949c5",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "sha256": "b4ac26130372ddb4f7388e7b3435fdd0e69af1262e925b289e1f384faa1dec47",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "git_blob_sha256": "89f6830c5d2385f33a40d4df3ecf21e7d8cea12ec2f0ae92c4dfff2fbb3d1a2e",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/WorldGen/Core/MergePublicationEnvelope.h",
+      "sha256": "587bb0859c27f459f62aae6559a814d46600c42f5b9b0a4dea8d7d1142a5b746",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+      "git_blob_sha256": "547af6b195a215f4ef409406d140005df0187ceb624d1f0ff856a793759180ef",
+      "raw_join": [
+        "CRLF"
+      ]
+    }
+  ],
+  "completed_work_packages": 35,
+  "total_work_packages": 42,
+  "full_S0_S6_complete": false,
+  "field_and_framebuffer_replay": {
+    "field": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/field-reference-abi144-r1.json",
+      "size_bytes": 3727,
+      "sha256": "52b0661ef88f7ecd7aff9a9b88db05076cd215bf0d4e09516d21fc56eec6169a"
+    },
+    "cutover": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/execution-r1/cutover-reference-abi144-r1.json",
+      "size_bytes": 20092,
+      "sha256": "f257993ae5c7449ce23db53502e89288697b37873a7c5b6b09412bbfcc36307d"
+    },
+    "scope": "Fresh full raw CPU/GPU and original fixed normal framebuffer math rechecked for this current source; old source/first verifier failures retained separately."
+  }
+}

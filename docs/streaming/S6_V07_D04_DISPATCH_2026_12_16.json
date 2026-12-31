@@ -1,0 +1,246 @@
+{
+  "step": "V06 D03 original negative",
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "5a2c0e98d85f010d4bbb0f35b501dfc941c8928a7a7ece313a9b160a8566ad9a",
+      "bytes": 858187
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+      "sha256": "728b88c262711ddc5dcd6d5fda5219e3b28fe5dbc16b9282a48216c4da840179",
+      "bytes": 198487
+    }
+  ],
+  "head": "84871a317",
+  "owner": "Real RebuildDirtyChunksWithStats CPU async, one slot per tick, pump previous completion, WasScheduledThisFrame per target before next tick, wait worker. Synthetic loaded stone with valid sky light.",
+  "mutation": {
+    "new_normal_admission": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        244,
+        301
+      ]
+    },
+    "new_priority_or_lane_transfer": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        304,
+        343
+      ]
+    },
+    "transaction": "vector insert -> membership/priority/ray sets -> age map/column count; catch rolls back every new owner before returning failure. Repeated/coalesced marks keep one current obligation and existing age except explicit lane demotion semantics.",
+    "erase": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        439,
+        464
+      ]
+    },
+    "remove_at": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        484,
+        518
+      ]
+    },
+    "clear": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        467,
+        481
+      ]
+    },
+    "actual_dirty_membership_age_column_sites": [
+      {
+        "line": 189,
+        "text": "void UChunkDirtySet::NoteColumnAdd(glm::ivec3 coord)"
+      },
+      {
+        "line": 197,
+        "text": "void UChunkDirtySet::NoteColumnRemove(glm::ivec3 coord)"
+      },
+      {
+        "line": 266,
+        "text": "const auto queued = RemeshQ.insert(position, coord);"
+      },
+      {
+        "line": 277,
+        "text": "const auto entry = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame);"
+      },
+      {
+        "line": 281,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 285,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(age);"
+      },
+      {
+        "line": 289,
+        "text": "RemeshQ.erase(queued);"
+      },
+      {
+        "line": 296,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord), FirstMeshQ.end());"
+      },
+      {
+        "line": 315,
+        "text": "FirstMeshQ.insert(FirstMeshQ.begin(), coord);"
+      },
+      {
+        "line": 321,
+        "text": "age_added = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame).second;"
+      },
+      {
+        "line": 323,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 327,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 329,
+        "text": "FirstMeshQ.erase(FirstMeshQ.begin());"
+      },
+      {
+        "line": 340,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 371,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 375,
+        "text": "RemeshQ.insert(priority_end, coord);"
+      },
+      {
+        "line": 421,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 425,
+        "text": "RemeshQ.insert(screen_ray_end, coord);"
+      },
+      {
+        "line": 447,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 453,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 461,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 462,
+        "text": "NoteColumnRemove(coord);"
+      },
+      {
+        "line": 469,
+        "text": "FirstMeshQ.clear();"
+      },
+      {
+        "line": 470,
+        "text": "RemeshQ.clear();"
+      },
+      {
+        "line": 478,
+        "text": "EnqueueFrameByCoord.clear();"
+      },
+      {
+        "line": 504,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 509,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 514,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 515,
+        "text": "NoteColumnRemove(coord);"
+      }
+    ],
+    "no_new_admission_during_prune": "Prune may retire only the existing absent-source obligation under original policy. It cannot mint work, fake current geometry, set Ready or waive a protected/newer S4 owner."
+  },
+  "cases": [
+    "FirstMesh",
+    "visible priority remesh with prior drawable",
+    "uninterrupted ingress",
+    "3 consecutive passes plus integrated six-test suite, every tick one completed CPU job and queue remains >256"
+  ],
+  "scope": "V07 D04 R6 bounded fixed dispatch workload. No universal frame latency claim.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--mesh-dispatch-bound"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^mesh_dispatch_bound_test$",
+      "--repeat",
+      "until-fail:3",
+      "--no-tests=error",
+      "-V"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(world_mesh_service_test|chunk_dirty_storage_source_test|mesh_ghost_prune_bound_test|mesh_dirty_handoff_test|stale_mesh_dirty_handoff_test|mesh_dispatch_bound_test)$",
+      "--no-tests=error",
+      "--output-on-failure"
+    ]
+  ],
+  "timeout": [
+    1200,
+    120,
+    400,
+    300
+  ],
+  "expected": "Three old focus targets compete against 257 external keys and two new near tasks per tick. At enabled one-slot ticks expect all targets by age12/30 plus three visits of ceil(N/256)=2, limits 18/36. No credit for dropping, merely selecting or counting unrelated work. Validate actual admission and native CPU completion.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-dispatch",
+  "logs": [
+    "build.log",
+    "dispatch.log",
+    "repeat.log",
+    "suite.log"
+  ]
+}

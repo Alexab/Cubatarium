@@ -1,0 +1,81 @@
+{
+  "head": "549e3cdd63511083c2eb2a00af8334dfb6af825e",
+  "path": "S4.02/A05/N14/M06/K05",
+  "cases": [
+    "K05.1 Common pre-insertion reservation and actual retained predecessor, single-key coalescing for 11 APIs. Check all eleven real allocator refusals and retries, no-op, erase, partial ownership, clear, stale, overflow and actual node/sentinel. Preserve M04 declarations. Match 28 producer kinds to actual typed API, unknown/direct never silently typed. Layout reprice earlier tests for accepted 8+168+152 delta since M04.",
+    "K05.2 Verify call and input bounds for all 28 kinds using M04 producers and live retention dependencies, including stage/intent partial failure and callback/plan inputs. Missing or stale proof is unknown. No quota.",
+    "K05.3 Independent aggregate and affected Release/native evidence or exact dependency reuse, receipt and witness. No K06 or broad acceptance inferred."
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target async_relight_lifecycle_test world_owned_storage_test --parallel 8",
+    "ctest -C Release -R ^async_relight_lifecycle_test$",
+    "async_relight_lifecycle_test.exe --retry-pressure / --retry-retirement / --capture-domain",
+    "routes=[['birth', '--column-record-birth-source'], ['writers', '--column-record-world-writers'], ['provenance', '--column-record-writer-provenance'], ['flow', '--column-flow-record-writers'], ['context', '--column-flow-source-contexts'], ['records', '--column-record-source-lifecycle'],('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts": [
+    1200,
+    20,
+    1200,
+    2400
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-admission-r1",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRecordBirthSource.h",
+      "sha256": "7f3aee695f1aa923e46f8187f07d3099c190c42c2a4bbaa0ac650733ad41f1ed",
+      "bytes": 7593
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRecord.h",
+      "sha256": "a4a4829a48e438d394d4568180870db82cadef46452ccad4344a66afb4b5c0da",
+      "bytes": 17304
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "ad1564a2ad441b061b83ac9e94a2aa9f752845fbed5d78a3f256599e9b779a7e",
+      "bytes": 679927
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\MarkRelitInstall.cpp",
+      "sha256": "5857e8bbc567e6d62d62326fd8005ecbd3d8a06b1243d05bae7279816e6b0220",
+      "bytes": 58263
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnFlowExecutor.cpp",
+      "sha256": "b59af20108aadf8de85d9675f8d8b8f497471c5bbc7047fbb61a6ff2a855977c",
+      "bytes": 68475
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+      "sha256": "31a2a4860348174ffcc60d84b8401fbcfa434aae9491520b4d28c6e9eac54147",
+      "bytes": 349099
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRecordBirthSourceFixture.h",
+      "sha256": "6c67dc421d440a17c6752ea6596ef96931b53551303e0d40e8ab897a0dec2b5c",
+      "bytes": 15437
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRecordWriterProvenanceFixture.h",
+      "sha256": "5f373024df380a4daa3004cb0a9990e8ffc1b0818c2373ab958b226935fa7c94",
+      "bytes": 8456
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRecordSourceLifecycleFixture.h",
+      "sha256": "ad667540f47a487b4a5786865dc9448d4098d3c18ffe7e480fdb8a8f318fa02c",
+      "bytes": 12563
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnFlowSourceContextFixture.h",
+      "sha256": "ae7b7510ca69b6c22b6c6d02dfd890c7a7660bc76cc51969846146536b495a08",
+      "bytes": 14297
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnFlowActualWriterFixture.h",
+      "sha256": "f6a75c3ab04680a88a61172c110d7d6dc9953a6f66f0db8aea61a76cf9366b7d",
+      "bytes": 16669
+    }
+  ]
+}

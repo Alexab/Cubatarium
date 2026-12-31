@@ -1,0 +1,323 @@
+{
+  "scope": "R6 first change, partial only",
+  "contract": {
+    "path": "docs/streaming/R6_SAVE_EDGE_2026_12_17.json",
+    "sha256": "5dbcedc1c9e097a41312f685faaae661c87c527a7e4555c82a21427d3b10f7fa"
+  },
+  "before": "315364b2a71f5696d188b3586e9d54734790b806",
+  "inputs": [
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "8bda2af13dff90d856259cd5ae1c4749b5bbfc421c932cf612a5668a7487c792"
+    },
+    {
+      "path": "src/World/Chunks/TerrainColumnUtil.cpp",
+      "sha256": "029f7437718acda5a092e511eb7833e9b344cb7291574403a0b16f6fe0c0dfb3"
+    },
+    {
+      "path": "src/World/Chunks/TerrainColumnUtil.h",
+      "sha256": "64a836eba81fd1531be65914e73c72677e6f147dc62e2ecff1ee64a47f3fa1d2"
+    },
+    {
+      "path": "src/Test/TerrainColumnUtilTest.cpp",
+      "sha256": "ce79ed2029f35ed1caf74542e48db8f41e1fa81a0843a57ff5faae6ab10b8776"
+    },
+    {
+      "path": "src/Test/ChunkStreamerCommittedColumnTest.cpp",
+      "sha256": "b543a56e224b43492ec676d8bd0f555773960a807a173abf96711666b09f8e39"
+    },
+    {
+      "path": "src/App/Platform/FlightSaveProgress.h",
+      "sha256": "0ff0a3f0fa6fd4fe24064911fa32d669fbc64a19c2660f9b0c0a6212bf32d18f"
+    },
+    {
+      "path": "tools/release_save_progress.py",
+      "sha256": "99c35016e06de7769e695f851b76b2e239d5478bf9396f67e60fa608b5faa2b4"
+    }
+  ],
+  "build": {
+    "path": "build/desktop-msvc/r6-save-edge-17/Cubatarium.exe",
+    "sha256": "ba2abe0cbbd16ea2cf1d469361eb8f122d9ff584a373580872b48a91f640e986"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "start": "2026-12-17T15:46:59.396601",
+      "exit": 0,
+      "seconds": 87.49,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-edge-17/build.log",
+        "sha256": "155c1962ff30ae8a6b83f0150fa0f6e790367260b14217fb1cfde7528bc97b0a"
+      }
+    },
+    {
+      "name": "cycles",
+      "start": "2026-12-17T15:53:04.897954",
+      "exit": 1,
+      "seconds": 145.11,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-edge-17/cycles.log",
+        "sha256": "8108a8479e54161bad26896a5b415e0c20a03b16a8a35b11ac4f22abbc48905f"
+      }
+    },
+    {
+      "name": "existing",
+      "start": "2026-12-17T15:49:19.350405",
+      "exit": 1,
+      "seconds": 105.64,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-edge-17/existing.log",
+        "sha256": "50bcf3f58085f38a1af7e3ba756018f06c5427d140bac3071309e8d620c4ab98"
+      }
+    },
+    {
+      "name": "fresh",
+      "start": "2026-12-17T15:51:07.656630",
+      "exit": 0,
+      "seconds": 114.54,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-edge-17/fresh.log",
+        "sha256": "3a4e3469d6f0c37f86878adb0ccdc41bc790d1b71fca5fda2adfab3ca6effb5c"
+      }
+    },
+    {
+      "name": "tools",
+      "start": "2026-12-17T15:46:55.661676",
+      "exit": 0,
+      "seconds": 2.89,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-edge-17/tools.log",
+        "sha256": "e43b614add9e5f6f503b75afe1221b694aa09c91649918a80d7183ecad96aac7"
+      }
+    },
+    {
+      "name": "unit-build",
+      "start": "2026-12-17T15:48:31.266288",
+      "exit": 0,
+      "seconds": 42.03,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-edge-17/unit-build.log",
+        "sha256": "161aa85192e70c8ba6afd8e15c3bbdbf4f47924d1ce906ef83885a2888b1b274"
+      }
+    },
+    {
+      "name": "unit",
+      "start": "2026-12-17T15:49:15.878707",
+      "exit": 0,
+      "seconds": 0.82,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-edge-17/unit.log",
+        "sha256": "c6a13aab187909c1947bb4fbed603f726dd06144a58d37df94118550de5b8746"
+      }
+    }
+  ],
+  "R5": {
+    "warmup": true,
+    "completed": false,
+    "cycles": 0,
+    "counts": [
+      233,
+      233,
+      233,
+      233,
+      233
+    ],
+    "raw": {
+      "path": "build/desktop-msvc/r6-save-edge-17/cycles/menu-cycles.jsonl",
+      "sha256": "6a52f15b28393b1809d1c6110aaf1052ff20da9e3f832a3263748a231a598596"
+    },
+    "observations": [
+      {
+        "phase": "world",
+        "pid": 21332,
+        "cycle": 0,
+        "hold": 2.0119023000000027,
+        "complete": true,
+        "private": 734650368,
+        "0_70932_0_local": 364785664,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 364785664,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 2118,
+        "light_fields": 2129,
+        "vertices": 380156,
+        "buffers": 205,
+        "images": 2077,
+        "buffer_bytes": 174139848,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 21332,
+        "cycle": 0,
+        "hold": 5.000120999999993,
+        "complete": true,
+        "private": 734654464,
+        "0_70932_0_local": 364785664,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 364785664,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 2118,
+        "light_fields": 2129,
+        "vertices": 380156,
+        "buffers": 205,
+        "images": 2077,
+        "buffer_bytes": 174139992,
+        "image_bytes": 62492668
+      }
+    ],
+    "range_last_four": {},
+    "sessions": [
+      {
+        "cycle": 0,
+        "phase": "begin",
+        "schema": "flight-menu-cycles.v1",
+        "warmup": true,
+        "world": "EngineSmoke_621cc305270344f4907954474d23cd83"
+      },
+      {
+        "cycle": 0,
+        "eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "load_seconds": 91.065257,
+        "phase": "entered",
+        "warmup": true
+      },
+      {
+        "cycle": 0,
+        "eye": [
+          20.962997436523438,
+          74.41742706298828,
+          51.19998550415039
+        ],
+        "frames": 698,
+        "max_gap_ms": 227.50519999999597,
+        "minimum_x": -25.901872634887695,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 21.440059399999996,
+        "warmup": true,
+        "waypoints": 3
+      },
+      {
+        "cycle": 1,
+        "error": "Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.",
+        "phase": "save_error",
+        "seconds": 17.277200400000012,
+        "warmup": false
+      }
+    ]
+  },
+  "R6": {
+    "existing": {
+      "status": "FAIL",
+      "candidates": 213,
+      "route": {
+        "schema": "diagnostic-bot-trace.v1",
+        "time": 4.3881,
+        "steady_tick_ms": 505948146,
+        "position": [
+          23.1828,
+          68.5833,
+          51.197
+        ],
+        "state": "complete",
+        "waypoints_visited": 1,
+        "forward": 0,
+        "up": 0,
+        "down": 0,
+        "flying": 0,
+        "mount_support_id": 0,
+        "external_position_assignments": 2,
+        "rider_carry_position_assignments": 0,
+        "grounded": true,
+        "feet_anchored": true,
+        "walking_ready": true,
+        "yaw": 0.135143,
+        "pitch": 0,
+        "eye_in_fluid": false,
+        "eye_fluid_id": 0,
+        "eye_column_valid": false,
+        "eye_surface_y": 0,
+        "eye_surface_block_y": 0,
+        "eye_bottom_block_y": 0,
+        "water_block_id": 575,
+        "capture_ready": 1,
+        "capture_request": 0,
+        "capture_id": 0,
+        "plan_expansions": 0,
+        "reason": ""
+      },
+      "error": "E20261217 15:51:04.575320 12264 Log.cpp:646] [FlightSim] ERROR: exception: cooperative progress save failed: Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.",
+      "legacy": {
+        "path": "build/desktop-msvc/r6-save-edge-17/existing/write/legacy-gates.json",
+        "sha256": "a976e5bf0db7049b9d2e68f7c282158a66d2a9be22bc012a5c95c4de752a0016"
+      },
+      "saved": false
+    },
+    "fresh": {
+      "status": "PASS",
+      "source": "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2",
+      "original": "23fba346f115c20580e023ffa242ff17f08659166108bc2bf6892457af0a7566",
+      "fixture": "EngineSmoke_49a81b93974448c7a9b09787dd5c32f6",
+      "exe": "ba2abe0cbbd16ea2cf1d469361eb8f122d9ff584a373580872b48a91f640e986",
+      "checks": {
+        "block_changed": true,
+        "block_reopened": true,
+        "inventory_changed": true,
+        "inventory_reopened": true,
+        "player_moved": true,
+        "position_reopened": true,
+        "source_unchanged": true,
+        "config_restored": true
+      },
+      "sessions": {
+        "write": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": false,
+            "state": "complete",
+            "waypoints_visited": 1,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "ae11d994b2997509bbbc9897440e61cb311e39d72c04df9fc4fff1ca01e49aab",
+          "teardown": "a4ce9f8017ca86a3141c5f7572c5345b4e9908f3cfaf8133576038d5b67c7a06"
+        },
+        "read": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": true,
+            "state": "complete",
+            "waypoints_visited": 0,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "6c99d7101af58ef8f916db7d6f961b497cfaf47c9281bd0989dbd9da416a54dc",
+          "teardown": "9b9eacdd613069e0518b3f222dec5661eb210d75db0985b019164b1f64639dfc"
+        }
+      },
+      "position_error": 0.0
+    }
+  },
+  "config_and_world_preserved": true
+}

@@ -1,0 +1,11 @@
+{
+  "status": "REGISTERED_BEFORE_RELEASE_MEASUREMENT",
+  "cases": [9,10,11,12,13,20,21,28,29],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-observe <case> -1 <raw.json>",
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "case_timeout_seconds": 30,
+  "build_timeout_seconds": 600,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-readiness-r1",
+  "gates": ["Original producer positive passes", "Actual consumer preserves accepted voxel and record data", "Read real renderable stage/reason and terrain completeness before census", "No readiness, generation, focus or publication writes"],
+  "qualification": "Read-only prerequisite measurement; does not qualify physical publication or close B05"
+}

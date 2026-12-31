@@ -23,6 +23,7 @@ int main()
   using cutum::CreatureHabitat;
   using cutum::CreaturePopulationCounts;
   using cutum::CreaturePopulationRules;
+  using cutum::PopulationClass;
   using cutum::ModePolicy;
   using cutum::EnvironmentSample;
   using cutum::HabitatMatches;
@@ -128,8 +129,11 @@ int main()
   Expect(!CountsTowardNaturalPopulationLimit(
              CreatureSpawnSource::CreativeManual),
          "known creative manual spawn does not consume natural population cap");
+  Expect(!CountsTowardNaturalPopulationLimit(CreatureSpawnSource::Kept),
+         "pets and livestock take no room from wild animals");
   {
     const CreatureSpawnSource sources[] = {
+        CreatureSpawnSource::Kept,
         CreatureSpawnSource::CreativeManual,
         CreatureSpawnSource::NaturalPopulation,
         CreatureSpawnSource::DebugCommand,
@@ -161,26 +165,27 @@ int main()
         savedNaturalCreature, glm::vec3(0.f));
     Expect(restoredOrigin == savedOrigin,
            "natural creature persistence keeps its saved world position");
-    CreaturePopulationCounts restoredPopulation{
-        CreaturePopulationRules::NaturalWorldLimit - 1,
-        CreaturePopulationRules::LocalLimit - 1,
-        CreaturePopulationRules::HostileWorldLimitBase - 1,
-        CreaturePopulationRules::HostileLocalLimitBase - 1};
+    CreaturePopulationCounts restoredPopulation;
+    restoredPopulation.naturalWorld =
+        CreaturePopulationRules::NaturalWorldLimit - 1;
+    restoredPopulation.World(PopulationClass::Monster) =
+        CreaturePopulationRules::HostileWorldLimitBase - 1;
+    restoredPopulation.Local(PopulationClass::Monster) =
+        CreaturePopulationRules::HostileLocalLimitBase - 1;
     CreaturePopulationRules::Accumulate(restoredPopulation, restoredSource,
-                                        true, true);
+                                        PopulationClass::Monster, true);
     Expect(restoredPopulation.naturalWorld ==
                    CreaturePopulationRules::NaturalWorldLimit &&
-               restoredPopulation.local == CreaturePopulationRules::LocalLimit &&
-               restoredPopulation.hostileWorld ==
+               restoredPopulation.World(PopulationClass::Monster) ==
                    CreaturePopulationRules::HostileWorldLimitBase &&
-               restoredPopulation.hostileLocal ==
+               restoredPopulation.Local(PopulationClass::Monster) ==
                    CreaturePopulationRules::HostileLocalLimitBase,
            "restored natural creature contributes to population counts");
     Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-               restoredPopulation, false, WorldDifficulty::Normal),
+               restoredPopulation, PopulationClass::Land, WorldDifficulty::Normal),
            "restored natural creature prevents exceeding population caps");
     Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-               restoredPopulation, true, WorldDifficulty::Normal),
+               restoredPopulation, PopulationClass::Monster, WorldDifficulty::Normal),
            "restored hostile creature prevents exceeding hostile caps");
 
     const WorldGameMode modes[] = {creative, survival};
@@ -193,7 +198,8 @@ int main()
              (source == CreatureSpawnSource::CreativeManual ||
               source == CreatureSpawnSource::DebugCommand ||
               source == CreatureSpawnSource::Qa)) ||
-            source == CreatureSpawnSource::NaturalPopulation;
+            source == CreatureSpawnSource::NaturalPopulation ||
+            source == CreatureSpawnSource::Kept;
         Expect(ModePolicy::AllowsCreatureSpawn(mode, source) == expected,
                "spawn policy covers every source and game mode");
       }
@@ -279,60 +285,116 @@ int main()
            "unloaded terrain defers safety probes and preserves load position");
   }
 
+  {
+    // A fish resting on the bottom (y 57) of a column whose spawn height is 60,
+    // under blocked water above y 70.
+    const auto toSpawnHeight = [](glm::vec3 candidate)
+    {
+      candidate.y = 60.f;
+      return candidate;
+    };
+    const auto loaded = [](const glm::vec3 &) { return true; };
+    const auto unloaded = [](const glm::vec3 &) { return false; };
+    const auto inWater = [](const glm::vec3 &candidate)
+    { return candidate.y < 70.f && candidate.x < 5.f; };
+    const glm::vec3 bottom(2.f, 57.f, 3.f);
+    Expect(cutum::RecoverCreatureOrigin(bottom, false, toSpawnHeight, loaded,
+                                        inWater) == bottom,
+           "a legal position is never adjusted to the spawn height");
+    Expect(!cutum::RecoverCreatureOrigin(bottom, false, toSpawnHeight,
+                                         unloaded, inWater),
+           "a creature waits for its terrain");
+    const auto beside = cutum::RecoverCreatureOrigin(
+        glm::vec3(5.2f, 57.f, 3.f), false, toSpawnHeight, loaded, inWater);
+    Expect(beside && beside->x < 5.f && std::abs(beside->y - 57.f) < 0.6f,
+           "a free mover takes the nearest legal spot at its own depth");
+    const auto ground = cutum::RecoverCreatureOrigin(
+        glm::vec3(2.f, 75.f, 3.f), true, toSpawnHeight, loaded, inWater);
+    Expect(ground && ground->y == 60.f,
+           "a walker is put back on the ground");
+    const auto far = cutum::RecoverCreatureOrigin(
+        glm::vec3(2.f, 90.f, 3.f), false, toSpawnHeight, loaded, inWater);
+    Expect(far && far->y == 60.f,
+           "the spawn adjustment remains the last resort");
+
+    cutum::UStuckCreatureWatch watch;
+    Expect(!watch.Observe(1, bottom, true), "one blocked check is not stuck");
+    Expect(watch.Observe(1, bottom, true), "blocked twice in place is stuck");
+    Expect(!watch.Observe(1, bottom, false) && !watch.Observe(1, bottom, true),
+           "a free check starts the count over");
+    Expect(!watch.Observe(1, bottom + glm::vec3(0.3f, 0.f, 0.f), true),
+           "a creature that still moves is not stuck");
+  }
+
   using cutum::CreaturePopulationCounts;
   using cutum::CreaturePopulationRules;
+  const auto population = [](std::size_t world, std::size_t land,
+                             std::size_t monsters, std::size_t monstersHere)
+  {
+    CreaturePopulationCounts counts;
+    counts.naturalWorld = world;
+    counts.Local(PopulationClass::Land) = land;
+    counts.World(PopulationClass::Monster) = monsters;
+    counts.Local(PopulationClass::Monster) = monstersHere;
+    return counts;
+  };
   Expect(CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{}, false, WorldDifficulty::Peaceful),
+             population(0, 0, 0, 0), PopulationClass::Land, WorldDifficulty::Peaceful),
          "peaceful allows passive fauna");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{}, true, WorldDifficulty::Peaceful),
+             population(0, 0, 0, 0), PopulationClass::Monster, WorldDifficulty::Peaceful),
          "peaceful rejects hostile fauna");
   Expect(CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{}, false, WorldDifficulty::Normal,
+             population(0, 0, 0, 0), PopulationClass::Land, WorldDifficulty::Normal,
              creative),
          "creative allows natural passive fauna");
   Expect(CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{}, true, WorldDifficulty::Normal,
+             population(0, 0, 0, 0), PopulationClass::Monster, WorldDifficulty::Normal,
              creative),
          "creative permits natural hostile wildlife without aggro");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{}, true, WorldDifficulty::Peaceful,
+             population(0, 0, 0, 0), PopulationClass::Monster, WorldDifficulty::Peaceful,
              creative),
          "creative peaceful suppresses hostile population");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{CreaturePopulationRules::NaturalWorldLimit,
-                                      0, 0, 0},
-             false, WorldDifficulty::Normal),
+             population(CreaturePopulationRules::NaturalWorldLimit,
+                                      0, 0, 0),
+             PopulationClass::Land, WorldDifficulty::Normal),
          "natural world population cap");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{0, CreaturePopulationRules::LocalLimit,
-                                      0, 0},
-             false, WorldDifficulty::Normal),
+             population(0, CreaturePopulationRules::AnimalLocalLimits[0],
+                                      0, 0),
+             PopulationClass::Land, WorldDifficulty::Normal),
          "local population cap");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{0, 0,
+             population(0, 0,
                                       CreaturePopulationRules::HostileWorldLimitBase,
-                                      CreaturePopulationRules::HostileLocalLimitBase},
-             true, WorldDifficulty::Normal),
+                                      CreaturePopulationRules::HostileLocalLimitBase),
+             PopulationClass::Monster, WorldDifficulty::Normal),
          "hostile population caps");
   Expect(CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{0, 0, 5, 1}, true,
+             population(0, 0, 5, 1),
+             PopulationClass::Monster,
              WorldDifficulty::Easy),
          "easy hostile cap permits the last available slot");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{0, 0, 6, 0}, true,
+             population(0, 0, 6, 0),
+             PopulationClass::Monster,
              WorldDifficulty::Easy),
          "easy hostile world cap is halved");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{0, 0, 0, 2}, true,
+             population(0, 0, 0, 2),
+             PopulationClass::Monster,
              WorldDifficulty::Easy),
          "easy hostile local cap is halved");
   Expect(CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{0, 0, 17, 5}, true,
+             population(0, 0, 17, 5),
+             PopulationClass::Monster,
              WorldDifficulty::Hard),
          "hard hostile caps scale up");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{0, 0, 18, 0}, true,
+             population(0, 0, 18, 0),
+             PopulationClass::Monster,
              WorldDifficulty::Hardcore),
          "hardcore hostile world cap matches hard");
 
@@ -373,6 +435,26 @@ int main()
          "creative init defaults");
   Expect(!ModePolicy::ShouldInitCreativeDefaults(survival),
          "survival no init defaults");
+
+  using cutum::CommandPermission;
+  Expect(ModePolicy::AllowsCommand(survival, false, false,
+                                   CommandPermission::General),
+         "survival without cheats allows general commands");
+  Expect(!ModePolicy::AllowsCommand(survival, false, false,
+                                    CommandPermission::CreativeOrCheats),
+         "survival without cheats denies cheat commands");
+  Expect(!ModePolicy::AllowsCommand(survival, false, false,
+                                    CommandPermission::Debug),
+         "survival without debug denies debug commands");
+  Expect(ModePolicy::AllowsCommand(survival, true, false,
+                                   CommandPermission::CreativeOrCheats),
+         "survival with allow_cheats enables cheat commands");
+  Expect(ModePolicy::AllowsCommand(creative, false, false,
+                                   CommandPermission::CreativeOrCheats),
+         "creative mode enables cheat commands");
+  Expect(ModePolicy::AllowsCommand(survival, false, true,
+                                   CommandPermission::Debug),
+         "debug tools flag enables debug commands");
 
   if (Failures != 0)
   {

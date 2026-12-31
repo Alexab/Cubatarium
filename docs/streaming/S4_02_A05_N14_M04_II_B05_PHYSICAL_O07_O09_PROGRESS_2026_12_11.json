@@ -1,0 +1,47 @@
+{
+  "status": "PASS_ORIGINAL_O07_O09_144_PHYSICAL_REFUSALS_PIPELINE_COVERAGE612_NATIVE_OPEN",
+  "head": "960e231daf53b68fa24384846f86fbe347e000e5",
+  "source_sha256": "87df9af41479ae88f0461d8c3ba535321d9250582027298dec8b2ea4a362d0c4",
+  "actual_original_refusals_passed": 144,
+  "actual_failure": null,
+  "full_remaining144_complete": true,
+  "prior_unique_original_positions_with_pass_evidence": 61,
+  "unique_original_positions_with_pass_evidence": 205,
+  "remaining_original_physical_cutoffs": 612,
+  "full_current_first205_complete": false,
+  "full817_complete": false,
+  "native_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "entire_source_and_release_binary_unchanged": true,
+  "verified_reference_count": 589,
+  "schema": "s4.02.b05-original-physical-o07-o09-progress.v1",
+  "date": "2026-12-11",
+  "tested_head": "960e231daf53b68fa24384846f86fbe347e000e5",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-physical-o07-o09-r1\\independent-verification.json",
+    "sha256": "6b7e1166bb833c4e996566df93aebf93a1a7d69e35800c83327585c607f58f36",
+    "bytes": 159000
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-physical-o07-o09-r1\\source-freeze.json",
+    "sha256": "dba956c185bef0a80e2a27527d1b58397f389151aa1cfd7e1e40e8653f04793b",
+    "bytes": 346840
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "repair_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_O06_53_PUBLICATION_PREFLIGHT_2026_12_11.json",
+    "sha256": "0dad517e45f6b14df8c33a2e2118bbe76389716d07b959bdc4e147237f0e50f8",
+    "bytes": 3927
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-physical-o07-o09-r1/checkpoint-o07-o09-r1/b05-physical-o07-o09.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 original O07/O08/O09 all144 refusal positions PASS on unchanged exact preflight source/Release binary,without rebuild. Original arrays43/59/42 and exact denied prefixes preserved;actual ordinary refusals,retained real data/identity/accepted upstream/owners,independent Y63 in default Full/Flat,normal bounded8-round recovery/current physical publication/LitDrawable/queried GL and10-second physical bound verified. Independent589 references. Prior61 unique positions retained,now205 original physical positions have PASS evidence across qualified historical/current sources;this is NOT a full current205/817 or B05 verdict. Historical O06/53 FAIL and its proven same-position repair remain preserved. NEXT implement original O37/O38 pipeline31 refusal positions before coverage581,all frozen original817 membership unchanged:actual worker quiescence,main-thread observer/no foreign allocation,real GPU4.3/CPU fallback,retained predecessor/data/identity and explicit queue/result/GPU/publication-notice ownership before retry;normal bounded consumer recovery with original kick/finish/progress/current physical/source gates. Do not mask a lost kick callback by a different finish callback or manufacture progress/readiness;stop actual FAIL and map producer->queue->owner->install->consumer before repair. Then original coverage O39-O51 all581 slots,same-frame/next-frame/signed/vertical/unknown+insufficient rejection and real recovery. Full physical consumers for prior callback-only31,same-call recovery-source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict shared pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness all OPEN. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+}

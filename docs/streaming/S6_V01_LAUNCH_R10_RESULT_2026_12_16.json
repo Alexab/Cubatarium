@@ -1,0 +1,114 @@
+{
+  "status": "PASS_HANDOFF_CELL_LIGHT_ONLY_AUTHORED_RGB_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R10_2026_12_16.json",
+    "sha256": "16e10f2b1d49f120938ace52b0107244a2929a017d0e7e8831d75dbf5e07e274",
+    "bytes": 2786
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_handoff_light.py",
+    "sha256": "30ac8e9a91af111e2e4b7d58abc6014974a89a82cae61d629648a80b6b7a04f0",
+    "bytes": 8889
+  },
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r10\\light.json",
+    "sha256": "a5309e74f63124489f3086a15bce514dc1dea40ad989f3f2971743593c0aaed0",
+    "bytes": 1806
+  },
+  "results": {
+    "ON": {
+      "expected": {
+        "target": [
+          4,
+          -60,
+          51
+        ],
+        "point": [
+          3.8534962045026404,
+          -60.5,
+          51.0
+        ],
+        "sky": 0,
+        "block": 0,
+        "geometry_cells": 147456,
+        "ambient": 0.11999999731779099,
+        "prepared": "3a23857fb915c271ff3d1c4d25d8d69425c9087789cf4f366bc31a92ab9cb979",
+        "full_prefog": [
+          17.279999613761905,
+          9.215999794006349,
+          4.607999897003174
+        ],
+        "full_nominal": [
+          22.319999903440475,
+          62.303999948501584,
+          133.1519999742508
+        ]
+      },
+      "observed": {
+        "counts": {
+          "current_draw": 558
+        },
+        "shader_samples": 558
+      },
+      "authored": [
+        63.0,
+        84.0,
+        144.0
+      ],
+      "original_verdict": "FAIL",
+      "measured": [
+        22,
+        62,
+        133
+      ]
+    },
+    "OFF": {
+      "expected": {
+        "target": [
+          4,
+          -60,
+          51
+        ],
+        "point": [
+          3.8534962045026404,
+          -60.5,
+          51.0
+        ],
+        "sky": 0,
+        "block": 0,
+        "geometry_cells": 147456,
+        "ambient": 0.11999999731779099,
+        "prepared": "cfbb57c60f171d871d8be2e22cb0822acc51fa5363e8c7d71db466c6678677ec",
+        "full_prefog": [
+          17.279999613761905,
+          9.215999794006349,
+          4.607999897003174
+        ],
+        "full_nominal": [
+          22.319999903440475,
+          62.303999948501584,
+          133.1519999742508
+        ]
+      },
+      "observed": {
+        "counts": {
+          "current_draw": 608
+        },
+        "shader_samples": 0
+      },
+      "authored": [
+        63.0,
+        84.0,
+        144.0
+      ],
+      "original_verdict": "FAIL",
+      "measured": [
+        22,
+        62,
+        133
+      ]
+    }
+  },
+  "scope": "Offline only. Rebuilt both prepared world digests from sealed W261 after runtime changes. Cell (4,-60,51) over stone. Closed roof, no emissions, maximum perimeter level 15 cannot reach target. Controls open shaft and emitters at 1 and 14. All 1166 CPU bound samples current and 558 ON shader candidates agree. Full nominal model uses authored lighting and 26-block distances, not a full-image or live OFF proof. Historical flat input colors remain separately failing. No changes to product lighting, thresholds or matrix.",
+  "next_action": "S6.05 V01 launch R11. Separate historical fixed optical controls from Full native expectations without replacing either. Bind authored material/stem/file and full-light reference inputs to desktop cases. Preserve original wet far 8-block failure, R9 RGB failures, epoch-zero joins, image differences and live OFF gaps for V03/V04. Keep remaining matrix rows, pixel R10 geometry, real GLES, natural transition, prior W58/W75-77 and motion. No approval assumed, stage exits open."
+}

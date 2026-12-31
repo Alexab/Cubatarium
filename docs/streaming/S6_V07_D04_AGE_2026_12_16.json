@@ -1,0 +1,293 @@
+{
+  "step": "V06 D03 original negative",
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "3e947c0a6e16f1ec0b8db267c380134883267f80d186b477f61f1aa3115b7116",
+      "bytes": 11386
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "6a39e382a0e1e0c0e8c6595d2e8f9cf5d324a6a51c8934bfa06382ee7547b72b",
+      "bytes": 40936
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "335184c9402de934e3a82763c7cde709ab9dd53d8047a63d367b4de71ddfd716",
+      "bytes": 17122
+    }
+  ],
+  "head": "f13c3870a",
+  "owner": "Age cursor per lane independent of ranking/prune. Append at actual lane change, unlink at retirement. Repeated priority cannot reset position. Value links in charged age map. No allocations during large age promotion.",
+  "mutation": {
+    "new_normal_admission": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        244,
+        301
+      ]
+    },
+    "new_priority_or_lane_transfer": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        304,
+        343
+      ]
+    },
+    "transaction": "vector insert -> membership/priority/ray sets -> age map/column count; catch rolls back every new owner before returning failure. Repeated/coalesced marks keep one current obligation and existing age except explicit lane demotion semantics.",
+    "erase": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        439,
+        464
+      ]
+    },
+    "remove_at": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        484,
+        518
+      ]
+    },
+    "clear": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        467,
+        481
+      ]
+    },
+    "actual_dirty_membership_age_column_sites": [
+      {
+        "line": 189,
+        "text": "void UChunkDirtySet::NoteColumnAdd(glm::ivec3 coord)"
+      },
+      {
+        "line": 197,
+        "text": "void UChunkDirtySet::NoteColumnRemove(glm::ivec3 coord)"
+      },
+      {
+        "line": 266,
+        "text": "const auto queued = RemeshQ.insert(position, coord);"
+      },
+      {
+        "line": 277,
+        "text": "const auto entry = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame);"
+      },
+      {
+        "line": 281,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 285,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(age);"
+      },
+      {
+        "line": 289,
+        "text": "RemeshQ.erase(queued);"
+      },
+      {
+        "line": 296,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord), FirstMeshQ.end());"
+      },
+      {
+        "line": 315,
+        "text": "FirstMeshQ.insert(FirstMeshQ.begin(), coord);"
+      },
+      {
+        "line": 321,
+        "text": "age_added = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame).second;"
+      },
+      {
+        "line": 323,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 327,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 329,
+        "text": "FirstMeshQ.erase(FirstMeshQ.begin());"
+      },
+      {
+        "line": 340,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 371,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 375,
+        "text": "RemeshQ.insert(priority_end, coord);"
+      },
+      {
+        "line": 421,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 425,
+        "text": "RemeshQ.insert(screen_ray_end, coord);"
+      },
+      {
+        "line": 447,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 453,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 461,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 462,
+        "text": "NoteColumnRemove(coord);"
+      },
+      {
+        "line": 469,
+        "text": "FirstMeshQ.clear();"
+      },
+      {
+        "line": 470,
+        "text": "RemeshQ.clear();"
+      },
+      {
+        "line": 478,
+        "text": "EnqueueFrameByCoord.clear();"
+      },
+      {
+        "line": 504,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 509,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 514,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 515,
+        "text": "NoteColumnRemove(coord);"
+      }
+    ],
+    "no_new_admission_during_prune": "Prune may retire only the existing absent-source obligation under original policy. It cannot mint work, fake current geometry, set Ready or waive a protected/newer S4 owner."
+  },
+  "cases": [
+    "257 and 4096 FirstMesh and priority remesh, constant ingress, rotation interleaved with distance and maintenance",
+    "early threshold, promotion, copy, lane change, coalescing, retirement and reset",
+    "old in-focus behind rays, priority tail update, same-frame head retained",
+    "D03 controls and memory",
+    "Assert target not first after distance ordering immediately before every age pass"
+  ],
+  "scope": "V07 D04 R4 large lane age promotion. Preserve exact small order. Measure candidate consideration and simulated service, not native dispatch.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_mesh_service_test",
+      "chunk_dirty_storage_source_test",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(world_mesh_service_test|chunk_dirty_storage_source_test|mesh_ghost_prune_bound_test|mesh_dirty_handoff_test|stale_mesh_dirty_handoff_test)$",
+      "--no-tests=error",
+      "--output-on-failure"
+    ],
+    [
+      "build/desktop-msvc/Release/chunk_dirty_storage_source_test.exe",
+      "build\\desktop-msvc\\s6-v07-d04-age\\final.json"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--dirty-deferred",
+      "build\\desktop-msvc\\s6-v07-d04-age\\deferred.json"
+    ],
+    [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--dirty-backing",
+      "0",
+      "build\\desktop-msvc\\s6-v07-d04-age\\backing.json"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_mesh_service_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(world_mesh_service_test|chunk_dirty_storage_source_test|mesh_ghost_prune_bound_test|mesh_dirty_handoff_test|stale_mesh_dirty_handoff_test)$",
+      "--no-tests=error",
+      "--output-on-failure"
+    ]
+  ],
+  "timeout": [
+    1200,
+    240,
+    120,
+    1800,
+    120,
+    120,
+    900,
+    240
+  ],
+  "expected": "At most 256 rotating plus front/tail probes per large lane call. Only overdue in-focus owners may pass existing head, never overtake exact screen-ray remesh. Within ceil(N/256) invocations sole eligible old in-focus candidate reaches first usable position despite arrivals and ordering. 5 CTest and storage pass.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age",
+  "logs": [
+    "build.log",
+    "ctest.log",
+    "final.log",
+    "owners.log",
+    "deferred.log",
+    "backing.log",
+    "isolated-build.log",
+    "isolated-ctest.log"
+  ]
+}

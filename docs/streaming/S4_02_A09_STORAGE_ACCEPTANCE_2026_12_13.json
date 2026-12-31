@@ -1,0 +1,148 @@
+{
+  "status": "PASS_A09_STORAGE_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STORAGE_2026_12_13.json",
+    "sha256": "3f8a898a15a5f216fb022cba80bf155eae7a82027f86f658d76f6e108ccd8510",
+    "bytes": 5278
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_storage.py",
+    "sha256": "e478b9339cd7e17249320f74ebebd89c7783212e8a6b664bb37018d2f30343e0",
+    "bytes": 7273
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\verification.json",
+    "sha256": "b7867928727001ecded636e67d9b05b3e6e65ac6511d141768a4d0b0419949c7",
+    "bytes": 10134
+  },
+  "result": {
+    "phases": [
+      {
+        "mode": 0,
+        "per_worker": {
+          "builds": 1,
+          "engine": 16567,
+          "flags": 1,
+          "merge": 8247,
+          "names": 12367,
+          "pipeline": 7648,
+          "publication": 8247,
+          "replaced": false,
+          "retired": true
+        },
+        "workers": 4,
+        "additional_storage": 146328,
+        "prior_allocator_rows": 2320,
+        "combined_named_heap": 148648
+      },
+      {
+        "mode": 1,
+        "per_worker": {
+          "builds": 2,
+          "engine": 16567,
+          "flags": 2,
+          "merge": 0,
+          "names": 8295,
+          "pipeline": 7648,
+          "publication": 8247,
+          "replaced": true,
+          "retired": true
+        },
+        "workers": 4,
+        "additional_storage": 130040,
+        "prior_allocator_rows": 2320,
+        "combined_named_heap": 132360
+      },
+      {
+        "mode": 2,
+        "per_worker": {
+          "builds": 3,
+          "engine": 24375,
+          "flags": 3,
+          "merge": 16055,
+          "names": 28541,
+          "pipeline": 7648,
+          "publication": 16055,
+          "replaced": true,
+          "retired": true
+        },
+        "workers": 4,
+        "additional_storage": 242256,
+        "prior_allocator_rows": 2320,
+        "combined_named_heap": 244576
+      }
+    ],
+    "source": "6451f53e20a87e2d6667f2c65a2e8ae6abe0c5b74a1931833806ec3908da0d8c",
+    "times": {
+      "units": 20.622815299982904,
+      "pipeline-storage": 0.015173899999354035,
+      "name-storage": 0.013712899992242455,
+      "engine-tls": 0.01490800001192838,
+      "worker-threads": 0.01270039999508299,
+      "worker-storage": 0.017175299988593906,
+      "returned-controls": 0.008378900005482137,
+      "desktop": 64.46775670000352
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "40448c16fcc3b2074e2d47ded54d84d32e94d4d4d879366558dcdda1380eb304",
+      "bytes": 22505984
+    },
+    "pipeline_variants": 12,
+    "refusals": [
+      110,
+      3,
+      10
+    ],
+    "name_steps": 156,
+    "engine_checks": 8,
+    "exit_live": [
+      0,
+      0
+    ]
+  },
+  "criteria": [
+    "W10 retained source layout and requests, real pipeline replacement via seed change on all generation workers, one rebuild per mode, scratch metadata allocator already in W05-W09, inline parents W03 counted once.",
+    "W11 fresh, long, short and replacement merge names, actual cache insertion with known typed source, caller histories, exact bounds and thread exit.",
+    "W12 actual engine TLS controls, explicit fixture-only publication string and shared light capture ownership on the same worker cohort, no GL. All previous captures expire on replacement and final ones on join, no ownership by snapshots.",
+    "Reconcile stable post-task packets with worker identity and independent sums, three modes commit/cancel/quota retry. Missing participants, stale epochs, duplicate alias, closed phase rejected or deduplicated. Unmodified default cohort and returned controls regression."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_STORAGE"
+  },
+  "next_action": "S4.02 -> A09 W13-W15. Map live world, generator and callback aliases to A04 and application operations. Keep escaped owners and transient replacement candidates separate. Reuse W01-W12 within the registered and exercised domains, no extrapolated full process counts. Keep W16-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\postcommit-witness.json",
+    "sha256": "0b6ec969cde7030cf2ae8a4269310e25111e1eb072aecd9cba1a4b3558586c0d",
+    "bytes": 2844
+  },
+  "A09_complete": false,
+  "scope": "Isolated desktop Release generation workers. Nonempty name, mesh and light inputs exercised by test only. No assertion that production generation jobs perform render work. Other threads, platform and total process separate.",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\CatalogWorkerRetirementTest.cpp",
+    "sha256": "c50a80dfa4f4892dbdc6b0937b7e7bd5eb31acdbb261506fe20b920c2298854a",
+    "bytes": 56064
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\release-provenance.json",
+    "sha256": "bc2ab3a126d2d7a3c4f9e2a10947f81a9637f6c85341973bbd05f48a06c589f1",
+    "bytes": 362545
+  },
+  "bridge": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\AllocatorWorkerThreadFixture.h",
+    "sha256": "b31e6dea978516058d1e89630b1bb0d3647aedef85ad346eb63e0346c78f20df",
+    "bytes": 24831
+  },
+  "cmake": {
+    "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+    "sha256": "e6b00b9e41a51c3d9d2bfb49e141b07e1d80c1d09f1fc4f4eaad7c61cd33bf09",
+    "bytes": 197147
+  },
+  "link_retry": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\link-addendum.json",
+    "sha256": "0d2b0254b7f5a33dea228af36a79e65e18abadbadd6c49e5bdac24552db39f88",
+    "bytes": 793
+  },
+  "limits": "Four real generation workers with synthetic name, CPU capture and publication text after task completion. Additional storage excludes previously covered metadata allocator and inline parents. Weak capture witnesses check payload retirement, not final weak control release. Separate name and engine fixtures verify thread exit live bytes zero. No GL, native route or all-thread process total claim."
+}

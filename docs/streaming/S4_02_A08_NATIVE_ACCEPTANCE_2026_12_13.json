@@ -1,0 +1,85 @@
+{
+  "status": "PASS_A08_NATIVE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_NATIVE_2026_12_13.json",
+    "sha256": "5ee03aa12403c3283840802a66539fc9e3a3aa234b18ff1518278bba5b35eaa8",
+    "bytes": 3325
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\verification.json",
+    "sha256": "95d5033f3de51f9953c10658cb2a6f3e6114203034bfc7eddcab901cc2a2abaf",
+    "bytes": 3591
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a08_native.py",
+    "sha256": "421e325f2634781cf84ef14e527551c04bb49203e28c3b0e2eb0c59e6276c455",
+    "bytes": 5576
+  },
+  "result": {
+    "times": {
+      "desktop": 26.302130600000964,
+      "lease": 50.358091500005685
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "5be0e9cd9ae56baf6348369d1320dafaf35b5cf451ef2143b37275d7e297a1e3",
+      "bytes": 22096896
+    },
+    "source": "c7bcc9349d8f5ce6bc647d0c3d670fb0b056882db8938c7e185559ee7694265f",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "drain_ticks": [
+      2,
+      2
+    ],
+    "face_successors": 3,
+    "seed": {
+      "actual_seed_completed": true,
+      "after_expected_duplicates": 12,
+      "after_upper_controls": 14,
+      "fluid_frontier_depth": 12,
+      "section_depths": [
+        6,
+        12
+      ],
+      "shore_coalesced": true,
+      "signed_sections": true
+    },
+    "pressure": {
+      "accepted": true,
+      "held_while_full": true,
+      "initial_drops": 0,
+      "no_new_columns": true,
+      "peak_depth": 3,
+      "queue_cap": 3,
+      "reached": 49,
+      "receivers": 49,
+      "save_owner": true,
+      "seed_frames": 115,
+      "seed_receipts": 1,
+      "seed_retired": true
+    },
+    "expected_fixed_order_control": false
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\postcommit-witness.json",
+    "sha256": "764b89080fafb652ffa8914d1a5cded2b9066fb29d63263ea61dd968d0c00f2e",
+    "bytes": 3302
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A08_NATIVE"
+  },
+  "next_action": "S4.02 -> A08. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "Release startup via engine_smoke_run and flight simulator on an isolated copy. Q11 and Q12 gates passed. Smoke remains UNTESTED for the five omitted groups recorded in result. The fixed-order comparison correctly misses simultaneous progress.",
+    "This verifies actual transitions after the queue change. Combined storage and saturation remain open."
+  ],
+  "A08_complete": false
+}

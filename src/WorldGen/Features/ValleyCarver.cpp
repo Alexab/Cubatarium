@@ -1,10 +1,12 @@
 #include "WorldGen/Features/ValleyCarver.h"
+#include "Core/Memory/GenerationAllocator.h"
 #include "WorldGen/Features/RiverField.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
 #include "WorldGen/Sampling/TerrainClimateMapper.h"
 #include "WorldGen/Core/Noise.h"
 #include "WorldGen/Core/WorldGenContext.h"
+#include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Sampling/ClimateSampler.h"
 #include <algorithm>
 #include <cmath>
@@ -13,6 +15,31 @@
 
 namespace cutum
 {
+
+ValleyParams BuildValleyParams(const PackValleysConfig &pack,
+                               int worldgenProfileVersion)
+{
+  ValleyParams params;
+  if (pack.Loaded)
+  {
+    params.enabled = pack.Enabled;
+    params.maxDepth = pack.MaxDepth;
+    params.widthSigma = pack.WidthSigma;
+    params.aquaticDepthScale = pack.AquaticDepthScale;
+    params.riverNoiseScale = pack.RiverNoiseScale;
+    params.fillWater = pack.FillWater;
+    params.waterMinStrength = pack.WaterMinStrength;
+    params.waterMinMoisture = pack.WaterMinMoisture;
+    params.waterSurfaceDepth = pack.WaterSurfaceDepth;
+    params.maxWaterElevationAboveSea = pack.WaterMaxElevationAboveSea;
+  }
+  if (worldgenProfileVersion >= 3)
+  {
+    params.lowlandOnly = true;
+    params.warpBlocks = 36.0f;
+  }
+  return params;
+}
 
 namespace
 {
@@ -214,7 +241,7 @@ void CarveChunkValleys(WorldGenContext &ctx, int base_x, int base_z,
   // the 3-block fade reach so each height is evaluated once.
   constexpr int kReach = 3;
   constexpr int kSpan = CHUNK_SIZE + 2 * kReach;
-  std::vector<int> surface_cache(static_cast<size_t>(kSpan) * kSpan,
+  GenerationVector<int> surface_cache(static_cast<size_t>(kSpan) * kSpan,
                                  std::numeric_limits<int>::min());
   const ValleySurfaceYCallback cached_surface_y =
       get_surface_y

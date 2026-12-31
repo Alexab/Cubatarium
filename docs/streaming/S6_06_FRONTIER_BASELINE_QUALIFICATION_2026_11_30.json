@@ -1,0 +1,451 @@
+{
+  "accepted": true,
+  "authority": {
+    "bytes": 4375,
+    "path": "docs/streaming/S6_06_FRONTIER_BASELINE_CAPTURE_CONTRACT_2026_11_30.json",
+    "sha256": "a58fa57806baba0a54b118e67c1ebef50025b97ce70569176629e11408ca6348"
+  },
+  "current_qualified_archive": {
+    "actual": {
+      "component_status": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "performance": "UNTESTED",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED"
+      },
+      "diagnostic_identity": {
+        "environment": {
+          "CUBATARIUM_RELIGHT_AUDIT": "1",
+          "CUBA_FIXED_TIME": "0.25",
+          "CUBA_FLIGHT_CAPTURE_DIR": "<archive capture directory>",
+          "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": "0",
+          "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
+          "CUBA_VISUAL_BLACK_TRACE": "1",
+          "CUBA_VISUAL_BLACK_TRACE_DENSE_PIXELS": "1",
+          "CUBA_VISUAL_BLACK_TRACE_FOCUS_PROBES": "1",
+          "CUBA_VISUAL_BLACK_TRACE_PIXEL_ON_SCREEN_RAY": "1",
+          "CUBA_WARM_PROTOCOL": "persisted_World_261_verified_clone_runtime_load_terrain_no_OS_cache_flush_initial5s_warm_period_stamp_v1",
+          "CUBA_WORLD_COLUMN_SOURCE_TRACE": "1"
+        },
+        "frame_perf_enabled": true,
+        "host_resource_sampling_enabled": true,
+        "perf_schema": "perf_jsonl.v2",
+        "period_warmup_protocol": "persisted_World_261_verified_clone_runtime_load_terrain_no_OS_cache_flush_initial5s_warm_period_stamp_v1",
+        "period_warmup_stamp": true
+      },
+      "inspection": {
+        "join_strength": "request_readback_frame_pose_png",
+        "reason": "inspection_views_joined_to_png",
+        "requested": 24,
+        "verified": 24
+      },
+      "process": {
+        "actual_normal_shutdown_requested": false,
+        "application_exit_code": 0,
+        "hang_killed": false,
+        "pid": 25716,
+        "process_rc": 0,
+        "route_scope_wrapper_status": "UNTESTED",
+        "run_outcome": "success",
+        "scope_wrapper_exit": 1
+      },
+      "release": {
+        "exe_sha256": "f55b94bb64b1103c7a2d6966dbb5631c0afcf7c5cbcccec2bdc833f761b4a1c4",
+        "provenance_sha256": "3dc626c692a5c53c6d2b39e6c080d66935f23caeacdd54f6815ca903a6294045",
+        "source_git_sha": "003c9ce33e5328097bac232c8d8dbb48b3180dba",
+        "source_snapshot_sha256": "dd5f9dcbac5c71c38d11b94935217a4350fe393ed24254a7a88d4406e0991ae8"
+      },
+      "renderer": {
+        "backend": "desktop-gl",
+        "backend_cull_mode": "gpu_frustum",
+        "backend_lighting_mode": "gpu_full",
+        "backend_mesher_mode": "gpu_greedy",
+        "backend_store_mode": "mdi_vertex_pool",
+        "gl_capabilities": {
+          "gl_version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+          "has_compute": 1,
+          "has_ssbo": 1
+        },
+        "gpu_driver": "AMD Radeon (TM) Graphics",
+        "manifest_resolution": "1280x720"
+      },
+      "route": {
+        "active_elapsed_sec": 241.886,
+        "chunks_traveled_cheb": 11,
+        "declared_requested_options": {
+          "fly_seconds": 300,
+          "idle_seconds": 5,
+          "minimum_chunks": 8,
+          "pitch": -25,
+          "process_timeout": 600,
+          "render_distance": 4,
+          "stop_seconds": 20,
+          "yaw": 180
+        },
+        "diagnostic_relocations_after_start": 0,
+        "end_focus": [
+          -10,
+          3
+        ],
+        "ingame_frames": 1523,
+        "ordered_path": {
+          "cave_containment": false,
+          "excursion_blocks": 175.628,
+          "reason": "ordered_route_path_observed",
+          "samples": 240,
+          "schema": "engine-route-path-evidence.v1",
+          "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+          "status": "PASS",
+          "waypoints": [
+            {
+              "position": [
+                21.533,
+                74.2208,
+                51.1984
+              ],
+              "time": 6.09635,
+              "waypoint": 0
+            },
+            {
+              "position": [
+                -154.095,
+                74.4207,
+                51.1984
+              ],
+              "time": 110.953,
+              "waypoint": 1
+            }
+          ]
+        },
+        "resolution": [
+          1280,
+          720
+        ],
+        "rider_carry_assignments_after_start": 0,
+        "start_focus": [
+          1,
+          3
+        ],
+        "strict_no_relocation": true,
+        "teleport_cruise": false,
+        "wall_elapsed_sec": 241.886,
+        "world": "EngineSmoke_51f1090b4f5c416bbdd07de38e668535"
+      },
+      "sampler": {
+        "available": true,
+        "disabled_by_user": false,
+        "process_pid": 25716,
+        "sample_count": 238,
+        "sample_interval_sec": 1.0,
+        "schema": "flight-runtime-resources.v1",
+        "timed_out": false
+      },
+      "startup_and_cache": {
+        "cache_mode": "warm",
+        "chunk_files_read": 0,
+        "chunk_files_seen": 0,
+        "end_focus": [
+          -10,
+          3
+        ],
+        "generation_columns_completed": 0,
+        "generation_columns_total": 0,
+        "info_log_shards": [
+          "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-201041.25716",
+          "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-201223.25716",
+          "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-201233.25716",
+          "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-201302.25716",
+          "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-201352.25716",
+          "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-201423.25716",
+          "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-201439.25716"
+        ],
+        "requested_world": "EngineSmoke_51f1090b4f5c416bbdd07de38e668535",
+        "runtime_world": "EngineSmoke_51f1090b4f5c416bbdd07de38e668535",
+        "runtime_world_matches_requested": true,
+        "spatial_columns_loaded": 121,
+        "spatial_columns_total": 121,
+        "start_focus": [
+          1,
+          3
+        ],
+        "startup_disk_reads_completed": 109,
+        "startup_operation": "load",
+        "startup_operation_ms": 80357.1115,
+        "storage_mode": "saved_world_terrain_loaded",
+        "voxels_from_files": 0
+      }
+    },
+    "archive": "build/desktop-msvc/s6-frontier-baseline-r1/native-r3",
+    "baseline_observation": {
+      "metric": "fly_only_wall_ms_med",
+      "steady_periods": 67,
+      "wall_ms": 216.2255
+    },
+    "first_verdict": {
+      "path": "build/desktop-msvc/s6-frontier-baseline-r1/baseline-third-verdict-r3.json",
+      "sha256": "6503ae7d2384ef951ad6d5f3369aab9ef285d8814967ec53c0b9538ef9a93abe",
+      "size_bytes": 621
+    },
+    "frozen_setup_and_launch": {
+      "archive": "build/desktop-msvc/s6-frontier-baseline-r1/native-r3",
+      "bounded_setup_correction": {
+        "cleanup": "Use a private non-CUBA CODEX_FRONTIER_BASELINE_R3_HOST variable. Delete it with Remove-Item when initially absent and restore its exact value when initially present. Remove the previous known inert R2 key. Verify cleanup before emitting readiness.",
+        "copied_identity_evidence": "build/desktop-msvc/s6-frontier-baseline-r1/diagnostic-mismatch-offline-r2.json",
+        "inherited_profile": "Check inherited forwarded CUBA/CUBATARIUM keys against the same diagnostic context after the existing smoke wrapper removals. Unknown forwarded keys are refused before native launch.",
+        "previous_run": "R2 original FAIL/predeclared_diagnostic_mismatch. Exactly one empty inherited CUBA_FRONTIER_BASELINE_R2_HOST entry from Python metadata transport cleanup.",
+        "scope": "Preflight-only transport and inherited-identity check, plus refreshing the actual same-source Release provenance at the repository checkpoint."
+      },
+      "capture_id": "5856464c33a845c6be900a8fc19d490f",
+      "completion_evidence": "Wait for the parent-owned process to finish. Independently rerun tools/engine_frontier_baseline_capture.py verify_capture on the sealed archive, compare to the first verdict and read actual ordered route, process, provenance, sampler, startup and diagnostic records. Retain hashes and final preservation separately.",
+      "exact_launch_argv": [
+        "build/desktop-msvc/s6-frontier-baseline-r1/sampler/venv/Scripts/python.exe",
+        "-B",
+        "tools/engine_frontier_baseline_capture.py",
+        "--freeze",
+        "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+        "--context",
+        "build/desktop-msvc/s6-frontier-baseline-r1/baseline-context-r1.json",
+        "--artifacts",
+        "build/desktop-msvc/s6-frontier-baseline-r1/native-r3",
+        "--output",
+        "build/desktop-msvc/s6-frontier-baseline-r1/baseline-third-verdict-r3.json"
+      ],
+      "first_verdict_path": "build/desktop-msvc/s6-frontier-baseline-r1/baseline-third-verdict-r3.json",
+      "installed_and_retained_release_record": {
+        "bytes": 323461,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/release-provenance-r3.json",
+        "sha256": "3dc626c692a5c53c6d2b39e6c080d66935f23caeacdd54f6815ca903a6294045"
+      },
+      "offline_preflight_controls": {
+        "bytes": 3803,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/preflight-controls-r3.json",
+        "sha256": "8e46d3e49861d5ecfea3b39e6941a8b313c78db53ae2e672b80818783a562477"
+      },
+      "preflight_log": {
+        "bytes": 1976,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/preflight-pass-r3.log",
+        "sha256": "e641d760b347608ab07c4d09709ed3d18f83f40e9f861da395e221a0ee896df4"
+      },
+      "preregistration": {
+        "bytes": 8784,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/preregistration-r3.json",
+        "sha256": "8246fdf30ed246ca277d3e6c1b913d3e9f2a8ded522154721cb635df88823340"
+      },
+      "released_idle_worker_nodes": {
+        "bytes": 2525,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/idle-build-node-shutdown-r3.json",
+        "sha256": "0bf4a62f732cb4911d85a63d559276a503c28718557ed5bb88f7811abd227dbc"
+      },
+      "retained_release_executable": {
+        "bytes": 20827648,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/verified-Cubatarium-r3.exe",
+        "sha256": "f55b94bb64b1103c7a2d6966dbb5631c0afcf7c5cbcccec2bdc833f761b4a1c4"
+      },
+      "sealed_prelaunch": {
+        "bytes": 3005,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/native-r3-prelaunch.json",
+        "sha256": "9a219f04ddd3ce8eb098f2b5ff9d50a902b144e31513834c7267fbe4756011f8"
+      }
+    },
+    "independent_verification": {
+      "path": "build/desktop-msvc/s6-frontier-baseline-r1/baseline-independent-verification-r3.json",
+      "sha256": "25636a1bd4e1edb44c3ce5127b43fc6dea6f3b1629cc1b7c1ef119c254d806c6",
+      "size_bytes": 10895
+    },
+    "qualified_prelaunch_context": {
+      "path": "build/desktop-msvc/s6-frontier-baseline-r1/native-r3/baseline-context.json",
+      "sha256": "9a219f04ddd3ce8eb098f2b5ff9d50a902b144e31513834c7267fbe4756011f8",
+      "size_bytes": 3005
+    },
+    "qualified_receipt": {
+      "path": "build/desktop-msvc/s6-frontier-baseline-r1/native-r3/performance-run.json",
+      "sha256": "229a752563f5e9f9b1e21a320d78472afcb66a38b6339dd7624846fbea366672",
+      "size_bytes": 2283
+    },
+    "runtime_qualification": "PASS_BASELINE_ARCHIVE_ONLY",
+    "scope": "predeclared-context baseline archive qualification only"
+  },
+  "earlier_runs": [
+    {
+      "case": "R1",
+      "offline_startup_only": {
+        "bytes": 5645,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/cache-rollover-fix/offline-startup-replay-r2.json",
+        "sha256": "a1fce978f7f6a3b479bdc56d7c9d40f6c5dfb41ddc53d5968416f15395516fbb"
+      },
+      "reason": "missing_runtime_cache_mode",
+      "receipt": {
+        "bytes": 2282,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/native-r1/performance-run.json",
+        "sha256": "a317dd30e4f334d33d8a12a7c16ebc563a072329509427f5f8ee5864377d7760"
+      },
+      "restoration": {
+        "bytes": 678,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/final-restoration-r1.json",
+        "sha256": "c5ca6c559e319fc32deb9fa2535b87c6b930c97ac9d524a8b878acab360c3237"
+      },
+      "scope": "The earlier runner opened only the newest INFO file. The startup rows were in the first same-PID file. The strict offline replay also joins 109 completed saved-terrain requests to their startup admissions. The original qualification remains UNTESTED.",
+      "status": "UNTESTED",
+      "verdict": {
+        "bytes": 398,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/baseline-first-verdict-r1.json",
+        "sha256": "5864fb6b3bdebdccc5feef5d3033a47fa25aadd75db28df09156058079396b49"
+      }
+    },
+    {
+      "case": "R2",
+      "offline_diagnostic_copy_only": {
+        "bytes": 5656,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/diagnostic-mismatch-offline-r2.json",
+        "sha256": "58ad040208e5702094bcf4e584f4443af6bec8a0425c991a499c25e9b529a3da"
+      },
+      "reason": "predeclared_diagnostic_mismatch",
+      "receipt": {
+        "bytes": 2283,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/native-r2/performance-run.json",
+        "sha256": "a3fbcc564de7cbc592563634001c9e75cdb74f59ae69ebf5c92e79c59ca986a1"
+      },
+      "restoration": {
+        "bytes": 771,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/final-restoration-r2.json",
+        "sha256": "c652319f921d71b6d19778d55d77f655da827e3f1cd7ef960261548a6dbcc19a"
+      },
+      "scope": "The actual collector reported warm from 109 startup reads. One empty inherited CUBA_FRONTIER_BASELINE_R2_HOST key from preflight cleanup reached the recorded diagnostics. Removing it only on a copied route reproduces the exact expected identity. The strict original FAIL remains preserved.",
+      "status": "FAIL",
+      "verdict": {
+        "bytes": 399,
+        "path": "build/desktop-msvc/s6-frontier-baseline-r1/baseline-second-verdict-r2.json",
+        "sha256": "4ffb8c88300b67392ce6fcdad4a6d0e52b3ef926012d4edab3ee1e0bae401cde"
+      }
+    }
+  ],
+  "explicit_open": {
+    "candidate_comparison": "OPEN",
+    "candidate_numeric_approval": "PENDING_USER",
+    "full_S0_S6_complete": false,
+    "full_S6_06": "OPEN",
+    "full_frame_startup_memory_queue_matrix": "OPEN",
+    "matrix_performance_component": "UNTESTED",
+    "maximum_baseline_ratio": null,
+    "maximum_ms": null,
+    "minimum_steady_periods": null
+  },
+  "independent_historical_inputs": {
+    "cache_protocol": "Persisted byte-identical World_261 seed3940561794; new isolated clone and fixed daytime0.25 every invocation; warm means real saved terrain read, not a claim of OS cache flushing; no CPU build/other native/GL during run;5s early periods warm-stamped; original frontier rd4 route300s budget idle5 stop20 minimum8 timeout600, identical diagnostics/sampler.",
+    "diagnostic_profile": {
+      "environment": {
+        "CUBATARIUM_RELIGHT_AUDIT": "1",
+        "CUBA_FIXED_TIME": "0.25",
+        "CUBA_FLIGHT_CAPTURE_DIR": "<archive capture directory>",
+        "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": "0",
+        "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
+        "CUBA_VISUAL_BLACK_TRACE": "1",
+        "CUBA_VISUAL_BLACK_TRACE_DENSE_PIXELS": "1",
+        "CUBA_VISUAL_BLACK_TRACE_FOCUS_PROBES": "1",
+        "CUBA_VISUAL_BLACK_TRACE_PIXEL_ON_SCREEN_RAY": "1",
+        "CUBA_WARM_PROTOCOL": "persisted_World_261_verified_clone_runtime_load_terrain_no_OS_cache_flush_initial5s_warm_period_stamp_v1",
+        "CUBA_WORLD_COLUMN_SOURCE_TRACE": "1"
+      },
+      "frame_perf_enabled": true,
+      "host_resource_sampling_enabled": true,
+      "perf_schema": "perf_jsonl.v2",
+      "period_warmup_protocol": "persisted_World_261_verified_clone_runtime_load_terrain_no_OS_cache_flush_initial5s_warm_period_stamp_v1",
+      "period_warmup_stamp": true
+    },
+    "frozen_frontier_matrix": {
+      "bytes": 44937,
+      "path": "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+      "sha256": "2ea8550bb82f546f1b69855086f4e095b38ed7ab08958bb65288ba0ecfe984b3"
+    },
+    "host_profile": {
+      "bytes": 327,
+      "path": "build/desktop-msvc/s6-frontier-baseline-r1/host-profile.json",
+      "sha256": "d774655deb08da3777ebdba6ba00993806ac5139793ddf9005f2f3d1344aa817"
+    },
+    "isolated_sampler": {
+      "bytes": 1594,
+      "path": "build/desktop-msvc/s6-frontier-baseline-r1/sampler-current-smoke.json",
+      "sha256": "30309bb380a8e1765c84dba01a0c1fd6f8e7db00618c160097ce5cff1de8a35a"
+    },
+    "original_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "predeclared_context": {
+      "bytes": 2288,
+      "path": "build/desktop-msvc/s6-frontier-baseline-r1/baseline-context-r1.json",
+      "sha256": "a49e657a03627f219f414ed37a11d81f72049ff2e6f9d7a00316640babcc3923"
+    },
+    "route_options": {
+      "fly_seconds": 300,
+      "idle_seconds": 5,
+      "minimum_chunks": 8,
+      "pitch": -25,
+      "process_timeout": 600,
+      "render_distance": 4,
+      "stop_seconds": 20,
+      "yaw": 180
+    },
+    "source_save": "World_261",
+    "source_save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "steady_scope": "fly_only_wall_ms_med",
+    "watchdog_seconds": 600
+  },
+  "prior_pending_artifact": {
+    "path": "build/desktop-msvc/s6-frontier-baseline-r1/baseline-acceptance-draft-r3-pending.json",
+    "sha256": "2a90d4fd3e60310e1d5091e7b48585912cfd510c818f5d530eda5791ee72c50f",
+    "size_bytes": 11185
+  },
+  "schema": "s6.06.frontier-baseline-qualification.v1",
+  "scope": "One actual Windows desktop Release baseline qualification for the predeclared frontier profile.",
+  "source_frozen": {
+    "git_commit": "003c9ce33e5328097bac232c8d8dbb48b3180dba",
+    "inputs_sha256": "dd5f9dcbac5c71c38d11b94935217a4350fe393ed24254a7a88d4406e0991ae8",
+    "log_collector_commit": "8e812c25eb0ff0b234dbd87295eb20180bf8209f",
+    "tool_worktree_sha256": {
+      "tools/a21_run_manifest.py": "850e84840727a439ca18d91da1569c82f38311708797313fe329d6ef712c851d",
+      "tools/engine_build_provenance.py": "67f998be0a1cdc42c10202adccc44bea0535942540aaaee0665e419c42422f2f",
+      "tools/engine_frontier_baseline_capture.py": "6269ff4bb86d1b84ab0bcad37f0e7060fa836caae7644d714ef1b37131ffd281",
+      "tools/engine_frontier_performance.py": "25c1fa5119a6607581ed724214e878c943755c95f2bbf475bab8b5acb77deb56",
+      "tools/engine_smoke_run.py": "24b3aea98c6b87481def0293779321ff8f2c6083010dde882cdd261d7650f526",
+      "tools/flight_sim_analyze.py": "f01ccc60ed155064c50e61b1ddc1f2d58745d118894a1660bcbb9ec7b0fdbdc2",
+      "tools/flight_sim_run.py": "650e311a633e3fc14bd7da305c6671b2c0429aebbf5172bb6c67d2bc979a4c80"
+    }
+  },
+  "status": "PASS_QUALIFIED_BASELINE_ONLY_S6_06_OPEN",
+  "package": "S6.06",
+  "package_status": "OPEN",
+  "root_accepted": true,
+  "independent_verification": {
+    "path": "build/desktop-msvc/s6-frontier-baseline-r1/baseline-independent-verification-r3.json",
+    "size_bytes": 10895,
+    "sha256": "25636a1bd4e1edb44c3ce5127b43fc6dea6f3b1629cc1b7c1ef119c254d806c6"
+  },
+  "final_restoration": {
+    "path": "build/desktop-msvc/s6-frontier-baseline-r1/final-restoration-r3.json",
+    "size_bytes": 1423,
+    "sha256": "be81cd24c06858c23d27f6a28877fd9bc829ac8ab31e3e803ca3e9414a7808a2"
+  },
+  "completed_work_packages": 35,
+  "total_work_packages": 42,
+  "full_S0_S6_complete": false,
+  "current_remaining_source_edges": {
+    "C06_current_instance": {
+      "path": "build/desktop-msvc/s4-c06-current-reconciliation/c06-current-instance-r1.json",
+      "size_bytes": 30122,
+      "sha256": "831cde510511779465a9009184e7f862d9d9f3e776fd6059f57432d66f24026b"
+    },
+    "S6_02_reference_map": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/requirement-reference-map-r1.json",
+      "size_bytes": 32542,
+      "sha256": "1daa3124e669237ea425792495bf1c1261604c692438ac0465e6ad5d75592b31"
+    },
+    "W81_authored_alias_proposal": {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/w81-authored-alias-next-edge-prereg.json",
+      "size_bytes": 11362,
+      "sha256": "48a18a36e2e54e3150ef4643fbcaae93f558225a6a73edd8b2b571f442db7df9"
+    },
+    "scope": "These source-only proposals/maps do not change acceptance or close C05/C06/provider/E12, S6.02 or the final matrix."
+  }
+}

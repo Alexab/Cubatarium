@@ -1,0 +1,121 @@
+{
+  "archived_bot_route_sha256": "b879947441d38d89f944a9be3446085a18fada93bb1db826dd0debc6f832b3de",
+  "archived_prepared_world_sha256": "4a420288076b2c0b35c3beb367167f585c32a9220cce5b4ac56a79fb0c032e5f",
+  "archived_runtime_config_sha256": "438dfcd0b3e16a9b4038518085f7807b0e448bcb65d1d83c0baf5ae3d441fbda",
+  "body_records": [
+    {
+      "carrier": 0,
+      "creature": 0,
+      "flying": false,
+      "id": 17,
+      "instance": 117625122491269153,
+      "item": "raw_meat",
+      "motion": "resting",
+      "position": [
+        26.0,
+        -60.439999999254944,
+        51.0
+      ]
+    },
+    {
+      "carrier": 0,
+      "creature": 0,
+      "flying": false,
+      "id": 18,
+      "instance": 117625122491269154,
+      "item": "raw_meat",
+      "motion": "resting",
+      "position": [
+        -326.0,
+        -60.439999999254944,
+        51.0
+      ]
+    }
+  ],
+  "bot_route_sha256": "b879947441d38d89f944a9be3446085a18fada93bb1db826dd0debc6f832b3de",
+  "exact_bot_route": true,
+  "exact_prepared_world": true,
+  "exact_runtime_config": true,
+  "historical_fixed_day_module_sha256": "7db1a927261294366886907e3d331524f32df5009890d8aa1ab614ce8dad804c",
+  "historical_git_sha": "996a3e223ce960d025f2f7b45dca2810f9808f60",
+  "historical_preparer_sha256": "755e1a3f71df2a6a3c778411e3c995ab34d9d2ba29523a6a2f4df68aa999f633",
+  "model_historical_git_blob_sha256": {
+    "model.bin": "04bc70eedfc1e026ec716b5e7e82e2afcb3abee0254d3c9ed1c36f0a351afea8",
+    "model.gltf": "0a881185ee4ddaf2122f9d4cabb7187e04c9befe91b6cfd44b0e559fd7a26039",
+    "textures/diffuse.png": "cd36d86be14b61d3f02ad52a617557cf4950b27131d1645c74abe3bc6ae6d7f4"
+  },
+  "model_runtime_asset_sha256": {
+    "model.bin": "04bc70eedfc1e026ec716b5e7e82e2afcb3abee0254d3c9ed1c36f0a351afea8",
+    "model.gltf": "0a881185ee4ddaf2122f9d4cabb7187e04c9befe91b6cfd44b0e559fd7a26039",
+    "textures/diffuse.png": "cd36d86be14b61d3f02ad52a617557cf4950b27131d1645c74abe3bc6ae6d7f4"
+  },
+  "prepared_only": true,
+  "prepared_world_sha256": "4a420288076b2c0b35c3beb367167f585c32a9220cce5b4ac56a79fb0c032e5f",
+  "runtime_config_sha256": "438dfcd0b3e16a9b4038518085f7807b0e448bcb65d1d83c0baf5ae3d441fbda",
+  "scene": {
+    "chunk_x_bounds": [
+      -23,
+      3
+    ],
+    "chunks_removed": 382,
+    "chunks_replaced": 81,
+    "expected_eye_in_fluid": false,
+    "expected_max_eye_y": 19,
+    "lighting_fixture": {
+      "material_id": 560,
+      "material_name": "stone",
+      "material_sha256": "c2edb572f187a9b36572e95ebacfc87553f227bd9c057bc5596d3255d69a0f85",
+      "schema": "engine-direct-skylight-fixture.v1",
+      "sky_level": 15
+    },
+    "name": "open-sky-plane",
+    "omitted_internal_air_slices": 0,
+    "plane_bounds": {
+      "floor": -60.5,
+      "z_high": 79.5,
+      "z_low": 31.5
+    },
+    "required_air_light_service": true,
+    "route_rise": 20,
+    "route_yaw": 180.0,
+    "schema": "engine-smoke-fixture.v1",
+    "starting_eye": [
+      22.0,
+      -58.88,
+      51.0
+    ],
+    "visible_world_items": {
+      "available_model_asset": {
+        "file": "model.gltf",
+        "sha256": "0a881185ee4ddaf2122f9d4cabb7187e04c9befe91b6cfd44b0e559fd7a26039"
+      },
+      "instances": [
+        117625122491269153,
+        117625122491269154
+      ],
+      "item": "raw_meat",
+      "minimum_frame_epochs": 3,
+      "positions": [
+        [
+          26.0,
+          -60.439999999254944,
+          51.0
+        ],
+        [
+          -326.0,
+          -60.439999999254944,
+          51.0
+        ]
+      ],
+      "schema": "engine-world-item-field-fixture.v1",
+      "scope": "normal saved loose bodies; CPU sample and actual primitive issue, no final RGB"
+    }
+  },
+  "scene_equals_archived_metadata": true,
+  "schema": "s5.04.modern-pending-reconstruction.v1",
+  "source_world": "bin/worlds/World_261",
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "staged_runtime_config": "isolated-runtime/config.json",
+  "staged_world": "isolated-runtime/worlds/EngineSmoke_S5ModernPendingExact",
+  "untouched_original_shared_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+}

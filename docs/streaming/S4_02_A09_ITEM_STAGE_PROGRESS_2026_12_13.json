@@ -1,0 +1,99 @@
+{
+  "status": "PASS_ITEM_UPLOAD_STAGING_ONLY_DETACHED_HOLDERS_OPEN",
+  "contracts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_2026_12_13.json",
+      "sha256": "aff0e6ade7e9cef82c0adfc63e2f81cd692740b9a7b9f34e011be81e0caaccc3",
+      "bytes": 1323
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_R2_2026_12_13.json",
+      "sha256": "07e54ab56b73a18a71d1ff63485a05a5cb2446570a015910d256a7936a736fcb",
+      "bytes": 1656
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_R3_2026_12_13.json",
+      "sha256": "e299507a9bbc1ac323e7aa3021c924800d74eead148dccad7c067aa59f0bf8e7",
+      "bytes": 2236
+    }
+  ],
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemSurfaceUpload.h",
+      "sha256": "b0b322cfed9360f2de9fb99808e1cec875643d3b2346de92ae43e4c8bd6f217b",
+      "bytes": 2482
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemSurfaceRenderer.cpp",
+      "sha256": "0c0ecefd4c9e3fdb8bbb0899ab8b78de752bc180b2a72edeaedf1db1cb46c495",
+      "bytes": 13647
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureItemIconStorageFixture.h",
+      "sha256": "c68b98f424c97c3ec6a64c829bddb90d53736ea4bcadc867df92cf466375f24d",
+      "bytes": 21707
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-stage-r3\\first.json",
+      "sha256": "8b2235eba50e0d3d90063552397023d766814ae4edddff9c2e5f0b6833387dc5",
+      "bytes": 119230
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-stage-r3\\repeat.json",
+      "sha256": "a20b2333e6dc9c62798796a6144d9525fc787c7f98642b952fd9456f332214b3",
+      "bytes": 119230
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-stage-r3\\first.log",
+      "sha256": "18f28737343d7d231f6a0c8b8cc844b88f9558c38905b8594d31136fe890cf55",
+      "bytes": 82760
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-stage-r3\\repeat.log",
+      "sha256": "c02eb1d5c78a537dca7b8494ba7eb177517dc3328ed043bb5e799787a6e27335",
+      "bytes": 82772
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-stage-r3\\test-build.log",
+      "sha256": "cda9302d6564c7c2c02fe1a9fa85e6233b4ab9c8dcddbfac180bbb16963550fe",
+      "bytes": 16263
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-stage-r3\\build.log",
+      "sha256": "4d5fe796f099dbf5e68e151ff38b597a25c39c786c2fa5250897616385b37dbb",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-stage-r3\\release-provenance.json",
+      "sha256": "13c45b53707ded156c533acf203b71d300413634aaacf39ebf155053c0c70003",
+      "bytes": 363806
+    }
+  ],
+  "result": [
+    {
+      "index_request": 2352,
+      "indices": 2352,
+      "offsets": 32,
+      "order_verified": true,
+      "refusal_retries": 3,
+      "verified_peak": 11079,
+      "vertex_request": 11047,
+      "vertices": 11008
+    },
+    {
+      "index_request": 2352,
+      "indices": 2352,
+      "offsets": 32,
+      "order_verified": true,
+      "refusal_retries": 3,
+      "verified_peak": 11079,
+      "vertex_request": 11047,
+      "vertices": 11008
+    }
+  ],
+  "scope": "MSVC Release request bytes for three staging allocations. Real GL upload sizes and refusal cleanup. No map node, shared model, driver, runtime allocator or simultaneous renderer claim. R1/R2 raw-payload comparison failed to include MSVC alignment.",
+  "next_action": "S4.02 A09 P_ENGINE address retained item geometry across source revision changes including simultaneous renderer owners. Keep visual loader temporaries, W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "A09_complete": false
+}

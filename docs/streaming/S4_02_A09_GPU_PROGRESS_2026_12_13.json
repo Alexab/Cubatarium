@@ -1,0 +1,204 @@
+{
+  "status": "W58_RETIREMENT_FAIL_W59_W60_MIP_AND_W79_SCOPED_PASS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GPU_2026_12_13.json",
+    "sha256": "b2e5e3594fe2f69238bf90482fa7aed901dc340ba9f71a54bf77990405902628",
+    "bytes": 3099
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_gpu.py",
+    "sha256": "3829404005f667e78ab6d0a79e31932fecaa167d4c198c40699be0ffad97b2bd",
+    "bytes": 4480
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\join.json",
+    "sha256": "6e549dd4371b612d10c72720924c01f31844de9987c3c5899fea6d3c25147730",
+    "bytes": 1624
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\build-r2.outcome.json",
+      "sha256": "dee102ab22c2e753ae6a299347e0b9360028c95a1a4ac39e9d044a7058374c45",
+      "bytes": 420
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\build.outcome.json",
+      "sha256": "e225e7be6c8dcb83fa55d0b4f502a3a98e54ea19d54423f9af1ef014bbb4c9bc",
+      "bytes": 456
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\join.json",
+      "sha256": "6e549dd4371b612d10c72720924c01f31844de9987c3c5899fea6d3c25147730",
+      "bytes": 1624
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W58-r2.json",
+      "sha256": "414f8354a916a64f004b75ad117879e3df85c0b0e92ea51d7b71f563b00a78fa",
+      "bytes": 16514
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W58-r2.outcome.json",
+      "sha256": "b735067f45cd8ba11796e1f5473dff9801047f631c1f900ced895d0324f3a358",
+      "bytes": 397
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W58.outcome.json",
+      "sha256": "ddf4ae10497d4683d33540220c41c717b5ad92728070be3c6528d9bb327cf173",
+      "bytes": 398
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W59-r2.json",
+      "sha256": "4a17b0b97f370de867d4fa068f660f22548200c0a6c1646f9c5fb53d417e6591",
+      "bytes": 8664
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W59-r2.outcome.json",
+      "sha256": "95de4b855667b4709345694f384b740904bffeeb2a3ef39c9f7ac841acf11e0d",
+      "bytes": 420
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W59.json",
+      "sha256": "4a17b0b97f370de867d4fa068f660f22548200c0a6c1646f9c5fb53d417e6591",
+      "bytes": 8664
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W59.outcome.json",
+      "sha256": "d85273847b09ee41bf3962e1c53f5607bad789d6d8299213c3ae0b87e3c5e09e",
+      "bytes": 392
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W60.json",
+      "sha256": "582a3bca38c2930a3fd0a9a5d5944e70e1833d0ad8d4a8a3385cf144258a7a2b",
+      "bytes": 10046
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W60.outcome.json",
+      "sha256": "769bbe50f0a14613bc1dc0af868227d6e15cc14189ef9b6be30e9dd739af7340",
+      "bytes": 397
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W61.json",
+      "sha256": "c02b63d9e500cc1650c47e98df706aa32f59b22b6e2f84941d1f0441f76dc3fc",
+      "bytes": 3497
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W61.outcome.json",
+      "sha256": "4d6fb13fc79c1d3a7f5a3391e16dbdef655200200cec3b94480b24b8287c87be",
+      "bytes": 394
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W79.json",
+      "sha256": "ba8168903a45150f3195baee26dfb4b1bee0c7d29b1ee4877872a2d4806e5a89",
+      "bytes": 54664
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W79.outcome.json",
+      "sha256": "6ffea19d374989bdd7e3c680ea746f581934376c38bf8554a69cee6130e3d4cb",
+      "bytes": 424
+    }
+  ],
+  "failure_log": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W58-r2.log",
+    "sha256": "5ece18434bae0916d9a9ce804e7731d41b43f494788b1c742d8d9edb05520038",
+    "bytes": 173
+  },
+  "result": {
+    "W58": "FAIL",
+    "threshold": 16777216,
+    "W79": "PASS_FIXTURE_ONLY",
+    "cycles": [
+      "window_current",
+      "texture_live",
+      "texture_deleted",
+      "context_detached",
+      "window_destroyed",
+      "glfw_terminated",
+      "window_current",
+      "texture_live",
+      "texture_deleted",
+      "context_detached",
+      "window_destroyed",
+      "glfw_terminated",
+      "quiet",
+      "exit"
+    ],
+    "observations": [
+      {
+        "key": [
+          0,
+          70932,
+          0,
+          "local"
+        ],
+        "fixture": [
+          0,
+          13381632,
+          153108480,
+          153108480,
+          152838144
+        ],
+        "cycles": [
+          13381632,
+          153108480,
+          153108480,
+          153108480,
+          152846336,
+          152838144,
+          153108480,
+          153108480,
+          153108480,
+          153108480,
+          152846336,
+          152838144,
+          152838144,
+          null
+        ],
+        "second_live_delta": 0
+      },
+      {
+        "key": [
+          0,
+          39030,
+          0,
+          "local"
+        ],
+        "fixture": [
+          0,
+          13381632,
+          153108480,
+          153108480,
+          152838144
+        ],
+        "cycles": [
+          13381632,
+          153108480,
+          153108480,
+          153108480,
+          152846336,
+          152838144,
+          153108480,
+          153108480,
+          153108480,
+          153108480,
+          152846336,
+          152838144,
+          152838144,
+          null
+        ],
+        "second_live_delta": 0
+      }
+    ],
+    "W59": "PASS_FIXTURE_ONLY",
+    "W60": "PASS_FIXTURE_ONLY",
+    "W61": "PASS_MIP_ONLY"
+  },
+  "provider": {
+    "P_ENGINE": "Every required actual source domain/owner is bounded and represented once, including retained predecessors and worker/returned/synchronous/GPU transfers; no mandatory unmodeled source.",
+    "P_GL_RESOURCE": "Actual API/backend path and object lifetime proved, including overlap and retirement. Resource payload is not declared to equal all driver physical allocation.",
+    "P_DRIVER": "Original required internal attribution and lifetime obligations have direct proof; opaque/unattributed quantities remain INCOMPLETE.",
+    "P_MATCHED_TOTALS": "Matched phases and units/lifetimes/aliases are proved; no summing engine requested upper with process commit or WDDM totals. Measurements do not replace missing source/provider upper proof."
+  },
+  "scope": "Only fixtures. Verified GL object deletion, WDDM drop 270336 below 16777216, no further live growth observed in second cycle. Equal readings at separate LUIDs are not summed. Terminal query unavailable. No claim of driver leak, release or global bounds.",
+  "next_action": "S4.02 -> A09 W59-W71. Reuse scoped terrain, images and mip results. Next atlas overlap/rollback and GUI/preview, actor/geometry/effects/compute and capture. W58 retirement FAIL remains with A10 P_DRIVER and matched totals. Before any further experiment map texture -> GL deletion -> context -> driver -> process using W79. No W81 enumeration. Preserve W55-W57 unsupported, W72-W83, motion FAIL, worker gaps, A10-A11, V01-V14 and all stage exits.",
+  "A09_complete": false
+}

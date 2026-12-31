@@ -1,0 +1,108 @@
+{
+  "schema": "cubatarium.s4.02.q01.block_queue_pressure.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q01_L2_BLOCK_QUEUE_PRESSURE_PASS_Q01_L2_OPEN",
+  "scope": "The Release queue controls preserve exact accepted peers after duplicate or soft admission refusal and after lowering capacity on a nonempty queue. A genuine replacement keeps the higher-priority event at the same distance and replaces the newest event within the tied low priority. The prior near-critical admission and replay order remain covered.",
+  "admission_storage": "On a full queue with a positive unchanged hard limit, a genuine admission reuses one heap slot and one deduplication node. Distance, priority and local order select the victim in one linear pass, then the existing heap predicate rebuilds in place. The application may drain an already larger live backlog after reducing its configured limit.",
+  "remaining": "A genuine replacement still ends the evicted queue entry. Prove that its block/material/falling work is either retired with the terrain owner or resumes from bounded current-world state. Native Flat rechecks existing fluid and material controls and Full rechecks normal start/exit. Sustained movement, allocation peaks and remaining S4.02 memory composition stay open. The original plan remains at 23 of 42 packages.",
+  "negative_control": {
+    "old_production_git_blobs": {
+      "src/World/Physics/BlockUpdateQueue.cpp": "9a556d67ef63f3441e1a44bd71832b83c67179c5",
+      "src/World/Physics/BlockUpdateQueue.h": "e1bbc04ff3e4dd3ad618535b8ddc685ce7d949fa"
+    },
+    "fixture_sha256": "aea1cac09ae90e1dfeab67f4d06f978bc938cbb94928c190c64fd8b3fba10f03",
+    "before": {
+      "duplicate_at_capacity": "FAIL",
+      "soft_refusal_at_capacity": "FAIL",
+      "eviction_priority_and_age": "FAIL",
+      "zero_capacity_retains_backlog": "FAIL",
+      "reduced_capacity_retains_backlog": "FAIL"
+    },
+    "after": {
+      "duplicate_at_capacity": "PASS",
+      "soft_refusal_at_capacity": "PASS",
+      "eviction_priority_and_age": "PASS",
+      "zero_capacity_retains_backlog": "PASS",
+      "reduced_capacity_retains_backlog": "PASS"
+    }
+  },
+  "release_tests": [
+    "block_update_queue_purge_test",
+    "block_update_queue_order_test",
+    "physics_budget_guard_test",
+    "deterministic_replay_test",
+    "falling_blocks_stability_test",
+    "material_reaction_rules_test",
+    "fluid_queue_drain_integration_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "disk_fluid_frontier_wake": 4,
+      "disk_fluid_shape_wake": 6,
+      "dense_front_reached": 49,
+      "competing_seeds_retired": true
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "9b612365ca1720319f91f877916a7c607157a44367e3dd39c6c4671e568aaf00",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "0aeecdebb2b405e2c3ef13de23afba2a8fcd0189",
+    "exe_sha256": "ceec86859c761da224f31573116221c4f23da662d8ed4b5c682553324e8c9535"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q01-block-pressure-provenance.json": "9ddedd6a11a05516897492ba9325689dde1f21cc19757d13a3522768ce7fa5bc",
+    "build/desktop-msvc/s4-q01-block-pressure-release.log": "34f9aa00b904f961e42431acc5179b87aa060afdd3d21fd3b906adf101a23f39",
+    "build/desktop-msvc/s4-q01-block-pressure-before-build.log": "94bbbec04df61be204013b547dca07d271429822c580bff71945bf979b72a3a7",
+    "build/desktop-msvc/s4-q01-block-pressure-test-build.log": "715b16c73d4090b62a6543e7c5aacc8c6fd1b66917a8814dcce8bfe6126cd310",
+    "build/desktop-msvc/s4-q01-block-pressure-before-ctest.log": "e5a1ee178f11c6e7a3832c4e372c532a9e501db61c6b5a7272cf1809ba828a90",
+    "build/desktop-msvc/s4-q01-block-pressure-ctest.log": "8da3ecbf4112086674d957d3c1b4702b37b9eac4d0aa403306921b73accaf3c4",
+    "build/desktop-msvc/s4-q01-block-pressure-flat/route.json": "738c36dc850b4acb9ac2ded3cf88e31bf239539181331e617dcf3572e597e6da",
+    "build/desktop-msvc/s4-q01-block-pressure-flat/smoke-verdict.json": "6ca476ca535897e164e2a27054616de5776ddc40180edb3e7b4b44260f8bac86",
+    "build/desktop-msvc/s4-q01-block-pressure-flat/flight_sim_report.json": "f423c3702f0420b929cbac88529b24437c446ffa89a893caf9e7ea0611de3031",
+    "build/desktop-msvc/s4-q01-block-pressure-flat/desktop-normal-shutdown.json": "33e773756bcfa377e8396fc195fbab494b3154c0c9cd2b496fab016989696cb2",
+    "build/desktop-msvc/s4-q01-block-pressure-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-block-pressure-flat/legacy-gates.json": "0739b2bbf921bae667c463f062cc8d6676661d24bac348c67dc1e9ec1309ed69",
+    "build/desktop-msvc/s4-q01-block-pressure-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-block-pressure-flat.log": "bf5461fa223ba2ece5ac0e837e95b94aa6401cd1b2f45b23b69cb34048ef30b7",
+    "build/desktop-msvc/s4-q01-block-pressure-flat/terrain-save-probe/report.json": "e47e6faf46b1148314fed186129ebb0913d460a612ad0f8b22e7cdc7a288fae9",
+    "build/desktop-msvc/s4-q01-block-pressure-full/route.json": "4c9cb252be120840783adfecac2c3ec1d2cafdda07c22a2cbb6beaa0347690f0",
+    "build/desktop-msvc/s4-q01-block-pressure-full/smoke-verdict.json": "bb0f5192b6ee522b626decb2d35295285d7a5f35ed72749fd9536c3e4f48af66",
+    "build/desktop-msvc/s4-q01-block-pressure-full/flight_sim_report.json": "b426680cc12fa06ea613a029fb818814cfe2de3b7ac37dec28aad6dc805d32b4",
+    "build/desktop-msvc/s4-q01-block-pressure-full/desktop-normal-shutdown.json": "c8c94819714d5ea503b28624061666b29dfe3660abe113e9f4a7f3b7f4017363",
+    "build/desktop-msvc/s4-q01-block-pressure-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-block-pressure-full/legacy-gates.json": "ebbb1bfc621ca3756f0e3f3c902b3745f1e59f355dbfab20420994832c6d9beb",
+    "build/desktop-msvc/s4-q01-block-pressure-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-block-pressure-full.log": "fe93e1e0baedd1df6fc0d09a133e8312eb6f231b5bf27864a91035a8ae84dfba"
+  }
+}

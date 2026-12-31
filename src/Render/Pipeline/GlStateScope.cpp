@@ -1,9 +1,22 @@
 #include "Render/Pipeline/GlStateScope.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
+#include <algorithm>
+#include <cmath>
 
 namespace cutum
 {
+
+void SetClampedGlLineWidth(float width)
+{
+  GLfloat range[2] = {1.0f, 1.0f};
+  glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, range);
+  const float minW = (std::isfinite(range[0]) && range[0] > 0.0f) ? range[0] : 1.0f;
+  const float maxW = (std::isfinite(range[1]) && range[1] >= minW) ? range[1] : minW;
+  const float clamped =
+      std::isfinite(width) ? std::clamp(width, minW, maxW) : minW;
+  glLineWidth(clamped);
+}
 
 namespace
 {
@@ -19,7 +32,8 @@ UGlStateScope::UGlStateScope(GlStateMask mask) : Mask(mask)
 {
   if (HasBit(Mask, GlStateBit::ViewportFb))
   {
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &Framebuffer);
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &Framebuffer);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &ReadFramebuffer);
     glGetIntegerv(GL_VIEWPORT, Viewport);
     glGetIntegerv(GL_ACTIVE_TEXTURE, &ActiveTexture);
     glActiveTexture(GL_TEXTURE0);
@@ -64,6 +78,23 @@ UGlStateScope::UGlStateScope(GlStateMask mask) : Mask(mask)
   if (HasBit(Mask, GlStateBit::ColorMask))
   {
     glGetBooleanv(GL_COLOR_WRITEMASK, ColorMask);
+  }
+  if (HasBit(Mask, GlStateBit::BlendFunc))
+  {
+    glGetIntegerv(GL_BLEND_SRC_RGB, &BlendSrcRgb);
+    glGetIntegerv(GL_BLEND_DST_RGB, &BlendDstRgb);
+    glGetIntegerv(GL_BLEND_SRC_ALPHA, &BlendSrcAlpha);
+    glGetIntegerv(GL_BLEND_DST_ALPHA, &BlendDstAlpha);
+  }
+  if (HasBit(Mask, GlStateBit::LineWidth))
+  {
+    glGetFloatv(GL_LINE_WIDTH, &LineWidth);
+  }
+  if (HasBit(Mask, GlStateBit::PolygonOffset))
+  {
+    PolygonOffsetFill = glIsEnabled(GL_POLYGON_OFFSET_FILL);
+    glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &PolygonOffsetFactor);
+    glGetFloatv(GL_POLYGON_OFFSET_UNITS, &PolygonOffsetUnits);
   }
 }
 
@@ -120,6 +151,26 @@ UGlStateScope::~UGlStateScope()
       glDisable(GL_CULL_FACE);
     }
   }
+  if (HasBit(Mask, GlStateBit::PolygonOffset))
+  {
+    glPolygonOffset(PolygonOffsetFactor, PolygonOffsetUnits);
+    if (PolygonOffsetFill)
+    {
+      glEnable(GL_POLYGON_OFFSET_FILL);
+    }
+    else
+    {
+      glDisable(GL_POLYGON_OFFSET_FILL);
+    }
+  }
+  if (HasBit(Mask, GlStateBit::LineWidth))
+  {
+    SetClampedGlLineWidth(LineWidth);
+  }
+  if (HasBit(Mask, GlStateBit::BlendFunc))
+  {
+    glBlendFuncSeparate(BlendSrcRgb, BlendDstRgb, BlendSrcAlpha, BlendDstAlpha);
+  }
   if (HasBit(Mask, GlStateBit::Blend))
   {
     if (Blend)
@@ -133,10 +184,12 @@ UGlStateScope::~UGlStateScope()
   }
   if (HasBit(Mask, GlStateBit::ViewportFb))
   {
-    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(Framebuffer));
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(Framebuffer));
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(ReadFramebuffer));
     glViewport(Viewport[0], Viewport[1], Viewport[2], Viewport[3]);
-    glActiveTexture(static_cast<GLenum>(ActiveTexture));
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(BoundTexture));
+    glActiveTexture(static_cast<GLenum>(ActiveTexture));
     glUseProgram(static_cast<GLuint>(Program));
     glBindVertexArray(static_cast<GLuint>(Vao));
   }

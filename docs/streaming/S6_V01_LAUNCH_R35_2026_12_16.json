@@ -1,0 +1,203 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R34_RESULT_2026_12_16.json",
+    "sha256": "bbec814085136a4eba6a9e99f208e7ed9c983c49d138b46339b51537a5e2cce0",
+    "bytes": 75302
+  },
+  "admission": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R13_RESULT_2026_12_16.json",
+    "sha256": "703df7977f32f9250e26cf352d54d397e3d33e629b969b06b993d9cfd68f6e9a",
+    "bytes": 3480
+  },
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_chain.py",
+      "sha256": "ad160b693629487ce1d0e16735e3b9dfd954f5d173d52eed56a5b71eb76dcb57",
+      "bytes": 7402
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\test_engine_source_chain.py",
+      "sha256": "a28dba13b2157dc2c057f0a0b20785eacd75d4de873b5883c2a987e9e552a15e",
+      "bytes": 4304
+    }
+  ],
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35",
+  "commands": {
+    "source-edit-return": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_653fd326296d470292b820582e3b44f9",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "900.0",
+      "--round-trip",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--observe-bound-light"
+    ],
+    "source-edit-cold-reload": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "$previous.fixture_world",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-cold-reload",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-cold-reload.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "900.0",
+      "--startup-only",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--observe-bound-light"
+    ],
+    "source-removal-return": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "$previous.fixture_world",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "900.0",
+      "--round-trip",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--observe-bound-light"
+    ],
+    "source-removal-cold-reload": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "$previous.fixture_world",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-cold-reload",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-cold-reload.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "900.0",
+      "--startup-only",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--observe-bound-light"
+    ]
+  },
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_source_chain.py",
+      "-v"
+    ]
+  ],
+  "timeout_seconds": 900,
+  "reader_timeout": 240,
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "build_timeout": 2400,
+  "exercise": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_material_chain.py",
+    "--exercise"
+  ],
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_material_chain.py"
+  ],
+  "criteria": [
+    "Keep strict aggregate gate. Material handoff only accepts native runtime, startup, normal shutdown, build, world_actions, exact predecessor and unchanged source, returned fresh cohort and inspection for trips, observation for cold. No FAIL or unknown untested component. Preserve all aggregate statuses.",
+    "Reject wrong digest, pose, cell, world, failed component, exit or missing save. Four GPU profile launches, each 900s. Verify actual backend separately. No forced position or reauthoring, no visual/performance acceptance. Record handoffs even if later phase fails.",
+    "Replay actual receipts with individual incorrect hash, target, save, pose and missing directory. Recompute existing camera and mutating draw references for all applicable phases. Report missing coverage without treating cold observations as edit draws."
+  ],
+  "replay": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_material_replay.py"
+  ],
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json",
+    "sha256": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+    "bytes": 6120
+  }
+}

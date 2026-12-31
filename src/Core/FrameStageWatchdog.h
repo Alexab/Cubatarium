@@ -1,11 +1,14 @@
 #pragma once
 
+#include "Core/Memory/NativeThreadStack.h"
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
 
@@ -22,7 +25,11 @@ class UFrameStageWatchdog
 public:
   ~UFrameStageWatchdog()
   {
-    Stop_.store(true, std::memory_order_release);
+    {
+      std::lock_guard lock(StopMutex_);
+      Stop_ = true;
+    }
+    Wake_.notify_one();
     if (Thread_.joinable())
     {
       Thread_.join();
@@ -144,10 +151,15 @@ private:
 
   void Run()
   {
+    const NativeThreadStackOwner nativeStack(NativeThreadKind::FrameWatchdog);
     int64_t last_reported_stage_start_ns = 0;
-    while (!Stop_.load(std::memory_order_acquire))
+    for (;;)
     {
-      std::this_thread::sleep_for(std::chrono::milliseconds(IntervalMs_));
+      {
+        std::unique_lock lock(StopMutex_);
+        if (Wake_.wait_for(lock, std::chrono::milliseconds(IntervalMs_), [this] { return Stop_; }))
+          return;
+      }
       const uint64_t sequence_before =
           SnapshotSequence_.load(std::memory_order_acquire);
       if ((sequence_before & 1U) != 0)
@@ -196,7 +208,9 @@ private:
   std::atomic<const char *> CurrentStage_{nullptr};
   std::atomic<int64_t> StageStartNs_{0};
   std::atomic<uint64_t> SnapshotSequence_{0};
-  std::atomic<bool> Stop_{false};
+  std::mutex StopMutex_;
+  std::condition_variable Wake_;
+  bool Stop_{false};
   std::thread Thread_;
 };
 

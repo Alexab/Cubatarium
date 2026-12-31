@@ -1,0 +1,152 @@
+{
+  "status": "PASS_C06_J01_COOPERATIVE_SELECTED_RESULT_RECOVERY_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C06/J01",
+  "baseline_head": "45315983c1a151e63002d08221463c99acacc81d",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J01_RECOVERY_CONTRACT_2026_12_12.json",
+    "bytes": 2103,
+    "sha256": "157bd40f421b39784ed44a83de9a0bed45c35d35b31c1a52afb8612190fc3a6d"
+  },
+  "parent_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 5144,
+    "sha256": "d579530c17344d26da4854b134532fd995750aa7e7d8662cb01c762963092bb3"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-recovery-r1\\verification.json",
+    "bytes": 14472,
+    "sha256": "b27f32c2adc8a0eb8999bd89753efe54e7d76239686927ddfaa06063c8374924"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c06_recovery_verify.py",
+    "bytes": 7057,
+    "sha256": "3485d51454e88e02403ef785adee6c7681d765f8a297d597f435a096a2eb1e67"
+  },
+  "source_sha256": "b2a9b847fc0238886de55f4240b4e3a4818b9b8234a23cc08edca2be247d8c27",
+  "verified_references": 46,
+  "reader_mutations_rejected": 18,
+  "baseline": {
+    "C06_complete": false,
+    "cases": [
+      {
+        "actual_refusal": true,
+        "earlier_committed": 0,
+        "expected_retained": 2,
+        "failure_at": 1,
+        "inflight_after": 2,
+        "ordinary_recovery_allocations": 0,
+        "physical_after": 0,
+        "ready_after": 0,
+        "same_result_identities": 0,
+        "same_results_preserved": false
+      },
+      {
+        "actual_refusal": true,
+        "earlier_committed": 1,
+        "expected_retained": 1,
+        "failure_at": 2,
+        "inflight_after": 1,
+        "ordinary_recovery_allocations": 0,
+        "physical_after": 0,
+        "ready_after": 0,
+        "same_result_identities": 0,
+        "same_results_preserved": false
+      }
+    ],
+    "status": "OBSERVED_COOPERATIVE_SELECTED_RESULT_LOSS"
+  },
+  "actual_cases": [
+    {
+      "actual_refusal": true,
+      "earlier_committed": 0,
+      "expected_retained": 2,
+      "failure_at": 1,
+      "inflight_after": 2,
+      "new_successor_inflight": 2,
+      "ordinary_recovery_allocations": 0,
+      "original_leases_retired": true,
+      "physical_after": 2,
+      "ready_after": 2,
+      "same_original_outputs_retry": true,
+      "same_result_identities": 2,
+      "same_results_preserved": true
+    },
+    {
+      "actual_refusal": true,
+      "earlier_committed": 1,
+      "expected_retained": 1,
+      "failure_at": 2,
+      "inflight_after": 1,
+      "new_successor_inflight": 2,
+      "ordinary_recovery_allocations": 0,
+      "original_leases_retired": true,
+      "physical_after": 1,
+      "ready_after": 1,
+      "same_original_outputs_retry": true,
+      "same_result_identities": 1,
+      "same_results_preserved": true
+    }
+  ],
+  "production_delta": [
+    "src/World/Core/WorldCooperativeOps.cpp"
+  ],
+  "original_production_body_restored_exactly": true,
+  "new_fixed_fields": 0,
+  "new_queues": 0,
+  "new_quotas": 0,
+  "new_automatic_cursor_value_bytes": 8,
+  "compiler_stack_frame_or_peak_claimed": false,
+  "fresh_Release_routes": [
+    {
+      "id": "recovery",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-recovery-r1\\recovery\\raw.json",
+        "bytes": 1017,
+        "sha256": "5bb6f87f0f88512a4eb06b0c640a1daa6d855bb8224ce5ca4c32ec858e0d31c2"
+      },
+      "status": "PASS_COOPERATIVE_RESULT_RECOVERY_ONLY_CONTEXT_OPEN"
+    },
+    {
+      "id": "original-worker",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-recovery-r1\\original-worker\\raw.json",
+        "bytes": 1191,
+        "sha256": "d064c28b38a9d0f2ade589538fd9c911b1b267478db1c52e78c8a6b2008b470f"
+      },
+      "status": "PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE"
+    },
+    {
+      "id": "original-handoff",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-recovery-r1\\original-handoff\\raw.json",
+        "bytes": 825,
+        "sha256": "b605c5bf88894409d368e7a9e1f884bceba8feac4a93c842222cdd817b00352e"
+      },
+      "status": "PASS_FOCUSED_K05_REQUIRES_AFFECTED_CONSUMERS_AND_COMMITTED_WITNESS"
+    },
+    {
+      "id": "original-lifecycle",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-recovery-r1\\original-lifecycle\\raw.json",
+        "bytes": 1107,
+        "sha256": "a3304d7bb7559d35e4330195a01d73ac9e97f2cbc9a2c50c1e9ead02860438a0"
+      },
+      "status": "PASS_FOCUSED_K06_REQUIRES_AFFECTED_CONSUMERS_AND_COMMITTED_WITNESS"
+    }
+  ],
+  "canonical_Release_current": true,
+  "C06_cases_complete": 1,
+  "C06_cases_total": 8,
+  "C06_complete": false,
+  "context_phases_complete": 5,
+  "context_phases_total": 8,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J02: actual synchronous cooperative direct generation context only with checked current same-world/generator/registry Input+Direct source;custom/foreign remain Unsupported and preserve data. J01 selected-result recovery accepted,do not re-debug. Then J03 worker lease/private-buffer binding,J04 actual disk paths,J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

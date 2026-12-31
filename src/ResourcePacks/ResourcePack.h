@@ -44,11 +44,21 @@ struct ResourcePackManifest
   int SelectionIndex{0};
 };
 
+struct ResourceBlockSourceReceipt;
+struct ResourceBlockSourceObserver;
+struct ResourceBlockLoadedRowsSource;
+struct ResourceBlockLoadOperationConsumer;
+
 struct ResourcePackBlock
 {
   BlockDefinition Definition;
   std::array<std::string, 6> TextureStems{};
 };
+
+std::optional<ResourcePackManifest> CompileResourcePackManifest(const nlohmann::json &root,const std::filesystem::path &directory);
+ResourcePackBlock AdoptParsedResourceBlock(ParsedBlockJson &&parsed);
+void AppendResourcePackBlock(std::vector<ResourcePackBlock> &blocks,
+    ParsedBlockJson &&parsed);
 
 /// Runtime texture atlas key: isolates same stem name across packs (e.g. stone).
 std::string PackQualifiedTextureStem(const std::string &packId,
@@ -61,13 +71,19 @@ public:
   LoadManifest(const std::filesystem::path &root);
 
   static std::vector<ResourcePackBlock>
-  LoadBlocks(const ResourcePackManifest &manifest);
+  LoadBlocks(const ResourcePackManifest &manifest,
+      ResourceBlockSourceReceipt *source=nullptr,
+      const ResourceBlockSourceObserver *observer=nullptr,
+      ResourceBlockLoadedRowsSource *loadedSource=nullptr,
+      const ResourceBlockLoadOperationConsumer *operationConsumer=nullptr);
 
   static std::filesystem::path
   TexturePath(const ResourcePackManifest &manifest, const std::string &stem);
 
   static TextureOverrideMap
-  LoadTextureOverrideMap(const ResourcePackManifest &manifest);
+  LoadTextureOverrideMap(const ResourcePackManifest &manifest,
+      TextureOverrideSourceReceipt *source=nullptr,const TextureOverrideSourceObserver *observer=nullptr,
+      const TextureOverrideLoadOperationConsumer *operation=nullptr);
 
   static void RegisterTextures(const ResourcePackManifest &manifest,
                                class UTextureBaseStorage &storage);

@@ -1,0 +1,120 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WATCH_RESULT_2026_12_16.json",
+    "sha256": "539831094af9275860490db4e8f1a246b80de05a7ea03fc73b21b69a43bc5cae",
+    "bytes": 50989
+  },
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-dispatch\\motion",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "motion.log"
+  ],
+  "timeout": [
+    1800,
+    630
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-dispatch",
+  "criteria": "Retain all prior gates. Require stable Release identity, same route, verified inspections, normal retirement. Partition audited physics ticks into disjoint blocks, fluids, light and visual dispatch. Rank total elapsed and per tick distribution. No simulation or budget change. Retain all nonpass and separate instrumentation from performance approval.",
+  "environment": {
+    "CUBATARIUM_PHYSICS_TIMING": "1",
+    "CUBATARIUM_MESH_OWNER_TRACE": "1"
+  },
+  "change": "Temporary diagnostic patch only for ChunkMeshCache.cpp Erase/RemoveAt first mesh transitions, final focus 11x11, keep patch and revert exact bytes after test. Correlate source lines with retries and live census. No policy change. No inference if failure absent. Same Release gates.",
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+    "sha256": "397ce84eff0cdc66d3c9f032ddcaae415da1fa93c324af4bd0b06a921ee71745",
+    "bytes": 665498
+  },
+  "sites": {
+    "3037": "it = Dirty.RemoveAt(it);",
+    "3225": "it = Dirty.RemoveAt(it);",
+    "3284": "it = Dirty.RemoveAt(it);",
+    "3311": "Dirty.Erase(key);",
+    "3429": "it = Dirty.RemoveAt(it);",
+    "3442": "Dirty.Erase(chunk_coord);",
+    "3545": "Dirty.Erase(coord);",
+    "3902": "Dirty.Erase(coord);",
+    "6107": "Dirty.Erase(chunkCoord);",
+    "6189": "Dirty.Erase(slice);",
+    "7235": "Dirty.Erase(coord);",
+    "10603": "Dirty.Erase(coord);",
+    "11080": "Dirty.Erase(result.coord);",
+    "12568": "it = Dirty.RemoveAt(it);",
+    "12598": "it = Dirty.RemoveAt(it);",
+    "12616": "it = Dirty.RemoveAt(it);",
+    "12626": "it = Dirty.RemoveAt(it);",
+    "12635": "it = Dirty.RemoveAt(it);",
+    "12681": "it = Dirty.RemoveAt(it);",
+    "12745": "it = Dirty.RemoveAt(it);",
+    "12773": "it = Dirty.RemoveAt(it);",
+    "12782": "it = Dirty.RemoveAt(it);",
+    "12997": "it = Dirty.RemoveAt(it);",
+    "13471": "return Dirty.RemoveAt(it);",
+    "13487": "return Dirty.RemoveAt(it);",
+    "13501": "return Dirty.RemoveAt(it);",
+    "13532": "return Dirty.RemoveAt(it);",
+    "13564": "return Dirty.RemoveAt(it);",
+    "13576": "return Dirty.RemoveAt(it);",
+    "13578": "return Dirty.RemoveAt(it);",
+    "13631": "return Dirty.RemoveAt(it);",
+    "13654": "return Dirty.RemoveAt(it);",
+    "13661": "return Dirty.RemoveAt(it);",
+    "13844": "it = Dirty.RemoveAt(it);",
+    "14519": "it = Dirty.RemoveAt(it);",
+    "14526": "it = Dirty.RemoveAt(it);",
+    "14532": "it = Dirty.RemoveAt(it);",
+    "14547": "it = Dirty.RemoveAt(it);",
+    "14562": "it = Dirty.RemoveAt(it);",
+    "14580": "it = Dirty.RemoveAt(it);",
+    "14602": "it = Dirty.RemoveAt(it);",
+    "14622": "it = Dirty.RemoveAt(it);",
+    "14659": "it = Dirty.RemoveAt(it);",
+    "14682": "it = Dirty.RemoveAt(it);",
+    "14711": "it = Dirty.RemoveAt(it);",
+    "14758": "it = Dirty.RemoveAt(it);",
+    "14776": "it = Dirty.RemoveAt(it);",
+    "14783": "it = Dirty.RemoveAt(it);",
+    "14877": "it = Dirty.RemoveAt(it);",
+    "15328": "Dirty.Erase(coord);",
+    "16451": "Dirty.Erase(chunkCoord);",
+    "16546": "Dirty.Erase(chunkCoord);",
+    "16631": "Dirty.Erase(chunkCoord);",
+    "16668": "Dirty.Erase(chunkCoord);",
+    "16696": "Dirty.Erase(chunkCoord);",
+    "16919": "Dirty.Erase(chunkCoord);",
+    "16994": "Dirty.Erase(chunkCoord);"
+  },
+  "insert_before": "// PERF-0.30: the ring must hold",
+  "diagnostic_cpp": "static void SampleFirstRemoval(const UChunkDirtySet &queue, glm::ivec3 pos, int site)\n{\n  if (pos.x >= -23 && pos.x <= -13 && pos.z >= -2 && pos.z <= 8 && queue.IsFirstMesh(pos))\n    CubatariumLogInfo(\"FirstRemoval\", \"coord=(\" + std::to_string(pos.x) + \",\" +\n        std::to_string(pos.y) + \",\" + std::to_string(pos.z) + \") site=\" + std::to_string(site));\n}\ntemplate<class It>\nIt SampleRemoveAt(UChunkDirtySet &queue, It it, int site)\n{\n  SampleFirstRemoval(queue, *it, site);\n  return queue.RemoveAt(it);\n}\nstatic void SampleErase(UChunkDirtySet &queue, glm::ivec3 coord, int site)\n{\n  SampleFirstRemoval(queue, coord, site);\n  queue.Erase(coord);\n}\n\n",
+  "instrumented": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+    "sha256": "744506fbfba4c1b41f8d9c86cb1d6376b71bde330b0669424055929bf76c8140",
+    "bytes": 666937
+  }
+}

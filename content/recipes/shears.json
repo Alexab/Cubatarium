@@ -1,0 +1,17 @@
+{
+  "id": "shears",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "iron_ingot",
+      "count": 2
+    }
+  ],
+  "output": {
+    "id": "shears",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Utility",
+  "seconds": 0
+}

@@ -1,0 +1,67 @@
+{
+  "head": "e2120c6e09fba9fae06e6c7f666e8d709aa09198",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-cooperative-r1\\postcommit-witness.json",
+    "sha256": "d39dcd9c57d64fdc6f961f496c024b53c47e28c2cbfc222afa0ba3120f50fea8",
+    "bytes": 664
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r2",
+  "scope": "J25.IIb asynchronous relight installation, signed direct plans and batch bounds. Subsequent independent deliveries remain separate.",
+  "cases": [
+    "Join current relight owner projection with planner, orphan sea bands, changed neighbor dependencies and ownerless first mesh. Check returned result and second drain, fresh input each time. Refusal queries allocate zero. Missing/stale, arithmetic overflow and invalid columns reject.",
+    "Real signed plan and duplicate, seam, orphan and empty batch inputs. Compare storage against all twelve bounds. At least one real Dirty request across routes. Preserve full previous storage and owner reports."
+  ],
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "light",
+    "flow"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --column-relight-producer-bound <fresh-json>",
+    "world_owned_storage_test.exe --column-flow-source-contexts <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_relight.py",
+  "failure": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r1\\registration.json",
+      "sha256": "f42ffa3cf19ba4dbd5c82de3abfc9e6478e3ae075103aa086e08a7128988a6d5",
+      "bytes": 354429
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r1\\light.json",
+      "sha256": "3ca75c26a9d0c428f0906535b623561080aa820c8c26f13c1777042dfb325aed",
+      "bytes": 630
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r1\\light.outcome.json",
+      "sha256": "fa10f33323b78ebc071e5afd91dd1b4c94cd79d62063626bed6f492da83adc31",
+      "bytes": 344
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r1\\flow.json",
+      "sha256": "fe1e1934493c74146aa56912529177136220507a76acdae1b5cc8b801c47a4d6",
+      "bytes": 7766
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r1\\storage.json",
+      "sha256": "11263b20e8d2a1a82e9ef0afb75c145b98ba8aa7ce5199140444022038403975",
+      "bytes": 84814
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r1\\owner.json",
+      "sha256": "93a6362dd1407b3baf00201933012aace5f5d3d9d77679ead671dc647dcaf9bb",
+      "bytes": 3055
+    }
+  ],
+  "correction": "An empty clipped band multiplies ground count by one. UINT64_MAX fits uint64 but cannot certify a signed Dirty count. Reject at footprint construction and retain all controls. Add signed endpoint, empty band and nonempty multiplication overflow separately."
+}

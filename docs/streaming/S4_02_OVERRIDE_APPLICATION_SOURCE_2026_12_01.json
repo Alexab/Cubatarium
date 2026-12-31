@@ -1,0 +1,261 @@
+{
+  "schema": "s4.02.override-apply-current-scoped-progress.v1",
+  "status": "PASS_SCOPED_OVERRIDE_APPLICATION_CURRENT_RELEASE",
+  "root_accepted": true,
+  "package": "S4.02",
+  "package_status": "OPEN",
+  "actual": {
+    "source_freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/positive-freeze-r2.json",
+      "size_bytes": 329882,
+      "sha256": "86ccb42ef01e31f24704f11f2be47417173fca3cf5f36e0669180236f142cbab"
+    },
+    "independent_verification": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/independent-verification-current-r2.json",
+      "size_bytes": 67473,
+      "sha256": "c9ab414a48fc462a5bc4643fd8ebb0cdc55a035373df27eee4269e4f6d963e05"
+    },
+    "canonical_release": {
+      "exe": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/verified-Cubatarium-r2.exe",
+        "size_bytes": 21017600,
+        "sha256": "cb03a508d05e2f4547eb701660bc7a16f9eca831936cb278dccd3f7f6eef686e"
+      },
+      "provenance": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/desktop-release-provenance-r2.json",
+        "size_bytes": 326135,
+        "sha256": "dd18d6cc4643213eafb3089773b92a05c59914a302c8595e4344b41b8bcfeaa0"
+      },
+      "build_log": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/desktop-release-build-r2.log",
+        "size_bytes": 18494,
+        "sha256": "a00efd1d64710635d07015acac06c3c0007fe5cd42a389dd541c4f1bf7cc2ed6"
+      }
+    },
+    "positive_terminal": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/positive-r2/outcome.json",
+      "size_bytes": 325646,
+      "sha256": "1a81f76d93709281b8615f50b857673d449f08f8bf03a16857f1d22c9bb01ce1"
+    },
+    "control": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/control-r2/focused/outcome.json",
+      "size_bytes": 649222,
+      "sha256": "ce6177e46e97eb3f3f76d964201d0ac6ee8528ada973ebd815ac75c21a1ab11f"
+    },
+    "control_validation": {
+      "actual_executed_checks": 3,
+      "failed_labels": [
+        "prod declares current override map and new stem backing before real face assignment"
+      ],
+      "not_executed": [
+        "real first target stem allocation refusal preserves old face and retires local owners",
+        "fresh exact Rebuild retry restores all payloads and source",
+        "unsupported earlier logical input leaves the later actual YAML assignment unqualified"
+      ],
+      "not_executed_status": "UNTESTED",
+      "actual_layout": {
+        "M": 704,
+        "existing_override_receipt": 56,
+        "face_admission_stack": 88,
+        "map_source_stack": 32,
+        "observer_stack": 40
+      },
+      "authored_source": [
+        298,
+        46,
+        408608,
+        25623
+      ],
+      "actual_face_sources": null,
+      "refusal_requests": null
+    },
+    "positive_and_related": {
+      "focused": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-override-apply-execution-r2\\positive-r2\\focused\\outcome.json",
+        "sha256": "d26de8ab9133ea1cb37ae14c1fe503db1f68f6bd26a93c261a8b54043cad1e06",
+        "bytes": 649464
+      },
+      "map": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-override-apply-execution-r2\\positive-r2\\map\\outcome.json",
+        "sha256": "ba0992b8e7aed650107864d7fb60c10ba6374164a97773f0e4a935877f6293a6",
+        "bytes": 649286
+      },
+      "parent": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-override-apply-execution-r2\\positive-r2\\parent\\outcome.json",
+        "sha256": "090cffeb2a6ac1705e310cf98b8db5839669ee28c2f13a8e14a6e71c2dd6a441",
+        "bytes": 648743
+      },
+      "append": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-override-apply-execution-r2\\positive-r2\\append\\outcome.json",
+        "sha256": "77bdba68d0d90f486c6702f081230dff9b098205e4a28dc6979a63d6c06bd2bb",
+        "bytes": 648737
+      },
+      "merge": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\merge-override-apply-execution-r2\\positive-r2\\merge\\outcome.json",
+        "sha256": "c2f1efcbf8edd6971d23068f29182bfa2eb7707f4d2aaee80fc8f4e56a356436",
+        "bytes": 648472
+      }
+    },
+    "restoration": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/control-r2/positive-restoration-r1.json",
+      "size_bytes": 646868,
+      "sha256": "162fa31d738240c57c350df07ac7f6310c9a5ac60b403945578680c4c3e97b3d"
+    },
+    "compatibility": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-compatibility-r2/compatibility-outcome-r2.json",
+        "size_bytes": 1991480,
+        "sha256": "452bb6fdb9e99eb8ce918a289af31b53ee052b7e2ee67536a1ab044a119abc83"
+      },
+      "cases": {
+        "async_io_storage": {
+          "outcome": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-compatibility-r2/async_io_storage-r1/outcome.json",
+            "size_bytes": 648503,
+            "sha256": "411eae66f5943fa07d6bc5a1202d078dc5167db8f3e21ff309aca2162f007007"
+          },
+          "raw": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-compatibility-r2/async_io_storage-r1/raw.json",
+            "size_bytes": 242281,
+            "sha256": "016a548bbad9f61d0c81af00ecd1edc142d3c8988e89a6ffc74e40f358a2cea8"
+          },
+          "exe": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-compatibility-r2/async_io_storage-r1/async_io_storage_test.exe",
+            "size_bytes": 3942400,
+            "sha256": "7d79ce2131b13d6f3b2c4383b43f5e1380693c773881cd0816296d4b2edb0dae"
+          },
+          "build": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-compatibility-r2/async-io-build-r1/outcome.json",
+            "size_bytes": 647827,
+            "sha256": "84c85f4adbc85994a516472a5a500207c695fb7c3c78d2f132e5620410a65a5a"
+          },
+          "checks": {
+            "ordinary_read_registry": "PASS",
+            "ordinary_read_registry_actual_retired": true,
+            "legacy_synthetic_json": "PASS"
+          }
+        },
+        "catalog_owner_composition": {
+          "outcome": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-compatibility-r2/catalog_owner_composition-r1/outcome.json",
+            "size_bytes": 648539,
+            "sha256": "79430d56b4361ed1701f5eeeefd36e0a69663553818766c6c60ff1ec54a32b9e"
+          },
+          "raw": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-compatibility-r2/catalog_owner_composition-r1/raw.json",
+            "size_bytes": 4962,
+            "sha256": "a92e7a65e9257bc7be8a06cb9de652d9fd7c3a07059df76975d1d4a651ca43d3"
+          },
+          "exe": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-compatibility-r2/catalog_owner_composition-r1/worldgen_scatter_block_resolve_test.exe",
+            "size_bytes": 2163712,
+            "sha256": "efdfc217e7eb3bbf834d359264b2e3d3eec574d94b44fc4615958f5d92d0e327"
+          },
+          "build": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-execution-r2/positive-r2/build/outcome.json",
+            "size_bytes": 647930,
+            "sha256": "698f0fb890f6adbb2e4a6a4724fe106b02ec7014e6daff607163bbebf6fcadff"
+          },
+          "checks": {
+            "failed_cases": 0
+          }
+        }
+      }
+    },
+    "compiled_layout": {
+      "M": 704,
+      "existing_override_receipt": 56,
+      "face_admission_stack": 88,
+      "map_source_stack": 32,
+      "observer_stack": 40
+    },
+    "first_sandbox_only_attempt": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-checkpoint-r2/first-prepare-sandbox-attempt-r1.json",
+      "size_bytes": 764,
+      "sha256": "3cabbfe2e4ed801683aed880f841b2c170f21d7f35e3cf7bf4c1daed02f1b15e"
+    },
+    "historical_source_inputs": [
+      {
+        "path": "src/ResourcePacks/BlockMergeRegistry.cpp",
+        "sha256": "4de5f3a8dbe859d3009f8203b9440c8c6375522f6784ce140636b4126b224a1a",
+        "git_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+        "git_blob_sha256": "39b01611c9b163430826550eb36454c082e157662c1fb368994c784fd6c320f4",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/ResourcePacks/BlockMergeRegistry.h",
+        "sha256": "b70a8c172478f8fbe4da435b7f81b4c14dde9f42c8223fb06bf45a6083bbe435",
+        "git_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+        "git_blob_sha256": "e5bfb28c14b2b0975b06f3d27622b60fc7b885ded1e69b8f0faff30977dfaba4",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/ResourcePacks/MutableMergeRetainedSource.h",
+        "sha256": "1b89f000347f1ff593a0c5ecffef42806910df470f150325fe3280a409f3011c",
+        "git_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+        "git_blob_sha256": "247381427af2bf8474a9252397b874b75c61ece94d397ee97391290bc698f56f",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/MergeOverrideApplySourceFixture.h",
+        "sha256": "efd9e26352759c974a2cdc7a68d8821a5bdab6da3734553b08b21387685ac24e",
+        "git_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+        "git_blob_sha256": "b4a56c6463d138ca34b45689835343ff26bac0dad353aa6b71c14a5efb76f885",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "728e41161fe715faa41b2108bdbac53c3a20cbebbb33c38a7e53010e035579e5",
+        "git_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+        "git_blob_sha256": "b0503a9c79f63ce45832cd79734ba5549167dc9034c17fec1ca9996b158aa2bd",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/WorldGen/Core/MergeOverrideApplySource.h",
+        "sha256": "56be0f163490ac8a7f90a121d4b153ff77ecd0e0ed5b173cebb444108a338725",
+        "git_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+        "git_blob_sha256": "e7e99d88cde79133f8377061ef5ee514784f287511e2e1a73d715e651eb52564",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/WorldGen/Core/MergePendingBlockSource.h",
+        "sha256": "a0183e6cc84ff2d09c7e52f442c195854a7b7b69be37ff31c92d123924b11449",
+        "git_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+        "git_blob_sha256": "7da3ad0cb00117c636bca07e3f4befd03678411f25ce53525dd0502c380681e6",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      }
+    ],
+    "scope": "Actual face assignment from the current returned override map. Current BlocksByName, one returned map upper and a growing destination request are separately accounted. Whole operation remains open."
+  },
+  "completed": 35,
+  "total": 42,
+  "new_packages_closed": 0,
+  "full_goal_complete": false,
+  "prior_checkpoint": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-checkpoint-r2/post-commit-verification-r2.json",
+    "size_bytes": 740,
+    "sha256": "273ed8e7f46b9e7ab0fde5d7c9fbf4d6798e07bea37c4b91da823212dfbc616b"
+  },
+  "next_action": "35/42 complete. Continue S4.02 by composing the accepted same-call pending parent, map-row and override-application source declarations into the whole Rebuild operation, then actual all-nine/default-owner binding and admission. Keep external file/provider/parser, manifest, shared cache, returned/escaped and object/control owners separate; no posthoc census promotion or history-peak multiplication. Whole C05/C06/E12 and W81 remain open. S6.02 next is the finite focused review of the unexecuted passive transparent-capture R8 safety repair and then actual same-fixture capture; missing material/page/ray joins remain INCOMPLETE. Preserve full-image observer-OFF, live OFF consumed point/current binding, independent final transparent RGB/alpha, GPU/GLES/MDI parity, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and all original native/backend/performance/memory/wet/transparency/ecology/2k matrix requirements and historical failures."
+}

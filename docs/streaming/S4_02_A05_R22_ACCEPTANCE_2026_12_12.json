@@ -1,0 +1,112 @@
+{
+  "status": "PASS_R22_COLUMN_FLOW_STORAGE_WINDOWS_RELEASE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_R22_COOLDOWN_2026_12_12.json",
+    "sha256": "a2a311058f247b622a7793e8ab5c48e5bda26aed3984aaa7de18d2a11ae09901",
+    "bytes": 2318
+  },
+  "affected": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\affected-cuts.json",
+    "sha256": "1c3a16e6e0669eeae1ee56ad55b85739845ea37897f625666b467eac9bbe8002",
+    "bytes": 4925
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\r22_cooldown.py",
+    "sha256": "a9713399a7b0c0fddc6351b8ee64a605c75504595a254a4991dc4782231a64aa",
+    "bytes": 6149
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\verification.json",
+    "sha256": "ef0ff378eac05e67b34766b421ec834b83736f5a9e9513456d52085a7ca2d2c7",
+    "bytes": 17605
+  },
+  "source_sha256": "5f8c27e34bf527e8bf16975f509d896057ad99587924bd6f7f30499abf95bf6d",
+  "seconds": {
+    "build": 380.143047000005,
+    "scheduler": 0.1737594000005629,
+    "cooldown": 0.2580293999926653,
+    "positive": 0.11318089999258518,
+    "prefix": 0.10214439999253955,
+    "union": 0.7332193000038387,
+    "desktop": 19.39118160000362
+  },
+  "summary": {
+    "layout": {
+      "prefixes": 2,
+      "replacement_allocations": 0,
+      "scheduler_empty_allocator_bytes": 16512,
+      "scheduler_full_allocator_bytes": 147584,
+      "scheduler_peak_allocator_bytes": 147584,
+      "scheduler_inline_bytes": 184,
+      "world_record_empty_allocator_bytes": 304,
+      "world_record_node_bytes": 304,
+      "world_record_store_inline_bytes": 440,
+      "column_record_payload_bytes": 240,
+      "intent_slot_bytes": 16
+    },
+    "cooldown": {
+      "cuts": [
+        {
+          "refusals": 3,
+          "renew": false,
+          "retry": false
+        },
+        {
+          "refusals": 1,
+          "renew": true,
+          "retry": false
+        },
+        {
+          "refusals": 3,
+          "renew": false,
+          "retry": true
+        },
+        {
+          "refusals": 1,
+          "renew": true,
+          "retry": true
+        }
+      ],
+      "pressure": {
+        "clear_growth": 2048,
+        "cleared": true,
+        "executor_inline": 480,
+        "frames": 96,
+        "live_growth": 8192,
+        "peak_growth": 8192,
+        "per_frame": 16,
+        "per_lane": 48
+      },
+      "status": "PASS_COOLDOWN_REFUSAL_RENEWAL_AND_EXPIRY"
+    },
+    "cooldown_lane": {
+      "nodes": 1568,
+      "buckets": 1152,
+      "blocks": 1024,
+      "pointer_maps": 768
+    },
+    "combined_cooldown": 9024,
+    "scratch": 1256,
+    "checked_records": 566315,
+    "flow_requests_plus_executor": 172318408,
+    "record_store_inline_in_world_only": 440,
+    "actual_pressure_prefix_cases": 13,
+    "current_request_positions": 40
+  },
+  "scope": [
+    "Pinned x64 Release allocator request bound per current executor and one checked map. Not process memory, global cap, heap overhead, extra world/executor copies, native route or stage exit.",
+    "One 304-byte map node per key plus sentinel already includes stage, four inline intents, generation and retirement links. Do not charge 440 inline store bytes separately from world. Executor 480 includes scheduler 184 and both empty inline cooldown structures.",
+    "Scheduler pre-reserves 1024 buckets of two pointers, plus list and tree sentinels. One list node 56 and tree node 72 per accepted ticket. Replacement extracts existing priority node. New ticket refusal never grows a second queue.",
+    "One dispatch per probe, at most one matching retry insertion per dispatch. Max 16 probes per advancing call, three-frame expiry even across unsigned wrap. A failed append cannot leave an unpaired key. FIFO receipts include replaced and forgotten keys until expiry.",
+    "MSVC 14.52 Release xhash starts with 8 buckets at load factor 1 and grows to 64 (both arrays charged). 32 bytes per list node with sentinel. Deque uses one 16-byte receipt per block, map powers of two up to 64, old 32 and new 64 pointers charged together. Retained blocks stay covered after pop. Observed live_growth is outstanding new requests from the observation epoch, excluding preexisting allocations.",
+    "Replay coordinate vector, dispatch staging and retirement key scratch are sequential. Charge maximum old/new growth overlap. Checked N from actual seven-source union, all totals re-evaluated by reader. Recompute at changed inputs. Other call trees and wider aggregation remain open."
+  ],
+  "A05_cases": "22/32",
+  "P3_cases": "6/8",
+  "A05_complete": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_R22"
+  },
+  "next_action": "S4.02 -> A05 -> P3 -> R23. Check removal, clear, retirement, stale world generation and same-coordinate replacement across actual stores. R24, P4, other A/V and S0-S6 exits open."
+}

@@ -1,4 +1,5 @@
 #pragma once
+// BUDGET_MS: 0.05  // per-frame classification target, excludes repair work
 
 #include <chrono>
 #include <cstdint>
@@ -36,12 +37,6 @@ struct VisualObligationShadowCounters
   uint64_t samples{0};
   uint64_t draw_mismatches{0};
 };
-
-inline VisualObligationShadowCounters &GetVisualObligationShadowCounters()
-{
-  static VisualObligationShadowCounters counters;
-  return counters;
-}
 
 /// Shadow is opt-in because the per-slice classifier adds work to the draw gate.
 inline bool VisualObligationShadowEnabled()

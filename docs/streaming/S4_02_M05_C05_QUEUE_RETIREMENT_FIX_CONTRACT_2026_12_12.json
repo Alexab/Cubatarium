@@ -1,0 +1,162 @@
+{
+  "status": "REGISTERED_BEFORE_C05_QUEUE_RETIREMENT_PRODUCTION_FIX",
+  "path": "S4.02/A05/N14/M05/C05",
+  "baseline_head": "8eb9fe3ee8ab8eb00f0a14687cc06ac7d3cc4045",
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+    "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
+    "bytes": 5855
+  },
+  "scope": "All nine original lifecycle classes,property-specific reuse of accepted M04/B06/source and existing physical lifecycle evidence. No accepted full audit restart;new boundary queues need actual current lifecycle proof.",
+  "classes": [
+    {
+      "id": "W01",
+      "name": "target remove",
+      "gate": "Actual mesh/data target removal retires its owners,other chunk data/accepted work intact;recreated target has new incarnation."
+    },
+    {
+      "id": "W02",
+      "name": "peer remove",
+      "gate": "Surviving target debt stays owned,removed peer source invalid;actual recreated peer permits normal current successor."
+    },
+    {
+      "id": "W03",
+      "name": "world clear/cache reset",
+      "gate": "Actual cache clear advances world/capture epoch and retires old queues;MarkAllDirtyFromWorld admits retained geometry through current dirty owner,not old notifications."
+    },
+    {
+      "id": "W04",
+      "name": "world replacement/same-address",
+      "gate": "Actual TryAbandonTerrainForWorldReplace retires old data/demand/queues/source;new data at same coordinate in same world object has new incarnation/epoch and no old notification publication. Different same-address reconstructed world source rejection reuses exact accepted receipt."
+    },
+    {
+      "id": "W05",
+      "name": "retarget",
+      "gate": "Existing accepted repair owns pending work or legitimate retirement while focus changes;old focus/source cannot complete foreign request."
+    },
+    {
+      "id": "W06",
+      "name": "entry/quiesce",
+      "gate": "Session pause/entry retains accepted repair work;permanent world replacement retires it. No clearing live obligations merely to reach zero."
+    },
+    {
+      "id": "W07",
+      "name": "cancel",
+      "gate": "Keep-dirty cancellation retains actual dependency/stale-light queue owners and data;terminal cancel never loses accepted current successor."
+    },
+    {
+      "id": "W08",
+      "name": "retry",
+      "gate": "Same input after actual refusal reaches current physical successor through original bounded consumers;reuse accepted C04 current282 and937 dispositions where dependencies unchanged."
+    },
+    {
+      "id": "W09",
+      "name": "last owner retirement",
+      "gate": "Actual owner destruction releases retained resources and expires weak source;old snapshot cannot validate new same-address owner."
+    }
+  ],
+  "first_increment": {
+    "cases": [
+      {
+        "case": "cache-reset",
+        "profile": "flat"
+      },
+      {
+        "case": "cache-reset",
+        "profile": "full"
+      },
+      {
+        "case": "world-replace",
+        "profile": "flat"
+      },
+      {
+        "case": "world-replace",
+        "profile": "full"
+      },
+      {
+        "case": "target-remove",
+        "profile": "flat"
+      },
+      {
+        "case": "target-remove",
+        "profile": "full"
+      },
+      {
+        "case": "cancel-keep",
+        "profile": "flat"
+      },
+      {
+        "case": "cancel-keep",
+        "profile": "full"
+      }
+    ],
+    "setup": "Existing real Native Configure/Finish current physical predecessor;real voxel edit and actual light calculation;ordinary public dependency and stale-light notifications each queue exactly1. No private queue insertion/mask/source mutation or callback replacement.",
+    "operation": "cache-reset:actual MarkAllDirtyFromWorld(world,true);world-replace:actual TryAbandonTerrainForWorldReplace,then new real terrain at same coord in same object;target-remove:actual mesh RemoveChunk and data RemoveChunk;cancel-keep:actual CancelAsyncInFlightKeepDirty.",
+    "gates": "Immediate boundary queues0 for terminal/reset operations,queues1/1 for keep-cancel;real old/new epoch/incarnation/source currentness,data/predecessor disposition;ordinary bounded mesh consumers produce current successor after valid new-world data admission. Capture before/after/recovery and real GL context. Record setup failures separately;no engine patch until qualified operation counterexample.",
+    "hypothesis": "MarkAllDirty does not clear PendingMeshDependencyInvalidations_ or PendingStaleLightRemeshes_,so old coordinate-only obligations may outlive epoch reset;source observation only until actual lifecycle evidence."
+  },
+  "source_preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "aec4ab46f5c6920f1941a4b0fc241139d432f871be3e25dfdda7cc8500d549cb",
+      "bytes": 674548
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "bce474cda81b4637cdfa11a65fdcd59e32f483e95db6894c0403e784dcab417b",
+      "bytes": 673002
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\BlockWorld.cpp",
+      "sha256": "cac24b0ef6d5df4340399a913f3e0cb44c05100c62609285cb4eb8d97035647b",
+      "bytes": 35389
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkManager.cpp",
+      "sha256": "08b8be05ead8b96ca6b8e139819257eccdbfc42e3095121bd93483dfab230319",
+      "bytes": 19716
+    }
+  ],
+  "build": [
+    "cmake",
+    "--build",
+    "build/desktop-msvc",
+    "--config",
+    "Release",
+    "--target",
+    "world_owned_storage_test",
+    "--parallel",
+    "8"
+  ],
+  "route": "--boundary-repair-lifecycle <case> <profile> <fresh-report>",
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "python -B docs/streaming/readers/n14_m05_c05_lifecycle_baseline_run.py"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "process": 1200,
+    "physical": 10,
+    "reader": 1200
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c05-lifecycle-fixed-r1",
+  "baseline_rule": "Measure all8 once on unchanged production source;keep FAILs. No fix or tolerance change until qualified actual-operation failure.",
+  "C05_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "qualified_baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-lifecycle-baseline-r2\\summary.json",
+    "sha256": "584e465021658ff305986335f5f6573a4287c455d3a98efdeb379f8daa8a2734",
+    "bytes": 9345
+  },
+  "fixture_amendment": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C05_FIXTURE_DOMAIN_AMENDMENT_2026_12_12.json",
+    "sha256": "1f4416ccd769fd01bcd565ade88c8431303877ad120c8ad76b8cdb48c096b141",
+    "bytes": 3207
+  },
+  "change": "Only MarkAllDirty clears the two coordinate-only repair notification containers before bumping capture world epoch;MarkAllDirtyFromWorld reissues new dirty work from retained terrain. Keep-dirty cancellation and per-target removal behavior unchanged.",
+  "acceptance": "All original8 immediate lifecycle and normal-current-successor gates PASS;four old qualified reset/replacement failures retained. Source delta exactly two queue clear calls with comment. Current canonical Release wrapper and independent6 negative-control reader. C05 remains OPEN for other lifecycle classes/joins.",
+  "canonical_command": "python -B tools/release_build_with_provenance.py",
+  "canonical_timeout_seconds": 2400
+}

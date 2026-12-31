@@ -1,0 +1,14 @@
+{
+  "schema":"s4.02.a02.runtime-text-name-owner-map.v1",
+  "status":"VERIFIED_DEPENDENCY_MAP_BEFORE_CORRECTION_NOT_ACCEPTANCE",
+  "head":"d0550ffec",
+  "evidence":"build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r2/positive-text-r1/raw.json",
+  "observed":"R01-R10 pass. Actual definition name source8247 equals ordinary8247 and retires0. Actual merge name values pass,but ordinary64/source32 and retirement leaves32 in one block. Initial r1 abort was the unchanged observer zero-live precondition at the next epoch;r2 reports it without changing the criterion.",
+  "chain":[
+    {"producer":"UBlockMergeRegistry::GetTypeNameById","queue":"NONE_SYNCHRONOUS","owner":"CallingThreadMutableTypeName std::string","install":"cached_name=IdToName value under shared catalog lock","consumer":"borrowed string pointer returned to UBlockRegistry"},
+    {"producer":"UBlockRegistry::GetTypeNameById","queue":"NONE_SYNCHRONOUS","owner":"ThreadNameKeep std::string","install":"cached_name=*merge_name","consumer":"borrowed registry name reference"}
+  ],
+  "required_correction":"RuntimeText calling-thread snapshot includes both current string requests once. Add a direct fixed merge name source/release API;quiescent catalog-read boundary releases both. Keep distinct existing inline string rows. One numeric calling-thread incarnation guards the pair. Do not fit64 with a supplied scalar or drop either owner from the gate.",
+  "failure_semantics":"Two existing string assignments are synchronous and individually strong. A refused registry copy may follow a completed merge-cache copy. Source must describe the actual surviving pair;retry returns complete ordinary name and final quiescent release returns0. No new gameplay transaction or content rollback claim.",
+  "next_verification":"Original30case scope retained. R11 exact two-name ordinary equality/retirement. R12 all actual merge request refusal prefixes/current pair source/identical retry/retirement,plus original definition assignment and nonwriting lookup controls. Historical r1/r2 FAIL artifacts retained."
+}

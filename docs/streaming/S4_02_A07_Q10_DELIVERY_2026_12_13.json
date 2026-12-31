@@ -1,0 +1,56 @@
+{
+  "head": "a6a33b2cd7461daf305f35858cd8fe5f1544be21",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+    "sha256": "3c121135ee0d59256b9ea2de5a0f68d0ee21948773284a77fe5e31f0f639470e",
+    "bytes": 2902
+  },
+  "scope": "Q10 physical IO queue/worker/consumer and shared batch credits, actual codec and index joins. Separate registry measurements. Isolated game fixtures only.",
+  "cases": [
+    "A05 live admission limits, saturation, resume and retirement for loads/writes/flag/index. Existing joined execution and cancellations.",
+    "Dedicated and shared worker pools. Real load, two-slice terrain save with receipt and cleanup and separate light flags. Split acknowledgements share one four-slot credit. Count live codec buffers, stack separately, asset registry references and current world index.",
+    "Drain loads and flags, retain original four acknowledgements while a successor read and cleanup finish. Reconcile all returned capacities, completed owners, credits, same-epoch roots and requested bytes. Reject omitted sole read delivery. Held flags refuse next revision. Release split owners progressively, permit successor, verify zero terminal credits with retained empty buffers.",
+    "Real isolated legacy read registry, chunk index and allocation refusal controls, separate from simultaneous worker total."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "async_io_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "delivery": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--delivery-overlap",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\delivery.json"
+    ],
+    "admission": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\admission.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "delivery": 300,
+    "admission": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "delivery.json",
+    "admission.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a07_q10_delivery.py",
+  "reader_timeout": 120,
+  "acceptance": "Windows Release frozen inputs, both commands pass, peer receipts and actual source counters match. No claims for dirty-save retry, final A07 composition, platform totals or stage exits."
+}

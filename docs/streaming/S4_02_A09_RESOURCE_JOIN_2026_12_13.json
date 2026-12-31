@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "60": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W60_RENDER_IMAGES_CERTIFICATE_2026_11_27.json",
+      "sha256": "e50f190d5e28fa69e486fd5ef06ce7c87ad008cbabae216f5ef0685c06a52628",
+      "bytes": 50680
+    },
+    "61": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W61_ASSET_TEXTURES_CERTIFICATE_2026_11_27.json",
+      "sha256": "ac369152d9441f0028a303cc4971304026f1450af4a577f5f34f05fbf97e1a69",
+      "bytes": 44421
+    },
+    "62": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W62_ATLAS_ROLLBACK_CERTIFICATE_2026_11_27.json",
+      "sha256": "d5338aac37045cf06ecfa44f20410f089150615100d1a39c8d6ed398c35d4914",
+      "bytes": 16856
+    },
+    "63": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W63_GUI_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "4ba26f58b59ba2cddde39a70f249b115b78b389bdf1fd941a4f097e999c55680",
+      "bytes": 25135
+    },
+    "64": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W64_PREVIEW_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "3f374ca9618d41570aa161111257648e696390dd123a797d867685188e3575b6",
+      "bytes": 40354
+    },
+    "65": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W65_PREVIEW_READBACK_CERTIFICATE_2026_11_27.json",
+      "sha256": "f4974719c654cfe7814193a618274c7d44807f17b8c0b1b5afdcf84a47d91717",
+      "bytes": 38451
+    },
+    "66": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W66_ACTOR_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "6958d7bc6ad306876c509ed5060b3fbe90897729983856ba4c7053500fdf3550",
+      "bytes": 60771
+    },
+    "67": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W67_GEOMETRY_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "e65506b25f7908949b67e93f1db167c293b8151a773c42a1156eaaff34c2dd6d",
+      "bytes": 96749
+    },
+    "68": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W68_EFFECTS_WINDOW_CAPTURE_GPU_CERTIFICATE_2026_11_27.json",
+      "sha256": "095380c42c7af65f14eb53893a6e7f57da3d43027461591b1b0a86fb7e33aa85",
+      "bytes": 104709
+    },
+    "69": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W69_COMPUTE_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "d9fe6d4479c0ddf05dbefe8e29ebcc5bdaf964cede4e79d44c8526de8364b1b3",
+      "bytes": 112470
+    },
+    "70": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W70_FLIGHT_CAPTURE_CPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "c2b469586bb2fe677cde4415fc4d6ad201594d46db7d6278b737bf37f0922979",
+      "bytes": 122269
+    },
+    "71": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W71_FLIGHT_CAPTURE_OUTPUT_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "c2434921f565e4e64c16de1defa71ea5f1a3811cd7efa02086867545a9a0842a",
+      "bytes": 164311
+    }
+  },
+  "cases": "W60 retained resize, W61-62 rollback, W63 glyph retirement, W64-65 preview overlap and queue, W66-69 retry, retirement and dispatch, W70-71 saturated frame composition",
+  "gate": "Check pinned Release evidence and current preview admission. Reject missing candidate, overflow, excess queue, duplicate frame. No physical memory or global bound.",
+  "command": "python -B docs/streaming/readers/a09_resource_join.py",
+  "timeout_seconds": 60,
+  "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-resource-join-r1\\result.json"
+}

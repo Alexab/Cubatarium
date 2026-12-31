@@ -1,0 +1,51 @@
+{
+  "head": "f1ea68c8f7e256e7592beab32812bf0ee34599c8",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-ingress-r2\\postcommit-witness.json",
+    "sha256": "a960103b7f7f2f63b615d2ee17d5813c9098112987ab6b20de29475640cac204",
+    "bytes": 5383
+  },
+  "source": "5fb8a15d91b3f22dcd8aaeae75231b95961ad9f792f90b9c6823a8698ee39307",
+  "scope": "A03 actual C06 owner count and lifetime only for the desktop source profile. A04 owns pre-operation history, admitted input binding and admission. No S4.02 or package closure.",
+  "criteria": [
+    "Все 18 owner rows получили реальные world/pool/caller/thread/completion/cooperative/publication/save/escaped/construction параметры.",
+    "Конечность counts/capacities доказана на producer ingress и lifetime; нулевая completion capacity не выдаётся за cap.",
+    "Общие владельцы учитываются однократно; saturation→resume и retirement возвращают кредиты. Двухмировой пример без фактического домена не закрывает шаг."
+  ],
+  "cases": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "RQ01",
+    "RQ02",
+    "RQ03",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "P01"
+  ],
+  "dependencies": [
+    "A01",
+    "A02",
+    "A05",
+    "A06",
+    "A07",
+    "A08"
+  ],
+  "command": "python -B docs/streaming/readers/a03_mapping.py",
+  "timeout_seconds": 180,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1",
+  "gates": [
+    "Re-run the committed ingress verifier on the identical frozen source. Require 23 successful targeted tests and all required components in both Release launches. Preserve all five unrequested components separately.",
+    "Match every original row, with its producer, lifetime, numeric source, alias/retirement logic and exact evidence. Revalidate 48 prior groups and six prerequisite receipts. Require nonzero cases for lazy or normally empty sources and separately checked factors. Verify both positive completion overrides and rejection of an unbounded installed queue.",
+    "Check both launch snapshots and menu/in-game profiles, cooperative, saturation, returned, cancellation, recovery, controls, escaped and construction sources. Reject row omission, substitution, duplicate, zero live completion and altered saturation/retirement outcomes. No history promotion or package status change."
+  ]
+}

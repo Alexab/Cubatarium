@@ -1,0 +1,46 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "runner": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "sha256": "f267ff38eb53c7bf8267d5761e1fa708094b86e74d2397575aa21236b888c866",
+    "bytes": 95590
+  },
+  "cases": [
+    "source-edit-return",
+    "source-edit-cold-reload",
+    "source-removal-return",
+    "source-removal-cold-reload",
+    "desktop-cpu-full-direct-source-edit-removal-chain",
+    "gles-full-source-edit-removal-chain"
+  ],
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_source_chain.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_source_chain.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/test_engine_world_actions.py",
+      "-v"
+    ]
+  ],
+  "timeout_seconds": 90,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r12",
+  "criteria": [
+    "Four desktop steps for GPU and CPU. Reject GLES substitution, stale source, altered actions, missing shutdown and failed persisted evidence. Keep CPU total deadline.",
+    "Dry command binding and simulated handoff only. Admission of cave save, native execution, visual and backend proof remain open.",
+    "Runner currently forces fixed day. Add opt-in exact copy for owned actions only, compare before launch. Verify parser forwarding and existing action suite."
+  ]
+}

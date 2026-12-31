@@ -1,0 +1,66 @@
+{
+  "head": "9ae29d45bf0a7ffd9aa6c6ee6e7e92530bb73b82",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\postcommit-witness.json",
+    "sha256": "987e99301570975f7d4a03ab92a797d399eabda3b877bd5774b5dada70a58344",
+    "bytes": 2855
+  },
+  "source": "061a34c82daa68a174334f1a3b8a75a0987beffaac29d7d74e423892dc8ba99f",
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\before.cpp",
+      "sha256": "616c10a2370b205509c3df5d56c34e56c590652d0ea3f1df1ed51aff2e95064e",
+      "bytes": 17027
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\before-provenance.json",
+      "sha256": "32404a9eb76b426d2ca6fd22b30a03d19fce081df7cf8b0d80b1568b2c07c616",
+      "bytes": 362545
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-build\\Release\\glog.lib",
+      "sha256": "b0c4ab37eccc3041c3a5515157a2b5402aaba869fbde928368949fac47165514",
+      "bytes": 2696950
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\OrdinaryNewObservation.h",
+      "sha256": "581701683ed63dcb5553021115806a80e1b9ecb6691fe8a8d978f0ab949892e0",
+      "bytes": 3385
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WorkerJobKind.cpp",
+      "sha256": "3aa501bc75684d14995dcf55237967263ffad6a1a6bad3e65a737360625dfb83",
+      "bytes": 488
+    }
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1",
+  "command": "python -B docs/streaming/readers/a09_prune.py",
+  "steps": [
+    "--before and --after cl /O2 /MT /std:c++17 /DNDEBUG isolated Log.cpp and worker with Release glog",
+    "python -B tools/release_build_with_provenance.py",
+    "cmake --build build/desktop-msvc --config Release --target log_allocation_lifecycle_test --parallel 8",
+    "log_allocation_lifecycle_test.exe normal, --source-profile, --resources, --cold-directory, --cold-banner in fresh fixtures",
+    "python -B docs/streaming/readers/a09_text.py for changed adapter",
+    "--verify"
+  ],
+  "timeout_seconds": [
+    180,
+    1800,
+    600,
+    120,
+    300,
+    120
+  ],
+  "outputs": [
+    "before/after measurement reports and logs",
+    "release-provenance.json",
+    "5 test JSONs and text rerun",
+    "verification.json"
+  ],
+  "cases": [
+    "0,49,50,51,128,1024 fixed width candidates in permuted age order. Baseline peak must grow, corrected peak bounded independently of count. Retain exact newest 50, zero live ordinary requests after return.",
+    "Respect all six selectors, stale 15 days vs fresh 13, nonmatching and nested entries untouched. Equal timestamps retain 50. Long names and missing synthetic root.",
+    "Observe directory preparation, prune and path text. Verify exact source cap, temporary path ownership and release. Preserve retry, config and lifecycle checks."
+  ],
+  "scope": "Desktop Release startup logger scratch. Only dedicated synthetic fixtures. No OS inventory. Filesystem implementation and CRT internals separate."
+}

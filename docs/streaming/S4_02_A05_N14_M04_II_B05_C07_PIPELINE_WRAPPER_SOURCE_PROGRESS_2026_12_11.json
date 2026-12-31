@@ -1,0 +1,55 @@
+{
+  "status": "PASS_C07_PIPELINE_WRAPPER_SOURCE_MUTATIONS_AND_CLI_NOT_NATIVE",
+  "head": "e4de59549b3bf0baf5e65153c9593f292acb718b",
+  "source_sha256": "e555289bd21a5c52dcbb6da65a7edf043cff290e89fff61767c856c379c8a62a",
+  "source_only": true,
+  "native_execution_proven": false,
+  "actual_python_checks_passed": 3,
+  "selectors": [
+    "coordinator-O37",
+    "coordinator-O38"
+  ],
+  "coverage13_wrapper_complete": false,
+  "canonical_current_native_run_complete": false,
+  "unique_original_positions_with_pass_evidence": 572,
+  "remaining_original_physical_cutoffs": 245,
+  "full817_complete": false,
+  "native_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "verified_reference_count": 14,
+  "schema": "s4.02.b05-c07-pipeline-wrapper-source-progress.v1",
+  "date": "2026-12-11",
+  "tested_head": "e4de59549b3bf0baf5e65153c9593f292acb718b",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-pipeline-wrapper-r1\\independent-verification.json",
+    "sha256": "aec9ab4f13bbe5723f114b1cbe5925e7d9e0d8bd1f7edef19e6e127bc372e7f2",
+    "bytes": 4275
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-pipeline-wrapper-r1\\source-freeze.json",
+    "sha256": "a81f55b1e39df892dc137185940d993fe61e5b4631a65662d07bf62c996e1d25",
+    "bytes": 338806
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "pipeline_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PIPELINE31_REFUSALS_2026_12_11.json",
+    "sha256": "eeab1e3697a8468385cb6cdacbf8a542b65cc1313b8d7d26552820678debd1d4",
+    "bytes": 4490
+  },
+  "repair_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_PIPELINE_WRAPPER_SOURCE_2026_12_11.json",
+    "sha256": "5a895be46d157e390437e2307fcca027447fd8ab0a4e9721753df4a2772e9721",
+    "bytes": 1668
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-pipeline-wrapper-r1/checkpoint-c07-pipeline-r1/b05-c07-pipeline-wrapper-source.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 C07 pipeline wrapper source phase PASS only,not native execution. Python smoke CLI now accepts exactly coordinator-O37/O38 with explicit isolated probe and matching configured Full/GPU versus Flat/forcedCPU profile. Dedicated fail-closed evaluator checks exact native schema/status/selected case,application requested/active profile,actual queried GL strings/probed/no query error,Full compute/SSBO limits,actual GPU/CPU backend,worker/queue predecessor/data,current publication/input/revisions/released owner,real GPU progress/token or CPU no-GPU path and finite original10seconds;B05 remains false. Integer/boolean types enforced;wrong/missing fields,unit schema,wrong case/profile,stale mesh/token rejected. Actual Python mutation suite4 methods/multiple subcontrols,CLI help selectors and invalid unsupported coverage selector all PASS;14 pinned references,frozen source. Synthetic validator envelopes explicitly NOT native/source-provider proof,native_execution_proven false. No C++ app/native run or new original cutoff accepted. NEXT extend strict coordinator coverage13 native report schema/actual GL fields,selector/profile routing and per-case callback/rejection/consumer joins with mutation controls;do not allow B03 gate fallback or label unresolved unknown rejection as normal recovery. Then canonical current Release provenance and genuine GL/native execution when Windows context available;last actual GLFW65542 remains. Pair continuation source graph/gates and original pair159/vertical86 physical cases remain required. Original572 individual physical positions and245 remaining unchanged;all full S0-S6 scope retained. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+}

@@ -1,0 +1,108 @@
+{
+  "schema": "s5.04.tp-held-legacy-carrier-field-join-slice.v1",
+  "status": "PLANNED_UNTESTED",
+  "parent_package": "S5.04 OPEN",
+  "required_existing_scope": {
+    "consumer": "One ordinary world third-person inventory-held legacy glTF item bound to its carrier's scene light. Focus the already referenced held-item row on archived raw_meat. Keep worn, physical cargo and first-person arms separate.",
+    "existing_scope": [
+      {
+        "path": "docs/streaming/S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+        "size_bytes": 16130,
+        "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146",
+        "locators": "full_s5_04_ledger items/held-worn and world-field evidence"
+      },
+      {
+        "path": "docs/streaming/S5_04_LEGACY_LOOSE_FIELD_SLICE_2026_11_30.json",
+        "size_bytes": 8580,
+        "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0",
+        "locators": "current_path.other_owners and finite_acceptance.queue_controls"
+      },
+      {
+        "path": "docs/streaming/S5_04_LEGACY_LOOSE_QUEUE_GL_2026_11_30.json",
+        "size_bytes": 10886,
+        "sha256": "fe236b7eb0adc07efe9d19f11cf1c13910d5e119a2b02d0359eee36dbdec5df7",
+        "locators": "Controlled carrier range with six actual shader issues; actual natural carrier sample selection remains open"
+      }
+    ],
+    "actual_sources": [
+      {
+        "path": "src/Render/Engine/CreatureDrawPass.cpp",
+        "size_bytes": 51375,
+        "sha256": "86d4e37897dcbb468eb02f73c9b3651f69b51f356cdfca7f770381b459fd2fe8",
+        "locators": "SubmitCreatureVisual and StampLight (935-953); SampleCreatureLight (1150-1182); unskinned DrawBoneSkeletonMesh and uCreatureLight (460-486)"
+      },
+      {
+        "path": "src/Creatures/Visual/WornEquipmentDrawer.cpp",
+        "size_bytes": 42433,
+        "sha256": "fbc22ade7f91919380e2ca077a98ea9f2b6d00afe7a25e7f0f72c71bd5f0ac87",
+        "locators": "SubmitWieldedFromCreature (1162); actual legacy request queue branches (974, 987)"
+      },
+      {
+        "path": "shaders/fshader_creature.glsl",
+        "size_bytes": 2345,
+        "sha256": "42d6e0a0974aac7d34842d2a42caa705931eb60c005c6495c2fe98bbab0c179d",
+        "locators": "creatureLit and encoded legacy material RGB"
+      }
+    ],
+    "finite_gap": "Establish the real admitted equipment range and its scene light authority through the normal carrier's body-center sample, current field incarnation/revision and generation-matched presentation target/eased pair. Join actor/item/hand/range and valid physical Ready to the same actual shader-bound light, program/texture/draw and framebuffer. Expose the existing sample, target and eased pair separately. Use the previous pinned legacy atlas, renderer source equation and independent geometry selection. An otherwise identical wrong carrier, pending proof or mismatched light must reject in a copied/control receipt, followed by exact restore. First reuse matching retained world evidence. Schedule new execution only for exact missing joins in a subsequent preregistered slice."
+  },
+  "preregistered_stop": "One natural third-person inventory-held legacy raw_meat carrier field-to-shader/RGB join and exact copied-receipt controls; no other items, worn/cargo or animation-pose repetitions. Existing matching retained world evidence is reused. New execution addresses only the missing actual joins.",
+  "finite_steps": [
+    "Resolve only the archived carrier field/draw receipts named by the three existing parent records. Identify whether a same-frame actor/item/hand/range, body-center sample, Ready proof and field generation/incarnation/revision already form a complete join. Preserve all old verdicts and artifacts.",
+    "Bind actual SampleCreatureLight input and its admitted field proof, separate presentation target and eased pair, actual equipment range and shader-bound light/program/texture/draw to that same carrier. The manually stamped controlled range remains separate.",
+    "Use the existing legacy atlas/source RGB equation and geometry-selected stable probes. If any exact join is absent, preregister one ordinary isolated QA carrier capture with bounded time, source/EXE/config/fixture identity and existing no-relocation policy; preserve the original save. Keep conditions and thresholds fixed.",
+    "Check the independent expected field, source easing and framebuffer RGB. Reject an otherwise identical wrong carrier, pending proof or mismatched light on copies and prove exact pristine restoration. Preserve any actual first failure; one source-attributed correction and its verifying run only.",
+    "Seal this one required carrier branch or the exact missing source seam. Keep worn/cargo/other consumers, other motion histories, native/performance/backend/full S0-S6 criteria and full S5.04 OPEN."
+  ],
+  "FP_arm_lighting_classification": "OPEN. The original requirement separates world consumers from UI/static semantics; no authoritative gameplay-arm classification was found. Current unlit raster observations cannot close arm field migration or choose the final policy.",
+  "optional_current_unlit_arm_raster": "DEFERRED_OBSERVATION_ONLY; no replay or optional binding draw scheduled by this card.",
+  "policy_evidence": [
+    {
+      "path": "docs/ITEMS_TOOLS.md",
+      "size_bytes": 6919,
+      "sha256": "68d7798c8fe47ae62ca46fbd9940a6638a4f0925fb1632621a36d5db2587293e",
+      "locators": "Visuals lines 107-120; inventory/hotbar icon fixed lighting; FP motion and cargo"
+    },
+    {
+      "path": "docs/PLAYER_APPEARANCE_PLAN_2026-11-13_RU.md",
+      "size_bytes": 3646,
+      "sha256": "6057c7080a0300f434627c5102963d82f38834a0b16992e921113dc7cf11856f",
+      "locators": "Action 4; common authored appearance across world, preview, catalogue and FP arms"
+    },
+    {
+      "path": "docs/item-lab.md",
+      "size_bytes": 8808,
+      "sha256": "2e08b17f1eeda1a2c8a631d22f5fb556ca243a73507931f3ca9ff3dbe46af068",
+      "locators": "Lines 3-16; separate studio state invoking the gameplay viewmodel"
+    },
+    {
+      "path": "docs/streaming/S5_04_LEGACY_FP_IMPLEMENTATION_SLICE_2026_11_30.json",
+      "size_bytes": 9199,
+      "sha256": "a660e045e31362f00fb765608ae4b053ba1d003e8cf1a83cdcde40b5e4d31fe6",
+      "locators": "Lines 11-18 and 69; item-only migration preserves shared arms and keeps arm row open"
+    },
+    {
+      "path": "docs/streaming/S5_04_MODERN_FP_TOOL_TWO_ROOM_OCCLUSION_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 16362,
+      "sha256": "26ffd1f13bf9b73c2166cfa731694a85510c44832b91830e9a2ff5bc7e0f5b39",
+      "locators": "Room scope rows; explicit open arm shading"
+    }
+  ],
+  "retained_scope_amendment": {
+    "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/next-authored-right-arm-raster-scope-amendment-r2.json",
+    "size_bytes": 6999,
+    "sha256": "2f5f44a63384557a3658d7889fb8602047d2f69e33f048284539da441a509a29"
+  },
+  "retained_optional_raster_proposal": {
+    "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/next-authored-right-arm-raster-slice-r1.json",
+    "size_bytes": 10269,
+    "sha256": "39945f195c55f6f579a901d695a9e427b48a8d10c003e2480971855b4020023f"
+  },
+  "prior_completed_dig_event": {
+    "path": "docs/streaming/S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 14307,
+    "sha256": "25859b980efe8cb72a790cf737fdc7f17a8726ae604e6107d46ec7f3efe2cc85"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false
+}

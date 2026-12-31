@@ -1,0 +1,159 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_DISPATCH_RESULT_2026_12_16.json",
+    "sha256": "b326323d0830cf4ce45a952b065fbc93916e30c747b7b9a96056030b9ce6a083",
+    "bytes": 36369
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "397ce84eff0cdc66d3c9f032ddcaae415da1fa93c324af4bd0b06a921ee71745",
+      "bytes": 665498
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RequiredFirstMeshFixture.h",
+      "sha256": "6bfc3a64d4abaa4e5b9950053eb7716bc7904f3de47d935b42078228f6d66dec",
+      "bytes": 7256
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "focus",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\negative-cpu.json"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "focus",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\focus.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "beyond-focus",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\beyond-focus.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "render",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\render.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "horizontal",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\horizontal.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "vertical",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\vertical.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "cross",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\cross.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "outside",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\outside.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "batch",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\batch.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--required-first-mesh",
+      "remesh",
+      "-1",
+      "build\\desktop-msvc\\s6-rc16-focus\\remesh.json"
+    ]
+  ],
+  "logs": [
+    "before-build.log",
+    "negative-cpu.log",
+    "after-build.log",
+    "focus.log",
+    "beyond-focus.log",
+    "render.log",
+    "horizontal.log",
+    "vertical.log",
+    "cross.log",
+    "outside.log",
+    "batch.log",
+    "remesh.log"
+  ],
+  "timeout": [
+    1800,
+    120,
+    1800,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus",
+  "criteria": "Pre-fix active focus=5 render=4 first mesh at x=-5 drops. Require retention at active focus and original render radius, retirement outside both, original six cases including cap=6, data and current successor unchanged. Follow with same native flight.",
+  "environment": {
+    "CUBATARIUM_FORCE_CPU": "1"
+  },
+  "initial_setup_failure": {
+    "report": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\negative.json",
+      "sha256": "05bd52c17cdf237f86967a8fd65b479e1facfc2519d87c2991465c60c91b8652",
+      "bytes": 228
+    },
+    "log": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\negative.log",
+      "sha256": "1913a2a1360777ed71413898f422be9cff57e727fe0e51f0bac357901b956271",
+      "bytes": 268
+    },
+    "reason": "Flat fixture needs FORCE_CPU per B03 required first mesh contract. Did not enter test."
+  }
+}

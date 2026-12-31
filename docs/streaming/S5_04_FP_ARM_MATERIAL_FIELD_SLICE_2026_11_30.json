@@ -1,0 +1,30 @@
+{
+  "schema": "s5.04.fp-arm-material-next-slice.v1",
+  "status": "SOURCE_SEMANTICS_AND_FEASIBILITY_PENDING_NATIVE_UNTESTED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_FULL_TRANSPARENT_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 32783,
+    "sha256": "b86fe99740c8d0360b1ec87cec0ef8ac1f7e096ecae7d1d2b4671c4174993071"
+  },
+  "authority": {
+    "path": "docs/streaming/S5_04_MODERN_FP_TOOL_TWO_ROOM_OCCLUSION_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 16362,
+    "sha256": "26ffd1f13bf9b73c2166cfa731694a85510c44832b91830e9a2ff5bc7e0f5b39"
+  },
+  "consumer": "First-person arm shading in the existing fixed wood_pickaxe idle right-hand native-lit fixture; tool/item proof is already accepted and must not be repeated as arm shading.",
+  "known_capabilities": [
+    "src/Items/FpViewmodelRenderer.cpp ordinary arm draw",
+    "tools/engine_modern_fp_tool_occlusion.py existing source pose/MVP and fp-right-arm.depth-f32",
+    "Existing source arm geometry SHAa9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96 and foreground control1060,805"
+  ],
+  "finite_steps": [
+    "Establish the actual arm shader/texture/UV and presentation-light policy from the existing path; do not assume world-item field/intensity applies to the arm.",
+    "Pin the existing source asset/pose and choose source-only interior arm RGB probes before opening captured color; reuse the independent source/depth machinery.",
+    "Add only a bounded actual arm binder/material witness and independent source color reference plus typed copy/restore control required for that witness.",
+    "Once semantics and source feasibility are complete, one serialized Release native run of the existing fixed pose/room; keep first result and exact missing facts. No new assets or hand/motion/scene sweep."
+  ],
+  "remaining": "Other arm variants/rigid/skinned/UI/static/transparent/wet/backend and all original S0-S6 gates remain;30/42 unchanged.",
+  "full_S0_S6_complete": false
+}

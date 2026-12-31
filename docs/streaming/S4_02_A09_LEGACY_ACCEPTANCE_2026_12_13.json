@@ -1,0 +1,154 @@
+{
+  "status": "PASS_A09_LEGACY_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LEGACY_2026_12_13.json",
+    "sha256": "ba5a4948e9e8e809adbabce39937d7f374a29107921ce44d3890236d9472fa46",
+    "bytes": 2493
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_legacy.py",
+    "sha256": "22af92f3c42503b0151ca94dcc9bfe8e57a2770d73df9a498c1b13a91e3bb333",
+    "bytes": 3029
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\verification.json",
+    "sha256": "67569114eb9221b7d3d0316b0988e98c9e061a4b6668b6444feb80a74359edde",
+    "bytes": 3332
+  },
+  "result": {
+    "driver": "AMD Radeon (TM) Graphics",
+    "version": "3.3.0 Core Profile Context 26.12.1.261116",
+    "legacy_owners": {
+      "cold": {
+        "assets": 0,
+        "controls": 0,
+        "equipment": 0,
+        "fp": 0,
+        "nonowning": 0,
+        "payload": 0,
+        "queue_bytes": 0,
+        "queued": 0,
+        "supported": true,
+        "tables": 0,
+        "unknown": 0
+      },
+      "equipment": {
+        "assets": 3,
+        "controls": 648,
+        "equipment": 2,
+        "fp": 1,
+        "nonowning": 0,
+        "payload": 8784,
+        "queue_bytes": 0,
+        "queued": 0,
+        "supported": true,
+        "tables": 608,
+        "unknown": 0
+      },
+      "first_person": {
+        "assets": 1,
+        "controls": 216,
+        "equipment": 0,
+        "fp": 1,
+        "nonowning": 0,
+        "payload": 2928,
+        "queue_bytes": 0,
+        "queued": 0,
+        "supported": true,
+        "tables": 256,
+        "unknown": 0
+      },
+      "queued": {
+        "assets": 3,
+        "controls": 648,
+        "equipment": 2,
+        "fp": 1,
+        "nonowning": 0,
+        "payload": 8784,
+        "queue_bytes": 1296,
+        "queued": 6,
+        "supported": true,
+        "tables": 608,
+        "unknown": 0
+      },
+      "retired": {
+        "assets": 3,
+        "controls": 648,
+        "equipment": 2,
+        "fp": 1,
+        "nonowning": 0,
+        "payload": 8784,
+        "queue_bytes": 0,
+        "queued": 0,
+        "supported": true,
+        "tables": 608,
+        "unknown": 0
+      }
+    },
+    "source": "dd0fde1f1ebc924006b46dac746a063d6f089b7a511110184f384d1d8af6fcf7",
+    "refs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\registration.json",
+        "sha256": "8a0125485f9d5096754e07ddae17000930833d1678889034288d8721b078e489",
+        "bytes": 362377
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\build.outcome.json",
+        "sha256": "ce8828d76a948a66b1fca351f09665ff4a6fafb5d939db232ee049961a86dd09",
+        "bytes": 817
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\driver.outcome.json",
+        "sha256": "2f3451d9cdec3c4822f917c16f4e92fe309a78ff4f26681278ce2e3a3b1c3d1d",
+        "bytes": 1082
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\driver\\report.json",
+        "sha256": "dc79e424c89d635bd6237bfde4c7902ab06ae516d65e43857d82f0fb2a5622d6",
+        "bytes": 21308
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\repeat.outcome.json",
+        "sha256": "a1f55cb37380b753ab8cbdba2761f9a77cca793df490a140b91d286c563d310b",
+        "bytes": 1082
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\repeat\\report.json",
+        "sha256": "383c2b7497ade6be0f3d5380bb102a186c4bdc573f6ca88ef25b604d9a8d0869",
+        "bytes": 21308
+      }
+    ],
+    "repetitions": 2,
+    "rejections": 5
+  },
+  "criteria": [
+    "Two independent actual GL driver runs. Preserve existing pixel and queue controls.",
+    "Observe cold legacy cache, first-person draw, held and worn equipment with six queue references, then queue retirement. Require measured roots and no duplicate control/payload bytes through queue aliases.",
+    "Require nonempty retained tables, stable byte counts across repeats and refusal of altered evidence."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_LEGACY"
+  },
+  "next_action": "S4.02 -> A09 W38-W50 OPEN. Next quantify actor appearance and pose backing, renderer scratch, fallback resources, cold cache and status construction and temporary owners. Reuse scoped legacy GL and native foot and route evidence. Preserve both mesh discrepancies and failed legacy gates for phase-matched reconciliation. Keep W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\postcommit-witness.json",
+    "sha256": "46ce9bb2e48fdfa6abbc275a5b52d67dbd9d734503c4d8aa6be5bb4e01353f58",
+    "bytes": 3183
+  },
+  "A09_complete": false,
+  "scope": "Real Release GL fixture only. Retained legacy owners and queue references. No new full world, aggregate, performance or renderer scratch verdict.",
+  "fixtures": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\LegacyLooseQueueFixture.h",
+      "sha256": "0b3b6830754f148b832aaaec2c26163ddea5e18109118b182d825c7a915e798f",
+      "bytes": 16521
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\LegacyFpItemFieldDriverTest.cpp",
+      "sha256": "482194015300a47e6eb534fa72050df68453df80989ab0c916af7e520312e80b",
+      "bytes": 30641
+    }
+  ],
+  "limits": "Actual GL fixture for legacy held, worn and first-person consumers. Queue observed before draw and caches after queue scope. No allocator-wide retirement claim, no new game route. Earlier legacy failures remain open."
+}

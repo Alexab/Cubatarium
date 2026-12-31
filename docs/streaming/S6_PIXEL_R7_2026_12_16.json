@@ -1,0 +1,404 @@
+{
+  "base": "669f11f1467ce6441bda57f274655d42f091655e",
+  "artifacts": "build\\desktop-msvc\\s6-pixel-r7",
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "world": "bin/worlds/World_261",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "timeout_seconds": [
+    1800,
+    1800,
+    600,
+    600,
+    600,
+    180
+  ],
+  "gates": [
+    "Producer qualification only. No matrix approval or final acceptance. Actual W261 fingerprint, seed, natural pose, exact route and yaw/pitch, first replay observation and rendered camera, sequence and strict no relocation. Keep measured deltas, no assumed pose correction.",
+    "Check QHD surface every in-game frame and real backend evidence, replay, normal shutdown, restored source/config and preserve all smoke and legacy failures.",
+    "Reject swapped profiles, wrong origin, changed route and first sequence. Never manufacture reference images from candidate."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\stock",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510",
+      "--observe-bound-light"
+    ],
+    "env": {
+      "CUBA_QHD_RAY_LIGHT": "1",
+      "CUBA_QHD_FRAGMENT_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\stock-fragment.jsonl",
+      "CUBA_QHD_OWNER_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\stock-owner.jsonl"
+    },
+    "case": "qhd2560x1440-desktop-gpu-full-mdi"
+  },
+  "cpu": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\cpu",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510",
+      "--force-cpu-backends",
+      "--no-packed-meshing",
+      "--observe-bound-light"
+    ],
+    "env": {
+      "CUBA_QHD_RAY_LIGHT": "1",
+      "CUBA_QHD_FRAGMENT_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\cpu-fragment.jsonl",
+      "CUBA_QHD_OWNER_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\cpu-owner.jsonl"
+    },
+    "case": "qhd2560x1440-desktop-cpu-full-direct"
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "required": "stock GPU positive, forced CPU positive, GPU and fallback zero; repeat driver and paired route checks",
+  "reader": "python -B docs/streaming/readers/v01_tag.py",
+  "ray_gates": [
+    "Same 48 inspection poses and actual process transport checks as V01 inspection/light",
+    "Join every available pixel record to unique streaming epoch, derive perspective pixel center ray independently using actual rendered lens and basis. Reject wrong epoch, mirrored pixel and wrong lens. Record incomplete joins and error extrema.",
+    "No visual acceptance or cross-profile pixel subtraction. Track inspection overlap separately."
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-ray-r1\\ray-join.json",
+    "sha256": "2251fe51b464922cb3f469886a5337ffef0a9d253c90a4480921db21dbaa0b2d",
+    "bytes": 63241
+  },
+  "bound_gates": [
+    "Retain frame 25895 gap. Compute seam crossing independently and compare both candidate sections.",
+    "Repeat both W261 profiles with bound light observation. Require exact frame, world, field and geometry identity, valid capture and CPU agreement before counting verified bindings. Record gaps, no retroactive or visual PASS.",
+    "Controls: reject wrong epoch, field revision and missing capture."
+  ],
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-bound-r1\\bound-join.json",
+    "sha256": "8c18766f038ebc0cfa4f321009f21f194d26f9022a7a56193c9b5a968c6e0e90",
+    "bytes": 73773
+  },
+  "test_build": "cmake --build build/desktop-msvc --config Release --target framebuffer_surface_cell_test view_ray_math_test --parallel 8",
+  "test": "ctest --test-dir build/desktop-msvc -C Release -R \"^(framebuffer_surface_cell|view_ray_math)_test$\" --no-tests=error --output-on-failure --timeout 600",
+  "grid_gates": [
+    "Only opt-in QHD with bound light. Actual GL pixel grid, signed section slab intersections; retain 512 captures and default floor policy. Unit checks original W261 seam, misses, behind and parallel tangent.",
+    "Both W261 routes. Compare draw joins against prior counts, report unresolved. Require current field incarnation plus earlier checks, reject altered identity. No aggregate acceptance."
+  ],
+  "grid": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-grid-r1\\grid-join.json",
+    "sha256": "b2a4ad2eff8cfc6d3cb7eac7c24400cea3bb206b1da6f4ec9d1c06e4aa87362f",
+    "bytes": 89809
+  },
+  "demand_gates": [
+    "Retain original four draw differences and 450 missing captures. Join exact section, world and incarnation transition evidence, separate absent retained records from no work.",
+    "Distinguish seven mesh invalidation sources without changing queue behavior. Release decor and both W261 profiles. Identify repeated revision sequences and actual owners. No visual acceptance."
+  ],
+  "demand": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-demand-r1\\demand-join.json",
+    "sha256": "b3b5ef3b0ecd425882cee822c3bdfefd394d620db191f264d715fa850a42fc6a",
+    "bytes": 91953
+  },
+  "angle_gates": [
+    "Reproduce early yaw and pitch within 2 degrees under short ticks, enforce speed limits, exact 12 panorama commands, backpressure and replay tests",
+    "Paired W261 QHD: 48 exact frame/receipt/grid matches, both replays, no relocation. Keep demand gaps and prior FAIL."
+  ],
+  "angle": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-angle-r1\\angle-join.json",
+    "sha256": "e502d5130a2ba2a8ba4976f8cc3cd36df28503b3286a0524dfac324de5f99949",
+    "bytes": 115061
+  },
+  "edit_gates": [
+    "Deduplicate only inside a single physics tick after terrain mutation, before visual scheduling. Never skip first invalidation, preserve separate light solves, no extra heap. Saturation repeats safely. Test adjacent signed columns, distant peers, fresh tick and saturation.",
+    "Release policy, physics, decor and paired QHD 48 exact views. Compare retained edit bump distribution. Preserve missing captures and revision mismatches, no performance claim."
+  ],
+  "edit": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-edit-r1\\edit-join.json",
+    "sha256": "6048b59245565dee83767f3de5c6740c5728cc1e59b1d686236c367b3a0a5684",
+    "bytes": 122585
+  },
+  "preview_gates": [
+    "Exhaustive boolean equivalence to original preview logic including old policy. No settlement query for non-dark non-stale, no owner query when settled and current. No new frame budget.",
+    "Release stale policy and decor integration. Paired W261 48 exact views, compare period summaries for epochs 839..1248. Original CPU owner (-4,3,-1) world 4 incarnation 749 queue, lifecycle and pressure history. No formal performance or visual acceptance."
+  ],
+  "preview": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-preview-r1\\preview-join.json",
+    "sha256": "cdaba5428c9dcb3e7aea857cff9de226ff67c53d1fa9d9369250f7de3fcc82ff",
+    "bytes": 116407
+  },
+  "progress_gates": [
+    "Normal admission only in previously zero heavy-abort branch. At most one async schedule and one drain every fourth streaming epoch, limited to original positive budgets, no sync, no lane override, no schedule when output pressure applies. Preserve protected paths.",
+    "Release admission and decor tests. Both W261 QHD profiles 48 exact views, per-frame grant, counts, pressure. Measure actual progress and unresolved gaps. No visual or performance acceptance."
+  ],
+  "r1": {
+    "status": "INCOMPLETE_NO_FRAGMENT_LOG_CONTEXT_3_3",
+    "logs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r1\\stock\\smoke-verdict.json",
+        "sha256": "3a0678d3c61a8acb60f6a8d10ba378b5506e49f2a1e0d8f885953f2215ecbda8",
+        "bytes": 8112
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r1\\cpu\\smoke-verdict.json",
+        "sha256": "70b69dedf1030578bec0f6c7383d76a646cd56aec14c80eb74845a391e4033bc",
+        "bytes": 8051
+      }
+    ],
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_2026_12_13.json",
+      "sha256": "6cf9b31e81781238eb2ce621811b8c3d66c46a01a6633892bb7704f6e9ec60e2",
+      "bytes": 14840
+    }
+  },
+  "route": [
+    "ProbeGridScope active pixel set",
+    "MdiVertexPoolStore.cpp:1161 binds CullVisSsbo to slot 2",
+    "FragmentScope after cull uses independent slot 7",
+    "DrawGreedyGpuBatches indexed greedy shader -> bounded per-pixel SSBO",
+    "binding check and barrier -> captured depth after cross -> reader"
+  ],
+  "change": "Record GL eligibility and use secondary fragment alpha for standard source-alpha RGB blending while copying sparse tag to destination alpha. Restore blend factors, reject unsupported state. Accept GL_BACK_LEFT alias on nonstereo back buffer only.",
+  "additional_gates": [
+    "Release + framebuffer_surface_cell and view_ray_math tests; both W261 profiles with 24 poses each",
+    "No overflow or missing centers accepted. Preserve unequal, tied depth, unresolved draw, material, geometry and field conflicts. Verify index and vertex bytes and winding. No tolerance changes. Reader timeout 600s.",
+    "Require writable 8-bit alpha, depth test/write, disabled blending or verified source-alpha RGB with secondary alpha and direct alpha write, same tag and exact depth, matching GPU triangle and CPU selection. Reject invalid slot and mutated face or index. Retain all unresolved samples and R5 conflicts. No matrix or performance acceptance.",
+    "Write stock/cpu .outcome.json, fragment and owner JSONL, release-provenance.json, winner.json under artifacts. Reader 600s.",
+    "R6 all 50 unmatched current faces opposite, 42 front, 8 back. Trace R7 tagged conflicts by plane, orientation, indices and bound handle. Reject changed tag, depth and invalid blend evidence."
+  ],
+  "r2": {
+    "status": "FAIL_MISSING_NATIVE_REPORT_AFTER_EXTENSION_CHECK",
+    "log": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r2\\stock\\smoke-verdict.json",
+      "sha256": "c095f98e2da6d126bd4f864c156aa25beb75f99427c29925170d81ef5ebfe90d",
+      "bytes": 2985
+    },
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R2_2026_12_13.json",
+      "sha256": "fa965b04c5090b6f6266ffc730cea23a2fb493cb5d6e6aa6b643710e1a715b68",
+      "bytes": 15541
+    }
+  },
+  "r2_differences": {
+    "stock": [
+      {
+        "section": [
+          -3,
+          3,
+          -1
+        ],
+        "epoch": 899,
+        "world": 4,
+        "incarnation": 453,
+        "draw_revision": 1,
+        "mesh_revision": 225,
+        "demand": {
+          "demand_present": 1,
+          "demand_has_active_attempt": 1,
+          "demand_has_settled_light": 0,
+          "demand_active_stage": 0,
+          "demand_desired_geom_rev": 225,
+          "demand_published_geom_rev": 1,
+          "demand_desired_light_rev": 3,
+          "demand_published_light_rev": 3,
+          "demand_settled_light_rev": 0,
+          "demand_attempt_age_ms": 0,
+          "demand_progress_age_ms": 0,
+          "mesh_dirty_queue_kind": 3,
+          "mesh_dirty_queue_index": 24,
+          "mesh_dirty_queue_size": 46,
+          "mesh_dirty_queue_age_frames": 31,
+          "mesh_work_owner_flags": 1,
+          "relight_owner_flags": 224
+        },
+        "observed_bumps": 0,
+        "later_bumps": 0,
+        "later_published": [],
+        "retained_stages": {
+          "published": 1,
+          "built": 1,
+          "started": 1
+        },
+        "reasons": {}
+      },
+      {
+        "section": [
+          -4,
+          3,
+          -1
+        ],
+        "epoch": 899,
+        "world": 4,
+        "incarnation": 749,
+        "draw_revision": 1,
+        "mesh_revision": 230,
+        "demand": {
+          "demand_present": 1,
+          "demand_has_active_attempt": 1,
+          "demand_has_settled_light": 1,
+          "demand_active_stage": 0,
+          "demand_desired_geom_rev": 230,
+          "demand_published_geom_rev": 1,
+          "demand_desired_light_rev": 7,
+          "demand_published_light_rev": 7,
+          "demand_settled_light_rev": 7,
+          "demand_attempt_age_ms": 0,
+          "demand_progress_age_ms": 0,
+          "mesh_dirty_queue_kind": 3,
+          "mesh_dirty_queue_index": 15,
+          "mesh_dirty_queue_size": 46,
+          "mesh_dirty_queue_age_frames": 32,
+          "mesh_work_owner_flags": 1,
+          "relight_owner_flags": 224
+        },
+        "observed_bumps": 455,
+        "later_bumps": 455,
+        "later_published": [
+          1
+        ],
+        "retained_stages": {
+          "retired": 3,
+          "built": 4,
+          "started": 4,
+          "published": 1,
+          "awaiting_light": 1
+        },
+        "reasons": {
+          "visual_rebuild_queue": 194,
+          "invalidate_edit_neighborhood": 260,
+          "mark_dirty_enqueued": 1
+        }
+      }
+    ],
+    "cpu": [
+      {
+        "section": [
+          -2,
+          4,
+          5
+        ],
+        "epoch": 779,
+        "world": 4,
+        "incarnation": 275,
+        "draw_revision": 13,
+        "mesh_revision": 23,
+        "demand": {
+          "demand_present": 1,
+          "demand_has_active_attempt": 1,
+          "demand_has_settled_light": 0,
+          "demand_active_stage": 0,
+          "demand_desired_geom_rev": 23,
+          "demand_published_geom_rev": 13,
+          "demand_desired_light_rev": 3,
+          "demand_published_light_rev": 3,
+          "demand_settled_light_rev": 0,
+          "demand_attempt_age_ms": 0,
+          "demand_progress_age_ms": 0,
+          "mesh_dirty_queue_kind": 0,
+          "mesh_dirty_queue_index": -1,
+          "mesh_dirty_queue_size": 0,
+          "mesh_dirty_queue_age_frames": 0,
+          "mesh_work_owner_flags": 0,
+          "relight_owner_flags": 96
+        },
+        "observed_bumps": 21,
+        "later_bumps": 0,
+        "later_published": [],
+        "retained_stages": {
+          "published": 6,
+          "built": 2,
+          "started": 2
+        },
+        "reasons": {
+          "visual_rebuild_queue": 6,
+          "invalidate_edit_neighborhood": 10,
+          "mark_dirty_enqueued": 1,
+          "invalidate_immediate_edit": 4
+        }
+      }
+    ]
+  },
+  "interpretation": "Two stock pixels with dirty owners, one CPU pixel without a dirty owner. All light revisions match. No inference of common cause or eventual convergence from partial histories.",
+  "r3": {
+    "status": "INCOMPLETE_CULL_REBINDS_INDEX_TWO",
+    "logs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r3\\stock-fragment.jsonl",
+        "sha256": "dcfd91ce7c877fc0a4ca5b44acd83070529606cc85a0e3ac7aecc3a7203993d3",
+        "bytes": 575329
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r3\\cpu-fragment.jsonl",
+        "sha256": "ec160892c3ba77bcb28453af4cdf90ef92f25f060d2d545b7a238f148fab653d",
+        "bytes": 952047
+      }
+    ],
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R3_2026_12_13.json",
+      "sha256": "3b1711a020179b02f2ae551f7bbab2684363506e63dc050af80b8cd5e66c477c",
+      "bytes": 15881
+    }
+  },
+  "draw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-draw-r1\\draw-join.json",
+    "sha256": "8ba3b5f76bb67c63aee9864809942bb91a2ab0d0c4ff82925701d60cef6f8a48",
+    "bytes": 171702
+  },
+  "extension": "GLSL 430 with SSBO. Require slot 7 available. Check buffer before and after indexed draws.",
+  "r4": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R4_RESULT_2026_12_13.json",
+    "sha256": "e62a986b43155bf5b525ad1177a9046b96200d998b5326d30687e7a595f9b441",
+    "bytes": 527052
+  },
+  "r5": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R5_ATTRIBUTION_RESULT_2026_12_13.json",
+    "sha256": "5ad903b447fed98ebf0de9a2f85cd12fa09401114bdab26b50724081a9accc37",
+    "bytes": 14839
+  },
+  "r6": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R6_RESULT_2026_12_16.json",
+    "sha256": "0cf340160b71fa77becd9dc877be8fbc7fb95503d843d73047f33d2793812f67",
+    "bytes": 9574
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "schema": "s5.05.gles-cross-material-acceptance.v1",
+  "status": "PASS_SCOPED_ACTUAL_GLES_NORMAL_MATERIAL_AND_SETTLED_LIGHT_CORRECTION_PARENT_OPEN",
+  "package": "S5.05",
+  "package_status": "OPEN",
+  "authority": [
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/baseline-masters-d5047caf7/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 124661,
+      "sha256": "e05b8fadee49286153a2c6c827cc82f2ed5cab6e51edbffd7009762f0c5161fe"
+    }
+  ],
+  "scope": "Original GLES fallback backend: the existing eight Cross/decor shapes and three independently authored physical fields now execute the same normal material RGB/alpha/depth oracle on actual OpenGL ES. One confirmed GLES settled-light equation mismatch is corrected.",
+  "prereg": {
+    "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-prereg.json",
+    "size_bytes": 2392,
+    "sha256": "1dfd5a4f2df98964e63232b96ee9ff168420e806a74cb40b27cd549b7eed39fd"
+  },
+  "pre_edit_backend_readiness": {
+    "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/backend-readiness.json",
+    "size_bytes": 12270,
+    "sha256": "b6dc597a344958675af8865f668e127afefebf2d517fb889f5d7a69edfca4c9d"
+  },
+  "preexisting_normative_reference": {
+    "path": "docs/streaming/S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+    "size_bytes": 16130,
+    "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+  },
+  "first_outcome": {
+    "status": "FAIL_PRESERVED",
+    "receipt": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-first-outcome.json",
+      "size_bytes": 1338,
+      "sha256": "b15b8e7149db8019e8f4b17fb4fe0deb4996432a33ef0db743353d8489eae962"
+    },
+    "source": "e876de311",
+    "expected_rgba": [
+      1,
+      1,
+      0,
+      255
+    ],
+    "observed_rgba": [
+      4,
+      3,
+      1,
+      255
+    ],
+    "row": "roofed_zero/Cross/alpha255",
+    "depth_calibration": "PASS",
+    "first_eight_direct_sky_rows": "PASS",
+    "meaning": "Real old GLES formula used a .02 block floor and full-strength block light, while the accepted desktop curve uses .005 and daylight block strength .35. The unchanged reference rejected the shader difference."
+  },
+  "fix": {
+    "commit": "294a39eeb97a4cd8e9eeba786f83c42326af083a",
+    "repository_path": "shaders/gles/fshader_greedy.glsl",
+    "change": "Use the same settled physical-light day/night/ambient/sky/block formula as desktop; preserve the independent RGB literals, alpha masks and depth thresholds.",
+    "formula_exactly_equals_desktop": true,
+    "formula_sha256": "b1785b41e2d281be330b093eccd5da0a511df80dafa631d744d130374707c8a4",
+    "test_changes": "Existing Run gets explicit GLES shader selection and GLES context identity, portable D24 bridge and one actual-depth-only negative control; existing driver CLI invokes the same oracle on GLES.",
+    "source_delta": [
+      "shaders/gles/fshader_greedy.glsl",
+      "src/Test/CrossGlesDepthReadback.h",
+      "src/Test/CrossMaterialReferenceFixture.h",
+      "src/Test/DecorMeshIntegrationTest.cpp"
+    ],
+    "no_new_consumer_asset_pose_matrix": true
+  },
+  "actual_context": {
+    "version": "OpenGL ES 3.1.0 OGLP-230330",
+    "renderer": "AMD Radeon (TM) Graphics"
+  },
+  "actual_result": {
+    "receipt": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-result-r1.json",
+      "size_bytes": 20958,
+      "sha256": "0a5df63c227b328d2a3aebf1199178ec8afeb34ee4fe4212330cc838816a8d94"
+    },
+    "gles_rows": 24,
+    "desktop_rows": 24,
+    "row_membership_and_fixed_literals_equal": true,
+    "fields": [
+      {
+        "name": "direct_sky",
+        "sky": 15,
+        "block": 0,
+        "rgb": [
+          192,
+          128,
+          64
+        ]
+      },
+      {
+        "name": "roofed_zero",
+        "sky": 0,
+        "block": 0,
+        "rgb": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "roofed_block13",
+        "sky": 0,
+        "block": 13,
+        "rgb": [
+          58,
+          39,
+          19
+        ]
+      }
+    ],
+    "original_positive_pixels_each": 3264,
+    "wrong_actual_gpu_field_mismatches_each": 768,
+    "wrong_actual_alpha_policy_mismatches_each": 672,
+    "original_exact_restoration_draws_each": 48,
+    "first_instance": 1,
+    "depth": "Source-authored covered depth.5 within the original one-D24-quantum tolerance; discarded depth exactly1. Actual D24 is read, not inferred from mask/color/reference."
+  },
+  "portable_depth": {
+    "repository_path": "src/Test/CrossGlesDepthReadback.h",
+    "attachment": "Actual queried single-sample24-bit UNORM depth texture attached to the source FBO.",
+    "transport": "GLES300 texelFetch of actual D24 level0 to a separate linearRGBA8 target; highp unsignedRGB24 encoding with upper clamp, mandatory RGBA/UNSIGNED_BYTE read, CPUdecode.",
+    "calibration": {
+      "clear_values": [
+        0,
+        0.5,
+        1
+      ],
+      "samples_each": 32,
+      "passed": true
+    },
+    "state": "Query and compare restoration of draw/read framebuffer, viewport, program, VAO, unit0 texture/sampler/activeunit, depthtest, colormask and PBO/PACK state on every transfer.",
+    "negative_control": {
+      "actual_depth_after_draw": 0.25,
+      "unchanged_RGBA_pixels": 32,
+      "depth_mismatches_against_original_half": 32,
+      "real_redraw_exact_restore": true
+    },
+    "reference_tolerance_changed": false
+  },
+  "affected_Release_checks": {
+    "decor_target_build": "PASS",
+    "gles_normal_material_24": "PASS",
+    "desktop_normal_material_24": "PASS",
+    "desktop_face_visibility_768": "PASS",
+    "gles_face_visibility_768": "PASS",
+    "desktop_four_material_rows": "Actual normal CPU/packed opaque/cutout source/binding/RGBA/depth plus stale/alpha controls in desktop-face-r1.log.",
+    "desktop_MDI_scope": "Existing actual CPU-built/GPU-resident indirect commands, nonzero draw table row and direct/legacy alternatives validated by the physical-field driver. No new whole-native MDI material acceptance is inferred.",
+    "expected_log_messages": "Existing shader failure-atomicity negative controls intentionally emit compile/link errors; driver exits and all material/field assertions determine the result."
+  },
+  "release": {
+    "source_commit": "294a39eeb97a4cd8e9eeba786f83c42326af083a",
+    "source_sha256": "cd945fbe0186687832f8e9825aef88214b76d7a67f209bfa59bc378a3e9b33ac",
+    "exe_sha256": "36db7a94e69eb00b0613a87ac52b98c8a9cb439b521ac85b9f7e655ba7884342",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/release-provenance.json",
+      "size_bytes": 320999,
+      "sha256": "1ec0ff77c2c72ce3d81244ef6797535e4025ba35e92be61a3850f56593e44486"
+    },
+    "retained_exe": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/verified-Cubatarium.exe",
+      "size_bytes": 20680704,
+      "sha256": "36db7a94e69eb00b0613a87ac52b98c8a9cb439b521ac85b9f7e655ba7884342"
+    },
+    "test_exe": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/verified-decor-r2.exe",
+      "size_bytes": 9487872,
+      "sha256": "3b1e42e9bb70b4711b729b69cc1818ac1c11cc96842fbe20c25fa11fd388cf0d"
+    },
+    "configuration": "Windows Release only",
+    "native_runs": 0
+  },
+  "artifacts": [
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-result-r1.json",
+      "size_bytes": 20958,
+      "sha256": "0a5df63c227b328d2a3aebf1199178ec8afeb34ee4fe4212330cc838816a8d94"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-first-outcome.json",
+      "size_bytes": 1338,
+      "sha256": "b15b8e7149db8019e8f4b17fb4fe0deb4996432a33ef0db743353d8489eae962"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/gles-fshader-greedy-before-r1.glsl",
+      "size_bytes": 29793,
+      "sha256": "413fde7817bd501f0b6f2eee33ec22db6a753f434fbda6fe0d5261b58882aacb"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/verified-decor-before-r1.exe",
+      "size_bytes": 9486848,
+      "sha256": "553cf4c8a4fef2fe95f26e946d141aa940144ec57dedae440c0296544494b7b9"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-prereg.json",
+      "size_bytes": 2392,
+      "sha256": "1dfd5a4f2df98964e63232b96ee9ff168420e806a74cb40b27cd549b7eed39fd"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/backend-readiness.json",
+      "size_bytes": 12270,
+      "sha256": "b6dc597a344958675af8865f668e127afefebf2d517fb889f5d7a69edfca4c9d"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-r1.log",
+      "size_bytes": 4026,
+      "sha256": "c1878ee17f55621743aa604b4abf83f2ac85d61381f70460ecba66ca53f935bf"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-r2.log",
+      "size_bytes": 6933,
+      "sha256": "f8aed3d6d2fee6a79813d23b504f21dac3926f264760da4975c62c280e702248"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/desktop-light-r1.log",
+      "size_bytes": 7745,
+      "sha256": "2ac085d35c0f98e29d470e469f3af317cbd67d7b574a96b4e6492311abfb1f34"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/desktop-face-r1.log",
+      "size_bytes": 5546,
+      "sha256": "3459dfd303ed41ac3da201426c0c812fdef28466eccda1f476a02ee5d2c8b176"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/gles-face-r1.log",
+      "size_bytes": 1580,
+      "sha256": "d1dc138697360df9bf487a410e130ef4c5ff7b20271d80fc14e10b8c0e707af8"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-release-build-r1.log",
+      "size_bytes": 3383,
+      "sha256": "7740111966c9b85f8ed3a26a97e2bdc64521e95be33ecc63f6b973b0ed9f0ce3"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/cross-gles-release-build-r2.log",
+      "size_bytes": 3303,
+      "sha256": "3f78bf6763830f75549b9fcbde7ac2a1aeee425278ceb4dc18831a5a24e50ac4"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/canonical-release-r1.log",
+      "size_bytes": 16062,
+      "sha256": "451b02ab38713547cb47d53af4db661006388eb172da1af14b59ca5856548452"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/current-release-preservation.json",
+      "size_bytes": 2924,
+      "sha256": "6babe81159baf8b9bc58c760de55bfee1abb7e4ef252f398727065a556be8bfa"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/source-frozen-294a39eeb/shaders/gles/fshader_greedy.glsl",
+      "size_bytes": 30187,
+      "sha256": "415f20a3955135474944ac487ba232a1f01d6138c3b993b356c7ae010f13ece5"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/source-frozen-294a39eeb/src/Test/CrossGlesDepthReadback.h",
+      "size_bytes": 8216,
+      "sha256": "cdd2f93854c068c3a5f8769c9f30100c56a1857ed30210841baca8c54b2b5eef"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/source-frozen-294a39eeb/src/Test/CrossMaterialReferenceFixture.h",
+      "size_bytes": 23126,
+      "sha256": "6e066538254fd6e3be8e0500abe178bd5fc6ce55dec49d214d6bd24b888d2f44"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/source-frozen-294a39eeb/src/Test/DecorMeshIntegrationTest.cpp",
+      "size_bytes": 785601,
+      "sha256": "d44207d9d850c91afe0a488ad949b6b39d7ec22cd2ac8465f78cf26474c83a12"
+    }
+  ],
+  "preservation": {
+    "prior_refs": 334,
+    "original_worlds_config_primary_pack_unchanged": true,
+    "first_failure_and_old_shader_retained": true,
+    "reference_literals_and_limits_unchanged": true
+  },
+  "limits": [
+    "This proves the 24 original normal Cross/decor material rows on the actual AMD GLES3.1 context and the localized settled-light formula correction. It is not blanket GLES feature/native/scenario/performance/memory parity.",
+    "The original MDI/CPUconstruction/direct/GLES backend evidence must still receive its bounded unified S5.05 disposition; desktop S5.04 leaves keep their original source/executable limits.",
+    "S5.04 historical9pending causal material chain, S4.02 provider/whole-runtime memory, original S5.06/07 and all original S6/final-native requirements remain OPEN.",
+    "The retained actual native scenes are not rewritten as current294a39eeb runs. Full native matrix refresh occurs once at final source freeze."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

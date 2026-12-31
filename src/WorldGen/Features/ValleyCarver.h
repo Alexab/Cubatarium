@@ -8,6 +8,7 @@ namespace cutum
 {
 
 struct WorldGenContext;
+struct PackValleysConfig;
 
 struct ValleyParams
 {
@@ -27,6 +28,9 @@ struct ValleyParams
   bool lowlandOnly{false};
   float warpBlocks{10.0f};
 };
+
+ValleyParams BuildValleyParams(const PackValleysConfig &pack,
+                               int worldgenProfileVersion);
 
 using ValleySurfaceYCallback = std::function<int(int x, int z)>;
 

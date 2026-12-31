@@ -1,0 +1,45 @@
+{
+  "status": "PASS_SCOPED_M05_REPAIR_ARITHMETIC_DOMAINS_AND_CANONICAL_COMPILE",
+  "path": "S4.02/A05/N14/M05/C02",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_REPAIR_ARITHMETIC_CONTRACT_2026_12_11.json",
+    "sha256": "26613fda9935f71f6dd320a424aef8e89cee312276056805d2c6d98a1e80b17d",
+    "bytes": 2666
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\independent-verification.json",
+    "sha256": "14dbd2ee9105b6807af97a61d65c53d8b0556c9084e0752adf1edfd81eee1b01",
+    "bytes": 8245
+  },
+  "source_sha256": "028dec7c06f4ada4c36624bbfa51569c3f2ed288a8cbed18ca1a14e5d1e90e92",
+  "implementation_commit": "15967e62a",
+  "finite_domains": {
+    "horizontal": 162,
+    "seamed": 1620,
+    "offsets": 19683
+  },
+  "unit_routes": 2,
+  "canonical_Release_compilation": true,
+  "original_seam_assertions_preserved": true,
+  "reader_negative_controls": 4,
+  "verified_reference_count": 25,
+  "prior_exact_key_component": {
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_EXACT_KEY_PROGRESS_2026_12_11.json",
+      "sha256": "adc98f5e2c78dd3db84e419927bf8ace1c357f5525927b78d03f1ed37899ac74",
+      "bytes": 2535
+    },
+    "disposition": "REUSE_UNCHANGED_PRODUCER_CONTAINER_FIXTURE_PATHS",
+    "verified_references": 29,
+    "historical_execution_identity_retained": true
+  },
+  "repair_arithmetic_component_complete": true,
+  "C02_complete": false,
+  "C03_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05. Exact XYZ coalescing component and seamed/fluid/dependency halo arithmetic component PASS. Current canonical Release compiled and provenance valid at028dec7c. Finite162 horizontal/1620 seamed/19683 offset domains and original normal assertions PASS;published halo unrepresentable remains Unavailable. Prior key component29 refs still exact;owner/container/fixture paths unchanged,old execution identities retained. NEXT finish C01 producer->queue->owner->install->consumer map and C02 remaining coordinator/MarkRelit coordinate transformations;then C03 full owner pricing/actual ingress dependencies,C04 actual queue/refusal/physical successor,C05 lifecycle9,C06 controls,C07 affected native dependencies,C08 aggregate. No whole C02/C03/M05 acceptance yet. M04 remains8/8;N14 4/8 phases1/3;A05 13/32;35/42 packages,23 cards. Preserve M06-M08/N15-N16/P3/P4/A-V/full S0-S6 scope and stage exits;no audit restart, OS/disk enumeration, Debug or new agents."
+}

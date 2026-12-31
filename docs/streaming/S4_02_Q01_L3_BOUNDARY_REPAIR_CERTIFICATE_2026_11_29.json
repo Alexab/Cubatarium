@@ -1,0 +1,215 @@
+{
+  "schema": "s4.02.q01.l3.boundary-repair.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_sha": "001ddf967",
+  "fixed_commit": "239c3b2100fd31bf11ae6d5ed76d7427989fb1c8",
+  "source_sha256": "287adf0759018df8f2fdf20a3e46882f80469eced6be811414bf1f8abb33cf85",
+  "executable_sha256": "4103f6c14889009964782d7f6c53d385d6e5fb3d4c2de215945cd5c3450e7709",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/provenance.json",
+    "sha256": "d44264f41ff685ae766362621d3f9480712ce2d865bad9b4daf52e4f08b20e9e"
+  },
+  "negative_control": {
+    "status": "ORIGINAL_BATCH_INTERRUPTED_AND_REPAIR_REQUEST_LOST",
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--mesh-boundary-and-repair-baseline"
+    ],
+    "source": "Original production source with the test-only failure fixture.",
+    "artifact": {
+      "path": "build/desktop-msvc/s4-mesh-boundary-repair-baseline/fixture.log",
+      "sha256": "3a3066a54b306c5984cec6fd202923b26442838bd12786568e33d72e7cf53f5a"
+    }
+  },
+  "fixed": {
+    "scope": "After CPU or packed GL mesh installation, the resident mesh stages geometry dirty, boundary, coverage, light and repair. The drain retries bounded stages and supports eviction. Repair membership lives until a succeeding owner takes it or the existing policy settles the request.",
+    "boundary_allocation_refusals": 16,
+    "boundary_retained_notice_bytes_per_mesh": 72,
+    "repair_fixture": "After the detached test world changes a block, a same-band snapshot supplies geometry to the retained request. The test sends no additional cache request. A normal scheduler tick publishes one correct successor.",
+    "repair_prefixes": 4,
+    "repair_peak_requested_bytes": 116,
+    "fixture": {
+      "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/fixture.log",
+      "sha256": "b5e58b80162c37af902070ae133304a6aea542798f96840839b9b5dadaed58b0"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_worker_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/cpu-ctest.log",
+      "sha256": "1b41cd9304518930fbef6f21fcf3328100f92192ead6a325529a32b4f13bc38f"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/gl-ctest.log",
+      "sha256": "bdbc7b4c4cda8213a045c79b6d805657e063b2022020951d119fa7822077c278"
+    }
+  },
+  "native": {
+    "world_source": "World_261",
+    "scope": "Full frontier regression on the new executable.",
+    "components": {
+      "runtime": "PASS",
+      "build_provenance": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "inspection": "PASS",
+      "route_path": "PASS"
+    },
+    "aggregate": "UNTESTED",
+    "runner_exit": 2,
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "position_assignments_after_start": 0,
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/frontier/route.json",
+        "sha256": "b6abe3ed73f91c2abb6e885f4beadd35bd6de20d2cf3b899ec8b3280b2160ecd"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/frontier/smoke-verdict.json",
+        "sha256": "7ce714f91e8f667107e564bb90de74d76ec50b1bf9a403cc1bed0263c0cb075f"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "5d5169a69a1950a1bcf70e64c43c4c59f64e32ac4b0fb3e505bdfbdf8705243d"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/frontier/flight_sim_report.json",
+        "sha256": "93ae792093f47de4a6b7942a5cbb8a206fcb03098d7950d0b61e10a212e25d52"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "e3ce7812cdad3fcd99ade2879c7efe4e926230325018d778e0b166196c1c8c67"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-boundary-repair-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "13585e3cf5b069006e7819bfbd78a9e5de992259697362a8ef6fcde1c6b73b00"
+      }
+    ]
+  },
+  "parallel_checkpoint": {
+    "branch": "codex/s6-independent-reference",
+    "r15": {
+      "commit": "f51421140dcf35f80a48b469d005f8018a47af97",
+      "record": {
+        "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_PRIMITIVE_R15_2026_11_29.json",
+        "sha256": "43367c56856bd8ab7dcd311b88c88952a31cd5363601df8ee422a25e958cd99b"
+      },
+      "artifacts": [
+        {
+          "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r15-primitive-slices/scoped-water-primitive-binding-r15.json",
+          "sha256": "0f15b11bc35735a539aa5f667a9914a14c33d0f9e92dc8cd90b8e74fdc19dbed"
+        },
+        {
+          "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r15-primitive-slices/scoped-water-fragment-count-r15.json",
+          "sha256": "d36be8354e2a8460cf9fc2e7523a6b8415b8ac3d7cf2ce09adc1fa618d4a9f2e"
+        },
+        {
+          "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r15-primitive-slices/native-primitive-ledger-r15.json",
+          "sha256": "4a01ed95d415dd3f5c8699ee4425f35f424f8f63337a091aa841e19afa24a049"
+        }
+      ],
+      "primitive_measurement": "PASS",
+      "original_model": "FAIL",
+      "independent_final_surface_rgb": "UNTESTED"
+    },
+    "winding": {
+      "commit": "2443a6a37b6329289586550f90aabb0e12a391bf",
+      "record": {
+        "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_WINDING_CAUSALITY_2026_11_29.json",
+        "sha256": "4f7af0c7bc5143c8088207113bded75828af0ba365af5fe45c986955d717e062"
+      },
+      "artifact": {
+        "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r15-primitive-slices/scoped-water-horizontal-winding-r15.json",
+        "sha256": "e12820f585806b3f901348cdb96f2a1efdb8ce50a28caaf133ccada13d4a8363"
+      },
+      "cull_off_pair_single": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "native_single_from_both_sides": "UNTESTED"
+    },
+    "consumer_map": {
+      "commit": "a72c73b616cfc6a11a18ce3253553020618babb0",
+      "record": {
+        "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_WINDING_CONSUMER_MAP_2026_11_29.json",
+        "sha256": "abd7c7e13e825b64477ca880fe1292384c8461001b6d0c38b346cddd9e9958b8"
+      },
+      "artifact": {
+        "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r15-primitive-slices/scoped-water-consumer-paths-r15.json",
+        "sha256": "99e61eb7e772ff3df60cbf2895c096216b7ab6050e9a98a77d9011154bf8699c"
+      },
+      "archived_underwater_candidate_paints": 703,
+      "native_upward_draw_coverage": "UNTESTED"
+    }
+  },
+  "remaining": [
+    "Verify allocation refusal before Dirty admission on the dark and enter-gated CPU/packed rejection paths. Verify the existing orphan follow-up sweep with a refused admission.",
+    "Exercise the optional capture worker in its Release integration fixture. Prove ownership and credits at admission, delivery, cancellation and eviction with production default kept off.",
+    "Compose backing and transient peaks across E11 owners and all E12 memory domains.",
+    "Full S4.02 and S0–S6 acceptance remain open."
+  ]
+}

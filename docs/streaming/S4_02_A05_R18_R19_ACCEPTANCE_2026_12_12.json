@@ -1,0 +1,63 @@
+{
+  "status": "PASS_R18_R19_CURRENT_FLOW_PRESSURE_REPLAY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_R18_R19_FLOW_2026_12_12.json",
+    "sha256": "ddc1af73d37bf7ed757f288b91b22564de7cca955804327e234e39c32feb1f81",
+    "bytes": 3087
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\r18_r19_flow.py",
+    "sha256": "52ee9fefcd530665c0f1c0dfa112da90077bc7891cf0b71a52787fd9aac79a45",
+    "bytes": 3957
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r18-r19-flow-r1\\verification.json",
+    "sha256": "5ef8fc0836a01cffed71fe1e9d92f050ac06cbb135bd0c8d16423929b088b952",
+    "bytes": 5532
+  },
+  "source_sha256": "0864afe93c64e52e98a4f7d03cc6bdbd2ee298fe5f5114a51d9ae55881e0b0a6",
+  "seconds": {
+    "build": 214.00494349999644,
+    "positive": 0.3791953000036301,
+    "prefix": 0.14548269999795593,
+    "union": 1.8074039999919478,
+    "desktop": 48.85822979999648
+  },
+  "pressure": {
+    "accepted": 1024,
+    "batch": 64,
+    "blocked_passes": 17,
+    "checked_generations": 1024,
+    "first_passes": 16,
+    "keys": 1026,
+    "limit": 17,
+    "record_bytes": 304,
+    "refused": 8,
+    "remaining_passes": 16
+  },
+  "consumer": {
+    "all4_transferred": true,
+    "default_capacity": 1024,
+    "first_generation": 1026,
+    "partial_only_transferred_kinds_cleared": true,
+    "predecessor_nodes": 1026,
+    "remaining_generation": 1028,
+    "replay_upper": 256
+  },
+  "refusal": {
+    "accepted_owner_and_data_preserved": true,
+    "attempts": 1,
+    "bad_alloc_propagated": true,
+    "ordinary_refusals": 1,
+    "prefix": 0
+  },
+  "scope": "Current default scheduler capacity and cold record refusal at the executor boundary. Original caller retains input on thrown allocation failure. No automatic retry claim for arbitrary callers. Replay measured with cursor progress and released slots in a stable world. No R20 retirement, native, global cap, performance or stage exit claim.",
+  "A05_cases": "19/32",
+  "P3_cases": "3/8",
+  "A05_complete": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r18-r19-flow-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_R18_R19"
+  },
+  "next_action": "S4.02 -> A05 -> P3 -> R20. Protect live retention owners and bound orphan history across sustained distinct-key births. Join R21 before/after and transient bounds to actual default sweep. R22-R24, P4, other A/V and S0-S6 exits open."
+}

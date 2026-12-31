@@ -1,0 +1,732 @@
+{
+  "schema": "s5.04.rigid-walker-body-field-acceptance.v1",
+  "status": "PASS_SCOPED_ORDINARY_RIGID_WORLD_BODY_FIELD_MATERIAL_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "Original separate world rigid-parts consumer: existing installed rigid_demo_walker, ordinary unpinned locomotion, ten authored parts/eight Box/two RigidHead, own current physical field and source-pose torso material/depth. This is a spawnable prototype with natural_spawnable=false.",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_UI_STATIC_POLICY_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18579,
+    "sha256": "9c7180ca1d1bfb888e83884d45b7d5efb802dd26168e9203c48419dd4dfb3a47"
+  },
+  "authority": [
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    },
+    {
+      "path": "docs/streaming/S5_04_RIGID_WALKER_BODY_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 7580,
+      "sha256": "ac14255d19b5e51cc049319ebf47c730938ec754ff9cea3c9c5133d06b02c7d5"
+    },
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 183865,
+      "sha256": "1fa20b674930ac203e0e935105fe6e8b27ba65d86e26c48eb4336f12ee5e2317"
+    }
+  ],
+  "source_freeze": {
+    "commit": "60252206f84b28f938db74f95a47ff792d81214c",
+    "source_sha256": "d49b1d886233a80de12d9996a452dd7e3c910fa486318e6f4333b1ed822c4958",
+    "exe_sha256": "30b85801a7d28f31ab618d8f79d5d70f9b54d1bac23f382adb66ed8a336f8100",
+    "canonical_release": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/release-provenance.json",
+      "size_bytes": 320887,
+      "sha256": "9ae2c3da39c30928d90983bcb3e0bebb73bf3c0bffebe78d082ad1b9bd44098d"
+    },
+    "source_seams": [
+      "src/Creatures/Visual/CreatureVisualRigid.cpp",
+      "src/Creatures/Visual/RigidCreatureFieldAudit.h",
+      "src/Render/Engine/CreatureDrawPass.cpp",
+      "src/Test/RigidWalkerFieldAuditDriverFixture.h",
+      "src/Test/Native/RigidWalkerCapture.h",
+      "src/Test/Native/ItemWorldVisualQa.h",
+      "src/App/Application.cpp",
+      "tools/engine_rigid_walker_reference.py",
+      "tools/test_engine_rigid_walker_reference.py"
+    ],
+    "flow_change": "Optional borrowed TLS QA observer only; ordinary production model/pose/queue/lighting/draw flow retained. No additional provider calls, production cap, strong owner or forced pose.",
+    "build_history": "First focused compile missed factory header; focused-build-r1.log preserved, one include added in60252206f, r2 and canonical Release PASS. No native failure or rerun."
+  },
+  "source_preflight": {
+    "original": {
+      "path": "build/desktop-msvc/s5-rigid-walker/source-feasibility-original-r1.json",
+      "size_bytes": 8607,
+      "sha256": "9cb830045e9b62a794bc930c786f7cd0389170d3bf62149bd4ca69f03946daaa"
+    },
+    "staged": {
+      "path": "build/desktop-msvc/s5-rigid-walker/source-feasibility-staged-r1.json",
+      "size_bytes": 8669,
+      "sha256": "930c84192037fe3be2a03b9f8ffc7a8cabae1b2fd50bfcabc8eaec2f1bcdeed3"
+    },
+    "fixture": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/fixture.json",
+      "size_bytes": 4752,
+      "sha256": "b38fdf7d54a0514e0cbbf3fb904ba2ccde0f203457109f336ca764940cef7eb4"
+    },
+    "source_parts": 10,
+    "textures": 6,
+    "mesh_variants": {
+      "box_parts": 8,
+      "rigid_head_parts": 2,
+      "vertices_per_part": 24,
+      "indices_per_part": 36
+    },
+    "source_mesh_hashes": {
+      "box": [
+        12331690013336325061,
+        8067715483819089957
+      ],
+      "rigid_head": [
+        1164282509243525229,
+        8067715483819089957
+      ]
+    },
+    "png_alpha": "All six authored32x32 source textures fully opaque; actual full4096bytes for each bound texture match the source.",
+    "source_room": "Existing source990voxel enclosure/468interior field table retained byte-exact; one source torch, owncell block14 minus Manhattan distance/sky0. No FPeye constant.",
+    "raw_pose": "Actual quadruped locomotion facts/state/phase/speed/look/stance and source descriptor/rigid_model derive all ten part poses/models, including explicit limb pivots and upper-body crouch. Camera projection/view derive from raw lens/position/front/up. Observed pose/MVP do not set expectation.",
+    "probe_selection": "Source geometry of all ten parts, including actual Box/RigidHead UVs and CCW/BACK culling, chooses three opaque torso probes at .12 barycentric margin/24px separation before measured RGBA/D24 opens. Four source feasibility cases are not four native pose acceptances."
+  },
+  "release_validation": {
+    "focused_driver": {
+      "path": "build/desktop-msvc/s5-rigid-walker/driver-r1.json",
+      "size_bytes": 24065,
+      "sha256": "6a6a98de43b92f9a02194fdee3b31ddd16c8082b1583661fe5bc389de30c6800"
+    },
+    "focused_driver_status": "PASS",
+    "positive": {
+      "parts": 10,
+      "indices": 360,
+      "provider_requests": 0,
+      "queue_and_bound_shader_join": true,
+      "actual_cpu_gpu_stream_hashes_equal": true,
+      "callbacks": [
+        0,
+        10
+      ],
+      "generic_array_buffer_sentinel_preserved": true
+    },
+    "queue_negative_controls": [
+      "ambiguous admitted key",
+      "interleaved unowned draw"
+    ],
+    "queue_negative_behavior": "Typed proof refusal; all11 ordinary production calls still issue.",
+    "legacy_regression": {
+      "path": "build/desktop-msvc/s5-rigid-walker/legacy-regression-r1.json",
+      "size_bytes": 19930,
+      "sha256": "5e3afab78ab0a7cb0278c9f5955f4c86684f37e3beda1ff625611edca3debdfb"
+    },
+    "legacy_regression_rows": 9,
+    "light_cache_tests": 1,
+    "independent_reference_tests": 8,
+    "configuration": "Release only"
+  },
+  "native": {
+    "runs": 1,
+    "first_process_exit": 0,
+    "first_reference_passed": true,
+    "first_reference": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/material-reference-r1.json",
+      "size_bytes": 5636,
+      "sha256": "79e7c7bf4e26796ea7033122942693abf846beb6e88820e59b2e6054bdbf925d"
+    },
+    "world": "RigidWalkerLit_20261130_r1QA",
+    "source_world": "ItemVisualPerfQA",
+    "world_namespace_only": true,
+    "standard_runtime_assets": true,
+    "secondary_pack_installed": false,
+    "forced_pose": false,
+    "pin_actor": false,
+    "ordinary_AI_physics": true,
+    "diagnostic_relocations": 0,
+    "rider_carry_assignments": 0,
+    "viewport": [
+      1600,
+      900
+    ],
+    "perspective": "first",
+    "interaction": "",
+    "state": {
+      "state": "walk",
+      "anim_phase": 58.46197509765625,
+      "body_yaw": 99.67683410644531,
+      "upper_drop": 0.0
+    },
+    "identity": {
+      "actor_id": 2,
+      "world_epoch": 4,
+      "streaming_frame_epoch": 569,
+      "capture_sequence": 569,
+      "creature_generation": 2
+    },
+    "actual_draw": {
+      "world_program": 55,
+      "part_count": 10,
+      "total_indices": 360,
+      "material_handles": {
+        "rigid_demo_walker/body": 387,
+        "rigid_demo_walker/face": 389,
+        "rigid_demo_walker/ear": 388,
+        "rigid_demo_walker/muzzle": 392,
+        "rigid_demo_walker/tail": 393,
+        "rigid_demo_walker/leg": 391
+      },
+      "mesh_hashes": {
+        "box": [
+          12331690013336325061,
+          8067715483819089957
+        ],
+        "rigid_head": [
+          1164282509243525229,
+          8067715483819089957
+        ]
+      }
+    },
+    "source_candidate_counts": {
+      "part_raster": {
+        "torso": 1823,
+        "head": 728,
+        "head_1": 97,
+        "head_2": 91,
+        "snout": 238,
+        "tail": 95,
+        "leg_fl": 360,
+        "leg_fr": 344,
+        "leg_bl": 285,
+        "leg_br": 260
+      },
+      "strict_visible_torso_candidates": 300
+    },
+    "maximum_matrix_error": 7.509284918327808e-07,
+    "world_backend": "Windows desktop OpenGL3.3 AMD Radeon(TM) Graphics, actual gpu_greedy/mdi_vertex_pool/gpu_frustum from raw native log; not GLES/CPU parity",
+    "metrics": "Disabled material run; no performance/process-memory gate evaluated",
+    "visual_review": "Inspected actual1600x900 QA screenshot: ordinary rigid prototype visible in dark enclosed stone room. Pixel verdict uses pre-GUI raw RGBA, not GUI screenshot."
+  },
+  "own_field": {
+    "cell": [
+      -3,
+      4,
+      -2
+    ],
+    "sky": 0,
+    "block_light": 6,
+    "packed": 96,
+    "incarnation": 87,
+    "revision": 3,
+    "eased": [
+      0.0,
+      0.3952487366863892
+    ],
+    "gain": 0.14744764407982602,
+    "rounded_cell_solid": false,
+    "sample_requests": 1,
+    "certificate_state": 2,
+    "physical": true,
+    "ready": true,
+    "before": [
+      0.0,
+      0.3950921893119812
+    ],
+    "target": [
+      0.0,
+      0.4000000059604645
+    ],
+    "dt": 0.004556799773126841,
+    "recorded_eased": [
+      0.0,
+      0.39524874091148376
+    ],
+    "all_ten_stamps_and_bound_uniforms_independently_verified": true
+  },
+  "material_and_depth": {
+    "thresholds": {
+      "matrix": 1.52587890625e-05,
+      "depth": 1.5497207655812417e-05,
+      "rgb": 2,
+      "margin": 0.12,
+      "separation_pixels": 24
+    },
+    "probes": [
+      {
+        "pixel_gl": [
+          800,
+          468
+        ],
+        "source_triangle": 8,
+        "margin": 0.3250882791877415,
+        "texel_xy": [
+          10,
+          21
+        ],
+        "source_rgba": [
+          115,
+          103,
+          72,
+          255
+        ],
+        "expected_rgba": [
+          17,
+          15,
+          11,
+          255
+        ],
+        "observed_rgba": [
+          17,
+          15,
+          11,
+          255
+        ],
+        "depth": {
+          "before": 0.9819515347480774,
+          "after": 0.9708379507064819,
+          "expected_torso": 0.970838115222721
+        }
+      },
+      {
+        "pixel_gl": [
+          836,
+          422
+        ],
+        "source_triangle": 0,
+        "margin": 0.13002010250418844,
+        "texel_xy": [
+          19,
+          27
+        ],
+        "source_rgba": [
+          115,
+          103,
+          72,
+          255
+        ],
+        "expected_rgba": [
+          17,
+          15,
+          11,
+          255
+        ],
+        "observed_rgba": [
+          17,
+          15,
+          11,
+          255
+        ],
+        "depth": {
+          "before": 0.9768283367156982,
+          "after": 0.9706544280052185,
+          "expected_torso": 0.9706545274922324
+        }
+      },
+      {
+        "pixel_gl": [
+          756,
+          438
+        ],
+        "source_triangle": 6,
+        "margin": 0.13963284903036982,
+        "texel_xy": [
+          6,
+          27
+        ],
+        "source_rgba": [
+          115,
+          103,
+          72,
+          255
+        ],
+        "expected_rgba": [
+          17,
+          15,
+          11,
+          255
+        ],
+        "observed_rgba": [
+          17,
+          15,
+          11,
+          255
+        ],
+        "depth": {
+          "before": 0.9789077043533325,
+          "after": 0.9733084440231323,
+          "expected_torso": 0.973308593391299
+        }
+      }
+    ],
+    "expected_color": "Encoded source RGB * ordinary tint * independently calculated creatureLit; fog disabled; no FP tool gamma function.",
+    "all_three_exact_RGBA": true,
+    "depth_profile": "Actual default framebuffer0, single-sample D24/GL_LESS/depthwrite, GL_BACK/GL_CCW, fullactor callbacks0→10. Source all10part occlusion and measured before/after must both qualify.",
+    "full_actual_textures": 6,
+    "texture_bytes_each": 4096,
+    "all_actual_gpu_streams_match_source": true
+  },
+  "negative_controls": {
+    "count": 10,
+    "passed": 10,
+    "summary": {
+      "path": "build/desktop-msvc/s5-rigid-walker/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 26994,
+      "sha256": "b2d8f0c8d3a795e0a6d07a7d8040624b61bedc94d7b576cf82e66fca5806dad9"
+    },
+    "cases": [
+      {
+        "name": "wrong-explicit-pivot-model",
+        "expected_failure": "rigid walker source model for leg_fl exceeds fixed float32 error bound",
+        "passed": true
+      },
+      {
+        "name": "wrong-stable-part-issue-order",
+        "expected_failure": "rigid walker stable texture-order flush or issue order differs",
+        "passed": true
+      },
+      {
+        "name": "wrong-rigid-head-gpu-stream",
+        "expected_failure": "actual rigid walker part position/UV or index bytes differ from its authored mesh",
+        "passed": true
+      },
+      {
+        "name": "wrong-own-field-packed",
+        "expected_failure": "current walker-own physical sample differs from the independently authored room field",
+        "passed": true
+      },
+      {
+        "name": "wrong-torso-bound-field",
+        "expected_failure": "actual rigid walker shader light differs from independent easing",
+        "passed": true
+      },
+      {
+        "name": "wrong-rgba-pack-restore",
+        "expected_failure": "after GL state differs from the seeded read framebuffer, PBO or PACK values",
+        "passed": true
+      },
+      {
+        "name": "wrong-fixed-torso-rgb",
+        "expected_failure": "visible rigid walker torso RGBA differs at pixel (800, 468):",
+        "passed": true
+      },
+      {
+        "name": "earlier-prefix-occluder",
+        "expected_failure": "preselected rigid walker torso pixel (800, 468) lacks unobstructed D24 before/after proof",
+        "passed": true
+      },
+      {
+        "name": "wrong-final-torso-depth",
+        "expected_failure": "preselected rigid walker torso pixel (800, 468) lacks unobstructed D24 before/after proof",
+        "passed": true
+      },
+      {
+        "name": "wrong-bound-ear-alpha-byte",
+        "expected_failure": "actual bound rigid walker texture bytes differ from authored rigid_demo_walker/ear",
+        "passed": true
+      }
+    ],
+    "first_reference_sha256": "79e7c7bf4e26796ea7033122942693abf846beb6e88820e59b2e6054bdbf925d",
+    "restored_reference_sha256": "79e7c7bf4e26796ea7033122942693abf846beb6e88820e59b2e6054bdbf925d",
+    "pristine_restored_full_reference_byte_equal": true,
+    "original_inputs_unchanged": true
+  },
+  "preservation": {
+    "receipt": {
+      "path": "build/desktop-msvc/s5-rigid-walker/runtime-preservation-r1-final.json",
+      "size_bytes": 3412,
+      "sha256": "d3b3a6b0f4753cb7d5d35fe936b97cd551a24b7229427d17d51881f55c246a34"
+    },
+    "prior_refs": 263,
+    "original_worlds_config_primary_pack_source_and_runtime_assets_exact": true,
+    "owned_world_archive_exact": true,
+    "lease_absent": true,
+    "current_release_status": "PASS",
+    "qa_observer_inline_bytes": 12040,
+    "qa_capture_inline_bytes": 12168,
+    "memory_scope": "Single QA scratch reused and released; no whole-process/GPU/service-memory bound claimed."
+  },
+  "artifacts": {
+    "implementation-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/implementation-prereg-r1.json",
+      "size_bytes": 4492,
+      "sha256": "7b4f71afdb91fc053cc92aabddeef53377f6029a3b9f2da0057e9e36870738fe"
+    },
+    "source-feasibility-original-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/source-feasibility-original-r1.json",
+      "size_bytes": 8607,
+      "sha256": "9cb830045e9b62a794bc930c786f7cd0389170d3bf62149bd4ca69f03946daaa"
+    },
+    "source-feasibility-staged-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/source-feasibility-staged-r1.json",
+      "size_bytes": 8669,
+      "sha256": "930c84192037fe3be2a03b9f8ffc7a8cabae1b2fd50bfcabc8eaec2f1bcdeed3"
+    },
+    "driver-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/driver-r1.json",
+      "size_bytes": 24065,
+      "sha256": "6a6a98de43b92f9a02194fdee3b31ddd16c8082b1583661fe5bc389de30c6800"
+    },
+    "legacy-regression-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/legacy-regression-r1.json",
+      "size_bytes": 19930,
+      "sha256": "5e3afab78ab0a7cb0278c9f5955f4c86684f37e3beda1ff625611edca3debdfb"
+    },
+    "light-cache-regression-r1.log": {
+      "path": "build/desktop-msvc/s5-rigid-walker/light-cache-regression-r1.log",
+      "size_bytes": 358,
+      "sha256": "25afa73d5ea162a50f5aaac3d1b4762f45c3d1d26b3d071bbd00818a89e55a18"
+    },
+    "python-reference-tests-r1.log": {
+      "path": "build/desktop-msvc/s5-rigid-walker/python-reference-tests-r1.log",
+      "size_bytes": 1655,
+      "sha256": "31cbc31d2c5f50897c836343e034f3a94a705ba860e591efacca42ad52367321"
+    },
+    "focused-build-r1.log": {
+      "path": "build/desktop-msvc/s5-rigid-walker/focused-build-r1.log",
+      "size_bytes": 14713,
+      "sha256": "3b75e5f91338d1fab9daae37e9aa0356538793fe2c2b3391f5d1b650b3e7451c"
+    },
+    "focused-build-r2.log": {
+      "path": "build/desktop-msvc/s5-rigid-walker/focused-build-r2.log",
+      "size_bytes": 14669,
+      "sha256": "0b7bcae2caa8f8b704df83458f412d5ad0fa688c6a9d353e8b3b31424fc19529"
+    },
+    "canonical-release-r1.log": {
+      "path": "build/desktop-msvc/s5-rigid-walker/canonical-release-r1.log",
+      "size_bytes": 15977,
+      "sha256": "7822c1f5610b2d3831d9e9b4a4b0b1706be98816c47abe78c058fa980bb14e2f"
+    },
+    "reference-r1.log": {
+      "path": "build/desktop-msvc/s5-rigid-walker/reference-r1.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "launcher-r1.log": {
+      "path": "build/desktop-msvc/s5-rigid-walker/launcher-r1.log",
+      "size_bytes": 820,
+      "sha256": "f2e9739989818e7d3d5f8892d3254d6b753e4d896cc363408a10a791e2615ac4"
+    },
+    "actual-copy-controls-r1.py": {
+      "path": "build/desktop-msvc/s5-rigid-walker/actual-copy-controls-r1.py",
+      "size_bytes": 11132,
+      "sha256": "86b18e78252e49974ee291b416b2e02a17e392d4d38f41060d8bf2788ea86e7a"
+    },
+    "actual-copy-controls-r1.log": {
+      "path": "build/desktop-msvc/s5-rigid-walker/actual-copy-controls-r1.log",
+      "size_bytes": 160,
+      "sha256": "efbfee4e810c6458f04f6b2daefbc59e339e4ea11d5f48b9fbd0e98f005caf7d"
+    },
+    "actual-copy-controls-r1/controls-summary.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 26994,
+      "sha256": "b2d8f0c8d3a795e0a6d07a7d8040624b61bedc94d7b576cf82e66fca5806dad9"
+    },
+    "stage-fixture-r1.py": {
+      "path": "build/desktop-msvc/s5-rigid-walker/stage-fixture-r1.py",
+      "size_bytes": 15327,
+      "sha256": "9381d9308786e2c34f01a9b57e266a3f8d733748e32fc116f9c4b844a943f622"
+    },
+    "run-native-r1.py": {
+      "path": "build/desktop-msvc/s5-rigid-walker/run-native-r1.py",
+      "size_bytes": 3729,
+      "sha256": "4b1b2a28aac2244543d64d4eee85e4f4a7584062ce77d1f86ffc6acbfda095ee"
+    },
+    "protected-before-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/protected-before-r1.json",
+      "size_bytes": 57495,
+      "sha256": "931ad281779216dd086f446a1a8062c9df6c4e618a717180e1b297c93b2e5e4d"
+    },
+    "runtime-preservation-r1-final.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/runtime-preservation-r1-final.json",
+      "size_bytes": 3412,
+      "sha256": "d3b3a6b0f4753cb7d5d35fe936b97cd551a24b7229427d17d51881f55c246a34"
+    },
+    "staging-r1/protected-inputs.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/staging-r1/protected-inputs.json",
+      "size_bytes": 146884,
+      "sha256": "9ee65a31e486d2e7d492eba0bad88262238d33d5cd9f3558c8042320a3a5da98"
+    },
+    "staging-r1/source-context.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/staging-r1/source-context.json",
+      "size_bytes": 5338,
+      "sha256": "461bdc28f6dcbfb4ecf3eb29dfa98e326b27b02bde789c6181a0239d283dd8c4"
+    },
+    "staging-r1/source-copies/room/room-source-proof.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/staging-r1/source-copies/room/room-source-proof.json",
+      "size_bytes": 6969,
+      "sha256": "bace9958eede86c17018a04bb28189e77d9c995a784a24b7c1609dd315d9f282"
+    },
+    "native/staging-manifest.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/staging-manifest.json",
+      "size_bytes": 4311,
+      "sha256": "9d2d89b99a25d582c12947dd2ea6c0b2212ce7b68d2c2e2158b54ed696f5daee"
+    },
+    "native/staging-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/staging-prereg-r1.json",
+      "size_bytes": 2441,
+      "sha256": "45edd471f65dcf4de86cee1043a2439563114c2b6fcfe952bb4d33e7c7eda898"
+    },
+    "native/implementation-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/implementation-prereg-r1.json",
+      "size_bytes": 4492,
+      "sha256": "7b4f71afdb91fc053cc92aabddeef53377f6029a3b9f2da0057e9e36870738fe"
+    },
+    "native/request.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/request.json",
+      "size_bytes": 311,
+      "sha256": "e98baa1ff23a6f6d91261688adae2ca3f74a969dea5d6e837861229265ddf573"
+    },
+    "native/fixture.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/fixture.json",
+      "size_bytes": 4752,
+      "sha256": "b38fdf7d54a0514e0cbbf3fb904ba2ccde0f203457109f336ca764940cef7eb4"
+    },
+    "native/release-provenance.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/release-provenance.json",
+      "size_bytes": 320887,
+      "sha256": "9ae2c3da39c30928d90983bcb3e0bebb73bf3c0bffebe78d082ad1b9bd44098d"
+    },
+    "native/verified-Cubatarium.exe": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/verified-Cubatarium.exe",
+      "size_bytes": 20680704,
+      "sha256": "30b85801a7d28f31ab618d8f79d5d70f9b54d1bac23f382adb66ed8a336f8100"
+    },
+    "native/flight.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/flight.json",
+      "size_bytes": 6029,
+      "sha256": "140d17e1fd7558d0ab87a2049ce4926796948f81f6fe26c474dd91842ce32de4"
+    },
+    "native/runtime/flight_sim_report.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/runtime/flight_sim_report.json",
+      "size_bytes": 2057,
+      "sha256": "538dfe58d080010e8d3238d9a319d007419732f1e94092e20d4d0c8e30cb84b8"
+    },
+    "native/runtime-invocation.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/runtime-invocation.json",
+      "size_bytes": 1072,
+      "sha256": "339649d4302c3e44ad28e50251c6901a34a2f9f6a97f069e02aa84bdebb984fe"
+    },
+    "native/runtime-restoration.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/runtime-restoration.json",
+      "size_bytes": 258,
+      "sha256": "8111639ec5e01614db113b6cb4ffab9636a3c06de2cb40d2f4c63a65c43160a4"
+    },
+    "native/archive-precondition.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/archive-precondition.json",
+      "size_bytes": 344,
+      "sha256": "6d187363d34748def4a302dddb06aa91e298e18867b615b622d464e3a0f10b29"
+    },
+    "native/runtime-archive.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/runtime-archive.json",
+      "size_bytes": 503,
+      "sha256": "64d5accf3f08514fe5fe4b386a15ee5f9b543f52615eb87dd3f44982492930c4"
+    },
+    "native/native.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/native.json",
+      "size_bytes": 104559,
+      "sha256": "7e6ac3f468c3f7d0ac7ec0bb21eefc3f6fbd5bfc104f3ee30c95937aca787260"
+    },
+    "native/material-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/material-reference-r1.json",
+      "size_bytes": 5636,
+      "sha256": "79e7c7bf4e26796ea7033122942693abf846beb6e88820e59b2e6054bdbf925d"
+    },
+    "native/rigid_demo_walker.png": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid_demo_walker.png",
+      "size_bytes": 605849,
+      "sha256": "bc3909f757c4173cd140d74791c07b3f026eec5d10e429bf0595c3494a8035d8"
+    },
+    "native/rigid-walker.before.depth-f32": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.before.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "5a9900f7b8bdd0403773974ee71a5326ab40a76286c109fb7984e7455dd06078"
+    },
+    "native/rigid-walker.after.depth-f32": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.after.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "865595057fb69d0452c6047eada16ba0be35d9e1f493c1e10fcbc61468840d69"
+    },
+    "native/rigid-walker.after.rgba8": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.after.rgba8",
+      "size_bytes": 5760000,
+      "sha256": "ea503e38ac2881360b30d06d56f1a003138f586a90a5abbe81155e1a59ec9358"
+    },
+    "native/rigid-walker.texture-0.rgba8": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.texture-0.rgba8",
+      "size_bytes": 4096,
+      "sha256": "0e8bcaa218880bbcd32e9aa2aebf086e698dc89760123c5a504f8c4792d798b7"
+    },
+    "native/rigid-walker.texture-1.rgba8": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.texture-1.rgba8",
+      "size_bytes": 4096,
+      "sha256": "6ab2627bd5200572d03994fc0c7ffcd3cb7c7b6867ed2e6817be509ba1f3e3c1"
+    },
+    "native/rigid-walker.texture-2.rgba8": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.texture-2.rgba8",
+      "size_bytes": 4096,
+      "sha256": "c120e6e1efe332da5e3eafcbd6d3e0a6ae76baf6d48c12b931aafdda760f3782"
+    },
+    "native/rigid-walker.texture-3.rgba8": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.texture-3.rgba8",
+      "size_bytes": 4096,
+      "sha256": "e81f2b61f20c0073e56ee06378a5020b2d9256b9591efd73dd7bb2957cb331e4"
+    },
+    "native/rigid-walker.texture-4.rgba8": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.texture-4.rgba8",
+      "size_bytes": 4096,
+      "sha256": "8237070fa9bab5c2c0ad62a0e29feb593f188b68193f2de54f20023013a99cc0"
+    },
+    "native/rigid-walker.texture-5.rgba8": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/rigid-walker.texture-5.rgba8",
+      "size_bytes": 4096,
+      "sha256": "75af2af166be0bf167e1f05d2ddeb4946143e21de9786c04567d4063d4b66140"
+    },
+    "native/raw_log_0": {
+      "path": "build/desktop-msvc/s5-rigid-walker/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-150613.14092",
+      "size_bytes": 14148574,
+      "sha256": "678ed1b2db7928c34235dea082440dae25492d9abf927b199bc7d4549cc1e0a2"
+    }
+  },
+  "baseline_masters": [
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 182628,
+      "sha256": "399e29f96728c9c9807e5ec2399b72ad3b2042c10f6665002d059de859944b5f"
+    },
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 183865,
+      "sha256": "1fa20b674930ac203e0e935105fe6e8b27ba65d86e26c48eb4336f12ee5e2317"
+    },
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 123249,
+      "sha256": "fe68bece580967330cedb8f045f1493acb72aec79c69ee0bf5f8217888c2cc8c"
+    },
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1027204,
+      "sha256": "e2345dbce7742ac96449b1478a15af40366c92b598440913df865a98cf080a59"
+    },
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md",
+      "size_bytes": 1225400,
+      "sha256": "e4da700dc3cacfedd2f5ec6f918d63b627e0002a578c18ece6b1b18d47a044f0"
+    },
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 194443,
+      "sha256": "020abbca74ca636b6f65330f7c1bccd471b12752729d787192b436074370272d"
+    }
+  ],
+  "next_original_step": "Reconcile the original S5.04 listed consumer rows against existing immutable scoped leaves and latest affected Release evidence. Do not select another model/clip from absence. Keep historical9pending recovery debt, then original distinct S5.05 CPU/packed/GLES backend parity and S5.06/07 gates.",
+  "limitations": [
+    "One ordinary moving walk frame/owncell/no active fade/no distance fog is not native acceptance of every animation, cell, textureRGB, backend or scenario. All six textures qualified as actual bytes; only three source-selected torso RGB probes are accepted.",
+    "The existing prototype is not naturally spawned. No invented allprototype/allclip asset matrix.",
+    "S5.04 parent unified acceptance remains OPEN pending original-row reconciliation. Original CPU/GPU/MDI/GLES backend gate is S5.05; scoped desktop rigid evidence cannot close it.",
+    "S4.02 E11/C06/E12 W81 provider/whole-runtime boundary and matched performance baseline/limits remain OPEN. No directory/OS-object enumeration, assumed locks or new caps.",
+    "Historical9pending recovery, requested2k versus actual1924x1055, original native/scenario/RGB/wet/transparency/performance/memory requirements and full S0-S6 remain as recorded. Refresh full matrix once at final source freeze."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

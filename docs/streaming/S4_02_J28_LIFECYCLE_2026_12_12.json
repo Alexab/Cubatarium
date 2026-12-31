@@ -1,0 +1,54 @@
+{
+  "head": "db77c32f7c3ce1cae5766174196e1cc240217747",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j27-pressure-r1\\postcommit-witness.json",
+    "sha256": "b2d9abfc1eaa782fba74a3ea20dc37bafba413f32c7d8d5f9ad2dd5d35e96037",
+    "bytes": 656
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j28-lifecycle-r1",
+  "scope": "J28 Q02 cross-owner/world retirement and same-coordinate successors. Real Windows Release CPU and packed GL. Keep J29-J32 and all remaining A/V and exits.",
+  "cases": [
+    "Keep full decor and J27. Add 4 late CPU cases: running/completed times exact section/column unload. Install successor demand before worker release/drain. No stale publication, preserve exact successor revision, then publish current once.",
+    "Packed GL: real charged pending and worker snapshots, target in queued/dispatched/kicked phase times chunk, signed column, world reset. Keep same-column upper peer queued for range removals. Check release of old owner, RAA, pin, deferred, staging slot and pending credits. Neighbor must publish without reissue after range removal. On epoch change both retire. Same-coordinate successor must publish once with current inputs. GL errors, skips and missing cells fail.",
+    "Replay GL material/geometry/settings lifecycle controls including older GPU with newer CPU/GPU, existing Q02-R1/C1/C2 provenance checked. No final native or broad acceptance."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target decor_mesh_integration_test --parallel 8",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^decor_mesh_integration_test$ --no-tests=error --timeout 300 -V",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^gpu_geometry_light_lifecycle_driver_test$ --no-tests=error --timeout 300 -V",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^gpu_material_visibility_driver_test$ --no-tests=error --timeout 300 -V",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^gpu_packed_settings_handoff_driver_test$ --no-tests=error --timeout 300 -V"
+  ],
+  "steps": [
+    "build",
+    "decor",
+    "gpu_geometry_light_lifecycle_driver_test",
+    "gpu_material_visibility_driver_test",
+    "gpu_packed_settings_handoff_driver_test"
+  ],
+  "timeout_seconds": [
+    1800,
+    330,
+    330,
+    330,
+    330
+  ],
+  "parents": {
+    "Q02-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-acceptance-20261121.json",
+      "sha256": "403ff9a0bdc3820d2b24b7ad5aafc6e2022cbdf5a152aab9c51bca99dd7ab0c6",
+      "bytes": 1596
+    },
+    "Q02-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-admission-owner-debt-acceptance-20261121.json",
+      "sha256": "3eb68615f2138d6100e803a7cf9b532da3a07ad45d217d2ca6cc7ffecb5523f9",
+      "bytes": 2947
+    },
+    "Q02-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-retry-raa-acceptance-20261121.json",
+      "sha256": "732f99543d899923b9d20e44a4100223e36ddabd5a00118814e2f17c2866eebe",
+      "bytes": 2352
+    }
+  },
+  "reader": "python -B docs/streaming/readers/j28_lifecycle.py"
+}

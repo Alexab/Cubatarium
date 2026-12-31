@@ -2,29 +2,35 @@
 #include "Render/Pipeline/RenderTextureUnits.h"
 #include <cstdlib>
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
+#include "Core/Environment.h"
 #include "Render/Camera/Camera.h"
-#include "Render/Engine/DistanceFog.h"
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
 #include "Render/Engine/HorizonFogColor.h"
-#include "Render/GlIncludes.h"
-#include "Render/Mesh/FluidSurfaceColumnSlice.h"
-#include "World/Core/World.h"
+#include "Gpu/GlIncludes.h"
+#include "Render/Weather/WeatherExposure.h"
+#include "World/Core/BlockWorld.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 #include "World/Environment/WeatherField.h"
+#include "World/Fluids/FluidSurfaceColumnSlice.h"
+#include "World/Lighting/LightUtil.h"
 #include "World/Math/GridMath.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Streaming/OceanCruisePolicy.h"
+#include "World/View/DistanceFog.h"
 
 #include <glm/gtc/type_ptr.hpp>
 
 namespace cutum
 {
 
-void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
+void UUnderwaterFogPass::Update(IUWorldRenderReadModel &world,
+                                const RenderSettings &render,
                                 UFluidSurfaceMap &surface_map,
                                 const glm::vec3 &base_sky_color,
                                 const glm::mat3 &inv_view_rot,
-                                const WeatherSample *weather)
+                                const WeatherSample *weather,
+                                bool physicalMedium)
 {
   auto camera = world.GetCurrentUserCamera();
   if (!camera)
@@ -32,21 +38,26 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
     return;
   }
 
-  const glm::vec3 eye = camera->GetPosition();
+  const glm::vec3 eye = camera->GetRenderPosition();
   const SampledFluidState fluid =
       world.SampleFluidPhysics(eye, camera->GetPlayerCapsule());
   const FluidColumnSurface column = world.FindFluidColumnSurface(eye);
   BlockId eye_fluid = BLOCK_AIR;
-  const bool camera_submerged = column.valid && eye.y < column.surfaceY;
+  const bool camera_submerged = ContainsFluidAtHeight(column, eye.y);
   CameraInFluid = camera_submerged;
   if (camera_submerged)
   {
     eye_fluid = column.fluidId;
   }
 
-  UBlockRegistry &registry = world.GetBlockRegistry();
-  UWorldMeshService &mesh_service = world.GetMeshService();
-  const UWorld::EnvironmentState &env = world.GetEnvironmentState();
+  UBlockRegistry &registry = world.GetBlockRegistryMutable();
+  UWorldMeshService *mesh_service_ptr = world.TryGetMeshService();
+  if (!mesh_service_ptr)
+  {
+    return;
+  }
+  UWorldMeshService &mesh_service = *mesh_service_ptr;
+  const WorldEnvironmentState &env = world.GetEnvironmentState();
   const int eye_block_y = WorldCoordToBlockIndex(eye.y);
   const glm::ivec3 camera_block_xz(WorldCoordToBlockIndex(eye.x), eye_block_y,
                                    WorldCoordToBlockIndex(eye.z));
@@ -69,10 +80,15 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
             world.GetPhysicsTelemetry().VisibleBlackFocusN) ||
         enter_throttle;
     map_ready = surface_map.Update(
-        world.GetBlockWorld(), registry, mesh_service.GetCache(),
+        world.GetBlockWorldMutable(), registry, mesh_service.GetCache(),
         camera_block_xz, eye_block_y, mesh_service.GetMeshRevision(),
-        world.GetLastMovementFrameMs(), cruise_throttle, enter_throttle);
+        world.GetLastMovementFrameMs(), cruise_throttle, enter_throttle,
+        world.GetStreamingFrameEpoch());
   }
+
+  surface_map.PrepareMedium(world.GetBlockWorld(), registry,
+                            mesh_service.GetCache(), camera_block_xz,
+                            physicalMedium);
 
   const bool partial_submerge =
       column.valid && cutum::IsPartialSubmerge(eye.y, column.surfaceY);
@@ -89,9 +105,10 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
     {
       last_diag = now_diag;
       const auto &stats = surface_map.GetLastFrameStats();
-      // PERF holes: every 2 s, a bounded cube scan around the camera
-      // classifies every water face as surface (at the column's mapped
-      // surface) or internal (below it — the "water under water" planes).
+      // The 25^3 face scan is a diagnostic only. Medium pages, surface
+      // updates and the cheaper coverage counters remain live independently.
+      static const bool scan_faces = IsEnvironmentFlagEnabledUncached("CUBA_WATER_FACE_SCAN");
+      if (scan_faces)
       {
         static std::chrono::steady_clock::time_point last_scan{};
         if (last_scan.time_since_epoch().count() == 0 ||
@@ -105,7 +122,6 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
           const BlockId water = registry.GetIdByTypeName("water");
           int surface_faces = 0, internal_faces = 0;
           std::string internal_samples;
-          auto &chunks = world.GetBlockWorld().GetChunkManager();
           for (int dx = -kScanR; dx <= kScanR; ++dx)
           {
             for (int dy = -kScanR; dy <= kScanR; ++dy)
@@ -117,9 +133,9 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
                 {
                   continue;
                 }
-                static constexpr glm::ivec3 kDirs[6] = {
-                    {1, 0, 0}, {-1, 0, 0}, {0, 1, 0},
-                    {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+                static constexpr glm::ivec3 kDirs[6] = {{1, 0, 0}, {-1, 0, 0},
+                                                        {0, 1, 0}, {0, -1, 0},
+                                                        {0, 0, 1}, {0, 0, -1}};
                 bool face_vs_air = false;
                 bool face_vs_other_transparent = false;
                 for (const glm::ivec3 &d : kDirs)
@@ -146,9 +162,8 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
                   continue;
                 }
                 float sy = 0.0f;
-                const bool sy_ok =
-                    surface_map.SampleSurfaceWorld(glm::ivec2(pos.x, pos.z),
-                                                   sy);
+                const bool sy_ok = surface_map.SampleSurfaceWorld(
+                    glm::ivec2(pos.x, pos.z), sy);
                 const bool surface =
                     !sy_ok || pos.y >= static_cast<int>(sy) - 1;
                 if (surface)
@@ -168,18 +183,16 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
               }
             }
           }
-          CubatariumLogInfo(
-              "WaterFog",
-              std::string("face_scan surface=") +
-                  std::to_string(surface_faces) + " internal=" +
-                  std::to_string(internal_faces) +
-                  " internal_samples=" + internal_samples);
+          CubatariumLogInfo("WaterFog",
+                            std::string("face_scan surface=") +
+                                std::to_string(surface_faces) +
+                                " internal=" + std::to_string(internal_faces) +
+                                " internal_samples=" + internal_samples);
         }
       }
       CubatariumLogInfo(
           "WaterFog",
-          std::string("diag submerged=") +
-              (camera_submerged ? "1" : "0") +
+          std::string("diag submerged=") + (camera_submerged ? "1" : "0") +
               " partial=" + (partial_submerge ? "1" : "0") +
               " map_valid=" + (map_ready ? "1" : "0") +
               " size_blocks=" + std::to_string(surface_map.GetSizeBlocks()) +
@@ -191,7 +204,7 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   }
   const bool column_underwater_fog = cutum::ShouldApplyUnderwaterFogToColumn(
       camera_submerged, partial_submerge, column.surfaceBlockY,
-      column.bottomBlockY);
+      column.bottomBlockY, column.valid);
   const bool per_column_active =
       cutum::ShouldUsePerColumnUnderwaterFog(map_ready, nearby_fluid) &&
       column_underwater_fog;
@@ -205,7 +218,7 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   const BlockId lava_id = registry.GetIdByTypeName("lava");
   if (water_id != BLOCK_AIR)
   {
-    if (const FluidViewProfile *fv = registry.GetFluidView(water_id))
+    if (const auto fv = registry.GetFluidView(water_id))
     {
       UnderwaterFogColors[1] = fv->FogColor;
       UnderwaterFogStart = fv->FogStart;
@@ -216,14 +229,14 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   }
   if (lava_id != BLOCK_AIR)
   {
-    if (const FluidViewProfile *fv = registry.GetFluidView(lava_id))
+    if (const auto fv = registry.GetFluidView(lava_id))
     {
       UnderwaterFogColors[2] = fv->FogColor;
     }
   }
   if (camera_submerged && eye_fluid != BLOCK_AIR)
   {
-    if (const FluidViewProfile *fv = registry.GetFluidView(eye_fluid))
+    if (const auto fv = registry.GetFluidView(eye_fluid))
     {
       UnderwaterFogColor = fv->FogColor;
       UnderwaterFogStart = fv->FogStart;
@@ -271,8 +284,8 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   if (camera_submerged)
   {
     const bool use_global_fluid_fog =
-        cutum::ShouldUseGlobalUnderwaterFog(camera_submerged, map_ready);
-    if (const FluidViewProfile *fv = registry.GetFluidView(eye_fluid))
+        cutum::ShouldUseGlobalUnderwaterFog(camera_submerged, map_ready) && !physicalMedium;
+    if (const auto fv = registry.GetFluidView(eye_fluid))
     {
       if (registry.GetRenderStyle(eye_fluid) == BlockRenderStyle::Fluid)
       {
@@ -323,7 +336,7 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
     }
     else if (use_global_fluid_fog)
     {
-      if (const FluidViewProfile *fv = registry.GetFluidView(eye_fluid))
+      if (const auto fv = registry.GetFluidView(eye_fluid))
       {
         if (registry.GetRenderStyle(eye_fluid) == BlockRenderStyle::Fluid)
         {
@@ -363,7 +376,7 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
 
   if (fluid.inFluid)
   {
-    if (const FluidViewProfile *fv = registry.GetFluidView(fluid.dominantFluid))
+    if (const auto fv = registry.GetFluidView(fluid.dominantFluid))
     {
       if (fv->OverlayAlpha > 0.01f &&
           registry.GetRenderStyle(fluid.dominantFluid) ==
@@ -399,6 +412,8 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
     ScreenWaterlineNdc = -2.0f;
   }
 
+  UpdateCaveFog(world, eye);
+
   if (camera->IsIsometricProjection())
   {
     // Parallel projection: Minecraft-style XZ horizon fog and NDC waterline
@@ -411,9 +426,62 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   WasUnderwaterFog = camera_submerged;
 }
 
+void UUnderwaterFogPass::UpdateCaveFog(const IUWorldRenderReadModel &world,
+                                       const glm::vec3 &eye)
+{
+  std::optional<float> goal;
+  const glm::ivec3 cell = WorldPosToBlock(eye);
+  if (CameraInFluid)
+  {
+    // The roof scan reads thousands of blocks under a closed roof: repeat it
+    // for a new cell, and now and then for blocks placed or dug nearby.
+    if (cell != RoofScanCell || ++RoofScanAge >= 30)
+    {
+      RoofScanCell = cell;
+      RoofScanAge = 0;
+      RoofEnclosure =
+          CaveFogState::EnclosureUnderWater(SampleSkyExposure01(world, eye));
+    }
+    goal = RoofEnclosure;
+  }
+  else if (const auto sample =
+               world.GetBlockWorld().SampleSceneLight(cell);
+           sample.IsReady())
+  {
+    goal = CaveFogState::EnclosureFor(UnpackSky(*sample.packed));
+  }
+  const bool settled = CaveFog.Settled;
+  CaveFog.UpdateEnclosure(goal);
+  if (CaveFog.Enclosure <= 0.0f)
+  {
+    return;
+  }
+  const float reach = std::max(FogEnd, 16.0f);
+  const auto topY = [&](const glm::vec2 &xz)
+  {
+    return world.FindHighestSolidY(WorldCoordToBlockIndex(xz.x),
+                                   WorldCoordToBlockIndex(xz.y));
+  };
+  // Each lookup walks a whole column, so a frame refreshes two directions.
+  const int count = settled ? 2 : CaveFogState::Directions;
+  for (int i = 0; i < count; ++i)
+  {
+    const glm::vec2 xz =
+        glm::vec2(eye.x, eye.z) + CaveFog.NextDirection() * reach;
+    // An unloaded column says nothing: use the ground above the camera.
+    auto top = topY(xz);
+    if (!top)
+    {
+      top = topY(glm::vec2(eye.x, eye.z));
+    }
+    CaveFog.SetNextSlope(top ? (*top + 0.5f - eye.y) / reach : 0.0f);
+  }
+}
+
 void UUnderwaterFogPass::ApplyUniforms(
     const std::shared_ptr<UShaderProgram> &shader, const glm::vec3 &camera_pos,
-    const UFluidSurfaceMap &surface_map, bool apply_underwater_fog) const
+    const UFluidSurfaceMap &surface_map, bool apply_underwater_fog,
+    const IUWorldRenderReadModel *mediumWorld) const
 {
   shader->SetVec3("uCameraPos", camera_pos);
   shader->SetVec3("uFogColor", SmoothedFogColor);
@@ -424,6 +492,7 @@ void UUnderwaterFogPass::ApplyUniforms(
   shader->SetFloat("uFogHorizontal", FogHorizontal);
   shader->SetFloat("uFogDensity", FogDensity);
   shader->SetFloat("uAirFogEnabled", AirFogEnabled);
+  shader->SetFloat("uFogEnclosure", CaveFog.Enclosure);
   // Bisect hook for transparency/water artefact analysis (docs/WORLDGEN_AUDIT).
   static const bool debugDisableUnderwaterFog =
       std::getenv("CUBA_DEBUG_NO_UNDERWATER_FOG") != nullptr;
@@ -432,6 +501,8 @@ void UUnderwaterFogPass::ApplyUniforms(
           ? UnderwaterFogEnabled
           : 0.0f;
   shader->SetFloat("uUnderwaterFogEnabled", underwater_fog_enabled);
+  surface_map.BindMedium(shader, apply_underwater_fog && !debugDisableUnderwaterFog,
+                         mediumWorld);
   shader->SetFloat("uUnderwaterFogStart", UnderwaterFogStart);
   shader->SetFloat("uUnderwaterFogEnd", UnderwaterFogEnd);
   shader->SetFloat("uUnderwaterFogMinBlend", UnderwaterFogMinBlend);
@@ -484,6 +555,8 @@ void UUnderwaterFogPass::ResetAtmosphericColors(const glm::vec3 &sky_tint,
   SmoothedSkyTint = sky_tint;
   SmoothedFogColor = fog_color;
   TargetFogColor = fog_color;
+  CaveFog = {};
+  RoofScanAge = 30;
 }
 
 } // namespace cutum

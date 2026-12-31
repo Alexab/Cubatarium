@@ -2,7 +2,7 @@
 #define SLOT_INTERACTION_H
 
 #include "Game/Inventory/InventoryTypes.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include <cstddef>
 #include <string>
 
@@ -13,9 +13,13 @@ enum class SlotSurface
 {
   None,
   PaletteGrid,
+  BackpackReturn,
+  CreativeDelete,
   Hotbar,
   CharacterArmor,
-  CharacterOffhand
+  CharacterOffhand,
+  /// Drop on the paper-doll preview: equip into the item's own armor slot.
+  CharacterDoll
 };
 
 struct SlotAddress
@@ -30,6 +34,8 @@ struct SlotAddress
 struct DragState
 {
   bool Active{false};
+  uint64_t sourceRevision{0}, sourceOwner{0};
+  bool sourceCreative{false};
   InventoryEntryRef entry;
   SlotAddress source;
 };

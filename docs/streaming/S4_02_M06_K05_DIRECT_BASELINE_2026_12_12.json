@@ -1,0 +1,19 @@
+{
+  "binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-driver-r1\\tested-world_owned_storage_test.exe",
+    "sha256": "ede5efa675c7cd35420865aae05e6d0dba41a989cc6062a9af5f9ea4361492e9",
+    "bytes": 17877504
+  },
+  "receipt": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-driver-r1\\postcommit-witness.json",
+    "sha256": "8b9f3c1857917e30f119608e5e3d991fbaf5b6c83bc1bcc0ead0d7322fb9a970",
+    "bytes": 203
+  },
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "previous and R2 tested-world_owned_storage_test.exe --boundary-repair-physical-ingress approach -1 report with default and CPU individually"
+  ],
+  "timeout": 120,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-direct-r2",
+  "gate": "Compare pre-edit and current ownership, publication and branch outcomes per backend. Unresolved default difference remains OPEN even if baseline reproduces."
+}

@@ -1,0 +1,72 @@
+{
+  "head": "9dc340017400897a97fc4bbe7b7faac579d9018e",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reconcile-r1\\postcommit-witness.json",
+    "sha256": "155f2756fb22ec10e201d573afa2010190dedde46caa254c1f0db0df7162b0db",
+    "bytes": 659
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-repairs-r1",
+  "scope": "J25.IIb dependency, publication refresh, stale remesh drains; individual source domains only. Full scheduler composition and streaming open.",
+  "cases": [
+    "8 signed sections in dependency index with duplicate requests: candidate allocation refused, recovery at minimum budget 4, remainder and coalescence.",
+    "Refresh list and pending index: no budget, failed Dirty admission rotates head, next peer transfers, retry and mismatched publication discard.",
+    "Flat stale light debt: no schedule budget, candidate allocation refused, no shared admission until frame 4, one reserved remesh, next shared slot, distant debt stays pending. Include newly discovered provisional drawable.",
+    "Each scoped Dirty entry belongs to pending source before transfer; use all dependencies, limited refresh visits or sum of stale and drawable index, check all 12 cells. Serial Release repeat 15 previous routes."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1,
+    "recgpu": 0,
+    "reccpu": 1,
+    "repairs": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu",
+    "deferred",
+    "recgpu",
+    "reccpu",
+    "repairs"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-deferred <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-repairs <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_repairs.py"
+}

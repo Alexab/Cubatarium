@@ -1,0 +1,133 @@
+{
+  "stage": "R5-R6 first pass continuation",
+  "source": "294db82dd2a45efb1423e0d7aa829f09293d950a",
+  "before": [
+    {
+      "path": "src/App/Platform/AppRunner.cpp",
+      "sha256": "e4a8e13b506057a1cd6bdb57f08d4c1bf070b1f1288b669329872e7025ba17db"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "dcc765c2c2af0aa8f658d77ed66866e12d0f28cf12fc434943c867b555f5c342"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "72a1bc4bb4ed8bb20c87d6e96d4bd5f2e7458b19b2f91b7bc19077a2f009c3f3"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "previous": {
+    "path": "docs/streaming/RELEASE_ROUND_2026_12_17.json",
+    "sha256": "26bded2dba44096277637914f6fbdd7b9015ab441fe065d634bea413e69572d6"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-r6-progress-17",
+  "criteria": {
+    "R5": "Single-process sequence requires warmup and five menu returns. No substitution by restarting game. Use 5 s quiet menu holds, compare after warmup and all five. Predeclare peak-to-peak of last four menu samples <= max(32 MiB,5% median) process private bytes, <= max(32 MiB,5% median) GPU usage per segment, no persistent positive trend or accumulation of live objects. Ambiguous results remain open. Load same isolated save after each return. One warmup plus five identical 48-block out and back routes. Two seconds in world, five seconds in menu. Keep initial load and normal shutdown. Check counts of resident chunks, light fields, selected GPU buffers and render images.",
+    "R6": "On a copy of existing World_261 and of a newly created flat world, walk >=1 block by normal input, change one nearby loaded block and add two stone blocks to inventory. Use cooperative save. Launch a second process. First observation must recover the full inventory, edited cell and player position within 0.1 block. Preserve original sources and configuration. Completed save recovery UI check in first round remains separate."
+  },
+  "queue": [
+    {
+      "name": "tools",
+      "command": [
+        "python",
+        "-B",
+        "tools/test_engine_smoke_run.py"
+      ],
+      "timeout_seconds": 180,
+      "cwd": "."
+    },
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "cycles",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-r6-progress-17\\cycles",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "1000",
+        "--idle-seconds",
+        "1",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "1230",
+        "--startup-only",
+        "--menu-cycles"
+      ],
+      "timeout_seconds": 1330,
+      "cwd": "."
+    },
+    {
+      "name": "existing",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-r6-progress-17\\existing",
+        "--world",
+        "World_261"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    },
+    {
+      "name": "create",
+      "command": [
+        "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+        "--console",
+        "--create-world",
+        "--name",
+        "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2",
+        "--seed",
+        "261",
+        "--generator",
+        "flat",
+        "--radius-chunks",
+        "4",
+        "--pack",
+        "cubatarium_worldgen_cc0",
+        "--output",
+        "C:\\Projects\\Cubatarium\\bin\\worlds",
+        "--report-json",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-r6-progress-17\\created.json"
+      ],
+      "timeout_seconds": 420,
+      "cwd": "bin"
+    },
+    {
+      "name": "fresh",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-r6-progress-17\\fresh",
+        "--world",
+        "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    }
+  ]
+}

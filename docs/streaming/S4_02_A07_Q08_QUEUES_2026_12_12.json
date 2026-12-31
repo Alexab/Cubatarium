@@ -1,0 +1,72 @@
+{
+  "head": "3216f401a7e61e53d6a3127045223d625d3c7ffc",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+    "sha256": "6db52d9c58f3fc9918b98aabde31c7d66ed9f1fb8fb6a62c5e33baa565359131",
+    "bytes": 2523
+  },
+  "scope": "A07 Q08 retained FIFO, keys, visible, deferred and marker queue storage only. Preserve pending, asynchronous relight, Q10, combined admission, native matrix and S0-S6 exits.",
+  "cases": [
+    "Current owner and frame checked A05 queue, deferred and marker inputs. Unknown/foreign/stale sources fail. Zero-allocation accounting. Typed MSVC Release storage, bounded deque history for both lanes plus real buckets, deferred tree and marker PMR backed by admission upper. Reject unsupported and overflow.",
+    "Actual 96 FIFO + 8 visible, signed band merge, reserve promotion and deferred entries, cancellation and reset. Compare real PMR and tree/key layout, marker kinds share a single node. Positive bound at idle even after growth.",
+    "Original queue, deferred, marker, metadata union including load/save veto and signed relight producer proofs remain PASS."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "queue": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-queue-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\queue.json"
+    ],
+    "deferred": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-deferred-admission-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\deferred.json"
+    ],
+    "marker": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-marker-admission-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\marker.json"
+    ],
+    "union": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\union.json"
+    ],
+    "relight": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-relight-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\relight.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "queue": 240,
+    "deferred": 240,
+    "marker": 240,
+    "union": 240,
+    "relight": 240
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "queue/deferred/marker/union/relight.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a07_q08_queues.py",
+  "reader_timeout": 120,
+  "acceptance": "Release only; unchanged inputs during checks; exact queue states, no runtime tuning changes. Count storage shared by kinds once. Separate retained upper from temporary growth. All non-queue A07 items stay open."
+}

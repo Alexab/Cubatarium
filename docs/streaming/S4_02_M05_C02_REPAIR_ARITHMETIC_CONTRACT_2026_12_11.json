@@ -1,0 +1,14 @@
+{
+  "status":"REGISTERED_BEFORE_ARITHMETIC_CHANGES",
+  "path":"S4.02/A05/N14/M05/C02",
+  "parent":"S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+  "baseline_head":"d64377b8b35e8ed5b229f7b0cf739968c6191d17",
+  "scope":"Seamed normal/priority dirty traversal, fluid column halo and mesh dependency halo offset/traversal. Shared exact integer helpers are called by production and tested against independent widened-coordinate enumeration. Other coordinator/MarkRelit arithmetic and complete M05 remain OPEN.",
+  "changes":["Widen offset/difference before arithmetic and narrow only checked representable XYZ","Enumerate horizontal halo through bounded small offsets, retaining every representable coordinate and excluding unrepresentable keys without wrapping","Inclusive block interval min>max is empty even within one chunk","Seamed traversal preserves original x,z,y order and floor division for negative block coordinates","Unavailable unrepresentable published-light halo stays Unavailable, never MatchesCurrent"],
+  "finite_checks":{"original_seam_assertions":"Retain all original normal-coordinate assertions","seamed_domains":1620,"horizontal_domains":162,"offset_domains":19683,"halo_offset":"Every representable noncentral one-step neighbor roundtrips exactly; center/far/opposite signed endpoints reject","coordinates":["INT_MIN","INT_MIN+1","minimum block-representable chunk","-1","0","1","maximum block-representable chunk","INT_MAX-1","INT_MAX"],"vertical_ranges":10,"actual_production_calls":"Source proof binds both normal/priority seamed traversals, fluid halo, dependency discovery/difference and published halo to the tested helpers; canonical Release compilation required"},
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","cmake --build build/desktop-msvc --config Release --target terrain_mesh_dirty_seam_test mesh_neighbor_policy_test --parallel 8","terrain_mesh_dirty_seam_test.exe","mesh_neighbor_policy_test.exe","python -B tools/release_build_with_provenance.py"],
+  "gates":"Frozen source; exact original checks plus finite boundary assertions PASS; no process timeout; archived EXEs/commands/logs/source identities; canonical Release build/provenance PASS; independent source/domain reader and negative controls; receipt/index/ledger/plan/commit/witness. No native or full M05 acceptance from arithmetic tests.",
+  "timeouts_seconds":{"unit_build":1200,"each_test":1200,"canonical_build":2400,"reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/n14-m05-arithmetic-r1 (append-only attempts)",
+  "C02_complete":false,"M05_complete":false,"N14_complete":false,"full_S0_S6_complete":false
+}

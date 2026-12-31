@@ -26,13 +26,21 @@ public:
   {
     OnCommit = std::move(handler);
   }
+  const GuiTheme *GetTheme() const { return Theme; }
+  const std::function<void(float)> &GetOnValueChanged() const
+  {
+    return OnValueChanged;
+  }
+  const std::function<void(float)> &GetOnCommit() const { return OnCommit; }
 
   int GetPreferredHeight() const override;
-  void Draw(UGuiRenderer &renderer) override;
+  bool CanFocus() const override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool ConsumesScrollDragAt(int x, int y) const override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
+  bool OnKey(const GuiKeyEvent &event) override;
 
 private:
   float ValueFromX(int x) const;

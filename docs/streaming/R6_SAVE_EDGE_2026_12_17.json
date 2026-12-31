@@ -1,0 +1,177 @@
+{
+  "stage": "R6 save selection and R5 cycles",
+  "source": "315364b2a71f5696d188b3586e9d54734790b806",
+  "before": [
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "cf120e01369b95a0168fb9b7c97093cf7161595dbad62c706e499c689eede6a6"
+    },
+    {
+      "path": "src/World/Chunks/TerrainColumnUtil.cpp",
+      "sha256": "dc8a8063e2abd870bc134828540ec01bc1feace6cddff4dfe2a47944937c4375"
+    },
+    {
+      "path": "src/World/Chunks/TerrainColumnUtil.h",
+      "sha256": "072a06ae3d7cfbcb7ae70327d8ace962e847ca69563229e6118002f577b9456f"
+    },
+    {
+      "path": "src/Test/TerrainColumnUtilTest.cpp",
+      "sha256": "3d39e6e23bf16b16964e1199a6e4a9f5973104b67add9ce2dd678a337b31e86b"
+    },
+    {
+      "path": "src/Test/ChunkStreamerCommittedColumnTest.cpp",
+      "sha256": "878a72e1fd78236d965692d3fd56c2c7ae09680e476d71bc523a8ac939aecac9"
+    },
+    {
+      "path": "src/App/Platform/FlightSaveProgress.h",
+      "sha256": "c8febd120503e9d2d0f8848e09c7d4c6a6f409e48aaa12d600bf9d82a7b8e7f9"
+    },
+    {
+      "path": "tools/release_save_progress.py",
+      "sha256": "0792ad934642d654e410d575ebcbba88a35f4e149478d34bb52ef7b1698bed26"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "previous": {
+    "path": "docs/streaming/R6_SAVE_TRACE_RESULT_2026_12_17.json",
+    "sha256": "99ab617735e0d2700c2de807f9737454177b11f251c72e238d17c6e9b06ee388"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-edge-17",
+  "criteria": {
+    "R5": "Single-process sequence requires warmup and five menu returns. No substitution by restarting game. Use 5 s quiet menu holds, compare after warmup and all five. Predeclare peak-to-peak of last four menu samples <= max(32 MiB,5% median) process private bytes, <= max(32 MiB,5% median) GPU usage per segment, no persistent positive trend or accumulation of live objects. Ambiguous results remain open. Load same isolated save after each return. One warmup plus five identical 48-block out and back routes. Two seconds in world, five seconds in menu. Keep initial load and normal shutdown. Check counts of resident chunks, light fields, selected GPU buffers and render images.",
+    "R6": "On a copy of existing World_261 and of a newly created flat world, walk >=1 block by normal input, change one nearby loaded block and add two stone blocks to inventory. Use cooperative save. Launch a second process. First observation must recover the full inventory, edited cell and player position within 0.1 block. Preserve original sources and configuration. Completed save recovery UI check in first round remains separate.",
+    "R6_focus": "Only omit non-decoded edge geometry without a base, edits or an unresolved read from automatic save enumeration. Require a complete column for each registered edit and all decoded geometry. Keep partial AIR treatment. No changes to disk format, completeness checks, retry or UI. Check base, unknown slice gaps, unresolved reads, decoded upper terrain and whole-column AIR. Remove temporary trace. Require normal shutdown, compare both persisted worlds including inventory. Run cycles even if an independent check fails."
+  },
+  "queue": [
+    {
+      "name": "tools",
+      "command": [
+        "python",
+        "-B",
+        "tools/test_engine_smoke_run.py"
+      ],
+      "timeout_seconds": 180,
+      "cwd": "."
+    },
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "cycles",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-edge-17\\cycles",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "1000",
+        "--idle-seconds",
+        "1",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "1230",
+        "--startup-only",
+        "--menu-cycles"
+      ],
+      "timeout_seconds": 1330,
+      "cwd": "."
+    },
+    {
+      "name": "existing",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-edge-17\\existing",
+        "--world",
+        "World_261"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    },
+    {
+      "name": "use-existing-new-fixture",
+      "cwd": ".",
+      "command": [],
+      "timeout_seconds": 0
+    },
+    {
+      "name": "fresh",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-edge-17\\fresh",
+        "--world",
+        "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    },
+    {
+      "name": "unit-build",
+      "command": [
+        "cmake",
+        "--build",
+        "build/desktop-msvc",
+        "--config",
+        "Release",
+        "--target",
+        "terrain_column_util_test",
+        "chunk_streamer_committed_column_test",
+        "negative_height_storage_test",
+        "--parallel",
+        "8"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 640
+    },
+    {
+      "name": "unit",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "build/desktop-msvc",
+        "-C",
+        "Release",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--timeout",
+        "180",
+        "-R",
+        "^(terrain_column_util_test|chunk_streamer_committed_column_test|negative_height_storage_test)$"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 640
+    }
+  ],
+  "order": [
+    0,
+    1,
+    6,
+    7,
+    3,
+    5,
+    2
+  ]
+}

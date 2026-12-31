@@ -21,11 +21,12 @@ public:
   void SetShowPercent(bool show) { ShowPercent = show; }
   void SetLabel(const std::string &text) { Label = text; }
   const std::string &GetLabel() const { return Label; }
+  const GuiTheme *GetTheme() const { return Theme; }
 
   int GetPreferredHeight() const override;
   int GetPreferredWidth() const override;
   void Update(double dt) override;
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
 
 private:
   const GuiTheme *Theme;

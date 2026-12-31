@@ -1,9 +1,9 @@
 #include "App/Platform/AndroidPlatformWindow.h"
 #include "App/Platform/AndroidPlatformPaths.h"
 #include "App/Platform/AppRunner.h"
-#include "App/Platform/GameAssets.h"
-#include "App/Platform/IUPlatformPaths.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/GameAssets.h"
+#include "Core/Platform/IUPlatformPaths.h"
+#include "Core/Platform/Log.h"
 #include "android_jni.h"
 
 #include <chrono>
@@ -73,9 +73,13 @@ bool WaitForGameAssets(android_app *app, const IUPlatformPaths &paths)
     }
     int events = 0;
     android_poll_source *source = nullptr;
-    while (ALooper_pollOnce(0, nullptr, &events,
+    // Block briefly on the first poll so asset extraction wait cannot spin at
+    // 100% CPU, then drain any additional queued events without extra delay.
+    int timeoutMs = 50;
+    while (ALooper_pollOnce(timeoutMs, nullptr, &events,
                             reinterpret_cast<void **>(&source)) >= 0)
     {
+      timeoutMs = 0;
       if (source)
       {
         source->process(app, source);

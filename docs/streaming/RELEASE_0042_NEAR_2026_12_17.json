@@ -1,0 +1,53 @@
+{
+  "stage": "0.0.4.2 normal speed route verification, extra diagnostic at normal speed",
+  "source": "f587342c99f8ed6aa94508784f15b2f1750e7ade",
+  "exe": {
+    "path": "build/desktop-msvc/release-0042-17/Cubatarium.exe",
+    "sha256": "a78607bb0c1b7e4b32fb22233c46c3e3aee1ea0535614a365200583a547b3459"
+  },
+  "previous": {
+    "path": "docs/streaming/WINDOWS_0_0_4_2_2026_12_17.json",
+    "sha256": "5a8755ce9a3eec22cf6cf52ba2105b33dc66cd648674badbe25d53ba36420b27"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\release-0042-near-17",
+  "commands": [
+    [],
+    [],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\release-0042-near-17\\play1",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "720",
+      "--route-frames"
+    ]
+  ],
+  "timeout_seconds": [
+    0,
+    0,
+    810
+  ],
+  "criteria": "Normal-speed outward fly path, same 19 chunks, extra measurements with route images, lighting, per-frame terrain availability and CPU performance. Review same-frame holes and previous/next captures, support, blocked movement and long frame intervals. Keep original R1 timings separate. Per owner, long frames may be deferred only if no associated visible holes. Check complete route and normal shutdown. Preserve original setup.",
+  "sampler": {
+    "path": "build/desktop-msvc/release-0042-near-17/sampler.py",
+    "sha256": "585ce4e8e2dfbaa49a86c4aa6af08d46a4a737b3098430b91e9e9c4d35c474bc"
+  }
+}

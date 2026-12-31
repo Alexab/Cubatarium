@@ -1,0 +1,96 @@
+{
+  "head": "27f45e1123f2987929774c18f9eeab984215e579",
+  "source_sha256": "de6b43c389378524940fa53c8b3a329711580c579949a94c8ffe1b2a47a7f96b",
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
+    "sha256": "7d87ca122106761c52692cd89f0a82c5a3b96bb5c0cbd020899099c85cbffd30",
+    "bytes": 7993
+  },
+  "routes_parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+    "sha256": "68fcff58dd22b280a3e6763639ac71daa5d3a96206f79f1243e97224af7b6dbf",
+    "bytes": 13065
+  },
+  "build": [
+    "cmake",
+    "--build",
+    "build/desktop-msvc",
+    "--config",
+    "Release",
+    "--target",
+    "world_owned_storage_test",
+    "root_storage_source_test",
+    "column_flow_scheduler_test",
+    "column_emerge_bump_test",
+    "column_desired_stage_test",
+    "column_job_graph_stage_test",
+    "chunk_render_demand_test",
+    "relight_result_install_test",
+    "--parallel",
+    "8"
+  ],
+  "routes": {
+    "U01": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-record-birth-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U01.json"
+    ],
+    "U02": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-retention-owner-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U02.json"
+    ],
+    "U03": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-metadata-owner-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U03.json"
+    ],
+    "U04": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-retry-sample-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U04.json"
+    ],
+    "U05": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U05.json"
+    ],
+    "U06": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\root_storage_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U06.json"
+    ],
+    "U07": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\column_flow_scheduler_test.exe"
+    ],
+    "U08": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\column_emerge_bump_test.exe"
+    ],
+    "U09": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\column_desired_stage_test.exe"
+    ],
+    "U10": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\column_job_graph_stage_test.exe"
+    ],
+    "U11": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\chunk_render_demand_test.exe"
+    ],
+    "U12": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--pending-coverage"
+    ],
+    "U13": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--demand-air"
+    ],
+    "U14": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--light-proof"
+    ]
+  },
+  "timeout_seconds": 1200,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1",
+  "gates": [
+    "All original14 exit zero, JSON PASS or original terminal markers. Compare seeded worlds, layout and admission to original and accepted M05 / M06 outputs.",
+    "Reuse exact K08 frozen affected 28 and validated desktop provenance. Match K05 native dependency source, confirm no production branch changed or rerun affected physical cases. Preserve original 72 logical rows with original timeouts and profiles.",
+    "Check M05 boundary lifecycle/refusal dependencies, verify artifacts and record committed witness. No M08 claim."
+  ]
+}

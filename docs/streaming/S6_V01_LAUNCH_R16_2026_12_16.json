@@ -1,0 +1,58 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "r15": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R15_2026_12_16.json",
+    "sha256": "829402c47f0699d6dcb15742e9e2ac8d47a44d9d6ab329fc1d0384194599ba01",
+    "bytes": 2080
+  },
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r15\\replay.log",
+    "sha256": "f6907c789172c5dd7e857b56285d7cc58d347684ae24742043b4d17547c38ac4",
+    "bytes": 3289
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_cpu_zero.py",
+    "sha256": "0b25a23dd331c51f6b1c7bb337c45324950cc04c9b7d1901e548f1bbff828b49",
+    "bytes": 4330
+  },
+  "shader": {
+    "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+    "sha256": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+    "bytes": 50142
+  },
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r16",
+  "timeout_seconds": 600,
+  "commands": {
+    "zero": [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_cpu_control.py",
+      "zero"
+    ],
+    "restored": [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_cpu_control.py",
+      "restored"
+    ],
+    "verify": [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_cpu_control.py",
+      "verify"
+    ]
+  },
+  "criteria": [
+    "Same R15 CLI arguments except artifacts, same Release and exact configuration, world, CPU direct, air border, route and material hashes. Single reversible shader change inside smoke lease. Restore even on failure.",
+    "Zero requires RGB-only FAIL with all sampled positive colors matching independent zero prediction within 2 bytes. Healthy and restored require analytic RGB PASS. All phases positive CPU direct physical field PASS and unrelated scoped checks unchanged. Preserve aggregate UNTESTED, legacy failures and unrelated full-image and performance requirements."
+  ]
+}

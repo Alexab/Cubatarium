@@ -1,0 +1,139 @@
+{
+  "status": "PASS_MIXED_ICON_QUEUE_ENCODE_WINDOW_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ICON_WINDOW_2026_12_13.json",
+    "sha256": "810afb46d3c5e7685b23abab81d1290981169eced61d274d6ef1212d3c6eb2e9",
+    "bytes": 1667
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\InventoryIconCodecFixture.h",
+      "sha256": "ddb4219c48443955cda66d012d05fb1803f35993d0e7d555749d2ea01e8b71b6",
+      "bytes": 17154
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\InventoryIconService.cpp",
+      "sha256": "63f72d8f030cdc45f691d6e76a20d57f702847f263960d8c7cc49b29d6ea673a",
+      "bytes": 25802
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r3\\app-build.log",
+      "sha256": "d1b152aeba23c7feea1e869ac3e0fd3ed025cbabbb3a0659c99f8efa0ce87cb3",
+      "bytes": 16291
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r3\\trial1.json",
+      "sha256": "91a0ebb6a638245338a6e00852ac6eec7c130c4cf183486fc634c738021ac9b0",
+      "bytes": 128427
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r3\\trial2.json",
+      "sha256": "b44618177c86267330f4aa25b9ec36ed327ac4c41f2915f826cff59864147994",
+      "bytes": 128429
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r3\\fingerprint-build.log",
+      "sha256": "3ecbfe6be508ef72d8f36c102f7d70f96024237bd4dfc37d6ea41414a75497c5",
+      "bytes": 418
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r3\\fingerprint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r3\\build.log",
+      "sha256": "ee600d671a261089939052437a0ee479fc7bf203dc9c74bbdb0cb8f578b8b938",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r3\\release-provenance.json",
+      "sha256": "17a320cdf487ac5519c9c4fa3d555859f3e9628bf830fa23bc567812c681ebac",
+      "bytes": 364265
+    }
+  ],
+  "prior_failures": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r1\\initial-build.log",
+      "sha256": "c3716decd57dec1c14ed16413964852fa719b359be94a2f4c98a7bd726cd2b7d",
+      "bytes": 18705
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r1\\trial1.log",
+      "sha256": "d714c90ac333b46e0505deeb87892cb7ee9dc21eeaf5c8083b0ad0b4d441038a",
+      "bytes": 10849
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-icon-window-r2\\trial1.log",
+      "sha256": "bb2c5f6e3d04b2fb15fd7c092b58e5b6dd9339a54147d22ecb1667d19881580e",
+      "bytes": 11020
+    }
+  ],
+  "fix": "End filesystem filename temporary before PNG encode. Independent observed ordinary requests decreased from 1094879 to 1094799 on first callback. Both file digests unchanged.",
+  "png_sha256": {
+    "item_icon-0__1ad784939af9ba88.png": "6015693839d4716af051e21bde4f723debc9b3da9d9e5da32ee62590ea948a84",
+    "item_icon-1__1ad784939af9ba88.png": "a3263de46c182787e2514943d43f8f9de1b6191658bea014139bbf875f007cbc"
+  },
+  "results": {
+    "full_queue": {
+      "callbacks": [
+        {
+          "codec_live": 10835,
+          "codec_peak_to_date": 1199446,
+          "jobs": 256,
+          "ordinary_live": 1094799,
+          "pack_bytes": 1309696,
+          "pixel_and_path_bytes": 1048823,
+          "published_bytes": 10787,
+          "service_bytes": 45976
+        },
+        {
+          "codec_live": 139,
+          "codec_peak_to_date": 1199446,
+          "jobs": 255,
+          "ordinary_live": 47200,
+          "pack_bytes": 261120,
+          "pixel_and_path_bytes": 1232,
+          "published_bytes": 91,
+          "service_bytes": 45968
+        }
+      ],
+      "refusals": 0,
+      "remaining": 254
+    },
+    "after_refusal": {
+      "callbacks": [
+        {
+          "codec_live": 139,
+          "codec_peak_to_date": 133175,
+          "jobs": 254,
+          "ordinary_live": 46856,
+          "pack_bytes": 260096,
+          "pixel_and_path_bytes": 1232,
+          "published_bytes": 91,
+          "service_bytes": 45624
+        },
+        {
+          "codec_live": 139,
+          "codec_peak_to_date": 133175,
+          "jobs": 253,
+          "ordinary_live": 46848,
+          "pack_bytes": 259072,
+          "pixel_and_path_bytes": 1232,
+          "published_bytes": 91,
+          "service_bytes": 45616
+        }
+      ],
+      "refusals": 2,
+      "remaining": 252
+    }
+  },
+  "matching_runs": 2,
+  "fingerprint_exit": 0,
+  "desktop_build_exit": 0,
+  "scope": "Release mixed 256-slot queue. Callback ordinary and codec live requests overlap. Codec peak to date is separate. GL stores are logical only. No global maximum, native route or driver result. Refused jobs retired, subsequent distinct jobs succeeded.",
+  "next_action": "S4.02 A09 W43-W50 reconcile cold and replacement loader concurrency against actual catalog and worker entry points, accounting for retained predecessors and actor diagnostic holders. Preserve W59-W71 GL and GUI overlaps, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

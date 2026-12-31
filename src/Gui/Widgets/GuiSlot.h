@@ -2,6 +2,7 @@
 #define GUI_SLOT_H
 
 #include "Gui/Widgets/GuiWidget.h"
+#include <chrono>
 #include <functional>
 #include <glm/glm.hpp>
 #include <string>
@@ -23,7 +24,17 @@ public:
   void SetWearProgress(float wear01) { WearProgress = wear01; }
   void SetBroken(bool broken) { Broken = broken; }
   void SetCornerHint(const std::string &hint) { CornerHint = hint; }
+  void SetCountHint(const std::string &hint) { CountHint = hint; }
+  void SetDrawClip(const GuiRect &clip)
+  {
+    DrawClip = clip;
+    HasDrawClip = true;
+  }
   void SetDimmed(bool dimmed) { Dimmed = dimmed; }
+  void SetOnActivate(std::function<void(const GuiMouseEvent &)> handler)
+  {
+    OnActivate = std::move(handler);
+  }
   void SetOnClick(std::function<void()> handler)
   {
     OnClick = std::move(handler);
@@ -39,8 +50,19 @@ public:
     DragStarted = false;
   }
   const std::string &GetLabel() const { return Label; }
+  void SwapLabel(std::string &other) noexcept { Label.swap(other); }
+  const std::string &GetCornerHint() const { return CornerHint; }
+  const std::string &GetCountHint() const { return CountHint; }
+  void SwapCountHint(std::string &other) noexcept { CountHint.swap(other); }
+  const GuiTheme *GetTheme() const { return Theme; }
+  const std::function<void()> &GetOnClick() const { return OnClick; }
+  const std::function<void(const GuiMouseEvent &)> &GetOnActivate() const
+  {
+    return OnActivate;
+  }
+  const std::function<void()> &GetOnBeginDrag() const { return OnBeginDrag; }
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
@@ -57,6 +79,9 @@ private:
   bool Dimmed{false};
   std::string Label;
   std::string CornerHint;
+  std::string CountHint;
+  GuiRect DrawClip;
+  bool HasDrawClip{false};
   unsigned int IconTexture{0};
   float WearProgress{0.f};
   bool Broken{false};
@@ -65,6 +90,8 @@ private:
   int PressX{0};
   int PressY{0};
   std::function<void()> OnClick;
+  std::function<void(const GuiMouseEvent &)> OnActivate;
+  std::chrono::steady_clock::time_point LastClick{};
   std::function<void()> OnBeginDrag;
 };
 

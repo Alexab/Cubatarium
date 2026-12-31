@@ -61,6 +61,9 @@ struct PhysicsBudgets
   int BlockQueueHardLimit{8192};
   int LiquidEventsPerTickMax{128};
   int FluidBlocksPerTickMax{128};
+  /// Time one fluid step may always take before the governor slows fluids down
+  /// (FluidTickGovernor.h); 0 = unlimited.
+  float FluidTickTargetMs{0.f};
   int LiquidQueueSoftLimit{2048};
   int LiquidQueueHardLimit{8192};
   int FallingEventsPerTickMax{128};
@@ -74,6 +77,15 @@ struct PhysicsBudgets
   int LiquidUpdateRadiusChunks{2};
   int FallingScanRadiusChunks{2};
 };
+
+/// Budgets of the running game; tests and replays use the plain defaults,
+/// which do not depend on the speed of the machine.
+inline PhysicsBudgets MakeGamePhysicsBudgets()
+{
+  PhysicsBudgets budgets;
+  budgets.FluidTickTargetMs = 6.f;
+  return budgets;
+}
 
 } // namespace cutum
 

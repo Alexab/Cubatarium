@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Camera/CameraBasisLogic.h"
 
 #include <cmath>
@@ -9,14 +10,7 @@ namespace
 
 constexpr const char *kTestName = "camera_stability_test";
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << kTestName << ": " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{kTestName};
 
 static void TestPitchSweepNoGimbalSnap()
 {

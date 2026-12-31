@@ -1,0 +1,339 @@
+{
+  "status": "PASS_W59_W71_SCOPED_RENDER_LIFETIMES_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ATLAS_2026_12_13.json",
+    "sha256": "819194d6de3c752fef17919619d6e1dfd03cc34593e2e154a848894395c77ec8",
+    "bytes": 1323
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_atlas.py",
+    "sha256": "32910017fddd7a5e901d67700c56226ae1fd4c6da78e41ed30748c3eea8ea8df",
+    "bytes": 5327
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\join.json",
+    "sha256": "8445fa2ce58b2e4998f664e4a723cdcfc349c21dad6c4981a5bae5ba28567d05",
+    "bytes": 11257
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\build.outcome.json",
+      "sha256": "febe6ae5599c5e004398821ccdef36b3e625f9580440c3891a974e213b0f9ca4",
+      "bytes": 422
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\join.json",
+      "sha256": "8445fa2ce58b2e4998f664e4a723cdcfc349c21dad6c4981a5bae5ba28567d05",
+      "bytes": 11257
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\late.json",
+      "sha256": "4d9859af2d79023dfd93e349a2ec2c40f89f42125219a483b40dade486dbe446",
+      "bytes": 1163
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\late.outcome.json",
+      "sha256": "2965179ac7851e2e5e0422dd7df3c9fda57958afba867beeed2ddba8d993e2f4",
+      "bytes": 394
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\ordinary.json",
+      "sha256": "bff7564ad3a278aa268a0e0f958cd74db88c70285e093f7f5d4c594931aa9c1a",
+      "bytes": 5475
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\ordinary.outcome.json",
+      "sha256": "83f33075271533ad7a8697ade160ae1474a7b5a97fe900f454370f58231fc73f",
+      "bytes": 381
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\peak.json",
+      "sha256": "70219b0515cd4d7992483bb68c4ddcb3937df4679ff4e894ec8f766a6768237f",
+      "bytes": 5369
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-r1\\peak.outcome.json",
+      "sha256": "531249628c91ca675d883716ae1358a779fb1dc2f1ec2d60a58040190be40731",
+      "bytes": 389
+    }
+  ],
+  "exe": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\texture_publication_driver_test.exe",
+    "sha256": "62e51e125084469bac3c116b8a45fbf6c7534a65ac8e23d361432e4f0c71d69c",
+    "bytes": 1355776
+  },
+  "result": {
+    "reports": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-generations\\first.json",
+        "sha256": "bda417be4e1efae712e4bbca5eefbc5134bf19c25dbc998eee545aefe7d5d7be",
+        "bytes": 118980
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-generations\\repeat.json",
+        "sha256": "a89997c694612a4b94c06a64a638a3d16c51585fac6bcd4e72c85ecd2b23206e",
+        "bytes": 118978
+      }
+    ],
+    "capture": [
+      {
+        "saturated": {
+          "active_slots": 3,
+          "admitted_bytes": 170576,
+          "codec_live_request_bytes": 19024,
+          "codec_pending_request_bytes": 0,
+          "copied_slots": 3,
+          "encoder_path_bytes": 176,
+          "encoder_pixel_bytes": 18944,
+          "encoder_receipt": 1,
+          "frame_pixel_bytes": 151552,
+          "live_bytes": 170576,
+          "live_output_files": 0,
+          "metadata_bytes": 1408,
+          "queued_frames": 4,
+          "queued_path_bytes": 704,
+          "queued_pixel_bytes": 75776,
+          "queued_receipts": 4,
+          "slot_path_bytes": 528,
+          "slot_pixel_bytes": 56832,
+          "slot_receipts": 3,
+          "tracked_live_bytes": 171984,
+          "write_temporary_bytes": 0
+        },
+        "service_inline": 2496
+      },
+      {
+        "saturated": {
+          "active_slots": 3,
+          "admitted_bytes": 170576,
+          "codec_live_request_bytes": 19024,
+          "codec_pending_request_bytes": 0,
+          "copied_slots": 3,
+          "encoder_path_bytes": 176,
+          "encoder_pixel_bytes": 18944,
+          "encoder_receipt": 1,
+          "frame_pixel_bytes": 151552,
+          "live_bytes": 170576,
+          "live_output_files": 0,
+          "metadata_bytes": 1408,
+          "queued_frames": 4,
+          "queued_path_bytes": 704,
+          "queued_pixel_bytes": 75776,
+          "queued_receipts": 4,
+          "slot_path_bytes": 528,
+          "slot_pixel_bytes": 56832,
+          "slot_receipts": 3,
+          "tracked_live_bytes": 171984,
+          "write_temporary_bytes": 0
+        },
+        "service_inline": 2496
+      }
+    ],
+    "upload": [
+      336,
+      480
+    ],
+    "late": [
+      {
+        "bounded_and_retired": true,
+        "cleared": true,
+        "error_drained": true,
+        "exact_retry_with_same_names": true,
+        "first_red_after_failure": 3,
+        "first_write_visible_before_failure": true,
+        "ordinary_peak": 2992,
+        "ordinary_upper": 126128,
+        "pack_restored": true,
+        "predecessor_exact": true,
+        "reject_transfer": true,
+        "rejected": true,
+        "rollback_pixel_upper": 288,
+        "second_red_after_failure": 10,
+        "staged_candidate_retired": true
+      },
+      {
+        "bounded_and_retired": true,
+        "cleared": true,
+        "error_drained": true,
+        "exact_retry_with_same_names": true,
+        "first_red_after_failure": 3,
+        "first_write_visible_before_failure": true,
+        "ordinary_peak": 2992,
+        "ordinary_upper": 126128,
+        "pack_restored": true,
+        "predecessor_exact": true,
+        "reject_transfer": false,
+        "rejected": true,
+        "rollback_pixel_upper": 288,
+        "second_red_after_failure": 10,
+        "staged_candidate_retired": true
+      }
+    ],
+    "ordinary": 636,
+    "decoder": 30,
+    "rows": {
+      "W59": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W59_TERRAIN_GPU_BUFFERS_CERTIFICATE_2026_11_27.json",
+          "sha256": "d6d34367acce1e9abfc4b7e4947d9edef6a22456e4607e5468a2275627ceb968",
+          "bytes": 44535
+        },
+        "residuals": [
+          "Section light and shader textures, framebuffers, overlays and other render owners",
+          "Driver-retained and unloaded objects and full process composition across contexts",
+          "Native, performance and memory matrix, driver and TLS gaps from earlier checkpoints"
+        ]
+      },
+      "W60": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W60_RENDER_IMAGES_CERTIFICATE_2026_11_27.json",
+          "sha256": "e50f190d5e28fa69e486fd5ef06ce7c87ad008cbabae216f5ef0685c06a52628",
+          "bytes": 50680
+        },
+        "residuals": [
+          "Inventory and asset textures, mips and compressed storage, other render owners and staging peaks",
+          "Driver retained storage, TLS gaps and full process composition",
+          "Full native/backend/performance/memory matrix"
+        ]
+      },
+      "W61": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W61_ASSET_TEXTURES_CERTIFICATE_2026_11_27.json",
+          "sha256": "ac369152d9441f0028a303cc4971304026f1450af4a577f5f34f05fbf97e1a69",
+          "bytes": 44421
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W62": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W62_ATLAS_ROLLBACK_CERTIFICATE_2026_11_27.json",
+          "sha256": "d5338aac37045cf06ecfa44f20410f089150615100d1a39c8d6ed398c35d4914",
+          "bytes": 16856
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W63": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W63_GUI_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+          "sha256": "4ba26f58b59ba2cddde39a70f249b115b78b389bdf1fd941a4f097e999c55680",
+          "bytes": 25135
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W64": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W64_PREVIEW_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+          "sha256": "3f374ca9618d41570aa161111257648e696390dd123a797d867685188e3575b6",
+          "bytes": 40354
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W65": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W65_PREVIEW_READBACK_CERTIFICATE_2026_11_27.json",
+          "sha256": "f4974719c654cfe7814193a618274c7d44807f17b8c0b1b5afdcf84a47d91717",
+          "bytes": 38451
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W66": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W66_ACTOR_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+          "sha256": "6958d7bc6ad306876c509ed5060b3fbe90897729983856ba4c7053500fdf3550",
+          "bytes": 60771
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W67": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W67_GEOMETRY_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+          "sha256": "e65506b25f7908949b67e93f1db167c293b8151a773c42a1156eaaff34c2dd6d",
+          "bytes": 96749
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W68": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W68_EFFECTS_WINDOW_CAPTURE_GPU_CERTIFICATE_2026_11_27.json",
+          "sha256": "095380c42c7af65f14eb53893a6e7f57da3d43027461591b1b0a86fb7e33aa85",
+          "bytes": 104709
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W69": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W69_COMPUTE_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+          "sha256": "d9fe6d4479c0ddf05dbefe8e29ebcc5bdaf964cede4e79d44c8526de8364b1b3",
+          "bytes": 112470
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix"
+        ]
+      },
+      "W70": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W70_FLIGHT_CAPTURE_CPU_STORAGE_CERTIFICATE_2026_11_27.json",
+          "sha256": "c2b469586bb2fe677cde4415fc4d6ad201594d46db7d6278b737bf37f0922979",
+          "bytes": 122269
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix",
+          "Capture metadata capacity, CRT stream backing and the encoding worker's platform overhead"
+        ]
+      },
+      "W71": {
+        "certificate": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W71_FLIGHT_CAPTURE_OUTPUT_STORAGE_CERTIFICATE_2026_11_27.json",
+          "sha256": "c2434921f565e4e64c16de1defa71ea5f1a3811cd7efa02086867545a9a0842a",
+          "bytes": 164311
+        },
+        "residuals": [
+          "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+          "Transient item or GUI upload and framebuffer candidates and peak overlap",
+          "TLS gaps and complete native, process, performance and memory matrix",
+          "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations"
+        ]
+      }
+    },
+    "W58": "FAIL"
+  },
+  "scope": "GL fixture controls only. Additional W67 roles verified empty. W70/71 reuse one report per run and reconcile frame/path backing and file outcomes without importing historical service sizes, thread IDs or host totals. Remaining measurements retained by original row. No general renderer ceiling or full backend claim.",
+  "next_action": "S4.02 -> A09 W72-W81. Join existing process phase and shutdown receipts to finite A10 method. No new W81 enumeration. Preserve W55-W57 unsupported, W58 retirement FAIL, escaped/transient renderer roots and provider overlap, W82-W83, motion FAIL 10/12 vs 4 and worker gaps, A10-A11, V01-V14 and all stage exits.",
+  "A09_complete": false
+}

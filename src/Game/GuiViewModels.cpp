@@ -1,0 +1,443 @@
+#include "Game/GuiViewModels.h"
+
+#include "Creatures/Bonds/CreatureBonds.h"
+#include "Creatures/Core/Creature.h"
+#include "Creatures/Core/CreatureInventory.h"
+#include "Creatures/Influence/StatusEffectSystem.h"
+#include "Creatures/Player/User.h"
+#include "Game/Survival/SurvivalSystems.h"
+#include "Items/ItemDefinitionStorage.h"
+#include "Items/ItemVisualInputs.h"
+#include "Render/Camera/Camera.h"
+#include "World/Core/World.h"
+#include "World/Interaction/InteractionReach.h"
+#include "World/Items/WorldItemSystem.h"
+#include "World/Persistence/WorldPersistence.h"
+
+#include <cmath>
+#include <fstream>
+#include <nlohmann/json.hpp>
+
+namespace cutum
+{
+
+AnvilActiveItemSnapshot UWorldAnvilViewModel::QueryActiveItem() const
+{
+  AnvilActiveItemSnapshot out;
+  if (!World)
+  {
+    out.Display = AnvilActiveItemSnapshot::State::NoWorld;
+    return out;
+  }
+  const UCreature *actor = World->GetControlledCreature();
+  if (!actor)
+  {
+    out.Display = AnvilActiveItemSnapshot::State::NoActor;
+    return out;
+  }
+  const InventoryEntryRef *entry = actor->GetInventory().GetActiveEntryRef();
+  if (!entry || entry->kind != InventoryEntryKind::Item)
+  {
+    out.Display = AnvilActiveItemSnapshot::State::NoItem;
+    return out;
+  }
+  const UItemDefinitionStorage *defs = World->GetItemDefinitionStorage();
+  out.Display = AnvilActiveItemSnapshot::State::Item;
+  out.Entry = entry;
+  out.Definition = defs ? defs->Get(entry->Id) : nullptr;
+  out.DefinitionsToken = defs;
+  out.DefinitionsRevision = UItemDefinitionStorage::ContentRevision();
+  out.Creative = World->GetGameMode() == WorldGameMode::Creative;
+  return out;
+}
+
+AnvilRepairTarget UWorldAnvilViewModel::CaptureRepairTarget() const
+{
+  AnvilRepairTarget target;
+  if (!World)
+  {
+    return target;
+  }
+  const UCreature *actor = World->GetControlledCreature();
+  if (!actor || !World->GetItemDefinitionStorage())
+  {
+    return target;
+  }
+  const auto &inventory = actor->GetInventory();
+  const auto *entry = inventory.GetActiveEntryRef();
+  target.Actor = actor->GetId();
+  target.Instance = entry ? entry->instanceId : 0;
+  target.Row = inventory.GetActiveBarIndex();
+  target.Slot = inventory.GetActiveSlotIndex();
+  target.Valid = true;
+  return target;
+}
+
+std::string
+UWorldAnvilViewModel::ExecuteRepair(const AnvilRepairTarget &target)
+{
+  UCreature *actor = World ? World->GetControlledCreature() : nullptr;
+  UItemDefinitionStorage *items =
+      World ? World->GetItemDefinitionStorage() : nullptr;
+  if (!actor || !items || actor->GetId() != target.Actor)
+  {
+    return "Cannot repair";
+  }
+  auto &inventory = actor->GetInventory();
+  const auto *entry = inventory.GetActiveEntryRef();
+  if ((entry ? entry->instanceId : 0) != target.Instance ||
+      inventory.GetActiveBarIndex() != target.Row ||
+      inventory.GetActiveSlotIndex() != target.Slot)
+  {
+    return "repair_source_changed";
+  }
+  const auto &stations = USurvivalSystems::Instance();
+  const auto position = actor->GetBodyOrigin();
+  if (!stations.NearStation(*World, position, "anvil") &&
+      !stations.NearStation(*World, position, "anvil_slightly_damaged") &&
+      !stations.NearStation(*World, position, "anvil_very_damaged"))
+  {
+    return "Requires nearby anvil";
+  }
+  std::string reason;
+  if (!inventory.RepairActive(*items, reason))
+  {
+    return reason;
+  }
+  return "Repaired";
+}
+
+bool UWorldCraftingViewModel::HasControlledActor() const
+{
+  return World && World->GetControlledCreature() != nullptr;
+}
+
+uint64_t UWorldCraftingViewModel::GetControlledActorId() const
+{
+  const UCreature *actor = World ? World->GetControlledCreature() : nullptr;
+  return actor ? actor->GetId() : 0;
+}
+
+bool UWorldCraftingViewModel::IsControlledActorCreative() const
+{
+  const UCreature *actor = World ? World->GetControlledCreature() : nullptr;
+  return actor && actor->GetInventory().IsCreative();
+}
+
+bool UWorldCraftingViewModel::IsItemId(const std::string &id) const
+{
+  const UItemDefinitionStorage *items =
+      World ? World->GetItemDefinitionStorage() : nullptr;
+  return items && items->Get(id) != nullptr;
+}
+
+bool UWorldCraftingViewModel::CanCraftBatch(const URecipeRegistry &recipes,
+                                            const RecipeDefinition &recipe,
+                                            int batch,
+                                            std::string *reasonOut) const
+{
+  const UCreature *actor = World ? World->GetControlledCreature() : nullptr;
+  if (!actor)
+  {
+    if (reasonOut)
+    {
+      *reasonOut = "No controlled creature";
+    }
+    return false;
+  }
+  const bool near = USurvivalSystems::Instance().NearStation(
+      *World, actor->GetBodyOrigin(), recipe.Station);
+  return recipes.CanCraftBatch(actor->GetInventory(), recipe, batch, near,
+                               reasonOut);
+}
+
+bool UWorldCraftingViewModel::TryCraftBatch(const URecipeRegistry &recipes,
+                                            const RecipeDefinition &recipe,
+                                            int batch, std::string *reasonOut)
+{
+  UCreature *actor = World ? World->GetControlledCreature() : nullptr;
+  if (!actor)
+  {
+    if (reasonOut)
+    {
+      *reasonOut = "No controlled creature";
+    }
+    return false;
+  }
+  const bool near = USurvivalSystems::Instance().NearStation(
+      *World, actor->GetBodyOrigin(), recipe.Station);
+  return recipes.TryCraftBatch(actor->GetInventory(), recipe, batch, near,
+                               reasonOut);
+}
+
+const WorldGenSets &UWorldGenPaletteViewModel::GetWorldGenSets() const
+{
+  static const WorldGenSets kEmpty{};
+  return World ? static_cast<const UWorld &>(*World).GetWorldGenSets() : kEmpty;
+}
+
+WorldGenSets &UWorldGenPaletteViewModel::GetWorldGenSetsMutable()
+{
+  static WorldGenSets kScratch{};
+  return World ? World->GetWorldGenSets() : kScratch;
+}
+
+void UWorldGenPaletteViewModel::SetWorldGenSets(WorldGenSets sets)
+{
+  if (World)
+  {
+    World->SetWorldGenSets(std::move(sets));
+  }
+}
+
+void UWorldGenPaletteViewModel::SaveWorldGenSetsToDisk()
+{
+  if (World)
+  {
+    World->SaveWorldGenSetsToDisk();
+  }
+}
+
+namespace gui_view_models
+{
+
+bool IsControlledHeadSubmerged(const UWorld *world)
+{
+  const UCreature *actor = world ? world->GetControlledCreature() : nullptr;
+  return actor && actor->GetLocomotionFacts().headSubmerged;
+}
+
+HudDebugSnapshot QueryHudDebugInfo(const UWorld *world)
+{
+  HudDebugSnapshot out;
+  if (!world)
+  {
+    return out;
+  }
+  out.HasWorld = true;
+  out.WorldName = world->GetWorldName();
+  if (const auto camera = world->GetCurrentUserCamera())
+  {
+    const glm::vec3 pos = camera->GetPosition();
+    out.HasCamera = true;
+    out.CoordX = static_cast<int>(std::floor(pos.x));
+    out.CoordY = static_cast<int>(std::floor(pos.y));
+    out.CoordZ = static_cast<int>(std::floor(pos.z));
+  }
+  return out;
+}
+
+HudCarryPrompt QueryHudCarryPrompt(UWorld *world)
+{
+  HudCarryPrompt out;
+  if (!world)
+  {
+    return out;
+  }
+  UCreature *actor = world->GetControlledCreature();
+  auto camera = world->GetCurrentUserCamera();
+  if (actor && camera)
+  {
+    if (actor->CarryHandCount)
+    {
+      out.CarryHandCount = actor->CarryHandCount;
+      out.ThrowChargePercent = static_cast<int>(actor->ThrowCharge * 100.f);
+      return out;
+    }
+    if (actor->BowCharge > 0.f)
+    {
+      out.BowChargePercent = static_cast<int>(actor->BowCharge * 100.f);
+      return out;
+    }
+    PlayerAimRay aim;
+    if (world->GetPlayerAimRay(aim))
+    {
+      if (const auto id =
+              world->PickAimCreature(aim, InteractionReach::GrabReach()))
+      {
+        if (UCreature *target = world->GetCreature(*id))
+        {
+          auto profile = world->GetItemSystem().Profile(*world, *target);
+          out.HasTarget = true;
+          out.TargetTypeId = target->GetTypeId();
+          out.TargetHandsNeeded = CarryHands(
+              profile,
+              StatusEffectSystem::GetEffectiveAttributes(*actor).strength,
+              actor->GetCollisionSize().y);
+          switch (world->GetCreatureBonds().WhatUseDoes(*world, *actor, *target))
+          {
+          case UCreatureBonds::Offer::Feed:
+            out.Offer = HudCarryPrompt::BondOffer::Feed;
+            break;
+          case UCreatureBonds::Offer::TellToWait:
+            out.Offer = HudCarryPrompt::BondOffer::TellToWait;
+            break;
+          case UCreatureBonds::Offer::TellToFollow:
+            out.Offer = HudCarryPrompt::BondOffer::TellToFollow;
+            break;
+          default:
+            break;
+          }
+          return out;
+        }
+      }
+    }
+  }
+  out.Feedback = world->GetItemSystem().GetFeedback();
+  return out;
+}
+
+const ItemDefinition *FindItemDefinition(const UWorld *world,
+                                         const std::string &itemId)
+{
+  const UItemDefinitionStorage *defs =
+      world ? world->GetItemDefinitionStorage() : nullptr;
+  return defs ? defs->Get(itemId) : nullptr;
+}
+
+InventoryEntryRef GetActiveHandEntryRef(const UWorld *world)
+{
+  const UCreature *actor = world ? world->GetControlledCreature() : nullptr;
+  if (!actor)
+  {
+    return {};
+  }
+  const InventoryEntryRef *active = actor->GetInventory().GetActiveEntryRef();
+  return active ? *active : InventoryEntryRef{};
+}
+
+void ToggleInventorySlotPinned(UWorld *world, size_t slot)
+{
+  if (!world)
+  {
+    return;
+  }
+  if (UCreature *actor = world->GetControlledCreature())
+  {
+    if (auto *entry = actor->GetInventory().GetSlotMutable(slot))
+    {
+      entry->pinned = !entry->pinned;
+    }
+  }
+}
+
+CharacterHoverInfo QueryCharacterHoverInfo(UWorld *world,
+                                           const InventoryEntryRef &hover)
+{
+  CharacterHoverInfo out;
+  if (!world)
+  {
+    return out;
+  }
+  out.HasWorld = true;
+  auto *defs = world->GetItemDefinitionStorage();
+  out.Definition =
+      (hover.kind == InventoryEntryKind::Item && defs) ? defs->Get(hover.Id)
+                                                       : nullptr;
+  if (hover.kind == InventoryEntryKind::Block ||
+      hover.kind == InventoryEntryKind::Item)
+  {
+    out.CanThrow =
+        world->GetItemSystem().CanThrow(*world, hover, out.ThrowReason);
+  }
+  if (out.Definition && !out.Definition->Armor.Slots.empty() && !hover.broken &&
+      defs)
+  {
+    if (UCreature *actor = world->GetControlledCreature())
+    {
+      const char *names[] = {"head", "chest", "legs", "feet"};
+      for (size_t slot = 0; slot < 4; ++slot)
+      {
+        if (out.Definition->Armor.Slots.front() == names[slot])
+        {
+          auto trial = actor->GetInventory();
+          if (trial.EquipArmor(slot, hover, *defs))
+          {
+            const auto current = actor->GetArmorGroups().Get("fleshy");
+            const auto old =
+                actor->GetInventory()
+                        .GetEquippedArmorGroups()
+                        .Ratings.count("fleshy")
+                    ? actor->GetInventory().GetEquippedArmorGroups().Get(
+                          "fleshy")
+                    : 100;
+            const auto next = trial.GetEquippedArmorGroups().Get("fleshy");
+            out.HasArmorComparison = true;
+            out.CurrentDamagePct = current;
+            out.ProjectedDamagePct =
+                old > 0 ? static_cast<int>(std::round(float(current) * next / old))
+                        : current;
+          }
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+bool QueryEquippedToolVisual(const UWorld *world, bool offhand,
+                             int &contentsUnits, bool &hasWater)
+{
+  const UCreature *actor = world ? world->GetControlledCreature() : nullptr;
+  if (!actor)
+  {
+    return false;
+  }
+  const auto &inv = actor->GetInventory();
+  const ItemVisualInputs inputs =
+      offhand ? MakeItemVisualInputs(&inv.GetEquippedOffhand())
+              : MakeItemVisualInputs(inv.GetActiveEntryRef());
+  contentsUnits = inputs.ContentsUnits;
+  hasWater = inputs.HasWater;
+  return true;
+}
+
+bool PrepareActiveRowHandDragQa(UWorld *world, size_t bar, size_t slot,
+                                size_t &oldBar, size_t &oldSlot,
+                                uint64_t &expectedInstanceId)
+{
+  UCreature *actor = world ? world->GetControlledCreature() : nullptr;
+  if (!actor)
+  {
+    return false;
+  }
+  auto &inventory = actor->GetInventory();
+  oldBar = inventory.GetActiveBarIndex();
+  oldSlot = inventory.GetActiveSlotIndex();
+  inventory.SetActiveSlot(bar, slot);
+  expectedInstanceId = inventory.GetSlot(bar * 10 + slot).instanceId;
+  return true;
+}
+
+void RestoreActiveRowHandDragQa(UWorld *world, size_t oldBar, size_t oldSlot)
+{
+  if (UCreature *actor = world ? world->GetControlledCreature() : nullptr)
+  {
+    actor->GetInventory().SetActiveSlot(oldBar, oldSlot);
+  }
+}
+
+bool SaveAndVerifyAppearanceQa(UWorld *world, const std::string &usersJsonPath,
+                               const HumanAppearance &desired,
+                               const std::string &outfit)
+{
+  if (!world)
+  {
+    return false;
+  }
+  UWorldPersistence persistence;
+  persistence.SaveUsers(*world, usersJsonPath);
+  nlohmann::json saved;
+  std::ifstream in(usersJsonPath);
+  in >> saved;
+  const auto &row = saved.at(world->GetCurrentUserName());
+  return row.at("human_appearance").get<HumanAppearance>().Key() ==
+             desired.Key() &&
+         row.value("selected_skin_id", "") == outfit &&
+         world->GetCurrentUser()->GetHumanAppearance().Key() == desired.Key();
+}
+
+} // namespace gui_view_models
+
+} // namespace cutum

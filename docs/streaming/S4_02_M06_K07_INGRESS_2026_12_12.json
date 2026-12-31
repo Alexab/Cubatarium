@@ -1,0 +1,37 @@
+{
+  "head": "674db7069e5910fe8bf9c1203967fd7b5ad4b654",
+  "scope": "K07 per-sweep projection, source admission, retry lifecycle and real retention policy. N15 remains separate.",
+  "cases": [
+    "zero, partial limit_history false, complete true over 80 records with protected center and 80 deferred/marker owners, capped budget, failure before completion",
+    "real retry sample while suspended, held, expired and retired",
+    "K02 coarse, K03 indexed metadata, K04 retry, K05 typed predecessor and flow, K06 fresh boundary, no alias, omitted, stale and overflow controls",
+    "real ingress after sweep and original metadata controls",
+    "Transient ingress from actual ColumnRecordPhase and ColumnDirectFlow with same-world admission, pass and cancellation controls. No quota or subsequent frame reuse."
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-metadata-producer-bound union.json",
+    "world_owned_storage_test.exe --column-flow-source-contexts context.json",
+    "world_owned_storage_test.exe --boundary-spatial-domain raw.json",
+    "python -B tools/release_build_with_provenance.py",
+    "python -B docs/streaming/readers/n14_m06_k07_sweep.py"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "unit": 300,
+    "reader": 120
+  },
+  "gate": "Actual source inputs only. Never tighten incomplete or failed passes. Reject missing, foreign, stale and overflow inputs. Preserve identity and active protections.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k07-ingress-r1",
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_ACCEPTANCE_2026_12_12.json",
+    "sha256": "ba4859b042b294d27d6559a9184968cf5b04061d8fb4b387bed36a138866ccab",
+    "bytes": 4117
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k07-sweep-r1\\verification.json",
+    "sha256": "049bce322de76b2631f937e186b79ab2ad9051f9dff25299bac34f8117e0aa64",
+    "bytes": 8373
+  }
+}

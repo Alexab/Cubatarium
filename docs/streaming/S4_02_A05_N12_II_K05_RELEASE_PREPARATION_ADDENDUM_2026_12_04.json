@@ -1,0 +1,11 @@
+{
+  "schema":"s4.02.a05.n12-ii.k05.release-preparation-addendum.v1",
+  "status":"REGISTERED_BEFORE_INCLUDE_CORRECTION_NOT_ACCEPTED",
+  "historical_fail":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r1/focused-build-r1/outcome.json",
+  "observed":"Release compilation returned1 after199.85 seconds. WorldStreaming.cpp lacked the direct WorldGenStageRunner.h declaration for GetWorldGenWriteExtents; its ExpandedBlocks diagnostic is a cascade from the unresolved extent. ChunkStreamer.cpp lacked the direct TerrainSliceInstallDomain.h declaration. Runtime was not reached.",
+  "finite_correction":"Add only these two direct production includes. Keep all source/ownership/data predicates and original K05 H1-H8 requirements. Preserve r1 as immutable FAIL;new frozen r2 starts with the same focused Release command. Then genuine omission/exact restore and all affected original acceptance consumers remain mandatory.",
+  "commands":["LOCAL_ENV.ps1 first","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","world_owned_storage_test --cooperative-terrain-handoff-source <fresh-report>"],
+  "timeout_seconds":1200,
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r2",
+  "preserved":"K05 OPEN,N12 4/8,A05 11/32;full S0-S6 and prior accepted work unchanged. Sequential root,no agents."
+}

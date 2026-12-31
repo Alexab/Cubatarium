@@ -1,0 +1,42 @@
+{
+  "schema": "s5.04.fp-tool-gl-depth-readback-state-slice.v1",
+  "status": "PLAN_ONLY",
+  "bounded_optical_acceptance": {
+    "path": "two-room-occlusion-proof.json",
+    "sha256": "9cc6ce2a2b3138e7def3e2aa06bc6ca6d5ecad5bcfe3026d3182fdb432f40f44",
+    "release_git_sha": "75554d4cd896140ac23bc5e413d0cfabcc322df6",
+    "interpretation": "The two actual optical runs established the fixed idle item and arm pose, D24 depth and visible RGB. Each recorded stage-entry GL query error group was empty. Setup/read/restore error groups and post-restore state equality were not measured."
+  },
+  "exact_scope": {
+    "site": {"path": "src/Test/Native/ItemWorldVisualQa.h", "symbol": "RecordFpToolDepth", "line": 831},
+    "implementation_slice": "Extract the five existing PACK state operations, read framebuffer and pixel pack buffer save/read/restore into a small QA-only shared depth-readback helper. Call the same helper from the existing opted-in observer and the standalone driver. Keep stage gating, profile predicates, D24 UNORM, source pose, capture extent, RGB thresholds and all previously recorded verdicts fixed.",
+    "state_snapshot": [
+      "GL_READ_FRAMEBUFFER_BINDING",
+      "GL_PIXEL_PACK_BUFFER_BINDING",
+      "GL_PACK_ALIGNMENT",
+      "GL_PACK_ROW_LENGTH",
+      "GL_PACK_SKIP_ROWS",
+      "GL_PACK_SKIP_PIXELS",
+      "GL_PACK_SWAP_BYTES"
+    ],
+    "errors": "Keep the existing stage-entry profile error arrays. Separately record readback pre-snapshot attribution, setup errors, actual glReadPixels errors, restore errors and post-snapshot query errors. Bound the error census using the existing 16-entry convention. Do not report skipped glReadPixels as a successful read. Refuse a readback-group error, incomplete positional receipts or any before/after state mismatch. Preserve the recorded setup/read/restore failure on an exclusive diagnostic result before throwing.",
+    "restore": "Install scoped cleanup before the first GL write. Restore the exact original five PACK values and bindings on the success and early error paths. Query the post-state after restoration and validate all seven terms individually. The helper writes no draw framebuffer, viewport, matrix, shader, texture, scene or depth-function state. The normal gameplay path still has no observer buffer or readback allocation.",
+    "successful_stage_join": "The stage receipt reports fixed owner/frame identity and a separately typed readback outcome. A new successful stage needs the same payload and optical gates plus empty setup/read/restore and observation-query error groups and exact after-state. Preserve the original 755 optical verifier and its evidence through a separate new readback receipt or a versioned verifier."
+  },
+  "one_standalone_actual_gl_case": {
+    "existing_harness": {"path": "src/Test/BoundSectionLightProbeDriverTest.cpp", "line": 202,
+                         "target": "bound_section_light_probe_driver_test"},
+    "requested_entry": "One explicit new case in the existing hidden-window Release driver, with a distinct CLI/CTest selection and a receipt. Reuse GLFW 3.3 Core setup and real loaded GL. Root owns CMake registration and execution.",
+    "positive": "In the standalone context, require default draw/read framebuffer zero and real D24 UNORM without sample buffers. Seed a small default depth rectangle using analytically chosen clear depths 0.25 and 0.75 and restore the scissor state before capture. Bind a private initialized PBO sentinel and seed nondefault PACK alignment=8, row length, two nonzero skips and swap-bytes=true. Pass a client float span to the actual shared helper. Verify expected two depth values within four D24 normalization steps, exact zero new GL errors, exact post-state equality for every term, and untouched sentinel PBO bytes. The QA read must use client storage and leave the production profile criteria intact.",
+    "real_driver_failure_control": "In a helper-only control in the same owned context, use a deliberately incomplete private read source framebuffer. The actual GL read must return GL_INVALID_FRAMEBUFFER_OPERATION, publish no successful payload and restore the original read framebuffer and all PBO/PACK state. Keep this outside the production profile admission path. The native tool observer still requires default framebuffer zero.",
+    "offline_receipt_controls": "After one successful driver receipt, alter the sampled after-state of exactly one PACK field or one restored binding on a copy, inject an actual nonzero read error into the accepted group on another copy, and verify rejection with exact pristine restoration. Profile and readback error groups have separate verdicts.",
+    "native_scope": "No full room ladder is needed for the readback-state proof. The standalone test must execute the exact helper used by the opted-in QA capture, with source identity and a live real GL context, and pass both success and rejected-read rows. Preserve skip and unsupported default framebuffer results as untested."
+  },
+  "stop": "One scoped Release driver execution and its independent receipt controls. Update acceptance only for the shared readback helper body proven on the actual desktop GL profile. Keep prior two-room scene outcomes unchanged.",
+  "open": [
+    "GL depth readback setup/read/restore state proof until the planned case actually passes.",
+    "Arm shading, motion history and other independent poses.",
+    "Other item/creature/wet/transparency consumers, backend matrix and historical pending observations.",
+    "Full S5.04, S6 final controls, performance and whole-runtime memory."
+  ]
+}

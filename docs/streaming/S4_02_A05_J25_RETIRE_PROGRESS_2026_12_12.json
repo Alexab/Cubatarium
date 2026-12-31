@@ -1,0 +1,578 @@
+{
+  "status": "PASS_J25_RETIRE_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_RETIRE_R2_2026_12_12.json",
+    "sha256": "66776e1d7cd75c266930a927578f9d4f98f571b01601889baef53a0cf9d450ce",
+    "bytes": 7622
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r2\\verification.json",
+    "sha256": "58bcdcf72aa0c6296c741c0c3cb03f16f5207944c5a5deccb3d40a71aa801985",
+    "bytes": 123652
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_retire.py",
+    "sha256": "aedbb55d373592f13b0ba51a504185d08d35f882b72b484c2153b0394d6cda38",
+    "bytes": 20268
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "retire": [
+    {
+      "gl": {
+        "compute": true,
+        "force_cpu": false,
+        "glsl": "4.60",
+        "major": 4,
+        "max_compute_invocations": 1024,
+        "max_ssbo_bindings": 96,
+        "minor": 3,
+        "probed": true,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "ssbo": true,
+        "version": "4.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "intake": [
+        {
+          "actual": 51407,
+          "calls": [
+            0,
+            0,
+            3,
+            0,
+            3
+          ],
+          "coordinates": 16,
+          "owners": [
+            3,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "region": 9,
+          "reserve": 257,
+          "resident": 1,
+          "retained": 59535
+        },
+        {
+          "actual": 51407,
+          "calls": [
+            0,
+            0,
+            3,
+            0,
+            3
+          ],
+          "coordinates": 16,
+          "owners": [
+            3,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "region": 9,
+          "reserve": 257,
+          "resident": 1,
+          "retained": 59535
+        },
+        {
+          "actual": 51407,
+          "calls": [
+            0,
+            0,
+            3,
+            0,
+            3
+          ],
+          "coordinates": 16,
+          "owners": [
+            3,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "region": 9,
+          "reserve": 257,
+          "resident": 1,
+          "retained": 59535
+        }
+      ],
+      "rows": [
+        {
+          "after": 2,
+          "before": 1,
+          "changed": false,
+          "fresh": true,
+          "gpu": true,
+          "held": false,
+          "key": [
+            0,
+            -3,
+            0
+          ],
+          "mode": 0,
+          "neighbors": true,
+          "pending": false,
+          "pin": false,
+          "raa": false,
+          "reinserted": false,
+          "repin": false
+        },
+        {
+          "after": 4,
+          "before": 3,
+          "changed": false,
+          "fresh": true,
+          "gpu": true,
+          "held": false,
+          "key": [
+            0,
+            -3,
+            0
+          ],
+          "mode": 1,
+          "neighbors": true,
+          "pending": false,
+          "pin": false,
+          "raa": false,
+          "reinserted": false,
+          "repin": false
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "changed": true,
+          "fresh": true,
+          "gpu": true,
+          "held": false,
+          "key": [
+            0,
+            -3,
+            0
+          ],
+          "mode": 2,
+          "neighbors": true,
+          "pending": false,
+          "pin": false,
+          "raa": false,
+          "reinserted": false,
+          "repin": false
+        }
+      ],
+      "selected": 36,
+      "status": "PASS_DIRTY_RETIRE"
+    },
+    {
+      "gl": {
+        "compute": true,
+        "force_cpu": true,
+        "glsl": "4.60",
+        "major": 3,
+        "max_compute_invocations": 0,
+        "max_ssbo_bindings": 0,
+        "minor": 3,
+        "probed": true,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "ssbo": true,
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "intake": [
+        {
+          "actual": 51407,
+          "calls": [
+            0,
+            0,
+            3,
+            0,
+            3
+          ],
+          "coordinates": 14,
+          "owners": [
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "region": 9,
+          "reserve": 257,
+          "resident": 1,
+          "retained": 58943
+        },
+        {
+          "actual": 51407,
+          "calls": [
+            0,
+            0,
+            3,
+            0,
+            3
+          ],
+          "coordinates": 14,
+          "owners": [
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "region": 9,
+          "reserve": 257,
+          "resident": 1,
+          "retained": 58943
+        },
+        {
+          "actual": 51407,
+          "calls": [
+            0,
+            0,
+            3,
+            0,
+            3
+          ],
+          "coordinates": 14,
+          "owners": [
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "region": 9,
+          "reserve": 257,
+          "resident": 1,
+          "retained": 58943
+        }
+      ],
+      "rows": [
+        {
+          "after": 2,
+          "before": 1,
+          "changed": false,
+          "fresh": true,
+          "gpu": false,
+          "held": false,
+          "key": [
+            0,
+            -3,
+            0
+          ],
+          "mode": 0,
+          "neighbors": true,
+          "pending": false,
+          "pin": false,
+          "raa": false,
+          "reinserted": false,
+          "repin": false
+        },
+        {
+          "after": 4,
+          "before": 3,
+          "changed": false,
+          "fresh": true,
+          "gpu": false,
+          "held": false,
+          "key": [
+            0,
+            -3,
+            0
+          ],
+          "mode": 1,
+          "neighbors": true,
+          "pending": false,
+          "pin": false,
+          "raa": false,
+          "reinserted": false,
+          "repin": false
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "changed": true,
+          "fresh": true,
+          "gpu": false,
+          "held": false,
+          "key": [
+            0,
+            -3,
+            0
+          ],
+          "mode": 2,
+          "neighbors": true,
+          "pending": false,
+          "pin": false,
+          "raa": false,
+          "reinserted": false,
+          "repin": false
+        }
+      ],
+      "selected": 37,
+      "status": "PASS_DIRTY_RETIRE"
+    }
+  ],
+  "baseline": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_RETIRE_2026_12_12.json",
+      "sha256": "fa7505fbf688a261b30a2e11e529173f5b71b18158f52add1150fcb476bbeb56",
+      "bytes": 5819
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\registration.json",
+      "sha256": "c3a4d9a05316c5d4691798060946e4f3278859d0f9e89125677e43de565df13f",
+      "bytes": 356903
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\build.log",
+      "sha256": "f65319b7b183b7bcb5067b486efc6ff6e0314d0c263fe288d05091af1be22f9e",
+      "bytes": 20688
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\build.outcome.json",
+      "sha256": "cd362227cec873b8aa62cd9d4d16595cddbab2235ca099ff21e35942070e751b",
+      "bytes": 400
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\world_owned_storage_test.exe",
+      "sha256": "7040551bf8a257b7514e9e749793c592e3993464d96cbdfb5d6068a2ff6cacfe",
+      "bytes": 18230272
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retiregpu.json",
+      "sha256": "1b8b9a697eba4fe4b05028519528b6e4fb5a47710703e16d40c884510f62fac9",
+      "bytes": 1506
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retirecpu.json",
+      "sha256": "a8af08506a002928753b2dcda5ca7f794394c42d6e0d705ed94d5a57b4669667",
+      "bytes": 1506
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retiregpu.outcome.json",
+      "sha256": "9ccb5ece13d107c92e79e42f02d3816a7e71bd0b65f93765dd7f8afa066857f4",
+      "bytes": 354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retirecpu.outcome.json",
+      "sha256": "25c0a4afe2cc8db81ae62017db3dfcd92ab7d5ed7c62db871dba2223489679f7",
+      "bytes": 354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retiregpu.log",
+      "sha256": "026cd3099c28574e619fbaab31e8833fe6741a8d12efab1e8ee23e67bb0ce0fb",
+      "bytes": 1750
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retirecpu.log",
+      "sha256": "7ae0fcb6cde318706515e37bdcdc9b5b32ae7f707ef141bec3f149ad386bc6c0",
+      "bytes": 1738
+    }
+  ],
+  "assumptions": [
+    "R1 reproduced RAA and repin in all six rows, queued GPU survived column removal. R2 tests queued GPU or CPU completed, exact signed slice, independent RAA peers and successor admission. No dispatched GPU or late completion verdict.",
+    "J25 direct priority batch includes resident, signed region, reserve and eight priority owners before mutation. Publication and changing owner domains require their own interval projections."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_RETIRE"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25. Reconcile all ingress projections and original supported-domain cap including replacement and reserve history. Check delayed publication/cancel controls affected by RAA and GPU retirement, including dispatched range and neighbor leases in J28/J31. Preserve prior accepted evidence outside affected paths. J26-J32, remaining A/V and S0-S6 exits open."
+}

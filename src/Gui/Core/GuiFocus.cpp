@@ -61,7 +61,7 @@ bool FindScrollAndReveal(UGuiWidget *node, UGuiWidget *target)
 
 } // namespace
 
-void DrawWidgetFocusRing(UGuiRenderer &renderer, const GuiTheme &theme,
+void DrawWidgetFocusRing(IUGuiRenderer &renderer, const GuiTheme &theme,
                          const GuiRect &bounds)
 {
   if (bounds.W <= 0 || bounds.H <= 0)
@@ -83,12 +83,10 @@ void RevealWidgetForKeyboardFocus(UGuiWidget *root, UGuiWidget *widget)
   if (auto *list = dynamic_cast<UGuiListView *>(widget))
   {
     list->RevealFocused();
-    return;
   }
-  if (auto *checkList = dynamic_cast<UGuiCheckList *>(widget))
+  else if (auto *checkList = dynamic_cast<UGuiCheckList *>(widget))
   {
     checkList->RevealFocused();
-    return;
   }
   FindScrollAndReveal(root, widget);
 }

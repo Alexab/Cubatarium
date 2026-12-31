@@ -1,0 +1,33 @@
+{
+  "status": "PASS_INDEPENDENT_CURRENT51_AND_ORIGINAL817_UNIT_JOIN_NATIVE_C08_OPEN",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-unit-join-r1\\verification.json",
+    "sha256": "b3f47996426c01133cf686a491925db47b0142f4209526e24338c9aa035d9b40",
+    "bytes": 1759
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_unit_join.py",
+    "sha256": "bfcd3c8f72ca2b150f3f3c92b015adc9b8cd3706436ac4792cbe1c2751365832",
+    "bytes": 5121
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_UNIT_JOIN_CONTRACT_2026_12_11.json",
+    "sha256": "a8b1dd021a617eee2a741837a52f34d825c7b6fc5f7a7121a012429962df4390",
+    "bytes": 1420
+  },
+  "current_operations": 51,
+  "original_cutoffs": 817,
+  "new_engine_processes": 0,
+  "new_builds": 0,
+  "native57_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_NATIVE57_AFFECTED_CONTRACT_2026_12_11.json",
+    "sha256": "d90b32ef2077a478448a2c35e208337680fb113962473d6b216f5d20602dc09c",
+    "bytes": 3635
+  },
+  "native57_runtime_artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1",
+  "C07_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Continue existing serial native handle; no restart. Complete preregistered physical25 then gpu32 at frozen sources, verify exact57 native branch outcomes and prerequisite source/raw/restoration joins. Final C08 independent aggregate/receipt/index/ledger/plan/commit/witness remains required before M04 5/8. All original S0-S6 retained."
+}

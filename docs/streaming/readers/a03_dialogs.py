@@ -1,0 +1,242 @@
+from pathlib import Path
+import json,sys,hashlib,subprocess,os,time,shutil
+r=Path.cwd()
+d=r/'docs/streaming'
+b=r/'build/desktop-msvc/s4-blockmerge-source/a03-dialogs-r1'
+def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
+def save(p,x):
+ with p.open('x',encoding='utf-8') as f:json.dump(x,f,indent=2,ensure_ascii=False)
+def ref(p):return dict(path=str(p),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),bytes=p.stat().st_size)
+contract=d/'S4_02_A03_DIALOGS_2026_12_13.json'
+sys.path.insert(0,str(r/'tools'))
+from engine_build_provenance import source_snapshot
+spec=read(contract)
+if not __debug__:raise RuntimeError('requires assertions')
+from engine_build_provenance import validate_record
+from engine_smoke_run import world_fingerprint
+def state():
+ return dict(source=source_snapshot(r),config=ref(r/'bin/config.json'),source_world_sha256=world_fingerprint(r/spec['world']))
+reg=dict(contract=ref(contract),**state())
+assert reg['config']==spec['config'] and reg['source_world_sha256']==spec['source_world_sha256']
+assert read(b/'registration.json')==reg
+prior=Path(spec['prior']['path'])
+assert ref(prior)==spec['prior'] and read(prior)['head']==spec['head']
+assert read(prior)['status']=='PASS_COMMITTED_A03_WIDGETS'
+refs=[ref(b/'registration.json'),ref(b/'release-provenance.json')]
+record=read(b/'release-provenance.json')
+assert record==read(r/'build/desktop-msvc/release-provenance.json')
+validate_record(record,reg['source'],r/'bin/Cubatarium.exe')
+assert record['git_sha']==spec['head'] and record['command']==spec['expected'].split()
+times={}
+reports={}
+for name in spec['commands']:
+ outcome=b/(name+'.outcome.json')
+ q=read(outcome)
+ assert q['command']==spec['commands'][name] and 0<q['seconds']<=spec['timeout_seconds'][name]
+ for k in ['source','config','source_world_sha256']:assert q[k]==reg[k]
+ if name=='desktop':assert q['exit_code']==0 and 'Release provenance:' in (b/'desktop.log').read_text(errors='replace')
+ if name!='lease':assert q['exit_code']==0,name
+ if name not in ('desktop','units','lease'):
+  path=b/(name+'.json')
+  refs.append(ref(path))
+  j=read(path)
+  reports[name]=j
+ times[name]=q['seconds']
+ refs.extend([ref(outcome),ref(b/(name+'.log'))])
+dialogs=reports['dialogs']
+assert dialogs==reports['again'] and dialogs['status']=='PASS' and dialogs['calls']==2
+assert [x['create'] for x in dialogs['cases']]==[False,True]
+assert all(x['captured']>0 and x['delivered_once'] for x in dialogs['cases'])
+j=reports['actions']
+assert j==reports['repeat'] and j['status']=='PASS' and j['nested']>j['outer']>0 and not j['query_attempts']
+assert j['unknown_rejected'] and j['exception'] and j['successor'] and j['retired']
+m=reports['members']
+assert m['status']=='PASS' and m['slots']==35 and m['reference_owners_match'] and m['unknown_callback_not_invoked']
+assert m['query_allocate0'] and m['owner_references_unchanged'] and not m['selected_final_live']
+o=reports['operations']
+assert o['status']=='PASS' and o['ordinary_equality_checks']>0 and o['refusal_prefixes']>0 and o['query_allocate0']
+assert o['move_before_invoke_successor'] and not o['selected_final_live']
+for key in 'gui_context world_progress main_menu hud console death_screen player_window worldgen_palette'.split():
+ assert o[key+'_storage']['status']=='PASS'
+assert all(o['hud_storage'][k]['callbacks']==80 for k in ('expanded','collapsed','quiet','rebuilt'))
+assert o['player_window_storage']['opaque_action_rejected']
+menu_test=o['main_menu_storage']
+assert menu_test['widget_join'] and menu_test['listener_retired'] and menu_test['opaque_controls'] and not menu_test['unknown_invocations']
+assert [c['dialog']['callbacks'] for c in menu_test['cases']]==[7,8]
+assert all(not c['retired']['present'] for c in menu_test['cases'])
+progress=o['world_progress_storage']
+assert progress['widget_join'] and progress['opaque_and_tree_controls'] and progress['retired']
+assert all(progress['save_folder_choice']['callback_present']) and all(progress['save_folder_choice']['callback_supported'])
+genwidth=read(d/'S4_02_A03_GENDISPATCH_ACCEPTANCE_2026_12_13.json')['result']['inline_size']
+width=read(d/'S4_02_A03_RELIGHTDISPATCH_ACCEPTANCE_2026_12_13.json')['result']['inline_size']
+reports['running']=read(d/'S4_02_A03_MESHDISPATCH_ACCEPTANCE_2026_12_13.json')['result']['dispatch']
+h=read(d/'S4_02_A03_PREFABS_ACCEPTANCE_2026_12_13.json')['result']['history']
+baseline=read(d/'S4_02_A03_NAMES_ACCEPTANCE_2026_12_13.json')
+reports['history']=baseline['result']['reports']['history']
+root=b/'lease'
+smoke=root/'smoke-verdict.json'
+v=read(smoke)
+assert (v['status'],q['exit_code']) in [('PASS',0),('UNTESTED',2)]
+components=v['components']
+for k in 'runtime startup observation normal_shutdown generation_shutdown build_provenance'.split():
+ assert components[k]['status']=='PASS',k
+assert components['runtime']['exit_code']==0 and components['build_provenance']['record_sha256']==refs[1]['sha256']
+assert {k for k,x in components.items() if x['status']=='UNTESTED'} <= {'route','inspection','visual','fixture_opaque_depth','performance'}
+assert all(x['status'] in ('PASS','UNTESTED') for x in components.values())
+refs.extend(ref(x) for x in [smoke,root/'flight_sim_report.json'])
+assert spec['env']=={'CUBA_CATALOG_ROOT_SOURCE':str(b/'roots')}
+phases={}
+for phase in ('menu','in-game'):
+ path=b/'roots'/(phase+'.json')
+ a=read(path)
+ refs.append(ref(path))
+ assert a['entrypoint']=='flight' and a['phase']==phase
+ assert a['valid'] and a['stable'] and a['launcher'] and a['joined']
+ assert a['worlds']==a['member_worlds']>0 and a['resources']==a['member_resources']>=6
+ assert a['catalogs']>0 and not a['whole_supported']
+ if phase=='in-game':assert a['active']==3 and a['workers']>0
+ assert a['controls']==dict.fromkeys('builtin active_once missing_rejected wrong_rejected ambiguous_rejected mismatch_rejected retained_once released'.split(),True)
+ t=a['threads']
+ assert t['checks']==dict.fromkeys('nested worker overlap retired joined changed missing detached overflow uncovered partial'.split(),True)
+ assert t['callers']==1 and t['workers']==a['workers']+t['extra'] and t['extra']>=0
+ n=t['callers']+t['workers']
+ assert t['readers']==7*n and t['pins']==4*n and t['names']==n
+ assert t['copies']==4*a['worlds']+6*n+2*t['shared']+2*(3*t['coop']+t['locals'])
+ assert len(t['weak_sizes'])==6 and min(t['weak_sizes'])>0 and t['weak_bytes']==n*sum(t['weak_sizes'])
+ light=a['lighting']
+ assert light['memos']==a['worlds']
+ assert 0<=light['weak_entries']<=light['weak_limit']==2*light['fields']+1024*a['worlds']
+ if phase=='in-game':assert light['fields']>0
+ m=a['mesh']
+ assert m['caches']==a['worlds']
+ assert 0<=m['memo_proofs']<=m['memo_inputs']<=16384*m['caches']
+ assert m['proofs']==m['memo_proofs']+m['published']+m['extra_proofs'] and m['extra_proofs']>=0
+ if phase=='in-game':assert m['proof_revision']>0 and m['memo_proofs']>0 and m['published']>0
+ s=a['saves']
+ assert s['persistence']==a['worlds'] and s['receipt_limit']==256*a['worlds']
+ assert 0<=s['sessions']<=a['worlds'] and s['slots']==257*a['worlds']+s['sessions']
+ assert m['references']>=m['cache_leases']+m['backend_leases']
+ assert m['captures']<=m['capture_max']==512*m['caches']
+ assert m['awaiting']<=m['awaiting_max']==32*m['caches'] and m['awaiting_bytes']<=33554432*m['caches']
+ assert m['pending']<=m['pending_max']==m['gpu_limit']//m['gpu_minimum']
+ assert m['gpu_minimum']>0 and m['snapshot_limit'] and m['result_limit']
+ expected=2*light['fields']+a['worlds']+m['geometry']+m['memo_inputs']+m['light']+m['proofs']+m['capture_max']
+ expected+=2*(m['cache_leases']+m['backend_leases']+m['awaiting_max']+m['pending_max'])
+ assert light['publication_slots']==expected
+ z=a['worldgen_history']
+ assert z['matched'] and all(z[k]==reports['history']['versions'][k] for k in ('capacity','observer_bytes','inline_bytes'))
+ assert all(0<=z[k]<=z['capacity'] for k in ('old_packs','old_features','old_refs'))
+ j=a['member_projection']
+ assert j['reject_missing'] and j['reject_stale'] and not any(j[k] for k in ('whole','caller_known','source_known'))
+ assert j['thread_count']==n and j['thread_epoch']>0 and j['load_epoch']>0
+ assert j['thread_weak']==t['weak_bytes'] and j['text_copies']==t['copies']
+ assert j['versions']==[1+z[k] for k in ('old_packs','old_features','old_refs')]
+ assert all(j[k]==reports['history']['versions'][k] for k in ('build_bytes','weak_reserve'))
+ assert j['pack_bytes']>0 and j['pair_bytes']>0 and j['detached_bytes']>=0
+ rows=dict(G01=3,G02=a['resources'],G03=2*a['worlds'],G04=j['escaped_keys'],
+           T01=4*t['shared'],T02=11*n,T03=0,T04=0,RQ01=4*(3*t['coop']+t['locals']),
+           RQ02=2*j['mesh_completed'],RQ03=j['relight_completed'],
+           R01=2*light['fields']+a['worlds'],R02=m['geometry']+m['memo_inputs']+m['light']+2*m['cache_leases'],
+           R03=m['capture_max']+2*(m['awaiting_max']+m['pending_max']),
+           R04=2*m['backend_leases'],R05=m['proofs'],R06=s['slots'],P01=0)
+ assert list(rows)==[row['id'] for row in read(d/'S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json')['owner_rows']]
+ assert list(rows.values())==j['slots'] and sum(j['slots'])==j['total']==j['owner_total']
+ u=a['resource_projection']
+ assert u['callbacks_known'] and u['closed_rejected'] and u['stale_rejected']
+ assert u['callback_mask']==(1<<35)-1 and 0<u['present']<=u['cells']<=35
+ assert u['callback_bytes']>=0 and u['registry_source_static']>0
+ assert len(u['started'])==10 and 2*sum(u['started'])+1==j['load_epoch']
+ assert all(x>0 for x in u['started'][3:9])
+ assert u['shared_base'] and len(u['bytes'])==4 and u['supplied']==204
+ assert [bool(u['supplied']&(1<<i)) for i in [2,3,6,7]]==[x>0 for x in u['bytes']]
+ assert u['distinct']==(sum(u['bytes'])-u['bytes'][2] if u['bytes'][3] else 0)
+ assert u['registry_bytes']>=0 and u['image_bytes']>=0
+ actions=a['action_storage']
+ if phase=='in-game':assert actions['runner']>0
+ assert actions['depth']==actions['executing']==0 and 0<=actions['wrappers']<=u['callback_bytes']
+ assert actions['additional']==actions['captured']+actions['runner']
+ assert actions['joined']==u['callback_bytes']+actions['additional']
+ cap=a['capture_dispatch']
+ assert cap['workers'] in (0,1) and all(v>=0 for v in cap.values())
+ if cap['workers']:
+  assert cap['inline_size']==read(d/'S4_02_A03_CAPTURE_ACCEPTANCE_2026_12_13.json')['result']['inline_size'] and cap['active']<=1
+  assert cap['packets']<=64 and 0<=cap['packets']-cap['ready']-cap['pending']<=cap['active']
+ else:assert not any(cap.values())
+ mesh=a['mesh_dispatch']
+ assert 0<=mesh['active']<=mesh['workers']<=8 and all(v>=0 for v in mesh.values())
+ assert mesh['pending']<=mesh['tasks']<=mesh['pending']+mesh['active']
+ for key in ['task_bytes','snapshot_reservation']:assert mesh[key]==mesh['tasks']*reports['running'][0][key]
+ if not mesh['workers']:assert not any(mesh.values())
+ light=a['relight_dispatch']
+ assert 0<=light['active']<=light['workers']<=4 and all(v>=0 for v in light.values())
+ assert 0<=light['inputs']-light['world']-light['precaptured']<=light['active']
+ if light['workers']:assert light['inline_size']==width
+ else:assert not any(light.values())
+ gen=a['generation_dispatch']
+ assert 0<=gen['active']<=gen['workers']<=4 and 0<=gen['pending']<=gen['retained']<=8
+ if gen['present']:assert gen['workers'] and gen['inline_size']==genwidth
+ else:assert not any(gen.values())
+ io=a['io_dispatch']
+ assert 0<=io['active']<=io['workers']<=6 and io['callable_bytes']>=0 and io['queue_bytes']>=0
+ loads,saves,receipts,flags,warmup,cleanup=io['pending']
+ assert all(0<=n<=c<=limit for n,c,limit in zip((loads,saves+receipts+cleanup,flags,warmup),io['admitted'],[256,256,1,1]))
+ assert bool(io['callable_bytes'])==bool(sum(io['pending']))
+ if not io['workers']:assert not io['separate'] and not any(io['admitted']) and not io['queue_bytes']
+ widgets=a['widget_callbacks']
+ assert widgets['supported'] and widgets['context'] and widgets['checked']==127
+ assert len(widgets['bytes'])==7 and sum(widgets['bytes'])==widgets['total']
+ assert widgets['joined']==a['action_storage']['joined']+widgets['total']
+ assert widgets['attached']==bool(widgets['present']&3)
+ if phase=='menu':assert widgets['menu'] in (7,8) and widgets['present']&1
+ if phase=='in-game':assert not widgets['attached'] and widgets['present']==124 and widgets['window']>0 and widgets['hud'] in (0,80)
+ cur=a['current_inputs']
+ assert not cur['coverage'] and not cur['history'] and cur['world_revision']>0
+ assert cur['mask']==511 and len(cur['bytes'])==9
+ payloads=cur['bytes']
+ old=a['retired_prefabs']
+ assert old['revision'] and old['factory']==h['factory'] and old['capacity']==128
+ assert old['weak_reserve']==old['capacity']*old['factory'] and old['inline_bytes']>0
+ assert 0<=old['count']<=old['capacity'] and 0<=old['largest']<=old['total']<=old['count']*old['largest']
+ defs=a['definition_storage']
+ assert defs['revision'] and defs['count']>=1 and not defs['unknown'] and defs['static_bytes']>0
+ assert 0<defs['current']<=u['bytes'][3] and defs['upper']==defs['current']+defs['other']
+ assert bool(defs['other'])==(defs['count']>1)
+ pub=a['publications']
+ assert len(pub['count'])==len(pub['upper'])==len(pub['decoder'])==4 and min(pub['count'])>=1
+ assert pub['cache_count']>=1 and pub['upper'][0]>=pub['cache_upper']>0 and pub['backing']>0
+ assert sum(pub['count'])+pub['cache_count']<=a['resources']
+ assert all(x>=y>0 and 0<=z<=x for x,y,z in zip(pub['upper'],u['bytes'],pub['decoder']))
+ assert payloads[:2]==[j['pack_bytes'],j['pair_bytes']] and [payloads[2],payloads[6]]==[pub['upper'][0],pub['upper'][2]]
+ assert payloads[7]==max(pub['upper'][3],defs['other'])
+ assert payloads[3]==max(old['largest'],pub['upper'][1])
+ assert payloads[5]==cur['document_payload']+cur['document_factories']
+ assert cur['document_epoch']>0 and cur['document_static']>0
+ assert u['started'][9]>0 and cur['document_epoch']==2*u['started'][9]+1 and not cur['documents'] and payloads[5]==0
+ assert payloads[4]>0 and payloads[8]>0
+ assert bool(cur['documents'])==bool(cur['document_factories'])
+ names=a['name_storage']
+ assert names['revision'] and names['stable'] and names['static_bytes']>0
+ assert len(names['owners'])==len(names['bytes'])==2
+ assert all(0<=x<=n and bool(x)==bool(y) for x,y in zip(names['owners'],names['bytes']))
+ assert sum(names['bytes'])>=cur['name_text']
+ coop=a['cooperative_text']
+ assert coop['revision'] and coop['stable'] and coop['static_bytes']>0
+ assert 0<=coop['holders']<=3*t['coop'] and bool(coop['holders'])==bool(coop['bytes'])
+ assert payloads[8]==max(cur['settings_text'],sum(names['bytes']),coop['bytes'])
+ assert names['default_limit']==16777216 and 0<=names['settings_reserved']<=names['settings_limit']
+ if names['scheduler']:assert names['settings_limit']>=names['default_limit']
+ else:assert not names['settings_limit'] and phase=='menu'
+ assert cur['text_copies']==t['copies'] and cur['name_threads']==n
+ phases[phase]=dict(a,member_terms=rows)
+assert phases['in-game']['current_inputs']['world_revision']>phases['menu']['current_inputs']['world_revision']
+assert phases['in-game']['current_inputs']['bytes'][4]>phases['menu']['current_inputs']['bytes'][4]
+menu=phases['menu']['resource_projection']
+game=phases['in-game']['resource_projection']
+assert game['started'][3]>menu['started'][3] and game['started'][4:9]==menu['started'][4:9]
+assert game['cells']==35 and game['present']>menu['present']
+result=dict(dialogs=dialogs,menu=[c['dialog']['callbacks'] for c in menu_test['cases']],progress=progress['save_folder_choice']['callback_present'],native={k:x['widget_callbacks'] for k,x in phases.items()},unit=ref(r/spec['commands']['operations'][0]),times=times,executable=ref(r/'bin/Cubatarium.exe'),source=reg['source']['sha256'],smoke=v['status'],untested=[k for k,x in components.items() if x['status']=='UNTESTED'])
+v=dict(status='PASS_A03_DIALOGS',result=result,refs=refs)
+out=b/'verification.json'
+if out.exists():assert read(out)==v
+else:save(out,v)
+print(v['status'],times)

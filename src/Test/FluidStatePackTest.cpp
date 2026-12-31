@@ -1,16 +1,10 @@
+#include "Test/TestSupport.h"
 #include "World/Math/FluidCellState.h"
 
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "fluid_state_pack_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"fluid_state_pack_test"};
 
 int main()
 {

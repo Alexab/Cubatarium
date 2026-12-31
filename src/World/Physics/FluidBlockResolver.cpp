@@ -3,7 +3,7 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Math/FluidCellState.h"
-#include "World/Physics/FluidKindPresetUtil.h"
+#include "World/Physics/FluidClassification.h"
 #include "World/Physics/FluidPermeabilityUtil.h"
 
 #include <array>
@@ -25,31 +25,12 @@ const BlockDefinition *FindDefinition(const BlockDefinitionCatalog &catalog,
   return nullptr;
 }
 
-bool IsLiquidId(const BlockDefinitionCatalog &catalog, BlockId id)
-{
-  if (const BlockDefinition *def = FindDefinition(catalog, id))
-  {
-    return def->Physics.IsLiquid;
-  }
-  return false;
-}
-
-bool IsWaterKind(const BlockDefinitionCatalog &catalog, BlockId id)
-{
-  return IsWaterFluidDefinition(FindDefinition(catalog, id));
-}
-
-bool IsFluidPermeableId(const BlockDefinitionCatalog &catalog, BlockId id)
-{
-  return IsFluidPermeableFromDefinition(id, FindDefinition(catalog, id),
-                                        IsLiquidId(catalog, id));
-}
 
 BlockId ResolveWaterBlockIdImpl(const BlockDefinitionCatalog &catalog)
 {
   for (const auto &entry : catalog.ById)
   {
-    if (IsWaterKind(catalog, entry.first))
+    if (IsWaterFluidDefinition(&entry.second))
     {
       return entry.first;
     }
@@ -67,8 +48,8 @@ BlockId BlockIdFromFluidKindImpl(const BlockDefinitionCatalog &catalog,
   case FluidKind::Lava:
     for (const auto &entry : catalog.ById)
     {
-      if (IsLiquidId(catalog, entry.first) &&
-          !IsWaterKind(catalog, entry.first))
+      if (entry.second.Physics.IsLiquid &&
+          !IsWaterFluidDefinition(&entry.second))
       {
         return entry.first;
       }
@@ -82,11 +63,11 @@ BlockId BlockIdFromFluidKindImpl(const BlockDefinitionCatalog &catalog,
 void ConsiderLiquidNeighbor(const BlockDefinitionCatalog &catalog, BlockId id,
                             BlockId &water_liquid, BlockId &other_liquid)
 {
-  if (!IsLiquidId(catalog, id))
+  if (!IsLiquidBlockId(catalog, id))
   {
     return;
   }
-  if (IsWaterKind(catalog, id))
+  if (IsWaterKindBlockId(catalog, id))
   {
     water_liquid = id;
     return;
@@ -102,7 +83,7 @@ void ConsiderWaterloggedNeighborMesh(
     glm::ivec3 neighbor_pos, BlockId &water_liquid, BlockId &other_liquid)
 {
   const BlockId neighbor_id = reader.GetBlock(neighbor_pos);
-  if (!IsFluidPermeableId(catalog, neighbor_id))
+  if (!IsFluidPermeableBlockId(catalog, neighbor_id))
   {
     return;
   }
@@ -129,36 +110,17 @@ void ConsiderWaterloggedNeighborMesh(
   }
 }
 
-bool IsLiquidId(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  if (const BlockDefinition *def = definitions.GetById(id))
-  {
-    return def->Physics.IsLiquid;
-  }
-  return false;
-}
-
-bool IsWaterKind(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  return IsWaterFluidDefinition(definitions.GetById(id));
-}
-
-bool IsFluidPermeableId(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  return IsFluidPermeableFromDefinition(id, definitions.GetById(id),
-                                        IsLiquidId(definitions, id));
-}
 
 bool CellHasActiveFluid(const UBlockWorld &blockWorld,
                         const UBlockDefinitionStorage &definitions,
                         glm::ivec3 pos)
 {
   const BlockId id = blockWorld.GetBlock(pos);
-  if (IsLiquidId(definitions, id))
+  if (IsLiquidBlockId(definitions, id))
   {
     return true;
   }
-  if (IsFluidPermeableId(definitions, id))
+  if (IsFluidPermeableBlockId(definitions, id))
   {
     return FluidCellHasActiveFluid(
         PackFluidCellState(blockWorld.GetFluidState(pos)));
@@ -169,58 +131,29 @@ bool CellHasActiveFluid(const UBlockWorld &blockWorld,
 BlockId ResolveWaterBlockIdImpl(const UBlockDefinitionStorage &definitions)
 {
   const auto catalog = definitions.GetCatalogSnapshot();
-  if (!catalog)
-  {
-    return BLOCK_AIR;
-  }
-  for (const auto &entry : catalog->ById)
-  {
-    if (IsWaterKind(definitions, entry.first))
-    {
-      return entry.first;
-    }
-  }
-  return BLOCK_AIR;
+  return catalog ? ResolveWaterBlockIdImpl(*catalog) : BLOCK_AIR;
 }
 
 BlockId BlockIdFromFluidKindImpl(const UBlockDefinitionStorage &definitions,
                                  FluidKind kind)
 {
-  switch (kind)
+  if (kind != FluidKind::Water && kind != FluidKind::Lava)
   {
-  case FluidKind::Water:
-    return ResolveWaterBlockIdImpl(definitions);
-  case FluidKind::Lava:
-  {
-    const auto catalog = definitions.GetCatalogSnapshot();
-    if (!catalog)
-    {
-      return BLOCK_AIR;
-    }
-    for (const auto &entry : catalog->ById)
-    {
-      if (IsLiquidId(definitions, entry.first) &&
-          !IsWaterKind(definitions, entry.first))
-      {
-        return entry.first;
-      }
-    }
     return BLOCK_AIR;
   }
-  default:
-    return BLOCK_AIR;
-  }
+  const auto catalog = definitions.GetCatalogSnapshot();
+  return catalog ? BlockIdFromFluidKindImpl(*catalog, kind) : BLOCK_AIR;
 }
 
 void ConsiderLiquidNeighbor(const UBlockDefinitionStorage &definitions,
                             BlockId id, BlockId &water_liquid,
                             BlockId &other_liquid)
 {
-  if (!IsLiquidId(definitions, id))
+  if (!IsLiquidBlockId(definitions, id))
   {
     return;
   }
-  if (IsWaterKind(definitions, id))
+  if (IsWaterKindBlockId(definitions, id))
   {
     water_liquid = id;
     return;
@@ -237,7 +170,7 @@ void ConsiderWaterloggedNeighbor(const UBlockWorld &blockWorld,
                                  BlockId &water_liquid, BlockId &other_liquid)
 {
   const BlockId neighbor_id = blockWorld.GetBlock(neighbor_pos);
-  if (!IsFluidPermeableId(definitions, neighbor_id) ||
+  if (!IsFluidPermeableBlockId(definitions, neighbor_id) ||
       !CellHasActiveFluid(blockWorld, definitions, neighbor_pos))
   {
     return;
@@ -267,7 +200,7 @@ void ConsiderWaterloggedNeighborMesh(
     glm::ivec3 neighbor_pos, BlockId &water_liquid, BlockId &other_liquid)
 {
   const BlockId neighbor_id = reader.GetBlock(neighbor_pos);
-  if (!IsFluidPermeableId(definitions, neighbor_id))
+  if (!IsFluidPermeableBlockId(definitions, neighbor_id))
   {
     return;
   }
@@ -299,7 +232,7 @@ BlockId ResolveFluidKindImpl(const UBlockWorld &blockWorld,
                              const UBlockDefinitionStorage &definitions,
                              glm::ivec3 block_pos, BlockId block_id)
 {
-  if (IsLiquidId(definitions, block_id))
+  if (IsLiquidBlockId(definitions, block_id))
   {
     return block_id;
   }
@@ -354,11 +287,11 @@ BlockId UFluidBlockResolver::ResolveWaterBlockId(
 FluidKind UFluidBlockResolver::FluidKindFromBlockId(
     const UBlockDefinitionStorage &definitions, BlockId id)
 {
-  if (IsWaterKind(definitions, id))
+  if (IsWaterKindBlockId(definitions, id))
   {
     return FluidKind::Water;
   }
-  if (IsLiquidId(definitions, id))
+  if (IsLiquidBlockId(definitions, id))
   {
     return FluidKind::Lava;
   }
@@ -393,7 +326,7 @@ BlockId UFluidBlockResolver::ResolveFluidBlockIdForMesh(
   const auto catalog = definitions.GetCatalogSnapshot();
   const BlockDefinitionCatalog &defs = *catalog;
   const BlockId block_id = reader.GetBlock(block_pos);
-  if (IsLiquidId(defs, block_id))
+  if (IsLiquidBlockId(defs, block_id))
   {
     return block_id;
   }

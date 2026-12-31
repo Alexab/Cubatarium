@@ -1,0 +1,166 @@
+{
+  "status": "PASS_K05_2_WORLD_SINGLE_FOCUS_AND_DERIVED_NOTES",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_WORLD_HEIGHT_2026_12_12.json",
+    "sha256": "be3330673f5ee8c9927c9ffb07f2cb25bfd29f639785efd0bd95ebd49d9f9845",
+    "bytes": 9123
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-world-r2\\verification.json",
+    "sha256": "610168a6056dc49aabe28c256adf522b6b3a04315169bbfb3f7545c6e97282aa",
+    "bytes": 75781
+  },
+  "source_sha256": "7336cf5d4352cb0bb38e1fe6db4f6819b832bfbd3b64554005799da4dd40f0da",
+  "reader_retry": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-world-r2\\reader-r1.py",
+      "sha256": "432e112dcf9fb760382cc2c7f29d552edbb54881adcf6c002cec77b0f5faf48f",
+      "bytes": 14606
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-world-r2\\reader-r1-failure.txt",
+      "sha256": "d08e4ac6773cae905d792cf21af981cb4fd16d9c5e2264dcbea78016dbf5d1c2",
+      "bytes": 103
+    }
+  ],
+  "actual": {
+    "admitted": 0,
+    "allocations": 0,
+    "bytes": 1520,
+    "calls": 288,
+    "joined_calls": 161,
+    "joined_nodes": 97,
+    "keys": 3,
+    "max_y": 319,
+    "min_y": -64,
+    "passed": true,
+    "pending": 1,
+    "unfinished": 0,
+    "visits": 72
+  },
+  "heights": [
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": -33,
+      "min_y": -48,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 3
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": -1,
+      "min_y": -16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 3
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": 15,
+      "min_y": -16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 6
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": 47,
+      "min_y": 16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 6
+    }
+  ],
+  "drain": {
+    "allocations": 0,
+    "corner": 4,
+    "passed": true,
+    "rows": [
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -2147483648
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -1
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": 0
+      },
+      {
+        "calls": 542,
+        "probes": 4,
+        "requested": 1
+      },
+      {
+        "calls": 552,
+        "probes": 8,
+        "requested": 2
+      },
+      {
+        "calls": 562,
+        "probes": 12,
+        "requested": 3
+      },
+      {
+        "calls": 572,
+        "probes": 16,
+        "requested": 4
+      },
+      {
+        "calls": 596,
+        "probes": 16,
+        "requested": 2147483647
+      }
+    ],
+    "sync_nodes": 3
+  },
+  "pressure": {
+    "all4_transferred": true,
+    "default_capacity": 1024,
+    "first_generation": 1026,
+    "partial_only_transferred_kinds_cleared": true,
+    "predecessor_nodes": 1026,
+    "remaining_generation": 1028,
+    "replay_upper": 256
+  },
+  "layout": {
+    "active_and_stale_query_requests": 0,
+    "empty_and_stale_query_requests": 0,
+    "fixed_store_source_bytes": 344,
+    "new_heap_owners": 0,
+    "new_per_record_fields": 0,
+    "prior_world_bytes": 19728,
+    "prior_world_coallocated_bytes": 19744,
+    "queries_per_state": 8,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "world_bytes": 20072,
+    "world_coallocated_bytes": 20088
+  },
+  "cutoffs": 121,
+  "validation": "Four height-range admissions, 23 world routes including all 19 flow cases and 8 world scenarios, 40 flow and 81 world isolated refusal indices, four lifecycle modes, scheduler and async lifecycle CTest and canonical desktop. Predecessor slots, capacity pressure, actual partial intent handoff and stage truth checked.",
+  "bounds": "Single pending, emerge/render-ready and settled mesh repair reuse one key for up to three store entries. Focus inspects at most the initial unfinished key count plus min(pending,121) plus two forward picks, times the configured slice count. Four possible store entries per slice reserved independent of admitted count. Derived flow includes up to 24 World void notes and sticky flagging does not itself write records.",
+  "limits": "Refresh on actual admission. Current operation inputs do not bound future calls. Additional persistence callbacks, phase multiplicity, plan/relit, coordinator and retention union remain open. No native run here. Final K05 dependency and native review pending.",
+  "K05_2_complete": false,
+  "K05_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. World single-operation, focus and derived note bounds checked. Next bind plan/relit inputs and coordinator groups. Join actual external invocation counts, World and Flow multiplicities and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open."
+}

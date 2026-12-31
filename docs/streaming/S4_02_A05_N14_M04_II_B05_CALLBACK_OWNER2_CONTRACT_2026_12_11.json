@@ -1,0 +1,11 @@
+{
+  "status": "REGISTERED_BEFORE_READ_ONLY_DELIVERY_MAP",
+  "cases": [10,11],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-peer-edit <case> -1 <raw.json>",
+  "change": "Read-only existing CoordinatorPhysicalWriterProbe DeliveryOwners for target and six peers, actual mesh tick/defer counters and mesh focus policy. No changes to scene, edit API or consumer sequence.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "No exception", "Original positive and accepted target/unrelated data and six real edits preserved", "Actual queue/delivery/awaiting/notice/CPU/GPU owners read", "No inferred loss from incomplete owner flags"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-owner2-r1",
+  "B05_complete": false
+}

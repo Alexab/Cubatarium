@@ -1,0 +1,47 @@
+{
+  "base": "2a2723dca774cc143972ecb534b1dd64e1dad981",
+  "revision": "120ec3b10858e2da0d842dbf40f5ac917adcc56c",
+  "files": {
+    "tools/engine_wet_rgb_reference.py": "45ba14e3b4d70d640f9edfbc12c9d1863beb8018af8bd476f9d043dbc5782525",
+    "tools/test_engine_wet_rgb_reference.py": "d25c04a121a0b5a2993952a707b14e3b5f2a3825135c2fbbfb4ad516e5cbdecb"
+  },
+  "r1": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R1_RESULT_2026_12_16.json",
+    "sha256": "434f1e206c76f2dab97e1ac3b66e5a8df8e175d26dbaea81551e690b37a43a9e",
+    "bytes": 1953
+  },
+  "r2": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R2_RESULT_2026_12_16.json",
+    "sha256": "b68ee47bfc0472ae77509dd2400bdddd10214ad902d318676b655cfd3a639fe5",
+    "bytes": 41058
+  },
+  "cards": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+      "sha256": "9addb5caccfbbc9cef8b47bfd5a05d25bfa8de53ca69df017f55338f337ddbeb",
+      "bytes": 15072
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json",
+      "sha256": "b27ae7f1e547495d58b108a1eef0cd25503b1092d53c98c8a602ef0c569f1fc0",
+      "bytes": 32303
+    }
+  ],
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_optics.py"
+  ],
+  "tests": [
+    "python",
+    "-B",
+    "tools/test_engine_wet_rgb_reference.py",
+    "-v"
+  ],
+  "timeout_seconds": 180,
+  "output": "docs/streaming/S6_V01_OPTICS_INPUTS_2026_12_16.json",
+  "gates": [
+    "Verify original fixed ray model and all eight archived test methods including wrong order, fog, join, CLI. No native run.",
+    "Bind 6x3 optics rows and all ON/OFF phase positions. No synthetic transition. Keep original wet far, distinct handoff and unmatched GLES. Reject wrong pose, dropped OFF, wrong backend. Independent ray expectations only. No full-image or execution acceptance."
+  ]
+}

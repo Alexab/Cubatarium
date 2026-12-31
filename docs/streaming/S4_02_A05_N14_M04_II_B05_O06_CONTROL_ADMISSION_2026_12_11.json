@@ -1,0 +1,14 @@
+{
+  "schema":"s4.02.original-b05-o06-control-admission.v1",
+  "status":"ACTUAL_CONTROL_PRECONDITION_LOCALIZED_BEFORE_FIXTURE_CORRECTION",
+  "parent_contract":"S4_02_A05_N14_M04_II_B05_O06_AUTHORITY_BOUND_READINESS_2026_12_11.json",
+  "actual_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-authority-repair-r1/controls/outcome.json",
+  "actual_original5":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-authority-repair-r1/positive-outcome.json",
+  "actual_observation":"Original5 all PASS at current authority guard,ordered arrays unchanged:2/59/43/59/42. Control baseline current true. MarkDirtyPriority(PriorityWorldCoreRepair) legitimately chooses current light refresh rather than geometry work:dirty false,work/published geometry1,actual light/current source valid. The fixture expected false without establishing unpublished geometry. This is not a stale physical publication accepted by the new guard.",
+  "producer_queue_owner_install_consumer":"PriorityWorldCoreRepair is eligible for light-only refresh;current physical owner refreshes actual demand publication witnesses and returns without advancing geometry. For unpublished-work control use real MarkTerrainChunkMeshDirtySeamed({0,0,0},-48,-33,false,PersistenceTerrainLoad),the same normal geometry work ingress already exercised by the accepted synchronous revision-domain fixture. It must create real newer work/Dirty before the existing current predicate can be tested.",
+  "correction":"Change only the one control admission call. Keep actual baseline/work rebuild/voxel edit/recalculation-only/voxel rebuild/neighbor invalidation and all seven expected current booleans. Production World.cpp,shared original operations,original5 inputs/arrays/criteria remain byte-identical. Preserve actual control FAIL and qualify original5 actual PASS by exact source nondependency;do not replay them solely for this test-only correction.",
+  "commands":{"environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","controls":"world_owned_storage_test.exe --column-coordinator-legacy-readiness-controls <fresh-report>"},
+  "timeouts_seconds":{"build":1200,"case":120,"physical_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-authority-repair-r2;exact test-only inverse,current Release controls,original5 source-qualified actual receipts,independent verifier;full B05/native/refusals remain OPEN",
+  "scope_preserved":"No original cases,cutoffs or negative controls removed. No acceptance from this registration. All S0-S6 scope retained;root sequential,Release only,no agents,no OS/disk enumeration."
+}

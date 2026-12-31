@@ -1,0 +1,76 @@
+{
+  "head": "0b2c5e94cab55a7c61ba443b427042c613d2a1ce",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-proofs-r1\\postcommit-witness.json",
+    "sha256": "5d6cbe7323f9e5bd56a77a91a4ea77d793d1688a19a910cde26666dcbf483a93",
+    "bytes": 3307
+  },
+  "scope": "S4.02 A03 P01 real pack retirement during observed reloads only. No pre-attachment, complete caller or admission claim.",
+  "cases": [
+    "Collect weak previous publication under actual swap lock. Feed old version from engine to typed history while worker pins old snapshot across replacement. Match birth record and decoder bytes.",
+    "Reject nested observer, detached registry/image and insufficient capacity. Preserve active publish on exhaustion. Prune after last holder and detach without retaining roots. Report metadata footprint.",
+    "Preserve R23-R25, composition, pack and weak controls and repeat on same-length paths."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "worldgen_scatter_block_resolve_test",
+      "--parallel",
+      "8"
+    ],
+    "history": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\history.json"
+    ],
+    "repeat2": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\repeat2.json"
+    ],
+    "composition": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--catalog-owner-composition",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\composition.json"
+    ],
+    "pack": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pack-registry-input-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\pack.json"
+    ],
+    "weak": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pipeline-weak-shells",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\weak.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "history": 240,
+    "repeat2": 240,
+    "composition": 240,
+    "pack": 240,
+    "weak": 240
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "history.json",
+    "repeat2.json",
+    "composition.json",
+    "pack.json",
+    "weak.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a03_handoff.py",
+  "reader_timeout": 120,
+  "acceptance": "Unchanged sources, exit zero per command, all requested controls pass including old R23-R25, two successful independent runs. No new asset quota."
+}

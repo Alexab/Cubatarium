@@ -1,0 +1,89 @@
+{
+  "status": "REGISTERED_BEFORE_I06_RECONCILIATION",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I06",
+  "method": "Exact reuse of affected original routes freshly executed in accepted I04;all production compile inputs unchanged in I05. Original fixture semantic projection excludes only added RunCreatorIoControls declaration. No new engine code or build required.",
+  "cases": [
+    {
+      "id": "L01",
+      "gate": "Binary/JSON negative-height partial/full columns;cancel retires exact AIR and physical aliases only at last release.",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\original-io\\raw.json",
+        "bytes": 9374,
+        "sha256": "68c646c4b30e761f23e7fd888f209f78d6e2962c41be51d7473d85a60e1755f7"
+      },
+      "fields": [
+        "formats"
+      ]
+    },
+    {
+      "id": "L02",
+      "gate": "Existing decoded AIR,player edit,retained-for-save AIR,geometry sibling survive cancellation;partial save refused.",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\original-io\\raw.json",
+        "bytes": 9374,
+        "sha256": "68c646c4b30e761f23e7fd888f209f78d6e2962c41be51d7473d85a60e1755f7"
+      },
+      "fields": [
+        "overlap_modes"
+      ]
+    },
+    {
+      "id": "L03",
+      "gate": "Actual read retry transfers AIR ownership;cancel and repaired retry preserve exact accepted data.",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\original-io\\raw.json",
+        "bytes": 9374,
+        "sha256": "68c646c4b30e761f23e7fd888f209f78d6e2962c41be51d7473d85a60e1755f7"
+      },
+      "fields": [
+        "retry_modes"
+      ]
+    },
+    {
+      "id": "L04",
+      "gate": "Real codec provenance,coordinate overflow,indexed absence without decode,folder switch and world retirement.",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\original-io\\raw.json",
+        "bytes": 9374,
+        "sha256": "68c646c4b30e761f23e7fd888f209f78d6e2962c41be51d7473d85a60e1755f7"
+      },
+      "fields": [
+        "frame_guards",
+        "actual_indexed_absence",
+        "folder_switch",
+        "world_retirement_and_last_physical_owner"
+      ]
+    },
+    {
+      "id": "L05",
+      "gate": "Postinstall failure across geometry/decodedAIR/absentAIR retains same result and newer edit7;absence remains nondecoded and completion pending.",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\postinstall\\raw.json",
+        "bytes": 1330,
+        "sha256": "b439c7826f922e83dcbba520fd9e977651f4ce0a23fa7856a50f86562c6c47c4"
+      },
+      "fields": [
+        "cases"
+      ]
+    },
+    {
+      "id": "L06",
+      "gate": "Real default-owner cancel/ACK retirement keeps RAM authoritative,passive queries allocate0 and preserve owner counts.",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\original-join\\raw.json",
+        "bytes": 1227,
+        "sha256": "3b26ccb280933f93654c0b1ae74c592f42670dc7e4c4c0928f01b3a8260abffa"
+      },
+      "fields": [
+        "actual_cancel_ack_retirement_and_ram",
+        "after_actual_consumers"
+      ]
+    }
+  ],
+  "commands": [
+    "python -B docs/streaming/readers/n14_m06_k02_creator_c05_i06_verify.py"
+  ],
+  "timeout_seconds": 120,
+  "artifacts": "fresh n14-m06-k02-creator-c05-i06-reconcile-r1;registration,verification,committed witness",
+  "scope": "I06 only;I07/I08,C06-C08 and all original S0-S6 remain open."
+}

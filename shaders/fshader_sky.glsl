@@ -9,6 +9,11 @@ uniform vec3 uFogColor;
 uniform float uHorizonFogRadial;
 uniform float uHorizonFogCelestialTint;
 uniform float uFogHorizonElevation;
+// Inside a cave the rays that end below the terrain show rock which is not
+// loaded, not sky. The slopes to the terrain top come from CaveFog.h.
+const int kCaveHorizonDirections = 16;
+uniform float uFogEnclosure;
+uniform float uCaveHorizonSlope[kCaveHorizonDirections];
 uniform float uTimeOfDay;
 uniform float uStarVisibility;
 uniform float uCloudCoverage;
@@ -188,13 +193,24 @@ vec3 horizonFogColor(vec3 view_dir)
     return fog_col;
 }
 
+float caveSkyScale(vec3 view_dir)
+{
+    if (uFogEnclosure > 0.001) {
+        float turn = atan(view_dir.z, view_dir.x) / 6.28318530718;
+        float sector = fract(turn) * float(kCaveHorizonDirections);
+        int first = int(sector) % kCaveHorizonDirections;
+        int second = (first + 1) % kCaveHorizonDirections;
+        float rim = mix(uCaveHorizonSlope[first], uCaveHorizonSlope[second],
+                        fract(sector));
+        float slope = view_dir.y / max(length(view_dir.xz), 0.0001);
+        float open_sky = max(smoothstep(rim - 0.04, rim + 0.04, slope), 0.02);
+        return mix(1.0, open_sky, uFogEnclosure);
+    }
+    return 1.0;
+}
+
 void main()
 {
-    if (uUnderwaterSkyAmount > 0.99) {
-        FragColor = vec4(uUnderwaterFogColor, 1.0);
-        return;
-    }
-
     vec2 sky_uv = TexCoord * 2.0 - 1.0;
     vec4 view_near_h = uInvProjection * vec4(sky_uv, -1.0, 1.0);
     vec4 view_far_h = uInvProjection * vec4(sky_uv, 1.0, 1.0);
@@ -203,6 +219,11 @@ void main()
     vec3 dir_view = normalize(uPerspective > 0.5 ? view_near
                                                 : view_far - view_near);
     vec3 view_dir = normalize(uInvViewRot * dir_view);
+
+    if (uUnderwaterSkyAmount > 0.99) {
+        FragColor = vec4(uUnderwaterFogColor * caveSkyScale(view_dir), 1.0);
+        return;
+    }
 
     vec3 skyTop = skyColor.rgb;
     vec3 skyBottom = skyColor.rgb * 1.3;
@@ -303,5 +324,6 @@ void main()
         finalColor = mix(finalColor, fog_col, horizon * uFogHorizonBlend);
     }
 
+    finalColor *= caveSkyScale(view_dir);
     FragColor = vec4(finalColor, 1.0);
 }

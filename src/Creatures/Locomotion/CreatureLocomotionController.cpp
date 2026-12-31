@@ -57,18 +57,22 @@ bool UCreatureLocomotionController::IsSprinting(
 float UCreatureLocomotionController::ResolveHorizontalSpeed(
     const CreatureInput &input) const
 {
-  float speed = Caps.walkSpeed;
+  float speed = Caps.walkSpeed * WalkSpeedScale;
   if (Mode == CreatureMovementMode::Flying)
   {
-    speed = Caps.walkSpeed * Caps.flySpeedMultiplier;
+    speed = Caps.walkSpeed * Caps.flySpeedMultiplier * FlySpeedScale;
+    if (Caps.canSprint && input.sprintHeld && IsMovingInput(input))
+    {
+      speed *= 1.8f;
+    }
   }
   else if (Caps.canCrouch && input.crouchHeld)
   {
-    speed = Caps.walkSpeed * Caps.crouchSpeedMultiplier;
+    speed = Caps.walkSpeed * Caps.crouchSpeedMultiplier * WalkSpeedScale;
   }
   else if (IsSprinting(input))
   {
-    speed = Caps.walkSpeed * Caps.sprintSpeedMultiplier;
+    speed = Caps.walkSpeed * Caps.sprintSpeedMultiplier * WalkSpeedScale;
   }
   speed *= CreatureMoveSpeedScaleOverride();
   return speed;
@@ -104,6 +108,7 @@ void UCreatureLocomotionController::Reset()
   LocomotionState = LocomotionState::Idle;
   StanceBlend = 0.0f;
   UnsupportedFluidStreak = 0;
+  Swimming = false;
   FeetY = 0.0f;
   FeetAnchored = false;
   OnGround = true;
@@ -119,6 +124,7 @@ void UCreatureLocomotionController::SetMode(CreatureMovementMode mode)
   Mode = mode;
   if (mode == CreatureMovementMode::Flying)
   {
+    ClearMountSupport();
     LocomotionState = LocomotionState::Fly;
     StanceBlend = 0.0f;
     FeetAnchored = false;
@@ -513,6 +519,13 @@ void UCreatureLocomotionController::UpdateLocomotion(const UWorld *world,
   const PlayerCapsule cap = GetCollisionCapsule();
   const SampledFluidState fluid = world->SampleFluidPhysics(eyePos, cap);
 
+  if (Caps.neutralBuoyancy && fluid.inFluid &&
+      !world->IsFoliageFluidBlock(fluid.dominantFluid))
+  {
+    UpdateBuoyantSwim(world, eyePos, input, dt, cap, skipCreatureId);
+    return;
+  }
+
   const bool supported = HasSupportAt(world, eyePos);
 
   const bool isFoliage =
@@ -530,6 +543,7 @@ void UCreatureLocomotionController::UpdateLocomotion(const UWorld *world,
   {
     UnsupportedFluidStreak = 0;
   }
+  Swimming = false;
   const bool swimmingWater =
       fluid.inFluid && !isFoliage && UnsupportedFluidStreak >= 2;
   const bool climbingFoliage =
@@ -571,6 +585,7 @@ void UCreatureLocomotionController::UpdateLocomotion(const UWorld *world,
                              MountSupportId != skipCreatureId && !supported;
   if (swimmingFluid && !(mountSupported && VerticalVelocity <= 0.05f))
   {
+    Swimming = swimmingWater;
     UpdateSwimming(world, eyePos, input, dt, fluid, cap, skipCreatureId);
     return;
   }
@@ -602,7 +617,7 @@ void UCreatureLocomotionController::UpdateLocomotion(const UWorld *world,
     // Terminal fall velocity: an unbounded accumulator reached -158 blocks/s
     // for a creature stuck in terrain, and a long fall tunnelled through
     // the per-step sweep.
-    VerticalVelocity = std::max(VerticalVelocity, -50.0f);
+    VerticalVelocity = std::max(VerticalVelocity, -TerminalFallSpeed);
     const glm::vec3 verticalDelta(0.0f, VerticalVelocity * dt, 0.0f);
     const glm::vec3 resolved =
         world->ResolveMovement(eyePos, verticalDelta, cap, skipCreatureId);
@@ -634,7 +649,10 @@ void UCreatureLocomotionController::UpdateFlight(const UWorld *world,
   // on another creature or an edge under the footprint counts); the old
   // center-column HasGroundSupport left an aerial perched on a mob or a
   // ledge stuck in Flying forever.
-  if (HasSupportAt(world, eyePos))
+  // A creature that wants to fly is not landed: at a high frame rate one
+  // frame's climb is less than the contact layer, and a bird taking off was
+  // put back on the ground every frame.
+  if (!HoldFlight && HasSupportAt(world, eyePos))
   {
     OnLandedFromFlight(world, eyePos, false);
   }
@@ -677,6 +695,30 @@ void UCreatureLocomotionController::UpdateSwimming(
   {
     const float step = dt / kStanceTransitionDuration;
     StanceBlend = std::max(0.0f, StanceBlend - step * 2.5f);
+  }
+  SpaceWasPressed = input.jumpHeld;
+  updateLocomotionState(input);
+}
+
+void UCreatureLocomotionController::UpdateBuoyantSwim(
+    const UWorld *world, glm::vec3 &eyePos, const CreatureInput &input,
+    float dt, const PlayerCapsule &cap, CreatureId skipCreatureId)
+{
+  // The motor already moved the body along its 3D wish. Nothing pulls it to
+  // the bottom; only a body sticking out of the water settles back into it.
+  constexpr float kSurfaceSettleSpeed = 0.6f;
+  Swimming = true;
+  OnGround = false;
+  FeetAnchored = false;
+  StanceBlend = 0.0f;
+  UnsupportedFluidStreak = 0;
+  VerticalVelocity =
+      world->IsCameraInsideFluid(eyePos) ? 0.0f : -kSurfaceSettleSpeed;
+  if (VerticalVelocity != 0.0f)
+  {
+    eyePos = world->ResolveMovement(
+        eyePos, glm::vec3(0.0f, VerticalVelocity * dt, 0.0f), cap,
+        skipCreatureId);
   }
   SpaceWasPressed = input.jumpHeld;
   updateLocomotionState(input);

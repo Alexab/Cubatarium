@@ -2,7 +2,7 @@
 #define INPUTMANAGER_H
 
 #if defined(__ANDROID__)
-#include "App/Platform/GlfwKeyCompat.h"
+#include "Core/Platform/GlfwKeyCompat.h"
 struct GLFWwindow;
 #else
 #define GLFW_INCLUDE_NONE

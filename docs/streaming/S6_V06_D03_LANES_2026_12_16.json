@@ -1,0 +1,83 @@
+{
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_BASELINE_RESULT_2026_12_16.json",
+    "sha256": "c4169a22525fe897746d19c64f6446dbf8cd45d7be3f555410ff615b154214cf",
+    "bytes": 6511
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "4f39723069ef1fafce046b6526bbf02c1450eaec6dd295a43242f3b67557dd24",
+      "bytes": 9977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "89de8e871993a4e786b17b4a2f0d9f4ffb4bdfe77775484bbfb753d1efb37e12",
+      "bytes": 33413
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "369148d0c8cb33fe15f576e6f5ca67714bfe9b2bb5488b55d40c1da8a69ab363",
+      "bytes": 9017
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtyStorageDomain.h",
+      "sha256": "7fc1ca437528b8edaa6178015ddb685a569daf4be6cb4041b427c723d7bc2be8",
+      "bytes": 5267
+    }
+  ],
+  "owner": "Age map owns two independent circular orders. Maintenance rank persists across promotions. FirstMesh/Remesh lane links unlink in constant neighbor updates. Vectors reserve at admission, pop at retirement, rebuild only for explicit presentation or sort. Reorder commits to links. No mutable external lane references. Hash source projection uses actual age type.",
+  "cases": {
+    "bounds": [
+      24,
+      64
+    ],
+    "N": 257,
+    "all_live_no_removal": "For each B, actual HasChunk=true on all257, removed0; each call source visits<=B, no unified snapshot copies/iterator scan; all persistent initial entries visited within ceil(257/B):11calls for24,5calls for64.",
+    "mixed_and_all_ghost": "Retire source-absent nodes using same predicate and true bounded unlink; count actual visits/copies/shifts, not merely removals. A live/current protected owner stays retained according to original lifecycle.",
+    "continuous_churn": "256calls,2 genuinely new arrivals per call plus erase/reinsert current anchor; require natural unordered-map rehash. Persistent original targets not erased meet initial11/5-call bounds; later full-pass witnesses use source-derived N-at-boundary bound with arrivals appended behind current waiters. Do not turn N257 into a production cap.",
+    "ownership": "same-key coalescing, normal/priority lane move, deferred RAA/ray flags, admission ordinary-new refusal at all real prefixes, staged-copy refusal, noexcept commit, explicit unload/removal/clear/world switch and fresh current successor; no new ingress needed for retry.",
+    "genuine_original_negative": "Retain original PruneGhostDirty + EnsureUnified implementation/code hash; same actual all-live257 CPU fixture must report257 examined and full unified-copy work despite24/64 removals quota, with actual expectedFAIL. A compile/API mismatch or fabricated assertion is not evidence.",
+    "restoration": "Exact fixed source/profile and same workload positive PASS after negative; preserve all first failures and binary/provenance identities.",
+    "target_plan": [
+      "existing world_mesh_service_test for pure actual queue semantics and numerical instrumentation",
+      "existing decor_mesh_integration_test CPU-only new ghost-prune branch for real cache/HasChunk/RAA admission/refusal paths, coordinated root CLI; no GL/native needed"
+    ]
+  },
+  "subset": "Lane unlink, age projection and legacy order. Exercise remove after sort, same key, lane change, live memory projection and refusal. RAA and cache pending.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_mesh_service_test",
+      "chunk_dirty_storage_source_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(world_mesh_service_test|chunk_dirty_storage_source_test)$",
+      "--no-tests=error",
+      "--output-on-failure"
+    ]
+  ],
+  "timeout": [
+    900,
+    120
+  ],
+  "expected": "2/2 Release tests pass",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-lanes",
+  "logs": [
+    "build.log",
+    "test.log"
+  ]
+}

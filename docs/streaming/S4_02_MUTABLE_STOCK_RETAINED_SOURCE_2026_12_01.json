@@ -1,0 +1,779 @@
+{
+  "schema": "s4.02.mutable-stock-retained-current-scoped-progress.v1",
+  "status": "PASS_SCOPED_SUPPORTED_STOCK_MUTABLE_SOURCE_CURRENT_RELEASE",
+  "root_accepted": true,
+  "package": "S4.02",
+  "package_status": "OPEN",
+  "completed": 35,
+  "total": 42,
+  "new_packages_closed": 0,
+  "full_goal_complete": false,
+  "actual": {
+    "canonical_release": {
+      "head": "1516889216cb15df7f920f1658f223f069581e73",
+      "source_sha256": "08914ac669ab8d00aafefd7803164d028c6a0ef87762fbbbd98ad6fa9cf1ab96",
+      "exe_sha256": "3799699f09668ba6d61272fa5e8efebd90ba0ad08f30b55201aecc0b5dd66e88",
+      "provenance": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/desktop-release-provenance-r1.json",
+        "size_bytes": 325531,
+        "sha256": "5739a5b5a23a0a29078b2514dfaf05ac29a2889476b251e578403608bd30df8e"
+      },
+      "executable": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/verified-Cubatarium-r1.exe",
+        "size_bytes": 21003264,
+        "sha256": "3799699f09668ba6d61272fa5e8efebd90ba0ad08f30b55201aecc0b5dd66e88"
+      },
+      "build_log": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/desktop-release-build-r1.log",
+        "size_bytes": 18494,
+        "sha256": "db57407a732ccd002c13e11cc994a57df0016e753f2909fd0ee5357f80205778"
+      }
+    },
+    "independent_verification": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/independent-verification-current-r1.json",
+      "size_bytes": 29126,
+      "sha256": "9240d6d6b81dd058fde1173cf7a82ad191831d53d13e3c6f7afedc8d65bb4c10"
+    },
+    "source_freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-freeze-r1.json",
+      "size_bytes": 330110,
+      "sha256": "926a977eacc792c7aa9ff89473703eb29a88f59add2271100a7ed625377b2ed1"
+    },
+    "genuine_original_control": {
+      "checks": 16,
+      "exit_code": 1,
+      "expected_source_failures": [
+        "nine known-input registrations carry prospective current source across natural overlay growth",
+        "duplicate replacement removes old logical child terms without retaining historical peaks",
+        "normal placeholder-enabled flush updates M source and counts returned patch as separate owner",
+        "ordinary synthetic publication transfers known source children while shared cache stays separate",
+        "unregister retires current row and overlay but preserves old descriptor binding until ordinary flush",
+        "missing and repeated unregister update current removed-set growth once with no historical accumulation",
+        "second flush clears removed-set children and rebuilds existing bindings without changing ordinary outputs",
+        "same-lock alias64 deduplicates M certificate and shared placeholder separately",
+        "legacy no-placeholder flush preserves outputs and truthful retained source without requiring publication",
+        "unknown retry remains0 while fresh supported retry carries current source and retires0"
+      ],
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/original-control-r1/raw.json",
+        "size_bytes": 22358,
+        "sha256": "4728fb87cfe7d6346d62eac0adf5a3329235897f113a422334525340a7de88e3"
+      },
+      "execution": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/original-control-r1/outcome.json",
+        "size_bytes": 648303,
+        "sha256": "b62d4c326943d10375f1c416b47aa57449a3c42eeba9f0f185aaa3af467b74d3"
+      }
+    },
+    "positive": {
+      "checks_passed": 16,
+      "exit_code": 0,
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-r1/raw.json",
+        "size_bytes": 22332,
+        "sha256": "6c20ff2e1e8a4255fa78d457a6b63aa782c0f0b30187ff28fb67a14c89c47bf3"
+      },
+      "execution": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-r1/outcome.json",
+        "size_bytes": 647189,
+        "sha256": "e6fb6663d77b11d34700c8e5717937c7dd49c96c68c48f84ca268ce598f7ccd1"
+      },
+      "layout": {
+        "aggregate": 40,
+        "certificate": 40,
+        "coallocation": 720,
+        "components": 72,
+        "merged_node": 584,
+        "overlay_nothrow_move_constructible": false,
+        "overlay_value": 488,
+        "registry": 704
+      },
+      "registration": [
+        {
+          "M_named_verification": 8519,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 38,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 2,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 10167,
+          "ordinary_peak_observation_only": 10351,
+          "overflow": false,
+          "overlay_capacity": 1,
+          "overlay_rows": 1,
+          "returned_patch_separate": 0,
+          "source": 8519,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 11775,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 69,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 3,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 13423,
+          "ordinary_peak_observation_only": 20870,
+          "overflow": false,
+          "overlay_capacity": 2,
+          "overlay_rows": 2,
+          "returned_patch_separate": 0,
+          "source": 11775,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 15031,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 114,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 4,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 16679,
+          "ordinary_peak_observation_only": 27382,
+          "overflow": false,
+          "overlay_capacity": 3,
+          "overlay_rows": 3,
+          "returned_patch_separate": 0,
+          "source": 15031,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 18287,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 173,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 5,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 19935,
+          "ordinary_peak_observation_only": 33894,
+          "overflow": false,
+          "overlay_capacity": 4,
+          "overlay_rows": 4,
+          "returned_patch_separate": 0,
+          "source": 18287,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 22031,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 246,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 6,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 23679,
+          "ordinary_peak_observation_only": 40894,
+          "overflow": false,
+          "overlay_capacity": 6,
+          "overlay_rows": 5,
+          "returned_patch_separate": 0,
+          "source": 22031,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 24799,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 262,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 7,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 26447,
+          "ordinary_peak_observation_only": 40894,
+          "overflow": false,
+          "overlay_capacity": 6,
+          "overlay_rows": 6,
+          "returned_patch_separate": 0,
+          "source": 24799,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 29070,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 363,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 8,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 30718,
+          "ordinary_peak_observation_only": 54445,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 7,
+          "returned_patch_separate": 0,
+          "source": 29070,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 31838,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 379,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 9,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 33486,
+          "ordinary_peak_observation_only": 54445,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 8,
+          "returned_patch_separate": 0,
+          "source": 31838,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 34606,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 395,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 10,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 36254,
+          "ordinary_peak_observation_only": 54445,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 9,
+          "returned_patch_separate": 0,
+          "source": 34606,
+          "source_covers_M": true
+        }
+      ],
+      "lifecycle": [
+        {
+          "M_named_verification": 33958,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 407,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 0,
+          "generation": 11,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 35606,
+          "ordinary_peak_observation_only": 54445,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 9,
+          "returned_patch_separate": 0,
+          "source": 33958,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 78237,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 850,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 712,
+          "descriptors": 9,
+          "generation": 12,
+          "inspection_zero_alloc": true,
+          "kind": 7,
+          "known": true,
+          "ordinary_live": 91117,
+          "ordinary_peak_observation_only": 91117,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 9,
+          "returned_patch_separate": 11232,
+          "source": 78237,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 80909,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 972,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 9016,
+          "descriptors": 10,
+          "generation": 13,
+          "inspection_zero_alloc": true,
+          "kind": 6,
+          "known": true,
+          "ordinary_live": 90861,
+          "ordinary_peak_observation_only": 92277,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 9,
+          "returned_patch_separate": 0,
+          "source": 80909,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 75733,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 974,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 9016,
+          "descriptors": 10,
+          "generation": 14,
+          "inspection_zero_alloc": true,
+          "kind": 8,
+          "known": true,
+          "ordinary_live": 85685,
+          "ordinary_peak_observation_only": 92277,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 8,
+          "returned_patch_separate": 0,
+          "source": 75733,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 77925,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 993,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 9016,
+          "descriptors": 10,
+          "generation": 23,
+          "inspection_zero_alloc": true,
+          "kind": 8,
+          "known": true,
+          "ordinary_live": 87877,
+          "ordinary_peak_observation_only": 92277,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 8,
+          "returned_patch_separate": 0,
+          "source": 77925,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 77925,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 993,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 9016,
+          "descriptors": 10,
+          "generation": 24,
+          "inspection_zero_alloc": true,
+          "kind": 8,
+          "known": true,
+          "ordinary_live": 87877,
+          "ordinary_peak_observation_only": 92277,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 8,
+          "returned_patch_separate": 0,
+          "source": 77925,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 75029,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 1261,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 9016,
+          "descriptors": 9,
+          "generation": 25,
+          "inspection_zero_alloc": true,
+          "kind": 7,
+          "known": true,
+          "ordinary_live": 95207,
+          "ordinary_peak_observation_only": 97127,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 8,
+          "returned_patch_separate": 10226,
+          "source": 76037,
+          "source_covers_M": true
+        },
+        {
+          "M_named_verification": 80828,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 1271,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 9016,
+          "descriptors": 9,
+          "generation": 25,
+          "inspection_zero_alloc": true,
+          "kind": 4,
+          "known": false,
+          "ordinary_live": 90780,
+          "ordinary_peak_observation_only": 97127,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 9,
+          "returned_patch_separate": 0,
+          "source": 0,
+          "source_covers_M": false
+        },
+        {
+          "M_named_verification": 86555,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 1562,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 9016,
+          "descriptors": 10,
+          "generation": 25,
+          "inspection_zero_alloc": true,
+          "kind": 4,
+          "known": false,
+          "ordinary_live": 96507,
+          "ordinary_peak_observation_only": 107163,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 9,
+          "returned_patch_separate": 0,
+          "source": 0,
+          "source_covers_M": false
+        },
+        {
+          "M_named_verification": 84843,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 1913,
+          "cache_coallocation_separate": 216,
+          "cache_named_separate": 9016,
+          "descriptors": 9,
+          "generation": 25,
+          "inspection_zero_alloc": true,
+          "kind": 4,
+          "known": false,
+          "ordinary_live": 94795,
+          "ordinary_peak_observation_only": 107163,
+          "overflow": false,
+          "overlay_capacity": 9,
+          "overlay_rows": 9,
+          "returned_patch_separate": 0,
+          "source": 0,
+          "source_covers_M": false
+        }
+      ],
+      "refusal": {
+        "before_attempt": 13,
+        "fresh_retry": {
+          "M_named_verification": 8519,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 61,
+          "cache_coallocation_separate": 0,
+          "cache_named_separate": 0,
+          "descriptors": 0,
+          "generation": 2,
+          "inspection_zero_alloc": true,
+          "kind": 5,
+          "known": true,
+          "ordinary_live": 9239,
+          "ordinary_peak_observation_only": 9423,
+          "overflow": false,
+          "overlay_capacity": 1,
+          "overlay_rows": 1,
+          "returned_patch_separate": 0,
+          "source": 8519,
+          "source_covers_M": true
+        },
+        "refusals": 1,
+        "refused": {
+          "M_named_verification": 1256,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 14,
+          "cache_coallocation_separate": 0,
+          "cache_named_separate": 0,
+          "descriptors": 0,
+          "generation": 1,
+          "inspection_zero_alloc": true,
+          "kind": 4,
+          "known": false,
+          "ordinary_live": 1976,
+          "ordinary_peak_observation_only": 2344,
+          "overflow": false,
+          "overlay_capacity": 0,
+          "overlay_rows": 0,
+          "returned_patch_separate": 0,
+          "source": 0,
+          "source_covers_M": false
+        },
+        "unknown_retry": {
+          "M_named_verification": 8519,
+          "actual_owner_sum_equals_live": true,
+          "attempts": 31,
+          "cache_coallocation_separate": 0,
+          "cache_named_separate": 0,
+          "descriptors": 0,
+          "generation": 1,
+          "inspection_zero_alloc": true,
+          "kind": 4,
+          "known": false,
+          "ordinary_live": 9239,
+          "ordinary_peak_observation_only": 9423,
+          "overflow": false,
+          "overlay_capacity": 1,
+          "overlay_rows": 1,
+          "returned_patch_separate": 0,
+          "source": 0,
+          "source_covers_M": false
+        }
+      },
+      "restoration": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-restoration-r1.json",
+        "size_bytes": 646025,
+        "sha256": "16c236a3c13ac39170d9f9ce39fb9859912cbdd6bd4bde3cd15891c80802046d"
+      }
+    },
+    "current_related": [
+      {
+        "route": "retained",
+        "status": "PASS_SCOPED_KNOWN_REBUILD_RETAINED_SOURCE",
+        "raw": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-retained-r1/raw.json",
+          "size_bytes": 9137,
+          "sha256": "ab2f821d63de622a714fca78915dc1be0985e4f478c39f4a3f571918942206e5"
+        },
+        "execution": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-retained-r1/outcome.json",
+          "size_bytes": 647238,
+          "sha256": "f2dfdb55503b2849830a42709d88dc15df794ffa41b123c0c06d6a5ea48243ec"
+        }
+      },
+      {
+        "route": "append",
+        "status": "PASS_SCOPED_PRIVATE_APPEND_SOURCE",
+        "raw": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-append-r1/raw.json",
+          "size_bytes": 19290,
+          "sha256": "cec1e256495a90e816d3df3362d7081f68e94230202aabdf9bc866a2115229fd"
+        },
+        "execution": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-append-r1/outcome.json",
+          "size_bytes": 647226,
+          "sha256": "31e7de7c0b3917ddb76c128dffd46ffb3e329833bdf6ce9af207b64f40c2f7bf"
+        }
+      },
+      {
+        "route": "json",
+        "status": "PASS_SCOPED_JSON_SOURCE_HANDOFF",
+        "raw": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-json-r1/raw.json",
+          "size_bytes": 3568,
+          "sha256": "829ec839ef26b3d2e4e7cfba70fced3239fe5175eb2d84235f9dd1aed9f3ea59"
+        },
+        "execution": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-json-r1/outcome.json",
+          "size_bytes": 647209,
+          "sha256": "5cc7a7a7aaf8096ac0a00ef4db6ad1922c4348ae2e55d2c13059053d952f6a68"
+        }
+      },
+      {
+        "route": "override-source",
+        "status": "PASS_SCOPED_OVERRIDE_SOURCE_HANDOFF",
+        "raw": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-override-source-r1/raw.json",
+          "size_bytes": 4274,
+          "sha256": "fe567622d59032bb1d89f0c313e01c8a3222143a4cd11f5002b2eb8e1d551ff3"
+        },
+        "execution": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-override-source-r1/outcome.json",
+          "size_bytes": 647283,
+          "sha256": "0f76211630ebb148e0b8c8ae7bdff6ce39f1605ce707e276cf492a6ffc785ffe"
+        }
+      },
+      {
+        "route": "merge",
+        "status": "PASS",
+        "raw": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-merge-r1/raw.json",
+          "size_bytes": 1307,
+          "sha256": "f3ae8ddf9db47d355a23c16ebb56661962c1ea924bcb44932192ca3abe249f93"
+        },
+        "execution": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-merge-r1/outcome.json",
+          "size_bytes": 647200,
+          "sha256": "7e8279c28a6b0eb340ad31d9b68d7d9f8abb03ae4f3f4fecafb59f718c3a13f1"
+        }
+      },
+      {
+        "route": "owner",
+        "status": "PASS",
+        "raw": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-owner-r1/raw.json",
+          "size_bytes": 4962,
+          "sha256": "cceb7d9f7b3ff6e9bf05367233b8f612e1bfdfff3df6a24d82a76fb00e8ff457"
+        },
+        "execution": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/related-owner-r1/outcome.json",
+          "size_bytes": 647217,
+          "sha256": "ca683fb3b34f511a2896e96a96c403334195f85b4473c5a718ffc3122a5e2e94"
+        }
+      }
+    ],
+    "source_checkpoint": [
+      {
+        "path": "src/ResourcePacks/BlockMergeRegistry.cpp",
+        "sha256": "ade0756927ea1d969ad05eddf79f926d8678a4d871889315c3a6707c6632c26a",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "de075982541afb1244919f2745e500e27c867a7cd946e863e931f8a94eec2718",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/ResourcePacks/BlockMergeRegistry.h",
+        "sha256": "a47c0986a7d9a7f3197e21257cad0ba55b2eb77711a42fd1d29f94b84ba86481",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "9011b142960ff20c7ad3eece167fdac8565ef3f67c9f682871304738089c6c71",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/ResourcePacks/MutableMergeRetainedSource.h",
+        "sha256": "f1ec2bb619497b9f699f7bec3a293bf67bb5a4f30cd476d08385e3aa13e7a164",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "5335987542300c369d38f82427ae8bfcc8be253b668feb91e3f417017a045ba3",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/MutableMergeRetainedSourceFixture.h",
+        "sha256": "fe8dcb92423f6b7a9f19fb6fd62ca206d9442bfe3fc03e1ac0ce4a35a41f63a5",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "bbe06b4e5af5477fae51fe6205b17e42b5076c9893d76f16f792ffb7b37d6c63",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/MutableStockSourceFixture.h",
+        "sha256": "2ad4e3dd2200f6422507449b3da2e92b0886c341c68bdb117b1e2e40bc1dfc1b",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "6be0e69b69cc4c65c1c9997adbb5f1b95129620821f671c3f0f53af3fcef6993",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/ResourceBlockAppendPrefixFixture.h",
+        "sha256": "f627f94204789785fa659791a141645cabe10dbc66e87d6001257a2c48f7d833",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "7c730d501fb5534bda6611714b0a16aa2dc141c1d49bac5f69821d23f6c7e9df",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/ResourceBlockLoadSourceFixture.h",
+        "sha256": "9629997eb945f802388d043245acdf54f4bd11098e22b83f89d60f56c2182e2c",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "90a64afb21d81a0a15d988dece9426038200eb00f93d902e80e814283b949e02",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/TextureOverrideInputSourceFixture.h",
+        "sha256": "e0e6cbc3102da832535cdc474fdfbd91fed9f2db0638151c883b34e8f9749bf9",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "aa6cf653454f11f12899c78565347cee77c3528a9b3d29f6e7d9506120440f52",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "06fb17d26844f3d5b508eefecc7aef58653476c5f1f96ae8e938b6d0f2532a46",
+        "git_commit": "1516889216cb15df7f920f1658f223f069581e73",
+        "git_blob_sha256": "935e269c83365ddf5258c88f282a96ea11398422ae7fbee614115f62f63b9e61",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      }
+    ],
+    "archived_source": [
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/ResourcePacks/BlockMergeRegistry.cpp",
+        "size_bytes": 31230,
+        "sha256": "ade0756927ea1d969ad05eddf79f926d8678a4d871889315c3a6707c6632c26a"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/ResourcePacks/BlockMergeRegistry.h",
+        "size_bytes": 10934,
+        "sha256": "a47c0986a7d9a7f3197e21257cad0ba55b2eb77711a42fd1d29f94b84ba86481"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/ResourcePacks/MutableMergeRetainedSource.h",
+        "size_bytes": 18435,
+        "sha256": "f1ec2bb619497b9f699f7bec3a293bf67bb5a4f30cd476d08385e3aa13e7a164"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/Test/MutableMergeRetainedSourceFixture.h",
+        "size_bytes": 17134,
+        "sha256": "fe8dcb92423f6b7a9f19fb6fd62ca206d9442bfe3fc03e1ac0ce4a35a41f63a5"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/Test/MutableStockSourceFixture.h",
+        "size_bytes": 16263,
+        "sha256": "2ad4e3dd2200f6422507449b3da2e92b0886c341c68bdb117b1e2e40bc1dfc1b"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/Test/ResourceBlockAppendPrefixFixture.h",
+        "size_bytes": 15605,
+        "sha256": "f627f94204789785fa659791a141645cabe10dbc66e87d6001257a2c48f7d833"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/Test/ResourceBlockLoadSourceFixture.h",
+        "size_bytes": 14211,
+        "sha256": "9629997eb945f802388d043245acdf54f4bd11098e22b83f89d60f56c2182e2c"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/Test/TextureOverrideInputSourceFixture.h",
+        "size_bytes": 15141,
+        "sha256": "e0e6cbc3102da832535cdc474fdfbd91fed9f2db0638151c883b34e8f9749bf9"
+      },
+      {
+        "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-execution-r1/positive-source-r1/src/Test/WorldGenScatterBlockResolveTest.cpp",
+        "size_bytes": 33178,
+        "sha256": "06fb17d26844f3d5b508eefecc7aef58653476c5f1f96ae8e938b6d0f2532a46"
+      }
+    ],
+    "admission_note": "Functional CPU fixtures used already-linked Release test EXE while canonical compilation could overlap. No timing/performance claim. Ordinary peaks are observations only, never current retained certificate or fitted cap.",
+    "scope": "Fixed supported retained payload and four stock mutators. Whole current operation/aggregate Append, all-nine/default-owner binding, C05/C06/E12 and the remaining package stay open."
+  },
+  "prior_checkpoint": {
+    "path": "build/desktop-msvc/s6-wet-medium-v2-r1/checkpoint-r1/post-commit-verification-r1.json",
+    "size_bytes": 704,
+    "sha256": "c368489609568276761191f7501f385f852b497a282ce2e7f7da57ee20abd7f7"
+  },
+  "next_action": "35/42 complete. S4.02 remains current. Preserve the supported current retained M_BlockMerge certificate across ordinary Rebuild, typed settings and four Stock register/synthetic/overlay-flush/unregister writers. Continue the existing prospective whole-operation and aggregate Append/source composition, all-nine actual-owner handoffs and default owner counts. Keep unknown histories/unsupported inputs0, shared placeholders, returned patches, immutable catalog versions and wrappers separate. C05/C06/E12, numerical admission usefulness and W81 remain open. S6.02 retains the medium-v2 observation and original strict projection FAIL; projection drafts/stages are not accepted here. Preserve independent final ordered transparency, observer-OFF, shared5 ms/local8 ms,0.01px/1e-6 depth/2RGB gates,S6.03 live controls,S6.04 D03-D07,S6.05-S6.07 and the full original S0-S6 native/backend/performance/memory/wet/transparency/ecology/2k matrix."
+}

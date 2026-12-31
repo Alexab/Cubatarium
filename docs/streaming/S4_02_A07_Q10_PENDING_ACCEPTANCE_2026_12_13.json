@@ -1,0 +1,470 @@
+{
+  "status": "PASS_A07_Q10_PENDING",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_PENDING_R2_2026_12_13.json",
+    "sha256": "474f16cbbb94c2e412a337593cad598e289c6c776248b4fb25dba80e9cc3bbd1",
+    "bytes": 6295
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\verification.json",
+    "sha256": "443887f3719071a5b36197c16d78acce64d05e241a8cda19ee74f5b47de6e8c2",
+    "bytes": 27370
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a07_q10_pending.py",
+    "sha256": "227414c9cad3d80cc5b43661f0a1936b3e5634dbe35412dffaaaa305417e354c",
+    "bytes": 5590
+  },
+  "result": {
+    "read": {
+      "pressure": {
+        "backing": {
+          "air": 0,
+          "attempts": 0,
+          "delays": 168,
+          "exclusive": 19512,
+          "owners": 32,
+          "plans": 14224,
+          "shared_cancellation": 768,
+          "slices": 5120
+        },
+        "cooldowns": 0,
+        "covered": 3,
+        "io_enabled": true,
+        "owner_limit": 256,
+        "physical_loads": 32,
+        "plan_limit": 32,
+        "plans": 32,
+        "read_obligations_upper": 512
+      },
+      "mixed": {
+        "backing": {
+          "air": 0,
+          "attempts": 0,
+          "delays": 17231,
+          "exclusive": 36575,
+          "owners": 32,
+          "plans": 14224,
+          "shared_cancellation": 768,
+          "slices": 5120
+        },
+        "cooldowns": 224,
+        "covered": 3,
+        "io_enabled": true,
+        "owner_limit": 256,
+        "physical_loads": 32,
+        "plan_limit": 32,
+        "plans": 32,
+        "read_obligations_upper": 512
+      },
+      "combined_full": {
+        "backing": {
+          "air": 0,
+          "attempts": 0,
+          "delays": 18511,
+          "exclusive": 19935,
+          "owners": 0,
+          "plans": 1424,
+          "shared_cancellation": 0,
+          "slices": 0
+        },
+        "cooldowns": 256,
+        "covered": 3,
+        "io_enabled": true,
+        "owner_limit": 256,
+        "physical_loads": 0,
+        "plan_limit": 32,
+        "plans": 0,
+        "read_obligations_upper": 512
+      },
+      "after_expiry": {
+        "backing": {
+          "air": 0,
+          "attempts": 0,
+          "delays": 8271,
+          "exclusive": 9695,
+          "owners": 0,
+          "plans": 1424,
+          "shared_cancellation": 0,
+          "slices": 0
+        },
+        "cooldowns": 0,
+        "covered": 3,
+        "io_enabled": true,
+        "owner_limit": 256,
+        "physical_loads": 0,
+        "plan_limit": 32,
+        "plans": 0,
+        "read_obligations_upper": 512
+      },
+      "cancelled": {
+        "backing": {
+          "air": 0,
+          "attempts": 0,
+          "delays": 168,
+          "exclusive": 1592,
+          "owners": 0,
+          "plans": 1424,
+          "shared_cancellation": 0,
+          "slices": 0
+        },
+        "cooldowns": 0,
+        "covered": 3,
+        "io_enabled": true,
+        "owner_limit": 256,
+        "physical_loads": 0,
+        "plan_limit": 32,
+        "plans": 0,
+        "read_obligations_upper": 512
+      },
+      "original_retry": {
+        "backing": {
+          "air": 0,
+          "attempts": 0,
+          "delays": 8271,
+          "exclusive": 10255,
+          "owners": 1,
+          "plans": 1824,
+          "shared_cancellation": 24,
+          "slices": 160
+        },
+        "cooldowns": 0,
+        "covered": 3,
+        "io_enabled": true,
+        "owner_limit": 256,
+        "physical_loads": 1,
+        "plan_limit": 32,
+        "plans": 1,
+        "read_obligations_upper": 512
+      }
+    },
+    "save": {
+      "pressure": {
+        "after_first_consume": {
+          "backing": {
+            "attempts": 0,
+            "batches": 8391,
+            "exclusive": 71141,
+            "folders": 16384,
+            "markers": 8263,
+            "pending": 0,
+            "receipts": 30935,
+            "stamps": 7168
+          },
+          "batch_limit": 256,
+          "batches": 0,
+          "covered": 7,
+          "marker_limit": 256,
+          "markers": 0,
+          "physical_writes": 0,
+          "ready_acks": 0,
+          "receipt_limit": 256,
+          "receipts": 128,
+          "save_obligations_upper": 768
+        },
+        "backing": {
+          "attempts": 0,
+          "batches": 28871,
+          "exclusive": 137701,
+          "folders": 16384,
+          "markers": 12359,
+          "pending": 41984,
+          "receipts": 30935,
+          "stamps": 7168
+        },
+        "batch_limit": 256,
+        "batches": 128,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 128,
+        "physical_writes": 256,
+        "ready_acks": 0,
+        "receipt_limit": 256,
+        "receipts": 128,
+        "save_obligations_upper": 768,
+        "second_wave": {
+          "backing": {
+            "attempts": 0,
+            "batches": 28871,
+            "exclusive": 183781,
+            "folders": 32768,
+            "markers": 12359,
+            "pending": 41984,
+            "receipts": 53463,
+            "stamps": 14336
+          },
+          "batch_limit": 256,
+          "batches": 128,
+          "covered": 7,
+          "marker_limit": 256,
+          "markers": 128,
+          "physical_writes": 256,
+          "ready_acks": 1,
+          "receipt_limit": 256,
+          "receipts": 256,
+          "save_obligations_upper": 768
+        }
+      },
+      "ready": {
+        "backing": {
+          "attempts": 0,
+          "batches": 28871,
+          "exclusive": 137701,
+          "folders": 16384,
+          "markers": 12359,
+          "pending": 41984,
+          "receipts": 30935,
+          "stamps": 7168
+        },
+        "batch_limit": 256,
+        "batches": 128,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 128,
+        "physical_writes": 256,
+        "ready_acks": 256,
+        "receipt_limit": 256,
+        "receipts": 128,
+        "save_obligations_upper": 768
+      },
+      "consumed": {
+        "backing": {
+          "attempts": 0,
+          "batches": 8391,
+          "exclusive": 117221,
+          "folders": 32768,
+          "markers": 8263,
+          "pending": 0,
+          "receipts": 53463,
+          "stamps": 14336
+        },
+        "batch_limit": 256,
+        "batches": 0,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 0,
+        "physical_writes": 0,
+        "ready_acks": 0,
+        "receipt_limit": 256,
+        "receipts": 256,
+        "save_obligations_upper": 768
+      },
+      "failure": {
+        "backing": {
+          "attempts": 0,
+          "batches": 288,
+          "exclusive": 1112,
+          "folders": 128,
+          "markers": 160,
+          "pending": 0,
+          "receipts": 480,
+          "stamps": 56
+        },
+        "batch_limit": 256,
+        "batches": 0,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 0,
+        "physical_writes": 0,
+        "ready_acks": 0,
+        "receipt_limit": 256,
+        "receipts": 1,
+        "save_obligations_upper": 768
+      },
+      "retried": {
+        "backing": {
+          "attempts": 0,
+          "batches": 288,
+          "exclusive": 1112,
+          "folders": 128,
+          "markers": 160,
+          "pending": 0,
+          "receipts": 480,
+          "stamps": 56
+        },
+        "batch_limit": 256,
+        "batches": 0,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 0,
+        "physical_writes": 0,
+        "ready_acks": 0,
+        "receipt_limit": 256,
+        "receipts": 1,
+        "save_obligations_upper": 768
+      }
+    },
+    "concurrent": {
+      "read": {
+        "backing": {
+          "air": 0,
+          "attempts": 0,
+          "delays": 168,
+          "exclusive": 1256,
+          "owners": 1,
+          "plans": 928,
+          "shared_cancellation": 24,
+          "slices": 160
+        },
+        "cooldowns": 0,
+        "covered": 3,
+        "io_enabled": true,
+        "owner_limit": 256,
+        "physical_loads": 1,
+        "plan_limit": 32,
+        "plans": 1,
+        "read_obligations_upper": 512
+      },
+      "save": {
+        "backing": {
+          "attempts": 0,
+          "batches": 448,
+          "exclusive": 1600,
+          "folders": 112,
+          "markers": 192,
+          "pending": 312,
+          "receipts": 480,
+          "stamps": 56
+        },
+        "batch_limit": 256,
+        "batches": 1,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 1,
+        "physical_writes": 2,
+        "ready_acks": 0,
+        "receipt_limit": 256,
+        "receipts": 1,
+        "save_obligations_upper": 768
+      }
+    },
+    "relight": {
+      "lanes": [
+        1,
+        1,
+        1,
+        1,
+        96,
+        1
+      ],
+      "upper": 24431
+    },
+    "revision": {
+      "current": 3,
+      "dirty_after_current": false,
+      "dirty_after_old": true,
+      "older": 2,
+      "ready": {
+        "backing": {
+          "attempts": 0,
+          "batches": 448,
+          "exclusive": 1600,
+          "folders": 112,
+          "markers": 192,
+          "pending": 312,
+          "receipts": 480,
+          "stamps": 56
+        },
+        "batch_limit": 256,
+        "batches": 1,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 1,
+        "physical_writes": 2,
+        "ready_acks": 2,
+        "receipt_limit": 256,
+        "receipts": 1,
+        "save_obligations_upper": 768
+      },
+      "terminal": {
+        "backing": {
+          "attempts": 0,
+          "batches": 288,
+          "exclusive": 752,
+          "folders": 0,
+          "markers": 160,
+          "pending": 0,
+          "receipts": 304,
+          "stamps": 0
+        },
+        "batch_limit": 256,
+        "batches": 0,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 0,
+        "physical_writes": 0,
+        "ready_acks": 0,
+        "receipt_limit": 256,
+        "receipts": 0,
+        "save_obligations_upper": 768
+      }
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+    "sha256": "ccd5b20bfe0293f232815d86b7e1ba5ad1f749cebb685ccde1b1e72a37f4be06",
+    "bytes": 3320
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A07_Q10_PENDING"
+  },
+  "next_action": "S4.02 -> A07. Compose Q08 and Q10 against A05 and A06 admissions, all ledger cases, retained/active/returned and transient ownership. Qualify only complete criteria. Then A08. S4.02 and S6 remain open.",
+  "previous": {
+    "status": "FAIL_READ_NO_REPORT",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_PENDING_2026_12_13.json",
+      "sha256": "dcf85df8f05155c7e522dfdcf21eb4ef57cc0fb0349f3c0b5b7e3a97d538a2ea",
+      "bytes": 2863
+    },
+    "files": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\registration.json",
+        "sha256": "046b3c5430768232e938d5c04feb60bda00dd55be0288131283865a19f74325f",
+        "bytes": 358418
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\build.outcome.json",
+        "sha256": "c8e337a21ff70cbddc2f5e751b7c1506813f22f7fe84519cc396fb29dd41a668",
+        "bytes": 245
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\read.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\read.outcome.json",
+        "sha256": "31d17d12a9c855e97c1e3586eada2e8e5bbe521304e8e810d0211e7aeebbf14d",
+        "bytes": 297
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\save.outcome.json",
+        "sha256": "16d6f31505ebe8ce7f1fd6b9fc0499c167e4d9061dcb120cb288ef06352fb28d",
+        "bytes": 288
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\save.json",
+        "sha256": "7a6c0306f2d2805c03628e4f849f259ac2ab6fff6de271c3290e2a7bf77e6bee",
+        "bytes": 5726
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\union.outcome.json",
+        "sha256": "29ff189b86ed9b82455930f8a51baec95269795366679bb9a7aebe95c38f4772",
+        "bytes": 291
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\union.json",
+        "sha256": "5c576a85761af0af051413b354942b05ff3aa612ed52343a6028a431733faf81",
+        "bytes": 36018
+      }
+    ],
+    "finding": "Read exited without report. Process-wide allocation denial in newly added storage queries overlapped real async work, invalidating the measurement. Count ordinary allocation attempts on the observing thread only. Keep original parked refusal controls. Repeat each case twice."
+  },
+  "repetitions": 2,
+  "argument": [
+    "A05 producer input at one parked checkpoint. Q08 queue upper and exclusive pending map requests describe independent components in the same world. Do not duplicate cancellation control blocks in the IO census or catalog resources held by stamps. AIR and stamp vectors use actual capacity, completed batches retain folder and remaining operation table until consumed.",
+    "32 admitted plans plus 224 cooldowns, expiry and cancellation. Two waves of 128 batches each show simultaneous 256 receipts, 128 pending markers and 256 write slots. An edit after writer completion but before consuming ACK requires a second exact stamp. Cache presence alone does not clear dirty state. This is scoped verification, not global E12."
+  ],
+  "A07_complete": false
+}

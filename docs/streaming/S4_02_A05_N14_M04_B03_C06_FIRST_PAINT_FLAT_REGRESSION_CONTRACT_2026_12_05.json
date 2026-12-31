@@ -1,0 +1,41 @@
+{
+  "schema": "s4.02.b03.c06.first-paint-flat-regression-contract.v1",
+  "status": "REGISTERED_BEFORE_REGRESSION_OR_PRODUCTION_CHANGE",
+  "date": "2026-12-05",
+  "baseline_head": "817aacf2442ff12ad334f91fd58d31dba1c1bdc4",
+  "baseline_source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "original_scope": "Resolve an observed startup prerequisite of original native53;no additional S0-S6 acceptance level. Preserve all original53 IDs,all six required components and original220-second process/1200-second wrapper limits.",
+  "actual_failure": {
+    "case": "U35-g05-open-sky-consume-flat",
+    "attempt_root": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-native53-current-r1",
+    "before_failure": "34 cases/204 required component verdicts passed at exact accepted canonical EXE/source;preserve their reports and dependencies.",
+    "failed": "Original process timeout220;GL initialized and WorldLoad reached done;first world paint and the selected OpenSky probe were not reached. Original FAIL remains FAIL,not an OpenSky consumer result.",
+    "not_executed": 18,
+    "restoration": "Exact original config,bounded75 world,complete source and canonical EXE unchanged.",
+    "existing_observation": "Parse existing RequiredPresentationWitness JSON before adding instrumentation. Final ring has zero missing/unknown/light-unready sections and two publication-unready sections (3,4,1),(-2,3,6). Both are Flat,physical_field_required=false,field_light=0,with drawable predecessors and repeated actual CPU-job dark_mesh_rejected terminals. Mesh generations advance while old publications remain. Correlated relight capture stop5/fifo107 is evidence,not an independently proved root cause."
+  },
+  "finite_steps": [
+    {"id":"D0","action":"Save immutable failed run and independently read34 PASS/one startup FAIL/18 unexecuted,existing final structured blockers/job histories,exact restoration and producer->queue->owner->install->consumer source map. Do not retry native as a diagnosis or enumerate OS/disk objects."},
+    {"id":"D1","action":"Reproduce through actual CPU capture/worker/install with a real drawable predecessor,current Flat geometry and an uncomputed light field. Observe original current-input proof,job owner and exact rejection branch. Distinguish stale-geometry dark rejection from current-candidate dark commit. Baseline failure must match an actual install/publication barrier;no fake service,publication handle or fixture-set classification."},
+    {"id":"D2","action":"Only after a matching baseline,correct the evidenced profile/current-input decision. Preserve all identity,incarnation,geometry,halo,catalog,active-owner and desired-revision floors. Full uncomputed light retains its existing predecessor until real settlement. Do not accept stale Flat input or disable the first-paint barrier."},
+    {"id":"D3","action":"Run the finite four-case regression below plus affected original async4 controls at ordinary restored Release. Examine related synchronous decision using its actual original path;resolve an actual dependency rather than adding an untested blanket dark bypass. Any source effect on accepted cohorts must be explicit,not inferred from unchanged counts."},
+    {"id":"D4","action":"Build canonical Release with provenance only after a production correction. Freeze a new original53 source attempt with dependency dispositions for previous34,failed35 and remaining18. Preserve all old artifacts;no automatic retries,no timeout relaxation,no full audit restart. Final C02 eight/83 and full C01-C06/B03 aggregate follow original gates."}
+  ],
+  "regression_membership": [
+    {"id":"F1","profile":"flat","path":"actual async CPU current remesh","gate":"Real drawable predecessor plus current geometry,field0:actual current publication completes with exact input/owner joins;source old behavior observed before fix."},
+    {"id":"F2","profile":"full","path":"actual async CPU uncomputed-to-computed remesh","gate":"Uncomputed candidate cannot replace the retained predecessor;real calculated/current field then publishes through existing consumer."},
+    {"id":"F3","profile":"flat","path":"actual async CPU stale input","gate":"Escaped old geometry/input result cannot qualify current publication;retained predecessor survives and exact current successor completes."},
+    {"id":"F4","profile":"flat","path":"actual synchronous current remesh counterpart","gate":"Same intended Flat current-input semantics through original synchronous delivery/consumer;no generic exemption of stale input or Full settlement."}
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "unit_build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "unit_route": "Extend the existing actual-world writer/native fixture CLI with the four fixed F1-F4 selectors;register exact selector/command and fresh artifact paths before invoking it.",
+    "canonical": "python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+    "native": "Original S4_02_A05_N14_M04_B03_C06_NATIVE53_CURRENT_CONTRACT_2026_12_05.json command/profile/components/strict-no-relocation and exact75/config restoration."
+  },
+  "timeouts_seconds": {"unit_build_or_process":1200,"physical_fixture":10,"canonical_build":2400,"native_process":220,"native_wrapper":1200},
+  "artifacts": "Fresh build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-first-paint-flat-regression-r1;source map,existing log snapshots,exact F1-F4 CLI registration,original baseline FAIL,controlled ordinary Release outcomes,source restoration/dependency dispositions and subsequent native attempt.",
+  "hypothesis_limit": "After two failed explanations,update the actual producer->queue->owner->install->consumer map before another change. Never make repeated native reruns the acceptance method.",
+  "preserved": "No parent completion. B03 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Accepted unit74/1283 actual,original1290 logical+4 additional sites,G01 Full physical proof,native4/strict160/legacy1803/371 retained subject to real dependency effects. B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits retained. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents."
+}

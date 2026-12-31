@@ -1,0 +1,57 @@
+{
+  "head": "c2653edb92fc9d1503cdff294b9190ad0b4f2b56",
+  "path": "S4.02/A05/N14/M06/K04.5",
+  "cases": [
+    "Bind current deferred member and actual AIR/sample vector bounds with six M03 guards and world/frame/lease serial. Reject generic, retired, missing, expired and unsupported contexts.",
+    "Read exact selected target id and through-frame by actual coordinate. Check same-frame renewal, expiry, recreation, prior epoch and invalid index.",
+    "Verify real out-of-band AIR and geometry sample transfer, overlap, suspension, explicit empty request and final removal, allocation-free reads. Preserve retirement policy.",
+    "Require six original M03 groups, affected 17 Release routes, lifecycle, canonical build and source projections. K04.6 whole union remains open."
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target async_relight_lifecycle_test world_owned_storage_test --parallel 8",
+    "ctest -C Release -R ^async_relight_lifecycle_test$",
+    "async_relight_lifecycle_test.exe --retry-pressure / --retry-retirement / --capture-domain",
+    "routes=[('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts": [
+    1200,
+    20,
+    1200,
+    2400
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-leases-r1",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "sha256": "3cfe92425a547f0b590b30c9b58921546e0c09b9fc8e1630d7f086ca5e70e20a",
+      "bytes": 405596
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\WorldStreaming.h",
+      "sha256": "0ccf4bfdfed70e208d6da7681c30009baf8168284f5e7ca31a2bea245dad766f",
+      "bytes": 18451
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkRenderDemand.cpp",
+      "sha256": "b68f7e30a9d6b44e1bcfb0bf5f873211bc707fa5e0c1239dee9e2adc8bee202d",
+      "bytes": 57204
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRetrySampleSource.h",
+      "sha256": "004498287b5e90098fa358a196db57a50e4581f225bf7fd42f7a40694a8e7b06",
+      "bytes": 2264
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "ad1564a2ad441b061b83ac9e94a2aa9f752845fbed5d78a3f256599e9b779a7e",
+      "bytes": 679927
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRetrySampleSourceFixture.h",
+      "sha256": "f99eebc2c5c9050cfe00291fbe0a907b8ce84a4827d2d11aa56a959d3ff1644e",
+      "bytes": 23547
+    }
+  ]
+}

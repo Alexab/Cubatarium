@@ -1,0 +1,81 @@
+{
+  "status": "REGISTERED_BEFORE_PRODUCTION_UNION_BINDING",
+  "head": "2e9a966612c8c811f1f718827962e9bea8f4ed58",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.h",
+      "bytes": 17453,
+      "sha256": "e1b8c0463d109ee38bf56a2f59edf44e2b15e83b56f027baf3c7b9ae8ea68b82"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 401347,
+      "sha256": "353c80908371c295072a5a385879251757c77fae707735eb75b7fc3f79815c83"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\World\\Streaming\\CooperativeTerrainHandoffSource.h",
+      "bytes": 4107,
+      "sha256": "25faffc81e7a477e02b930c6cf9f3310216e7baa53a6340246fe2e41b0d2417d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.h",
+      "bytes": 16330,
+      "sha256": "a7dd187c63b3adea505dd5a19ab61466bf130b311f84f2457070d2f53ed0716c"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 165993,
+      "sha256": "29388de70bd7d7a7259b9d8b0b26a1ab61dd3d20040febe0f7072410f5763c61"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\Test\\CooperativeTerrainInputSourceFixture.h",
+      "bytes": 15255,
+      "sha256": "f3b96d3b9f47660ca32a98b909bf0c95726743a38297f829243f5bd66933e968"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 53115,
+      "sha256": "9fc7bcf3a0166ea3fb9ebec0ad5f438da4c01439aeb95a9dd884d5adb220e37c"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\Test\\TerrainUnionFixture.h",
+      "bytes": 19784,
+      "sha256": "6f67d8045449cd5c7b463e082d88ac83cd12ee93a5ebb24a220df7cb02ea94d7"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-registration-r1\\preimages\\src\\World\\Chunks\\TerrainCreationSource.h",
+      "bytes": 8676,
+      "sha256": "ec0a2cad55cc061ba85b6630519c36ca4682db7f9c3105335fb16447fcb25096"
+    }
+  ],
+  "candidate_receipt": "docs/streaming/S4_02_M06_K02_CREATOR_C08_TERRAIN_UNION_CANDIDATE_2026_12_12.json",
+  "expression": "Unchanged accepted checked R+H+E+G+Qs+Qc,strictly below UINT64_MAX;no absent source becomes zero.",
+  "cases": {
+    "B01": "Production snapshot equals independently collected six actual operands at every existing public/direct/Preparing/retarget/scheduler/IO/legacy/spatial geometry/AIR witness. Preserve allocator-lock AIR callback restriction.",
+    "B02": "Strict world/manager weak clock/frame/operation/grid/current input revision and bank revision/lease/environment association;all meaningful forged or missing required components reject.",
+    "B03": "Actual manager mutation/clear,streaming frame and operation transitions invalidate old snapshot;actual sources restore positive;explicit inactive empty and missing service.",
+    "B04": "Actual physical worker ready and escaped finalized outputs across reset with old populator/pool retired;live original bank counted until last owner release. Empty bank proved by actual worker source,not a missing-input fallback.",
+    "B05": "Missing planned Preparing source/current registry mismatch/expired manager and root clock/checked sum and component overflow/foreign world reject. Restore exact sources for positive.",
+    "B06": "Eight passive production queries/currentness allocate0,run no producer extent computation,retain owners and data. Borrowed source value priced;owned World/BlockWorld/Session/Manager/record layouts unchanged.",
+    "B07": "Frozen Windows Release new source+packet controls and17 existing candidate/regression routes;canonical Release;independent original producer/writer/queue/admission/consumer projection and full source/receipt proof.",
+    "B08": "Receipt->four authority docs->commit->postcommit witness. Full Terrain acceptance only to exact proven scope;T07 five-source actual join/T08 C08 and all other K/M/N/P/A/V/S work remain open."
+  },
+  "implementation": [
+    "One borrowed TerrainAdmittedUnionSource containing original handoff,real manager admitted source,pending grid,and scheduler/cooperative physical summaries;no persistent owner/queue/record fields.",
+    "WorldStreaming getter assembles actual sources and verifies binding/currentness;currentness uses original source validators without recursively reading whole union.",
+    "Cooperative admitted-bank accessor uses actual world registry/catalog+mutable input environment and original live bank;does not require a retired populator for finalized escaped results.",
+    "Complete/Components checks same world,manager clock/frame/operation,grid input revision,actual physical root/bank revision/leases and registry environment. Currentness separately verifies live owners."
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --terrain-union-source <fresh>/union.json",
+    "world_owned_storage_test.exe --terrain-union-protocol <fresh>/protocol.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "unit_process": 1200,
+    "desktop": 2400
+  }
+}

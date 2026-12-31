@@ -1,13 +1,13 @@
 #include "World/Collision/WorldCollision.h"
 #include "Blocks/BlockRegistry.h"
-#include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
-#include "Render/Primitives/Cube.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Collision/VoxelDdaTraversal.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
-#include "World/Environment/WorldEnvironment.h"
+#include "World/Interaction/InteractionReach.h"
+#include "World/Math/BlockOverlapRange.h"
+#include "World/Math/CollisionVolume.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/PhysicsTelemetry.h"
@@ -35,8 +35,7 @@ bool CheckAabbCollisionWithTouchingTolerance(const glm::vec3 &center,
   // margin so standing on a block does not count as penetrating it.
   const glm::vec3 tolerant_half = glm::max(
       half_extents - glm::vec3(kAabbTouchingTolerance), glm::vec3(0.0f));
-  return UCube::CheckAabbCollision(center, tolerant_half, other_center,
-                                   other_half_extents);
+  return AabbOverlap(center, tolerant_half, other_center, other_half_extents);
 }
 
 int SubchunkBitIndex(glm::ivec3 local)
@@ -374,9 +373,9 @@ float DistanceToStepRiser(const glm::vec3 &eyePos, const glm::ivec3 &stepCell,
 
 } // namespace
 
-UWorldCollision::UWorldCollision(UBlockWorld &blockWorld,
-                                 UWorldEnvironment *environment)
-    : BlockWorld(blockWorld), Environment(environment)
+UWorldCollision::UWorldCollision(
+    UBlockWorld &blockWorld, const IUCreatureCollisionQuery *creatureQuery)
+    : BlockWorld(blockWorld), CreatureQuery(creatureQuery)
 {
 }
 
@@ -513,6 +512,46 @@ bool UWorldCollision::CheckBlockCollisionVolume(
     }
   }
   return false;
+}
+
+std::optional<bool> UWorldCollision::QueryKnownBlockCollisionVolume(
+    const CollisionVolume &vol) const
+{
+  if (!BlockRegistry)
+  {
+    return std::nullopt;
+  }
+  // The occupancy broadphase treats unloaded sections as empty. Restoration
+  // needs positive knowledge of every intersecting cell, so do not use it.
+  const glm::ivec3 minCell = WorldPosToBlock(vol.center - vol.halfExtents);
+  const glm::ivec3 maxCell = WorldPosToBlock(vol.center + vol.halfExtents);
+  bool unknown = false;
+  for (int x = minCell.x; x <= maxCell.x; ++x)
+  {
+    for (int y = minCell.y; y <= maxCell.y; ++y)
+    {
+      for (int z = minCell.z; z <= maxCell.z; ++z)
+      {
+        const glm::ivec3 cell(x, y, z);
+        if (!CheckAabbCollisionWithTouchingTolerance(
+                vol.center, vol.halfExtents, BlockCenter(cell),
+                glm::vec3(0.5f)))
+        {
+          continue;
+        }
+        const auto block = BlockWorld.QueryBlock(cell);
+        if (block.IsUnloaded())
+        {
+          unknown = true;
+        }
+        else if (BlockRegistry->BlocksMovement(block.id))
+        {
+          return true;
+        }
+      }
+    }
+  }
+  return unknown ? std::nullopt : std::optional<bool>(false);
 }
 
 bool UWorldCollision::MayContainSolid(const CollisionVolume &vol) const
@@ -671,22 +710,16 @@ uint64_t UWorldCollision::QueryChunkOccupancyMask(glm::ivec3 chunk_coord) const
 bool UWorldCollision::CheckCreatureCollisionVolume(
     const CollisionVolume &vol, CreatureId skipCreatureId) const
 {
-#if defined(CUTUM_PHYSICS_LIGHT_REGISTRY)
-  (void)vol;
-  (void)skipCreatureId;
-  return false;
-#else
-  if (!Environment)
+  if (!CreatureQuery)
   {
     return false;
   }
   if (RiderMountId != 0 && RiderMountId != skipCreatureId)
   {
-    return Environment->AnyCreatureVolumeOverlapsExcluding(vol, skipCreatureId,
-                                                           RiderMountId);
+    return CreatureQuery->AnyCreatureVolumeOverlapsExcluding(
+        vol, skipCreatureId, RiderMountId);
   }
-  return Environment->CheckCreatureCollisionVolume(vol, skipCreatureId);
-#endif
+  return CreatureQuery->CheckCreatureCollisionVolume(vol, skipCreatureId);
 }
 
 bool UWorldCollision::CheckCollisionVolume(const CollisionVolume &vol,
@@ -786,7 +819,7 @@ bool UWorldCollision::DepenetrateCreatureBodyXZ(glm::vec3 &bodyOrigin,
                                                 const glm::vec3 &sizeBlocks,
                                                 CreatureId skipCreatureId) const
 {
-  if (!EntityCollisionEnabled || !Environment)
+  if (!EntityCollisionEnabled || !CreatureQuery)
   {
     return true;
   }
@@ -796,25 +829,16 @@ bool UWorldCollision::DepenetrateCreatureBodyXZ(glm::vec3 &bodyOrigin,
     return true;
   }
 
-  const std::vector<CreatureNeighborView> neighbors =
-      Environment->QueryCreatureNeighborsOverlappingVolume(self,
-                                                           skipCreatureId);
+  std::vector<CreatureCollisionBox> overlapping;
+  CreatureQuery->QueryOverlappingNonPlayerCreatureVolumes(
+      self, skipCreatureId, RiderMountId, overlapping);
   glm::vec3 push_sum(0.0f);
   int hits = 0;
-  for (const CreatureNeighborView &neighbor : neighbors)
+  for (const CreatureCollisionBox &other : overlapping)
   {
-    if (neighbor.Id == RiderMountId)
-    {
-      continue;
-    }
-    const UCreature *other = Environment->GetCreature(neighbor.Id);
-    if (!other || other->IsPlayerCharacter())
-    {
-      continue;
-    }
-    const CollisionVolume other_vol = other->GetCollisionVolume();
-    if (!UCube::CheckAabbCollision(self.center, self.halfExtents,
-                                   other_vol.center, other_vol.halfExtents))
+    const CollisionVolume &other_vol = other.Volume;
+    if (!AabbOverlap(self.center, self.halfExtents, other_vol.center,
+                     other_vol.halfExtents))
     {
       continue;
     }
@@ -832,7 +856,7 @@ bool UWorldCollision::DepenetrateCreatureBodyXZ(glm::vec3 &bodyOrigin,
     if (dist < 1e-4f)
     {
       const float ang =
-          static_cast<float>((skipCreatureId * 17 + neighbor.Id * 31) % 628) /
+          static_cast<float>((skipCreatureId * 17 + other.Id * 31) % 628) /
           100.0f;
       delta = glm::vec3(std::cos(ang), 0.0f, std::sin(ang));
       dist = 1.0f;
@@ -1005,7 +1029,8 @@ UWorldCollision::ProbeStepUp(const glm::vec3 &eyePos, const glm::vec3 &horiz,
   glm::ivec3 stepCell(0);
   if (!FindSteppableLedge(
           *this, BlockWorld, *BlockRegistry, eyePos, dir, cap,
-          Environment ? Environment->GetControlledCreatureId() : 0, stepCell))
+          CreatureQuery ? CreatureQuery->GetControlledCreatureId() : 0,
+          stepCell))
   {
     return probe;
   }
@@ -1042,7 +1067,8 @@ bool UWorldCollision::GetStepUpLanding(const glm::vec3 &eyePos,
   const glm::vec3 dir = horizFlat / horizLen;
   if (!FindSteppableLedge(
           *this, BlockWorld, *BlockRegistry, eyePos, dir, cap,
-          Environment ? Environment->GetControlledCreatureId() : 0, stepCell))
+          CreatureQuery ? CreatureQuery->GetControlledCreatureId() : 0,
+          stepCell))
   {
     return false;
   }
@@ -1099,9 +1125,7 @@ bool UWorldCollision::IsPlaceableForSolidBlock(glm::ivec3 pos) const
 
 bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
                                       const glm::vec3 &eye,
-                                      const glm::vec3 &front,
-                                      const PlayerCapsule &cap,
-                                      float max_distance) const
+                                      const PlayerCapsule &cap) const
 {
   if (!IsPlaceableForSolidBlock(place_pos))
   {
@@ -1113,22 +1137,15 @@ bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
     return false;
   }
 
-  const glm::ivec3 feet_block =
-      WorldPosToBlock(glm::vec3(eye.x, cap.feetY(eye) + 0.01f, eye.z));
-  const int xz_radius = place_pos.y <= feet_block.y
-                            ? std::max(4, static_cast<int>(max_distance))
-                            : 1;
-  const bool placing_into_pit =
-      place_pos.y <= feet_block.y &&
-      std::abs(place_pos.x - feet_block.x) <= xz_radius &&
-      std::abs(place_pos.z - feet_block.z) <= xz_radius;
-
-  if (!placing_into_pit)
+  // A block never goes into the player's own body, including the cells
+  // below the feet: there used to be a "pit" bypass that skipped this check
+  // (and the distance gate) and let a block land in the player's legs.
+  // Touching is fine (strict AABB overlap), so pillar-jumping still works.
   {
     const CollisionVolume vol = CollisionVolumeFromEye(eye, cap);
     const glm::vec3 blockCenter = BlockCenter(place_pos);
     const glm::vec3 blockHalf(0.5f);
-    if (UCube::CheckAabbCollision(vol.center, vol.halfExtents, blockCenter,
+    if (AabbOverlap(vol.center, vol.halfExtents, blockCenter,
                                   blockHalf))
     {
       return false;
@@ -1136,15 +1153,15 @@ bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
   }
 
   // Creatures are solid: a block may touch one but not overlap its body. The
-  // controlled (player) creature is covered by the capsule rules above.
-  if (Environment)
+  // controlled (player) creature is covered by the capsule rule above.
+  if (CreatureQuery)
   {
     constexpr float kTouchEpsilon = 0.02f;
     CollisionVolume block_vol;
     block_vol.center = BlockCenter(place_pos);
     block_vol.halfExtents = glm::vec3(0.5f - kTouchEpsilon);
-    if (Environment->CheckCreatureCollisionVolume(
-            block_vol, Environment->GetControlledCreatureId()))
+    if (CreatureQuery->CheckCreatureCollisionVolume(
+            block_vol, CreatureQuery->GetControlledCreatureId()))
     {
       return false;
     }
@@ -1155,20 +1172,26 @@ bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
 
 BlockPlacementResolve UWorldCollision::ResolveBlockPlacement(
     const glm::vec3 &eye, const glm::vec3 &front, const PlayerCapsule &cap,
-    float max_distance) const
+    float reach) const
 {
-  return ResolveBlockPlacement(eye, front, cap, max_distance, eye);
+  return ResolveBlockPlacement(eye, front, cap, reach, eye);
 }
 
 BlockPlacementResolve UWorldCollision::ResolveBlockPlacement(
     const glm::vec3 &ray_origin, const glm::vec3 &front, const PlayerCapsule &cap,
-    float max_distance, const glm::vec3 &player_eye) const
+    float reach, const glm::vec3 &player_eye) const
 {
   BlockPlacementResolve result;
   if (!BlockRegistry)
   {
     return result;
   }
+  const float front_len = glm::length(front);
+  if (!(front_len > 1.0e-6f))
+  {
+    return result;
+  }
+  const glm::vec3 dir = front / front_len;
 
   constexpr float kRaycastDistance = 128.0f;
 
@@ -1176,36 +1199,36 @@ BlockPlacementResolve UWorldCollision::ResolveBlockPlacement(
   // placement anchor keeps passing through them so aiming at grass still
   // places against the ground below/behind.
   const auto break_ray = RaycastSolidBlocks(BlockWorld, *BlockRegistry,
-                                            ray_origin, front, kRaycastDistance,
+                                            ray_origin, dir, kRaycastDistance,
                                             BlockRaycastTargetMode::Pointable);
   const auto hit = RaycastSolidBlocks(BlockWorld, *BlockRegistry, ray_origin,
-                                      front, kRaycastDistance);
+                                      dir, kRaycastDistance);
   if (!hit && !break_ray)
   {
     return result;
   }
 
+  // The raw hit is reported unclamped (flight-sim bot, block inspector); the
+  // in-reach flag is what player input and the outline act on.
   result.break_hit = break_ray;
+  if (break_ray)
+  {
+    result.break_in_reach = InteractionReach::IsPointInReach(
+        player_eye, ray_origin + dir * break_ray->distance, reach);
+  }
   if (!hit)
+  {
+    return result;
+  }
+  if (!InteractionReach::IsPointInReach(player_eye,
+                                        ray_origin + dir * hit->distance, reach))
   {
     return result;
   }
 
   const glm::ivec3 place_pos =
       hit->blockPos + InferPlacementNormal(*hit, ray_origin);
-  const glm::ivec3 feet_block = WorldPosToBlock(
-      glm::vec3(player_eye.x, cap.feetY(player_eye) + 0.01f, player_eye.z));
-  const int pit_xz_radius = std::max(4, static_cast<int>(max_distance));
-  const bool pit_placement =
-      place_pos.y <= feet_block.y &&
-      std::abs(place_pos.x - feet_block.x) <= pit_xz_radius &&
-      std::abs(place_pos.z - feet_block.z) <= pit_xz_radius;
-  if (!pit_placement && hit->distance > max_distance)
-  {
-    return result;
-  }
-
-  if (CanPlaceClassic(place_pos, player_eye, front, cap, max_distance))
+  if (CanPlaceClassic(place_pos, player_eye, cap))
   {
     result.place_block_pos = place_pos;
   }
@@ -1225,51 +1248,6 @@ UWorldCollision::FindNearestFreeCubePosition(const glm::vec3 &position,
     return std::nullopt;
   }
   return BlockCenter(*resolved.place_block_pos);
-}
-
-bool UWorldCollision::CheckRayIntersection(
-    const glm::vec3 &position, const glm::vec3 &front,
-    std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-        &distance_map) const
-{
-  distance_map.clear();
-  if (!BlockRegistry)
-  {
-    return false;
-  }
-  const auto hit =
-      RaycastSolidBlocks(BlockWorld, *BlockRegistry, position, front, 128.0f,
-                         BlockRaycastTargetMode::Pointable);
-  if (!hit)
-  {
-    return false;
-  }
-  const glm::vec3 hitCenter = BlockCenter(hit->blockPos);
-  distance_map[hit->distance] =
-      std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>(
-          0, glm::vec3(hit->faceNormal), hitCenter, 0, 0);
-  return true;
-}
-
-bool UWorldCollision::CheckRayIntersection(const glm::vec3 &position,
-                                           const glm::vec3 &front,
-                                           glm::vec3 &intersection,
-                                           float &distance, size_t &cube_index,
-                                           int &cube_side,
-                                           size_t &object_index) const
-{
-  std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-      distance_map;
-  const bool result = CheckRayIntersection(position, front, distance_map);
-  if (result)
-  {
-    cube_side = std::get<0>(distance_map.begin()->second);
-    intersection = std::get<2>(distance_map.begin()->second);
-    distance = distance_map.begin()->first;
-    cube_index = 0;
-    object_index = 0;
-  }
-  return result;
 }
 
 FluidColumnSurface UWorldCollision::FindFluidColumnSurfaceAt(int bx, int bz,
@@ -1292,15 +1270,7 @@ UWorldCollision::FindFluidColumnSurfaceEye(const glm::vec3 &eye) const
   {
     return FluidColumnSurface{};
   }
-  const int bx = WorldCoordToBlockIndex(eye.x);
-  const int bz = WorldCoordToBlockIndex(eye.z);
-  const int by = WorldCoordToBlockIndex(eye.y);
-  // Eye query uses the deep scan window: the camera can sit in an underwater
-  // cave far below the ocean surface (beyond the slice-builder window) and
-  // must still classify as submerged for underwater fog.
-  return ::cutum::FindFluidColumnSurfaceAt(
-      BlockWorld, *BlockRegistry, bx, bz, by,
-      FluidSurfaceScanTuning::EyeScanUp, FluidSurfaceScanTuning::EyeScanDown);
+  return ::cutum::FindFluidColumnSurfaceForEye(BlockWorld, *BlockRegistry, eye);
 }
 
 SampledFluidState
@@ -1314,17 +1284,15 @@ UWorldCollision::SampleFluidPhysicsVolume(const CollisionVolume &vol) const
   std::unordered_map<BlockId, int> fluidWeights;
   const glm::vec3 center = vol.center;
   const glm::vec3 half = vol.halfExtents;
-  const glm::ivec3 blockCenterCell = WorldPosToBlock(center);
-  const int radius =
-      static_cast<int>(std::ceil(std::max({half.x, half.y, half.z})));
+  const BlockOverlapRange range = BlocksTouchingBox(center, half);
   const glm::vec3 blockHalf(0.5f);
-  for (int dx = -radius; dx <= radius; ++dx)
+  for (int x = range.min.x; x <= range.max.x; ++x)
   {
-    for (int dy = -radius; dy <= radius; ++dy)
+    for (int y = range.min.y; y <= range.max.y; ++y)
     {
-      for (int dz = -radius; dz <= radius; ++dz)
+      for (int z = range.min.z; z <= range.max.z; ++z)
       {
-        const glm::ivec3 blockPos = blockCenterCell + glm::ivec3(dx, dy, dz);
+        const glm::ivec3 blockPos(x, y, z);
         const BlockId id = BlockWorld.GetBlock(blockPos);
         const bool waterlogged =
             BlockRegistry->IsFluidPermeable(id) &&
@@ -1347,7 +1315,8 @@ UWorldCollision::SampleFluidPhysicsVolume(const CollisionVolume &vol) const
         {
           continue;
         }
-        const auto &mov = BlockRegistry->Physics(physicsId).Movement;
+        const BlockMovementPhysics mov =
+            BlockRegistry->Physics(physicsId).Movement;
         state.inFluid = true;
         fluidWeights[physicsId] += 1;
         state.DragHorizontal =

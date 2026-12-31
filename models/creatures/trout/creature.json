@@ -10,8 +10,8 @@
     "sort_order": 70,
     "natural_spawnable": true,
     "spawn_weight": 1.5,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 5,
+    "spawn_group_max": 8,
     "spawn_biomes": [
       "ocean",
       "beach"
@@ -39,11 +39,19 @@
   "habitat": "aquatic",
   "locomotion_archetype": "aquatic",
   "locomotion": {
+    "neutral_buoyancy": true,
     "can_fly": false,
     "can_crouch": false,
     "can_jump": false,
     "jump_height": 1.0,
     "walk_speed": 2.5
+  },
+  "ecology": {
+    "wariness": 3.0,
+    "group_max": 10
+  },
+  "vitals": {
+    "max_health": 12
   },
   "behavior": "wander",
   "behavior_params": {
@@ -158,7 +166,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.7058823529411765,
         0.47058823529411764,
@@ -171,7 +179,7 @@
     "texture": "diffuse",
     "texture_size": [
       64,
-      32
+      64
     ],
     "animation_profile": "aquatic"
   }

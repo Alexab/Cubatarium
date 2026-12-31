@@ -1,0 +1,43 @@
+{
+  "status": "PASS_FLUID_WORKER_FIXTURE_ONLY_DESKTOP_NOT_OBSERVED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_FLUID_OWNER_2026_12_13.json",
+    "sha256": "fffbed3b1355285997967a262f4a4bbe63b47041fcd788556bdf1ea58e22583f",
+    "bytes": 1104
+  },
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\MeshPublishContractTest.cpp",
+    "sha256": "d5b0dcce08f23c1703824bc65833569a551491934aabb07ac90fbd6ff4924f83",
+    "bytes": 20162
+  },
+  "worker": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Fluids\\FluidColumnSummary.h",
+    "sha256": "6d01decc679588af87328cfff6e3f3d6e2998bd4c3ec6b7962a2c9d689dc225c",
+    "bytes": 14645
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-fluid-owner-r1\\build.log",
+      "sha256": "20075b0cc7e69f1f83851fc7d0ab138e686b22b2e909b0771fdb9ed6a0894787",
+      "bytes": 228
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-fluid-owner-r1\\ordinary.log",
+      "sha256": "1bb8c1848e91e8b18249f90cfa52fe6882edd49c90acb6387436a3f33e7fb382",
+      "bytes": 7746
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-fluid-owner-r1\\registered.log",
+      "sha256": "0695b160716f33d1516f633d23cb92a416ca842ea843beb7ed084f22131fb253",
+      "bytes": 12786
+    }
+  ],
+  "runs_per_case": 20,
+  "completed_cycles": 80,
+  "registered_cycles": 40,
+  "registered_stack_reserved_bytes": 1048576,
+  "after_join": 0,
+  "scope": "Real worker in Release test. No inference of desktop activation or additive backing. W261 phase counts remain unchanged. Caller fallback was insufficient to demonstrate worker completion.",
+  "next_action": "S4.02 A09 qualify SkyField async and optional watchdog/profiler scopes, detached visual temporary owners and phase overlaps. Preserve W55-W57 unsupported runtime backing and W58 FAIL. No W81. S6.05 V01 separately preserve opposing face conflicts, field/geometry and motion gaps, V12 numbers and exits.",
+  "A09_complete": false
+}

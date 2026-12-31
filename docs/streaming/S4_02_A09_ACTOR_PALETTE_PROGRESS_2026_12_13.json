@@ -1,0 +1,97 @@
+{
+  "status": "PASS_SCOPED_GLTF_PALETTE_REPLACEMENT_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_PALETTE_2026_12_13.json",
+    "sha256": "36bb2142aabde0bb581bdeaf9a3622e3b4a34a412216452ca1a2e2d46d641878",
+    "bytes": 1941
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-palette-r1\\build.log",
+      "sha256": "458964486f20165acf8511f80b898dd00f59c0e5a751bef35bc12fcf08e85aaf",
+      "bytes": 495
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-palette-r1\\desktop.log",
+      "sha256": "bb7f08f682e7a073413383fb86b0f314a8dcc770f10b1cd3f0faff457b9b5c8a",
+      "bytes": 17989
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-palette-r1\\release-provenance.json",
+      "sha256": "df67adfeb0fe414b610e35129dc12b140dbf29e716478671099725c091ffefcb",
+      "bytes": 364265
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-palette-r1\\test.log",
+      "sha256": "36a8057364b5e157928c0ba74709df69e305a618a16ef78f6edb2a68ad2de541",
+      "bytes": 4720
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualGltf.cpp",
+      "sha256": "baf19c2b45ad311869913c12204fa807f30ddd1cf72bd50c582f7f62f811a4f1",
+      "bytes": 13435
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfBonePalette.cpp",
+      "sha256": "d0fe235abeec47ef3440b0979c1fc8af29e2cbc96e38cb06f2341db53d27b9aa",
+      "bytes": 6621
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfBonePalette.h",
+      "sha256": "d32529f6b48fdb0b24b1e430a770f808424d59f649816585b11d86b4d37804e0",
+      "bytes": 2336
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\GltfPaletteStorage.h",
+      "sha256": "97b1b228472c8a587c13748674fe595ecba100221d01f8e69b1e7bbb79c1f67d",
+      "bytes": 1035
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureGltfClipTest.cpp",
+      "sha256": "3d3b8af773ff7fc9d53b5cc7f21a9f8558f6df673707c29323ba67c559f33e28",
+      "bytes": 17254
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\OrdinaryNewObservation.h",
+      "sha256": "d332c78d1c70032dd1e9d40f1032bdf1171f99001d7caea4cc18abd5b17f92a6",
+      "bytes": 3660
+    }
+  ],
+  "columns": [
+    "joints",
+    "cold",
+    "two_predecessors",
+    "refusals"
+  ],
+  "rows": [
+    [
+      1,
+      362,
+      570,
+      7
+    ],
+    [
+      63,
+      12406,
+      20550,
+      7
+    ],
+    [
+      64,
+      12638,
+      20988,
+      7
+    ],
+    [
+      96,
+      18814,
+      31260,
+      7
+    ]
+  ],
+  "scope": "MSVC Release immutable rig per generation, nodes=joints+1. Two scratch matrices and readiness per node, one coallocated vector control and matrix backing per distinct pose. Queue backing warmed independently. Injected failures at all five cold allocations and both replacement sites, retry in fixture. Cold and predecessor peak measured at ordinary new boundary. Reuse after clear. No whole UpdatePose recovery, reload, native frame or global maximum claim.",
+  "next_action": "S4.02 A09: join current and preceding palette identities at world/queue ownership boundaries using VisualAssetCensus and ActorStorageCensus, including content reload. No double-count of scratch or per-primitive aliases. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

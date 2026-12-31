@@ -1,0 +1,236 @@
+{
+  "schema": "s6.02.projection-carriers-differential-scoped-observation.v1",
+  "status": "OBSERVED_DIFFERENTIAL_NO_FIX_STRICT_SCREEN_FAIL",
+  "root_accepted_as_observation": true,
+  "package": "S6.02",
+  "package_status": "OPEN",
+  "completed": 35,
+  "total": 42,
+  "new_packages_closed": 0,
+  "full_goal_complete": false,
+  "actual": {
+    "canonical_release": {
+      "head": "fbbf3ac7d0b7482186be86451e5c02400a046c9e",
+      "source_sha256": "8e7ad33826f51154cf6f5034fd8c868c715fc9c366d1971b4fbf1079b5ed0a51",
+      "exe_sha256": "cbeb41d79e35e31f29acb8255957d0711465b7cee2651298f1f36212eb285bfd",
+      "provenance": {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/release-provenance-r1.json",
+        "size_bytes": 325531,
+        "sha256": "ef71f9127d2869078d1c917c574fc3576fa97671a92fa47c4b0298b73ab5acf5"
+      },
+      "executable": {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/verified-Cubatarium-r1.exe",
+        "size_bytes": 21006336,
+        "sha256": "cbeb41d79e35e31f29acb8255957d0711465b7cee2651298f1f36212eb285bfd"
+      },
+      "build_log": {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/desktop-release-build-r1.log",
+        "size_bytes": 16105,
+        "sha256": "8fbd65b2f34ace3eef59a7a20cb2565a6da926f0aabf92618ff5d9d95f5f12b2"
+      }
+    },
+    "independent_differential": {
+      "path": "build/desktop-msvc/s6-wet-projection-v3-r1/native-v3-independent-r1.json",
+      "size_bytes": 3856,
+      "sha256": "8cfd45d8313fed44db0a8df64907fb555a11161ed31963d54f7439b7194ad24a"
+    },
+    "source_freeze": {
+      "path": "build/desktop-msvc/s6-wet-projection-v3-r1/projection-source-freeze-r1.json",
+      "size_bytes": 324155,
+      "sha256": "a2c13a96f857e90aceae028c89652056b137d686d5613e53bf9a931be9f86836"
+    },
+    "native_terminal": {
+      "path": "build/desktop-msvc/s6-wet-projection-v3-r1/native-execution-r1.json",
+      "size_bytes": 4016,
+      "sha256": "eed05ba0fe5b034f17dcce5a3fa706c15b34c893cf7cb472b5a1f8ab0c2b83b1"
+    },
+    "original_geometry_bitwise_reproduced": true,
+    "raw0_to80_differences": [],
+    "original_strict_screen_gate": "FAIL",
+    "original_current_exact_residual": [
+      -0.010184251460071765,
+      -0.003119488962533525,
+      -5.542287999362748e-07
+    ],
+    "auxiliary_eye_relative": {
+      "gates": {
+        "depth": "PASS",
+        "screen_px": "FAIL"
+      },
+      "residual": [
+        -0.010184251460071765,
+        -0.003119488962533525,
+        -5.542287999362748e-07
+      ],
+      "shader_recorded_offset": [
+        -3.9998769760131836,
+        -1.6199989318847656,
+        1.000093936920166
+      ],
+      "shader_recorded_world": [
+        18.0001220703125,
+        -43.5,
+        52.00009536743164
+      ]
+    },
+    "auxiliary_source_basis": {
+      "actual_minus_ideal_weights": [
+        -9.159314388051953e-06,
+        4.6117400170908596e-07,
+        8.698140386370623e-06
+      ],
+      "actual_weight_sum_minus_1": 0.0,
+      "actual_weights": [
+        0.5499905943870544,
+        0.29375171661376953,
+        0.15625768899917603
+      ],
+      "gates": {
+        "depth": "PASS",
+        "screen_px": "FAIL"
+      },
+      "ideal_weights_using_same_vs_clips": [
+        0.5499997537014425,
+        0.2937512554397678,
+        0.15624899085878965
+      ],
+      "raw_weights_world_without_renormalization": [
+        18.000123023986816,
+        -43.5,
+        52.000094056129456
+      ],
+      "residual": [
+        -0.010099687540922275,
+        -0.0031564834109125816,
+        -5.601307012501452e-07
+      ]
+    },
+    "unchanged_strict_optical_gates": {
+      "depth": 1e-06,
+      "rgb": 2,
+      "world_varying_projection_pixels": 0.01
+    },
+    "unchanged_opaque_rgb_reference": {
+      "actual": [
+        148,
+        93,
+        75
+      ],
+      "gate": "PASS",
+      "residual": [
+        0.3939308848302403,
+        0.3224544497261803,
+        0.4203644021905717
+      ],
+      "source": [
+        147.60606911516976,
+        92.67754555027382,
+        74.57963559780943
+      ]
+    },
+    "actual_process": {
+      "pid": 1424,
+      "app_exit": 0,
+      "driver_exit": 1,
+      "hang_killed": false,
+      "frames": 161,
+      "relocations": 0,
+      "rider_assignments": 0,
+      "normal_shutdown": "PASS",
+      "restoration": "RESTORED",
+      "legacy_gates": {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/native-west-first-r1/legacy-gates.json",
+        "size_bytes": 40267,
+        "sha256": "8652be5a17cd64a762760b9ce30cca2727e2f97cc0257ad5fa9ec1297b25e7ca"
+      },
+      "app_report": {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/native-west-first-r1/flight_sim_report.json",
+        "size_bytes": 2233,
+        "sha256": "38f9ab31dd3b600e11835bd9c8159220281621f7369d7c70d8227916874811a0"
+      },
+      "shutdown": {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/native-west-first-r1/desktop-normal-shutdown.json",
+        "size_bytes": 1598188,
+        "sha256": "c3edb6ea823d22199816d1b701d3a73755dde0e4987f41dd5efbe763bb4299f0"
+      },
+      "restoration_receipt": {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/native-west-first-r1/fixture-restoration.json",
+        "size_bytes": 884,
+        "sha256": "c0811a74a8f7e3e2beaf3c1e4d2ada4df8de7f46a5cb5e5203518db06024df1e"
+      }
+    },
+    "source_checkpoint": [
+      {
+        "path": "shaders/fshader_greedy.glsl",
+        "sha256": "5d06fa0ae5e429a1a32f0db093524b7e156901b21ad1323cb71812dc94fb7556",
+        "git_commit": "fbbf3ac7d0b7482186be86451e5c02400a046c9e",
+        "git_blob_sha256": "45df44013ade72c11b81399f733a60066894dc9846a22b557c3a2eab26268af7",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "shaders/vshader_greedy.glsl",
+        "sha256": "c94d0a0220fd94d7f32a4b7d18e1a7d10d1dd412cb3a6148914fecd23df99cc9",
+        "git_commit": "fbbf3ac7d0b7482186be86451e5c02400a046c9e",
+        "git_blob_sha256": "b09ae6641493075e0794d17419c8289efa565b8ea0989c771a018b9b86935682",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/ShaderManager.cpp",
+        "sha256": "0844a149d89b6a2f66843e9c58d27a62aa3481ce9213090ef8aa8619550f0e36",
+        "git_commit": "fbbf3ac7d0b7482186be86451e5c02400a046c9e",
+        "git_blob_sha256": "4dacd81451ba65e95118dfc880f43df355c716a1f77df11c0d95d70de693e8b1",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/WestWetPacketObservation.h",
+        "sha256": "718d5658b11ec09712669bce7840015cac9aa48eb3f9ab86a26a3df9e7bbd93a",
+        "git_commit": "fbbf3ac7d0b7482186be86451e5c02400a046c9e",
+        "git_blob_sha256": "16f7c66b705326145dc3fbcc50514cf942dfd4dcf1b4537ca13dfc5d70cbc978",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      }
+    ],
+    "archived_source": [
+      {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/checkpoint-r1/historical-source/shaders/fshader_greedy.glsl",
+        "size_bytes": 43304,
+        "sha256": "5d06fa0ae5e429a1a32f0db093524b7e156901b21ad1323cb71812dc94fb7556"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/checkpoint-r1/historical-source/shaders/vshader_greedy.glsl",
+        "size_bytes": 2383,
+        "sha256": "c94d0a0220fd94d7f32a4b7d18e1a7d10d1dd412cb3a6148914fecd23df99cc9"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/checkpoint-r1/historical-source/src/Render/Engine/ShaderManager.cpp",
+        "size_bytes": 16329,
+        "sha256": "0844a149d89b6a2f66843e9c58d27a62aa3481ce9213090ef8aa8619550f0e36"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-projection-v3-r1/checkpoint-r1/historical-source/src/Render/Engine/WestWetPacketObservation.h",
+        "size_bytes": 46692,
+        "sha256": "718d5658b11ec09712669bce7840015cac9aa48eb3f9ab86a26a3df9e7bbd93a"
+      }
+    ],
+    "production_fix_applied": false,
+    "production_acceptance": "NONE",
+    "scope": "One existing same-fixture/pixel/profile V3 diagnostic differential. Both auxiliary screen FAILs and original strict FAIL are retained. The unchanged opaque RGB check is not full wet/transparency/fog/air-pocket acceptance. No resolver, backend/performance matrix or whole-process memory acceptance."
+  },
+  "prior_checkpoint": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/mutable-stock-checkpoint-r1/post-commit-verification-r1.json",
+    "size_bytes": 714,
+    "sha256": "4c34a77dd717d72152871edfaac9681de71ee7048e4c46db717428ed02880b1c"
+  },
+  "next_action": "35/42 complete. Preserve V3 as a completed negative differential: exact original geometry and raw0..80 reproduced, both auxiliary carriers still fail the original0.01px gate; no production resolver has been applied or accepted. Continue the existing bounded S6.02 source/production resolver prerequisite without relaxing0.01px/1e-6depth/2RGB, changing scene/profile or treating opaque RGB as the full wet/transparency/fog reference. S4.02 remains open: preserve the supported current retained M certificate and continue its same-lock prospective prior handoff, whole-operation/all-nine source composition and default-owner obligations. C05/C06/E12,W81,numerical usefulness,S6.03 live controls,S6.04 D03-D07, S6.05-S6.07 and the full original S0-S6 matrices remain open. No package closes in this checkpoint."
+}

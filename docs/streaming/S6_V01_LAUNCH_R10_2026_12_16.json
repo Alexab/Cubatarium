@@ -1,0 +1,61 @@
+{
+  "base": "2e5c91fff174863a5e239e0c6fd962a0874527ac",
+  "r9": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R9_RESULT_2026_12_16.json",
+    "sha256": "8ec7ac223daa5bae3a97f83612e878c88a900d4c0edab8a0f0797f547526c164",
+    "bytes": 37804
+  },
+  "r3": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R3_RESULT_2026_12_16.json",
+    "sha256": "0358e6e7074b518d581621ab8bc6d97aa6752e1fbe2a114cfdbe8b5c08d8cd59",
+    "bytes": 1709
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "sha256": "97dd6c743ed3e2a0505c6c7e10968a6fc63b205a3f090d353f0bf265e8acaf04",
+      "bytes": 32933
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuSkylightColumnSeed.h",
+      "sha256": "1736ce207baa0fc1716da9c517b494704e11423c30c200785290f073d12f638f",
+      "bytes": 3048
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Blocks\\BlockDefinition.h",
+      "sha256": "3479c9f0eb6d74b5d74680ba00e98f0dc199296adbbd783338d9ab052c5f8c79",
+      "bytes": 3296
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Lighting\\BoundSectionLightCapture.h",
+      "sha256": "e2d13b20b7a859f4572e9d39c4c4ba894dcb6ae0d857be8f47c97409205fecf0",
+      "bytes": 1808
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+      "sha256": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+      "bytes": 50142
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_optics_wet.py",
+      "sha256": "b2c21f34ac53efe9e4635fe06af0e4c73dac9f1ed7bf161656bae5011e6917df",
+      "bytes": 10621
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_fixtures.py",
+      "sha256": "3a85470fd152bbd59289ce7a5b298fcf45b03f73656e19cf0881ecd88389c47b",
+      "bytes": 21267
+    }
+  ],
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_handoff_light.py"
+  ],
+  "timeout_seconds": 300,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r10\\light.json",
+  "gates": [
+    "Independent proof from R9 W261 prepared-world digest and overlays. Compute authored floor cell from ray. Bound light propagation by six-neighbor radius 15, sky ceiling, opaque stone, water, no emitters. Positive controls nearby emission, open shaft and boundary light.",
+    "Join all 1166 center hits and ON exact depth fragments to world/frame, geometry/field and sample. Do not infer OFF shader consumption. Derive separate Full pre-fog diagnostic using authored materials and noon ambient. Preserve RGB 63/84/144 failure, epochs zero, 955 pixels and all R8 gaps. No matrix or visual acceptance."
+  ]
+}

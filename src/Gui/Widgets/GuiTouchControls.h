@@ -14,12 +14,15 @@ class UGuiWidget;
 class UGuiRenderer;
 struct GuiTheme;
 
+enum class PlayerItemAction;
+
 struct TouchIsoControlCallbacks
 {
   std::function<bool()> IsActive;
   std::function<void(int)> SnapYaw;
   std::function<void(float)> Zoom;
   std::function<void()> CycleView;
+  std::function<void(PlayerItemAction)> ItemAction;
 };
 
 class UGuiTouchControls
@@ -41,11 +44,12 @@ public:
   void ReleaseAllCaptures();
   bool HitTestTopRightReserved(int x, int y) const;
   GuiRect GetTopRightReservedRect() const;
-  void RenderOverlay(class UGuiRenderer &renderer);
+  void RenderOverlay(class IUGuiRenderer &renderer);
   ~UGuiTouchControls();
 
 private:
   bool IsoControlsEnabled() const;
+  void ResyncActiveJoystick();
 
   const GuiTheme *Theme{nullptr};
   UTouchInputBridge *Bridge{nullptr};
@@ -68,6 +72,9 @@ private:
   UGuiWidget *IsoZoomInButton{nullptr};
   UGuiWidget *IsoZoomOutButton{nullptr};
   UGuiWidget *IsoCycleViewButton{nullptr};
+  UGuiWidget *GrabButton{nullptr};
+  UGuiWidget *ThrowButton{nullptr};
+  UGuiWidget *DropButton{nullptr};
   float UiScale{1.f};
   int LastLayoutWidth{-1};
   int LastLayoutHeight{-1};

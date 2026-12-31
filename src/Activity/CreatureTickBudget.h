@@ -11,7 +11,7 @@
 namespace cutum
 {
 
-/// Round-robin over creatures for AI ticks under frame stress. The director
+/// Round-robin over creatures for AI ticks. The director
 /// used to tick 1-2 behavior agents per stress tick, each running every
 /// creature of its behavior: all melee mobs could go several ticks without a
 /// brain update while every wanderer ran. Now each stress tick runs a slice
@@ -38,38 +38,77 @@ public:
   std::vector<std::pair<Id, float>> Select(const std::vector<Id> &sortedIds,
                                            float dt, size_t budget)
   {
+    return Select(sortedIds, dt, budget, [](Id) { return 1; });
+  }
+
+  /// `strideOf(id)`: the creature is due on every n-th tick only; one that is
+  /// not due takes no place in the slice.
+  template <typename StrideOf>
+  std::vector<std::pair<Id, float>> Select(const std::vector<Id> &sortedIds,
+                                           float dt, size_t budget,
+                                           StrideOf strideOf)
+  {
     std::vector<std::pair<Id, float>> out;
+    for (const Id id : sortedIds)
+    {
+      Owed &owed = Pending[id];
+      owed.sec += dt;
+      ++owed.ticks;
+    }
     if (sortedIds.empty() || budget == 0)
     {
       return out;
     }
-    for (const Id id : sortedIds)
-    {
-      Pending[id] += dt;
-    }
     size_t start = static_cast<size_t>(
         std::upper_bound(sortedIds.begin(), sortedIds.end(), LastTicked) -
         sortedIds.begin());
-    const size_t n = std::min(budget, sortedIds.size());
-    out.reserve(n);
-    for (size_t i = 0; i < n; ++i)
+    out.reserve(std::min(budget, sortedIds.size()));
+    for (size_t i = 0; i < sortedIds.size() && out.size() < budget; ++i)
     {
       const Id id = sortedIds[(start + i) % sortedIds.size()];
-      float &pending = Pending[id];
-      out.emplace_back(id, std::min(pending, kMaxCreatureDt));
-      pending = 0.0f;
+      Owed &owed = Pending[id];
+      if (owed.ticks < strideOf(id))
+      {
+        continue;
+      }
+      out.emplace_back(id, std::min(owed.sec, kMaxCreatureDt));
+      owed = Owed{};
       LastTicked = id;
     }
     return out;
   }
 
-  /// Everyone was ticked (normal tick): nothing is owed.
-  void Reset() { Pending.clear(); }
+  /// The time limit stopped the slice after `done` creatures: the rest keep
+  /// what they are owed and go first next time.
+  void ReturnUnticked(const std::vector<std::pair<Id, float>> &slice,
+                      size_t done)
+  {
+    if (done >= slice.size())
+    {
+      return;
+    }
+    for (size_t i = done; i < slice.size(); ++i)
+    {
+      Owed &owed = Pending[slice[i].first];
+      owed.sec += slice[i].second;
+      owed.ticks = kAlwaysDue;
+    }
+    // Resume right before the first one left out.
+    LastTicked = slice[done].first - 1;
+  }
+
   void Remove(Id id) { Pending.erase(id); }
 
 private:
+  struct Owed
+  {
+    float sec{0.f};
+    int ticks{0};
+  };
+  static constexpr int kAlwaysDue = 1 << 20;
+
   Id LastTicked{0};
-  std::unordered_map<Id, float> Pending;
+  std::unordered_map<Id, Owed> Pending;
 };
 
 } // namespace cutum

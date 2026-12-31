@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Core/FrameDeadline.h"
 #include "World/Chunks/ChunkStreamer.h"
 
@@ -8,16 +9,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -50,9 +42,9 @@ int main()
   Expect(StreamerLoadLoopShouldBreak(dl.Exhausted(), 0, 8, 0.0, 8.0, 16.0),
          "Exhausted maps to load-loop break (Ensure not called)");
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " test(s) failed\n";
+    std::cerr << Expect.failures << " test(s) failed\n";
     return 1;
   }
   std::cout << "StreamerDeadlinePolicyTest: PASS\n";

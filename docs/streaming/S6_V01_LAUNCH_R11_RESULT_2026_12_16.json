@@ -1,0 +1,237 @@
+{
+  "status": "PASS_MATERIAL_INPUTS_ONLY_R9_FAIL_RETAINED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R11_2026_12_16.json",
+    "sha256": "618c6f16f222f5cd63ac8a6fa1ca821687e34056b85cb5be3c6c8820aad31089",
+    "bytes": 2554
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_material.py",
+      "sha256": "d9f4d442afd18004a1fa7e88cf1ef736805c8ad1fb000b2b9d4d1c7d52c78bc4",
+      "bytes": 5017
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_optics_material.py",
+      "sha256": "a70db9f4567f4451c7139a5d573a6ecc85b7ab5f2f731af9234bbba9541cbcf5",
+      "bytes": 3500
+    }
+  ],
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r11\\material.json",
+    "sha256": "0725e95584c6e6346ce4ba869467bea229e23bfe363ea39618c409e852b7c8fd",
+    "bytes": 4624
+  },
+  "results": {
+    "inputs": {
+      "transparent_layers": {
+        "colors": {
+          "transparency_floor": [
+            180,
+            96,
+            48,
+            255
+          ],
+          "transparency_near": [
+            232,
+            24,
+            96,
+            64
+          ],
+          "transparency_far": [
+            16,
+            144,
+            240,
+            128
+          ],
+          "transparency_clear": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "faces": {
+          "stone": [
+            "transparency_floor",
+            "transparency_floor",
+            "transparency_floor",
+            "transparency_floor",
+            "transparency_floor",
+            "transparency_floor"
+          ],
+          "glowstone": [
+            "transparency_clear",
+            "transparency_far",
+            "transparency_clear",
+            "transparency_clear",
+            "transparency_near",
+            "transparency_clear"
+          ]
+        },
+        "hashes": {
+          "textures/blocks/transparency_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da",
+          "textures/blocks/transparency_near.png": "75d1b89d4a9b9996faac9e5c0ce08303067d06986f6178ad5e7969de53e5e237",
+          "textures/blocks/transparency_far.png": "61c5260e1230344e03d059839ff32771e6bc52ee235e9beeb6330a041942baaf",
+          "textures/blocks/transparency_clear.png": "232c2eac760eae604f9dd43352c0b272396b7cfaf220081b54583b6d0cbc2320"
+        }
+      },
+      "wet_near": {
+        "colors": {
+          "wet_near_floor": [
+            180,
+            96,
+            48,
+            255
+          ]
+        },
+        "faces": {
+          "stone": [
+            "wet_near_floor",
+            "wet_near_floor",
+            "wet_near_floor",
+            "wet_near_floor",
+            "wet_near_floor",
+            "wet_near_floor"
+          ]
+        },
+        "hashes": {
+          "textures/blocks/wet_near_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da"
+        }
+      },
+      "wet_far": {
+        "colors": {
+          "wet_far_floor": [
+            180,
+            96,
+            48,
+            255
+          ]
+        },
+        "faces": {
+          "stone": [
+            "wet_far_floor",
+            "wet_far_floor",
+            "wet_far_floor",
+            "wet_far_floor",
+            "wet_far_floor",
+            "wet_far_floor"
+          ]
+        },
+        "hashes": {
+          "textures/blocks/wet_far_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da"
+        }
+      },
+      "wet_native_handoff": {
+        "colors": {
+          "wet_handoff_floor": [
+            180,
+            96,
+            48,
+            255
+          ]
+        },
+        "faces": {
+          "stone": [
+            "wet_handoff_floor",
+            "wet_handoff_floor",
+            "wet_handoff_floor",
+            "wet_handoff_floor",
+            "wet_handoff_floor",
+            "wet_handoff_floor"
+          ]
+        },
+        "hashes": {
+          "textures/blocks/wet_handoff_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da"
+        }
+      },
+      "air_pocket": {
+        "colors": {
+          "air_pocket_rgb_floor": [
+            180,
+            96,
+            48,
+            255
+          ]
+        },
+        "faces": {
+          "stone": [
+            "air_pocket_rgb_floor",
+            "air_pocket_rgb_floor",
+            "air_pocket_rgb_floor",
+            "air_pocket_rgb_floor",
+            "air_pocket_rgb_floor",
+            "air_pocket_rgb_floor"
+          ]
+        },
+        "hashes": {
+          "textures/blocks/air_pocket_rgb_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da"
+        }
+      }
+    },
+    "results": {
+      "ON": {
+        "frames": 559,
+        "centers": 558,
+        "unmatched": [
+          15
+        ],
+        "full_endpoints": [
+          [
+            22.319999903440475,
+            62.303999948501584,
+            133.1519999742508
+          ],
+          [
+            22.330701522725025,
+            62.41672366548134,
+            133.4249422105751
+          ]
+        ],
+        "final_and_pretransparent_counts": {
+          "(22, 62, 133)": 1116
+        }
+      },
+      "OFF": {
+        "frames": 609,
+        "centers": 608,
+        "unmatched": [
+          15
+        ],
+        "full_endpoints": [
+          [
+            22.319999903440475,
+            62.303999948501584,
+            133.1519999742508
+          ],
+          [
+            22.330701522725025,
+            62.41672366548134,
+            133.4249422105751
+          ]
+        ],
+        "final_and_pretransparent_counts": {
+          "(22, 62, 133)": 1216
+        }
+      }
+    }
+  },
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r11\\test0.log",
+      "sha256": "d4961c6d00f1720b90ec869ada8e11d4bf0f44357b7a263851c246d53c645f01",
+      "bytes": 1277
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r11\\test1.log",
+      "sha256": "a4034aba2706633b3f1d5d2a5c0d328e869ea0e8b0d5cc6b0f15ea357f0b7542",
+      "bytes": 90
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r11\\test2.log",
+      "sha256": "b7d473149c5f08990b17a15168af4ba65bdb857af32f1325d81adf477d171464",
+      "bytes": 521
+    }
+  ],
+  "scope": "Replay only. Original 63/84/144 R9 FAIL retained. Epoch 15 absent at center in each phase. Full model agrees within existing tolerance. No OFF shader proof, image acceptance or package closure."
+}

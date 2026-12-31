@@ -1,5 +1,6 @@
 #pragma once
 
+#include "App/Settings/UiSettings.h"
 #include "Gui/Core/GuiTypes.h"
 #include "Gui/Layout/GuiLayout.h"
 #include "WorldGen/Core/ProceduralSettings.h"
@@ -13,6 +14,7 @@ namespace cutum
 {
 
 struct GuiTheme;
+class UGuiButton;
 class UGuiPanel;
 class UGuiLabel;
 class UGuiTextInput;
@@ -21,33 +23,66 @@ class UGuiListView;
 class UGuiTabBar;
 class UGuiSliderField;
 
-/// World generation settings form with two tabs: "Basic" (generator, preset,
-/// seed and the handful of options most players change) and "Advanced"
-/// (everything else). Ranged values use a slider + numeric box + Reset button;
-/// Reset restores the default of the current generator and preset.
+/// World generation settings form split across a compact General section
+/// (generator, preset, seed, core feature toggles) and a sectioned Worldgen
+/// customization page (terrain/density, biomes, caves/ravines/fluids, engine).
 class UWorldGenSettingsForm
 {
 public:
-  explicit UWorldGenSettingsForm(const GuiTheme *theme);
+  explicit UWorldGenSettingsForm(const GuiTheme *theme,
+                                 UiLanguage language = UiLanguage::English);
 
+  void SetLanguage(UiLanguage language) { Language = language; }
   void SetSettings(const ProceduralSettings &settings);
   void SetHintText(const std::string &text);
   void SetForNewWorldDefaults();
   void SetOnLayoutChanged(std::function<void()> handler);
-  /// The host window owns the Basic/Advanced tab bar: the form creates none
-  /// (call before BuildInto) and follows SetActiveTab().
+  /// The host window owns the tab bar: the form creates none (call before
+  /// BuildInto) and follows SetActiveTab().
   void UseExternalTabs() { ExternalTabs = true; }
   void SetActiveTab(int tab);
   ProceduralSettings ReadSettings() const;
 
   void BuildInto(UGuiPanel &panel);
+  void BuildSplitInto(UGuiPanel &basicPanel, UGuiPanel &advancedPanel);
   int MeasureGridHeight(const GuiRect &area, const GuiGridSpec &spec) const;
   void LayoutGrid(const GuiRect &area, const GuiGridSpec &spec) const;
+  int MeasureBasicGridHeight(const GuiRect &area, const GuiGridSpec &spec) const;
+  void LayoutBasicGrid(const GuiRect &area, const GuiGridSpec &spec) const;
+  int MeasureAdvancedGridHeight(const GuiRect &area,
+                                const GuiGridSpec &spec) const;
+  void LayoutAdvancedGrid(const GuiRect &area, const GuiGridSpec &spec) const;
+
+  const std::function<void()> &GetOnLayoutChanged() const
+  {
+    return OnLayoutChanged;
+  }
+  bool IsResetPresetButton(const UGuiButton *button) const
+  {
+    return button && button == ResetPresetButton;
+  }
+  bool IsCaveStyleList(const UGuiListView *list) const
+  {
+    return list && list == CaveStyleList;
+  }
+  bool IsOwnedCallbackList(const UGuiListView *list) const
+  {
+    return list && (list == GeneratorList || list == PresetList ||
+                    list == WorldGenPackList || list == TerrainBackendList);
+  }
+  bool IsTerrainQualityHintCheckbox(const UGuiCheckbox *box) const
+  {
+    return box && (box == UnifiedHeightFieldBox || box == AnalyticValleysBox ||
+                   box == MudflowErosionBox || box == DensityRefineParityBox);
+  }
 
 private:
-  void AddWidgetsTo(UGuiPanel &panel);
+  const char *Tr(const char *label) const;
+  void AddBasicWidgetsTo(UGuiPanel &panel);
+  void AddAdvancedWidgetsTo(UGuiPanel &panel);
   void OnGeneratorSelected(int index);
   void OnPresetSelected(int index);
+  void ResetAllToPreset();
   void OnTerrainBackendSelected(int index);
   void OnWorldGenPackSelected(int index);
   void OnTabChanged(int tab);
@@ -57,6 +92,7 @@ private:
   void ConfigureRangesAndDefaults();
 
   UGuiLabel *AddLabel(UGuiPanel &panel, const std::string &text);
+  UGuiLabel *AddSectionLabel(UGuiPanel &panel, const std::string &text);
   UGuiSliderField *AddSlider(UGuiPanel &panel, const std::string &label,
                              UGuiLabel *&labelOut, float min, float max,
                              float step, int decimals);
@@ -64,8 +100,10 @@ private:
                             std::function<void(bool)> onChanged);
 
   const GuiTheme *Theme;
+  UiLanguage Language{UiLanguage::English};
   ProceduralSettings FormSettings;
   bool Built{false};
+  bool SplitPages{false};
   bool ForNewWorldScreen{false};
   bool SeedBlank{false};
   bool ExternalTabs{false};
@@ -74,6 +112,11 @@ private:
 
   UGuiTabBar *TabBar{nullptr};
   UGuiLabel *HintLabel{nullptr};
+  UGuiButton *ResetPresetButton{nullptr};
+  UGuiLabel *TerrainSectionLabel{nullptr};
+  UGuiLabel *BiomesSectionLabel{nullptr};
+  UGuiLabel *CavesFluidsSectionLabel{nullptr};
+  UGuiLabel *EngineSectionLabel{nullptr};
   UGuiLabel *GeneratorCaption{nullptr};
   UGuiLabel *GeneratorDescLabel{nullptr};
   UGuiLabel *PresetLabel{nullptr};
@@ -154,7 +197,9 @@ private:
   UGuiCheckbox *DensityRefineParityBox{nullptr};
   UGuiLabel *TerrainQualityHintLabel{nullptr};
 
-  std::vector<GuiGridItem> BuildGridItems() const;
+  std::vector<GuiGridItem> BuildGridItems(const GuiGridSpec &spec) const;
+  std::vector<GuiGridItem> BuildBasicGridItems(const GuiGridSpec &spec) const;
+  std::vector<GuiGridItem> BuildAdvancedGridItems(const GuiGridSpec &spec) const;
   void WireTerrainQualityHint(UGuiCheckbox &box, const char *description);
 };
 

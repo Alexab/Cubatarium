@@ -1,0 +1,257 @@
+{
+  "status": "PASS_A10_ATLAS_LIMITS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ATLAS_LIMITS_2026_12_15.json",
+    "sha256": "f96b79679547052a0ef60bc8858f819668724fccfb479ea49df2465aa2889fc7",
+    "bytes": 2983
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+      "sha256": "8f7be13dd2a78d659ecd67d495ebcddb342f95d1abe6626bea9d4e7c88137cfe",
+      "bytes": 198160
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TexturePublicationDriverTest.cpp",
+      "sha256": "0ede3ec2cd6be15ede8c2a34aa6705f147767add6817b33f7c777b24eceb0737",
+      "bytes": 57818
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Textures\\TextureCube.cpp",
+      "sha256": "57415458571fc66322b76cb2e1957e43252b92cd508f30e2e96ebf5ffb970d76",
+      "bytes": 38963
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\TexturePublicationSourceEnvelope.h",
+      "sha256": "974584b143023f53d83cf42a08e2dd446eeacd5affe7003da73c58c34ae9295b",
+      "bytes": 5569
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\0.log",
+      "sha256": "06442cbf04ead9df1210fa0d27964e36d725399e3c6509c6d60e313b2fce5645",
+      "bytes": 409
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\4.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\5.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\6.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\7.log",
+      "sha256": "84a00527ef890aedb168754637cf5dfa1a518a4b989ec2bb8194a416965d3843",
+      "bytes": 762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\atlas-limits-1.json",
+      "sha256": "22fc62d2c1ba1df610adddf02656aad54c011c4500a59b1f42ceb2d34ca108e7",
+      "bytes": 3978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\atlas-limits-2.json",
+      "sha256": "22fc62d2c1ba1df610adddf02656aad54c011c4500a59b1f42ceb2d34ca108e7",
+      "bytes": 3978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\mixed-window-1.json",
+      "sha256": "0677e6c43f018da8ff2b501ef0936bef19c8d59670980bbde0fa8532bd85cbe0",
+      "bytes": 1066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\mixed-window-2.json",
+      "sha256": "0677e6c43f018da8ff2b501ef0936bef19c8d59670980bbde0fa8532bd85cbe0",
+      "bytes": 1066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\late-in-place-1.json",
+      "sha256": "4d9859af2d79023dfd93e349a2ec2c40f89f42125219a483b40dade486dbe446",
+      "bytes": 1163
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-atlas-limits-r1\\late-in-place-2.json",
+      "sha256": "4d9859af2d79023dfd93e349a2ec2c40f89f42125219a483b40dade486dbe446",
+      "bytes": 1163
+    }
+  ],
+  "cases": [
+    {
+      "after_destruction": 0,
+      "clean": true,
+      "committed": 44832,
+      "empty_owner": 224,
+      "exact": true,
+      "failed_peak": 35806,
+      "failed_window": 44928,
+      "gl_retired": true,
+      "initial": 6528,
+      "ordinary_at_upload": 35806,
+      "overflow_rejected": true,
+      "pass": true,
+      "reject_transfer": true,
+      "restored": true,
+      "retry_peak": 35806,
+      "retry_window": 44928,
+      "reuse_side": 16,
+      "rollback": 6336,
+      "rollback_requests": 1,
+      "rollback_upper": 122880,
+      "scratch": 24576,
+      "scratch_requests": 1,
+      "upper": 314294
+    },
+    {
+      "after_destruction": 0,
+      "clean": true,
+      "committed": 44832,
+      "empty_owner": 224,
+      "exact": true,
+      "failed_peak": 35806,
+      "failed_window": 44928,
+      "gl_retired": true,
+      "initial": 6528,
+      "ordinary_at_upload": 35806,
+      "overflow_rejected": true,
+      "pass": true,
+      "reject_transfer": false,
+      "restored": true,
+      "retry_peak": 35806,
+      "retry_window": 44928,
+      "reuse_side": 16,
+      "rollback": 6336,
+      "rollback_requests": 1,
+      "rollback_upper": 122880,
+      "scratch": 24576,
+      "scratch_requests": 1,
+      "upper": 314294
+    },
+    {
+      "after_destruction": 0,
+      "clean": true,
+      "committed": 40224,
+      "empty_owner": 224,
+      "exact": true,
+      "failed_peak": 31159,
+      "failed_window": 40320,
+      "gl_retired": true,
+      "initial": 1920,
+      "ordinary_at_upload": 31159,
+      "overflow_rejected": true,
+      "pass": true,
+      "reject_transfer": true,
+      "restored": true,
+      "retry_peak": 31159,
+      "retry_window": 40320,
+      "reuse_side": 8,
+      "rollback": 1728,
+      "rollback_requests": 1,
+      "rollback_upper": 122880,
+      "scratch": 24576,
+      "scratch_requests": 1,
+      "upper": 314294
+    },
+    {
+      "after_destruction": 0,
+      "clean": true,
+      "committed": 40224,
+      "empty_owner": 224,
+      "exact": true,
+      "failed_peak": 31159,
+      "failed_window": 40320,
+      "gl_retired": true,
+      "initial": 1920,
+      "ordinary_at_upload": 31159,
+      "overflow_rejected": true,
+      "pass": true,
+      "reject_transfer": false,
+      "restored": true,
+      "retry_peak": 31159,
+      "retry_window": 40320,
+      "reuse_side": 8,
+      "rollback": 1728,
+      "rollback_requests": 1,
+      "rollback_upper": 122880,
+      "scratch": 24576,
+      "scratch_requests": 1,
+      "upper": 314294
+    },
+    {
+      "after_destruction": 0,
+      "clean": true,
+      "committed": 167712,
+      "empty_owner": 224,
+      "exact": true,
+      "failed_peak": 158686,
+      "failed_window": 167808,
+      "gl_retired": true,
+      "initial": 55680,
+      "ordinary_at_upload": 158686,
+      "overflow_rejected": true,
+      "pass": true,
+      "reject_transfer": true,
+      "restored": true,
+      "retry_peak": 158686,
+      "retry_window": 167808,
+      "reuse_side": 48,
+      "rollback": 55488,
+      "rollback_requests": 1,
+      "rollback_upper": 491520,
+      "scratch": 98304,
+      "scratch_requests": 1,
+      "upper": 756662
+    },
+    {
+      "after_destruction": 0,
+      "clean": true,
+      "committed": 167712,
+      "empty_owner": 224,
+      "exact": true,
+      "failed_peak": 158686,
+      "failed_window": 167808,
+      "gl_retired": true,
+      "initial": 55680,
+      "ordinary_at_upload": 158686,
+      "overflow_rejected": true,
+      "pass": true,
+      "reject_transfer": false,
+      "restored": true,
+      "retry_peak": 158686,
+      "retry_window": 167808,
+      "reuse_side": 48,
+      "rollback": 55488,
+      "rollback_requests": 1,
+      "rollback_upper": 491520,
+      "scratch": 98304,
+      "scratch_requests": 1,
+      "upper": 756662
+    }
+  ],
+  "scope": "Desktop Release. For each admitted row R=4*W*H with positive checked signed dimensions bounded by GL_MAX_TEXTURE_SIZE and vector capacity. One scratch max(R) plus checked sum of R for matching reusable names, at most rows*max(R), plus 39 per allocation >=4096 on pinned ABI. Both allocated before mutation. GL logical staging equals previous stores plus new non-reused names. No extrapolation to physical GPU or process memory. GLES parity remains S6.",
+  "next_action": "S4.02 A10 next W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "A10_complete": false
+}

@@ -1,0 +1,392 @@
+{
+  "status": "MEASURED_ACTUAL_CALLBACK_CENSUS_ADMISSION9_NOT_PUBLICATION",
+  "tested_head": "7a5f11679d8cb64666905f761b5e9bc72c71ce03",
+  "source_sha256": "b4eab33a490123a7f44861cf24831b1edea7dc7b684851c9cf1f230bd1588c94",
+  "rows": [
+    {
+      "index": 9,
+      "after_debt": {
+        "column_debt": 63,
+        "data_preserved": true,
+        "demand_debt": 0,
+        "publication": 0,
+        "queue": 0,
+        "queue_owns_input": false,
+        "set": 0
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    },
+    {
+      "index": 10,
+      "after_debt": {
+        "column_debt": 63,
+        "data_preserved": true,
+        "demand_debt": 63,
+        "publication": 0,
+        "queue": 1,
+        "queue_owns_input": true,
+        "set": 1
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    },
+    {
+      "index": 11,
+      "after_debt": {
+        "column_debt": 63,
+        "data_preserved": true,
+        "demand_debt": 63,
+        "publication": 0,
+        "queue": 1,
+        "queue_owns_input": true,
+        "set": 1
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    },
+    {
+      "index": 12,
+      "after_debt": {
+        "column_debt": 0,
+        "data_preserved": true,
+        "demand_debt": 0,
+        "publication": 0,
+        "queue": 0,
+        "queue_owns_input": false,
+        "set": 0
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    },
+    {
+      "index": 13,
+      "after_debt": {
+        "column_debt": 1,
+        "data_preserved": true,
+        "demand_debt": 0,
+        "publication": 0,
+        "queue": 0,
+        "queue_owns_input": false,
+        "set": 0
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    },
+    {
+      "index": 20,
+      "after_debt": {
+        "column_debt": 0,
+        "data_preserved": true,
+        "demand_debt": 0,
+        "publication": 0,
+        "queue": 0,
+        "queue_owns_input": false,
+        "set": 0
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    },
+    {
+      "index": 21,
+      "after_debt": {
+        "column_debt": 0,
+        "data_preserved": true,
+        "demand_debt": 1,
+        "publication": 0,
+        "queue": 1,
+        "queue_owns_input": true,
+        "set": 1
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    },
+    {
+      "index": 28,
+      "after_debt": {
+        "column_debt": 0,
+        "data_preserved": true,
+        "demand_debt": 0,
+        "publication": 0,
+        "queue": 0,
+        "queue_owns_input": false,
+        "set": 0
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    },
+    {
+      "index": 29,
+      "after_debt": {
+        "column_debt": 0,
+        "data_preserved": true,
+        "demand_debt": 1,
+        "publication": 0,
+        "queue": 1,
+        "queue_owns_input": true,
+        "set": 1
+      },
+      "unfinished": {
+        "admitted": 0,
+        "capture": false,
+        "census": 0,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      }
+    }
+  ],
+  "refs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\9\\outcome.json",
+      "sha256": "65c7df1f7602ba5ae02ecebe92b9eb3641f2f50343adf0d3b1a2f7da4b0ef4e2",
+      "bytes": 1300
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\9\\raw.json",
+      "sha256": "60792a7177b3bfdb3f3c46c3341e3f2281637a52e18bd7cfd223e9b2a4c559a1",
+      "bytes": 2106
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\9\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\9\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\10\\outcome.json",
+      "sha256": "b82ebb69f2cc631f3f4601884b11c22cdff4040c8e596b6b74ae19cf88200393",
+      "bytes": 1306
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\10\\raw.json",
+      "sha256": "de2b0a1cd8fef93310504fa42b6b21f9ad984c6e5d0838a508f60dd13c86cc3a",
+      "bytes": 2117
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\10\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\10\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\11\\outcome.json",
+      "sha256": "45fa4d0bb2461dd0d92d380051e85077af3ee9e18b41d58afd8bd2cad08f784a",
+      "bytes": 1304
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\11\\raw.json",
+      "sha256": "cc9509915c6701c837eeb0f4fdc3ae97241858aa15bf1f8cee0400a306abff1e",
+      "bytes": 2117
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\11\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\11\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\12\\outcome.json",
+      "sha256": "8b3a1e7e8624e4f642325f1c09069de28e7f7f8ac96f5c600910686707293dfa",
+      "bytes": 1306
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\12\\raw.json",
+      "sha256": "65c32b44624d48ca7fe0510f8d6ae9192974db4917356259e66c2522f8812b51",
+      "bytes": 2066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\12\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\12\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\13\\outcome.json",
+      "sha256": "a21eb714ecd6efeae677538485e131b31112b96ae94a6fae8dea4b6fd754b6cb",
+      "bytes": 1306
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\13\\raw.json",
+      "sha256": "ffdefcbb96abf71d294e90392f8f73107561b7d7a48a2349abf416acf9bb2d1d",
+      "bytes": 2104
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\13\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\13\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\20\\outcome.json",
+      "sha256": "d069fffa43679c4f14435084abbdc88e1a64edf8a723146f200b2aca7ca895ed",
+      "bytes": 1306
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\20\\raw.json",
+      "sha256": "f732015ad6d428710e51b318ad4563a56552a9a5b28efe464737597f2482f2a0",
+      "bytes": 2066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\20\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\20\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\21\\outcome.json",
+      "sha256": "b2fe7c9684258d4b1b0a5ce5390ea4971318aac7d23d5b4fd1f9f2c5cd4a663c",
+      "bytes": 1305
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\21\\raw.json",
+      "sha256": "10f516d9181a24f8393ae40c05af30b2ae85719497fd1bdf30b8e72362cd8a28",
+      "bytes": 2103
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\21\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\21\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\28\\outcome.json",
+      "sha256": "2a298ec4d7523716b112f74581086bf1848657234d5969c60a2b0a88eb5861dd",
+      "bytes": 1306
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\28\\raw.json",
+      "sha256": "f5cb13df7ce2430c0c4ceb04086160a8cf9886c7d54d0b0a181154ae8a70e963",
+      "bytes": 2066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\28\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\28\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\29\\outcome.json",
+      "sha256": "712a6c6820666fafe75198226308c5c744b3e32da5d9b24d24dfe75cb8a7cca7",
+      "bytes": 1305
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\29\\raw.json",
+      "sha256": "8f8d2926bdd17a73093f32bb654ac8cafd505b4bfd1b814b0c3f95fc82eb83d5",
+      "bytes": 2103
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\29\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-unfinished-r1\\29\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "B05_complete": false,
+  "callback31_physical_consumers_complete": false,
+  "full_S0_S6_scope_preserved": true,
+  "next_action": "All9 actual census(radius0 valid API) and admit1 counts0,no Dirty/inflight/capture/held/publication created,data preserved. Next exact terrain completeness/column emerge/GetColumnRenderableState reason and census classification operands in original sparse scene. Determine genuine upstream terrain/light/peer facts needed before physical continuation,do not mark readiness manually or infer work loss from missing continuation in unqualified sparse setup. Callback31 physical endpoints and C05/C06 remain open;original817/native15 accepted evidence untouched.",
+  "observed_all_census_zero_and_no_admission": true
+}

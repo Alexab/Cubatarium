@@ -1,0 +1,108 @@
+{
+  "status": "PASS_A03_GENDISPATCH",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_GENDISPATCH_2026_12_13.json",
+    "sha256": "f44d1766abb8edd74496a29c71f1ae8003eb11aaff22a0bbe0c037c4d85f900c",
+    "bytes": 5686
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\verification.json",
+    "sha256": "b8d174d4d0a88a72ac21f3dd829b5d4ab6862a122a337a190f45ced73b65a440",
+    "bytes": 11379
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_gendispatch.py",
+    "sha256": "ea778e627e4198e841f031b7b04e4a13e1e72945f1174d60ecbb7bee26bc2fe8",
+    "bytes": 15604
+  },
+  "result": {
+    "inline_size": 48,
+    "cooperative": {
+      "active_upper": 664,
+      "after_pack": 3128,
+      "after_pair": 940,
+      "cancel_retired": true,
+      "completed": 4,
+      "endpoint_controls": true,
+      "expected": 25562,
+      "features": 3,
+      "initial_pair": 9123,
+      "pack": 7279,
+      "packs": 2,
+      "pair": 25562,
+      "pending_bytes": 2656,
+      "refs": 3,
+      "second_pair": 17315,
+      "status": "PASS",
+      "whole": false,
+      "wrapper": 664
+    },
+    "native": {
+      "menu": {
+        "active": 0,
+        "inline_size": 0,
+        "pending": 0,
+        "present": false,
+        "queue_bytes": 0,
+        "retained": 0,
+        "workers": 0
+      },
+      "in-game": {
+        "active": 0,
+        "inline_size": 48,
+        "pending": 0,
+        "present": true,
+        "queue_bytes": 656,
+        "retained": 0,
+        "workers": 4
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "sha256": "78f1288f322b7b505b988622c0fedcaee472404d15216a1c51fdb0a61e5ed0b9",
+      "bytes": 1926144
+    },
+    "times": {
+      "desktop": 241.9918170000019,
+      "units": 59.04097850000835,
+      "generation-scheduler-source": 0.32140659999276977,
+      "queued-versions": 0.036729799991007894,
+      "cooperative-owners": 0.011064299993449822,
+      "generation-buffer-ownership": 0.01686649999464862,
+      "resident-generation-progress": 0.012306800010264851,
+      "control-refusal": 0.01255959999980405,
+      "repeat-scheduler": 0.552804399994784,
+      "repeat-queued": 0.015762099996209145,
+      "lease": 76.18729810000514
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "7eed75f1e422fd9f9501f8d5c99a72278816af1c89f935021acb089cd1fbb1cd",
+      "bytes": 22406656
+    },
+    "source": "8cd105db32119aac84bdd18188926d3a266ac4f7a954e730ea052cab4af25418",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-relightdispatch-r1\\postcommit-witness.json",
+    "sha256": "625b40b40fab96c6f78d76dff309db682cfb3f84c00084fa7b69a53953df33c5",
+    "bytes": 3993
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_GENDISPATCH"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile IO callbacks for load, save and light flags with existing retained IO ownership, UI callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Generation wrapper owns the task after the work credit in member order. The counted task and its captured settings/content are released first. The small dispatch stays inline in the existing queue cell. Held result permits and queued jobs must fit the actual admission counts.",
+    "Cooperative dispatch binds each pending request to its populator and completion queue. Charge the heap wrapper separately from settings text and deque nodes, allow returning workers. Four queued versions are a controlled endpoint test, not the live cooperative scheduling cap. Native stable samples do not imply active generation. IO, UI, external ownership and admission remain open."
+  ],
+  "A03_complete": false
+}

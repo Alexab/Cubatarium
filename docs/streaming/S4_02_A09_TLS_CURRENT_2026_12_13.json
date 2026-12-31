@@ -1,0 +1,26 @@
+{
+  "base": "c9730c96a",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_PROGRESS_2026_12_13.json",
+    "sha256": "5373b211dd96b414468e2cb84ede4e6accf20a6d54c04df03fcc9a88b446b189",
+    "bytes": 20711
+  },
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W57_WINDOWS_EXECUTABLE_TLS_CERTIFICATE_2026_11_26.json",
+    "sha256": "b897d2de142d36dba16287383eb4e22768653a5c506fcb2b60c41494b09226d8",
+    "bytes": 15055
+  },
+  "artifacts": "build\\desktop-msvc\\a09-tls-current-r1",
+  "command": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1\n$b=\"build/desktop-msvc/a09-tls-current-r1\"\ncmake --build build/desktop-msvc --config Release --target async_io_storage_test --parallel 8 *> \"$b/test-build.log\"\nGet-Content \"$b/test-build.log\" -Tail 4\nif($LASTEXITCODE){exit 1}\n@'\nimport subprocess,pathlib\nb=pathlib.Path(\"build/desktop-msvc/a09-tls-current-r1\")\nfor case in (\"first\",\"repeat\"):\n with (b/(case+\".log\")).open('xb') as f:\n  x=subprocess.run([\"build/desktop-msvc/Release/async_io_storage_test.exe\",\"--registered-tls\",str(b/(case+\".json\"))],stdout=f,stderr=subprocess.STDOUT,timeout=120)\n print(case,x.returncode,flush=True)\n if x.returncode:raise SystemExit(1)\n'@ | python -B -\nif($LASTEXITCODE){exit 1}\npython -B tools/release_build_with_provenance.py *> \"$b/build.log\"\nGet-Content \"$b/build.log\" -Tail 4\nif($LASTEXITCODE){exit 1}\n$env:CUBA_REGISTERED_STACK_CHECKPOINTS=\"1\"\npython -B tools/engine_smoke_run.py --world World_261 --artifacts \"$b/native\" --startup-only --normal-shutdown --fly-seconds 8 --idle-seconds 3 --stop-seconds 5 --process-timeout 300 *> \"$b/native.log\"\n$rc=$LASTEXITCODE\nWrite-Output \"native exit $rc\"\nexit $rc",
+  "timeout_seconds": [
+    1800,
+    120,
+    120,
+    1800,
+    300
+  ],
+  "gates": [
+    "Current x64 static Release W57 only. Reuse existing executable TLS fixture twice with main, two registered workers, nested registration and unregistered peer. Require separate backing, template covered once, aligned cells, duplicate and stale rejection, zero remaining worker blocks. No new enumeration or W75-W77 profile expansion.",
+    "W261 isolated startup. Verify normal shutdown, provenance, runtime, observation, startup, stack window controls and pool retirement. Match after-loop W55 registered scopes and W57 measured blocks to linked template. W56 PASS. Preserve aggregate UNTESTED; do not infer whole loader bound."
+  ]
+}

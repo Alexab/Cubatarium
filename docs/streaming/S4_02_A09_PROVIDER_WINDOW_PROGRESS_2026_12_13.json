@@ -1,0 +1,1254 @@
+{
+  "status": "INCOMPLETE_A09_A10_FIVE_WINDOWS_RECONCILED_W58_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PROVIDER_WINDOW_2026_12_13.json",
+    "sha256": "991b0ba56ae9e59037486a9edc43f192b6835a36da55e91f4b30e873dd57c73a",
+    "bytes": 8713
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_provider_window.py",
+    "sha256": "9738a198d3ce011fcfae3934f9c30832e5af767d164f03c81bed285fa37ae817",
+    "bytes": 9433
+  },
+  "result": {
+    "groups": {
+      "W01-W03": {
+        "ids": [
+          "W01",
+          "W02",
+          "W03"
+        ],
+        "gate": "A03 thread factors and A04 preflight. Reconcile current inline diagnostics and peak lifetime separately.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "bound": "PASS_A09_BOUND_REQUIRES_COMMITTED_WITNESS"
+        }
+      },
+      "W04": {
+        "ids": [
+          "W04"
+        ],
+        "gate": "Reproduce cold adapter failure and retry. Resolve cold and retained setup, cleaner, site and utility lifetimes and historical main 30344 against actual usage. CRT internals P_ALLOCATOR.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "logger_rollback": "PASS_A09_LOG_ROLLBACK_REQUIRES_COMMITTED_WITNESS",
+          "main_log": "PASS_A09_MAIN_LOG_REQUIRES_COMMITTED_WITNESS",
+          "sites": "PASS_A09_SITES_REQUIRES_COMMITTED_WITNESS",
+          "text": "PASS_A09_TEXT_REQUIRES_COMMITTED_WITNESS",
+          "prune": "PASS_A09_PRUNE_REQUIRES_COMMITTED_WITNESS",
+          "bound": "PASS_A09_BOUND_REQUIRES_COMMITTED_WITNESS"
+        }
+      },
+      "W05-W09": {
+        "ids": [
+          "W05",
+          "W06",
+          "W07",
+          "W08",
+          "W09"
+        ],
+        "gate": "Join returned control owners and worker allocations with actual admission and drain. Keep mirrors out of ordinary requested bytes.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "allocator": "PASS_A09_ALLOCATOR_REQUIRES_COMMITTED_WITNESS"
+        }
+      },
+      "W10-W12": {
+        "ids": [
+          "W10",
+          "W11",
+          "W12"
+        ],
+        "gate": "Join current worker text, names and TLS lifetime including launch, worker replacement and release. A10 owns provider slot and stack backing.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "storage": "PASS_A09_STORAGE_REQUIRES_COMMITTED_WITNESS"
+        }
+      },
+      "W13-W15": {
+        "ids": [
+          "W13",
+          "W14",
+          "W15"
+        ],
+        "gate": "Map live world and callback aliases to A04 and application operations. Keep escaped and transient candidates separately visible.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "worlds": "PASS_A09_WORLDS_REQUIRES_COMMITTED_WITNESS"
+        }
+      },
+      "W16-W20": {
+        "ids": [
+          "W16",
+          "W17",
+          "W18",
+          "W19",
+          "W20"
+        ],
+        "gate": "Confirm save, IO thread, codec scratch, old/current and drain lifetimes against A07. Platform runtime allocation remains in A10.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "io": "PASS_A09_IO_REQUIRES_COMMITTED_WITNESS"
+        }
+      },
+      "W21-W37": {
+        "ids": [
+          "W21",
+          "W22",
+          "W23",
+          "W24",
+          "W25",
+          "W26",
+          "W27",
+          "W28",
+          "W29",
+          "W30",
+          "W31",
+          "W32",
+          "W33",
+          "W34",
+          "W35",
+          "W36",
+          "W37"
+        ],
+        "gate": "Reconcile shared GUI context, overlays, icons and callbacks. Keep transient frame and upload ownership in W59-W71.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "gui": "PASS_A09_GUI_REQUIRES_COMMITTED_WITNESS"
+        }
+      },
+      "W38-W50": {
+        "ids": [
+          "W38",
+          "W39",
+          "W40",
+          "W41",
+          "W42",
+          "W43",
+          "W44",
+          "W45",
+          "W46",
+          "W47",
+          "W48",
+          "W49",
+          "W50"
+        ],
+        "gate": "Include cold visual cache and status catalog construction, renderer scratch, actor appearance/pose, fallback graphics, warmed equipment/viewmodel and enabled foot diagnostics. Require real native route evidence.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "generations": "PASS_W38_W50_SCOPED_LIFETIMES_ONLY",
+          "visual_join": "INCOMPLETE_W38_W50_FRAME_JOIN",
+          "item_stage": "PASS_ITEM_UPLOAD_STAGING_ONLY_DETACHED_HOLDERS_OPEN",
+          "item_generation": "PASS_ITEM_GENERATION_RETIREMENT_SCOPED_VISUAL_HOLDERS_OPEN",
+          "preview_join": "PASS_PREVIEW_JOIN_SCOPED_VISUAL_HOLDERS_OPEN",
+          "item_view": "PASS_ITEM_VIEW_SCOPED_VISUAL_HOLDERS_OPEN",
+          "item_overlap": "PASS_ITEM_OVERLAP_SCOPED_VISUAL_HOLDERS_OPEN",
+          "lab_pair": "PASS_LAB_PAIR_SCOPED_VISUAL_HOLDERS_OPEN"
+        }
+      },
+      "W51-W57": {
+        "ids": [
+          "W51",
+          "W52",
+          "W53",
+          "W54",
+          "W55",
+          "W56",
+          "W57"
+        ],
+        "gate": "Separate executable owner declarations and registered thread start/retirement from allocator, CRT, thread and platform internals. No file enumeration.",
+        "disposition": "Scoped W55-W57 receipts only. No process-wide internal widths.",
+        "evidence": {
+          "thread_template": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+          "desktop_thread": "PASS_REGISTERED_DESKTOP_TEMPLATE_SCOPE_W55_W57_INCOMPLETE",
+          "fluid_owner": "PASS_FLUID_WORKER_FIXTURE_ONLY_DESKTOP_NOT_OBSERVED",
+          "sky_owner": "PASS_SKY_JOB_LIFETIME_FIXTURE_DESKTOP_ACTIVITY_UNPROVEN",
+          "diagnostic_thread": "PASS_REGISTERED_DIAGNOSTIC_SCOPES_ONLY_W55_W57_INCOMPLETE"
+        },
+        "new_scoped_evidence": {
+          "stack_window": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
+          "stack_overlap": "PASS_REGISTERED_STACK_OVERLAPS_ONLY_PROVIDER_OPEN",
+          "crt_current": "PASS_W55_W56_SELECTED_MSVC_195237029_ONLY_W57_UNSUPPORTED",
+          "tls_current": "PASS_W57_REGISTERED_EXECUTABLE_TLS_ONLY_PROVIDER_OPEN"
+        }
+      },
+      "W58": {
+        "ids": [
+          "W58"
+        ],
+        "gate": "A10 P_DRIVER and P_MATCHED_TOTALS. Provider budget is not an engine allocation.",
+        "disposition": "FAIL driver retirement",
+        "evidence": {
+          "gpu": "W58_RETIREMENT_FAIL_W59_W60_MIP_AND_W79_SCOPED_PASS"
+        },
+        "new_scoped_evidence": {
+          "w58_detach": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED"
+        }
+      },
+      "W59-W71": {
+        "ids": [
+          "W59",
+          "W60",
+          "W61",
+          "W62",
+          "W63",
+          "W64",
+          "W65",
+          "W66",
+          "W67",
+          "W68",
+          "W69",
+          "W70",
+          "W71"
+        ],
+        "gate": "Map every required actual transient GL/GUI/upload/readback owner, borrowed identities, old/current framebuffer and retirement. Keep logical descriptions distinct from physical driver retention.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "atlas": "PASS_W59_W71_SCOPED_RENDER_LIFETIMES_ONLY",
+          "gpu": "W58_RETIREMENT_FAIL_W59_W60_MIP_AND_W79_SCOPED_PASS"
+        },
+        "new_scoped_evidence": {
+          "gl_owner_join": "PASS_SELECTED_GL_RETIREMENT_7_RUNS_ONLY_P_GL_RESOURCE_INCOMPLETE",
+          "gl_roles": "PASS_SEVEN_GL_ROLE_EXTENTS_AND_POOL_ALIAS_ONLY_P_GL_RESOURCE_OPEN",
+          "pool_growth": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+          "pool_budget": "PASS_TWO_PASS_RESERVES_AND_CAP_TRANSITIONS_ONLY_P_GL_RESOURCE_OPEN",
+          "resource_join": "PASS_W60_W71_SCOPED_JOIN_ONLY_P_GL_RESOURCE_OPEN",
+          "actor_cache": "PASS_W66_ITEM_GENERATION_ONLY_P_GL_RESOURCE_OPEN",
+          "glyph_replace": "PASS_W63_BUNDLED_GLYPH_OVERLAP_AND_ROLLBACK_ONLY_P_GL_RESOURCE_OPEN",
+          "geometry_stream": "PASS_W67_INSTANCE_STREAM_ONLY_P_GL_RESOURCE_OPEN",
+          "effects_compute": "PASS_W68_W69_SELECTED_STORES_ONLY_P_GL_RESOURCE_OPEN",
+          "gl_identity": "PASS_SELECTED_GL_NAMES_AND_RETIREMENT_ONLY_P_GL_RESOURCE_INCOMPLETE",
+          "batch_membership": "PASS_W67_READY_MEMBERSHIP_AND_GL_MATRIX_ONLY_P_GL_RESOURCE_INCOMPLETE",
+          "dynamic_stores": "PASS_SELECTED_DYNAMIC_DESCRIPTORS_AND_QUEUE_ALIASES_ONLY_P_GL_RESOURCE_INCOMPLETE"
+        }
+      },
+      "W72-W81": {
+        "ids": [
+          "W72",
+          "W73",
+          "W74",
+          "W75",
+          "W76",
+          "W77",
+          "W78",
+          "W79",
+          "W80",
+          "W81"
+        ],
+        "gate": "A10 retains provider, thread and phase attribution. A09 tracks engine bindings, encoding scratch and indirect slot owners. W81 finite stop.",
+        "disposition": "W75-W77 unsupported backing and indirect owner gaps",
+        "evidence": {
+          "phase": "PASS_W82_W83_NORMAL_SCOPED_W72_W81_INCOMPLETE",
+          "thread_template": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+          "gpu": "W58_RETIREMENT_FAIL_W59_W60_MIP_AND_W79_SCOPED_PASS"
+        },
+        "new_scoped_evidence": {
+          "tls_coverage": "INCOMPLETE_W75_W77_CURRENT_UNSUPPORTED_HISTORY_28_CHECKED"
+        }
+      },
+      "W82-W83": {
+        "ids": [
+          "W82",
+          "W83"
+        ],
+        "gate": "Use current normal exit and accepted fast-exit evidence within scope. Reconcile retained scheduler and generation pairs to retirement, distinguish process exit.",
+        "disposition": "scoped lifetimes only",
+        "evidence": {
+          "phase": "PASS_W82_W83_NORMAL_SCOPED_W72_W81_INCOMPLETE"
+        }
+      }
+    },
+    "domains": {
+      "P_ENGINE": {
+        "status": "INCOMPLETE",
+        "approved": false,
+        "gate": "Every required actual source domain/owner is bounded and represented once, including retained predecessors and worker/returned/synchronous/GPU transfers; no mandatory unmodeled source.",
+        "missing": "Whole current A09 closure remains open."
+      },
+      "P_ALLOCATOR": {
+        "status": "INCOMPLETE",
+        "approved": false,
+        "gate": "Requested data versus allocator metadata/slack/commit are separate; every required provider has exact supported proof and failure/release behavior.",
+        "missing": "Finite provider-instance/API inventory and adequate internal overhead bounds not yet bound."
+      },
+      "P_THREAD": {
+        "status": "INCOMPLETE",
+        "approved": false,
+        "gate": "All required live thread/runtime families and shared aliases accounted for at matching phases; no inference from thread count to unspecified byte width.",
+        "missing": "TLS/FLS and runtime-provider gaps require explicit source/provider widths and lifetime proof."
+      },
+      "P_GL_RESOURCE": {
+        "status": "INCOMPLETE",
+        "approved": false,
+        "gate": "Actual API/backend path and object lifetime proved, including overlap and retirement. Resource payload is not declared to equal all driver physical allocation.",
+        "missing": "Final complete source/resource composition and matching native phases remain open."
+      },
+      "P_DRIVER": {
+        "status": "FAIL",
+        "approved": false,
+        "gate": "Original required internal attribution and lifetime obligations have direct proof; opaque/unattributed quantities remain INCOMPLETE.",
+        "missing": "No adequate whole driver-internal bound/ownership/reclamation proof is supplied by the existing aggregate receipts."
+      },
+      "P_PLATFORM_IO": {
+        "status": "INCOMPLETE",
+        "approved": false,
+        "gate": "Each original provider obligation has exact source/provider evidence; unsupported byte/owner claims remain INCOMPLETE.",
+        "missing": "Existing wrapper explicitly supplies no internal owner or byte width. A valid provider-internal proof method is still required."
+      },
+      "P_KERNEL": {
+        "status": "INCOMPLETE",
+        "approved": false,
+        "gate": "Original quantitative/lifetime requirement has adequate supported evidence; absence of a kernel size contract is not PASS or zero.",
+        "missing": "Required allocation sizes/attribution are not provided by the existing source-boundary receipts."
+      },
+      "P_MATCHED_TOTALS": {
+        "status": "INCOMPLETE",
+        "approved": false,
+        "gate": "Matched phases and units/lifetimes/aliases are proved; no summing engine requested upper with process commit or WDDM totals. Measurements do not replace missing source/provider upper proof.",
+        "missing": "Full current matrix and required provider joins remain open."
+      }
+    },
+    "original": [
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/0",
+        "original_text": "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_DRIVER"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": [
+          "P_DRIVER"
+        ]
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/1",
+        "original_text": "Transient item or GUI upload and framebuffer candidates and peak overlap",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_ALLOCATOR"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/2",
+        "original_text": "TLS gaps and complete native, process, performance and memory matrix",
+        "proof_domains": [
+          "P_THREAD",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/3",
+        "original_text": "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_KERNEL",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/0",
+        "original_text": "Static vectors replaced between checkpoints and FLS global callback backing",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_ALLOCATOR",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/1",
+        "original_text": "Resources reachable indirectly from slots, index liveness, allocations outside the default heap and independent ownership attribution",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_ALLOCATOR",
+          "P_GL_RESOURCE"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/2",
+        "original_text": "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_DRIVER"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": [
+          "P_DRIVER"
+        ]
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/3",
+        "original_text": "Transient item or GUI upload and framebuffer candidates and peak overlap",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_ALLOCATOR"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/4",
+        "original_text": "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_KERNEL",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/5",
+        "original_text": "Matched full process, memory, performance and native acceptance matrix",
+        "proof_domains": [
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/6",
+        "original_text": "Application versus platform retention, file and search backing, kernel object allocation sizes, and attribution of retained driver resources below WDDM totals",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_KERNEL",
+          "P_DRIVER",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": [
+          "P_DRIVER"
+        ]
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/7",
+        "original_text": "Individual allocations represented by retained WDDM usage and physical reclamation after process exit",
+        "proof_domains": [
+          "P_DRIVER",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": [
+          "P_DRIVER"
+        ]
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/8",
+        "original_text": "Native resource owners without a linked static-UCRT descriptor, transient search and internal filesystem scratch, extra CRT instances and aggregate process bounds",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/9",
+        "original_text": "Individual providers for generic device objects, transient filesystem scratch, kernel resource byte sizes and the aggregate process bounds",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_KERNEL",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate.",
+        "status": "INCOMPLETE",
+        "failed_dependencies": []
+      }
+    ],
+    "phases": {
+      "before_window_initialization": {
+        "window": {
+          "process": 10612,
+          "phase": "before_window_initialization",
+          "sequence": 0,
+          "world_epoch": null,
+          "build": [
+            "bcfb51d59eb2d8f9c33e250b76a79f55ab9be70bdcbc21d27ca57e814911bf75",
+            "b57e6c7be761b92180f28c4f98c0c66c35502a3913c3bea48affa78e85b8bf5f"
+          ],
+          "world": [
+            "EngineSmoke_ff788f7579c44ab3ad0681b65094f9a6",
+            "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+          ]
+        },
+        "counters_before_after": {
+          "process_private_commit": [
+            13889536,
+            13987840
+          ],
+          "working_set": [
+            8089600,
+            8290304
+          ]
+        },
+        "registered_stack": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 77824,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "address_reserved": 4360007680,
+        "address_committed": 64421888,
+        "segments": [
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          }
+        ],
+        "handle_status": "PASS",
+        "opaque": {
+          "module_tls": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "slot_storage": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "replaced_tls_vectors": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "ucrt": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          }
+        },
+        "rejected": [
+          "process",
+          "phase",
+          "world",
+          "build",
+          "stack",
+          "duplicate backing",
+          "mixed domains",
+          "observed upper",
+          "unattributed"
+        ]
+      },
+      "after_window_initialization": {
+        "window": {
+          "process": 10612,
+          "phase": "after_window_initialization",
+          "sequence": 1,
+          "world_epoch": null,
+          "build": [
+            "bcfb51d59eb2d8f9c33e250b76a79f55ab9be70bdcbc21d27ca57e814911bf75",
+            "b57e6c7be761b92180f28c4f98c0c66c35502a3913c3bea48affa78e85b8bf5f"
+          ],
+          "world": [
+            "EngineSmoke_ff788f7579c44ab3ad0681b65094f9a6",
+            "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+          ]
+        },
+        "counters_before_after": {
+          "process_private_commit": [
+            71110656,
+            71208960
+          ],
+          "working_set": [
+            59981824,
+            60071936
+          ]
+        },
+        "registered_stack": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 106496,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "address_reserved": 4481810432,
+        "address_committed": 223522816,
+        "segments": [
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "local"
+            ],
+            "usage": 22093824
+          },
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "usage": 22093824
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          }
+        ],
+        "handle_status": "PASS",
+        "opaque": {
+          "module_tls": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "slot_storage": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "replaced_tls_vectors": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "ucrt": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          }
+        },
+        "rejected": [
+          "process",
+          "phase",
+          "world",
+          "build",
+          "stack",
+          "duplicate backing",
+          "mixed domains",
+          "observed upper",
+          "unattributed"
+        ]
+      },
+      "before_owner_release": {
+        "window": {
+          "process": 10612,
+          "phase": "before_owner_release",
+          "sequence": 2,
+          "world_epoch": 4,
+          "build": [
+            "bcfb51d59eb2d8f9c33e250b76a79f55ab9be70bdcbc21d27ca57e814911bf75",
+            "b57e6c7be761b92180f28c4f98c0c66c35502a3913c3bea48affa78e85b8bf5f"
+          ],
+          "world": [
+            "EngineSmoke_ff788f7579c44ab3ad0681b65094f9a6",
+            "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+          ]
+        },
+        "counters_before_after": {
+          "process_private_commit": [
+            1484263424,
+            1484263424
+          ],
+          "working_set": [
+            713695232,
+            713695232
+          ]
+        },
+        "registered_stack": {
+          "active": 25,
+          "reserved": 26214400,
+          "committed_within_reserved": 1384448,
+          "guard_within_committed": 307200,
+          "template_within_loader": 882200,
+          "by_role": {
+            "audio": 1,
+            "job_pool": 23,
+            "main": 1
+          }
+        },
+        "address_reserved": 4470005760,
+        "address_committed": 1625612288,
+        "segments": [
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "local"
+            ],
+            "usage": 419852288
+          },
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "usage": 419852288
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          }
+        ],
+        "handle_status": "PASS",
+        "opaque": {
+          "module_tls": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "slot_storage": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "replaced_tls_vectors": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "ucrt": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          }
+        },
+        "rejected": [
+          "process",
+          "phase",
+          "world",
+          "build",
+          "stack",
+          "duplicate backing",
+          "mixed domains",
+          "observed upper",
+          "unattributed"
+        ]
+      },
+      "after_owner_release": {
+        "window": {
+          "process": 10612,
+          "phase": "after_owner_release",
+          "sequence": 3,
+          "world_epoch": 4,
+          "build": [
+            "bcfb51d59eb2d8f9c33e250b76a79f55ab9be70bdcbc21d27ca57e814911bf75",
+            "b57e6c7be761b92180f28c4f98c0c66c35502a3913c3bea48affa78e85b8bf5f"
+          ],
+          "world": [
+            "EngineSmoke_ff788f7579c44ab3ad0681b65094f9a6",
+            "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+          ]
+        },
+        "counters_before_after": {
+          "process_private_commit": [
+            1265774592,
+            1265864704
+          ],
+          "working_set": [
+            494383104,
+            494428160
+          ]
+        },
+        "registered_stack": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 552960,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "address_reserved": 4673544192,
+        "address_committed": 1407229952,
+        "segments": [
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "local"
+            ],
+            "usage": 419852288
+          },
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "usage": 419852288
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          }
+        ],
+        "handle_status": "PASS",
+        "opaque": {
+          "module_tls": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "slot_storage": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "replaced_tls_vectors": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "ucrt": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          }
+        },
+        "rejected": [
+          "process",
+          "phase",
+          "world",
+          "build",
+          "stack",
+          "duplicate backing",
+          "mixed domains",
+          "observed upper",
+          "unattributed"
+        ]
+      },
+      "after_context_destroy": {
+        "window": {
+          "process": 10612,
+          "phase": "after_context_destroy",
+          "sequence": 4,
+          "world_epoch": null,
+          "build": [
+            "bcfb51d59eb2d8f9c33e250b76a79f55ab9be70bdcbc21d27ca57e814911bf75",
+            "b57e6c7be761b92180f28c4f98c0c66c35502a3913c3bea48affa78e85b8bf5f"
+          ],
+          "world": [
+            "EngineSmoke_ff788f7579c44ab3ad0681b65094f9a6",
+            "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+          ]
+        },
+        "counters_before_after": {
+          "process_private_commit": [
+            1217458176,
+            1217544192
+          ],
+          "working_set": [
+            440254464,
+            440291328
+          ]
+        },
+        "registered_stack": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 552960,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "address_reserved": 4694818816,
+        "address_committed": 1358954496,
+        "segments": [
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "local"
+            ],
+            "usage": 411971584
+          },
+          {
+            "identity": [
+              0,
+              70932,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "usage": 411971584
+          },
+          {
+            "identity": [
+              0,
+              39030,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "local"
+            ],
+            "usage": 0
+          },
+          {
+            "identity": [
+              0,
+              42790,
+              0,
+              "non_local"
+            ],
+            "usage": 0
+          }
+        ],
+        "handle_status": "PASS",
+        "opaque": {
+          "module_tls": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "slot_storage": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "replaced_tls_vectors": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          },
+          "ucrt": {
+            "status": "UNSUPPORTED",
+            "bytes": null
+          }
+        },
+        "rejected": [
+          "process",
+          "phase",
+          "world",
+          "build",
+          "stack",
+          "duplicate backing",
+          "mixed domains",
+          "observed upper",
+          "unattributed"
+        ]
+      }
+    },
+    "controls": [
+      "epoch",
+      "opaque zero",
+      "stack double charge",
+      "missing domain"
+    ],
+    "retirement_drops": {
+      "original": 270336,
+      "detach": 270336,
+      "detach-repeat": 270336,
+      "original-repeat": 270336
+    },
+    "threshold": 16777216,
+    "gaps": {
+      "W75": "Current loaded module and vector widths unobserved. W57 executable is nested, never additional.",
+      "W76": "Replaced vectors require W75 continuous samples. Between-sample replacements not proven. Expansion arrays overlap W77.",
+      "W77": "Current slot and FLS backing unsupported. Indirect resources, unmatched values and callback ownership incomplete. No allocator overhead inferred."
+    },
+    "gl_release_window": {
+      "pid": 10612,
+      "buffers": 189,
+      "images": 2076,
+      "buffer_bytes": 173839516,
+      "image_bytes": 62143144,
+      "levels": 2084,
+      "active_buffers": [
+        "actor_viewmodel_indices",
+        "actor_viewmodel_vertices",
+        "creature_palette",
+        "creature_part_indices",
+        "creature_part_vertices",
+        "creature_skeletal_indices",
+        "creature_skeletal_vertices",
+        "creature_skinned_indices",
+        "creature_skinned_vertices",
+        "cross_current",
+        "cross_staging",
+        "cross_template",
+        "geometry_crosshair_vertices",
+        "geometry_cube_indices",
+        "geometry_cube_instances",
+        "geometry_cube_vertices",
+        "geometry_outline_indices",
+        "geometry_outline_vertices",
+        "geometry_preview_indices",
+        "geometry_preview_vertices",
+        "greedy_draw",
+        "greedy_pool",
+        "gui_colored",
+        "gui_textured",
+        "influence_lines",
+        "light_rows_alternate",
+        "light_rows_current",
+        "mdi_scratch",
+        "overlay_quad",
+        "packed_compute",
+        "packed_pool",
+        "packed_readback",
+        "preview_cube_indices",
+        "preview_cube_vertices",
+        "preview_surface_indices",
+        "preview_surface_vertices",
+        "sky_gradient",
+        "terrain_scratch",
+        "text_vertices"
+      ],
+      "active_images": [
+        "block_atlas",
+        "block_icon",
+        "cloud_field",
+        "creature_preview_color",
+        "creature_preview_depth",
+        "creature_texture",
+        "fluid_surfaces",
+        "icon_target_color",
+        "icon_target_depth",
+        "item_albedo",
+        "item_preview_color",
+        "item_preview_depth",
+        "light_atlas",
+        "light_metadata",
+        "model_texture",
+        "opaque_depth",
+        "text_glyph"
+      ]
+    },
+    "dynamic": {
+      "actors": {
+        "resident_keys": 33,
+        "queued_requests": 23,
+        "queued_keys": 12,
+        "resident_bytes": 112560,
+        "before_reset_upper": 112560,
+        "retired_on_lookup": 0,
+        "new_bytes": 0,
+        "after_admission": 112560
+      },
+      "geometry": {
+        "active": 0,
+        "retained_cpu_payload": 0,
+        "allocated_gl_bytes": 0
+      },
+      "matched_names": 67
+    },
+    "scope": "Counters bracket each checkpoint. Stack commitment is nested. No sums across domains or runs. Release epoch identifies retiring resources only. Historical W58 failure is preserved separately. Method approval and global proof remain open."
+  },
+  "dependencies": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_dynamic_stores.py",
+      "sha256": "9ff79b26305f6bdd43bf5998f9064d17ad66524e48c09375f3f8139191b96539",
+      "bytes": 7120
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_a10_checkpoint.py",
+      "sha256": "f9d9a568cb732dc67717debe885cd3257ed9dc872d0599b63a4d1eb5b498668b",
+      "bytes": 9302
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_gl_identity.py",
+      "sha256": "0182064d533c7a594d0d6f3e241bc282887314b05857d9ab6bc444cafd83a934",
+      "bytes": 7391
+    }
+  ],
+  "resume": "A09/A10: require source and ownership envelopes for unmodeled engine owners and independent provider evidence under the finite method, including W58 driver retirement and W75-W77 unsupported backing. No repeat inventory, teardown variants or W81. Preserve all A11 dependencies. Continue independent V01.",
+  "next_action": "S6.05 V01 W261 verify triangle winding, actual face culling, submitted indices and shader primitive provenance for opposing faces. Add center coverage and resolve overflow and equal-depth ties independently. Keep geometry and field mismatches, R2 launch FAIL, W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
+  "A09_complete": false,
+  "A10_complete": false,
+  "A11_complete": false
+}

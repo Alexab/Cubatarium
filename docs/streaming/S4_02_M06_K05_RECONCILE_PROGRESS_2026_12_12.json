@@ -1,0 +1,631 @@
+{
+  "status": "PASS_K05_2_PER_INVOCATION_SOURCE_AND_RETENTION",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_RECONCILE_2026_12_12.json",
+    "sha256": "0d5d4aa96daf4c27d7ca19e8c07b160970ac34d439cdbd6ab9d88945291ddf85",
+    "bytes": 1501
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-reconcile-r1\\verification.json",
+    "sha256": "9afd4bfecf1bf11a3d8ba7c2bb7558ae90c26168aabac594bcf724320d6aa522",
+    "bytes": 155572
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k05_reconcile.py",
+    "sha256": "9b012b2c09bdd3191959c1a748bc7153d2aa0a713cbdff39a15901f3c96bac1a",
+    "bytes": 7357
+  },
+  "source_sha256": "9954348425e1d1dbbd7ffe97409a92909b4d12da3f1c4d1b89aaaac115e52bb3",
+  "kinds": {
+    "WorldPending": {
+      "sites": [
+        [
+          "World.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnWorldRecordDomain",
+      "local_input": "one pending note per XZ, also covered by WithDerived"
+    },
+    "WorldEmerge": {
+      "sites": [
+        [
+          "World.cpp",
+          "PrepareEmerge"
+        ]
+      ],
+      "api": "Emerge",
+      "domain": "ColumnWorldRecordDomain",
+      "local_input": "one prepare per transition, allow three same-key calls including mirror and pending"
+    },
+    "WorldRenderReady": {
+      "sites": [
+        [
+          "World.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnWorldRecordDomain",
+      "local_input": "one reset per ready transition"
+    },
+    "WorldSettledRepair": {
+      "sites": [
+        [
+          "World.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnWorldRecordDomain",
+      "local_input": "one repair plus Meshing on same key"
+    },
+    "WorldFocusRepair": {
+      "sites": [
+        [
+          "World.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnWorldRecordDomain",
+      "local_input": "one per visited slice, allow four calls including coverage"
+    },
+    "PlanEntry": {
+      "sites": [
+        [
+          "MarkRelitInstall.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnRelitRecordDomain",
+      "local_input": "one per applied primary plan"
+    },
+    "PlanStall": {
+      "sites": [
+        [
+          "MarkRelitInstall.cpp",
+          "NotePreferKickStall"
+        ]
+      ],
+      "api": "Stall",
+      "domain": "ColumnRelitRecordDomain",
+      "local_input": "one if stall flag set"
+    },
+    "PlanDarkRepair": {
+      "sites": [
+        [
+          "MarkRelitInstall.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnRelitRecordDomain",
+      "local_input": "sum of both dirty lists, at most twice snapshot count for generated plans"
+    },
+    "PlanProgress": {
+      "sites": [
+        [
+          "MarkRelitInstall.cpp",
+          "NotePublishProgress"
+        ]
+      ],
+      "api": "Publish",
+      "domain": "ColumnRelitRecordDomain",
+      "local_input": "one if dirty work scheduled"
+    },
+    "RelitSnapshot": {
+      "sites": [
+        [
+          "MarkRelitInstall.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnRelitRecordDomain",
+      "local_input": "one per snapshot section"
+    },
+    "RelitTerminal": {
+      "sites": [
+        [
+          "MarkRelitInstall.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnRelitRecordDomain",
+      "local_input": "one per primary XZ, bounded by both grounds and chunks"
+    },
+    "FlowStage": {
+      "sites": [
+        [
+          "ColumnFlowExecutor.cpp",
+          "SetFlowJobStage"
+        ]
+      ],
+      "api": "Stage",
+      "domain": "ColumnFlowRecordDomain",
+      "local_input": "one per focus truth key and dispatch, also allow callback stage"
+    },
+    "FlowRetirement": {
+      "sites": [
+        [
+          "ColumnFlowExecutor.cpp",
+          "SetFlowJobStage"
+        ]
+      ],
+      "api": "Stage",
+      "domain": "ColumnFlowRecordDomain",
+      "local_input": "one lookup, zero births for Absent"
+    },
+    "FlowTruth": {
+      "sites": [
+        [
+          "ColumnFlowExecutor.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnFlowRecordDomain",
+      "local_input": "one per interest column"
+    },
+    "FlowWorldIntent": {
+      "sites": [
+        [
+          "ColumnFlowExecutor.cpp",
+          "NoteFlowIntent"
+        ]
+      ],
+      "api": "Intent",
+      "domain": "ColumnFlowRecordDomain",
+      "local_input": "one external request, at most three calls with bound transfer"
+    },
+    "FlowTransfer": {
+      "sites": [
+        [
+          "ColumnFlowExecutor.cpp",
+          "NoteFlowIntent"
+        ],
+        [
+          "ColumnFlowExecutor.cpp",
+          "NoteFlowIntent"
+        ]
+      ],
+      "api": "Intent",
+      "domain": "ColumnFlowRecordDomain",
+      "local_input": "one per enqueue plus two per probe, including restoration after partial failure"
+    },
+    "FlowEnqueue": {
+      "sites": [
+        [
+          "ColumnFlowExecutor.cpp",
+          "NoteFlowIntent"
+        ]
+      ],
+      "api": "Intent",
+      "domain": "ColumnFlowRecordDomain",
+      "local_input": "one promotion plus 64 replay keys times four kinds per drain, separate DerivedUpper per tick"
+    },
+    "FlowWork": {
+      "sites": [
+        [
+          "ColumnFlowExecutor.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnFlowRecordDomain",
+      "local_input": "one per dispatch"
+    },
+    "FlowFocus": {
+      "sites": [
+        [
+          "ColumnFlowExecutor.cpp",
+          "SetDesired"
+        ]
+      ],
+      "api": "Desired",
+      "domain": "ColumnFlowRecordDomain",
+      "local_input": "one per derived focus on first mesh key"
+    },
+    "CoordinatorSoftHeld": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one plus bound flow"
+    },
+    "CoordinatorLitCommitted": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one plus optional clear, ready transition and stage"
+    },
+    "CoordinatorCommittedClear": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "ClearFaceDebt"
+        ]
+      ],
+      "api": "ClearDebt",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one per committed callback"
+    },
+    "CoordinatorFaceDebt": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "NoteFaceDebt"
+        ]
+      ],
+      "api": "FaceDebt",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one per face notification"
+    },
+    "CoordinatorFaceMask": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "ApplyFaceDebtMask"
+        ]
+      ],
+      "api": "FaceMask",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one per nonzero mask"
+    },
+    "CoordinatorPublishProgress": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "NotePublishProgress"
+        ]
+      ],
+      "api": "Publish",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one per GPU progress callback"
+    },
+    "CoordinatorPublishFollowup": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "GetOrCreate"
+        ]
+      ],
+      "api": "Raw",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one per GPU progress callback"
+    },
+    "CoordinatorFirstCoverage": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "ClearFaceDebt"
+        ]
+      ],
+      "api": "ClearDebt",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one per first coverage"
+    },
+    "CoordinatorNeighborDebt": {
+      "sites": [
+        [
+          "ChunkEmergeCoordinator.cpp",
+          "NoteFaceDebt"
+        ]
+      ],
+      "api": "FaceDebt",
+      "domain": "ColumnCoordinatorRecordDomain",
+      "local_input": "one per valid horizontal neighbor, at most four"
+    }
+  },
+  "apis": {
+    "Raw": {
+      "cold_hot": {
+        "api": 0,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 0,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "WorldPending",
+        "WorldRenderReady",
+        "WorldSettledRepair",
+        "WorldFocusRepair",
+        "PlanEntry",
+        "PlanDarkRepair",
+        "RelitSnapshot",
+        "RelitTerminal",
+        "FlowTruth",
+        "FlowWork",
+        "CoordinatorSoftHeld",
+        "CoordinatorLitCommitted",
+        "CoordinatorPublishFollowup"
+      ]
+    },
+    "Intent": {
+      "cold_hot": {
+        "api": 1,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 1,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "FlowWorldIntent",
+        "FlowTransfer",
+        "FlowEnqueue"
+      ]
+    },
+    "Stage": {
+      "cold_hot": {
+        "api": 2,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 2,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "FlowStage",
+        "FlowRetirement"
+      ]
+    },
+    "Emerge": {
+      "cold_hot": {
+        "api": 3,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 3,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "WorldEmerge"
+      ]
+    },
+    "Desired": {
+      "cold_hot": {
+        "api": 4,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 4,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "FlowFocus"
+      ]
+    },
+    "Visual": {
+      "cold_hot": {
+        "api": 5,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 5,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": []
+    },
+    "Publish": {
+      "cold_hot": {
+        "api": 6,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 6,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "PlanProgress",
+        "CoordinatorPublishProgress"
+      ]
+    },
+    "Stall": {
+      "cold_hot": {
+        "api": 7,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 7,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "PlanStall"
+      ]
+    },
+    "FaceDebt": {
+      "cold_hot": {
+        "api": 8,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 8,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "CoordinatorFaceDebt",
+        "CoordinatorNeighborDebt"
+      ]
+    },
+    "FaceMask": {
+      "cold_hot": {
+        "api": 9,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 9,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "CoordinatorFaceMask"
+      ]
+    },
+    "ClearDebt": {
+      "cold_hot": {
+        "api": 10,
+        "before_declaration": true,
+        "before_input": true,
+        "cold_requests": 1,
+        "hot_requests": 0
+      },
+      "refusal": {
+        "actual_nodes": 2,
+        "after_erase_bytes": 608,
+        "api": 10,
+        "before_allocation": true,
+        "old_data_retained": true,
+        "prefixes": 1,
+        "retry_bytes": 912,
+        "retry_source_upper": 3
+      },
+      "kinds": [
+        "CoordinatorCommittedClear",
+        "CoordinatorFirstCoverage"
+      ]
+    }
+  },
+  "changing_retention": {
+    "bytes": 298734720,
+    "calls": 2517932,
+    "entry_drains": 2147483649,
+    "max_attempts": 47244640234,
+    "min_attempts": 26,
+    "nodes": 982679,
+    "prefix": 1,
+    "rounds": [
+      {
+        "after": 2,
+        "before": 1,
+        "calls": 1258966,
+        "keys": 491339
+      },
+      {
+        "after": 3,
+        "before": 2,
+        "calls": 1258966,
+        "keys": 491339
+      }
+    ]
+  },
+  "partial": {
+    "all4_transferred": true,
+    "default_capacity": 1024,
+    "first_generation": 1026,
+    "partial_only_transferred_kinds_cleared": true,
+    "predecessor_nodes": 1026,
+    "remaining_generation": 1028,
+    "replay_upper": 256
+  },
+  "cutoffs": 121,
+  "limits": "Per-invocation source bounds with frozen Release controls. Visual is direct only. Retirement cannot create a missing key. Re-read all changing inputs and typed reservations at each invocation. Unknown or stale inputs do not qualify. No global limit, exhaustive live trigger or new native flight.",
+  "K05_2_complete": true,
+  "K05_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.3. Independently aggregate K05.1 and K05.2 with M04 partial admission, marker and direct obligations, layout and exact Release/native dependency coverage. Run affected cases without matching evidence. Keep K06-K08, M07-M08, N15-N16, P3-P4, remaining A/V and S0-S6 exits open."
+}

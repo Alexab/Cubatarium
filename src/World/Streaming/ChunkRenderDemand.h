@@ -5,8 +5,11 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <deque>
 #include <functional>
 #include <glm/glm.hpp>
+#include <iterator>
+#include <list>
 #include <unordered_map>
 #include <vector>
 
@@ -77,9 +80,18 @@ enum class InstallResult : uint8_t
 
 struct ChunkRenderDemandRecord
 {
+  struct LightSampleLease
+  {
+    uint64_t id{0};
+    uint64_t through_frame{0};
+    bool fresh_queued{false};
+    uint64_t fresh_generation{0};
+  };
   glm::ivec3 coord{};
   uint64_t world_epoch{0};
   uint64_t incarnation{0};
+  // Consumer demand only. Physical readiness belongs to SectionLightField.
+  LightSampleLease light_sample_lease;
   /// Geometry values are UChunkMeshRevisionRegistry source revisions.
   /// Light values are UChunk light-field revisions; never compare across domains.
   uint64_t desired_geom_rev{0};
@@ -92,6 +104,7 @@ struct ChunkRenderDemandRecord
   /// Last successfully computed chunk-light revision, including no-change
   /// results. This is distinct from mesh publication and column LitReady.
   uint64_t settled_light_rev{0};
+  uint64_t settled_block_id_rev{0};
   bool has_settled_light{false};
   uint64_t active_attempt_id{0};
   JobStage active_stage{JobStage::Created};
@@ -134,13 +147,34 @@ struct ChunkRenderDemandRecord
   uint64_t open_sky_repair_published_geom_rev{0};
   uint64_t open_sky_repair_published_light_rev{0};
   uint64_t open_sky_repair_published_attempt_id{0};
+  // Intrusive coordinates, not extra owning nodes. Rehash-independent;
+  // copied records retain links within their independent copied store.
+  struct MaintenanceLinks
+  {
+    glm::ivec3 previous{0};
+    glm::ivec3 next{0};
+  } maintenance_links;
 };
 
-/// Per-chunk render demand store (process singleton for Cache + World callers).
+/// A light field can keep its revision after a block ID change. This checks
+/// the section's own calculation identity; neighbor/sky proofs are separate.
+inline bool
+LightSettlementMatchesCurrentChunk(const ChunkRenderDemandRecord *record,
+                                   const UChunk *chunk, uint64_t world_epoch)
+{
+  return record && chunk && record->has_settled_light &&
+         record->world_epoch == world_epoch &&
+         record->incarnation == chunk->GetIncarnation() &&
+         record->settled_block_id_rev == chunk->GetBlockIdRevision() &&
+         record->settled_light_rev == chunk->GetLightFieldRevision();
+}
+
+/// Per-world section demand state, owned by its mesh service/cache.
+/// Main-thread access only; workers receive immutable trace values.
 class UChunkRenderDemandStore
 {
 public:
-  static UChunkRenderDemandStore &Get();
+  UChunkRenderDemandStore() = default;
 
   ChunkRenderDemandRecord *Find(glm::ivec3 coord);
   const ChunkRenderDemandRecord *Find(glm::ivec3 coord) const;
@@ -151,6 +185,29 @@ public:
                     uint64_t incarnation);
   /// Forget demand state when the corresponding chunk slice is unloaded.
   void Remove(glm::ivec3 coord);
+  /// Retire the geometry domain while preserving an independent consumer.
+  void RemoveGeometry(glm::ivec3 coord);
+  /// World/frame zero are valid. A lease never certifies computed light.
+  void RequestLightSample(glm::ivec3 coord, uint64_t world_epoch,
+                          uint64_t frame, uint64_t retain_frames = 2);
+  bool HasLightSampleDemand(glm::ivec3 coord, uint64_t world_epoch,
+                            uint64_t frame) const;
+  struct LightSampleDrainStats
+  {
+    size_t visited{0}, active{0}, expired{0}, stale{0};
+    size_t examined{0}, fresh_active{0}, fair_active{0};
+  };
+  /// Optional work predicate enables fresh/pending and ordinary fairness lanes.
+  /// No lane certifies light readiness. At most visit_budget live/expired
+  /// requests and 4*visit_budget bookkeeping entries are examined per drain
+  /// after one-time lane initialization; callbacks may update this store.
+  LightSampleDrainStats DrainLightSampleDemands(
+      uint64_t world_epoch, uint64_t frame, size_t visit_budget,
+      const std::function<void(glm::ivec3)> &visit,
+      const std::function<bool(glm::ivec3)> &needs_work = {});
+  size_t GetLightSampleQueueSize() const { return LightSampleQueue_.size(); }
+  // Existing producer identity;observing it adds no owner or per-row state.
+  uint64_t LightSampleLeaseSerial() const noexcept {return NextLightSampleLeaseId_;}
 
   /// Raise or coalesce desire. AlreadySatisfied when published meets desired.
   DemandResult NoteDemand(glm::ivec3 coord, uint64_t desired_geom_rev,
@@ -230,7 +287,8 @@ public:
   /// Record a validated lighting computation for this chunk incarnation.
   void NoteLightCalculationSettled(glm::ivec3 coord, uint64_t world_epoch,
                                    uint64_t incarnation,
-                                   uint64_t light_field_rev);
+                                   uint64_t light_field_rev,
+                                   uint64_t block_id_rev);
   /// Emit a watched, timestamped marker for a visual-work lifecycle event
   /// owned outside this store (for example stale-remesh queue/admission).
   void NoteLifecycleEvent(glm::ivec3 coord, DemandTransitionKind kind);
@@ -349,7 +407,7 @@ public:
   static constexpr double kStallFailMs = 30000.0;
 
 private:
-  UChunkRenderDemandStore() = default;
+  friend struct ChunkRenderDemandMaintenanceTestAccess;
 
   struct DemandSnapshot
   {
@@ -382,7 +440,86 @@ private:
   static bool PublishedMeetsDesired(const ChunkRenderDemandRecord &rec);
 
   std::unordered_map<glm::ivec3, ChunkRenderDemandRecord, IVec3Hash> Records_;
+  struct LightSampleQueueEntry
+  {
+    glm::ivec3 coord;
+    uint64_t lease_id;
+    uint64_t fresh_generation{0};
+  };
+  // Stable nodes let fresh work move its ordinary fairness ticket in O(1).
+  // Rebuild iterator indices on copy rather than aliasing another store.
+  struct LightSampleQueue
+  {
+    using Rows = std::list<LightSampleQueueEntry>;
+    Rows rows;
+    std::unordered_map<uint64_t, Rows::iterator> positions;
+    LightSampleQueue() = default;
+    LightSampleQueue(const LightSampleQueue &other)
+    {
+      for (const auto &entry : other.rows)
+        push_back(entry);
+    }
+    LightSampleQueue(LightSampleQueue &&) noexcept = default;
+    LightSampleQueue &operator=(LightSampleQueue &&) noexcept = default;
+    LightSampleQueue &operator=(const LightSampleQueue &other)
+    {
+      if (this != &other)
+      {
+        LightSampleQueue copy(other);
+        rows.swap(copy.rows);
+        positions.swap(copy.positions);
+      }
+      return *this;
+    }
+    bool empty() const { return rows.empty(); }
+    size_t size() const { return rows.size(); }
+    const LightSampleQueueEntry &front() const { return rows.front(); }
+    bool MoveBack(uint64_t id)
+    {
+      const auto it = positions.find(id);
+      if (it == positions.end())
+        return false;
+      rows.splice(rows.end(), rows, it->second);
+      return true;
+    }
+    void push_back(LightSampleQueueEntry entry)
+    {
+      if (MoveBack(entry.lease_id))
+        return;
+      rows.push_back(entry);
+      try { positions.emplace(entry.lease_id, std::prev(rows.end())); }
+      catch (...)
+      {
+        rows.pop_back();
+        throw;
+      }
+    }
+    void Erase(uint64_t id)
+    {
+      const auto it = positions.find(id);
+      if (it == positions.end())
+        return;
+      rows.erase(it->second);
+      positions.erase(it);
+    }
+    void pop_front() { Erase(rows.front().lease_id); }
+    void clear()
+    {
+      positions.clear();
+      rows.clear();
+    }
+  };
+  LightSampleQueue LightSampleQueue_;
+  std::deque<LightSampleQueueEntry> FreshLightSamples_;
+  bool FreshLightService_{false}, PreferFreshLightSample_{true};
+  LightSampleDrainStats DrainPrioritizedLightSamples(
+      uint64_t world_epoch, uint64_t frame, size_t visit_budget,
+      const std::function<void(glm::ivec3)> &visit,
+      const std::function<bool(glm::ivec3)> &needs_work);
+  uint64_t NextLightSampleLeaseId_{1};
   uint64_t NextAttemptId_{1};
+  // Next-to-visit coordinate in an intrusive circular queue. New records
+  // append immediately before it, behind all current waiters.
   glm::ivec3 ReconcileCursorCoord_{0};
   bool ReconcileCursorValid_{false};
   uint64_t AlreadySatisfiedSkipN_{0};

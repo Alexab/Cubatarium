@@ -1,0 +1,29 @@
+{
+  "status": "OBSERVED_15_OF_30_ACTUAL_INSTALL_PREFIX_GAPS_BEFORE_FIX",
+  "path": "C05/I02",
+  "baseline_artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-prefix-baseline-r1",
+  "counts": [
+    7,
+    7,
+    9,
+    7
+  ],
+  "failed_prefixes": [
+    3,
+    3,
+    5,
+    4
+  ],
+  "actual_producer_owner_install_map": [
+    "Actual immutable binary/JSON geometry -> ApplyTerrainSliceLoad -> ApplyToChunk -> GetOrCreateChunk currently publishes Chunks before resident-count nodes and final decoded metadata allocation.",
+    "Actual decoded/known-absent AIR -> ApplyTerrainSliceLoad -> InstallLoadedAirSlice currently publishes LoadedAirSlices before decoded/counter/scan metadata,then ownership.Air.push_back allocates only after install."
+  ],
+  "finite_fix_before_code": [
+    "Stage new existing-map nodes with C++17 node handles using the existing allocator;reserve their map backing before the nonallocating publication sequence. No replacement world,snapshot,quota or new runtime owner fields.",
+    "Prepare decoded geometry metadata before EnsureChunk. On allocation failure remove only a new incomplete prepared metadata entry;after all existing chunks/maps prepared,default decoded voxel/light/weather writes and decoded proof assignment need no further metadata allocation.",
+    "Prepare the existing AIR receipt vector entry before manager install;complete its incarnation or cancel pending receipt without allocation on all exits,including an exception after complete manager publication.",
+    "Preserve old AIR/light fields until all new geometry-owner nodes exist;retire old AIR only at commit. Prepare AIR scan entry before publishing and preserve counts/decoded marker/field as one completed slice."
+  ],
+  "validation": "Rerun the same original30 prefixes AND every successful current-prefix count,all four families,original IO and N13/current C04 routes,canonical Release;independent controls and ABI pricing. I02 remains open until explicit other edit/async gates qualify.",
+  "scope": "Registered actual dependency fix;do not replay unrelated accepted audit."
+}

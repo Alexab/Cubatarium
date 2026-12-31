@@ -1,0 +1,947 @@
+{
+  "earlier": {
+    "path": "docs/streaming/R2_GROUND_FAST_RESULT_2026_12_17.json",
+    "sha256": "b5fac37bfaf3e6c7c7db46b6bfabb873038f79adc3ac04e9a814b0d7a984e295"
+  },
+  "paired": {
+    "path": "docs/streaming/RELEASE_ROUND_RESULT_2026_12_17.json",
+    "sha256": "4dc16606ad73b5215930fc4eb197b227864372a536a56d1f645a757d41c05d3b"
+  },
+  "scope": "First pass review, observations retained separately from final RC.",
+  "items": {
+    "walk": {
+      "near": [],
+      "blocked": 0,
+      "unsupported": 0,
+      "speed": 2.965,
+      "hold_seconds": 19.9822826,
+      "gallery_frames": [
+        1,
+        26,
+        50,
+        68,
+        86,
+        104,
+        122,
+        140,
+        158,
+        176,
+        194,
+        212,
+        230,
+        251,
+        275,
+        313
+      ],
+      "montage": {
+        "path": "build/desktop-msvc/r2-ground-fast-17/walk-round.jpg",
+        "sha256": "61cefa1b58a65e79fac2f94bccf0beb1453adcb54c5b34a86c85e77391821f42"
+      },
+      "lighting": {
+        "path": "build/desktop-msvc/r2-ground-fast-17/walk/hold-samples.json",
+        "sha256": "efdf91b9e5645f68f348c8de46242de2bcf6bec6d4fd8a52922f4055272de246"
+      },
+      "pending": [],
+      "pose_stable": true
+    },
+    "fast": {
+      "near": [],
+      "blocked": 0,
+      "unsupported": 0,
+      "speed": 11.41,
+      "hold_seconds": 19.9911392,
+      "gallery_frames": [
+        1,
+        25,
+        42,
+        45,
+        48,
+        49,
+        60,
+        67,
+        75,
+        85,
+        91,
+        110,
+        124,
+        134,
+        144,
+        162
+      ],
+      "montage": {
+        "path": "build/desktop-msvc/r2-ground-fast-17/fast-round.jpg",
+        "sha256": "62ba49c0377aa3d9a4892343350ab1cff789bff0f8f2bb4c33f1d0c4e3e16b9a"
+      },
+      "lighting": {
+        "path": "build/desktop-msvc/r2-ground-fast-17/fast/hold-samples.json",
+        "sha256": "fecf5d6d6083a4f87b802cfa5058cf35aca0f41c00902641c9f2381d89b9c8c5"
+      },
+      "pending": [],
+      "pose_stable": true,
+      "changes": {
+        "path": "build/desktop-msvc/r2-ground-fast-17/fast/hold-changes.json",
+        "sha256": "7ecbd32d052688648b368217c83f44f7a125a6ff97c8d4dd50d07b85b4f03cc2"
+      },
+      "frames_compared": 39,
+      "roi_pixels": 587776,
+      "largest_change_over_45": 736,
+      "hold_peak_ms": 93.6129
+    },
+    "shore": {
+      "near": [
+        {
+          "epoch": 913,
+          "frame": 30447,
+          "section": [
+            -1,
+            4,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_043.png",
+            "sha256": "d1c1fdbc4372de70a7e4b678f21811e5c0598b121dfba0b7ff0d670a27fd0419"
+          }
+        },
+        {
+          "epoch": 914,
+          "frame": 30448,
+          "section": [
+            -1,
+            4,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_044.png",
+            "sha256": "dba2d5a58136c392f7674d942ed88e57f37aeeb5b90975e0b57cd3af9fe1d6e3"
+          }
+        },
+        {
+          "epoch": 4191,
+          "frame": 33725,
+          "section": [
+            -6,
+            3,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_228.png",
+            "sha256": "3541955159b67ae5abbd2f27e97cf6495b6d71165a4dbca5d2978d01448fd4a6"
+          }
+        },
+        {
+          "epoch": 4192,
+          "frame": 33726,
+          "section": [
+            -6,
+            3,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_229.png",
+            "sha256": "a52f9d3a6a551acadc2b36705b43ec1e34983f985b69c4d75cf07a582f759e0e"
+          }
+        },
+        {
+          "epoch": 4193,
+          "frame": 33727,
+          "section": [
+            -6,
+            3,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_230.png",
+            "sha256": "e58bb5bd7f645f7d99da56c76cabff97111dae117e5c8b0c80084123a1cf152e"
+          }
+        },
+        {
+          "epoch": 4194,
+          "frame": 33728,
+          "section": [
+            -6,
+            3,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_231.png",
+            "sha256": "5cd60c0ca6b194bcf65c735a4478b5bdd71871f54ba55248389591a99cfc3de6"
+          }
+        },
+        {
+          "epoch": 4195,
+          "frame": 33729,
+          "section": [
+            -6,
+            3,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_232.png",
+            "sha256": "ecbc7d2463c5cbf0b402a264dd5aab567659c07f79fce43c6142a406c50c117c"
+          }
+        },
+        {
+          "epoch": 4196,
+          "frame": 33730,
+          "section": [
+            -6,
+            3,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_233.png",
+            "sha256": "d2ec67db63471236743a3e67d2eb988fe78ac32c0840ab09abdf5dd743d69ea4"
+          }
+        },
+        {
+          "epoch": 4197,
+          "frame": 33731,
+          "section": [
+            -6,
+            3,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_234.png",
+            "sha256": "04d14e4130997d1561a9b8511f8f98514201452abdf7772e40a8a9fe37643e64"
+          }
+        },
+        {
+          "epoch": 4198,
+          "frame": 33732,
+          "section": [
+            -6,
+            3,
+            5
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_235.png",
+            "sha256": "063bf39db6224b61291990ba17870b383fff8111bc6698c5bfdcd70dd294aeb5"
+          }
+        },
+        {
+          "epoch": 4410,
+          "frame": 33944,
+          "section": [
+            -4,
+            3,
+            3
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_245.png",
+            "sha256": "1d2296a77cfa72b159455419e9b9ee4df0cbb5007a2940b8088c9b4b4cec7d22"
+          }
+        },
+        {
+          "epoch": 4411,
+          "frame": 33945,
+          "section": [
+            -4,
+            3,
+            3
+          ],
+          "ready": 1,
+          "drawable": 1,
+          "clip_planes": [],
+          "image": {
+            "path": "build/desktop-msvc/r2-ground-fast-17/shore/captures/frame_246.png",
+            "sha256": "003c1d8ea49fa82537cae8588ad244ce961172e4d5ce6c8d5961a94ecc173368"
+          }
+        }
+      ],
+      "blocked": 0,
+      "unsupported": 0,
+      "speed": 5.686,
+      "hold_seconds": 19.9920684,
+      "gallery_frames": [
+        42,
+        43,
+        44,
+        45,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        244,
+        245,
+        246,
+        247,
+        264,
+        277,
+        314,
+        317,
+        320,
+        324,
+        331,
+        337,
+        344,
+        352
+      ],
+      "montage": {
+        "path": "build/desktop-msvc/r2-ground-fast-17/shore-round.jpg",
+        "sha256": "bdc3cef4da155887bcf0966ead81a1246e4943f9272f61c962868c36d9b72e90"
+      },
+      "lighting": {
+        "path": "build/desktop-msvc/r2-ground-fast-17/shore/hold-samples.json",
+        "sha256": "06983878fc3c3d4912acb94dd253efc359d724cb31fdf77bf099ee07194c20ae"
+      },
+      "pending": [
+        [
+          2,
+          8,
+          47
+        ],
+        [
+          -1,
+          4,
+          1
+        ]
+      ],
+      "pose_stable": true,
+      "changes": {
+        "path": "build/desktop-msvc/r2-ground-fast-17/shore/hold-changes.json",
+        "sha256": "3f86090e882ffe91b7a0144fe0edaa7fcadb216c0e50f5ac22e84bef0465a5b8"
+      },
+      "frames_compared": 39,
+      "roi_pixels": 587776,
+      "largest_change_over_45": 5574,
+      "hold_peak_ms": 61.2156,
+      "residual": [
+        {
+          "xzy_id": [
+            2,
+            8,
+            -4,
+            9441
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 1,
+            "incarnation": 9441,
+            "max_emitted": 0,
+            "max_sky": 0,
+            "meshed": 1,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": -4
+          },
+          "outside_planes": []
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            -3,
+            9440
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 9440,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -3
+          },
+          "outside_planes": []
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            -2,
+            9439
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 9439,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -2
+          },
+          "outside_planes": [
+            "below"
+          ]
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            -1,
+            9438
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 9438,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": -1
+          },
+          "outside_planes": [
+            "below"
+          ]
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            0,
+            9437
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 9437,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": 0
+          },
+          "outside_planes": [
+            "below"
+          ]
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            1,
+            9436
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 9436,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": 1
+          },
+          "outside_planes": [
+            "left",
+            "below"
+          ]
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            2,
+            9435
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": false,
+            "field": 1,
+            "incarnation": 9435,
+            "meshed": 0,
+            "pending": false,
+            "settled": false,
+            "stale_dark": false,
+            "y": 2
+          },
+          "outside_planes": [
+            "left",
+            "below"
+          ]
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            3,
+            9433
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 26,
+            "incarnation": 9433,
+            "max_emitted": 0,
+            "max_sky": 4,
+            "meshed": 2,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 3
+          },
+          "outside_planes": [
+            "left",
+            "below"
+          ]
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            4,
+            9432
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 44,
+            "incarnation": 9432,
+            "max_emitted": 0,
+            "max_sky": 15,
+            "meshed": 39,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 4
+          },
+          "outside_planes": [
+            "left",
+            "below"
+          ]
+        },
+        {
+          "xzy_id": [
+            2,
+            8,
+            5,
+            9434
+          ],
+          "observations": 47,
+          "same_as_last": 47,
+          "last": {
+            "air": false,
+            "dark_face": false,
+            "drawable": true,
+            "field": 2,
+            "incarnation": 9434,
+            "max_emitted": 0,
+            "max_sky": 15,
+            "meshed": 2,
+            "pending": true,
+            "settled": false,
+            "stale_dark": false,
+            "y": 5
+          },
+          "outside_planes": [
+            "left",
+            "below",
+            "above",
+            "near"
+          ]
+        }
+      ]
+    }
+  },
+  "review": {
+    "R2": "All 12 indicated near frames and their adjacent images reviewed at the matching epoch. No visible hole or late near terrain. No blocked moves or loss of support. Retain the walk floor sky diagnostic separately for a bound-light check.",
+    "R3": "No dark patches, geometry loss or late freeze. Changes in 896x656 ROI are concentrated in waves and moving wildlife. One pending column at distance 5 from focus [1,3]. Its ten resident sections persisted through 47 samples. Upper surfaces outside camera. Field/mesh revisions remain distinct at cy=3,4, pending retained in S6. Peaks in instrumented holds include readbacks. Compare ordinary play separately.",
+    "R4": "All 52 cave inspection views per backend reviewed. Small water tint differences, no visibility loss. Horizontal excursion gate failed on both vertical routes, shore traversals remain required."
+  },
+  "water": [
+    {
+      "path": "build/desktop-msvc/release-round-17/cross-gpu.jpg",
+      "sha256": "c68b25cd00810805031bbaf1426ee20e40272722a852cb0e3b7bed76f760225d"
+    },
+    {
+      "path": "build/desktop-msvc/release-round-17/cross-cpu.jpg",
+      "sha256": "35a3cc3e31b84db434e4a756efc199971eb41535dd7c57b495a81b10732b2e61"
+    }
+  ],
+  "timing": {
+    "play1": {
+      "distribution": {
+        "0": {
+          "n": 1219,
+          "wall_ms": 22.3,
+          "physics_ms": 5.59,
+          "block_ms": 5.09,
+          "fluids_ms": 0.33,
+          "relight_ms": 4.4,
+          "visual_ms": 0.36,
+          "stream_ms": 10.27,
+          "mesh_ms": 3.4,
+          "render_ms": 6.09
+        },
+        "33.34": {
+          "n": 471,
+          "wall_ms": 39.79,
+          "physics_ms": 15.95,
+          "block_ms": 15.34,
+          "fluids_ms": 0.5,
+          "relight_ms": 11.59,
+          "visual_ms": 3.25,
+          "stream_ms": 15.79,
+          "mesh_ms": 4.5,
+          "render_ms": 7.04
+        },
+        "50": {
+          "n": 107,
+          "wall_ms": 59.2,
+          "physics_ms": 23.69,
+          "block_ms": 22.91,
+          "fluids_ms": 0.61,
+          "relight_ms": 17.18,
+          "visual_ms": 5.12,
+          "stream_ms": 25.93,
+          "mesh_ms": 7.42,
+          "render_ms": 7.9
+        },
+        "100": {
+          "n": 6,
+          "wall_ms": 174.38,
+          "physics_ms": 76.33,
+          "block_ms": 68.99,
+          "fluids_ms": 2.36,
+          "relight_ms": 55.83,
+          "visual_ms": 10.8,
+          "stream_ms": 57.28,
+          "mesh_ms": 19.91,
+          "render_ms": 32.63
+        }
+      },
+      "largest": [
+        {
+          "frame": 925.0,
+          "time_s": 23.73,
+          "x": -3.8,
+          "wall_ms": 247.45,
+          "physics_ms": 24.8,
+          "stream_ms": 151.68,
+          "mesh_ms": 54.07,
+          "render_ms": 54.01,
+          "relight_ms": 18.02,
+          "visual_ms": 5.27,
+          "edits": 31.0
+        },
+        {
+          "frame": 985.0,
+          "time_s": 26.54,
+          "x": -17.18,
+          "wall_ms": 200.84,
+          "physics_ms": 153.32,
+          "stream_ms": 40.03,
+          "mesh_ms": 2.96,
+          "render_ms": 5.83,
+          "relight_ms": 146.67,
+          "visual_ms": 0.07,
+          "edits": 18.0
+        },
+        {
+          "frame": 2089.0,
+          "time_s": 54.13,
+          "x": -175.86,
+          "wall_ms": 167.12,
+          "physics_ms": 18.23,
+          "stream_ms": 56.32,
+          "mesh_ms": 18.03,
+          "render_ms": 68.75,
+          "relight_ms": 6.64,
+          "visual_ms": 7.65,
+          "edits": 41.0
+        },
+        {
+          "frame": 2090.0,
+          "time_s": 54.3,
+          "x": -176.26,
+          "wall_ms": 164.42,
+          "physics_ms": 148.29,
+          "stream_ms": 6.42,
+          "mesh_ms": 2.7,
+          "render_ms": 6.77,
+          "relight_ms": 65.08,
+          "visual_ms": 49.63,
+          "edits": 30.0
+        },
+        {
+          "frame": 984.0,
+          "time_s": 26.34,
+          "x": -16.84,
+          "wall_ms": 133.41,
+          "physics_ms": 16.04,
+          "stream_ms": 61.71,
+          "mesh_ms": 36.55,
+          "render_ms": 55.13,
+          "relight_ms": 14.24,
+          "visual_ms": 0.01,
+          "edits": 10.0
+        },
+        {
+          "frame": 926.0,
+          "time_s": 23.86,
+          "x": -4.14,
+          "wall_ms": 133.04,
+          "physics_ms": 97.28,
+          "stream_ms": 27.49,
+          "mesh_ms": 5.13,
+          "render_ms": 5.32,
+          "relight_ms": 84.31,
+          "visual_ms": 2.15,
+          "edits": 34.0
+        },
+        {
+          "frame": 2398.0,
+          "time_s": 65.31,
+          "x": -242.57,
+          "wall_ms": 89.84,
+          "physics_ms": 33.99,
+          "stream_ms": 40.99,
+          "mesh_ms": 15.3,
+          "render_ms": 14.61,
+          "relight_ms": 33.13,
+          "visual_ms": 0.02,
+          "edits": 15.0
+        },
+        {
+          "frame": 2400.0,
+          "time_s": 65.48,
+          "x": -243.37,
+          "wall_ms": 85.18,
+          "physics_ms": 27.2,
+          "stream_ms": 45.98,
+          "mesh_ms": 17.87,
+          "render_ms": 11.68,
+          "relight_ms": 24.78,
+          "visual_ms": 0.03,
+          "edits": 23.0
+        }
+      ]
+    },
+    "play2": {
+      "distribution": {
+        "0": {
+          "n": 1380,
+          "wall_ms": 22.96,
+          "physics_ms": 6.31,
+          "block_ms": 5.84,
+          "fluids_ms": 0.39,
+          "relight_ms": 4.95,
+          "visual_ms": 0.5,
+          "stream_ms": 9.69,
+          "mesh_ms": 3.22,
+          "render_ms": 6.59
+        },
+        "33.34": {
+          "n": 428,
+          "wall_ms": 40.12,
+          "physics_ms": 15.79,
+          "block_ms": 15.17,
+          "fluids_ms": 0.5,
+          "relight_ms": 11.4,
+          "visual_ms": 3.26,
+          "stream_ms": 16.28,
+          "mesh_ms": 4.8,
+          "render_ms": 7.01
+        },
+        "50": {
+          "n": 67,
+          "wall_ms": 55.4,
+          "physics_ms": 23.39,
+          "block_ms": 22.46,
+          "fluids_ms": 0.68,
+          "relight_ms": 15.72,
+          "visual_ms": 6.06,
+          "stream_ms": 22.65,
+          "mesh_ms": 6.37,
+          "render_ms": 7.61
+        },
+        "100": {
+          "n": 2,
+          "wall_ms": 180.1,
+          "physics_ms": 74.77,
+          "block_ms": 71.83,
+          "fluids_ms": 6.98,
+          "relight_ms": 60.58,
+          "visual_ms": 4.27,
+          "stream_ms": 65.65,
+          "mesh_ms": 11.35,
+          "render_ms": 28.57
+        }
+      },
+      "largest": [
+        {
+          "frame": 957.0,
+          "time_s": 25.61,
+          "x": -13.76,
+          "wall_ms": 226.29,
+          "physics_ms": 34.22,
+          "stream_ms": 121.25,
+          "mesh_ms": 19.17,
+          "render_ms": 50.94,
+          "relight_ms": 25.66,
+          "visual_ms": 6.21,
+          "edits": 29.0
+        },
+        {
+          "frame": 958.0,
+          "time_s": 25.75,
+          "x": -14.1,
+          "wall_ms": 133.9,
+          "physics_ms": 115.32,
+          "stream_ms": 10.05,
+          "mesh_ms": 3.54,
+          "render_ms": 6.2,
+          "relight_ms": 95.5,
+          "visual_ms": 2.32,
+          "edits": 19.0
+        },
+        {
+          "frame": 807.0,
+          "time_s": 19.81,
+          "x": 14.97,
+          "wall_ms": 67.18,
+          "physics_ms": 22.64,
+          "stream_ms": 35.5,
+          "mesh_ms": 8.07,
+          "render_ms": 7.44,
+          "relight_ms": 17.75,
+          "visual_ms": 3.71,
+          "edits": 10.0
+        },
+        {
+          "frame": 2098.0,
+          "time_s": 54.36,
+          "x": -179.56,
+          "wall_ms": 65.67,
+          "physics_ms": 25.95,
+          "stream_ms": 29.32,
+          "mesh_ms": 7.29,
+          "render_ms": 7.73,
+          "relight_ms": 20.55,
+          "visual_ms": 3.95,
+          "edits": 23.0
+        },
+        {
+          "frame": 2078.0,
+          "time_s": 53.46,
+          "x": -174.16,
+          "wall_ms": 65.39,
+          "physics_ms": 36.93,
+          "stream_ms": 18.85,
+          "mesh_ms": 2.91,
+          "render_ms": 7.29,
+          "relight_ms": 15.16,
+          "visual_ms": 18.91,
+          "edits": 41.0
+        },
+        {
+          "frame": 2161.0,
+          "time_s": 56.9,
+          "x": -194.76,
+          "wall_ms": 64.83,
+          "physics_ms": 20.49,
+          "stream_ms": 32.41,
+          "mesh_ms": 6.2,
+          "render_ms": 8.55,
+          "relight_ms": 9.75,
+          "visual_ms": 9.41,
+          "edits": 33.0
+        },
+        {
+          "frame": 911.0,
+          "time_s": 23.28,
+          "x": -2.71,
+          "wall_ms": 64.79,
+          "physics_ms": 31.08,
+          "stream_ms": 25.06,
+          "mesh_ms": 9.09,
+          "render_ms": 6.58,
+          "relight_ms": 22.72,
+          "visual_ms": 7.06,
+          "edits": 18.0
+        },
+        {
+          "frame": 2105.0,
+          "time_s": 54.72,
+          "x": -181.66,
+          "wall_ms": 63.89,
+          "physics_ms": 29.12,
+          "stream_ms": 25.8,
+          "mesh_ms": 9.54,
+          "render_ms": 6.16,
+          "relight_ms": 14.56,
+          "visual_ms": 13.06,
+          "edits": 37.0
+        }
+      ]
+    }
+  },
+  "timing_note": "Four two-frame bursts above 100 ms over both runs. First frames spend longer in streaming and rendering, next frames in physics and skylight. No single recurring mesh or section was proven to cause the bursts. First repeat p95 exceeds the 50 ms criterion. Confirm on the clean candidate with unchanged thresholds."
+}

@@ -1,88 +1,64 @@
 #include "Game/Economy/ResourceEconomy.h"
-
 #include "Creatures/Core/CreatureInventory.h"
-#include "Game/WorldGameMode.h"
-
+#include "Items/ItemDefinitionStorage.h"
 #include <iostream>
-
 using namespace cutum;
-
-static void Expect(bool cond, const char *msg)
+static int failures = 0;
+static void Expect(bool b, const char *m)
 {
-  if (!cond)
+  if (!b)
   {
-    std::cerr << "FAIL: " << msg << std::endl;
-    std::exit(1);
+    std::cerr << "FAIL: " << m << '\n';
+    ++failures;
   }
 }
-
 int main()
 {
-  // Creative: placement is always allowed and nothing is consumed/dropped.
-  {
-    UCreatureInventory inv;
-    inv.InitCreativeDefaults();
-
-    InventoryEntryRef wood;
-    wood.kind = InventoryEntryKind::Block;
-    wood.Id = "wood";
-    wood.empty = false;
-    wood.count = 1;
-
-    Expect(ResourceEconomyService::CanPlace(WorldGameMode::Creative, inv, wood),
-           "creative can place");
-
-    const int before = inv.GetStorage().at("wood");
-    const bool consumed =
-        ResourceEconomyService::ConsumeOnPlace(WorldGameMode::Creative, inv,
-                                                  wood);
-    Expect(consumed, "creative consume returns true");
-    const int after = inv.GetStorage().at("wood");
-    Expect(before == after && after < 0, "creative keeps unlimited storage");
-
-    ResourceEconomyService::GrantBlockDrop(WorldGameMode::Creative, inv,
-                                             "wood", 1);
-    const int afterDrop = inv.GetStorage().at("wood");
-    Expect(afterDrop < 0, "creative no drop");
-  }
-
-  // Survival: placement consumes storage and drops grant back on break.
-  {
-    UCreatureInventory inv;
-    inv.EnsureHotbarCount(1);
-    inv.SetActiveBarIndex(0);
-    inv.SetActiveSlotIndex(1);
-
-    InventoryEntryRef wood;
-    wood.kind = InventoryEntryKind::Block;
-    wood.Id = "wood";
-    wood.empty = false;
-    wood.count = 1;
-    inv.AssignToHotbar(0, 1, wood);
-
-    inv.GetStorageMutable()["wood"] = 2;
-
-    Expect(ResourceEconomyService::CanPlace(WorldGameMode::Survival, inv, wood),
-           "survival can place when storage > 0");
-
-    const bool ok1 = ResourceEconomyService::ConsumeOnPlace(WorldGameMode::Survival,
-                                                              inv, wood);
-    Expect(ok1, "consume #1 succeeds");
-    Expect(inv.GetStorage().at("wood") == 1, "storage decremented to 1");
-
-    const bool ok2 = ResourceEconomyService::ConsumeOnPlace(WorldGameMode::Survival,
-                                                              inv, wood);
-    Expect(ok2, "consume #2 succeeds");
-    Expect(inv.GetStorage().find("wood") == inv.GetStorage().end(),
-           "storage key removed when reaches 0");
-    Expect(inv.GetActiveEntryRef() == nullptr, "active slot cleared at 0");
-
-    ResourceEconomyService::GrantBlockDrop(WorldGameMode::Survival, inv,
-                                             "wood", 1);
-    Expect(inv.GetStorage().at("wood") == 1, "break drop grants block");
-  }
-
-  std::cout << "resource_economy_test: OK" << std::endl;
-  return 0;
+  UItemDefinitionStorage defs;
+  defs.Load(CUBATARIUM_SOURCE_DIR "/content/items");
+  UCreatureInventory inv;
+  inv.SetItemDefinitions(&defs);
+  InventoryEntryRef block;
+  block.kind = InventoryEntryKind::Block;
+  block.Id = "wood";
+  block.count = 5;
+  block.empty = false;
+  Expect(static_cast<bool>(inv.Insert(block)), "grant five real blocks");
+  Expect(static_cast<bool>(inv.Move(0, 1, 2)), "split into two real stacks");
+  inv.SetActiveSlot(0, 1);
+  Expect(ResourceEconomyService::ConsumeUnits(WorldGameMode::Survival, inv,
+                                              block.kind, block.Id),
+         "consume active physical stack");
+  Expect(inv.GetSlot(0).count == 3 && inv.GetSlot(1).count == 1,
+         "other stack is not a mirror");
+  Expect(!ResourceEconomyService::ConsumeUnits(WorldGameMode::Survival, inv,
+                                               block.kind, block.Id, 5),
+         "over-consume rejected");
+  Expect(inv.Count(block.kind, block.Id) == 4, "failure preserves stock");
+  Expect(ResourceEconomyService::ConsumeUnits(WorldGameMode::Survival, inv,
+                                              block.kind, block.Id, 4),
+         "consume across stacks atomically");
+  Expect(inv.GetActiveEntryRef() == nullptr &&
+             inv.Count(block.kind, block.Id) == 0,
+         "last physical unit disappears");
+  Expect(!ResourceEconomyService::ConsumeUnits(WorldGameMode::Survival, inv,
+                                               block.kind, block.Id),
+         "missing source cannot consume successfully");
+  InventoryEntryRef meat{InventoryEntryKind::Item, "raw_meat", 2, false};
+  inv.Insert(meat);
+  Expect(inv.Count(InventoryEntryKind::Item, "raw_meat") == 2,
+         "finite item seed is separate from block stock");
+  inv.SetCreative(true);
+  inv.InitCreativeDefaults();
+  inv.SetActiveSlot(0, 1);
+  Expect(ResourceEconomyService::ConsumeOnPlace(WorldGameMode::Creative, inv,
+                                                block),
+         "creative free placement");
+  Expect(inv.GetSlot(1).IsCatalogReference(),
+         "creative loadout remains unlimited");
+  inv.SetCreative(false);
+  Expect(inv.Count(InventoryEntryKind::Item, "raw_meat") == 2 &&
+             inv.Count(block.kind, block.Id) == 0,
+         "creative does not contaminate owned stock");
+  return failures ? 1 : 0;
 }
-

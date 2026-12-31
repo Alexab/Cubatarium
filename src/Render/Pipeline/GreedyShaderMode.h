@@ -8,7 +8,6 @@ enum class GreedyShaderMode
 {
   TransparentColor = 0,
   ShellDepthPrepass = 1,
-  FuzzyOnly = 2,
 };
 
 int GreedyShaderModeToUniform(GreedyShaderMode mode);

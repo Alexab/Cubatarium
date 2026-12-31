@@ -1,0 +1,35 @@
+{
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_2026_12_13.json",
+    "sha256": "612b7be82617fa6e178bd022612f3842dfeea4da916b51f63b5de5e7de075f78",
+    "bytes": 2605
+  },
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\layout.json",
+      "sha256": "f5082b7307c1e63241238b22dfdebda263e199cd4f769fa198803cece177a12c",
+      "bytes": 8088
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\first.json",
+      "sha256": "66c93538ec0779ab2cf1eac837da0bb99a8c8b347dc7ba8818ca5124938b5939",
+      "bytes": 1286
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\repeat.json",
+      "sha256": "66c93538ec0779ab2cf1eac837da0bb99a8c8b347dc7ba8818ca5124938b5939",
+      "bytes": 1286
+    }
+  ],
+  "exe": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+    "sha256": "13a3dc45ed1ff489753c26f5735ccf2fb1f391d87e674a8407fca8d06b080ca6",
+    "bytes": 22577152
+  },
+  "command": "$env:CUBA_REGISTERED_STACK_CHECKPOINTS=\"1\"\npython -B tools/engine_smoke_run.py --world World_261 --artifacts \"$b/native\" --startup-only --normal-shutdown --fly-seconds 8 --idle-seconds 3 --stop-seconds 5 --process-timeout 300 *> \"$b/native.log\"\n$rc=$LASTEXITCODE\nWrite-Output \"native exit $rc\"\nexit $rc",
+  "timeout_seconds": 300,
+  "artifacts": "build\\desktop-msvc\\a09-crt-current-r1\\native",
+  "gates": [
+    "Isolated W261 startup, five registered stack windows and pool/retirement controls. Preserve aggregate UNTESTED. Verify after-loop W55 registered CRT widths against compiled layout, W56 observed calling locale, W57 remains UNSUPPORTED."
+  ]
+}

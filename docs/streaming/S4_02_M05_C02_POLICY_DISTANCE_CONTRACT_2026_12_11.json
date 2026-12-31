@@ -1,0 +1,16 @@
+{
+  "status":"REGISTERED_BEFORE_POLICY_DISTANCE_CHANGES",
+  "path":"S4.02/A05/N14/M05/C02",
+  "baseline_head":"ae2eb9344139a38ba5c9b951e295a862ecade16f",
+  "source_map":"build/desktop-msvc/s4-blockmerge-source/n14-m05-source-map-r1/source-map.json",
+  "scope":"All38 remaining mapped std::abs(int coordinate difference) expressions in coordinator/MarkRelit and connected policy-distance inputs/parameters. Exact int64 computation/locals/stack input fields/inline policy parameters; no new per-record or owning-world fields. Original negative unknown sentinels, radii, thresholds, budgets and operation ownership preserved.",
+  "width_names":["horiz","focus_horiz","nearest_miss_horiz","miss_horiz","nh","horiz_from_focus","horiz_dist","pinned_horiz","pin_horiz","nearest_miss_h"],
+  "rules":["Widen before subtract,do not saturate a coordinate distance","Propagate through LitApplyColumnInput,MeshWorkAdmissionInput and connected frame/debt inputs","Configured radius/cap/output budget fields stay int","Existing int ticket priorities keep original bounded-profile result;use wide boost arithmetic and representable int result for extreme arguments","No implicit narrowing of newly wide live distances into legacy locals or policy arguments","No changes to ColumnRecord/StoredRecord/root owning layouts"],
+  "finite_checks":{"distance_inputs":[-1,0,1,2,3,4,5,16,2147483647,2147483648,4294967295],"source_distance_occurrences":38,"actual_pipeline":"Compile-time wide input/parameter assertions;real near/witness/FirstMesh/soft-defer/MarkMissing policy calls for all11 distances;exact input fields retain far values","retained":"All original normal-coordinate assertions,81/6561 exact distance domains,486/486 block bands and162/1620/19683 repair domains"},
+  "targets":["terrain_mesh_dirty_seam_test","mesh_neighbor_policy_test","relight_install_planner_test","mark_relit_characterization_test","mark_relit_integration_test","focus_ingress_policy_test","frame_streaming_budget_test","visual_ready_for_ring_policy_test"],
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","cmake --build build/desktop-msvc --config Release --target <exact targets above> --parallel 8","Each archived Release target executable","python -B tools/release_build_with_provenance.py"],
+  "gates":"Frozen source;all38 original mapped occurrences bound to exact wide helpers;connected policy headers and live locals contain no unintended narrowing;original8 target assertions plus wide pipeline tests PASS;canonical Release build/provenance PASS;independent exact source/type/domain reader and controls;receipt/index/ledger/plan/commit witness. No whole C02/M05/native runtime claim.",
+  "timeouts_seconds":{"unit_build":1200,"each_test":1200,"canonical_build":2400,"reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/n14-m05-policy-distance-r1;append-only after any actual source correction",
+  "C02_complete":false,"M05_complete":false,"N14_complete":false,"full_S0_S6_complete":false
+}

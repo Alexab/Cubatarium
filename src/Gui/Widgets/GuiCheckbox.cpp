@@ -32,7 +32,7 @@ bool UGuiCheckbox::Activate()
   return true;
 }
 
-void UGuiCheckbox::Draw(UGuiRenderer &renderer)
+void UGuiCheckbox::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {
@@ -40,18 +40,34 @@ void UGuiCheckbox::Draw(UGuiRenderer &renderer)
   }
   const int box = Theme->FontSizeBody;
   GuiRect boxRect{Bounds.X, Bounds.Y + (Bounds.H - box) / 2, box, box};
-  renderer.DrawFilledRect(boxRect,
-                          Checked ? Theme->ButtonHover : Theme->ButtonNormal);
+  const glm::vec4 boxFill = !Enabled ? Theme->ButtonDisabled
+                            : Checked ? Theme->ButtonHover
+                                      : Theme->ButtonNormal;
+  const glm::vec3 textColor = Enabled ? Theme->TextPrimary : Theme->TextSecondary;
+  renderer.DrawFilledRect(boxRect, boxFill);
   renderer.DrawBorderRect(boxRect, Theme->PanelBorder, Theme->BorderThickness);
   if (Checked)
   {
-    renderer.DrawTextCenteredInRect(boxRect, "x", Theme->TextPrimary);
+    renderer.DrawTextCenteredInRect(boxRect, "x", textColor);
   }
-  renderer.DrawText(Label, Bounds.X + box + Theme->Padding,
-                    Bounds.Y + Theme->Padding / 2, Theme->TextPrimary);
+  const int textH = renderer.MeasureTextHeight();
+  const int textY = Bounds.Y + std::max(0, (Bounds.H - textH) / 2);
+  renderer.DrawText(Label, Bounds.X + box + Theme->Padding, textY, textColor);
   if (HasFocusHighlight())
   {
     DrawWidgetFocusRing(renderer, *Theme, Bounds);
+  }
+}
+
+void UGuiCheckbox::OnMouseLeave()
+{
+  if (Hovered)
+  {
+    Hovered = false;
+    if (OnDescriptionHover)
+    {
+      OnDescriptionHover(std::string{});
+    }
   }
 }
 

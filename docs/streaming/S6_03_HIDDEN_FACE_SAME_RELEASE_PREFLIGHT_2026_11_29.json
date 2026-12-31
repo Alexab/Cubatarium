@@ -1,0 +1,114 @@
+{
+  "schema": "engine-s6-03-hidden-face-same-release-preflight.v1",
+  "offline_status": "PASS",
+  "native_status": "UNTESTED",
+  "source_build": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
+  "exe_sha256": "86d726ccfa17490b3021c8592d4708c2b37e96ed3671630fc383f5bf79735f5b",
+  "provenance_sha256": "4c07f0ecb29c862a11a402e1ace64d2a3ba8297e03285c0105f8a531a17972ab",
+  "source_inputs_sha256": "9f88553642431a4ddc6d7f952714244dcdc1d8e825930f86c848ec0704098342",
+  "world_fingerprint": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "stationary_rd3_config_sha256": "b9f4c267f2eae95b2cff3b1459408c92a4b9e1756040a4b9a3183e634132dba1",
+  "ordinary_sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+  "omission_sha256": "5728fdcfbfcb9d21c24be5bc46fd68dad92c357fdbfd53757c492e55b2bbbc69",
+  "fixture": "dry-rgb-air-border",
+  "authored": {
+    "geometry": {
+      "section": "chunks/1_-4_3.json",
+      "section_sha256": "4ad6f6766d59d4c579f64c7c7334c013b4d813f9f27423644c8fbd0539adbd96",
+      "block_id": 560,
+      "normalized_world_data_sha256": "14935cb02dbf2092db60849ee6598166abc3181c2513b4f466f866167b3a976f",
+      "starting_eye": [
+        22,
+        -46.88,
+        51
+      ]
+    },
+    "bot_route_sha256": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "material_files": {
+      "texture_overrides.json": "54711f0ec728caf934e5e78d54b78960a4cc76b1eb5ec8ddd8bd1524a7746486",
+      "blocks/glowstone.json": "350d6ec673157c99177d05ad76d8e5843337412680900dcba5600a7efae49b82",
+      "blocks/stone.json": "cd81e28f048e1bc5bf5a1772f58210e3e33c53b3545fb0cebd94dcb389b728ba",
+      "textures/blocks/reference_glowstone.png": "7ea3d24917422a0149f65d9c94f4ecb0068f676841e70c3dbc2bf51a27d7147b",
+      "textures/blocks/reference_stone.png": "c184aceead724efaff4756559847f865ed162df97d6371cf88de753829a38519"
+    }
+  },
+  "stationary_route": {
+    "world_source": "World_261",
+    "world_seed": 3940561794,
+    "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "startup_only": true,
+    "normal_shutdown": true,
+    "render_distance_override": 3,
+    "idle_seconds": 15,
+    "fly_seconds": 15,
+    "stop_seconds": 10,
+    "yaw": 180,
+    "pitch": -25,
+    "minimum_chunks": 16
+  },
+  "historical_route_sha256": {
+    "baseline": "0f806508ce94e0df337749bb8dc1556536b1004c2010dea10828a5851be5cb36",
+    "omission": "b65cdf203eec1350ea5e7635489a9cb236d4be9ed81785e23fead764e71a427b",
+    "restored": "6fc29d082572cd41cdbd4dcf402a06944bb8d5ef5f95f4f0d16cb33d3e12901d"
+  },
+  "future_phases": [
+    "baseline",
+    "omission",
+    "restored"
+  ],
+  "phase_timeout_wall_seconds": 120,
+  "frozen_rays": [
+    {
+      "pixel": [
+        608,
+        45
+      ],
+      "direction": [
+        -0.751465,
+        -0.656488,
+        0.0657532
+      ]
+    },
+    {
+      "pixel": [
+        800,
+        45
+      ],
+      "direction": [
+        -0.713928,
+        -0.623696,
+        -0.318293
+      ]
+    }
+  ],
+  "normal_phase_reuse": {
+    "r2_baseline": {
+      "status": "REJECTED",
+      "observed_stationary_frame_pairs": 0,
+      "startup_only": false,
+      "saved_eye": [
+        22,
+        -41.88,
+        51
+      ],
+      "authored_floor": -43.5,
+      "bot_route_sha256": "139e20046d39120d404a03ec070679f02e966c06fbca1ac9b419d748895cb2bb"
+    },
+    "r3_restored": {
+      "status": "REJECTED",
+      "observed_stationary_frame_pairs": 0,
+      "startup_only": false,
+      "saved_eye": [
+        22,
+        -41.88,
+        51
+      ],
+      "authored_floor": -43.5,
+      "bot_route_sha256": "139e20046d39120d404a03ec070679f02e966c06fbca1ac9b419d748895cb2bb"
+    }
+  },
+  "native_command": "python -B tools/engine_hidden_face_native_control.py --artifacts build/desktop-msvc/s6-03-live-hidden-face-same-release-r2",
+  "preflight_command": "python -B build/desktop-msvc/s6-03-hidden-face-same-release-preflight.py --verify",
+  "preflight_script_sha256": "e40c15cfc6e877270a7b68e9767f957403d08d050f20698fe369bec1725649b1"
+}

@@ -1,7 +1,7 @@
 #include "egl_context.h"
 
-#include "App/Platform/Log.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Core/Platform/Log.h"
+#include "Gpu/RenderBackendCaps.h"
 
 #include <EGL/egl.h>
 #include <android/native_window.h>
@@ -10,7 +10,8 @@
 #include <sstream>
 #include <string>
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
+#include "Render/Mesh/GpuFluidColumnScan.h"
 
 namespace cutum
 {
@@ -167,6 +168,11 @@ void EglContext::Shutdown()
   if (display_ == EGL_NO_DISPLAY)
   {
     return;
+  }
+  if (context_ != EGL_NO_CONTEXT)
+  {
+    EnsureCurrent();
+    ReleaseFluidColumnScanGpuStorage(context_);
   }
   eglMakeCurrent(static_cast<EGLDisplay>(display_), EGL_NO_SURFACE,
                  EGL_NO_SURFACE, EGL_NO_CONTEXT);

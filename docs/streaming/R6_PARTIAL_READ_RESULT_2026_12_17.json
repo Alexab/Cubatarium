@@ -1,0 +1,873 @@
+{
+  "scope": "R6 functional checks pass. R5 blocked by GPU mesh on second reload. Revalidate on candidate.",
+  "contract": {
+    "path": "docs/streaming/R6_PARTIAL_READ_2026_12_17.json",
+    "sha256": "605f06b8d7c82ae616cc7eaa817da797c74f8e5a48a48e65ae3f0c5549e03d81"
+  },
+  "before": "33d3e152acf168d4df170fb93023ed4ef37057b2",
+  "inputs": [
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "e648b4ca71aefa7c16064e4b818b5fe47000a1dc3b45739eed4f7ca8f21d4fb9"
+    },
+    {
+      "path": "src/World/Core/World.cpp",
+      "sha256": "595e81b24c0001de3ee87784c18c8e95079a649b0d241724a58d5bbeadc591c1"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "sha256": "c239e39410fb89ba67894ff3f560a8bc4e4dfa04d4a043aacb7b99d272d9a454"
+    },
+    {
+      "path": "src/World/Core/SessionTerrainColumn.h",
+      "sha256": "549c8fa5a65c530de455c57483ff49e79fa3fc44aea6ad8c808d33644e1d362b"
+    }
+  ],
+  "build": {
+    "path": "build/desktop-msvc/r6-partial-read-17/Cubatarium.exe",
+    "sha256": "2719376a4d10c3b2b7cd927e58c7c7dcaa0cb5603ecbb71dc8f887cac14383af"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "start": "2026-12-17T16:04:31.237554",
+      "exit": 0,
+      "seconds": 72.7,
+      "log": {
+        "path": "build/desktop-msvc/r6-partial-read-17/build.log",
+        "sha256": "7421e94cc13a34feceabaf3c1deb8f87f10bb15f726f652e61d8f5b68e408491"
+      }
+    },
+    {
+      "name": "cycles",
+      "start": "2026-12-17T16:12:55.362813",
+      "exit": 1,
+      "seconds": 519.38,
+      "log": {
+        "path": "build/desktop-msvc/r6-partial-read-17/cycles.log",
+        "sha256": "f355b1726d546b440a32f277073038c13110bba6edcac34cb12464c0562f9cc8"
+      }
+    },
+    {
+      "name": "evidence",
+      "start": "2026-12-17T16:05:48.292372",
+      "exit": 0,
+      "seconds": 0.15,
+      "log": {
+        "path": "build/desktop-msvc/r6-partial-read-17/evidence.log",
+        "sha256": "3b16f8a453340c8152d549cb82cc1cab2a2986f7d8309828a39ee8a77a35432b"
+      }
+    },
+    {
+      "name": "existing",
+      "start": "2026-12-17T16:05:51.132254",
+      "exit": 0,
+      "seconds": 203.1,
+      "log": {
+        "path": "build/desktop-msvc/r6-partial-read-17/existing.log",
+        "sha256": "1780ab356d99b981b18280d0c9b00fec140cb7fb7a97ea6920f88e633fcd4eb2"
+      }
+    },
+    {
+      "name": "fresh",
+      "start": "2026-12-17T16:10:57.443487",
+      "exit": 0,
+      "seconds": 115.25,
+      "log": {
+        "path": "build/desktop-msvc/r6-partial-read-17/fresh.log",
+        "sha256": "3a4e3469d6f0c37f86878adb0ccdc41bc790d1b71fca5fda2adfab3ca6effb5c"
+      }
+    },
+    {
+      "name": "save-recovery",
+      "start": "2026-12-17T16:09:16.988341",
+      "exit": 2,
+      "seconds": 97.66,
+      "log": {
+        "path": "build/desktop-msvc/r6-partial-read-17/save-recovery.log",
+        "sha256": "24fd9d27ade3381fc3882f95c4b1cec76bb7b3e973d444c72d273b61c46fafad"
+      }
+    },
+    {
+      "name": "tools",
+      "start": "2026-12-17T16:04:27.413678",
+      "exit": 0,
+      "seconds": 2.95,
+      "log": {
+        "path": "build/desktop-msvc/r6-partial-read-17/tools.log",
+        "sha256": "030a7ebb752a738fe9257590b27b368fae0262c8def76acb4d1825e7c1cc82b2"
+      }
+    }
+  ],
+  "R5": {
+    "raw": {
+      "path": "build/desktop-msvc/r6-partial-read-17/cycles/menu-cycles.jsonl",
+      "sha256": "3eb28239d5eba505b11ad7cd03161884e553f5718dbdc3cb41a27d237e5d6ae5"
+    },
+    "observations": [
+      {
+        "phase": "world",
+        "pid": 5412,
+        "cycle": 0,
+        "hold": 2.021140200000005,
+        "complete": true,
+        "private": 733675520,
+        "0_70932_0_local": 363737088,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 363737088,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 2102,
+        "light_fields": 2114,
+        "vertices": 378700,
+        "buffers": 207,
+        "images": 2077,
+        "buffer_bytes": 174069748,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 5412,
+        "cycle": 0,
+        "hold": 5.000328799999991,
+        "complete": true,
+        "private": 733675520,
+        "0_70932_0_local": 363737088,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 363737088,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 2102,
+        "light_fields": 2114,
+        "vertices": 378700,
+        "buffers": 207,
+        "images": 2077,
+        "buffer_bytes": 174069892,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 5412,
+        "cycle": 1,
+        "hold": 2.0127683000000047,
+        "complete": true,
+        "private": 714403840,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1122,
+        "light_fields": 1138,
+        "vertices": 228596,
+        "buffers": 205,
+        "images": 2077,
+        "buffer_bytes": 174064244,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 5412,
+        "cycle": 1,
+        "hold": 5.000213599999995,
+        "complete": true,
+        "private": 714403840,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1122,
+        "light_fields": 1138,
+        "vertices": 228596,
+        "buffers": 205,
+        "images": 2077,
+        "buffer_bytes": 174064388,
+        "image_bytes": 62492668
+      }
+    ],
+    "range_last_four": {},
+    "sessions": [
+      {
+        "cycle": 0,
+        "phase": "begin",
+        "schema": "flight-menu-cycles.v1",
+        "warmup": true,
+        "world": "EngineSmoke_6b7c36d9720044acad80d8bc4ef155bc"
+      },
+      {
+        "cycle": 0,
+        "eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "load_seconds": 91.4412555,
+        "phase": "entered",
+        "warmup": true
+      },
+      {
+        "cycle": 0,
+        "eye": [
+          21.043004989624023,
+          74.31742858886719,
+          51.199989318847656
+        ],
+        "frames": 724,
+        "max_gap_ms": 363.46029999999985,
+        "minimum_x": -25.9068660736084,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 21.607157200000003,
+        "warmup": true,
+        "waypoints": 3
+      },
+      {
+        "cycle": 1,
+        "eye": [
+          21.043004989624023,
+          74.31742858886719,
+          51.199989318847656
+        ],
+        "load_seconds": 93.82116300000001,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 1,
+        "eye": [
+          20.94880485534668,
+          74.31742858886719,
+          51.1999397277832
+        ],
+        "frames": 949,
+        "max_gap_ms": 50.30439999998748,
+        "minimum_x": -25.985889434814453,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.2937393,
+        "warmup": false,
+        "waypoints": 3
+      }
+    ],
+    "completed": false,
+    "cycles": 1,
+    "saves_completed": 2,
+    "reason": "Waiting for one duplicate GPU mesh during second reentry after successful save. No main window to close. Ended only the identified isolated test process PID 5412 after recording a fixed job across more than 120 seconds.",
+    "first": "16:18:26",
+    "last": "16:21:31",
+    "samples": 91,
+    "witness": {
+      "blockers": [
+        {
+          "all_cpu_builder_owned": 0,
+          "all_mesh_completed": 0,
+          "capture_pending": false,
+          "coord": [
+            -2,
+            -4,
+            5
+          ],
+          "coverage": [
+            0,
+            0
+          ],
+          "defer_until_lit": false,
+          "dirty": false,
+          "dirty_queue_age_frames": 0,
+          "dirty_queue_index": -1,
+          "dirty_queue_kind": 0,
+          "dirty_queue_size": 0,
+          "drawable": true,
+          "extract_inflight": true,
+          "face_debt_mask": 0,
+          "field_light": 2,
+          "geom": [
+            1,
+            1
+          ],
+          "gpu_pending": true,
+          "incarnation": 6083,
+          "input_owner": "none",
+          "input_owner_scope": "none",
+          "inputs_current": true,
+          "light": [
+            2,
+            2
+          ],
+          "mesh_inflight": true,
+          "mesh_queue": "gpu_mesh_queue",
+          "meshed_light": 2,
+          "next_transition": "dispatch_gpu_geometry",
+          "occluded_publication": false,
+          "owner": "gpu_mesh_queue",
+          "physical_field_current": true,
+          "physical_field_required": true,
+          "provisional": false,
+          "published_draw": true,
+          "published_geom": 1,
+          "published_light": 2,
+          "published_light_refresh_pending": false,
+          "recent_jobs": [
+            {
+              "desired_geom": 1,
+              "desired_light": 2,
+              "elapsed_ms": 4.555500030517578,
+              "job_id": 293907,
+              "published_geom": 1,
+              "published_light": 2,
+              "reason": "none",
+              "source_geom": 1,
+              "source_light": 0,
+              "stage": "gpu_queued"
+            },
+            {
+              "desired_geom": 1,
+              "desired_light": 2,
+              "elapsed_ms": 0.08390003442764282,
+              "job_id": 293907,
+              "published_geom": 1,
+              "published_light": 2,
+              "reason": "none",
+              "source_geom": 1,
+              "source_light": 0,
+              "stage": "built"
+            },
+            {
+              "desired_geom": 1,
+              "desired_light": 2,
+              "elapsed_ms": 0.021600008010864258,
+              "job_id": 293907,
+              "published_geom": 1,
+              "published_light": 2,
+              "reason": "none",
+              "source_geom": 1,
+              "source_light": 0,
+              "stage": "started"
+            },
+            {
+              "desired_geom": 1,
+              "desired_light": 2,
+              "elapsed_ms": 74.96280002593994,
+              "job_id": 293889,
+              "published_geom": 1,
+              "published_light": 2,
+              "reason": "none",
+              "source_geom": 1,
+              "source_light": 2,
+              "stage": "published"
+            },
+            {
+              "desired_geom": 0,
+              "desired_light": 0,
+              "elapsed_ms": 74.9180999994278,
+              "job_id": 293889,
+              "published_geom": 0,
+              "published_light": 0,
+              "reason": "none",
+              "source_geom": 1,
+              "source_light": 0,
+              "stage": "gpu_ready"
+            },
+            {
+              "desired_geom": 0,
+              "desired_light": 0,
+              "elapsed_ms": 6.7621999979019165,
+              "job_id": 293889,
+              "published_geom": 0,
+              "published_light": 0,
+              "reason": "none",
+              "source_geom": 1,
+              "source_light": 0,
+              "stage": "gpu_counters_ready"
+            },
+            {
+              "desired_geom": 0,
+              "desired_light": 0,
+              "elapsed_ms": 5.08650004863739,
+              "job_id": 293889,
+              "published_geom": 0,
+              "published_light": 0,
+              "reason": "none",
+              "source_geom": 1,
+              "source_light": 0,
+              "stage": "gpu_kicked"
+            },
+            {
+              "desired_geom": 0,
+              "desired_light": 0,
+              "elapsed_ms": 4.027400016784668,
+              "job_id": 293889,
+              "published_geom": 0,
+              "published_light": 0,
+              "reason": "none",
+              "source_geom": 1,
+              "source_light": 0,
+              "stage": "gpu_queued"
+            }
+          ],
+          "remesh_after_apply": false,
+          "repair_defer_until_lit": false,
+          "satisfies": true,
+          "settled": true,
+          "source_geom": 1,
+          "stable_face_debt": false,
+          "tracked_source_geom": 1,
+          "waiting_for": "current_mesh_publication",
+          "world_epoch": 10
+        }
+      ],
+      "certified_no_surface_sections": 470,
+      "columns": 81,
+      "domain": "configured-render-ring.v1",
+      "elapsed_ms": 186699.89899999974,
+      "enter_gate_active": true,
+      "enter_session_active": false,
+      "expected_columns": 81,
+      "expected_sections": 1944,
+      "known_air_sections": 1203,
+      "light_unready_sections": 0,
+      "lit_quiesce": false,
+      "max_y": 319,
+      "mesh_drain_final": 28,
+      "mesh_schedule_final": 12,
+      "mesh_schedule_observation": {
+        "emerge_budget_ms": 5.0,
+        "first_mesh_cap": 12,
+        "first_mesh_lane": 12,
+        "first_mesh_scheduled": 0,
+        "lane_starve_reason": 0,
+        "remesh_lane": 1,
+        "remesh_scheduled": 0,
+        "scheduled": 0,
+        "skip_locked": 0,
+        "skip_orphan": 0,
+        "skip_other": 0,
+        "skip_outside_focus": 0,
+        "skip_pipeline": 0,
+        "skip_remesh_starve": 0,
+        "skip_snapshot": 873,
+        "skip_soft_defer": 0,
+        "snapshot_budget_ms": 18.0
+      },
+      "min_y": -64,
+      "missing_data_columns": 0,
+      "phase": "enter_gate",
+      "publication_unready_sections": 1,
+      "radius": 4,
+      "ready": false,
+      "render_distance_chunks": 4,
+      "resident_air_sections": 0,
+      "schema": "required-presentation-witness.v2",
+      "sections": 1944,
+      "snapshot_defers": {
+        "dependency_changed": 0,
+        "missing_capture_band": 0,
+        "missing_neighbor_faces": 873,
+        "pipeline_bytes": 0,
+        "publication_rejected": 0,
+        "refresh_count_budget": 0,
+        "store_commit_rejected": 0
+      },
+      "streaming_enabled": true,
+      "surface_sections": 741,
+      "unknown_sections": 0
+    },
+    "log": {
+      "path": "build/desktop-msvc/r6-partial-read-17/cycles/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261217-161301.5412",
+      "sha256": "b55e783d28a0367d6322347a13ad927489f3f17bae1441212fc5b3a61c56f285"
+    }
+  },
+  "R6": {
+    "recovery": {
+      "cases": [
+        {
+          "async_cold_edit_preserved": true,
+          "async_failure_retained": false,
+          "cold_edit_preserved": true,
+          "cooperative_write_fence_checked": false,
+          "dirty_preserved": 1,
+          "failure": "Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.",
+          "failure_phases": [
+            "scan",
+            "save_failed"
+          ],
+          "files_preserved": 7,
+          "folder_switch_checked": false,
+          "full_core_save_failure_and_retry_checked": true,
+          "io_timeout_and_retry_checked": false,
+          "kind": "incomplete",
+          "late_edit_and_column_checked": false,
+          "metadata_only_preserved_dirty": true,
+          "newer_edit_invalidated_ack": true,
+          "recovery_phases": [
+            "scan",
+            "chunks",
+            "save_metadata",
+            "done"
+          ],
+          "runner_failure_gates": [
+            {
+              "operation": "save_then_load",
+              "phases": [
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            },
+            {
+              "operation": "save_then_create",
+              "phases": [
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            },
+            {
+              "operation": "shutdown",
+              "phases": [
+                "start",
+                "streaming",
+                "drain_io",
+                "cancel",
+                "relight",
+                "mesh",
+                "done",
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            }
+          ],
+          "runner_retry_checked": true,
+          "snapshot_fence_checked": false,
+          "status": "PASS",
+          "unload_waited_for_ack": true,
+          "write_fence_evidence": {}
+        },
+        {
+          "async_cold_edit_preserved": true,
+          "async_failure_retained": true,
+          "cold_edit_preserved": true,
+          "cooperative_write_fence_checked": true,
+          "dirty_preserved": 1,
+          "failure": "Terrain save failed. Local edits remain in memory; retry saving before leaving.",
+          "failure_phases": [
+            "scan",
+            "save_failed"
+          ],
+          "files_preserved": 8,
+          "folder_switch_checked": true,
+          "full_core_save_failure_and_retry_checked": true,
+          "io_timeout_and_retry_checked": true,
+          "kind": "write_failure",
+          "late_edit_and_column_checked": true,
+          "metadata_only_preserved_dirty": true,
+          "newer_edit_invalidated_ack": true,
+          "recovery_phases": [
+            "scan",
+            "chunks",
+            "save_metadata",
+            "done"
+          ],
+          "runner_failure_gates": [
+            {
+              "operation": "save_then_load",
+              "phases": [
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            },
+            {
+              "operation": "save_then_create",
+              "phases": [
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            },
+            {
+              "operation": "shutdown",
+              "phases": [
+                "start",
+                "streaming",
+                "drain_io",
+                "cancel",
+                "relight",
+                "mesh",
+                "done",
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            }
+          ],
+          "runner_retry_checked": true,
+          "snapshot_fence_checked": true,
+          "status": "PASS",
+          "unload_waited_for_ack": true,
+          "write_fence_evidence": {
+            "fenced_save_phases": [
+              "save_waiting_for_io",
+              "scan",
+              "chunks",
+              "save_metadata",
+              "done"
+            ],
+            "late_exit_phases": [
+              "scan",
+              "chunks",
+              "save_metadata",
+              "save_failed"
+            ],
+            "resumable_late_edit_phases": [
+              "init",
+              "scan",
+              "chunks",
+              "save_metadata",
+              "done"
+            ],
+            "timeout_phases": [
+              "save_waiting_for_io",
+              "save_failed"
+            ],
+            "timeout_seconds": 10.0136098
+          }
+        }
+      ],
+      "complete_column_selected": true,
+      "modified_upper_fragment_preserved": true,
+      "partial_read_preserved": true,
+      "schema": "terrain-save-failure-native.v1",
+      "scope": "Actual isolated UWorld cooperative saves, Core full-save facade and WorldOperationRunner; no application menu/error rendering or autosave scheduler acceptance",
+      "status": "PASS",
+      "variant": "save_recovery"
+    },
+    "ui": {
+      "status": "PASS",
+      "transient_autosave": {
+        "capture_attempts": 2,
+        "error_category": "generic",
+        "error_value": 13,
+        "silent_retry_committed": true
+      },
+      "transient_foreground_save": {
+        "cold_reload_committed": true,
+        "completions": 1,
+        "same_runner": true
+      },
+      "transient_metadata_save": {
+        "latest_throw_allowed": 9,
+        "overlapping_save": true,
+        "silent_retry": true,
+        "view_committed": true
+      },
+      "fatal_autosave": {
+        "committed_predecessor_retained": true,
+        "dirty_edit_retained": true,
+        "fault_count": 1
+      },
+      "fatal_save_menu": "PASS",
+      "relocation_cancelled": true,
+      "relocation_destination_collision": true,
+      "relocation_cold_reopen": {
+        "durable_locator": true,
+        "live_overlay": true,
+        "metadata_and_ownership_verified": true,
+        "nonresident_binary": true,
+        "nonresident_json": true,
+        "original_predecessor": true,
+        "unknown_file_preserved": true
+      },
+      "relocation_late_locator_retry": {
+        "ack_after_locator": true,
+        "prepared_copy_retained": true,
+        "same_runner": true,
+        "silent_retry": true
+      }
+    },
+    "runner": "UNTESTED",
+    "components": {
+      "runtime": "PASS",
+      "startup": "PASS",
+      "observation": "PASS",
+      "route": "UNTESTED",
+      "inspection": "UNTESTED",
+      "visual": "UNTESTED",
+      "fixture_opaque_depth": "UNTESTED",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "terrain_save_failure": "PASS",
+      "save_error_ui": "PASS",
+      "normal_shutdown": "PASS"
+    },
+    "raw": [
+      {
+        "path": "build/desktop-msvc/r6-partial-read-17/recovery/smoke-verdict.json",
+        "sha256": "bbf2f91fc37c7328377231999d102bbf3a0b38a40cb02023ff929f9d82d69479"
+      },
+      {
+        "path": "build/desktop-msvc/r6-partial-read-17/recovery/terrain-save-probe/report.json",
+        "sha256": "a7e77d86f6a6fda03bf2d0715e1ffb024ece8ca885360aef49c8c0e121d3289d"
+      },
+      {
+        "path": "build/desktop-msvc/r6-partial-read-17/recovery/terrain-save-probe/save-error-ui/report.json",
+        "sha256": "ffa3bcf3940e75fd5c4dc695c4053ad4ac528a0e08c9cc2a1121db8ddeabacb9"
+      }
+    ],
+    "existing": {
+      "status": "PASS",
+      "source": "World_261",
+      "original": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "fixture": "EngineSmoke_f4d4a78c1b2c4ea682ef833730697757",
+      "exe": "2719376a4d10c3b2b7cd927e58c7c7dcaa0cb5603ecbb71dc8f887cac14383af",
+      "checks": {
+        "block_changed": true,
+        "block_reopened": true,
+        "inventory_changed": true,
+        "inventory_reopened": true,
+        "player_moved": true,
+        "position_reopened": true,
+        "source_unchanged": true,
+        "config_restored": true
+      },
+      "sessions": {
+        "write": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": false,
+            "state": "complete",
+            "waypoints_visited": 1,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "eb203691f39bf109b053594cb67d0e2d24e4bdf7b5837188d6530d0cd4b23d99",
+          "teardown": "e9c115a021db67133e803cc23e5ca610e9fb383ed4394c34603385492756108a"
+        },
+        "read": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": true,
+            "state": "complete",
+            "waypoints_visited": 0,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "a0b8d44daa580c3c5525008d5d2cc101ee3f9105d91e6e43284940ec49a020b3",
+          "teardown": "3284bee5348a10ce64411b317b45a734f3833dd7132922218a3c39f325556a47"
+        }
+      },
+      "position_error": 0.0,
+      "receipts": [
+        {
+          "path": "build/desktop-msvc/r6-partial-read-17/existing/progress.json",
+          "sha256": "7d43e8ad53d915b17ba25774ac67a3383d7fbef6bce1ddf2318b61d029e636fd"
+        },
+        {
+          "path": "build/desktop-msvc/r6-partial-read-17/existing/entered.json",
+          "sha256": "4ca77e3799a097cb54c76b79b68251ee2a5a865efb5b1f680b81dbb09521beed"
+        },
+        {
+          "path": "build/desktop-msvc/r6-partial-read-17/existing/saved.json",
+          "sha256": "c4125b21c51be70c45280576bf114e9203fbf8582ceb30c227506415bbbf2974"
+        },
+        {
+          "path": "build/desktop-msvc/r6-partial-read-17/existing/reopened.json",
+          "sha256": "34021e2a492721798dc909d731b0554fadd03fdf74d3f224c5b04beac92ac8f1"
+        }
+      ]
+    },
+    "fresh": {
+      "status": "PASS",
+      "source": "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2",
+      "original": "23fba346f115c20580e023ffa242ff17f08659166108bc2bf6892457af0a7566",
+      "fixture": "EngineSmoke_b7e5bc050a7c4ecdb9425c718164d5d4",
+      "exe": "2719376a4d10c3b2b7cd927e58c7c7dcaa0cb5603ecbb71dc8f887cac14383af",
+      "checks": {
+        "block_changed": true,
+        "block_reopened": true,
+        "inventory_changed": true,
+        "inventory_reopened": true,
+        "player_moved": true,
+        "position_reopened": true,
+        "source_unchanged": true,
+        "config_restored": true
+      },
+      "sessions": {
+        "write": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": false,
+            "state": "complete",
+            "waypoints_visited": 1,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "e1c4579e17a95b6b06ff473bc458499ef84c3639729ae09759fecd15cdf197ce",
+          "teardown": "b4c15ea975df0940c9d6799960ac8155e4fe7bb1a643b678ffca9ce00911f561"
+        },
+        "read": {
+          "legacy_status": 0,
+          "native_exit": 0,
+          "bot": {
+            "enabled": true,
+            "startup_observation": true,
+            "state": "complete",
+            "waypoints_visited": 0,
+            "plan_attempts": 0,
+            "plan_expansions": 0,
+            "inspection_capture_requested_n": 0,
+            "inspection_capture_queued_n": 0,
+            "reason": ""
+          },
+          "shutdown": "PASS",
+          "report": "b8ee986979f47d182929d85b511b4a8a66a09300a1677dc098edabfe7016cfc1",
+          "teardown": "4346ab8af514c3075ecefd05e8611c09025dae949a683bee70bff0096228cebd"
+        }
+      },
+      "position_error": 0.0,
+      "receipts": [
+        {
+          "path": "build/desktop-msvc/r6-partial-read-17/fresh/progress.json",
+          "sha256": "42cc088155eb6154409f82ea98497fb8cd2564f106f2b9bc268420a5cc4c58f4"
+        },
+        {
+          "path": "build/desktop-msvc/r6-partial-read-17/fresh/entered.json",
+          "sha256": "02a909d9b874aba4a638eb0e3cf0922b508c2e32fcc332059a9557a2b2f0aa0e"
+        },
+        {
+          "path": "build/desktop-msvc/r6-partial-read-17/fresh/saved.json",
+          "sha256": "b4ef453cb65f9dca8a024cd64ca087578b700c08f86c53b8a44a63b60b23deee"
+        },
+        {
+          "path": "build/desktop-msvc/r6-partial-read-17/fresh/reopened.json",
+          "sha256": "24500ae503ba9009bab6e3669adc38b36dd524a31f354f0398294fc9b252e961"
+        }
+      ]
+    }
+  },
+  "config_and_world_preserved": true
+}

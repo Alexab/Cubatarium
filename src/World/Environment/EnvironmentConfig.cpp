@@ -120,10 +120,10 @@ void EnvironmentConfig::Validate()
       kFractionEpsilon)
   {
     std::cerr << "EnvironmentConfig: dry_fraction + precip_fraction != 1, "
-                 "resetting to 0.7/0.3"
+                 "resetting to 0.78/0.22"
               << std::endl;
-    WeatherAuto.DryFraction = 0.7f;
-    WeatherAuto.PrecipFraction = 0.3f;
+    WeatherAuto.DryFraction = 0.78f;
+    WeatherAuto.PrecipFraction = 0.22f;
   }
   WeatherAuto.DryClearFraction = Clamp01(WeatherAuto.DryClearFraction);
   DayLengthMinutes = std::max(kMinDayLengthMinutes, DayLengthMinutes);

@@ -1,8 +1,9 @@
 #ifndef JOB_STAGE_TRACE_H
 #define JOB_STAGE_TRACE_H
 
-#include <cstdint>
+#include "World/Diagnostics/BoundFieldPixelEvidence.h"
 #include <cstddef>
+#include <cstdint>
 #include <string>
 
 namespace cutum
@@ -24,6 +25,7 @@ enum class JobStage : uint8_t
   GpuKicked,
   GpuCountersReady,
   GpuReady,
+  AwaitingLight,
   Count
 };
 
@@ -152,7 +154,14 @@ enum class MeshRevisionBumpReason : uint8_t
   PriorityWorldStreamingCommit,
   PriorityWorldCoreCommit,
   FaceDebtMaterialRetry,
-  PriorityLightDependencyRepair
+  PriorityLightDependencyRepair,
+  InvalidatePublishedLightRetry,
+  InvalidateOrphanedBuild,
+  InvalidateImmediateRebuild,
+  InvalidateDeferredEdit,
+  InvalidateImmediateEdit,
+  InvalidateSynchronousBuild,
+  InvalidateEditNeighborhood,
 };
 
 struct DemandTransitionSpan
@@ -815,9 +824,21 @@ struct VisualBlackTraceRecord
   uint64_t renderer_pixel_opaque_published_geom_rev{0};
   uint64_t renderer_pixel_opaque_published_light_rev{0};
   uint64_t renderer_pixel_opaque_field_light_rev{0};
+  uint64_t renderer_pixel_opaque_field_incarnation{0};
   uint32_t renderer_pixel_opaque_source_index_count{0};
-  /// Barycentrically interpolated source light at the closest CPU mesh
-  /// triangle to the opaque depth hit; only valid within the match radius.
+  /// Closest CPU mesh triangle or actual packed draw-SSBO quad light at the
+  /// opaque depth hit; source kind and payload validity disambiguate paths.
+  /// 0=unobserved,1=CPU published vertices,2=actual packed draw SSBO words.
+  uint8_t renderer_pixel_opaque_light_source_kind{0};
+  // Primary CPU batch, witness, binding, eligible, ray, proximity, plane, frame cap.
+  uint8_t renderer_pixel_primary_stages{0};
+  uint16_t renderer_pixel_primary_depth_steps{65535};
+  BoundFieldPixelEvidence renderer_pixel_opaque_bound_field;
+  uint8_t renderer_pixel_opaque_source_candidate_chunks{0};
+  uint8_t renderer_pixel_opaque_source_neighbor_matches{0};
+  uint8_t renderer_pixel_opaque_source_neighbor_recovered{0};
+  uint8_t renderer_pixel_opaque_packed_light_payload_valid{0};
+  uint32_t renderer_pixel_opaque_packed_light_quad_count{0};
   uint8_t renderer_pixel_opaque_vertex_light_valid{0};
   int32_t renderer_pixel_opaque_vertex_light_block_id{-1};
   int32_t renderer_pixel_opaque_vertex_light_face_index{-1};
@@ -997,6 +1018,7 @@ class UJobStageTrace
 {
 public:
   static constexpr size_t kRingCapacity = 256;
+  static constexpr size_t kLatencyAccumulatorWindowCapacity = 16384;
   /// Bounded worker/GPU lifecycle history retained for sampled visible slices.
   static constexpr size_t kVisualLifecycleRingCapacity = 8192;
   /// Bounded demand-owner transitions for slices sampled by the renderer trace.
@@ -1055,6 +1077,20 @@ public:
       kGpuDrawStateTraceRingCapacity + kFluidDrawWitnessTraceRingCapacity;
 
   static void Note(const JobStageSpan &span);
+  /// Toggle general job-ring recording (default true; relaxed-atomic fast path).
+  static void SetJobTraceEnabled(bool enabled) noexcept;
+  static bool IsJobTraceEnabled() noexcept;
+  /// Toggle cull-decision ring recording (default follows VisualBlackTraceEnabled
+  /// until explicitly enabled by FramePerfMonitor or tests).
+  static void SetCullDecisionTraceEnabled(bool enabled) noexcept;
+  static bool IsCullDecisionTraceEnabled() noexcept;
+  /// Test-only overrides (-1 = env default, 0 = disabled, 1 = enabled).
+  static void SetVisibilityLatencyEnabledForTest(int8_t mode) noexcept;
+  static void SetVisualBlackTraceEnabledForTest(int8_t mode) noexcept;
+  /// Current heap bytes allocated across visual-black and watched trace rings.
+  static size_t GetEstimatedTraceRingBytes() noexcept;
+  /// Clear trace rings and reset overrides for isolated unit tests.
+  static void ResetForTest();
   /// Record the final retirement/cancellation reason and elapsed job age.
   static void NoteTerminal(JobStageSpan span, JobStage terminal_stage,
                            JobTerminalReason reason);

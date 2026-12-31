@@ -1,0 +1,80 @@
+{
+  "head": "a2d97c1410dad7c6418eddc4d51896e3e4506a8c",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-rebuild-r2\\postcommit-witness.json",
+    "sha256": "27f799e28097bbd7833866164d209c960bfd74f813b100fdcb8f4a8357ff5d57",
+    "bytes": 654
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1",
+  "scope": "J25.IIb streaming missing-section traversal and admission. Direct service, signed sparse, absent and replacement. Aggregate streaming still open.",
+  "cases": [
+    "Exact non-air membership instead of stride-4 occupancy in streaming, service, world and cache. Exhaust every local coordinate in negative section through missing and nearest queries, removal and refresh, AIR versus absent.",
+    "Clip signed vertical focus, preserve ring order and tie breaks with bounded resident fallback for large radius. Exercise INT limits, small and large, same-key replacement. Bound priority admissions by vertical interval intersected with resident count. Check all 12 Dirty cells, dig seam, existing revision retry.",
+    "Repeat 18 Release routes with loaded rebuild and GL profiles."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1,
+    "recgpu": 0,
+    "reccpu": 1,
+    "repairs": 1,
+    "buildgpu": 0,
+    "buildcpu": 1,
+    "traversal": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu",
+    "deferred",
+    "recgpu",
+    "reccpu",
+    "repairs",
+    "buildgpu",
+    "buildcpu",
+    "traversal"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-deferred <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-repairs <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-traversal <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_traversal.py"
+}

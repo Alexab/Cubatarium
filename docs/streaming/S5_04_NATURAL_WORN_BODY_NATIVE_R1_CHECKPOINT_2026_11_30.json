@@ -1,0 +1,434 @@
+{
+  "schema": "s5.04.natural-worn-body-native-r1-checkpoint.v1",
+  "status": "NATIVE_COMPLETE_TWO_REFERENCES_FAIL_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "source": "4f0473256ebd8d62e00e06e98c53897f52d4865b",
+  "source_snapshot": "5114026982970a1bd064a7a80bcd260c81855aba277fc057cd96b8b5dbbc9a3c",
+  "exe_sha256": "eefa56f33937b5f6d967c97ac160570949c7a1202d1742328b2330aca078e35d",
+  "scope": "Exactly one fixed ordinary male human with genuine leather_head slot0, no active/offhand/world item, no asset override. Source/current field and actual bindings observed; strict native material acceptance remains open.",
+  "artifacts": {
+    "prereg": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/staging-prereg-r1.json",
+      "size_bytes": 2395,
+      "sha256": "3828b5a2612fd31c91c1e6cce4394faee593426181f60220123cf1f87c70157d"
+    },
+    "sampling_before_native": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/sampling-amendment-before-native.json",
+      "size_bytes": 1889,
+      "sha256": "7cb29f59c0522823807baf7d63a71bae07dcfeeec2913293c75b62ebec490242"
+    },
+    "native": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/native.json",
+      "size_bytes": 113600,
+      "sha256": "097239052918230be52abc9aad0ae92002d0f5149c1e1da4c0188ef37517ac5a"
+    },
+    "fixture": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/fixture.json",
+      "size_bytes": 1864,
+      "sha256": "b092396da36119bb2a67a95dab6922fc6c8d1804a53961d9cf3632a5c5aa2b67"
+    },
+    "image": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/leather_head.png",
+      "size_bytes": 819362,
+      "sha256": "50107eb287622559b167535f602b224b99270feafedbe07dca41417a849e89c6"
+    },
+    "depth": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/natural-worn-body.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "7d0d1e589adef0285d25c6aecdbe1ca1014e4c1a69d6d6c199e2643dddbae7de"
+    },
+    "mips": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/natural-worn-atlas-mips.rgba8",
+      "size_bytes": 1398100,
+      "sha256": "144edceb7e8144219180e8e75b5e58786558a2a75a7b88ba811907635e8bd65f"
+    },
+    "worn_first_FAIL": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/worn-reference-r1.json",
+      "size_bytes": 9739,
+      "sha256": "b9584bf800863cb130269770cbf9f658db80914f56b6c42c5e64c0ffb19355b6"
+    },
+    "torso_first_FAIL": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/torso-reference-r1.json",
+      "size_bytes": 257,
+      "sha256": "977de6a0f604a03f1a0165bc0f570b343009e712fcef085efb438c49fe8fca69"
+    },
+    "torso_diagnosis": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/torso-outline-depth-diagnosis-r1.json",
+      "size_bytes": 10334,
+      "sha256": "f68c2e89c61fd7ae7aad9175c176f4914b14c5bfebe589fa50ca390288c7dc18"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/flight.json",
+      "size_bytes": 6003,
+      "sha256": "cfa036c2cc6bc2a6d4722ddc5759daed88471e12d1597d5b541d574e61d78b4d"
+    },
+    "raw_flight": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/runtime/flight_sim_report.json",
+      "size_bytes": 2047,
+      "sha256": "0599cdc8b57c9c7b83912d0adacde1a0ab147a969718bd5d4ec4ae09c53b8606"
+    },
+    "runtime_restoration": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/runtime-restoration.json",
+      "size_bytes": 235,
+      "sha256": "2b49f46d8b8cbc6127351cf648b272093c0b62d19fceb8de673654a20e4ca645"
+    },
+    "runtime_archive": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/runtime-archive.json",
+      "size_bytes": 562,
+      "sha256": "d1a3e000cade73c13d37ed876ff999b58e9202ee78833206fedc961f088b607a"
+    },
+    "release_provenance": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/release-provenance.json",
+      "size_bytes": 317591,
+      "sha256": "92491e33984d8e1cf4806cc1588e9fd32641cef2714d03194c20639c60c3ccdc"
+    },
+    "verified_executable": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/verified-Cubatarium.exe",
+      "size_bytes": 20352000,
+      "sha256": "eefa56f33937b5f6d967c97ac160570949c7a1202d1742328b2330aca078e35d"
+    },
+    "worn_diagnosis": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/worn-r1-mip-diagnosis.json",
+      "size_bytes": 27305,
+      "sha256": "238bac1740ef55579180a20523bf41d98f7ccbc016b470a0bfa5de691f5afaef"
+    },
+    "preservation": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/runtime-preservation-final.json",
+      "size_bytes": 957,
+      "sha256": "ad993a718970978afedfb4c65acf90c4e7da9b63a3460d5717e76c55d2e67ee6"
+    },
+    "joint_offline_tests": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/combined-offline-tests.log",
+      "size_bytes": 150,
+      "sha256": "b337c1be85e713ab5664776ed1f5c4026455b3d94956a504b2170d55eb48beee"
+    },
+    "actual_provider_join": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-provider-join.json",
+      "size_bytes": 1058,
+      "sha256": "b41c0e6cf4ca93c8851484271b31b52df73257aeb089b93f9a711d257070216a"
+    }
+  },
+  "observed": {
+    "actor_id": 1,
+    "armor_instance": 117704150190981121,
+    "capture_sequence": 678,
+    "world_epoch": 4,
+    "frame_epoch": 678,
+    "one_carrier_request": 1,
+    "sample": {
+      "cell": [
+        0,
+        4,
+        0
+      ],
+      "field_incarnation": 84,
+      "field_revision": 4,
+      "packed": 176,
+      "physical": true,
+      "ready": true,
+      "state": 2
+    },
+    "presentation": {
+      "before": [
+        0.0,
+        0.7333333492279053
+      ],
+      "dt": 0.007240400183945894,
+      "eased": [
+        0.0,
+        0.7333333492279053
+      ],
+      "seeded_before": true,
+      "target": [
+        0.0,
+        0.7333333492279053
+      ]
+    },
+    "actor_range": [
+      0,
+      17
+    ],
+    "body_range": [
+      0,
+      16
+    ],
+    "worn_range": [
+      16,
+      17
+    ],
+    "body_issues": 16,
+    "worn_draws": 2,
+    "no_worn_own_cell_override": true
+  },
+  "worn": {
+    "verdict": "FAIL_RETAINED",
+    "reason": "selected driver mip footprint differs from the independent source model",
+    "field_model_material_uniform_and_depth_prefix": "PASS",
+    "RGBA_probe_matches": 3,
+    "RGBA_channels_exact": 11,
+    "RGBA_channels_total": 12,
+    "strict_tolerance": 2,
+    "probes": [
+      {
+        "pixel_gl": [
+          766,
+          454
+        ],
+        "queue_index": 16,
+        "margin": 0.3109812519346626,
+        "expected_depth": 0.9736178895203764,
+        "observed_depth": 0.9736178517341614,
+        "primitive": 0,
+        "expected_rgba": [
+          23,
+          10,
+          3,
+          255
+        ],
+        "observed_rgba": [
+          22,
+          10,
+          3,
+          255
+        ],
+        "rgb_pass": true,
+        "source_lod": 0.18506253301055775,
+        "source_lod_interval": [
+          0,
+          1.1850625330105578
+        ]
+      },
+      {
+        "pixel_gl": [
+          834,
+          474
+        ],
+        "queue_index": 16,
+        "margin": 0.16216183754580793,
+        "expected_depth": 0.9736178895271688,
+        "observed_depth": 0.9736178517341614,
+        "primitive": 0,
+        "expected_rgba": [
+          25,
+          13,
+          4,
+          255
+        ],
+        "observed_rgba": [
+          25,
+          13,
+          4,
+          255
+        ],
+        "rgb_pass": true,
+        "source_lod": 0.18506300168254455,
+        "source_lod_interval": [
+          0,
+          1.185063001682499
+        ]
+      },
+      {
+        "pixel_gl": [
+          796,
+          480
+        ],
+        "queue_index": 16,
+        "margin": 0.1870814725674357,
+        "expected_depth": 0.9737807480048277,
+        "observed_depth": 0.9737793803215027,
+        "primitive": 0,
+        "expected_rgba": [
+          22,
+          10,
+          3,
+          255
+        ],
+        "observed_rgba": [
+          22,
+          10,
+          3,
+          255
+        ],
+        "rgb_pass": true,
+        "source_lod": 3.7589398767311253,
+        "source_lod_interval": [
+          3.758885590654167,
+          4.271347300722907
+        ]
+      }
+    ],
+    "source_candidates": {
+      "visible_geometry": 230,
+      "interior_quad": 160,
+      "lod_stable": 160,
+      "lod_stable_minified": 160,
+      "body_foreground": 45
+    },
+    "foreground_control": {
+      "pixel_gl": [
+        802,
+        460
+      ],
+      "queue_index": 1,
+      "margin": 0.22048835818590276,
+      "expected_depth": 0.9732711528241238,
+      "observed_depth": 0.9732711315155029
+    },
+    "mip_levels": [
+      {
+        "level": 0,
+        "size": [
+          512,
+          512
+        ],
+        "source_box_sha256": "30b2171e7415f4739ac80bfa8de419c767f11cc03d8be9ede86f75ff57760b8a",
+        "observed_sha256": "30b2171e7415f4739ac80bfa8de419c767f11cc03d8be9ede86f75ff57760b8a",
+        "different_bytes": 0,
+        "max_byte_delta": 0
+      },
+      {
+        "level": 1,
+        "size": [
+          256,
+          256
+        ],
+        "source_box_sha256": "515379ac8acdbc3bc0c3bec1a17175afc4f86401f7555cbf396cbf95b5231e98",
+        "observed_sha256": "53b1769c94a1190d0477912f63c4747798fe74c4c22e7c078ebf2553e103ff9f",
+        "different_bytes": 1545,
+        "max_byte_delta": 1
+      },
+      {
+        "level": 2,
+        "size": [
+          128,
+          128
+        ],
+        "source_box_sha256": "68761fb217c15b6dee73d31f5052609a65b182b4da7f09e46d57fdf3dd92fec8",
+        "observed_sha256": "1d319315a05ccf5a2a92b0d545a474a48603328d284570d2d53db966b18df57b",
+        "different_bytes": 929,
+        "max_byte_delta": 2
+      },
+      {
+        "level": 3,
+        "size": [
+          64,
+          64
+        ],
+        "source_box_sha256": "addd5d060639e1427defd06d1e312d2cda0a680fe0afb4f5894e30d02c5117a4",
+        "observed_sha256": "35fdc006f8dd4de58bc1db2955b1260ba0549cad08633915d03bf4a9780ad01d",
+        "different_bytes": 389,
+        "max_byte_delta": 1
+      },
+      {
+        "level": 4,
+        "size": [
+          32,
+          32
+        ],
+        "source_box_sha256": "d71d811fa32f74f4d4631128f37e5f2756d4804a034bddba472df6dd7f03b1da",
+        "observed_sha256": "a2c65fc92795a0d82958f6088106fbe5be6d7e3dda6074a068246837e30b1abd",
+        "different_bytes": 164,
+        "max_byte_delta": 1
+      },
+      {
+        "level": 5,
+        "size": [
+          16,
+          16
+        ],
+        "source_box_sha256": "c8aed6f988024ec8bb67d622fc39c245b3b03740692834fe2fde530445c30384",
+        "observed_sha256": "aec9f4fb00d77058797d796bb132627ad181f011629decacdc216afbb6d4b938",
+        "different_bytes": 64,
+        "max_byte_delta": 1
+      },
+      {
+        "level": 6,
+        "size": [
+          8,
+          8
+        ],
+        "source_box_sha256": "c907a1e115c2477bf70ca0524fce30f4b4f89fb104bc3ef1fed542fe41296056",
+        "observed_sha256": "f10e29a383a2a6c1fd1e73cbfd8620b13dd0728643350841e71ddd759b57b0f1",
+        "different_bytes": 18,
+        "max_byte_delta": 1
+      },
+      {
+        "level": 7,
+        "size": [
+          4,
+          4
+        ],
+        "source_box_sha256": "cc9f394a56fce4cf0ef59aabbbd15b8c896add20a7dd4875460a13f0333666df",
+        "observed_sha256": "705e5d20eed807fd001a015b0bebb2eed68fe561352efc086144337966172b7e",
+        "different_bytes": 6,
+        "max_byte_delta": 1
+      },
+      {
+        "level": 8,
+        "size": [
+          2,
+          2
+        ],
+        "source_box_sha256": "1458e9fe093bcfb6a78b5f44486d61c11e44d8b63f97fa3eaa17fa495070ec19",
+        "observed_sha256": "5d8885d4c96cedaf64fa68eb04f6124881f20b8d7051812ef1596004076f835b",
+        "different_bytes": 2,
+        "max_byte_delta": 1
+      },
+      {
+        "level": 9,
+        "size": [
+          1,
+          1
+        ],
+        "source_box_sha256": "ef0fe95f107cd70873a307f3a0376b169c7cdfa599a916f73e50064516cd12b4",
+        "observed_sha256": "cb4d608eddf86c7eae94375fda017993192ec43f0cd3ac758c6e4c665a524cb5",
+        "different_bytes": 1,
+        "max_byte_delta": 1
+      }
+    ],
+    "selected_mip_bytes_exact": false
+  },
+  "torso": {
+    "verdict": "FAIL_RETAINED",
+    "reason": "same-frame world D24 depth differs at bottom-left pixel (790, 394), queue index 0: observed 0.9585850239, expected 0.9737480352, tolerance 1.549720766e-05",
+    "source_UV_atlas_material_and_field_prefix": "PASS",
+    "failed_pixel_gl": [
+      790,
+      394
+    ],
+    "predicted_torso_depth": 0.9737480352,
+    "observed_depth": 0.9585850239,
+    "diagnosis": "Source-projected selection outline of torch cell[0,5,2] at rows393/394 matches measured depth; native target/actual line issue was not recorded, so strict foreground ownership stays open."
+  },
+  "runtime": {
+    "process_pid": 8048,
+    "app_exit": 0,
+    "wrapper_exit": 0,
+    "hang_killed": false,
+    "native_frames": 678,
+    "requested_seconds": 45,
+    "diagnostic_relocations": 0,
+    "metrics": "UNTESTED_DISABLED",
+    "one_owned_world_archived": true,
+    "fixture_asset_overlays": 0
+  },
+  "QA_memory": {
+    "logical_depth_bytes": 5760000,
+    "logical_atlas_mip_bytes": 1398100,
+    "mip_levels": 10,
+    "mip_state_values_restored": 11,
+    "scope": "Bounded opt-in raw payloads and restored GL state only; not allocator rounding, total process or full E12."
+  },
+  "mip_specification": {
+    "source": "https://registry.khronos.org/OpenGL/specs/gl/glspec46.core.pdf",
+    "section": "8.16.1",
+    "statement": "Mip generation uses repeated filtered reduction; no particular filter is required. CPU box-byte equivalence is a stricter portability condition, and its R1 failure is preserved."
+  },
+  "next_finite_steps": [
+    "Add the same-frame selected target and actual outline line issue metadata; derive a conservative source-only line mask before any depth/PNG read. Keep the R1 failure and its fixed scene/probes as historical evidence.",
+    "Resolve the independent portable mip-reference contract before another run, without changing genuine source assets, RGBВ±2 or treating observed GPU colors as the oracle. Preserve exact-model R1 FAIL.",
+    "Prove source-only feasibility and all required observation fields, then one Release R2 of the same fixed profile for both branches. No pose/room/item sweep and no repeated acceptance of already closed held/cargo/effect rows."
+  ],
+  "full_S0_S6_complete": false
+}

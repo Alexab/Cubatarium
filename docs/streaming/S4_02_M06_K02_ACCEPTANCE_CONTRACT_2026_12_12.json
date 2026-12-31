@@ -1,0 +1,19 @@
+{
+  "status": "REGISTERED_BEFORE_WHOLE_K02_ACCEPTANCE",
+  "path": "S4.02/A05/N14/M06/K02",
+  "head": "ce1bbebbbdd3f4f7966e62397b295d3cce63df56",
+  "original_contract": "S4_02_N14_M06_FINITE_DOMAIN_CONTRACT_2026_12_12.json#K02",
+  "cases": {
+    "KA01": "Original K02 gate mapped to all5 accepted producer ceilings;Interest signed clipping/overflow;Terrain prewrite predecessor/admitted+generation output;Generation pending cap;Relight actual shared-credit/completed/returned;IO actual indexed plans/save batches/markers.",
+    "KA02": "Exact unchanged accepted coarse projection functions/headers and real producer/admission guards;selected receipt ancestry/immutable references. Final24 Release outputs revalidated with original component-specific readers,including known negative and restored positive controls.",
+    "KA03": "C08 final all8 gates and real I+T+G+R+IO same-world/frame/clock/context,missing/stale/expired/overflow reject preserving work,actual sweep5guard coverage. Current source and canonical Release provenance unchanged.",
+    "KA04": "Receipt->four authority files->commit->postcommit witness;only M06 K02 advances so M06 becomes2/8. N14 stays5/8,A05 stays13/32,35/42 packages;all K03-K08/M07-M08/N15-N16/P3-P4/A/V and stage exits remain."
+  },
+  "command": "python -B docs/streaming/readers/n14_m06_k02_acceptance_verify.py --output <fresh>/verification.json",
+  "timeout_seconds": 1200,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-acceptance-r1",
+  "scope": "Only original coarse-owner cardinality K02;metadata/retry/sample/birth/boundary unions remain K03-K07. No global N,default-owner,A07,performance/native acceptance.",
+  "production_changes": 0,
+  "K02_complete": false,
+  "full_S0_S6_complete": false
+}

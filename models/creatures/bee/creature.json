@@ -10,8 +10,8 @@
     "sort_order": 24,
     "natural_spawnable": true,
     "spawn_weight": 1.5,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 3,
+    "spawn_group_max": 5,
     "spawn_biomes": [
       "plains",
       "forest",
@@ -47,6 +47,13 @@
     "can_jump": false,
     "jump_height": 1.0,
     "walk_speed": 2.5
+  },
+  "ecology": {
+    "group_max": 6,
+    "out_of_habitat_sec": 4,
+    "altitude_min": 1,
+    "altitude_max": 4,
+    "perches": false
   },
   "behavior": "wander",
   "behavior_params": {
@@ -183,7 +190,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.9,
         0.75,
@@ -196,7 +203,7 @@
     "texture": "diffuse",
     "texture_size": [
       64,
-      32
+      64
     ],
     "animation_profile": "aerial"
   }

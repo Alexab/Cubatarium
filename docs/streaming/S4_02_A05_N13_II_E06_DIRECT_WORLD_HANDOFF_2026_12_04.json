@@ -1,0 +1,265 @@
+{
+  "schema": "s4.02.a05.n13-e06.direct-world-handoff.v1",
+  "status": "PASS_SCOPED_N13_E06_DIRECT_WORLD_HANDOFF_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "f7594592b8d0d98ab2838e7a789a85fdb8a68849",
+  "source_sha256": "4a9c6a3cc982872146c119f093bff3a4ae6adacd68163fbe0bf133cfe4453324",
+  "original_contract": {
+    "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_CONTRACT_2026_12_04.json",
+    "size_bytes": 9166,
+    "sha256": "af0099aae3ed69c7bf5a26e0b57421a1b4e7c4c07a8e572c9370ef2f28b25e10"
+  },
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N13_II_E06_HANDOFF_CONTRACT_2026_12_04.json",
+    "size_bytes": 5824,
+    "sha256": "65c6f830194175676ed6289fbd7a4132ea2c4f696ced7a20af037fbb7071c54c"
+  },
+  "prior_E04_E05_certificate": {
+    "path": "docs/streaming/S4_02_A05_N13_II_E04_E05_PRODUCER_SOURCE_2026_12_04.json",
+    "size_bytes": 11518,
+    "sha256": "a89a0a229f7825893f05f3034d5af67f111e52d5fe3f64d475e53e9462b10533"
+  },
+  "prior_E04_E05_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/checkpoint-r1/n13-ii-e04-e05-acceptance.json",
+    "schema": "a05-n13-ii-e04-e05-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N13_E04_E05_ACTUAL_PRODUCERS"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/checkpoint-r1/e06-acceptance.json",
+    "schema": "a05-n13-e06-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N13_E06_DIRECT_WORLD_HANDOFF"
+  },
+  "accepted_increment": "Borrowed DirectTerrainWorldSource binds actual common creator declarations to actual world-owned context through existing production GetStreamingService/ReadCooperativeTerrainHandoffSource. No new instance/per-column state or strong owner. Its numeric value is only installed/direct declarations since actual clear;unknown peer handoff is explicitly false,never numeric0. Actual nonstreaming edits/enable-disable/entry/registry initialization/required retarget/cooperative direct generation and8 escaped outputs/quiesce-abort-resume/world-retirement/clear/last retirement/same-address world replacement preserve separate contributions and reject stale/forged/exhausted contexts. Actual clear retires installed direct data to0 while8 escaped worker families remain independently owned. Eight queries per current/empty/unknown-peer state allocate0. Genuine actual world-owned row omission preserves physical data and gives boundary[true,true,false],exact restore;fresh current common/producer,N12 handoff/lifecycle and root consumers PASS.",
+  "original_case": "E06",
+  "subchecks": [
+    {
+      "id": "H1",
+      "status": "PASS"
+    },
+    {
+      "id": "H2",
+      "status": "PASS"
+    },
+    {
+      "id": "H3",
+      "status": "PASS"
+    },
+    {
+      "id": "H4",
+      "status": "PASS"
+    },
+    {
+      "id": "H5",
+      "status": "PASS"
+    },
+    {
+      "id": "H6",
+      "status": "PASS"
+    },
+    {
+      "id": "H7",
+      "status": "PASS"
+    },
+    {
+      "id": "H8",
+      "status": "PASS"
+    }
+  ],
+  "handoff_groups": {
+    "H1": {
+      "nonstreaming_direct_upper": 1,
+      "peer_handoff_complete": false,
+      "query_requests": 0
+    },
+    "H2": {
+      "actual_entry_and_streaming_changes": true,
+      "creation_epoch_preserved": true,
+      "direct_upper_after_init_and_switches": 1
+    },
+    "H3": {
+      "direct_upper_after_retarget": 1,
+      "predecessor_retained": true,
+      "unchanged_lease_does_not_recapture": true
+    },
+    "H4": {
+      "direct_upper": 2,
+      "escaped_families": 8,
+      "existing_N12_direct_envelope": 49,
+      "handoff_and_retarget_preserve_all_contributions": true
+    },
+    "H5": {
+      "budgeted_quiesce_ticks": 6,
+      "quiesce_abort_resume_retirement": true,
+      "unknown_peer_direct_upper": 1,
+      "unknown_peer_handoff_complete": false,
+      "unknown_query_requests": 0
+    },
+    "H6": {
+      "bank_still_owned_by_session": true,
+      "clear_direct_upper": 0,
+      "clear_escaped_families_retained": 8,
+      "escaped_after_last_retirement": 0,
+      "same_address_replacement_rejects": true
+    },
+    "H7": {
+      "active_query_requests": 0,
+      "actual_exhaustion_controls": 3,
+      "empty_query_requests": 0,
+      "forged_controls": 9,
+      "new_per_column_fields": 0,
+      "queries_per_state": 8
+    }
+  },
+  "current_routes": {
+    "focused-run-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/focused-run-r1/outcome.json",
+        "size_bytes": 668668,
+        "sha256": "ec02f25ea0730b6f9542e6e2472f32a82772da332d28aa54db913fbafa9a81a3"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/focused-run-r1/raw.json",
+        "size_bytes": 2173,
+        "sha256": "7657c6c67d14ed899d8758b0c8374ee2757d9454705e36957340888484355103"
+      }
+    },
+    "control-r1/run": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/control-r1/run/outcome.json",
+        "size_bytes": 668670,
+        "sha256": "f98f5a2487a913c6634f4959d4b8fc375e2737dac3042ebb6825a7b28f118ae5"
+      },
+      "status": "PASS_EXPECTED_SOURCE_OMISSION",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/control-r1/run/raw.json",
+        "size_bytes": 363,
+        "sha256": "a1418c8b2fbbd7e6eb764d6fad2c348341f2033d9c5b58b50302c22217322438"
+      }
+    },
+    "affected-handoff-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-handoff-r1/outcome.json",
+        "size_bytes": 668689,
+        "sha256": "f744da94c9ab3f19f47d5e71bf1a15cb97a55b63f3d2d3062dfd3eb75771dd6a"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-handoff-r1/raw.json",
+        "size_bytes": 2173,
+        "sha256": "7657c6c67d14ed899d8758b0c8374ee2757d9454705e36957340888484355103"
+      }
+    },
+    "affected-common-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-common-r1/outcome.json",
+        "size_bytes": 668668,
+        "sha256": "b11f67bfd793093b5b098fc925d068fad3b455f0f3d5ee17740f754b9c637da7"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-common-r1/raw.json",
+        "size_bytes": 3009,
+        "sha256": "02b5fafe3d9440f645c9fc147f514a24dba0007cbf39158556b6085820360f61"
+      }
+    },
+    "affected-producer-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-producer-r1/outcome.json",
+        "size_bytes": 668691,
+        "sha256": "5afac0dd2f6541b8c8a489ad64bc4eb65dc56748f3f4464d77375176bd0401e9"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-producer-r1/raw.json",
+        "size_bytes": 3754,
+        "sha256": "734dd67408b898add112f12cf17084505fee69aa4af4b6f9fe8c359f3f3e4ea9"
+      }
+    },
+    "affected-old-handoff-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-old-handoff-r1/outcome.json",
+        "size_bytes": 668715,
+        "sha256": "368804b8aada9335572c98949e72712a3597db372c31e1fb34c3555ed31ccaf0"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-old-handoff-r1/raw.json",
+        "size_bytes": 825,
+        "sha256": "b605c5bf88894409d368e7a9e1f884bceba8feac4a93c842222cdd817b00352e"
+      }
+    },
+    "affected-lifecycle-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-lifecycle-r1/outcome.json",
+        "size_bytes": 668713,
+        "sha256": "f2c15fd8d197a82793b3eb9dd2e0ebf6f4c4ee4c9905ea1344748215e811e2a5"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-lifecycle-r1/raw.json",
+        "size_bytes": 1107,
+        "sha256": "a3304d7bb7559d35e4330195a01d73ac9e97f2cbc9a2c50c1e9ead02860438a0"
+      }
+    },
+    "affected-root-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-root-r1/outcome.json",
+        "size_bytes": 668609,
+        "sha256": "aadb7b5f6cf444974be6ecd204b4a175eabb04a4b578c9e3b4afd0a497a2c1e8"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/affected-root-r1/raw.json",
+        "size_bytes": 1765,
+        "sha256": "364c64136d8e7d77344e5c3f085df9db6830588f580712a4e0099f9d4f016e36"
+      }
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/independent-verification.json",
+    "size_bytes": 21320,
+    "sha256": "f68083c4d8021ba0f0d5afaa11e30f59f41c0b1a1bd571f5336fbfde11ca801a"
+  },
+  "metrics": {
+    "scope": "E06 actual direct world context only;not whole pending-producer/global N",
+    "subchecks_expected": 8,
+    "subchecks_pass": 8,
+    "current_affected_Release_routes": 6,
+    "genuine_omission_controls": 1,
+    "exact_source_restoration": true,
+    "escaped_cooperative_families": 8,
+    "actual_exhaustion_controls": 3,
+    "forged_controls": 9,
+    "queries_each_state": 8,
+    "query_allocation_requests": 0,
+    "new_world_or_per_column_fields": 0,
+    "peer_unknown_never_zero": true,
+    "canonical_current_source_verified": false,
+    "desktop_native_run": false,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N13_cases": "6/8",
+  "N13_phases": "2/3",
+  "E06_complete": true,
+  "N13_complete": false,
+  "A05_cases": "12/32",
+  "A05_P2_cases": "4/8",
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "remaining_original_cases": [
+    "E07",
+    "E08"
+  ],
+  "scope_preserved": "E07 current exact canonical/native and full original affected routes,E08 all8 N13 remain mandatory. Numeric installed/direct contribution is not a configured ceiling or global/pending-producer domain;full checked N/default association/capacity and record/Dirty/deferred/RAA admission remain N14-N16/P3/P4. Actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits unchanged.",
+  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N13 E01-E06 accepted only with scoped committed witnesses,N13 still OPEN6/8,phases2/3. Actual direct terrain declarations bind world/service/manager/registry/streamer/frame/entry/operation/retarget/lifecycle without new owner fields or getter census. Nonstreaming edited direct data has known contribution while unknown peer handoff remains unknown;both sources remain separate. Actual cooperative8 escaped families survive handoff/retarget/quiesce;actual clear retires direct0 while8 escaped remain,then last retirement removes credits;actual same-address replacement/exhaustion/zero-allocation/omission/exact restore and6 affected Release routes PASS. NEXT N13.III E07 full affected original routes and current exact canonical Release/native qualification,then E08 independent full8 N13 receipt/index/ledger/commit witness. Full N/default18/process/configured capacity and arbitrary pending input ownership remain N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents."
+}

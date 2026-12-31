@@ -1,44 +1,29 @@
 #include "World/Environment/WorldEnvironment.h"
-#include <unordered_set>
-
-#include "Activity/CreatureActivityTypes.h"
 #include "Activity/CreatureActivityRegistry.h"
 #include "Activity/IUWorldPerception.h"
 #include "Activity/WorldCreatureActivitySink.h"
-#include "Creatures/Core/Creature.h"
-#include "Creatures/Core/UCreatureFactory.h"
-#include "Creatures/Core/CreaturePersistenceJson.h"
 #include "Creatures/Core/CreatureReach.h"
+#include "Creatures/Core/UCreatureFactory.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Environment/CreatureEnvironment.h"
 #include "Creatures/Environment/CreatureSpawnPlacement.h"
-#include "Creatures/Player/Player.h"
-#include "Creatures/Player/User.h"
 #include "Creatures/Spawning/CreaturePopulationRules.h"
-#include "Creatures/Spawning/CreatureLoadRecovery.h"
-#include "Creatures/Spawning/CreatureSpawnSelection.h"
-#include "Creatures/Stats/CreatureStatsJson.h"
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "Creatures/Visual/CreatureVisualFactory.h"
-#include "Pose/CreaturePosePresenterRegistry.h"
-#include "Render/Camera/Camera.h"
-#include "Render/Primitives/Cube.h"
-#include "World/Core/World.h"
 #include "Game/ModePolicy.h"
 #include "Game/WorldGameMode.h"
+#include "Pose/CreaturePosePresenterRegistry.h"
+#include "World/Core/World.h"
+#include "World/Environment/CreaturePersistence.h"
 #include "World/Math/CollisionVolume.h"
 #include "World/Math/GridMath.h"
-#include "World/Chunks/ChunkManager.h"
 #include "World/Raycast/BlockRaycast.h"
+#include "World/View/IUWorldCameraView.h"
 #include <algorithm>
-#include <atomic>
-#include <cmath>
-#include <filesystem>
-#include <fstream>
+#include <cstdint>
 #include <iostream>
 #include <limits>
-#include <nlohmann/json.hpp>
 #include <vector>
 
 namespace cutum
@@ -47,791 +32,10 @@ namespace cutum
 namespace
 {
 
-/// Bumped when creatures.json layout changes; old versions keep loading via
-/// the migration notes in LoadCreatures.
-constexpr int kCreatureSaveFormatVersion = 2;
-
 /// Hard ceiling on simultaneously existing creatures, on top of the mode and
 /// population rules in CreaturePopulationRules.h.
 constexpr size_t kAbsoluteCreatureLimit = 128;
 
-} // namespace
-
-using json = nlohmann::json;
-
-namespace
-{
-bool IsCreatureVolumeLoadedAt(const UWorld &world, const glm::vec3 &origin,
-                              const glm::vec3 &sizeBlocks)
-{
-  const CollisionVolume volume = CollisionVolumeFromBody(origin, sizeBlocks);
-  const glm::ivec3 minChunk = UChunkManager::WorldToChunk(
-      WorldPosToBlock(volume.center - volume.halfExtents));
-  const glm::ivec3 maxChunk = UChunkManager::WorldToChunk(
-      WorldPosToBlock(volume.center + volume.halfExtents));
-  const UChunkManager &chunks = world.GetBlockWorld().GetChunkManager();
-  for (int x = minChunk.x; x <= maxChunk.x; ++x)
-  {
-    for (int y = minChunk.y; y <= maxChunk.y; ++y)
-    {
-      for (int z = minChunk.z; z <= maxChunk.z; ++z)
-      {
-        if (!chunks.HasChunk(glm::ivec3(x, y, z)))
-        {
-          return false;
-        }
-      }
-    }
-  }
-  return true;
-}
-
-} // namespace
-
-namespace
-{
-uint64_t NextCreatureGeneration()
-{
-  static std::atomic<uint64_t> counter{0};
-  return ++counter;
-}
-} // namespace
-
-UWorldEnvironment::UWorldEnvironment(UWorld &owner)
-    : Owner(owner), SpawnPlanner(NaturalPopulationRng)
-{
-  CreatureGeneration = NextCreatureGeneration();
-}
-
-void UWorldEnvironment::Initialize()
-{
-  RegisterDefaultCreaturePosePresenters(PosePresenterRegistry);
-  NaturalPopulationRng.seed(Owner.GetWorldSeed());
-}
-
-void UWorldEnvironment::SetCreatureDefinitionStorage(
-    std::shared_ptr<UCreatureDefinitionStorage> storage)
-{
-  CreatureDefinitions = std::move(storage);
-  RegisterDefaultActivityAgents();
-}
-
-void UWorldEnvironment::SetSkinDefinitionStorage(
-    std::shared_ptr<USkinDefinitionStorage> storage)
-{
-  SkinDefinitions = std::move(storage);
-}
-
-void UWorldEnvironment::RegisterDefaultActivityAgents()
-{
-  struct RebindActivity
-  {
-    CreatureId Id{0};
-    std::string behaviorId;
-    CreatureBehaviorParams behavior;
-  };
-  std::vector<RebindActivity> rebind;
-  for (const auto &entry : Creatures)
-  {
-    if (!entry.second)
-    {
-      continue;
-    }
-    const CreatureDefinition *def =
-        GetCreatureDefinition(entry.second->GetTypeId());
-    if (!def || def->role == CreatureRole::ControlledDefault ||
-        def->behavior.Id.empty() || def->behavior.Id == "none")
-    {
-      continue;
-    }
-    rebind.push_back({entry.first, def->behavior.Id, def->behavior});
-  }
-  ActivityDirector.Clear();
-  RegisterDefaultCreatureActivityAgents(ActivityDirector);
-  for (const auto &pair : rebind)
-  {
-    ActivityDirector.OnCreatureAdded(pair.Id, pair.behaviorId, &pair.behavior);
-  }
-}
-
-std::optional<ControlledCreatureInfo>
-UWorldEnvironment::QueryControlledCreatureInfo() const
-{
-  if (ControlledCreatureId == 0)
-  {
-    return std::nullopt;
-  }
-  const UCreature *controlled = GetControlledCreature();
-  if (!controlled)
-  {
-    return std::nullopt;
-  }
-  ControlledCreatureInfo info;
-  info.Id = ControlledCreatureId;
-  info.eyePosition = controlled->GetEyePosition();
-  info.bodyOrigin = controlled->GetBodyOrigin();
-  return info;
-}
-
-void UWorldEnvironment::SyncCreatureSpatialIndex()
-{
-  std::unordered_set<CreatureId> alive;
-  ForEachCreature(
-      [&](const UCreature &creature)
-      {
-        if (creature.IsPlayerCharacter())
-        {
-          return;
-        }
-        const CreatureId id = creature.GetId();
-        alive.insert(id);
-        const CollisionVolume vol = creature.GetCollisionVolume();
-        CreatureSpatialIndex.Upsert(id, creature.GetBodyOrigin(), vol.halfExtents);
-      });
-  CreatureSpatialIndex.PruneExcept(alive);
-  CreatureSpatialIndexReady = true;
-}
-
-void UWorldEnvironment::UpdateCreatureInSpatialIndex(
-    const UCreature &creature)
-{
-  if (creature.IsPlayerCharacter())
-  {
-    return;
-  }
-  const CollisionVolume vol = creature.GetCollisionVolume();
-  CreatureSpatialIndex.Upsert(creature.GetId(), creature.GetBodyOrigin(),
-                              vol.halfExtents);
-  CreatureSpatialIndexReady = true;
-}
-
-std::vector<CreatureId>
-UWorldEnvironment::CreaturesInRadius(const glm::vec3 &center,
-                                     float radius) const
-{
-  if (CreatureSpatialIndexReady)
-  {
-    return CreatureSpatialIndex.QueryRadius(center, radius, 0);
-  }
-  std::vector<CreatureId> out;
-  const float radius_sq = radius * radius;
-  ForEachCreature(
-      [&](const UCreature &creature)
-      {
-        if (creature.IsPlayerCharacter())
-        {
-          return;
-        }
-        const glm::vec3 delta = creature.GetBodyOrigin() - center;
-        const float dist_sq = delta.x * delta.x + delta.z * delta.z;
-        if (dist_sq <= radius_sq)
-        {
-          out.push_back(creature.GetId());
-        }
-      });
-  return out;
-}
-
-std::vector<CreatureNeighborView>
-UWorldEnvironment::QueryCreatureNeighborsOverlappingVolume(
-    const CollisionVolume &vol, CreatureId skip_id) const
-{
-  if (CreatureSpatialIndexReady)
-  {
-    return CreatureSpatialIndex.QueryNeighborsOverlappingVolume(vol,
-                                                                skip_id);
-  }
-  std::vector<CreatureNeighborView> out;
-  for (const auto &entry : Creatures)
-  {
-    if (entry.first == skip_id || CreatureRemovals.IsPending(entry.first))
-    {
-      continue;
-    }
-    const CollisionVolume other = entry.second->GetCollisionVolume();
-    if (UCube::CheckAabbCollision(vol.center, vol.halfExtents, other.center,
-                                  other.halfExtents))
-    {
-      CreatureNeighborView view;
-      view.Id = entry.first;
-      view.bodyOrigin = entry.second->GetBodyOrigin();
-      out.push_back(view);
-    }
-  }
-  return out;
-}
-
-bool UWorldEnvironment::AnyCreatureVolumeOverlapsExcluding(
-    const CollisionVolume &vol, CreatureId skipA, CreatureId skipB) const
-{
-  for (const CreatureNeighborView &neighbor :
-       QueryCreatureNeighborsOverlappingVolume(vol, skipA))
-  {
-    if (neighbor.Id == skipB)
-    {
-      continue;
-    }
-    return true;
-  }
-  return false;
-}
-
-std::optional<std::pair<CreatureId, float>>
-UWorldEnvironment::FindMountUnder(const glm::vec3 &feetPos,
-                                  const glm::vec3 &halfExtents,
-                                  CreatureId skipId) const
-{
-  // Any collidable body can carry a rider (collision already makes it solid
-  // underfoot); only specks too small to stand on are excluded.
-  constexpr float kMinMountHeightBlocks = 0.3f;
-  constexpr float kMinMountWidthBlocks = 0.3f;
-  // The rider resting exactly on a back does not overlap it, and a fast fall
-  // can end a few tenths above/inside it: search the band around the feet.
-  constexpr float kMountTopToleranceDown = 0.6f;
-  constexpr float kMountTopToleranceUp = 0.5f;
-
-  CollisionVolume riderVol;
-  riderVol.center = feetPos + glm::vec3(0.f, halfExtents.y, 0.f);
-  riderVol.halfExtents = halfExtents;
-  // Neighbor query volume: the rider body stretched down by the tolerance so
-  // a creature whose back is just below the feet still overlaps it.
-  CollisionVolume queryVol = riderVol;
-  queryVol.halfExtents.y += kMountTopToleranceDown * 0.5f;
-  queryVol.center.y -= kMountTopToleranceDown * 0.5f;
-  std::optional<std::pair<CreatureId, float>> best;
-  for (const CreatureNeighborView &neighbor :
-       QueryCreatureNeighborsOverlappingVolume(queryVol, skipId))
-  {
-    const UCreature *candidate = GetCreature(neighbor.Id);
-    if (!candidate || candidate->IsPlayerCharacter() ||
-        candidate->IsPossessed())
-    {
-      continue;
-    }
-    const CollisionVolume body = candidate->GetCollisionVolume();
-    if (body.halfExtents.y * 2.f < kMinMountHeightBlocks ||
-        std::max(body.halfExtents.x, body.halfExtents.z) * 2.f <
-            kMinMountWidthBlocks)
-    {
-      continue;
-    }
-    const float backY = body.center.y + body.halfExtents.y;
-    if (backY < feetPos.y - kMountTopToleranceDown ||
-        backY > feetPos.y + kMountTopToleranceUp)
-    {
-      continue;
-    }
-    const float overlapX =
-        riderVol.halfExtents.x + body.halfExtents.x -
-        std::abs(riderVol.center.x - body.center.x);
-    const float overlapZ =
-        riderVol.halfExtents.z + body.halfExtents.z -
-        std::abs(riderVol.center.z - body.center.z);
-    if (overlapX < 0.05f || overlapZ < 0.05f)
-    {
-      continue;
-    }
-    if (!best || backY > best->second)
-    {
-      best = std::make_pair(neighbor.Id, backY);
-    }
-  }
-  return best;
-}
-
-std::vector<CreatureNeighborView>
-UWorldEnvironment::QueryCreatureNeighborsInRadius(const glm::vec3 &center,
-                                                  float radius,
-                                                  CreatureId skip_id) const
-{
-  if (CreatureSpatialIndexReady)
-  {
-    return CreatureSpatialIndex.QueryNeighbors(center, radius, skip_id);
-  }
-  std::vector<CreatureNeighborView> out;
-  const float radius_sq = radius * radius;
-  ForEachCreature(
-      [&](const UCreature &creature)
-      {
-        if (creature.GetId() == skip_id || creature.IsPlayerCharacter())
-        {
-          return;
-        }
-        const glm::vec3 origin = creature.GetBodyOrigin();
-        const glm::vec3 delta = origin - center;
-        const float dist_sq = delta.x * delta.x + delta.z * delta.z;
-        if (dist_sq <= radius_sq)
-        {
-          CreatureNeighborView neighbor;
-          neighbor.Id = creature.GetId();
-          neighbor.bodyOrigin = origin;
-          out.push_back(neighbor);
-        }
-      });
-  return out;
-}
-
-void UWorldEnvironment::ClearCreatures()
-{
-  ActivityDirector.Clear();
-  CreatureRemovals.Clear();
-  Creatures.clear();
-  CreatureGeneration = NextCreatureGeneration();
-  // Reseed so a world reloaded in one session does not replay the exact
-  // same natural-population random stream.
-  NaturalPopulationRng.seed(Owner.GetWorldSeed());
-  NaturalPopulationTimer = 0.f;
-  NaturalPopulationBurstRemaining = 8;
-  LoadedFromPersistedCreatures = false;
-  LoadedCreaturePositionValidationTimer = 0.f;
-  LoadedCreaturePositionValidationPending = true;
-  CreatureSpatialIndex.Clear();
-  CreatureSpatialIndexReady = false;
-  NextCreatureId = 1;
-  PlayerCreatureId = 0;
-  ControlledCreatureId = 0;
-}
-
-void UWorldEnvironment::ResetBeforeEntityLoad() { ClearCreatures(); }
-
-UCreature *UWorldEnvironment::GetCreature(CreatureId id)
-{
-  if (CreatureRemovals.IsPending(id))
-  {
-    return nullptr;
-  }
-  const auto it = Creatures.find(id);
-  return it != Creatures.end() ? it->second.get() : nullptr;
-}
-
-const UCreature *UWorldEnvironment::GetCreature(CreatureId id) const
-{
-  if (CreatureRemovals.IsPending(id))
-  {
-    return nullptr;
-  }
-  const auto it = Creatures.find(id);
-  return it != Creatures.end() ? it->second.get() : nullptr;
-}
-
-UCreature *UWorldEnvironment::GetControlledCreature()
-{
-  return GetCreature(ControlledCreatureId);
-}
-
-const UCreature *UWorldEnvironment::GetControlledCreature() const
-{
-  return GetCreature(ControlledCreatureId);
-}
-
-UCreature *UWorldEnvironment::GetPlayerCreature()
-{
-  return GetCreature(PlayerCreatureId);
-}
-
-const UCreature *UWorldEnvironment::GetPlayerCreature() const
-{
-  return GetCreature(PlayerCreatureId);
-}
-
-bool UWorldEnvironment::SetControlledCreature(CreatureId id)
-{
-  if (id == 0 || !GetCreature(id))
-  {
-    return false;
-  }
-  if (ControlledCreatureId != 0)
-  {
-    if (UCreature *prev = GetCreature(ControlledCreatureId))
-    {
-      prev->SetPossessed(false);
-    }
-  }
-  ControlledCreatureId = id;
-  if (UCreature *creature = GetCreature(id))
-  {
-    creature->SetPossessed(true);
-    if (const CreatureDefinition *def =
-            GetCreatureDefinition(creature->GetTypeId()))
-    {
-      if (auto camera = Owner.GetCurrentUserCamera())
-      {
-        Owner.ApplyLocomotionDefinitionToCamera(*camera, *def);
-      }
-    }
-  }
-  return true;
-}
-
-void UWorldEnvironment::SnapCreatureFeetToGround(UCreature &creature) const
-{
-  const glm::vec3 origin = creature.GetBodyOrigin();
-  const int gx = WorldCoordToBlockIndex(origin.x);
-  const int gz = WorldCoordToBlockIndex(origin.z);
-  if (const std::optional<float> feetY = cutum::ResolveTerrestrialFootprintFeetY(
-          Owner, origin, creature.GetBounds().profile.restSizeBlocks))
-  {
-    creature.SetBodyOrigin(glm::vec3(origin.x, *feetY, origin.z));
-  }
-  else if (const std::optional<float> feetY =
-               Owner.QueryGroundFeetYColumn(gx, gz))
-  {
-    creature.SetBodyOrigin(glm::vec3(origin.x, *feetY, origin.z));
-  }
-}
-
-CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
-                                            const glm::vec3 &bodyOrigin,
-                                            const std::string &skinId,
-                                            CreatureSpawnSource source)
-{
-  const CreatureDefinition *def =
-      CreatureDefinitions ? CreatureDefinitions->Get(speciesId) : nullptr;
-  if (!def)
-  {
-    std::cerr << "SpawnCreature: unknown species '" << speciesId << "'"
-              << std::endl;
-    return 0;
-  }
-
-  const bool controlledDefault =
-      def->role == CreatureRole::ControlledDefault;
-  if (controlledDefault && PlayerCreatureId != 0)
-  {
-    return 0;
-  }
-  if (!controlledDefault && Owner.IsHardcoreDead())
-  {
-    return 0;
-  }
-  if (!controlledDefault &&
-      (!ModePolicy::AllowsCreatureSpawn(Owner.GetGameMode(), source) ||
-       !def->catalog.spawnable))
-  {
-    return 0;
-  }
-  if (source == CreatureSpawnSource::NaturalPopulation &&
-      (!def->catalog.naturalSpawnable ||
-       (HasCreatureTag(def->catalog.tags, "hostile") &&
-        !ModePolicy::AllowsHostileSpawning(Owner.GetGameMode(),
-                                           Owner.GetDifficulty()))))
-  {
-    return 0;
-  }
-  if (source == CreatureSpawnSource::NaturalPopulation)
-  {
-    const UCreature *player = Owner.GetPlayerCreature();
-    if (!player)
-    {
-      return 0;
-    }
-    const CreaturePopulationCounts counts =
-        CountNaturalPopulation(player->GetBodyOrigin());
-    if (!CreaturePopulationRules::CanAddNaturalCreature(
-            counts, HasCreatureTag(def->catalog.tags, "hostile"),
-            Owner.GetDifficulty(), Owner.GetGameMode()))
-    {
-      return 0;
-    }
-  }
-  if (!controlledDefault && Creatures.size() >= kAbsoluteCreatureLimit)
-  {
-    return 0;
-  }
-
-  const glm::vec3 spawnOrigin = AdjustSpawnBodyOrigin(Owner, *def, bodyOrigin);
-  const glm::vec3 spawnSize = def->bounds.restSizeBlocks;
-  glm::vec3 resolvedSpawn =
-      cutum::TryDepenetrateSpawnOrigin(Owner, def->habitat, spawnOrigin,
-                                       spawnSize, 0);
-  if (def->role != CreatureRole::ControlledDefault)
-  {
-    if (source == CreatureSpawnSource::NaturalPopulation &&
-        !IsCreatureVolumeLoadedAt(Owner, resolvedSpawn, spawnSize))
-    {
-      return 0;
-    }
-    if (!cutum::HabitatAllowsAtForSpawn(Owner, def->habitat, resolvedSpawn,
-                                        spawnSize))
-    {
-      std::cerr << "SpawnCreature: invalid habitat for '" << speciesId << "'"
-                << std::endl;
-      return 0;
-    }
-    const CollisionVolume spawnVol = InsetCollisionVolumeForSpawn(
-        CollisionVolumeFromBody(resolvedSpawn, spawnSize));
-    if (Owner.CheckCreatureCollisionVolume(spawnVol, 0) ||
-        Owner.CheckBlockCollisionVolume(spawnVol))
-    {
-      std::cerr << "SpawnCreature: no space for '" << speciesId << "'"
-                << std::endl;
-      return 0;
-    }
-  }
-
-  const CreatureId id = NextCreatureId++;
-
-  CreatureBuildParams buildParams;
-  buildParams.Id = id;
-  buildParams.bodyOrigin = resolvedSpawn;
-  buildParams.Source = source;
-  buildParams.SkinId = skinId;
-  buildParams.AllowFlight =
-      ModePolicy::AllowsFlight(Owner.GetGameMode(), def->habitat);
-  Creatures[id] = UCreatureFactory::Build(*def, buildParams);
-  if (def->habitat == CreatureHabitat::Terrestrial)
-  {
-    SnapCreatureFeetToGround(*Creatures[id]);
-  }
-  else if (def->habitat == CreatureHabitat::Amphibious)
-  {
-    const EnvironmentSample env = ProbeEnvironmentAt(
-        Owner, Creatures[id]->GetBodyOrigin(), def->bounds.restSizeBlocks);
-    if (!env.inWater)
-    {
-      SnapCreatureFeetToGround(*Creatures[id]);
-    }
-  }
-  if (def->role != CreatureRole::ControlledDefault)
-  {
-    ActivityDirector.OnCreatureAdded(id, def->behavior.Id, &def->behavior);
-  }
-  if (!Creatures[id]->IsPlayerCharacter())
-  {
-    const CollisionVolume vol = Creatures[id]->GetCollisionVolume();
-    CreatureSpatialIndex.Upsert(id, Creatures[id]->GetBodyOrigin(), vol.halfExtents);
-    CreatureSpatialIndexReady = true;
-  }
-  return id;
-}
-
-CreaturePopulationCounts UWorldEnvironment::CountNaturalPopulation(
-    const glm::vec3 &playerOrigin)
-{
-  // Single scan shared by cap checks and the population tick (audit S4 —
-  // the loop was duplicated in SpawnCreature and TickNaturalPopulation).
-  CreaturePopulationCounts counts;
-  ForEachCreature(
-      [&](UCreature &creature)
-      {
-        if (creature.IsPlayerCharacter())
-        {
-          return;
-        }
-        const CreatureDefinition *definition =
-            GetCreatureDefinition(creature.GetTypeId());
-        const bool hostile =
-            definition && HasCreatureTag(definition->catalog.tags, "hostile");
-        const bool local =
-            glm::distance(creature.GetBodyOrigin(), playerOrigin) <=
-            CreaturePopulationRules::LocalRadiusBlocks;
-        CreaturePopulationRules::Accumulate(counts, creature.GetSpawnSource(),
-                                            hostile, local);
-      });
-  return counts;
-}
-
-void UWorldEnvironment::RemoveCreature(CreatureId id)
-{
-  if (ControlledCreatureId == id)
-  {
-    ControlledCreatureId = PlayerCreatureId;
-  }
-  if (PlayerCreatureId == id)
-  {
-    PlayerCreatureId = 0;
-  }
-  if (Creatures.find(id) == Creatures.end() || CreatureRemovals.IsPending(id))
-  {
-    return;
-  }
-  ActivityDirector.OnCreatureRemoved(id);
-  CreatureSpatialIndex.Remove(id);
-  if (CreatureRemovals.IsIterating())
-  {
-    // Killed inside a creature loop (melee in the NPC tick): erasing now
-    // would destroy a map entry mid-iteration.
-    CreatureRemovals.Defer(id);
-    return;
-  }
-  Creatures.erase(id);
-}
-
-void UWorldEnvironment::FlushPendingCreatureRemovals()
-{
-  if (CreatureRemovals.IsIterating())
-  {
-    return;
-  }
-  for (const CreatureId id : CreatureRemovals.TakePending())
-  {
-    Creatures.erase(id);
-  }
-}
-
-void UWorldEnvironment::ForEachCreature(
-    const std::function<void(UCreature &)> &fn)
-{
-  CreatureRemovals.BeginIteration();
-  for (auto &entry : Creatures)
-  {
-    if (entry.second && !CreatureRemovals.IsPending(entry.first))
-    {
-      fn(*entry.second);
-    }
-  }
-  if (CreatureRemovals.EndIteration())
-  {
-    FlushPendingCreatureRemovals();
-  }
-}
-
-void UWorldEnvironment::ForEachCreature(
-    const std::function<void(const UCreature &)> &fn) const
-{
-  CreatureRemovals.BeginIteration();
-  for (const auto &entry : Creatures)
-  {
-    if (entry.second && !CreatureRemovals.IsPending(entry.first))
-    {
-      fn(*entry.second);
-    }
-  }
-  // A removal requested here waits for the next non-const iteration or an
-  // explicit FlushPendingCreatureRemovals.
-  CreatureRemovals.EndIteration();
-}
-
-std::string
-UWorldEnvironment::ResolveAnimationTypeId(const UCreature &creature) const
-{
-  if (creature.IsPlayerCharacter())
-  {
-    if (auto user = Owner.GetCurrentUser())
-    {
-      const std::string &appearance = user->GetSelectedAppearanceTypeId();
-      if (!appearance.empty())
-      {
-        return appearance;
-      }
-    }
-  }
-  return creature.GetTypeId();
-}
-
-const CreatureDefinition *
-UWorldEnvironment::GetCreatureDefinition(const std::string &typeId) const
-{
-  if (!CreatureDefinitions)
-  {
-    return nullptr;
-  }
-  return CreatureDefinitions->Get(typeId);
-}
-
-ResolvedCreatureAppearance
-UWorldEnvironment::GetResolvedAppearance(const UCreature &creature) const
-{
-  const auto shared = GetResolvedAppearanceShared(creature);
-  return shared ? *shared : ResolvedCreatureAppearance{};
-}
-
-std::shared_ptr<const ResolvedCreatureAppearance>
-UWorldEnvironment::GetResolvedAppearanceShared(const UCreature &creature) const
-{
-  if (!CreatureDefinitions)
-  {
-    return nullptr;
-  }
-  const USkinDefinitionStorage *skins = SkinDefinitions.get();
-  const uint64_t defsRevision =
-      CreatureDefinitions->Revision.load(std::memory_order_relaxed);
-  const uint64_t skinsRevision =
-      skins ? skins->Revision.load(std::memory_order_relaxed) : 0;
-  if (defsRevision != AppearanceCacheDefsRevision ||
-      skinsRevision != AppearanceCacheSkinsRevision ||
-      CreatureDefinitions.get() != AppearanceCacheDefsPtr ||
-      skins != AppearanceCacheSkinsPtr)
-  {
-    CreatureAppearanceCache.clear();
-    AppearanceCacheDefsRevision = defsRevision;
-    AppearanceCacheSkinsRevision = skinsRevision;
-    AppearanceCacheDefsPtr = CreatureDefinitions.get();
-    AppearanceCacheSkinsPtr = skins;
-  }
-  std::string userSkinId;
-  const std::string *skinId = &creature.GetSkinId();
-  if (skinId->empty() && creature.IsPlayerCharacter())
-  {
-    if (auto user = Owner.GetCurrentUser())
-    {
-      if (!user->GetSelectedSkinId().empty())
-      {
-        userSkinId = user->GetSelectedSkinId();
-      }
-      else if (!user->GetSelectedAppearanceTypeId().empty())
-      {
-        userSkinId = user->GetSelectedAppearanceTypeId();
-      }
-      skinId = &userSkinId;
-    }
-  }
-  // Resolving rebuilds part lists with storage lookups; cache per
-  // (species, effective skin) — this used to run per creature per frame
-  // (audit V6). The key is built in a reused buffer and the hit is shared,
-  // not copied: this used to allocate the key and copy the whole appearance
-  // (strings and part list) for every visible creature every frame.
-  AppearanceKeyScratch.assign(creature.GetTypeId());
-  AppearanceKeyScratch += '\x1f';
-  AppearanceKeyScratch += *skinId;
-  if (const auto it = CreatureAppearanceCache.find(AppearanceKeyScratch);
-      it != CreatureAppearanceCache.end())
-  {
-    return it->second;
-  }
-  static const USkinDefinitionStorage kNoSkins;
-  const USkinDefinitionStorage &skinStorage = skins ? *skins : kNoSkins;
-  auto resolved = std::make_shared<const ResolvedCreatureAppearance>(
-      ResolveCreatureAppearance(*CreatureDefinitions, skinStorage,
-                                creature.GetTypeId(), *skinId));
-  CreatureAppearanceCache[AppearanceKeyScratch] = resolved;
-  return resolved;
-}
-
-glm::vec3 ComputeSpawnBodyOriginAhead(UWorld &world, float aheadBlocks)
-{
-  const float eyeHeight = ResolveViewerEyeHeight(world);
-  const glm::vec3 eyeOffset(0.0f, eyeHeight, 0.0f);
-  glm::vec3 bodyOrigin = world.GetSpawnPoint();
-  bodyOrigin.y -= eyeOffset.y;
-  if (auto camera = world.GetCurrentUserCamera())
-  {
-    glm::vec3 forward = camera->GetFront();
-    forward.y = 0.0f;
-    if (glm::length(forward) > 0.01f)
-    {
-      bodyOrigin = camera->GetPosition() - eyeOffset +
-                   glm::normalize(forward) * aheadBlocks;
-    }
-    else
-    {
-      bodyOrigin = camera->GetPosition() - eyeOffset +
-                   glm::vec3(aheadBlocks, 0.0f, 0.0f);
-    }
-  }
-  else if (UCreature *player = world.GetPlayerCreature())
-  {
-    bodyOrigin = player->GetBodyOrigin() + glm::vec3(aheadBlocks, 0.0f, 0.0f);
-  }
-  return bodyOrigin;
-}
-
-namespace
-{
-
-/// Viewer body (feet origin + size) that spawn candidates must keep clear
-/// of. Taken from the camera when there is one: the view is what the spawn
-/// is placed against.
 void ResolveSpawnViewer(UWorld &world, glm::vec3 &origin, glm::vec3 &size)
 {
   size = glm::vec3(0.6f, 1.8f, 0.6f);
@@ -845,7 +49,7 @@ void ResolveSpawnViewer(UWorld &world, glm::vec3 &origin, glm::vec3 &size)
   {
     origin = world.GetSpawnPoint();
   }
-  if (auto camera = world.GetCurrentUserCamera())
+  if (auto camera = world.GetCurrentCameraView())
   {
     origin = camera->GetPosition() -
              glm::vec3(0.0f, ResolveViewerEyeHeight(world), 0.0f);
@@ -874,39 +78,469 @@ std::vector<glm::vec3> BuildSpawnProbeCandidates(UWorld &world,
                                    viewerOrigin, viewerSize);
 }
 
-void RemapLegacySpeciesType(std::string &type)
-{
-  if (type == "test_mob" || type == "scout")
-  {
-    type = "sheep";
-  }
-  else if (type == "brute")
-  {
-    type = "sand_monster";
-  }
-  else if (type == "drifter")
-  {
-    type = "wolf";
-  }
-}
-
-void RemapLegacySkinId(std::string &skinId)
-{
-  if (skinId == "scout_golden")
-  {
-    skinId = "sheep_wool_golden";
-  }
-  else if (skinId == "drifter_ice")
-  {
-    skinId = "wolf_snow";
-  }
-  else if (skinId == "brute_rust")
-  {
-    skinId.clear();
-  }
-}
-
 } // namespace
+
+UWorldEnvironment::UWorldEnvironment(UWorld &owner)
+    : Owner(owner), Population(owner, *this)
+{
+}
+
+void UWorldEnvironment::Initialize()
+{
+  RegisterDefaultCreaturePosePresenters(PosePresenterRegistry);
+  Population.Initialize(Owner.GetWorldSeed());
+}
+
+void UWorldEnvironment::SetCreatureDefinitionStorage(
+    std::shared_ptr<UCreatureDefinitionStorage> storage)
+{
+  CreatureDefinitions = std::move(storage);
+  RegisterDefaultActivityAgents();
+}
+
+void UWorldEnvironment::SetSkinDefinitionStorage(
+    std::shared_ptr<USkinDefinitionStorage> storage)
+{
+  SkinDefinitions = std::move(storage);
+}
+
+void UWorldEnvironment::RegisterDefaultActivityAgents()
+{
+  struct RebindActivity
+  {
+    CreatureId Id{0};
+    std::string BehaviorId;
+    CreatureBehaviorParams Behavior;
+  };
+  std::vector<RebindActivity> rebind;
+  Registry.ForEach(
+      [&](const UCreature &creature)
+      {
+        const CreatureDefinition *def =
+            GetCreatureDefinition(creature.GetTypeId());
+        if (!def || def->role == CreatureRole::ControlledDefault ||
+            def->behavior.Id.empty() || def->behavior.Id == "none")
+        {
+          return;
+        }
+        rebind.push_back({creature.GetId(), def->behavior.Id, def->behavior});
+      });
+  ActivityDirector.Clear();
+  RegisterDefaultCreatureActivityAgents(ActivityDirector);
+  for (const auto &pair : rebind)
+  {
+    ActivityDirector.OnCreatureAdded(pair.Id, pair.BehaviorId, &pair.Behavior);
+  }
+}
+
+std::optional<ControlledCreatureInfo>
+UWorldEnvironment::QueryControlledCreatureInfo() const
+{
+  return Registry.QueryControlledCreatureInfo();
+}
+
+void UWorldEnvironment::SyncCreatureSpatialIndex()
+{
+  Registry.SyncSpatialIndex();
+}
+
+void UWorldEnvironment::UpdateCreatureInSpatialIndex(const UCreature &creature)
+{
+  Registry.UpdateInSpatialIndex(creature);
+}
+
+std::vector<CreatureId>
+UWorldEnvironment::CreaturesInRadius(const glm::vec3 &center,
+                                     float radius) const
+{
+  return Registry.CreaturesInRadius(center, radius);
+}
+
+std::vector<CreatureNeighborView>
+UWorldEnvironment::QueryCreatureNeighborsOverlappingVolume(
+    const CollisionVolume &vol, CreatureId skip_id) const
+{
+  return Registry.QueryNeighborsOverlappingVolume(vol, skip_id);
+}
+
+bool UWorldEnvironment::AnyCreatureVolumeOverlapsExcluding(
+    const CollisionVolume &vol, CreatureId skipA, CreatureId skipB) const
+{
+  return Registry.AnyVolumeOverlapsExcluding(vol, skipA, skipB);
+}
+
+void UWorldEnvironment::QueryOverlappingNonPlayerCreatureVolumes(
+    const CollisionVolume &vol, CreatureId skipCreatureId,
+    CreatureId skipSecondId, std::vector<CreatureCollisionBox> &out) const
+{
+  Registry.QueryOverlappingNonPlayerVolumes(vol, skipCreatureId, skipSecondId,
+                                            out);
+}
+
+std::optional<std::pair<CreatureId, float>>
+UWorldEnvironment::FindMountUnder(const glm::vec3 &feetPos,
+                                  const glm::vec3 &halfExtents,
+                                  CreatureId skipId) const
+{
+  return Registry.FindMountUnder(feetPos, halfExtents, skipId);
+}
+
+std::vector<CreatureNeighborView>
+UWorldEnvironment::QueryCreatureNeighborsInRadius(const glm::vec3 &center,
+                                                  float radius,
+                                                  CreatureId skip_id) const
+{
+  return Registry.QueryNeighborsInRadius(center, radius, skip_id);
+}
+
+void UWorldEnvironment::ClearCreatures()
+{
+  ActivityDirector.Clear();
+  CreatureGroups.Clear();
+  Ecology.Clear();
+  Bonds.Clear();
+  Registry.Clear();
+  Population.Reset(Owner.GetWorldSeed());
+}
+
+void UWorldEnvironment::ResetBeforeEntityLoad() { ClearCreatures(); }
+
+UCreature *UWorldEnvironment::GetCreature(CreatureId id)
+{
+  return Registry.GetCreature(id);
+}
+
+const UCreature *UWorldEnvironment::GetCreature(CreatureId id) const
+{
+  return Registry.GetCreature(id);
+}
+
+UCreature *UWorldEnvironment::GetControlledCreature()
+{
+  return Registry.GetControlledCreature();
+}
+
+const UCreature *UWorldEnvironment::GetControlledCreature() const
+{
+  return Registry.GetControlledCreature();
+}
+
+UCreature *UWorldEnvironment::GetPlayerCreature()
+{
+  return Registry.GetPlayerCreature();
+}
+
+const UCreature *UWorldEnvironment::GetPlayerCreature() const
+{
+  return Registry.GetPlayerCreature();
+}
+
+bool UWorldEnvironment::SetControlledCreature(CreatureId id)
+{
+  if (id == 0 || !GetCreature(id))
+  {
+    return false;
+  }
+  const CreatureId previousId = Registry.GetControlledCreatureId();
+  if (previousId != 0)
+  {
+    if (UCreature *prev = GetCreature(previousId))
+    {
+      prev->SetPossessed(false);
+    }
+  }
+  Registry.SetControlledCreatureId(id);
+  if (UCreature *creature = GetCreature(id))
+  {
+    creature->SetPossessed(true);
+    if (const CreatureDefinition *def =
+            GetCreatureDefinition(creature->GetTypeId()))
+    {
+      if (auto camera = Owner.GetCurrentCameraView())
+      {
+        Owner.ApplyLocomotionDefinitionToCamera(*camera, *def);
+      }
+    }
+  }
+  return true;
+}
+
+void UWorldEnvironment::SnapCreatureFeetToGround(UCreature &creature) const
+{
+  const glm::vec3 origin = creature.GetBodyOrigin();
+  const int gx = WorldCoordToBlockIndex(origin.x);
+  const int gz = WorldCoordToBlockIndex(origin.z);
+  if (const std::optional<float> feetY =
+          cutum::ResolveTerrestrialFootprintFeetY(
+              Owner, origin, creature.GetBounds().profile.restSizeBlocks))
+  {
+    creature.SetBodyOrigin(glm::vec3(origin.x, *feetY, origin.z));
+  }
+  else if (const std::optional<float> feetY =
+               Owner.QueryGroundFeetYColumn(gx, gz))
+  {
+    creature.SetBodyOrigin(glm::vec3(origin.x, *feetY, origin.z));
+  }
+}
+
+CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
+                                            const glm::vec3 &bodyOrigin,
+                                            const std::string &skinId,
+                                            CreatureSpawnSource source,
+                                            CreatureId savedPlayerId)
+{
+  const CreatureDefinition *def =
+      CreatureDefinitions ? CreatureDefinitions->Get(speciesId) : nullptr;
+  if (!def)
+  {
+    std::cerr << "SpawnCreature: unknown species '" << speciesId << "'"
+              << std::endl;
+    return 0;
+  }
+
+  const bool controlledDefault = def->role == CreatureRole::ControlledDefault;
+  if (controlledDefault && Registry.GetPlayerCreatureId() != 0)
+  {
+    return 0;
+  }
+  if (!controlledDefault && Owner.IsHardcoreDead())
+  {
+    return 0;
+  }
+  if (!controlledDefault &&
+      (!ModePolicy::AllowsCreatureSpawn(Owner.GetGameMode(), source) ||
+       !def->catalog.spawnable))
+  {
+    return 0;
+  }
+  if (source == CreatureSpawnSource::NaturalPopulation &&
+      (!def->catalog.naturalSpawnable ||
+       (HasCreatureTag(def->catalog.tags, "hostile") &&
+        !ModePolicy::AllowsHostileSpawning(Owner.GetGameMode(),
+                                           Owner.GetDifficulty()))))
+  {
+    return 0;
+  }
+  if (source == CreatureSpawnSource::NaturalPopulation)
+  {
+    const UCreature *player = Owner.GetPlayerCreature();
+    if (!player)
+    {
+      return 0;
+    }
+    const auto kind = PopulationClassOf(def->catalog.tags, def->habitat);
+    NearbyPrey nearby;
+    const CreaturePopulationCounts counts = CountNaturalPopulation(
+        player->GetBodyOrigin(), Owner.IsCreatureEcologyEnabled() &&
+                                         kind == PopulationClass::Predator
+                                     ? &nearby
+                                     : nullptr);
+    if (!CreaturePopulationRules::CanAddNaturalCreature(
+            counts, kind, Owner.GetDifficulty(), Owner.GetGameMode(),
+            Owner.IsCreatureEcologyEnabled()) ||
+        HunterRoom(*def, nearby, counts) <= 0)
+    {
+      return 0;
+    }
+  }
+  if (!controlledDefault && Registry.Count() >= kAbsoluteCreatureLimit)
+  {
+    return 0;
+  }
+
+  const glm::vec3 spawnOrigin = AdjustSpawnBodyOrigin(Owner, *def, bodyOrigin);
+  const glm::vec3 spawnSize = def->bounds.restSizeBlocks;
+  glm::vec3 resolvedSpawn = cutum::TryDepenetrateSpawnOrigin(
+      Owner, def->habitat, spawnOrigin, spawnSize, 0);
+  if (def->role != CreatureRole::ControlledDefault)
+  {
+    if (source == CreatureSpawnSource::NaturalPopulation &&
+        !UCreaturePopulationController::IsCreatureVolumeLoadedAt(
+            Owner, resolvedSpawn, spawnSize))
+    {
+      return 0;
+    }
+    if (!cutum::HabitatAllowsAtForSpawn(Owner, def->habitat, resolvedSpawn,
+                                        spawnSize))
+    {
+      std::cerr << "SpawnCreature: invalid habitat for '" << speciesId << "'"
+                << std::endl;
+      return 0;
+    }
+    const CollisionVolume spawnVol = InsetCollisionVolumeForSpawn(
+        CollisionVolumeFromBody(resolvedSpawn, spawnSize));
+    if (Owner.CheckCreatureCollisionVolume(spawnVol, 0) ||
+        Owner.CheckBlockCollisionVolume(spawnVol))
+    {
+      std::cerr << "SpawnCreature: no space for '" << speciesId << "'"
+                << std::endl;
+      return 0;
+    }
+  }
+
+  if (Registry.GetNextCreatureId() == UINT64_MAX ||
+      (savedPlayerId && (!controlledDefault || savedPlayerId == UINT64_MAX ||
+                         Registry.ContainsRaw(savedPlayerId))))
+  {
+    return 0;
+  }
+  const CreatureId id =
+      savedPlayerId ? savedPlayerId : Registry.GetNextCreatureId();
+  Registry.AdvanceNextCreatureId(id + 1);
+
+  CreatureBuildParams buildParams;
+  buildParams.Id = id;
+  buildParams.bodyOrigin = resolvedSpawn;
+  buildParams.Source = source;
+  buildParams.SkinId = skinId;
+  buildParams.AllowFlight =
+      ModePolicy::AllowsFlight(Owner.GetGameMode(), def->habitat);
+  auto built = UCreatureFactory::Build(*def, buildParams);
+  if (def->ecology.diet && Owner.IsCreatureEcologyEnabled())
+  {
+    CreatureVitals &vitals = built->GetVitals();
+    vitals.satiety = vitals.maxSatiety * UCreatureEcology::BirthSatiety(source);
+  }
+  built->GetInventory().SetItemDefinitions(Owner.GetItemDefinitionStorage());
+  built->GetInventory().SetCreative(Owner.GetGameMode() ==
+                                    WorldGameMode::Creative);
+  if (def->habitat == CreatureHabitat::Terrestrial)
+  {
+    SnapCreatureFeetToGround(*built);
+  }
+  else if (def->habitat == CreatureHabitat::Amphibious)
+  {
+    const EnvironmentSample env = ProbeEnvironmentAt(
+        Owner, built->GetBodyOrigin(), def->bounds.restSizeBlocks);
+    if (!env.inWater)
+    {
+      SnapCreatureFeetToGround(*built);
+    }
+  }
+  UCreature *raw = built.get();
+  Registry.Insert(id, std::move(built));
+  if (def->role != CreatureRole::ControlledDefault)
+  {
+    ActivityDirector.OnCreatureAdded(id, def->behavior.Id, &def->behavior);
+  }
+  if (!raw->IsPlayerCharacter())
+  {
+    Registry.UpdateInSpatialIndex(*raw);
+  }
+  return id;
+}
+
+CreaturePopulationCounts
+UWorldEnvironment::CountNaturalPopulation(const glm::vec3 &playerOrigin,
+                                          NearbyPrey *nearby)
+{
+  return Population.CountNaturalPopulation(playerOrigin, nearby);
+}
+
+void UWorldEnvironment::RemoveCreature(CreatureId id)
+{
+  const bool existed =
+      Registry.ContainsRaw(id) && !Registry.IsRemovalPending(id);
+  if (existed)
+  {
+    ActivityDirector.OnCreatureRemoved(id);
+    CreatureGroups.Leave(id);
+    Population.OnCreatureRemoved(id);
+  }
+  Registry.MarkRemoved(id);
+}
+
+void UWorldEnvironment::FlushPendingCreatureRemovals()
+{
+  Registry.FlushPendingRemovals();
+}
+
+void UWorldEnvironment::ForEachCreature(
+    const std::function<void(UCreature &)> &fn)
+{
+  Registry.ForEach(fn);
+}
+
+void UWorldEnvironment::ForEachCreature(
+    const std::function<void(const UCreature &)> &fn) const
+{
+  Registry.ForEach(fn);
+}
+
+std::string
+UWorldEnvironment::ResolveAnimationTypeId(const UCreature &creature) const
+{
+  const auto user = creature.IsPlayerCharacter() ? Owner.GetCurrentUser()
+                                                 : nullptr;
+  return AppearanceCache.ResolveAnimationTypeId(creature, user.get());
+}
+
+const CreatureDefinition *
+UWorldEnvironment::GetCreatureDefinition(const std::string &typeId) const
+{
+  return CreatureDefinitions ? CreatureDefinitions->Get(typeId) : nullptr;
+}
+
+std::string UWorldEnvironment::GetEffectiveAppearanceSkinId(
+    const UCreature &creature) const
+{
+  const auto user =
+      creature.GetSkinId().empty() && creature.IsPlayerCharacter()
+          ? Owner.GetCurrentUser()
+          : nullptr;
+  return AppearanceCache.GetEffectiveAppearanceSkinId(
+      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user.get());
+}
+
+ResolvedCreatureAppearance
+UWorldEnvironment::GetResolvedAppearance(const UCreature &creature) const
+{
+  const auto user =
+      creature.GetSkinId().empty() && creature.IsPlayerCharacter()
+          ? Owner.GetCurrentUser()
+          : nullptr;
+  return AppearanceCache.GetResolvedAppearance(
+      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user.get());
+}
+
+std::shared_ptr<const ResolvedCreatureAppearance>
+UWorldEnvironment::GetResolvedAppearanceShared(const UCreature &creature) const
+{
+  const auto user =
+      creature.GetSkinId().empty() && creature.IsPlayerCharacter()
+          ? Owner.GetCurrentUser()
+          : nullptr;
+  return AppearanceCache.GetResolvedAppearanceShared(
+      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user.get());
+}
+
+glm::vec3 ComputeSpawnBodyOriginAhead(UWorld &world, float aheadBlocks)
+{
+  const float eyeHeight = ResolveViewerEyeHeight(world);
+  const glm::vec3 eyeOffset(0.0f, eyeHeight, 0.0f);
+  glm::vec3 bodyOrigin = world.GetSpawnPoint();
+  bodyOrigin.y -= eyeOffset.y;
+  if (auto camera = world.GetCurrentCameraView())
+  {
+    glm::vec3 forward = camera->GetFront();
+    forward.y = 0.0f;
+    if (glm::length(forward) > 0.01f)
+    {
+      bodyOrigin = camera->GetPosition() - eyeOffset +
+                   glm::normalize(forward) * aheadBlocks;
+    }
+    else
+    {
+      bodyOrigin = camera->GetPosition() - eyeOffset +
+                   glm::vec3(aheadBlocks, 0.0f, 0.0f);
+    }
+  }
+  else if (UCreature *player = world.GetPlayerCreature())
+  {
+    bodyOrigin = player->GetBodyOrigin() + glm::vec3(aheadBlocks, 0.0f, 0.0f);
+  }
+  return bodyOrigin;
+}
 
 bool UWorldEnvironment::SpawnCreatureByView(const std::string &speciesId)
 {
@@ -926,7 +560,8 @@ bool UWorldEnvironment::SpawnCreatureByView(const std::string &speciesId)
     return false;
   }
   const glm::vec3 baseOrigin = ComputeSpawnProbeOrigin(Owner, *def);
-  for (const glm::vec3 &probe : BuildSpawnProbeCandidates(Owner, *def, baseOrigin))
+  for (const glm::vec3 &probe :
+       BuildSpawnProbeCandidates(Owner, *def, baseOrigin))
   {
     if (SpawnCreature(speciesId, probe, "",
                       CreatureSpawnSource::CreativeManual) != 0)
@@ -944,7 +579,7 @@ bool UWorldEnvironment::CanSpawnCreatureByView(const std::string &speciesId)
   {
     return false;
   }
-  if (Owner.IsHardcoreDead() || Creatures.size() >= kAbsoluteCreatureLimit)
+  if (Owner.IsHardcoreDead() || Registry.Count() >= kAbsoluteCreatureLimit)
   {
     return false;
   }
@@ -959,7 +594,8 @@ bool UWorldEnvironment::CanSpawnCreatureByView(const std::string &speciesId)
     return false;
   }
   const glm::vec3 baseOrigin = ComputeSpawnProbeOrigin(Owner, *def);
-  for (const glm::vec3 &probe : BuildSpawnProbeCandidates(Owner, *def, baseOrigin))
+  for (const glm::vec3 &probe :
+       BuildSpawnProbeCandidates(Owner, *def, baseOrigin))
   {
     if (CanSpawnCreatureAt(Owner, *def, probe))
     {
@@ -981,7 +617,7 @@ UWorldEnvironment::GetCreatureSpawnBlockedHint(const std::string &speciesId)
   {
     return "Creature spawning is disabled in a completed Hardcore world";
   }
-  if (Creatures.size() >= kAbsoluteCreatureLimit)
+  if (Registry.Count() >= kAbsoluteCreatureLimit)
   {
     return "Creature population limit reached";
   }
@@ -989,14 +625,15 @@ UWorldEnvironment::GetCreatureSpawnBlockedHint(const std::string &speciesId)
       CreatureDefinitions ? CreatureDefinitions->Get(speciesId) : nullptr;
   if (!def)
   {
-    return u8"Неизвестный вид";
+    return "Unknown species";
   }
   if (!def->catalog.spawnable && def->role != CreatureRole::ControlledDefault)
   {
-    return u8"Нельзя спавнить";
+    return "Cannot spawn this species";
   }
   const glm::vec3 baseOrigin = ComputeSpawnProbeOrigin(Owner, *def);
-  for (const glm::vec3 &probe : BuildSpawnProbeCandidates(Owner, *def, baseOrigin))
+  for (const glm::vec3 &probe :
+       BuildSpawnProbeCandidates(Owner, *def, baseOrigin))
   {
     if (CanSpawnCreatureAt(Owner, *def, probe))
     {
@@ -1006,33 +643,28 @@ UWorldEnvironment::GetCreatureSpawnBlockedHint(const std::string &speciesId)
   return ::cutum::GetCreatureSpawnBlockedHint(Owner, *def, baseOrigin);
 }
 
-std::optional<CreatureId>
-UWorldEnvironment::PickCreatureByView(const glm::vec3 &eye,
-                                      const glm::vec3 &front,
-                                      float maxDistance) const
+std::optional<CreatureId> UWorldEnvironment::PickCreatureByView(
+    const glm::vec3 &eye, const glm::vec3 &front, float maxDistance) const
 {
   if (glm::length(front) < 1e-4f)
   {
     return std::nullopt;
   }
   const glm::vec3 dir = glm::normalize(front);
-  // Creatures behind a wall are not in view: the first solid block bounds
-  // the pick (skins and melee used to land through terrain).
   float reach = maxDistance;
-  if (const std::optional<BlockRayHit> blockHit = RaycastSolidBlocks(
-          Owner.GetBlockWorld(), Owner.GetBlockRegistry(), eye, dir,
-          maxDistance))
+  if (const std::optional<BlockRayHit> blockHit =
+          RaycastSolidBlocks(Owner.GetBlockWorld(), Owner.GetBlockRegistry(),
+                             eye, dir, maxDistance))
   {
     reach = std::min(reach, blockHit->distance);
   }
   float bestT = std::numeric_limits<float>::max();
   CreatureId bestId = 0;
+  const CreatureId controlledId = Registry.GetControlledCreatureId();
   ForEachCreature(
       [&](const UCreature &creature)
       {
-        // The viewer's own eye sits inside its body box (t = 0), so it won
-        // every pick and melee/skin-by-view never reached another creature.
-        if (creature.GetId() == ControlledCreatureId)
+        if (creature.GetId() == controlledId)
         {
           return;
         }
@@ -1105,232 +737,18 @@ bool UWorldEnvironment::TryApplySkin(CreatureId target,
 void UWorldEnvironment::LinkUsersToPlayerCreatures(
     std::map<std::string, std::shared_ptr<UUser>> &users)
 {
-  for (auto &entry : users)
-  {
-    if (entry.second && entry.second->GetPlayerCreatureId() == 0 &&
-        PlayerCreatureId != 0)
-    {
-      entry.second->SetPlayerCreatureId(PlayerCreatureId);
-    }
-  }
+  UCreaturePersistence::LinkUsersToPlayerCreatures(*this, users);
 }
 
-void UWorldEnvironment::LoadCreatures(const std::string &file_name)
+void UWorldEnvironment::LoadCreatures(const std::string &file_name,
+                                      const nlohmann::json *staged)
 {
-  if (!CreatureDefinitions)
-  {
-    std::cerr << "LoadCreatures: definition storage is not attached; skipping "
-              << file_name << std::endl;
-    return;
-  }
-  if (!std::filesystem::exists(file_name))
-  {
-    return;
-  }
-  // A persisted creature list means an established world: no initial burst.
-  LoadedFromPersistedCreatures = true;
-  NaturalPopulationBurstRemaining = 0;
-  try
-  {
-    std::ifstream file(file_name);
-    json data;
-    file >> data;
-    if (!data.contains("creatures") || !data["creatures"].is_array())
-    {
-      return;
-    }
-    const int formatVersion = data.value("format_version", 0);
-    if (formatVersion == 0)
-    {
-      std::cerr << "LoadCreatures: no format_version in " << file_name
-                << "; loading as pre-versioning save" << std::endl;
-    }
-    else if (formatVersion > kCreatureSaveFormatVersion)
-    {
-      std::cerr << "LoadCreatures: format_version " << formatVersion
-                << " is newer than supported " << kCreatureSaveFormatVersion
-                << "; attempting best-effort load" << std::endl;
-    }
-    ActivityDirector.Clear();
-    for (const auto &c : data["creatures"])
-    {
-      const CreatureId id = c.value("id", 0);
-      if (id == 0)
-      {
-        continue;
-      }
-      std::string type = c.value("type", "sheep");
-      RemapLegacySpeciesType(type);
-      if (type == "player")
-      {
-        continue;
-      }
-      std::string skin = c.value("skin_id", "");
-      RemapLegacySkinId(skin);
-      const glm::vec3 bodyOrigin =
-          ReadCreatureBodyOrigin(c, glm::vec3(0.0f));
-      const CreatureDefinition *def = CreatureDefinitions->Get(type);
-      if (!def)
-      {
-        std::cerr << "LoadCreatures: unknown type '" << type
-                  << "', falling back to sheep" << std::endl;
-        type = "sheep";
-      }
-      def = CreatureDefinitions->Get(type);
-      if (!def)
-      {
-        continue;
-      }
-      CreatureBuildParams buildParams;
-      buildParams.Id = id;
-      buildParams.bodyOrigin = bodyOrigin;
-      buildParams.Source = ReadCreatureSpawnSource(c);
-      buildParams.SkinId = skin;
-      // Restored creatures clamp flight exactly like fresh spawns (audit S3).
-      buildParams.AllowFlight =
-          ModePolicy::AllowsFlight(Owner.GetGameMode(), def->habitat);
-      buildParams.SavedState = &c;
-      buildParams.AllowPlayerRole = false;
-      auto creature = UCreatureFactory::Build(*def, buildParams);
-      // Cooperative loading restores entities before it reads terrain chunks.
-      // Only resolve collision/habitat now if this entity's chunk is present;
-      // otherwise retain its saved position and retry as streaming loads it.
-      glm::vec3 loaded_origin = creature->GetBodyOrigin();
-      bool safePositionResolved = false;
-      if (IsCreatureVolumeLoadedAt(Owner, loaded_origin,
-                                   def->bounds.restSizeBlocks))
-      {
-        const auto safeOrigin = FindSafeCreatureOrigin(
-            loaded_origin,
-            [&](const glm::vec3 &candidate)
-            {
-              return AdjustSpawnBodyOrigin(Owner, *def, candidate);
-            },
-            [&](const glm::vec3 &candidate)
-            {
-              return IsCreatureVolumeLoadedAt(
-                  Owner, candidate, def->bounds.restSizeBlocks);
-            },
-            [&](const glm::vec3 &candidate)
-            {
-              if (!HabitatAllowsAtForSpawn(Owner, def->habitat, candidate,
-                                           def->bounds.restSizeBlocks))
-              {
-                return false;
-              }
-              const CollisionVolume volume = InsetCollisionVolumeForSpawn(
-                  CollisionVolumeFromBody(candidate, def->bounds.restSizeBlocks));
-              return !Owner.CheckBlockCollisionVolume(volume) &&
-                     !Owner.CheckCreatureCollisionVolume(volume, id);
-            });
-        if (safeOrigin)
-        {
-          loaded_origin = *safeOrigin;
-          safePositionResolved = true;
-        }
-      }
-      creature->SetBodyOrigin(loaded_origin);
-      if (safePositionResolved &&
-          def->habitat == CreatureHabitat::Terrestrial)
-      {
-        SnapCreatureFeetToGround(*creature);
-      }
-      // Saved yaw: turn the collision box with the body before the index
-      // sees it (a whale saved facing +X was restored 11 long along Z).
-      creature->UpdateFootprintOrientation(Owner);
-      Creatures[id] = std::move(creature);
-      ActivityDirector.OnCreatureAdded(id, def->behavior.Id, &def->behavior);
-      NextCreatureId = std::max(NextCreatureId, id + 1);
-    }
-    if (PlayerCreatureId != 0 && ControlledCreatureId == 0)
-    {
-      ControlledCreatureId = PlayerCreatureId;
-    }
-    SyncCreatureSpatialIndex();
-  }
-  catch (const std::exception &e)
-  {
-    std::cerr << "LoadCreatures: " << e.what() << std::endl;
-  }
+  UCreaturePersistence::LoadCreatures(Owner, *this, file_name, staged);
 }
 
 void UWorldEnvironment::SaveCreatures(const std::string &file_name)
 {
-  FlushPendingCreatureRemovals();
-  json root;
-  root["format_version"] = kCreatureSaveFormatVersion;
-  json arr = json::array();
-  for (const auto &entry : Creatures)
-  {
-    if (!entry.second || entry.second->IsPlayerCharacter())
-    {
-      continue;
-    }
-    const UCreature &creature = *entry.second;
-    json item;
-    item["id"] = creature.GetId();
-    item["type"] = creature.GetTypeId();
-    WriteCreatureSpawnSource(item, creature.GetSpawnSource());
-    if (!creature.GetSkinId().empty())
-    {
-      item["skin_id"] = creature.GetSkinId();
-    }
-    WriteCreatureBodyOrigin(item, creature.GetBodyOrigin());
-    item["yaw"] = creature.GetYaw();
-    item["pitch"] = creature.GetPitch();
-    if (creature.IsFootprintSwapped())
-    {
-      item["footprint_swapped"] = true;
-    }
-    item["movement_mode"] = creature.GetMovementMode() == CreatureMovementMode::Flying
-                                ? "flying"
-                                : "walking";
-    creature.GetInventory().SerializeToJson(item);
-    CreatureStatsJson::Write(item, creature.GetVitals(),
-                             creature.GetAttributes());
-    arr.push_back(item);
-  }
-  root["creatures"] = arr;
-
-  // Atomic write: dump to a sibling temp file, then rename over the target so
-  // a crash mid-save cannot truncate an existing creatures.json.
-  const std::filesystem::path target(file_name);
-  const std::filesystem::path tmp = target.parent_path() /
-                                    (target.filename().string() + ".tmp");
-  {
-    std::ofstream file(tmp, std::ios::binary | std::ios::trunc);
-    if (!file.is_open())
-    {
-      std::cerr << "SaveCreatures: cannot open " << tmp.string()
-                << " for writing" << std::endl;
-      return;
-    }
-    file << root.dump(2);
-    file.flush();
-    if (!file.good())
-    {
-      std::cerr << "SaveCreatures: write to " << tmp.string() << " failed"
-                << std::endl;
-      file.close();
-      std::error_code ignored;
-      std::filesystem::remove(tmp, ignored);
-      return;
-    }
-  }
-  std::error_code ec;
-  std::filesystem::rename(tmp, target, ec);
-  if (ec)
-  {
-    // Windows rename refuses to replace some destination states; fall back to
-    // remove+rename, which is not atomic but still leaves one complete file.
-    std::filesystem::remove(target, ec);
-    std::filesystem::rename(tmp, target, ec);
-  }
-  if (ec)
-  {
-    std::cerr << "SaveCreatures: could not move " << tmp.string() << " to "
-              << target.string() << ": " << ec.message() << std::endl;
-  }
+  UCreaturePersistence::SaveCreatures(Owner, *this, file_name);
 }
 
 void UWorldEnvironment::ReloadAllCreatureVisuals()
@@ -1349,391 +767,67 @@ void UWorldEnvironment::ReloadAllCreatureVisuals()
 }
 
 void UWorldEnvironment::TickActivity(IUWorldPerception &perception,
-                                     UWorldCreatureActivitySink &sink,
-                                     float dt, bool stress_tick)
+                                     UWorldCreatureActivitySink &sink, float dt,
+                                     CreatureFrameLoad load)
 {
-  // The index is maintained incrementally: spawn/remove and per-move
-  // upserts keep it exact, so the per-activity-tick full rebuild is gone
-  // (audit S7). ValidateLoadedCreaturePositions still rebuilds after
-  // repairing positions.
-  if (!stress_tick)
+  if (load != CreatureFrameLoad::Hitch)
   {
-    LoadedCreaturePositionValidationTimer += std::max(0.f, dt);
-    if (LoadedCreaturePositionValidationPending ||
-        LoadedCreaturePositionValidationTimer >= 1.f)
-    {
-      LoadedCreaturePositionValidationTimer =
-          std::fmod(LoadedCreaturePositionValidationTimer, 1.f);
-      LoadedCreaturePositionValidationPending = false;
-      ValidateLoadedCreaturePositions();
-    }
+    TickCreaturePositionRecovery(dt);
   }
-  ActivityDirector.TickAgents(perception, sink, dt, stress_tick);
+  CreatureGroups.Tick(dt);
+  ActivityDirector.TickAgents(perception, sink, dt, load);
 }
 
-void UWorldEnvironment::ValidateLoadedCreaturePositions()
+bool UWorldEnvironment::MoveCreatureUnseen(UCreature &creature,
+                                           const glm::vec3 &beside)
 {
-  if (!CreatureDefinitions)
-  {
-    return;
-  }
-  // Position changes during this pass must be visible to collision checks for
-  // later creatures; use the live map while repairing, then rebuild the index.
-  CreatureSpatialIndex.Clear();
-  CreatureSpatialIndexReady = false;
-  ForEachCreature(
-      [this](UCreature &creature)
-      {
-        if (creature.IsPlayerCharacter())
-        {
-          return;
-        }
-        const CreatureDefinition *definition =
-            GetCreatureDefinition(creature.GetTypeId());
-        if (!definition ||
-            !IsCreatureVolumeLoadedAt(Owner, creature.GetBodyOrigin(),
-                                      definition->bounds.restSizeBlocks))
-        {
-          return;
-        }
-        const auto safeOrigin = FindSafeCreatureOrigin(
-            creature.GetBodyOrigin(),
-            [&](const glm::vec3 &candidate)
-            {
-              return AdjustSpawnBodyOrigin(Owner, *definition, candidate);
-            },
-            [&](const glm::vec3 &candidate)
-            {
-              return IsCreatureVolumeLoadedAt(
-                  Owner, candidate, definition->bounds.restSizeBlocks);
-            },
-            [&](const glm::vec3 &candidate)
-            {
-              if (!HabitatAllowsAtForSpawn(
-                      Owner, definition->habitat, candidate,
-                      definition->bounds.restSizeBlocks))
-              {
-                return false;
-              }
-              const CollisionVolume volume = InsetCollisionVolumeForSpawn(
-                  CollisionVolumeFromBody(
-                      candidate, definition->bounds.restSizeBlocks));
-              return !Owner.CheckBlockCollisionVolume(volume) &&
-                     !Owner.CheckCreatureCollisionVolume(
-                         volume, creature.GetId());
-            });
-        if (!safeOrigin ||
-            glm::distance(*safeOrigin, creature.GetBodyOrigin()) < 1e-3f)
-        {
-          return;
-        }
-        creature.SetBodyOrigin(*safeOrigin);
-        if (definition->habitat == CreatureHabitat::Terrestrial)
-        {
-          SnapCreatureFeetToGround(creature);
-        }
-      });
-  SyncCreatureSpatialIndex();
+  return Population.MoveCreatureUnseen(creature, beside);
+}
+
+bool UWorldEnvironment::IsVisibleToPlayer(const glm::vec3 &origin,
+                                          float height) const
+{
+  return Population.IsVisibleToPlayer(origin, height);
+}
+
+void UWorldEnvironment::TickCreaturePositionRecovery(float dt)
+{
+  Population.TickCreaturePositionRecovery(dt);
 }
 
 void UWorldEnvironment::TickNaturalPopulation(float dt)
 {
-  const char *spawnLogPath = std::getenv("CUBA_QA_SPAWNLOG");
-  const auto SpawnLog = [spawnLogPath](const std::string &line)
-  {
-    if (spawnLogPath)
-    {
-      std::ofstream log(spawnLogPath, std::ios::app);
-      log << line << "\n";
-    }
-  };
-  if (Owner.IsPlayerDead() || !CreatureDefinitions)
-  {
-    NaturalPopulationTimer = 0.f;
-    return;
-  }
-  const UCreature *player = Owner.GetPlayerCreature();
-  if (!player)
-  {
-    return;
-  }
-
-  NaturalPopulationTimer += std::max(0.f, dt);
-  // Fresh worlds fill up fast (short interval while the initial burst has
-  // groups left and nothing was loaded from a save); steady state ticks the
-  // spawner every 6 seconds.
-  const bool initialBurst =
-      NaturalPopulationBurstRemaining > 0 && !LoadedFromPersistedCreatures;
-  const float populationIntervalSec = initialBurst ? 1.5f : 6.f;
-  if (NaturalPopulationTimer < populationIntervalSec)
-  {
-    return;
-  }
-  NaturalPopulationTimer = std::fmod(NaturalPopulationTimer,
-                                    populationIntervalSec);
-
-  const glm::vec3 playerOrigin = player->GetBodyOrigin();
-  DespawnDistantNaturalCreatures(playerOrigin);
-  const CreaturePopulationCounts currentCounts =
-      CountNaturalPopulation(playerOrigin);
-  SpawnLog("timer fired naturalWorld=" +
-           std::to_string(currentCounts.naturalWorld) + " local=" +
-           std::to_string(currentCounts.local));
-  if (!CreaturePopulationRules::CanAddNaturalCreature(
-          currentCounts, false, Owner.GetDifficulty(), Owner.GetGameMode()))
-  {
-    SpawnLog("early: cannot add creature");
-    return;
-  }
-  const WorldDifficultyProfile profile =
-      WorldDifficultyProfileFor(Owner.GetDifficulty());
-  const bool hostileRoom = CreaturePopulationRules::CanAddNaturalCreature(
-      currentCounts, true, Owner.GetDifficulty(), Owner.GetGameMode());
-
-  std::vector<const CreatureDefinition *> spawnable;
-  for (const std::string &id : CreatureDefinitions->ListSpawnable())
-  {
-    spawnable.push_back(CreatureDefinitions->Get(id));
-  }
-  const auto eligible = SpawnPlanner.BuildEligibleOptions(
-      spawnable, hostileRoom, profile.HostileSpawnPressureMultiplier);
-  if (eligible.empty() || TotalSpawnOptionWeight(eligible) <= 0.f)
-  {
-    SpawnLog("early: eligible empty (spawnable=" +
-             std::to_string(spawnable.size()) + ")");
-    return;
-  }
-  const int spawnedGroups = TryNaturalPopulationSpawn(
-      playerOrigin, currentCounts, eligible, Owner.IsNightTime());
-  if (initialBurst && spawnedGroups > 0)
-  {
-    NaturalPopulationBurstRemaining =
-        std::max(0, NaturalPopulationBurstRemaining - spawnedGroups);
-  }
-  if (const char *logPath = std::getenv("CUBA_QA_SPAWNLOG"))
-  {
-    std::ofstream log(logPath, std::ios::app);
-    log << "tick naturalWorld=" << currentCounts.naturalWorld
-        << " local=" << currentCounts.local
-        << " hostileRoom=" << hostileRoom
-        << " eligible=" << eligible.size()
-        << " night=" << Owner.IsNightTime()
-        << " burst=" << NaturalPopulationBurstRemaining
-        << " spawnedGroups=" << spawnedGroups << "\n";
-  }
+  Population.TickNaturalPopulation(dt);
 }
 
 void UWorldEnvironment::DespawnDistantNaturalCreatures(
     const glm::vec3 &playerOrigin)
 {
-  // Natural spawns exist to keep the surroundings alive; far away they only
-  // occupy the (world-wide) population budget and the save file. Manual,
-  // command, QA and legacy-save creatures stay forever. A ridden mount is
-  // always at the player, so the distance check keeps it by construction.
-  // CUBA_QA_DESPAWN_RADIUS shrinks the radius for QA scenarios only.
-  float despawnRadiusBlocks = 96.f;
-  if (const char *qaRadius = std::getenv("CUBA_QA_DESPAWN_RADIUS"))
-  {
-    const float parsed = std::atof(qaRadius);
-    if (parsed > 0.f)
-    {
-      despawnRadiusBlocks = parsed;
-    }
-  }
-  std::vector<CreatureId> toRemove;
-  ForEachCreature(
-      [&](const UCreature &creature)
-      {
-        if (creature.IsPlayerCharacter() ||
-            creature.GetSpawnSource() != CreatureSpawnSource::NaturalPopulation)
-        {
-          return;
-        }
-        if (glm::distance(creature.GetBodyOrigin(), playerOrigin) <=
-            despawnRadiusBlocks)
-        {
-          return;
-        }
-        toRemove.push_back(creature.GetId());
-      });
-  for (const CreatureId id : toRemove)
-  {
-    RemoveCreature(id);
-  }
+  Population.DespawnDistantNaturalCreatures(playerOrigin);
+}
+
+int UWorldEnvironment::HunterRoom(const CreatureDefinition &definition,
+                                  const NearbyPrey &nearby,
+                                  const CreaturePopulationCounts &counts) const
+{
+  return Population.HunterRoom(definition, nearby, counts);
 }
 
 int UWorldEnvironment::TryNaturalPopulationSpawn(
     const glm::vec3 &playerOrigin, const CreaturePopulationCounts &counts,
+    const NearbyPrey &nearby,
     const std::vector<WeightedSpawnOption<const CreatureDefinition *>>
         &eligible,
     bool isNight)
 {
-  struct SpawnPlacement
-  {
-    const CreatureDefinition *definition{nullptr};
-    glm::vec3 origin{0.f};
-  };
-  size_t spawned = 0;
-  for (int candidateIndex = 0; candidateIndex < 8 && spawned == 0;
-       ++candidateIndex)
-  {
-    const glm::vec3 candidate =
-        SpawnPlanner.NextCandidateOrigin(playerOrigin);
-    // Zone gating (per candidate, cheap after the biome-sample cache warms):
-    // species only spawn in their biomes; night hostiles only in the dark
-    // (below the surface counts as dark); flyers need open sky above.
-    const std::string dominantBiome = Owner.DominantBiomeIdAt(candidate);
-    const std::optional<int> surfaceY = Owner.FindHighestSolidY(
-        WorldCoordToBlockIndex(candidate.x), WorldCoordToBlockIndex(candidate.z));
-    const auto isUnderground = [&](const glm::vec3 &origin)
-    {
-      return surfaceY.has_value() &&
-             origin.y < static_cast<float>(*surfaceY) - 2.f;
-    };
-    std::vector<WeightedSpawnOption<SpawnPlacement>> placements;
-    placements.reserve(eligible.size());
-    for (const WeightedSpawnOption<const CreatureDefinition *> &entry : eligible)
-    {
-      const CreatureDefinition *definition = entry.value;
-      glm::vec3 origin = candidate;
-      if (definition->habitat == CreatureHabitat::Terrestrial)
-      {
-        const int gx = WorldCoordToBlockIndex(origin.x);
-        const int gz = WorldCoordToBlockIndex(origin.z);
-        const std::optional<float> ground =
-            Owner.QueryGroundFeetYColumn(gx, gz);
-        if (!ground)
-        {
-          continue;
-        }
-        origin.y = *ground;
-      }
-      if (!SpeciesAllowedInBiome(definition->catalog, dominantBiome))
-      {
-        continue;
-      }
-      if (!AllowsNaturalSpawnTime(definition->catalog.tags,
-                                  definition->catalog.activeTime, isNight,
-                                  isUnderground(origin)))
-      {
-        continue;
-      }
-      if (definition->habitat == CreatureHabitat::Aerial && surfaceY &&
-          candidate.y < static_cast<float>(*surfaceY))
-      {
-        continue;
-      }
-      placements.push_back({SpawnPlacement{definition, origin}, entry.weight});
-    }
-    const auto viable = FilterViableSpawnOptions(
-        placements, [&](const SpawnPlacement &placement)
-        {
-          return IsCreatureVolumeLoadedAt(
-                     Owner, placement.origin,
-                     placement.definition->bounds.restSizeBlocks) &&
-                 HabitatAllowsAtForSpawn(
-                     Owner, placement.definition->habitat, placement.origin,
-                     placement.definition->bounds.restSizeBlocks);
-        });
-    const float viableWeight = TotalSpawnOptionWeight(viable);
-    if (const char *logPath = std::getenv("CUBA_QA_SPAWNLOG"))
-    {
-      std::ofstream log(logPath, std::ios::app);
-      log << "cand " << candidateIndex << " pos=" << candidate.x << ","
-          << candidate.y << "," << candidate.z << " biome=" << dominantBiome
-          << " surfaceY=" << (surfaceY ? std::to_string(*surfaceY) : "none")
-          << " placements=" << placements.size()
-          << " viable=" << viable.size() << " viableWeight=" << viableWeight
-          << "\n";
-    }
-    if (viableWeight <= 0.f)
-    {
-      continue;
-    }
-    const auto *choice = ChooseWeightedSpawnOption(
-        viable, SpawnPlanner.NextWeightRoll(viableWeight));
-    if (!choice)
-    {
-      continue;
-    }
-    const CreatureDefinition *selected = choice->value.definition;
-    const glm::vec3 spawnOrigin = choice->value.origin;
-    const int requestedGroupSize = SpawnPlanner.NextGroupSize(
-        selected->catalog.spawnGroupMin, selected->catalog.spawnGroupMax);
-    const bool selectedHostile =
-        HasCreatureTag(selected->catalog.tags, "hostile");
-
-    for (int groupIndex = 0; groupIndex < requestedGroupSize; ++groupIndex)
-    {
-      const CreaturePopulationCounts beforeSpawn{
-          counts.naturalWorld + spawned,
-          counts.local + spawned,
-          counts.hostileWorld + (selectedHostile ? spawned : 0),
-          counts.hostileLocal + (selectedHostile ? spawned : 0)};
-      if (!CreaturePopulationRules::CanAddNaturalCreature(
-              beforeSpawn, selectedHostile, Owner.GetDifficulty(),
-              Owner.GetGameMode()))
-      {
-        break;
-      }
-      glm::vec3 groupOrigin = spawnOrigin;
-      if (groupIndex > 0)
-      {
-        groupOrigin.x += SpawnPlanner.NextGroupJitter();
-        groupOrigin.z += SpawnPlanner.NextGroupJitter();
-        if (selected->habitat == CreatureHabitat::Terrestrial)
-        {
-          const std::optional<float> ground = Owner.QueryGroundFeetYColumn(
-              WorldCoordToBlockIndex(groupOrigin.x),
-              WorldCoordToBlockIndex(groupOrigin.z));
-          if (!ground)
-          {
-            continue;
-          }
-          groupOrigin.y = *ground;
-        }
-      }
-      const glm::ivec3 groupChunk =
-          UChunkManager::WorldToChunk(WorldPosToBlock(groupOrigin));
-      if (!Owner.GetBlockWorld().GetChunkManager().HasChunk(groupChunk) ||
-          !IsCreatureVolumeLoadedAt(Owner, groupOrigin,
-                                    selected->bounds.restSizeBlocks) ||
-          !HabitatAllowsAtForSpawn(Owner, selected->habitat, groupOrigin,
-                                   selected->bounds.restSizeBlocks))
-      {
-        continue;
-      }
-      if (SpawnCreature(selected->Id, groupOrigin, "",
-                        CreatureSpawnSource::NaturalPopulation) != 0)
-      {
-        ++spawned;
-      }
-    }
-  }
-  return spawned > 0 ? 1 : 0;
+  return Population.TryNaturalPopulationSpawn(playerOrigin, counts, nearby,
+                                              eligible, isNight);
 }
 
 bool UWorldEnvironment::CheckCreatureCollisionVolume(
     const CollisionVolume &vol, CreatureId skipCreatureId) const
 {
-  if (CreatureSpatialIndexReady)
-  {
-    return CreatureSpatialIndex.AnyCreatureVolumeOverlaps(vol, skipCreatureId);
-  }
-  for (const auto &entry : Creatures)
-  {
-    if (entry.first == skipCreatureId)
-    {
-      continue;
-    }
-    const CollisionVolume other = entry.second->GetCollisionVolume();
-    if (UCube::CheckAabbCollision(vol.center, vol.halfExtents, other.center,
-                                  other.halfExtents))
-    {
-      return true;
-    }
-  }
-  return false;
+  return Registry.CheckCreatureCollisionVolume(vol, skipCreatureId);
 }
 
 } // namespace cutum

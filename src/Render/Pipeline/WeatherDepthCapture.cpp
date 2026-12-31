@@ -1,11 +1,18 @@
 #include "Render/Pipeline/WeatherDepthCapture.h"
 
+#include "Gpu/GlCaps.h"
+#include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
 
 #include <glm/glm.hpp>
 
 namespace cutum
 {
+
+void UWeatherDepthCapture::InspectRenderImages(RenderImageCensus &out) const
+{
+  out.Add(RenderImageRole::WeatherDepth, GL_TEXTURE_2D, Texture);
+}
 
 void UWeatherDepthCapture::DestroyGpuResources()
 {
@@ -39,13 +46,16 @@ void UWeatherDepthCapture::EnsureSize(int width, int height)
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, Width, Height, 0,
-               GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
-#else
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F, Width, Height, 0,
-               GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
-#endif
+  if constexpr (GlCaps::IsGlesBuild())
+  {
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, Width, Height, 0,
+                 GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
+  }
+  else
+  {
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F, Width, Height, 0,
+                 GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+  }
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
@@ -83,9 +93,10 @@ void UWeatherDepthCapture::ApplyShaderUniforms(
   {
     return;
   }
-#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
-  enable = false;
-#endif
+  if constexpr (GlCaps::IsGlesBuild())
+  {
+    enable = false;
+  }
   shader->SetFloat("uDepthGuard", enable && IsValid() ? 1.0f : 0.0f);
   if (!enable || !IsValid())
   {

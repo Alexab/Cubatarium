@@ -1,0 +1,255 @@
+{
+  "status": "PASS_A09_PRUNE_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PRUNE_2026_12_13.json",
+    "sha256": "5cedbb5a638b83fd32896b01bdbb9aafc47ce52cb1f474d86814bb7cf4177ca9",
+    "bytes": 3187
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_prune.py",
+    "sha256": "ed749572383caf23f109aee99a742a47a7351663f2e1c4f821971592c20af583",
+    "bytes": 7519
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\verification.json",
+    "sha256": "98b61042258e1c3b41e036a4a2dd3b83d1135147af2347305c928243bb780ef7",
+    "bytes": 10761
+  },
+  "result": {
+    "before": [
+      {
+        "attempts": 9,
+        "blocks": 0,
+        "count": 0,
+        "kept": 0,
+        "kind": "size",
+        "live": 0,
+        "max_request": 48,
+        "peak": 144
+      },
+      {
+        "attempts": 120,
+        "blocks": 0,
+        "count": 49,
+        "kept": 49,
+        "kind": "size",
+        "live": 0,
+        "max_request": 4032,
+        "peak": 10376
+      },
+      {
+        "attempts": 122,
+        "blocks": 0,
+        "count": 50,
+        "kept": 50,
+        "kind": "size",
+        "live": 0,
+        "max_request": 4032,
+        "peak": 10376
+      },
+      {
+        "attempts": 124,
+        "blocks": 0,
+        "count": 51,
+        "kept": 50,
+        "kind": "size",
+        "live": 0,
+        "max_request": 4032,
+        "peak": 10376
+      },
+      {
+        "attempts": 280,
+        "blocks": 0,
+        "count": 128,
+        "kept": 50,
+        "kind": "size",
+        "live": 0,
+        "max_request": 9063,
+        "peak": 22934
+      },
+      {
+        "attempts": 2077,
+        "blocks": 0,
+        "count": 1024,
+        "kept": 50,
+        "kind": "size",
+        "live": 0,
+        "max_request": 68263,
+        "peak": 170982
+      },
+      {
+        "attempts": 69,
+        "blocks": 0,
+        "count": 1,
+        "kept": 1,
+        "kind": "mixed",
+        "live": 0,
+        "max_request": 832,
+        "peak": 2384
+      },
+      {
+        "attempts": 163,
+        "blocks": 0,
+        "count": 70,
+        "kept": 50,
+        "kind": "tie",
+        "live": 0,
+        "max_request": 6055,
+        "peak": 15423
+      },
+      {
+        "attempts": 280,
+        "blocks": 0,
+        "count": 128,
+        "kept": 50,
+        "kind": "long",
+        "live": 0,
+        "max_request": 9063,
+        "peak": 46351
+      }
+    ],
+    "after": [
+      {
+        "attempts": 7,
+        "blocks": 0,
+        "count": 0,
+        "kept": 0,
+        "kind": "size",
+        "live": 0,
+        "max_request": 48,
+        "peak": 144
+      },
+      {
+        "attempts": 107,
+        "blocks": 0,
+        "count": 49,
+        "kept": 49,
+        "kind": "size",
+        "live": 0,
+        "max_request": 88,
+        "peak": 4136
+      },
+      {
+        "attempts": 109,
+        "blocks": 0,
+        "count": 50,
+        "kept": 50,
+        "kind": "size",
+        "live": 0,
+        "max_request": 88,
+        "peak": 4216
+      },
+      {
+        "attempts": 111,
+        "blocks": 0,
+        "count": 51,
+        "kept": 50,
+        "kind": "size",
+        "live": 0,
+        "max_request": 88,
+        "peak": 4296
+      },
+      {
+        "attempts": 265,
+        "blocks": 0,
+        "count": 128,
+        "kept": 50,
+        "kind": "size",
+        "live": 0,
+        "max_request": 88,
+        "peak": 4296
+      },
+      {
+        "attempts": 2057,
+        "blocks": 0,
+        "count": 1024,
+        "kept": 50,
+        "kind": "size",
+        "live": 0,
+        "max_request": 88,
+        "peak": 4296
+      },
+      {
+        "attempts": 41,
+        "blocks": 0,
+        "count": 1,
+        "kept": 1,
+        "kind": "mixed",
+        "live": 0,
+        "max_request": 112,
+        "peak": 880
+      },
+      {
+        "attempts": 149,
+        "blocks": 0,
+        "count": 70,
+        "kept": 50,
+        "kind": "tie",
+        "live": 0,
+        "max_request": 88,
+        "peak": 4296
+      },
+      {
+        "attempts": 265,
+        "blocks": 0,
+        "count": 128,
+        "kept": 50,
+        "kind": "long",
+        "live": 0,
+        "max_request": 288,
+        "peak": 15112
+      }
+    ],
+    "tests": {
+      "normal": 22,
+      "cold-directory": 1,
+      "cold-banner": 1,
+      "source-profile": 6,
+      "resources": 33
+    },
+    "text_launches": 15,
+    "text_widths": 5,
+    "retained_slots": 50,
+    "incoming_slots": 1,
+    "path_upper": "For L native path units, each copied candidate has zero heap through 7, otherwise n=2*((L|7)+1) plus 39 if n>=4096. Check representability before multiplication. At most 51 live candidate buffers. Heap rearrangements move ownership.",
+    "lifetime": "LogsDirectory owns the root. Iterator lends one path. Extension and conditional filename and selector paths are iteration-local. Heap holds 50 paths between steps. Any rejected or evicted path retires before advance. All candidates retire before conversion to the adapter directory string. No term scales with total entry count except work."
+  },
+  "criteria": [
+    "0,49,50,51,128,1024 fixed width candidates in permuted age order. Baseline peak must grow, corrected peak bounded independently of count. Retain exact newest 50, zero live ordinary requests after return.",
+    "Respect all six selectors, stale 15 days vs fresh 13, nonmatching and nested entries untouched. Equal timestamps retain 50. Long names and missing synthetic root.",
+    "Observe directory preparation, prune and path text. Verify exact source cap, temporary path ownership and release. Preserve retry, config and lifecycle checks."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_PRUNE"
+  },
+  "next_action": "S4.02 -> A09 W01-W04. Compose named static, per-thread TLS, dynamic logger and startup scratch with actual A03/A04 launch assumptions and check residuals in one finite table. Then W05-W09 returned owners and worker allocations. Reuse scoped proofs and reserve provider internals for A10. Preserve W01-W83 and all A/V work. No W81 enumeration.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\postcommit-witness.json",
+    "sha256": "987e99301570975f7d4a03ab92a797d399eabda3b877bd5774b5dada70a58344",
+    "bytes": 2855
+  },
+  "A09_complete": false,
+  "scope": "Desktop Release startup logger scratch. Only dedicated synthetic fixtures. No OS inventory. Filesystem implementation and CRT internals separate.",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_prune.cpp",
+    "sha256": "e08bbec87c9509a3ad642b2de433cc7c8b1bd8f2751cfa9a5df2a4bb66c30931",
+    "bytes": 3514
+  },
+  "adapter": {
+    "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\Log.cpp",
+    "sha256": "23d7b3df7d04041e3f6e115cba755732f241c90e1b08ab2d96da655d791138cf",
+    "bytes": 17219
+  },
+  "text_binding": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PRUNE_TEXT_RECHECK_2026_12_13.json",
+    "sha256": "cb5243a84db3bfb9c9d45961cac59aa513c504a05ad5a05528887cceaab875fd",
+    "bytes": 1831
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\release-provenance.json",
+    "sha256": "86032aec96e4d30aeda64f7315c7b16df421d431421f2a989017faaf7cf299f5",
+    "bytes": 362545
+  },
+  "limits": "One-pass cleanup, same selectors and strict age, timestamp ties resolved by native path. Skip unreadable timestamps. Best effort deletion. 51 candidate cap, not a byte ceiling on arbitrary path lengths. Fixed array lives on stack. Ordinary request peaks in synthetic fixtures only. No platform, stack or world rendering verdict."
+}

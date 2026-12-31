@@ -1,0 +1,59 @@
+{
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_SCHEDULE_2026_12_12.json",
+    "sha256": "c5947ea0c3b3ee477649791c0dd245da3e29c74c841748c6f034910b0a1fecde",
+    "bytes": 16319
+  },
+  "failure": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-schedule-r1\\coord-37.json",
+      "sha256": "4db90a17225e3c737f5bced24b1000a05c47b1d9691b855db056c8a3f4f4a4df",
+      "bytes": 1927
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-schedule-r1\\coord-38.json",
+      "sha256": "c8c730307262e0661b89ef7e29b029c718605f3da693164bc3708ffc776660a4",
+      "bytes": 1923
+    }
+  ],
+  "reason": "Both setups call ColumnRecordWriterCases::Configure -> RebuildChunkImmediate once before worker scheduling. Verify that exact separate predecessor and zero other sync visits.",
+  "added_cases": [
+    "Held refresh 8 shared across focus and background, charge old ticket independent of Dirty",
+    "Capture ready retry scans 3 x 64, two direct drains plus three retry drains and at most one nested per schedule, 8 attempts per worker drain; rejection and arithmetic"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target async_relight_lifecycle_test world_owned_storage_test column_flow_scheduler_test job_admission_lifetime_test decor_mesh_integration_test miss_first_mesh_class_test --parallel 8",
+    "ctest -C Release -R ^async_relight_lifecycle_test$",
+    "async_relight_lifecycle_test.exe --retry-pressure / --retry-retirement / --capture-domain",
+    "routes=[['birth', '--column-record-birth-source'], ['writers', '--column-record-world-writers'], ['provenance', '--column-record-writer-provenance'], ['flow', '--column-flow-record-writers'], ['context', '--column-flow-source-contexts'], ['records', '--column-record-source-lifecycle'],('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^column_flow_scheduler_test$ --timeout 20",
+    "python -B cutoffs.py (original 40 scheduler and all measured world prefixes)",
+    "tested-world_owned_storage_test.exe --visual-admission-height-ranges (timeout 20)",
+    "tested-world_owned_storage_test.exe --relit-planner <kind> <profile> -1 <report> (timeout 60 each, CPU)",
+    "tested-world_owned_storage_test.exe --column-coordinator-source-contexts <report> and --column-coordinator-{record-writers-case|physical-writer|pipeline-writer|coverage-writer} <index> -1 <report> timeout 120 per route, CPU except O37 GPU",
+    "python -B docs/streaming/readers/n14_m06_k05_schedule.py <artifact dir>",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^(job_admission_lifetime_test|gpu_geometry_light_lifecycle_driver_test|gpu_packed_settings_handoff_driver_test|gpu_packed_publication_notice_driver_test)$ --output-on-failure --timeout 120; reject skips",
+    "ctest --test-dir build/desktop-msvc -C Release -R \"^(miss_first_mesh_class_test|sync_mesh_dirty_progress_test|mesh_soft_defer_hold_admission_test|mesh_cpu_lifecycle_handoff_test|mesh_dirty_handoff_test|stale_mesh_dirty_handoff_test|mesh_boundary_repair_notice_test|mesh_orphan_first_repair_test|mesh_enter_rejected_cpu_repair_test|mesh_capture_policy_refusal_test|mesh_capture_allocation_refusal_test|mesh_capture_worker_handoff_test)$\" --output-on-failure --timeout 120; reject skips"
+  ],
+  "timeouts": [
+    1200,
+    20,
+    1200,
+    2400
+  ],
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshCaptureWorker.h",
+      "sha256": "1980a3acd7103063b82e07af4c35e4258cba7e696e69614ed21b42ec54e3d520",
+      "bytes": 3133
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshCaptureWorker.cpp",
+      "sha256": "ea35c50f801b3d1fd2125ef60d5ad4179968d236e6878db5b8b240f76364d71f",
+      "bytes": 3855
+    }
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-schedule-r2"
+}

@@ -4,9 +4,10 @@
 // coordinate (corner = slice +/- 0.5), so every + face of a GPU-meshed chunk
 // floated one block too far (+Y tops one block high, +X/+Z walls shifted),
 // producing see-through slits at steps and stale-looking surfaces.
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Render/Mesh/GreedyMesher.h"
 #include "World/Core/BlockWorld.h"
@@ -22,19 +23,7 @@
 #include <tuple>
 #include <unordered_map>
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-} // namespace cutum
-
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "gpu_extract_mesher_parity_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"gpu_extract_mesher_parity_test"};
 
 static constexpr cutum::BlockId kStone = 8;
 

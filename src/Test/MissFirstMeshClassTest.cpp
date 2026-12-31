@@ -1,62 +1,200 @@
-#include "World/Streaming/MeshWorkAdmission.h"
-#include "World/Streaming/MeshLitGate.h"
-#include "World/Streaming/SoftDeferEmptyPolicy.h"
-#include "World/Streaming/SoftDeferFramePolicy.h"
-#include "World/Streaming/AntiFlickerPolicy.h"
+#include "Test/TestSupport.h"
+#include "World/Streaming/MissProbeHold.h"
+#include "World/Streaming/VisualCacheChanges.h"
+#include "Render/Camera/GpuPassRefreshPolicy.h"
+#include "World/Diagnostics/EnterLitDiagnostics.h"
+#include "World/Diagnostics/MeshRadiusDiagnostics.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
-#include "World/Streaming/VisualStagePolicy.h"
-#include "World/Streaming/MemoryBudgetController.h"
-#include "World/Streaming/CyOrderPolicy.h"
-#include "World/Streaming/EnterVisualGate.h"
-#include "World/Streaming/EnterVisualWarmupPolicy.h"
-#include "World/Streaming/VisualObligationPolicy.h"
-#include "World/Streaming/EnterSessionPhase.h"
-#include "Render/Mesh/MeshApplyPolicy.h"
+#include "World/Mesh/Contracts/MeshApplyPolicy.h"
+#include "World/Streaming/AntiFlickerPolicy.h"
 #include "World/Streaming/ColumnJobGraph.h"
 #include "World/Streaming/ColumnVisualReadyPolicy.h"
-#include "World/Diagnostics/EnterLitDiagnostics.h"
+#include "World/Streaming/CyOrderPolicy.h"
+#include "World/Streaming/EnterSessionPhase.h"
+#include "World/Streaming/EnterVisualGate.h"
+#include "World/Streaming/EnterVisualWarmupPolicy.h"
+#include "World/Streaming/FrontierStagePolicy.h"
+#include "World/Streaming/IdleRecoveryPolicy.h"
+#include "World/Streaming/InputFirstPolicy.h"
+#include "World/Streaming/MemoryBudgetController.h"
+#include "World/Streaming/MeshLitGate.h"
+#include "World/Streaming/MeshWorkAdmission.h"
 #include "World/Streaming/NearFovWorkPriority.h"
 #include "World/Streaming/OceanCruisePolicy.h"
-#include "World/Streaming/RelightFifoPolicy.h"
-#include "World/Streaming/StreamIngressPolicy.h"
-#include "World/Streaming/RelightInstallPlanner.h"
-#include "World/Streaming/PhysicsStepPolicy.h"
-#include "World/Streaming/InputFirstPolicy.h"
-#include "World/Streaming/UnderfeetTelemetryPolicy.h"
-#include "World/Streaming/IdleRecoveryPolicy.h"
-#include "World/Streaming/FrontierStagePolicy.h"
 #include "World/Streaming/OceanFrontierPolicy.h"
-#include "Render/Camera/GpuPassRefreshPolicy.h"
+#include "World/Streaming/PhysicsStepPolicy.h"
+#include "World/Streaming/RelightFifoPolicy.h"
+#include "World/Streaming/RelightInstallPlanner.h"
+#include "World/Streaming/SoftDeferEmptyPolicy.h"
+#include "World/Streaming/SoftDeferFramePolicy.h"
+#include "World/Streaming/StreamIngressPolicy.h"
+#include "World/Streaming/StreamingPressure.h"
+#include "World/Streaming/UnderfeetTelemetryPolicy.h"
+#include "World/Streaming/VisualObligationPolicy.h"
+#include "World/Streaming/VisualStagePolicy.h"
 
-#include <cstdlib>
-#include <iostream>
 #include <algorithm>
 #include <array>
+#include <cstdlib>
+#include <iostream>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
 int main()
 {
+  {
+    using namespace cutum::visual_cache;
+    const int fx = -27, fz = 17;
+    Expect(TouchesRing(fx - 6, fz + 6, fx, fz, 5) &&
+               !TouchesRing(fx + 7, fz, fx, fz, 5),
+           "keep adjacent invalidations and ignore changes beyond the one-column halo");
+    for (int radius : {0, 5, 7, 9, 31, 32, 63})
+    {
+      std::vector<glm::ivec2> changes{{fx, fz}, {fx, fz},
+                                      {fx + radius + 1, fz - radius},
+                                      {fx - radius, fz + radius}, {fx + 400, fz}};
+      std::unordered_set<int> visited;
+      const auto count = VisitChanges(changes, fx, fz, radius, [&](int dx, int dz)
+      {
+        Expect(std::abs(dx) <= radius && std::abs(dz) <= radius,
+               "incremental visual update remains in the current square");
+        visited.insert(dx + dz * 256);
+      });
+      Expect(count == visited.size(), "overlapping visual updates visit each column once");
+      for (int z = -radius; z <= radius; ++z)
+        for (int x = -radius; x <= radius; ++x)
+        {
+          const bool affected = std::any_of(changes.begin(), changes.end(), [&](glm::ivec2 c)
+          { return std::abs(c.x - fx - x) <= 1 && std::abs(c.y - fz - z) <= 1; });
+          Expect(affected == (visited.count(x + z * 256) != 0),
+                 "incremental visual update matches the direct neighborhood test");
+        }
+    }
+    // The old capped queue lost the first dirty column even when no
+    // remaining entry overlapped it. This must work for either transition.
+    std::vector<glm::ivec2> saturated;
+    for (int x = -7; x <= 7 && saturated.size() < DirtyLimit; ++x)
+      for (int z = -7; z <= 7 && saturated.size() < DirtyLimit; ++z)
+        saturated.emplace_back(fx + x, fz + z);
+    int oldest = 0;
+    const auto count = VisitChanges(saturated, fx, fz, 7, [&](int dx, int dz)
+    { oldest += dx == 7 && dz == 7; });
+    Expect(count == 225 && oldest == 1, "an evicted dirty corner is still reclassified");
+  }
+  {
+    cutum::MeshRadiusDiagnostics bands;
+    bands.rd = 4;
+    bands.SetWitness(true, true, 4);
+    Expect(bands.witness_rd && !bands.witness_rd_plus_one && !bands.witness_unknown,
+           "RD edge is inside render distance");
+    bands.SetWitness(true, true, 5);
+    Expect(!bands.witness_rd && bands.witness_rd_plus_one && !bands.witness_unknown,
+           "RD+1 is the preload ring");
+    bands.SetWitness(true, false, 0);
+    Expect(!bands.witness_rd && !bands.witness_rd_plus_one && bands.witness_unknown,
+           "held miss without a witness does not imply a hole at the origin");
+    bands.SetWitness(true, true, 6);
+    Expect(bands.witness_unknown, "out-of-range witness has no band");
+    bands.SetWitness(false, true, 5);
+    Expect(!bands.witness_rd && !bands.witness_rd_plus_one && !bands.witness_unknown,
+           "inactive probe clears the witness");
+    struct Census
+    {
+      bool valid{true};
+      struct { int x{-1}, z{-2}; } focus;
+      int radius{5}, count{3};
+      struct { std::array<int, 4> counts{0, 2, 1, 0}; } readiness;
+      std::unordered_set<uint64_t> unfinished_keys;
+      std::unordered_map<uint64_t, int> readiness_by_column;
+    } cache;
+    const auto key = [](int x, int z)
+    { return (uint64_t(uint32_t(x)) << 32) | uint32_t(z); };
+    cache.readiness_by_column = {{key(-5, -6), 1}, {key(-6, 3), 1}, {key(-1, -7), 2}};
+    for (const auto &entry : cache.readiness_by_column)
+      cache.unfinished_keys.insert(entry.first);
+    bands.Count(cache, -1, -2, 1, 2);
+    Expect(bands.census_valid && bands.missing_rd == 1 && bands.missing_rd_plus_one == 1 &&
+           bands.unfinished_rd == 1 && bands.unfinished_rd_plus_one == 2,
+           "Chebyshev corners and a different readiness class in the same census");
+    bands.Count(cache, 0, -2, 1, 2);
+    Expect(!bands.census_valid, "stale focus cannot certify an empty radius");
+    bands.Count(cache, -1, -2, 1, 3);
+    Expect(!bands.census_valid, "aggregate must match the census");
+    // Publication during the cruise cooldown. Keep unresolved siblings,
+    // a different kind of work and the preload ring intact.
+    auto held = cache;
+    held.readiness_by_column.emplace(key(-2, -2), 1);
+    held.unfinished_keys.insert(key(-2, -2));
+    ++held.count;
+    ++held.readiness.counts[1];
+    int calls = 0;
+    auto recheck = [&](int fx, int fz, int radius, int corner, int inner)
+    {
+      return cutum::visual_cache::RecheckInnerMissing(
+          held, fx, fz, radius, 1, [&](int dx, int dz)
+          {
+            ++calls;
+            Expect((dx == -4 && dz == -4) || (dx == -1 && dz == 0),
+                   "only inner missing columns are rechecked");
+            return dz == -4 ? corner : inner;
+          }, [](int state) { return state == 1 || state == 2; });
+    };
+    Expect(!recheck(0, -2, 5, 0, 0) && !recheck(-1, -2, 4, 0, 0) && calls == 0,
+           "shifted focus and changed radius cannot consume a stale sample");
+    held.valid = false;
+    Expect(!recheck(-1, -2, 5, 0, 0) && calls == 0, "invalid samples stay invalid");
+    held.valid = true;
+    Expect(recheck(-1, -2, 5, 0, 1) == 2 && calls == 2 && held.count == 3 &&
+               held.readiness.counts == std::array<int, 4>{1, 2, 1, 0} &&
+               held.readiness_by_column.at(key(-5, -6)) == 0 &&
+               !held.unfinished_keys.count(key(-5, -6)),
+           "completed corner leaves both the count and unfinished keys");
+    bands.Count(held, -1, -2, 1, 2);
+    Expect(bands.census_valid && bands.missing_rd == 1 && bands.missing_rd_plus_one == 1,
+           "unresolved inner mesh and outer work are still visible");
+    Expect(recheck(-1, -2, 5, 0, 2) == 1 && held.count == 3 &&
+               held.readiness.counts == std::array<int, 4>{1, 1, 2, 0} &&
+               held.unfinished_keys.count(key(-2, -2)),
+           "a different unfinished reason preserves the repair key");
+    Expect(!recheck(-1, -2, 5, 0, 0) && calls == 3,
+           "no rescans of ready, non-mesh or preload entries");
+    held = cache;
+    Expect(recheck(-1, -2, 5, 3, 0) == 1 && held.count == 2 &&
+               held.readiness.counts == std::array<int, 4>{0, 1, 1, 1},
+           "GPU ownership changes the class without implying a drawable");
+    cache.readiness_by_column.erase(key(-5, -6));
+    bands.Count(cache, -1, -2, 1, 2);
+    Expect(!bands.census_valid, "partial classification is unknown");
+  }
   using cutum::ComputeMeshWorkAdmission;
   using cutum::IsMissFirstMeshClass;
   using cutum::IsNearFocusMissUrgent;
   using cutum::IsSoftDeferEmptyPlaceholder;
   using cutum::MeshWorkAdmission;
+  for (unsigned flags = 0; flags < 256; ++flags)
+  {
+    MeshWorkAdmission admission{};
+    admission.mode = static_cast<MeshWorkAdmission::Mode>(flags & 3);
+    admission.enforce_schedule_lanes = (flags & 4) != 0;
+    for (uint64_t epoch = 0; epoch <= 8; ++epoch)
+    {
+      const auto grant = cutum::MeshProgressOnIdleAbort(
+          admission, epoch, flags & 8, flags & 16, flags & 32, flags & 64, flags & 128);
+      const bool eligible = !(flags & 7) && (epoch == 4 || epoch == 8);
+      Expect(grant.schedule == int(eligible && (flags & 168) == 40),
+             "idle abort schedule respects original cap, queue and pressure");
+      Expect(grant.drain == int(eligible && (flags & 80) == 80),
+             "idle abort drains completed work even under output pressure");
+    }
+  }
   using cutum::MeshWorkAdmissionInput;
   using cutum::ShouldColdAsyncImmEscape;
   using cutum::ShouldEnqueueSoftDeferEmptyFirstMesh;
@@ -67,11 +205,11 @@ int main()
   Expect(!IsMissFirstMeshClass(true, 5, 5), "cy5 mh5 outside class");
   Expect(!IsMissFirstMeshClass(false, 0, 0), "no holes → no class");
 
-    Expect(IsNearFocusMissUrgent(true, false, 2), "nh2 near urgent");
-    Expect(IsNearFocusMissUrgent(true, false, 4), "P17: nh4 mid-rim urgent");
-    Expect(!IsNearFocusMissUrgent(true, false, 5), "nh5 rim not urgent");
-    Expect(IsNearFocusMissUrgent(true, true, 5), "underfeet urgent");
-    Expect(!IsNearFocusMissUrgent(false, false, 0), "no miss not urgent");
+  Expect(IsNearFocusMissUrgent(true, false, 2), "nh2 near urgent");
+  Expect(IsNearFocusMissUrgent(true, false, 4), "P17: nh4 mid-rim urgent");
+  Expect(!IsNearFocusMissUrgent(true, false, 5), "nh5 rim not urgent");
+  Expect(IsNearFocusMissUrgent(true, true, 5), "underfeet urgent");
+  Expect(!IsNearFocusMissUrgent(false, false, 0), "no miss not urgent");
 
   {
     MeshWorkAdmissionInput near{};
@@ -84,8 +222,7 @@ int main()
     Expect(a.mode == MeshWorkAdmission::Mode::HoleDrain,
            "near miss pending=28 stays HoleDrain not DeepBacklog");
     Expect(a.max_schedule >= 8, "near miss keeps max_schedule≥8");
-    near.prev_mode =
-        static_cast<uint8_t>(MeshWorkAdmission::Mode::DeepBacklog);
+    near.prev_mode = static_cast<uint8_t>(MeshWorkAdmission::Mode::DeepBacklog);
     const MeshWorkAdmission b = ComputeMeshWorkAdmission(near);
     Expect(b.mode == MeshWorkAdmission::Mode::HoleDrain,
            "hysteresis does not force DeepBacklog on near miss");
@@ -249,8 +386,7 @@ int main()
          "Era24 I-E2: not empty → no ownership");
   Expect(!ShouldEscalateSoftDeferEmptyAge(14),
          "Era33: age 14 < sla 15 → no escalate");
-  Expect(ShouldEscalateSoftDeferEmptyAge(15),
-         "Era33: age 15 ≥ sla → escalate");
+  Expect(ShouldEscalateSoftDeferEmptyAge(15), "Era33: age 15 ≥ sla → escalate");
   Expect(ShouldEscalateSoftDeferEmptyAge(60, 45),
          "Era32: explicit sla 45 still honored");
   Expect(ShouldEscalateSoftDeferEmptyAge(44),
@@ -362,32 +498,33 @@ int main()
   {
     int bmin = 40;
     int bmax = 50;
-    cutum::FillWaterLateralRemeshBand(true, 3, 64, 256, bmin, bmax, 16);
+    cutum::FillWaterLateralRemeshBand(true, 3, 64, 256, bmin, bmax, 16, 0);
     Expect(bmin <= 48 && bmax >= 80,
            "Era26 I-O5: FillWater lateral widens sea±CHUNK");
     int signed_min = 0;
     int signed_max = -32;
-    cutum::FillWaterLateralRemeshBand(true, 3, -40, 319, signed_min,
-                                      signed_max, 16, -64);
+    cutum::FillWaterLateralRemeshBand(true, 3, -40, 319, signed_min, signed_max,
+                                      16, -64);
     Expect(signed_min == -56 && signed_max == -24,
            "FillWater lateral band respects the negative world floor");
-    const auto deep_surface = cutum::RelightSurfaceBandForColumn(
-        -60, -60, 16, 319, -64, 319, -64);
-    Expect(deep_surface.first == -64 && deep_surface.second == -1,
-           "relight surface band clamps a bottom-world surface to signed bounds");
+    const auto deep_surface =
+        cutum::RelightSurfaceBandForColumn(-60, -60, 16, 319, -64, 319, -64);
+    Expect(
+        deep_surface.first == -64 && deep_surface.second == -1,
+        "relight surface band clamps a bottom-world surface to signed bounds");
     int keep_min = 40;
     int keep_max = 50;
-    cutum::FillWaterLateralRemeshBand(true, 1, 64, 256, keep_min, keep_max, 16);
+    cutum::FillWaterLateralRemeshBand(true, 1, 64, 256, keep_min, keep_max, 16, 0);
     Expect(keep_min == 40 && keep_max == 50,
            "Era26 I-O5: horiz≤1 leaves band to underfeet path");
   }
 
   // --- Era27 Anti-Flicker Ownership ---
+  using cutum::kSoftDeferCaptureWitnessPinFrames;
   using cutum::ShouldDampMarkRelitRemeshOnSoftDeferEmpty;
   using cutum::ShouldHoldInflightSupersedeUnderMiss;
   using cutum::ShouldRetargetSoftDeferCaptureWitness;
   using cutum::SoftDeferEmptyAgeShouldReset;
-  using cutum::kSoftDeferCaptureWitnessPinFrames;
 
   Expect(kSoftDeferCaptureWitnessPinFrames == 8, "Era27 I-A1: pin_T default 8");
   Expect(ShouldRetargetSoftDeferCaptureWitness(false, 0, 8, false, true),
@@ -455,11 +592,11 @@ int main()
 
   // --- Era39 SoftDefer anti-flicker + hidden-neighbor seam ---
   {
+    using cutum::IsSoftDeferHiddenNeighbor;
     using cutum::ShouldRemeshDrawableForHiddenNeighborSeam;
     using cutum::SoftDeferEmptyShouldApplyOwnership;
     using cutum::SoftDeferEmptyShouldKeepOwnership;
     using cutum::SoftDeferEmptyShouldMarkDirtyAfterAvoid;
-    using cutum::IsSoftDeferHiddenNeighbor;
 
     Expect(SoftDeferEmptyShouldKeepOwnership(true, true),
            "Era39: sticky own while still empty");
@@ -498,14 +635,14 @@ int main()
   }
 
   // --- Era28 Visual Stage Gate ---
+  using cutum::kVisualStageLitDrawableHoriz;
+  using cutum::kVisualStageNearFovHoriz;
   using cutum::ShouldAllowUnlitFirstMeshNearFov;
+  using cutum::ShouldHideFullyDarkUntilLitInRing;
   using cutum::ShouldPublishMeshToDraw;
   using cutum::ShouldRelightBeforeDrawNear;
   using cutum::ShouldRemeshAfterApplyOnlyWhileBuilding;
   using cutum::SoftDeferEmptyShouldMarkDirty;
-  using cutum::kVisualStageNearFovHoriz;
-  using cutum::kVisualStageLitDrawableHoriz;
-  using cutum::ShouldHideFullyDarkUntilLitInRing;
 
   Expect(kVisualStageNearFovHoriz == 2, "Era28 I-V1: near_r default 2");
   Expect(kVisualStageLitDrawableHoriz == 4, "Era32 I-L1: lit ring default 4");
@@ -515,11 +652,11 @@ int main()
          "Era28 I-V1: horiz==near_r ⇒ no Unlit");
   Expect(ShouldAllowUnlitFirstMeshNearFov(false, true, 3, 2),
          "Era28 I-V1: far of near_r=2 ⇒ Unlit OK");
-  Expect(!ShouldAllowUnlitFirstMeshNearFov(
-             false, true, 3, kVisualStageLitDrawableHoriz),
+  Expect(!ShouldAllowUnlitFirstMeshNearFov(false, true, 3,
+                                           kVisualStageLitDrawableHoriz),
          "Era32: mid lit-ring ⇒ no Unlit");
-  Expect(ShouldAllowUnlitFirstMeshNearFov(
-             false, true, 5, kVisualStageLitDrawableHoriz),
+  Expect(ShouldAllowUnlitFirstMeshNearFov(false, true, 5,
+                                          kVisualStageLitDrawableHoriz),
          "Era32: hinterland ⇒ Unlit OK");
   Expect(!ShouldAllowUnlitFirstMeshNearFov(true, true, 5, 2),
          "Era28 I-V1: has_mesh ⇒ no Unlit");
@@ -535,7 +672,8 @@ int main()
   Expect(RelightHideStarveActive(16, 1), "Phase5.7R6: fifo BP is starve");
   Expect(!RelightHideStarveActive(0, 0),
          "Phase5.7R6: Apply idle alone is NOT starve");
-  Expect(!RelightHideStarveActive(0, 2), "Phase5.7R6: healthy Apply not starve");
+  Expect(!RelightHideStarveActive(0, 2),
+         "Phase5.7R6: healthy Apply not starve");
   Expect(!ShouldHideFullyDarkUntilLitInRing(3, true, false, 4, true, true),
          "prior-lit hold: starve+prior_lit keeps published lit path");
   Expect(ShouldHideFullyDarkUntilLitInRing(3, true, false, 4, true, false),
@@ -623,13 +761,13 @@ int main()
          "Era28 P2: age SLA without GPU stuck ⇒ no PreferKick");
 
   // --- Era29 Enter Visual Warmup ---
+  using cutum::CollectFullyDarkShouldSkipForOwnership;
   using cutum::EnterOpaqueChurnSoftMax;
   using cutum::EnterSoftDeferEmptyNeedsFirstMesh;
   using cutum::EnterSpawnCapturePinFrames;
   using cutum::EnterUnderfeetNeedsLitDrawable;
   using cutum::EnterVisualWarmupAppUpdateSoftMs;
   using cutum::EnterVisualWarmupRadiusChunks;
-  using cutum::CollectFullyDarkShouldSkipForOwnership;
   using cutum::ShouldDampFarUnlitRemeshOnLit;
   using cutum::ShouldRemeshAfterApplyOnlyOnIdleDrawable;
   using cutum::ShouldRunEnterStreamingWarmupDespiteSpawnPrepared;
@@ -680,7 +818,8 @@ int main()
   using cutum::ShouldFrontierPressureDespiteEmptyGen;
   using cutum::ShouldSkipStaleRemeshForPendingVoid;
 
-  Expect(IsOceanHealPressure(false, 250, 0), "Era30 I-O1: void>T ⇒ heal pressure");
+  Expect(IsOceanHealPressure(false, 250, 0),
+         "Era30 I-O1: void>T ⇒ heal pressure");
   Expect(IsOceanHealPressure(false, 0, 2), "Era30 I-O1: VB ⇒ heal pressure");
   Expect(!IsOceanHealPressure(false, 50, 0), "Era30 I-O1: calm void/VB");
   Expect(ShouldFrontierPressureDespiteEmptyGen(true, true, true),
@@ -742,8 +881,7 @@ int main()
          "Era31/32: moving void drain floor 2");
   Expect(OceanHealMovingRelightDrainFloor(true, true, 50) == 1,
          "Era31/32: moving VB-only drain floor 1");
-  Expect(OceanHealMeshEmergeBudgetMs() <= 16.0,
-         "Era31 I-T2: emerge cap ≤16ms");
+  Expect(OceanHealMeshEmergeBudgetMs() <= 16.0, "Era31 I-T2: emerge cap ≤16ms");
   Expect(OceanHealRelightCarveOutMs() >= 4.0,
          "Era31 I-T2: Relight carve-out ≥4ms");
   Expect(!ShouldCountVisibleBlackProgress(true, true, false),
@@ -844,23 +982,27 @@ int main()
   Expect(ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 0, 12, 12, 31,
                                                   2),
          "FZ2.4-C3b: steady VB>30 stable2 → skip defer");
-  Expect(!ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 0, 12, 12, 30,
-                                                   2),
+  Expect(!ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 0, 12, 12,
+                                                   30, 2),
          "FZ2.4-C3b: VB=30 stable2 → defer allowed");
-  Expect(ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 9, 12, 8, 0, 0),
-         "FZ2.4-C3b: no_ticket=9 → skip defer");
-  Expect(!ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 8, 12, 8, 0, 0),
-         "FZ2.4-C3b: no_ticket=8 → defer allowed");
+  Expect(
+      ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 9, 12, 8, 0, 0),
+      "FZ2.4-C3b: no_ticket=9 → skip defer");
+  Expect(
+      !ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 8, 12, 8, 0, 0),
+      "FZ2.4-C3b: no_ticket=8 → defer allowed");
   // A40: plateau suppress OFF — only TryNote dup filter (IsPending/InFlight).
-  Expect(!ShouldSuppressPendingLightNote(0, 15, 41), "A40: nt0 PL15 VB41 no suppress");
-  Expect(!ShouldSuppressPendingLightNote(0, 14, 41), "A40: PL below thresh still no suppress");
+  Expect(!ShouldSuppressPendingLightNote(0, 15, 41),
+         "A40: nt0 PL15 VB41 no suppress");
+  Expect(!ShouldSuppressPendingLightNote(0, 14, 41),
+         "A40: PL below thresh still no suppress");
   Expect(!ShouldSuppressPendingLightNote(1, 20, 50), "A40: nt>0 no suppress");
   Expect(!ShouldSuppressPendingLightNote(0, 20, 40), "A40: VB<=40 no suppress");
   Expect(ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 0, 12, 12, 41,
                                                   2),
          "FZ2.3-C3a: steady VB>40 stable2 → skip defer");
-  Expect(!ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 0, 12, 12, 55,
-                                                   1),
+  Expect(!ShouldSkipDeferRemeshUnderVbHealPressure(2, true, false, 0, 12, 12,
+                                                   55, 1),
          "FZ2.2-C3b: VB stable<2 frames → defer allowed");
   Expect(VisibleBlackNoTicketRepairCap(108, 6, false, true) >= 6,
          "FZ27-F: enter repair seed >=6");
@@ -901,11 +1043,11 @@ int main()
     Expect(ShouldHoldEnterBarForFovLit(5, 120000.0),
            "Era42: require_zero holds past warn wall");
     Expect(!ShouldHoldEnterBarForFovLit(5, 120000.0, EnterFovLitHardWallMs(),
-                                       /*require_zero=*/false),
+                                        /*require_zero=*/false),
            "Era42: require_zero=false releases past wall");
     Expect(!ShouldHoldEnterBarForFovLit(5, 1000.0, EnterFovLitHardWallMs(),
-                                       /*require_zero=*/true,
-                                       /*progress_stalled=*/true),
+                                        /*require_zero=*/true,
+                                        /*progress_stalled=*/true),
            "LitRing C: progress stall releases RequireZero");
     using cutum::EnterLitDebtProgressStalled;
     using cutum::EnterLitProgressStallMs;
@@ -984,8 +1126,8 @@ int main()
            "Era44: force_ingame not before wall");
     Expect(ShouldForceEnterInGameAfterAbortDrain(150000.0, 150000),
            "Era44: force_ingame at wall");
-    using cutum::ShouldReleaseEnterAfterAbortUnderfeetCap;
     using cutum::ShouldForceEnterLoadSoftExit;
+    using cutum::ShouldReleaseEnterAfterAbortUnderfeetCap;
     Expect(ShouldReleaseEnterAfterAbortUnderfeetCap(true, 150000.0, 150000,
                                                     true, 0),
            "stabilize: abort underfeet cap when feet ready");
@@ -1015,6 +1157,22 @@ int main()
     Expect(FormatMeshWarmupProgress(100, 465) ==
                std::string("Building meshes... 365/465"),
            "Era51: progress uses queue depth (frozen total)");
+    Expect(MeshWarmupResolvedFraction(465, 465) == 0.0f &&
+               MeshWarmupResolvedFraction(486, 465) == 0.0f,
+           "a full or growing mesh queue has not resolved any work");
+    size_t minimum = 1500;
+    int stalled = 0;
+    for (int i = 0; i < 63; ++i)
+      Expect(!cutum::MeshWarmupBacklogStalled(1500 + i % 2, minimum, stalled),
+             "brief fluctuations do not request streaming");
+    Expect(!cutum::MeshWarmupBacklogStalled(1426, minimum, stalled) && !stalled,
+           "net progress restarts warmup observation");
+    for (int i = 0; i < 63; ++i)
+      cutum::MeshWarmupBacklogStalled(1426 + i % 2, minimum, stalled);
+    Expect(cutum::MeshWarmupBacklogStalled(1427, minimum, stalled),
+           "active retries without progress request streaming");
+    Expect(!cutum::MeshWarmupBacklogStalled(0, minimum, stalled) && !stalled,
+           "a drained queue clears a prior stall");
     Expect(MeshWarmupResolvedFraction(100, 465) > 0.78f,
            "Era51: resolved fraction from pending (frozen total)");
     Expect(MeshWarmupDisplayTotal(465, 512) == 512,
@@ -1027,17 +1185,22 @@ int main()
            "Era51: cruise needs mesh drain");
     Expect(IsEnterGpuWarmupReady(true, 0, true, true, true),
            "SOTA: enter ready is ring+lit+mesh+vis (no cruise extra gate)");
-    using cutum::ShouldResetRenderStateForGpuWarmup;
     using cutum::ShouldDrainPreparedEnterWarmup;
-    Expect(!ShouldDrainPreparedEnterWarmup(true, false, true, true),
+    Expect(ShouldDrainPreparedEnterWarmup(true, false, true, true, false),
+           "prepared/coarse-ready enter still drains an unready exact section");
+    Expect(ShouldDrainPreparedEnterWarmup(true, true, true, true, false),
+           "a completed CPU result must be consumed before strict readiness");
+
+    using cutum::ShouldResetRenderStateForGpuWarmup;
+    Expect(!ShouldDrainPreparedEnterWarmup(true, false, true, true, true),
            "prepared and currently ready skips redundant CPU drain");
-    Expect(ShouldDrainPreparedEnterWarmup(true, true, true, true),
+    Expect(ShouldDrainPreparedEnterWarmup(true, true, true, true, true),
            "prepared must consume outstanding async completions");
-    Expect(ShouldDrainPreparedEnterWarmup(true, false, false, true),
+    Expect(ShouldDrainPreparedEnterWarmup(true, false, false, true, true),
            "prepared cannot suppress visibility debt recovery");
-    Expect(ShouldDrainPreparedEnterWarmup(true, false, true, false),
+    Expect(ShouldDrainPreparedEnterWarmup(true, false, true, false, true),
            "prepared cannot suppress missing underfeet recovery");
-    Expect(ShouldDrainPreparedEnterWarmup(false, false, true, true),
+    Expect(ShouldDrainPreparedEnterWarmup(false, false, true, true, true),
            "unprepared world still runs normal warmup");
     using cutum::ShouldWarmupGreedyGpuDuringEnter;
     Expect(!ShouldResetRenderStateForGpuWarmup(true),
@@ -1127,9 +1290,9 @@ int main()
     using cutum::EffectiveRelightCaptureBandCy;
     Expect(ClampCaptureMovingBgCapWithHoles(8, true, true, 2) == 2,
            "cruise B: holes clamp bg to dynamic");
-    Expect(EffectiveRelightCaptureBandCy(4, true, true) == 3,
+    Expect(EffectiveRelightCaptureBandCy(4, true, true, 0) == 3,
            "cruise B: moving holes narrow band");
-    Expect(EffectiveRelightCaptureBandCy(1, true, true) == 1,
+    Expect(EffectiveRelightCaptureBandCy(1, true, true, 0) == 1,
            "cruise B: band floor 1");
     using cutum::ShouldSkipRelightOnTrustedDiskLight;
     using cutum::ShouldTrustDiskLightmap;
@@ -1233,11 +1396,12 @@ int main()
                                        /*light_delta=*/false) ==
                RemeshAfterLitApplyDecision::SkipEnterLitQuiesce,
            "FullyDark under quiesce without delta ⇒ no spin remesh");
-    Expect(ClassifyRemeshAfterLitApply(false, false, true, false, true,
-                                       /*fully_dark=*/true, false, false,
-                                       /*stale_field=*/true) ==
-               RemeshAfterLitApplyDecision::Schedule,
-           "Era22: stale FullyDark + gpu under quiesce ⇒ Schedule not PreferKick");
+    Expect(
+        ClassifyRemeshAfterLitApply(false, false, true, false, true,
+                                    /*fully_dark=*/true, false, false,
+                                    /*stale_field=*/true) ==
+            RemeshAfterLitApplyDecision::Schedule,
+        "Era22: stale FullyDark + gpu under quiesce ⇒ Schedule not PreferKick");
     Expect(ClassifyRemeshAfterLitApply(false, false, true, false, true) ==
                RemeshAfterLitApplyDecision::PreferKickGpu,
            "Era47: gpu under quiesce ⇒ PreferKick");
@@ -1250,7 +1414,7 @@ int main()
                  RemeshAfterLitApplyDecision::SkipAlreadyDirty, true),
              "ColPipe P2: Dirty already owns — no RAA latch");
       Expect(!ShouldLatchRemeshAfterApplyWhileOwned(
-                  RemeshAfterLitApplyDecision::SkipAlreadyDirty, false),
+                 RemeshAfterLitApplyDecision::SkipAlreadyDirty, false),
              "ColPipe P2: lit Dirty does not latch RAA");
       Expect(!ShouldLatchRemeshAfterApplyWhileOwned(
                  RemeshAfterLitApplyDecision::SkipInflight, true),
@@ -1259,10 +1423,10 @@ int main()
                  RemeshAfterLitApplyDecision::PreferKickGpu, true),
              "ColPipe P2: PreferKick owns GPU — no RAA latch");
       Expect(!ShouldLatchRemeshAfterApplyWhileOwned(
-                  RemeshAfterLitApplyDecision::SkipAlreadyRaa, true),
+                 RemeshAfterLitApplyDecision::SkipAlreadyRaa, true),
              "already-RAA does not re-latch");
       Expect(!ShouldLatchRemeshAfterApplyWhileOwned(
-                  RemeshAfterLitApplyDecision::SkipEnterLitQuiesce, true),
+                 RemeshAfterLitApplyDecision::SkipEnterLitQuiesce, true),
              "quiesce skip does not latch RAA");
     }
     {
@@ -1308,12 +1472,15 @@ int main()
            "Era52: stale face not excluded by void-edge rule");
     using cutum::ShouldLatchStaleFullyDarkAfterEnterGpuCommit;
     using cutum::ShouldSkipMarkRelitAfterEnterStaleAttempt;
-    Expect(ShouldLatchStaleFullyDarkAfterEnterGpuCommit(true, true, true, false),
-           "legacy latch helper exists — not SoT for GPU commit/exit");
-    Expect(!ShouldLatchStaleFullyDarkAfterEnterGpuCommit(true, true, true, true),
-           "legacy latch helper: already terminal");
-    Expect(!ShouldLatchStaleFullyDarkAfterEnterGpuCommit(true, true, false, false),
-           "legacy latch helper: void-edge not latched");
+    Expect(
+        ShouldLatchStaleFullyDarkAfterEnterGpuCommit(true, true, true, false),
+        "legacy latch helper exists — not SoT for GPU commit/exit");
+    Expect(
+        !ShouldLatchStaleFullyDarkAfterEnterGpuCommit(true, true, true, true),
+        "legacy latch helper: already terminal");
+    Expect(
+        !ShouldLatchStaleFullyDarkAfterEnterGpuCommit(true, true, false, false),
+        "legacy latch helper: void-edge not latched");
     Expect(ShouldSkipMarkRelitAfterEnterStaleAttempt(true, true, false),
            "skip MarkRelit after attempt when mesh is no longer stale");
     Expect(!ShouldSkipMarkRelitAfterEnterStaleAttempt(true, true, true),
@@ -1354,12 +1521,14 @@ int main()
     Expect(!IsEnterGpuWarmupReady(true, 0, true, true, false),
            "Era48: not ready while visibility debt");
     // Latch semantics covered in World EnterLitQuiesceLatched (fifo blips).
-    Expect(!ShouldMarkDirtyAfterRemeshAfterApplyCommit(false, false, true,
-                                                       /*needs_first_mesh=*/false),
-           "Era47 P3: enter gate drawable ⇒ no RAA MarkDirty");
-    Expect(ShouldMarkDirtyAfterRemeshAfterApplyCommit(false, false, true,
-                                                      /*needs_first_mesh=*/true),
-           "sky-fix: enter gate !Drawable ⇒ RAA MarkDirty FirstMesh");
+    Expect(
+        !ShouldMarkDirtyAfterRemeshAfterApplyCommit(false, false, true,
+                                                    /*needs_first_mesh=*/false),
+        "Era47 P3: enter gate drawable ⇒ no RAA MarkDirty");
+    Expect(
+        ShouldMarkDirtyAfterRemeshAfterApplyCommit(false, false, true,
+                                                   /*needs_first_mesh=*/true),
+        "sky-fix: enter gate !Drawable ⇒ RAA MarkDirty FirstMesh");
     Expect(ShouldMarkDirtyAfterRemeshAfterApplyCommit(
                false, false, true, /*needs_first_mesh=*/false,
                /*fully_dark_drawable=*/true),
@@ -1392,7 +1561,8 @@ int main()
            "Era49 P0: Quiesce latch alone ⇏ VisualReady");
     Expect(ColumnVisualReadyFromFlags(/*terrain*/ true, /*pending*/ false,
                                       /*lit*/ true, /*fully_dark*/ false,
-                                      /*missing*/ false, /*soft_no_ticket*/ false),
+                                      /*missing*/ false,
+                                      /*soft_no_ticket*/ false),
            "Era49 P0: lit terrain column ready");
     Expect(!ColumnVisualReadyFromFlags(true, false, true, /*fully_dark*/ true,
                                        false, false, /*sticky*/ true),
@@ -1401,7 +1571,7 @@ int main()
                                        /*soft_defer_empty*/ true),
            "SoftDefer empty ⇏ VisualReady");
     Expect(ColumnVisualReadyFromFlags(/*terrain*/ false, false, true, false,
-                                       false, false),
+                                      false, false),
            "Era49b: missing terrain band = N/A ready (not debt)");
     Expect(ShouldHideFullyDarkUntilLitInRing(8, true, false, 8),
            "legacy hide helper at horiz==ring");
@@ -1411,12 +1581,14 @@ int main()
            "Era49b: no enter ⇒ RAA MarkDirty allowed");
     Expect(EnterGateBlocksRaaMarkDirty(false, true),
            "Era49b: EnterGpuQuiesceDrain blocks RAA MarkDirty");
-    Expect(!ShouldMarkDirtyAfterRemeshAfterApplyCommit(false, false, true,
-                                                       /*needs_first_mesh=*/false),
-           "Era49b: enter gate drawable ⇒ no RAA MarkDirty");
-    Expect(ShouldMarkDirtyAfterRemeshAfterApplyCommit(false, false, true,
-                                                      /*needs_first_mesh=*/true),
-           "sky-fix: enter !Drawable still MarkDirty");
+    Expect(
+        !ShouldMarkDirtyAfterRemeshAfterApplyCommit(false, false, true,
+                                                    /*needs_first_mesh=*/false),
+        "Era49b: enter gate drawable ⇒ no RAA MarkDirty");
+    Expect(
+        ShouldMarkDirtyAfterRemeshAfterApplyCommit(false, false, true,
+                                                   /*needs_first_mesh=*/true),
+        "sky-fix: enter !Drawable still MarkDirty");
     Expect(ShouldMarkDirtyAfterRemeshAfterApplyCommit(
                false, false, true, false, /*fully_dark_drawable=*/true),
            "123647: enter FullyDark still MarkDirty");
@@ -1425,17 +1597,17 @@ int main()
   // --- Era50 EnterVisualGate completion FSM (pure) ---
   {
     using cutum::AdvanceEnterVisualItemStateMonotonic;
-    using cutum::ClassifyEnterVoidEdgeAction;
     using cutum::ClassifyEnterVisualItemState;
-    using cutum::EnterLitQuiesceAllowed;
+    using cutum::ClassifyEnterVoidEdgeAction;
     using cutum::EnterGpuQuiesceDrainAllowed;
+    using cutum::EnterPublicationQuiesceAllowed;
     using cutum::EnterVisibilityUnfinishedVoid;
     using cutum::EnterVisualItemState;
     using cutum::EnterVisualVoidEdgeAcceptsSoftDefer;
     using cutum::EnterVoidEdgeAction;
     using cutum::ShouldEscalateEnterWorklistGpuDrain;
     using cutum::ShouldTreatMissingNeighborAsOpenSky;
-    cutum::EnterVisualGate open_sky_gate;
+    cutum::UEnterVisualGate open_sky_gate;
     open_sky_gate.BeginCapture();
     const uint64_t first_open_sky_event =
         open_sky_gate.NoteOpenSkyApplied(glm::ivec2(4, 7));
@@ -1453,12 +1625,14 @@ int main()
            "new gate capture receives a new OpenSky event id");
     Expect(EnterGpuQuiesceDrainAllowed(true),
            "Era50: GpuQuiesceDrain on for whole gate");
-    Expect(!EnterLitQuiesceAllowed(true, 5),
-           "Era50: LitQuiesce off while remaining>0");
-    Expect(EnterLitQuiesceAllowed(true, 0),
-           "Era50: LitQuiesce only when remaining==0");
-    Expect(!EnterLitQuiesceAllowed(false, 0),
-           "Era50: LitQuiesce off without gate");
+    Expect(!EnterPublicationQuiesceAllowed(true, false),
+           "a light-only Done worklist cannot quiesce an unpublished section");
+    Expect(EnterPublicationQuiesceAllowed(true, true),
+           "current required publication coverage permits quiesce");
+    Expect(!EnterPublicationQuiesceAllowed(false, true),
+           "publication quiesce is scoped to the active enter gate");
+    Expect(!EnterPublicationQuiesceAllowed(true, false),
+           "new stale section input reopens consumers after earlier readiness");
     Expect(EnterVisibilityUnfinishedVoid(985, 800) == 185,
            "Era50: unfinished void excludes SoftDefer placeholders");
     Expect(EnterVisibilityUnfinishedVoid(100, 200) == 0,
@@ -1497,8 +1671,8 @@ int main()
     Expect(ClassifyEnterVisualItemState(false, false, false, false) ==
                EnterVisualItemState::NeedRemesh,
            "SoftDefer is not Done");
-    Expect(AdvanceEnterVisualItemStateMonotonic(EnterVisualItemState::Done,
-                                                EnterVisualItemState::NeedLight) ==
+    Expect(AdvanceEnterVisualItemStateMonotonic(
+               EnterVisualItemState::Done, EnterVisualItemState::NeedLight) ==
                EnterVisualItemState::Done,
            "Era50: Done sticky (monotonic debt)");
     Expect(AdvanceEnterVisualItemStateMonotonic(EnterVisualItemState::Done,
@@ -1528,15 +1702,15 @@ int main()
     using cutum::EnterUnderfeetSliceReady;
     using cutum::EnterVisualItemState;
     using cutum::EnterVisualWorkRadiusChunks;
+    using cutum::FirstMeshPruneKeepHoriz;
     using cutum::IsEnterGpuWarmupReady;
     using cutum::ShouldHideEnterFullyDark;
     using cutum::ShouldHideFullyDarkUntilLitInRing;
-    using cutum::FirstMeshPruneKeepHoriz;
     using cutum::ShouldHideUncomputedFullyDarkInRing;
-    using cutum::UnderfeetNeedUrgent;
     using cutum::ShouldRemeshAfterLightApply;
     using cutum::ShouldSkipSpawnMeshWhileRelightDeferred;
     using cutum::ShouldSpinFullyDarkRemesh;
+    using cutum::UnderfeetNeedUrgent;
     Expect(EnterVisualWorkRadiusChunks() == 4, "enter work radius is 4");
     Expect(ShouldSpinFullyDarkRemesh(true, false, false),
            "FullyDark + no stale + no delta ⇒ spin (do not Schedule)");
@@ -1564,10 +1738,10 @@ int main()
     Expect(!ShouldClearPendingAfterRelightTerminal(true, true, true),
            "A40: no clear while still_stale");
     using cutum::ClassifyVisualObligation;
-    using cutum::VisualObligation;
-    using cutum::NeedsOpenSkyEqualRevLightRepair;
     using cutum::IsLegalDarkEqualRevFullyDark;
+    using cutum::NeedsOpenSkyEqualRevLightRepair;
     using cutum::SoftDeferHoldAllowedWithTicket;
+    using cutum::VisualObligation;
     Expect(ClassifyVisualObligation(true, true, false, true, false, false,
                                     false) == VisualObligation::LitDrawable,
            "A41: lit wins");
@@ -1599,9 +1773,9 @@ int main()
     Expect(!SoftDeferHoldAllowedWithTicket(true, false),
            "A41: SoftDefer hold without ticket rejected");
     using cutum::SoftDeferAllowsLightRepairRemesh;
-    Expect(SoftDeferAllowsLightRepairRemesh(false, true,
-                                            VisualObligation::None),
-           "A42: SoftDefer inactive → schedule OK");
+    Expect(
+        SoftDeferAllowsLightRepairRemesh(false, true, VisualObligation::None),
+        "A42: SoftDefer inactive → schedule OK");
     Expect(SoftDeferAllowsLightRepairRemesh(true, true,
                                             VisualObligation::LightRepair),
            "A42: LightRepair drawable remesh allowed under SoftDefer");
@@ -1611,20 +1785,20 @@ int main()
     Expect(!SoftDeferAllowsLightRepairRemesh(true, true,
                                              VisualObligation::LegalDark),
            "A42: LegalDark drawable still SoftDefer-blocked");
-    Expect(!SoftDeferAllowsLightRepairRemesh(true, true,
-                                             VisualObligation::None),
-           "A42: no obligation → SoftDefer RemoveAt path");
-    Expect(SoftDeferAllowsLightRepairRemesh(true, true,
-                                            VisualObligation::None, true),
+    Expect(
+        !SoftDeferAllowsLightRepairRemesh(true, true, VisualObligation::None),
+        "A42: no obligation → SoftDefer RemoveAt path");
+    Expect(SoftDeferAllowsLightRepairRemesh(true, true, VisualObligation::None,
+                                            true),
            "A42c: FullyDark drawable remesh allowed under SoftDefer");
-    Expect(!SoftDeferAllowsLightRepairRemesh(true, true,
-                                             VisualObligation::None, false),
+    Expect(!SoftDeferAllowsLightRepairRemesh(true, true, VisualObligation::None,
+                                             false),
            "A42c: non-FD without LightRepair still blocked");
     Expect(!SoftDeferAllowsLightRepairRemesh(true, true,
                                              VisualObligation::LegalDark, true),
            "A42c: LegalDark FullyDark stays SoftDefer-blocked");
-    Expect(SoftDeferAllowsLightRepairRemesh(true, true,
-                                            VisualObligation::None, false, true),
+    Expect(SoftDeferAllowsLightRepairRemesh(true, true, VisualObligation::None,
+                                            false, true),
            "A42d: StaleVL drawable remesh allowed under SoftDefer");
     using cutum::ShouldRemintLightRepairDirty;
     using cutum::StampLightRepairDeadlineMs;
@@ -1640,8 +1814,8 @@ int main()
            "A41: legacy deadline<=0 remints");
     Expect(StampLightRepairDeadlineMs(1000.0) == 4000.0,
            "A41: SLA stamp is absolute now+3000");
-    using cutum::EnterLitSnapshotResolvedByWorklistDone;
     using cutum::EnterLitSnapshotResolvedByStickyRemesh;
+    using cutum::EnterLitSnapshotResolvedByWorklistDone;
     using cutum::ShouldForceUnderfeetSolidFirstMeshDirty;
     Expect(EnterLitSnapshotResolvedByWorklistDone(true, true, true),
            "worklist Done resolves snapshot debt");
@@ -1693,7 +1867,7 @@ int main()
     using cutum::EnterSpawnRingIgnoresHinterlandMeshDebt;
     int cy0 = 0;
     int cy1 = 0;
-    EnterSpawnPresentableCyRange(/*player*/ 6, /*sea*/ 4, true, 16, cy0, cy1);
+    EnterSpawnPresentableCyRange(/*player*/ 6, /*sea*/ 4, true, 16, cy0, cy1, 0);
     Expect(cy0 <= 6 && cy1 >= 6, "presentable band covers player cy");
     Expect(cy0 < 6 || cy0 == 5, "band includes below player");
     Expect(EnterSpawnRingIgnoresHinterlandMeshDebt(true, 0, true),
@@ -1715,8 +1889,8 @@ int main()
     Expect(EnterVisDebtAllowsExitBypass(0), "debt0 allows exit bypass");
     Expect(!EnterVisDebtAllowsExitBypass(81),
            "Phase5.4.1: debt>0 forbids Quiesce-style bypass");
-    using cutum::EnterPresentableCatchUpClear;
     using cutum::EnterCatchUpSkipMarkBecauseMeshOwned;
+    using cutum::EnterPresentableCatchUpClear;
     Expect(!EnterPresentableCatchUpClear(1, 0, 0, 0, 0, true),
            "Phase5.6.1: soft owned-no-gpu blocks latch clear");
     Expect(!EnterPresentableCatchUpClear(0, 1, 0, 0, 0, true),
@@ -1824,8 +1998,7 @@ int main()
     }
     Expect(FirstMeshPruneKeepHoriz(5) >= 4,
            "never prune FirstMesh inside LitDrawable ring");
-    Expect(FirstMeshPruneKeepHoriz(5, 4) == 4,
-           "prune keep = min(lit, focus)");
+    Expect(FirstMeshPruneKeepHoriz(5, 4) == 4, "prune keep = min(lit, focus)");
     {
       using cutum::MemoryBudgetSample;
       using cutum::UMemoryBudgetController;
@@ -1847,8 +2020,7 @@ int main()
       green.baseline_visual_rd = 5;
       const auto g = UMemoryBudgetController::Evaluate(green, tune);
       Expect(g.memory_pressure == 0, "green sample pressure 0");
-      Expect(g.max_effective_rd == 5,
-             "Green expands keep not mesh RD");
+      Expect(g.max_effective_rd == 5, "Green expands keep not mesh RD");
       Expect(g.keep_margin == 3, "Green keep_margin baseline+1 at base RD");
       Expect(g.allow_keep_prewarm, "Green allows keep prewarm");
       MemoryBudgetSample demoted = green;
@@ -1919,7 +2091,8 @@ int main()
            "Era34 P0: hard leave on tick ceiling");
     Expect(!ShouldHardLeaveCreateSpawnWarmup(1000.0, 100),
            "Era34 P0: no hard leave early");
-    // Near settle ≠ ring4: SoftDefer at horiz=3 is outside create SoftDefer r≤2.
+    // Near settle ≠ ring4: SoftDefer at horiz=3 is outside create SoftDefer
+    // r≤2.
     Expect(CreateNearFovSoftDeferRadiusChunks() < kVisualStageLitDrawableHoriz,
            "Era34 P0: near settle radius < LitDrawable ring4");
   }
@@ -1948,11 +2121,11 @@ int main()
            "Era36 B1: surface_y=16 clamps to 0");
     Expect(RelightSurfaceBandMinY(64, 16, 60) == 60,
            "Era36 B1: original min_y=60 > surface_min=48, keeps 60");
-    Expect(RelightSurfaceBandMaxY(64, 16, 255, 255) == 127,
+    Expect(RelightSurfaceBandMaxY(64, 16, 255, 255, 0) == 127,
            "Era36 B1: surface_y=64 caps max_y at cy7 top (127)");
-    Expect(RelightSurfaceBandMaxY(64, 16, 255, 100) == 100,
+    Expect(RelightSurfaceBandMaxY(64, 16, 255, 100, 0) == 100,
            "Era36 B1: original max below band top keeps original");
-    const auto band = RelightSurfaceBandCy(64, 16, 15);
+    const auto band = RelightSurfaceBandCy(64, 16, 15, 0);
     Expect(band.first == 3 && band.second == 7,
            "Era36 B1: surface cy=4 -> band 3..7");
   }
@@ -1960,16 +2133,13 @@ int main()
   // --- P5 dynamic capture cap (threshold 15, cap <= 2) ---
   {
     using cutum::DynamicCaptureMovingBgCap;
-    Expect(DynamicCaptureMovingBgCap(5) == 1,
-           "P5: low pending -> base cap 1");
-    Expect(DynamicCaptureMovingBgCap(25) == 2,
-           "P5: pending=25 -> cap 2");
+    Expect(DynamicCaptureMovingBgCap(5) == 1, "P5: low pending -> base cap 1");
+    Expect(DynamicCaptureMovingBgCap(25) == 2, "P5: pending=25 -> cap 2");
     Expect(DynamicCaptureMovingBgCap(50) == 2,
            "P5: pending=50 still capped at 2");
     Expect(DynamicCaptureMovingBgCap(15) == 1,
            "Era40: pending=15 (threshold) -> base cap");
-    Expect(DynamicCaptureMovingBgCap(16) == 2,
-           "Era40: pending=16 -> cap 2");
+    Expect(DynamicCaptureMovingBgCap(16) == 2, "Era40: pending=16 -> cap 2");
     Expect(DynamicCaptureMovingBgCap(16, 1) == 2,
            "P5: base cap stays 1; dynamic may rise to 2");
   }
@@ -1978,8 +2148,8 @@ int main()
   {
     using cutum::DrainPhysicsAccumulator;
     using cutum::IsStreamingPhysicsRed;
-    using cutum::PhysicsSubstepCap;
     using cutum::kPhysicsSubstepCapRed;
+    using cutum::PhysicsSubstepCap;
     const float dt = 1.0f / 60.0f;
     const auto drained = DrainPhysicsAccumulator(0.200f, dt, 3);
     Expect(drained.steps == 3, "A: 200ms + cap 3 -> exactly 3 steps");
@@ -1988,23 +2158,15 @@ int main()
     Expect(IsStreamingPhysicsRed(false, true, 20.0), "A: miss is red");
     Expect(IsStreamingPhysicsRed(false, false, 150.0), "A: wall>100 is red");
     Expect(!IsStreamingPhysicsRed(false, false, 50.0), "A: calm frame not red");
-    Expect(PhysicsSubstepCap(true) == kPhysicsSubstepCapRed,
-           "A: red cap is 3");
+    Expect(PhysicsSubstepCap(true) == kPhysicsSubstepCapRed, "A: red cap is 3");
     Expect(PhysicsSubstepCap(false) == 4, "A: calm cap is 4");
-    using cutum::PlayerPhysicsSubstepCap;
-    using cutum::ShouldTickWorldCreatures;
     using cutum::DrainPlayerPhysicsAccumulator;
     using cutum::kPhysicsPlayerCarryMaxSteps;
+    using cutum::PlayerPhysicsSubstepCap;
     Expect(PlayerPhysicsSubstepCap(true) == 4,
            "input-first: player cap stays 4 in red");
     Expect(PlayerPhysicsSubstepCap(false) == 4,
            "input-first: player cap stays 4 in calm");
-    Expect(!ShouldTickWorldCreatures(true, 150.0),
-           "input-first: skip world AI on red hitch");
-    Expect(ShouldTickWorldCreatures(true, 20.0),
-           "input-first: still tick world AI on red but calm wall");
-    Expect(ShouldTickWorldCreatures(false, 200.0),
-           "input-first: tick world AI when not red");
     const auto player_drain = DrainPlayerPhysicsAccumulator(0.200f, dt, 3);
     Expect(player_drain.steps == 3, "input-first: player still caps steps");
     Expect(player_drain.leftover > dt,
@@ -2018,8 +2180,7 @@ int main()
         MovementSpeedFromDisplacement(dist, 0.250f, 3, dt);
     Expect(slow_mo_speed > 1.5f,
            "B: 3-step hitch still reports walk speed above prefetch");
-    const float wall_speed =
-        MovementSpeedFromDisplacement(dist, 0.250f, 0, dt);
+    const float wall_speed = MovementSpeedFromDisplacement(dist, 0.250f, 0, dt);
     Expect(wall_speed < 1.5f,
            "B: wall-dt fallback without substeps looks idle");
   }
@@ -2032,8 +2193,7 @@ int main()
            "Era40: low pending -> no drain");
     Expect(!ShouldDrainPendingLightLandMoving(15),
            "Era40: pending=15 (threshold) -> no drain");
-    Expect(ShouldDrainPendingLightLandMoving(16),
-           "Era40: pending=16 -> drain");
+    Expect(ShouldDrainPendingLightLandMoving(16), "Era40: pending=16 -> drain");
     Expect(ShouldDrainPendingLightLandMoving(50),
            "Era40: high pending -> drain");
     Expect(LandMovingRelightDrainFloor(true, 10) == 0,
@@ -2077,10 +2237,8 @@ int main()
            "Era38 A0: Relight clamped to 99 under miss");
     Expect(StarveHinterlandUnlit(1, 0),
            "Era38 A0: starve when SoftDefer empty near");
-    Expect(StarveHinterlandUnlit(0, 16),
-           "Era38 A0: starve when pending debt");
-    Expect(!StarveHinterlandUnlit(0, 10),
-           "Era38 A0: no starve when clear");
+    Expect(StarveHinterlandUnlit(0, 16), "Era38 A0: starve when pending debt");
+    Expect(!StarveHinterlandUnlit(0, 10), "Era38 A0: no starve when clear");
   }
 
   // --- Era37 P0 unlit hole preview ---
@@ -2132,7 +2290,7 @@ int main()
            "Era37 P5: column top overrides focus");
     Expect(RelightColumnSurfaceBlockY(64, -1) == 64,
            "Era37 P5: fallback to focus when no column top");
-    const auto hill = RelightSurfaceBandForColumn(64, 96, 16, 255, 0, 255);
+    const auto hill = RelightSurfaceBandForColumn(64, 96, 16, 255, 0, 255, 0);
     Expect(hill.first == 80 && hill.second == 159,
            "Era37 P5: hill column band uses column surface");
   }
@@ -2171,14 +2329,11 @@ int main()
   // --- Era35 P2 dynamic ownership cap ---
   {
     using cutum::SoftDeferOwnershipCap;
-    Expect(SoftDeferOwnershipCap(0) == 12,
-           "Era35 P2: zero empty → cap=12");
-    Expect(SoftDeferOwnershipCap(48) == 24,
-           "Era35 P2: 48 empty → cap=24");
+    Expect(SoftDeferOwnershipCap(0) == 12, "Era35 P2: zero empty → cap=12");
+    Expect(SoftDeferOwnershipCap(48) == 24, "Era35 P2: 48 empty → cap=24");
     Expect(SoftDeferOwnershipCap(100) == 24,
            "Era35 P2: 100 empty → cap clamped to 24");
-    Expect(SoftDeferOwnershipCap(20) == 17,
-           "Era35 P2: 20 empty → cap=17");
+    Expect(SoftDeferOwnershipCap(20) == 17, "Era35 P2: 20 empty → cap=17");
   }
 
   // --- Era35 P4 cruise catch-up ---
@@ -2233,8 +2388,9 @@ int main()
     in.ring_depth = 8;
     in.prev_mode = static_cast<uint8_t>(MeshWorkAdmission::Mode::HoleDrain);
     // P0 harness: predicate true; full remesh=0 wire lands in P1.
-    Expect(IsMissFirstMeshClass(true, in.nearest_miss_cy, in.nearest_miss_horiz),
-           "214034 witness is FirstMesh class");
+    Expect(
+        IsMissFirstMeshClass(true, in.nearest_miss_cy, in.nearest_miss_horiz),
+        "214034 witness is FirstMesh class");
     in.remesh_queue_n = 0;
     auto out0 = ComputeMeshWorkAdmission(in);
     Expect(out0.remesh_schedule == 0,
@@ -2247,13 +2403,24 @@ int main()
 
   // --- Era40 Relight FIFO miss-rim pin ---
   {
+    using cutum::RelightFifoStuckSoftFail;
     using cutum::RelightMissPinMaxHoriz;
     using cutum::ShouldBoostRelightDrainUnderFifoMissStarve;
     using cutum::ShouldForceMissColumnFifoEnqueue;
     using cutum::ShouldPreferMissFinalizeBand;
-    using cutum::RelightFifoStuckSoftFail;
     Expect(RelightMissPinMaxHoriz() == 4,
            "Era40: miss pin max horiz = LitDrawable ring");
+    Expect(cutum::DeferredRelightServiceRadius(2) == 4 &&
+           cutum::DeferredRelightServiceRadius(4) == 4 &&
+           cutum::DeferredRelightServiceRadius(5) == 5 &&
+           cutum::DeferredRelightServiceRadius(7) == 7 &&
+           cutum::DeferredRelightServiceRadius(9) == 9 &&
+           cutum::DeferredRelightServiceRadius(64) == 64,
+           "Deferred light retry covers RD6/RD8 and their streaming rim");
+    Expect(!cutum::ShouldAdmitRelightFifoEnqueue(16, 8) &&
+               cutum::ShouldAdmitRelightFifoEnqueue(0, 8) &&
+               RelightMissPinMaxHoriz() == 4,
+           "RD8 retry still waits for FIFO room without expanding the miss pin");
     Expect(ShouldForceMissColumnFifoEnqueue(true, true, false),
            "Era40: force enqueue miss+pending even if not in FIFO");
     Expect(ShouldForceMissColumnFifoEnqueue(false, false, false, 12),
@@ -2266,10 +2433,8 @@ int main()
            "Era40: no force without miss");
     Expect(!ShouldForceMissColumnFifoEnqueue(true, false, false),
            "Era40: no force without pending/void");
-    Expect(ShouldPreferMissFinalizeBand(0),
-           "P2: underfeet prefer finalize");
-    Expect(ShouldPreferMissFinalizeBand(2),
-           "P2: nh2 prefer surface finalize");
+    Expect(ShouldPreferMissFinalizeBand(0), "P2: underfeet prefer finalize");
+    Expect(ShouldPreferMissFinalizeBand(2), "P2: nh2 prefer surface finalize");
     Expect(!ShouldPreferMissFinalizeBand(4),
            "P2: rim horiz4 keeps Y-band split");
     Expect(!ShouldPreferMissFinalizeBand(5),
@@ -2291,9 +2456,9 @@ int main()
            "ColdPL: skip defer side-effects when PL high");
     Expect(!ShouldSkipDeferHeavyApplyUnderPl(20),
            "ColdPL: allow defer when PL low");
+    using cutum::ShouldFirstMeshSortBoost;
     using cutum::ShouldHoldPinnedRelightWitness;
     using cutum::ShouldRetargetRelightWitness;
-    using cutum::ShouldFirstMeshSortBoost;
     Expect(ShouldHoldPinnedRelightWitness(2, true),
            "P1: hold nh2 pending witness");
     Expect(!ShouldHoldPinnedRelightWitness(2, false),
@@ -2310,10 +2475,8 @@ int main()
            "P1: hold blocks Era27 retarget");
     Expect(ShouldRetargetRelightWitness(true, false),
            "P1: without hold Era27 retarget stands");
-    Expect(ShouldFirstMeshSortBoost(0, false),
-           "P3: underfeet always boosted");
-    Expect(ShouldFirstMeshSortBoost(2, true),
-           "P3: just-relit nh2 boosted");
+    Expect(ShouldFirstMeshSortBoost(0, false), "P3: underfeet always boosted");
+    Expect(ShouldFirstMeshSortBoost(2, true), "P3: just-relit nh2 boosted");
     Expect(!ShouldFirstMeshSortBoost(3, true),
            "P3: just-relit rim not boosted");
     Expect(!ShouldFirstMeshSortBoost(2, false),
@@ -2422,8 +2585,7 @@ int main()
            "P1: invalid pin does not protect");
     using cutum::RelightFifoTrimProtectHoriz;
     using cutum::ShouldProtectRelightFifoTrimVictim;
-    Expect(RelightFifoTrimProtectHoriz() == 8,
-           "P6: trim protect horiz 8");
+    Expect(RelightFifoTrimProtectHoriz() == 8, "P6: trim protect horiz 8");
     Expect(ShouldProtectRelightFifoTrimVictim(5, 0, false, 0, 0, true, 0, 0),
            "P6: nh=5 ocean-in-view not dropped");
     Expect(!ShouldProtectRelightFifoTrimVictim(9, 0, false, 0, 0, true, 0, 0),
@@ -2434,10 +2596,10 @@ int main()
 
   // P11: Capture hot bypass + fifo trim under consumer starve
   {
+    using cutum::kVisualStageLitDrawableHoriz;
     using cutum::RelightFifoEffectiveTrimProtectHoriz;
     using cutum::ShouldBypassCaptureHotSoftDeferClamp;
     using cutum::ShouldCruiseRedFifoSecondTrim;
-    using cutum::kVisualStageLitDrawableHoriz;
     Expect(ShouldBypassCaptureHotSoftDeferClamp(72, 96, 0),
            "P11: fifo starve + completed=0 bypasses hot clamp");
     Expect(!ShouldBypassCaptureHotSoftDeferClamp(72, 96, 2),
@@ -2465,15 +2627,15 @@ int main()
 
   // FZ2.7-P12: publication debt predicates + steal
   {
-    using cutum::ShouldForceFirstMeshOnSkipAlreadyDirty;
-    using cutum::ShouldStealRemeshToFirstMesh;
-    using cutum::ShouldTrimPendingLightUnderHoles;
-    using cutum::ShouldSuppressDuplicatePendingLightWithoutMeshProgress;
-    using cutum::ShouldAllowBetterHorizWitnessRetarget;
-    using cutum::ShouldDampWitnessRetargetOnUnfinishedCruise;
-    using cutum::ShouldRetargetSoftDeferCaptureWitness;
     using cutum::ApplyRemeshAdmitBackpressure;
     using cutum::RemeshAdmitBackpressureInput;
+    using cutum::ShouldAllowBetterHorizWitnessRetarget;
+    using cutum::ShouldDampWitnessRetargetOnUnfinishedCruise;
+    using cutum::ShouldForceFirstMeshOnSkipAlreadyDirty;
+    using cutum::ShouldRetargetSoftDeferCaptureWitness;
+    using cutum::ShouldStealRemeshToFirstMesh;
+    using cutum::ShouldSuppressDuplicatePendingLightWithoutMeshProgress;
+    using cutum::ShouldTrimPendingLightUnderHoles;
     Expect(ShouldForceFirstMeshOnSkipAlreadyDirty(true, false, false, false),
            "P12 A1: dirty !drawable !greedy → force FM");
     Expect(!ShouldForceFirstMeshOnSkipAlreadyDirty(true, true, false, false),
@@ -2552,9 +2714,9 @@ int main()
 
   // FZ2.7-P13: lit-settle remesh protect over steal
   {
-    using cutum::ShouldProtectLitSettleRemesh;
     using cutum::ApplyRemeshAdmitBackpressure;
     using cutum::RemeshAdmitBackpressureInput;
+    using cutum::ShouldProtectLitSettleRemesh;
     Expect(ShouldProtectLitSettleRemesh(true, 3200, 23),
            "P13 R1: holes+stale+RemeshQ → protect");
     Expect(!ShouldProtectLitSettleRemesh(true, 100, 23),
@@ -2567,8 +2729,9 @@ int main()
            "Q2b: FullyDark repair debt arms remesh protect");
     Expect(!ShouldProtectLitSettleRemesh(true, 0, 10, 200, 5, 8),
            "Q2b: FullyDark repair below thresh skips");
-    Expect(ShouldProtectLitSettleRemesh(false, 0, 65, 200, 14, 8),
-           "SoT 111310: FullyDark plugs protect remesh without SoftDefer holes");
+    Expect(
+        ShouldProtectLitSettleRemesh(false, 0, 65, 200, 14, 8),
+        "SoT 111310: FullyDark plugs protect remesh without SoftDefer holes");
     Expect(!ShouldProtectLitSettleRemesh(false, 0, 65, 200, 3, 8),
            "SoT 111310: low FullyDark repair without holes → no protect");
 
@@ -2590,11 +2753,11 @@ int main()
            "dual-lane: focus miss still reserves remesh snapshot when debt");
 
     {
-      using cutum::ShouldPreferKickOverRemeshDirtyOnTicketedFullyDark;
+      using cutum::ColumnVisualAllowsPreferKick;
       using cutum::ShouldForceDirtyAfterPreferKickStall;
+      using cutum::ShouldPreferKickOverRemeshDirtyOnTicketedFullyDark;
       using cutum::ShouldStopRemeshSnapshotForFmResidual;
       using cutum::ShouldYieldRemeshSlotToFmUnderProtect;
-      using cutum::ColumnVisualAllowsPreferKick;
       Expect(!ShouldStopRemeshSnapshotForFmResidual(false, 40, 1, 2, 3.0, 6.0),
              "FullyDark P0: not starved → no stop");
       Expect(!ShouldStopRemeshSnapshotForFmResidual(true, 40, 0, 2, 3.0, 6.0),
@@ -2612,13 +2775,13 @@ int main()
       Expect(!ShouldYieldRemeshSlotToFmUnderProtect(false, 40, 0, 2, 0),
              "FullyDark P1: no protect → no yield");
       Expect(!ShouldPreferKickOverRemeshDirtyOnTicketedFullyDark(
-                  true, true, true, true, false),
+                 true, true, true, true, false),
              "FullyDark P2: no PreferKick without Dirty progress (v3)");
       Expect(ShouldPreferKickOverRemeshDirtyOnTicketedFullyDark(
                  true, true, true, true, true),
              "FullyDark P2: PreferKick when GPU+progress");
       Expect(!ShouldPreferKickOverRemeshDirtyOnTicketedFullyDark(
-                  true, true, true, false, true),
+                 true, true, true, false, true),
              "FullyDark P2: no GPU → no PreferKick");
       Expect(ShouldPreferKickOverRemeshDirtyOnTicketedFullyDark(
                  false, true, true, true, true),
@@ -2636,11 +2799,11 @@ int main()
              "v5: stall under 8 → no ForceDirty");
       Expect(!ShouldForceDirtyWhenStuckDirtyNoPending(true, false, false, 8),
              "v5: not dirty → no ForceDirty-no-pending");
-      Expect(ColumnVisualAllowsPreferKick(
-                 cutum::ColumnVisualState::Publishing, true),
+      Expect(ColumnVisualAllowsPreferKick(cutum::ColumnVisualState::Publishing,
+                                          true),
              "ColumnVisual: PreferKick while Publishing+progress");
-      Expect(!ColumnVisualAllowsPreferKick(
-                  cutum::ColumnVisualState::NeedRemesh, true),
+      Expect(!ColumnVisualAllowsPreferKick(cutum::ColumnVisualState::NeedRemesh,
+                                           true),
              "ColumnVisual: no PreferKick outside Publishing");
     }
 
@@ -2654,7 +2817,7 @@ int main()
       mask = NoteFaceDebtMask(mask, 0);
       Expect(ColumnHasFaceDebt(mask), "FaceDebt: bit0 set");
       Expect(!ColumnVisualReadyRequiresNoFaceDebt(
-                  cutum::ColumnVisualState::Ready, mask),
+                 cutum::ColumnVisualState::Ready, mask),
              "FaceDebt: Ready blocked while debt");
       mask = ClearFaceDebtMask(mask, 0);
       Expect(!ColumnHasFaceDebt(mask), "FaceDebt: cleared");
@@ -2854,18 +3017,37 @@ int main()
 
   // FZ2.7-P16: cruise underfeet pin + witness-owned FirstMesh
   {
-    using cutum::ShouldPinIsolatedMissUnderfeet;
     using cutum::ShouldEnqueueWitnessOwnedFirstMesh;
-    Expect(ShouldPinIsolatedMissUnderfeet(true, 0),
-           "P16 U1: nh=0 pin");
+    using cutum::ShouldPinIsolatedMissUnderfeet;
+    Expect(ShouldPinIsolatedMissUnderfeet(true, 0), "P16 U1: nh=0 pin");
     Expect(ShouldPinIsolatedMissUnderfeet(true, 1),
            "P16 U1: nh=1 pin (cruise or idle)");
-    Expect(ShouldPinIsolatedMissUnderfeet(true, 2),
-           "P0.2: nh=2 near pin");
+    Expect(ShouldPinIsolatedMissUnderfeet(true, 2), "P0.2: nh=2 near pin");
     Expect(!ShouldPinIsolatedMissUnderfeet(true, 3),
            "P16 U1: nh=3 no near pin");
     Expect(!ShouldPinIsolatedMissUnderfeet(false, 0),
            "P16 U1: !found → no pin");
+    using cutum::EnterMeshBurstDebt;
+    using cutum::ShouldTickEnterMeshBurst;
+    Expect(ShouldTickEnterMeshBurst(0.0, false, EnterMeshBurstDebt{}),
+           "a complete ring ends the burst even when streaming is over budget");
+    Expect(ShouldTickEnterMeshBurst(1.0, false, {3, 3, 0, 0, false}) &&
+               ShouldTickEnterMeshBurst(0.0, true, {3, 3, 0, 0, true}),
+           "frames with time for meshing count as before");
+    Expect(!ShouldTickEnterMeshBurst(0.0, false, {1, 0, 0, 0, false}) &&
+               !ShouldTickEnterMeshBurst(0.0, false, {0, 1, 0, 0, false}) &&
+               !ShouldTickEnterMeshBurst(0.0, false, {0, 0, 1, 0, false}) &&
+               !ShouldTickEnterMeshBurst(0.0, false, {0, 0, 0, 1, false}) &&
+               !ShouldTickEnterMeshBurst(0.0, false, {0, 0, 0, 0, true}),
+           "any remaining work holds the burst through starved frames");
+    using cutum::ShouldBoostFocusRelight;
+    Expect(ShouldBoostFocusRelight(false, false, 1, true) &&
+               ShouldBoostFocusRelight(true, true, 1, true),
+           "waiting light near a standing or entering player goes first");
+    Expect(!ShouldBoostFocusRelight(false, true, 1, true) &&
+               !ShouldBoostFocusRelight(false, false, 0, true) &&
+               !ShouldBoostFocusRelight(true, false, 1, false),
+           "not in flight, without waiting columns or in a bad frame");
     using cutum::ShouldBurstHealPinnedMiss;
     Expect(ShouldBurstHealPinnedMiss(true, 0, true, false),
            "P0.2: burst heal nh=0");
@@ -2880,8 +3062,8 @@ int main()
            "P0.2: !catch-up no spawn ring pin");
     Expect(!ShouldPinIsolatedMissSpawnRing(true, true, 3, true),
            "F2: enter session blocks spawn ring pin");
-    using cutum::ShouldUseEnterSpawnMissProbe;
     using cutum::ShouldSkipParkSpawnRingForMissHeal;
+    using cutum::ShouldUseEnterSpawnMissProbe;
     Expect(ShouldUseEnterSpawnMissProbe(false, false, true, false),
            "P0.2: idle catch-up uses enter miss probe");
     Expect(!ShouldUseEnterSpawnMissProbe(false, false, true, true),
@@ -2938,11 +3120,11 @@ int main()
 
   // SRBR-P0: ghost Dirty gate + resident underfeet FirstMesh
   {
-    using cutum::ShouldAdmitResidentDirty;
-    using cutum::ShouldPruneGhostDirtyCoord;
     using cutum::GhostDirtyPruneCapPerTick;
-    using cutum::ShouldGuaranteeResidentWitnessFirstMesh;
+    using cutum::ShouldAdmitResidentDirty;
     using cutum::ShouldEnqueueWitnessOwnedFirstMesh;
+    using cutum::ShouldGuaranteeResidentWitnessFirstMesh;
+    using cutum::ShouldPruneGhostDirtyCoord;
     Expect(ShouldAdmitResidentDirty(true), "P0: resident admits Dirty");
     Expect(!ShouldAdmitResidentDirty(false), "P0: ghost does not admit Dirty");
     Expect(ShouldPruneGhostDirtyCoord(false), "P0: !HasChunk prune");
@@ -2969,6 +3151,27 @@ int main()
            "I11-A1: completion drain when schedule_ok !drawable");
     Expect(!ShouldEscalateMissWitnessCompletionDrain(true, 3, 0, true, 90),
            "I11-A1: no completion drain without schedule_ok");
+    {
+      using cutum::AdvanceMissProbeHold;
+      int remaining = 0;
+      Expect(!AdvanceMissProbeHold(false, true, remaining), "skipped cold query has no witness");
+      for (int i = 0; i < 16; ++i)
+        Expect(AdvanceMissProbeHold(true, true, remaining) && remaining == 8,
+               "new misses keep real debt visible");
+      for (int i = 1; i <= 18; ++i)
+      {
+        const bool ran = (i - 1) % 9 == 0;
+        Expect(AdvanceMissProbeHold(ran, false, remaining) == (i < 8),
+               "negative rim query and throttled frames expire without relatching");
+      }
+      AdvanceMissProbeHold(true, true, remaining);
+      for (int i = 0; i < 7; ++i)
+        Expect(AdvanceMissProbeHold(true, false, remaining), "preserve short negative grace");
+      Expect(AdvanceMissProbeHold(true, true, remaining) && remaining == 8,
+             "genuine new miss renews the hold");
+      remaining = 0;
+      Expect(!AdvanceMissProbeHold(false, false, remaining), "retired witness stays retired");
+    }
     using cutum::ShouldRetireStaleRimMissWitness;
     Expect(ShouldRetireStaleRimMissWitness(3, 0, false, 350, 0),
            "I13-B1: retire stale rim witness at 300f+");
@@ -2987,14 +3190,14 @@ int main()
     Expect(ShouldEnqueueWitnessOwnedFirstMesh(true, 2, true),
            "P0 KEEP: U2 nh=2 still owned FM");
     using cutum::MissSliceAlreadyOwned;
-    using cutum::MissSliceSoftDeferOwns;
     using cutum::MissSlicePipelineOwns;
+    using cutum::MissSliceSoftDeferOwns;
     using cutum::ShouldPinIsolatedMissMarkDirty;
     Expect(MissSliceAlreadyOwned(true, false, false, false, false, false),
            "P0.2: Dirty owns");
-    using cutum::ShouldRemeshMissWitnessEmptyGpu;
     using cutum::MissWitnessRemeshAgeSla;
     using cutum::ShouldPreferKickMissWitnessGpu;
+    using cutum::ShouldRemeshMissWitnessEmptyGpu;
     using cutum::ShouldRemeshMissWitnessEmptyGpuEdge;
     using cutum::ShouldSoftDeferEmptyUnderfeetFastHeal;
     Expect(ShouldRemeshMissWitnessEmptyGpu(true, false, 60, 60),
@@ -3027,14 +3230,14 @@ int main()
     Expect(!ShouldRemeshMissWitnessEmptyGpu(true, false, 15,
                                             MissWitnessRemeshAgeSla(true)),
            "Phase5.7.2: cruise rim age 15 below SLA");
-    Expect(ShouldRemeshMissWitnessEmptyGpuEdge(true, false, 15, 15, false, false,
-                                               false),
+    Expect(ShouldRemeshMissWitnessEmptyGpuEdge(true, false, 15, 15, false,
+                                               false, false),
            "Phase5.7R2: edge remesh fires once");
-    Expect(!ShouldRemeshMissWitnessEmptyGpuEdge(true, false, 15, 15, false, false,
-                                                true),
+    Expect(!ShouldRemeshMissWitnessEmptyGpuEdge(true, false, 15, 15, false,
+                                                false, true),
            "Phase5.7R2: edge remesh latched skip");
-    Expect(!ShouldRemeshMissWitnessEmptyGpuEdge(true, false, 15, 15, true, false,
-                                                false),
+    Expect(!ShouldRemeshMissWitnessEmptyGpuEdge(true, false, 15, 15, true,
+                                                false, false),
            "Phase5.7R2: edge remesh Dirty-owned skip");
     Expect(ShouldSoftDeferEmptyUnderfeetFastHeal(0),
            "Phase5.7R2: underfeet SoftDefer fast heal nh0");
@@ -3072,10 +3275,12 @@ int main()
     Expect(!ShouldSkipStaleCollectOnVbPlateau(10, 10, 3, 3, true, true, 15),
            "Phase5.7R4: fifo<16 keeps vb_consume Collect");
     using cutum::ShouldRemeshMissWitnessStuck;
-    Expect(ShouldRemeshMissWitnessStuck(true, true, false, false, false, 60, 60),
-           "5.7R: stuck remesh when SLA+unowned");
-    Expect(ShouldRemeshMissWitnessStuck(true, true, false, false, false, 0, 60, 0),
-           "5.7R: stuck first frame remeshes");
+    Expect(
+        ShouldRemeshMissWitnessStuck(true, true, false, false, false, 60, 60),
+        "5.7R: stuck remesh when SLA+unowned");
+    Expect(
+        ShouldRemeshMissWitnessStuck(true, true, false, false, false, 0, 60, 0),
+        "5.7R: stuck first frame remeshes");
     using cutum::ShouldCadenceScheduleHeavyWalk;
     Expect(ShouldCadenceScheduleHeavyWalk(false, 4, 1, 4, false),
            "5.7R7: stand always runs heavy walk");
@@ -3100,8 +3305,8 @@ int main()
                true, 4, 1, 4,
                ShouldForceScheduleHeavyWalk(false, 2, 8, false, 0.0)),
            "5.7R7.1: nh=2 force overrides cadence skip");
-    Expect(!ShouldRemeshMissWitnessStuck(true, true, false, false, false, 15, 60,
-                                         5),
+    Expect(!ShouldRemeshMissWitnessStuck(true, true, false, false, false, 15,
+                                         60, 5),
            "5.7R: stuck below SLA after first");
     Expect(ShouldPreferKickMissWitnessGpu(true),
            "Phase5.7.2: PreferKick only with pending gpu");
@@ -3111,8 +3316,9 @@ int main()
            "P0.2: SoftDeferHeld owns");
     Expect(MissSliceAlreadyOwned(false, false, false, false, false, true),
            "P0.2: FirstMesh ticket owns");
-    Expect(!MissSliceAlreadyOwned(false, true, false, false, false, false, false),
-           "arch: undrawn RAA not owned without ticket");
+    Expect(
+        !MissSliceAlreadyOwned(false, true, false, false, false, false, false),
+        "arch: undrawn RAA not owned without ticket");
     Expect(MissSliceSoftDeferOwns(true), "P0.2: SoftDefer owns Hide⇒Ticket");
     Expect(MissSlicePipelineOwns(true, false, false, false),
            "P0.2: Dirty is pipeline");
@@ -3135,8 +3341,9 @@ int main()
     using cutum::IsIntentionalOccludedEmptyReady;
     Expect(IsIntentionalOccludedEmptyReady(true, false, true, 0, false, false),
            "intentional occluded empty ⇒ column ready");
-    Expect(!IsIntentionalOccludedEmptyReady(true, false, false, 0, false, false),
-           "SoftDefer empty !GpuResident ⇒ not ready");
+    Expect(
+        !IsIntentionalOccludedEmptyReady(true, false, false, 0, false, false),
+        "SoftDefer empty !GpuResident ⇒ not ready");
     Expect(!IsIntentionalOccludedEmptyReady(true, false, true, 0, true, false),
            "SoftDeferHeld ⇒ not ready");
     Expect(!IsIntentionalOccludedEmptyReady(true, false, true, 0, false, true),
@@ -3179,11 +3386,18 @@ int main()
            "P0.2: cruise Inflight RemoveAt KEEP");
     // Keep-Dirty means wait on Inflight — never schedule-tick Invalidate.
     using cutum::ShouldPruneEnterPhantomDirtyCoord;
-    Expect(ShouldPruneEnterPhantomDirtyCoord(true, true),
+    Expect(!ShouldPruneEnterPhantomDirtyCoord(true, true, false, false),
+           "a terminal column with stale section inputs cannot erase real "
+           "remesh debt");
+    Expect(!ShouldPruneEnterPhantomDirtyCoord(true, true, true, true),
+           "a priority required-publication repair survives terminal "
+           "housekeeping");
+
+    Expect(ShouldPruneEnterPhantomDirtyCoord(true, true, true, false),
            "P0.2: terminal Held is phantom");
-    Expect(ShouldPruneEnterPhantomDirtyCoord(false, false),
+    Expect(ShouldPruneEnterPhantomDirtyCoord(false, false, false, false),
            "P0.2: unloaded chunk is phantom");
-    Expect(!ShouldPruneEnterPhantomDirtyCoord(false, true),
+    Expect(!ShouldPruneEnterPhantomDirtyCoord(false, true, false, false),
            "P0.2: resident FirstMesh hole Dirty KEEP");
   }
 
@@ -3204,9 +3418,9 @@ int main()
 
   // RateMatch R0: high-PL Apply floor (not Enter×64)
   {
-    using cutum::ShouldUseHighPlCruiseApplyFloor;
     using cutum::HighPlCruiseApplyFloorN;
     using cutum::ShouldStopRelightApplySlice;
+    using cutum::ShouldUseHighPlCruiseApplyFloor;
     Expect(ShouldUseHighPlCruiseApplyFloor(true, 16),
            "R0: moving+PL>=16 → high-PL Apply floor");
     Expect(ShouldUseHighPlCruiseApplyFloor(true, 31),
@@ -3264,18 +3478,18 @@ int main()
     Expect(ShouldExtendWitnessPinHold(20, false, RelightWitnessPinHoldFrames, 3,
                                       true),
            "I10-B3: vb rising extends hold before hard expire");
-    Expect(!ShouldExtendWitnessPinHold(200, false, RelightWitnessPinHoldFrames, 3,
-                                       true),
+    Expect(!ShouldExtendWitnessPinHold(200, false, RelightWitnessPinHoldFrames,
+                                       3, true),
            "MissOwn P1: vb rising age release when !pinned_still");
     Expect(ShouldKickMissWitnessPin(200, 0, 150, false),
            "I18-P2: stuck miss kicks pin on stand");
     Expect(!ShouldKickMissWitnessPin(200, 0, 150, true),
            "I18-P2 hotfix: no kick while moving");
+    using cutum::ColumnJobStage;
     using cutum::ShouldComputeRimHolePressure;
     using cutum::ShouldExitRimPerfDiet;
-    using cutum::ShouldReuseUnfinishedVisualSample;
     using cutum::ShouldKickMissWitnessOnMeshingSla;
-    using cutum::ColumnJobStage;
+    using cutum::ShouldReuseUnfinishedVisualSample;
     Expect(ShouldComputeRimHolePressure(3, 1, 0, 0),
            "R3.3: rim hole pressure on unfinished hint");
     Expect(!ShouldComputeRimHolePressure(3, 0, 0, 0),
@@ -3288,7 +3502,8 @@ int main()
            "R4.6.2: focus_missing mh=3 is rim hole pressure");
     Expect(!ShouldComputeRimHolePressure(5, 0, 0, 0, true),
            "R4.6.2: focus_missing beyond mh4 needs unfinished/no_mesh");
-    Expect(ShouldExitRimPerfDiet(true, 0, false), "R3.3: hole pressure exits diet");
+    Expect(ShouldExitRimPerfDiet(true, 0, false),
+           "R3.3: hole pressure exits diet");
     Expect(!ShouldExitRimPerfDiet(false, 10, false),
            "R3.3: young reuse keeps diet");
     Expect(ShouldReuseUnfinishedVisualSample(true, false, false, false, 8),
@@ -3299,8 +3514,8 @@ int main()
            "R3.4: meshing SLA kick");
     Expect(!ShouldKickMissWitnessOnMeshingSla(ColumnJobStage::GpuPending, 3600),
            "R3.4: gpu pending not meshing kick");
-    Expect(!ShouldExtendWitnessPinHold(200, true, RelightWitnessPinHoldFrames, 3,
-                                       false, true),
+    Expect(!ShouldExtendWitnessPinHold(200, true, RelightWitnessPinHoldFrames,
+                                       3, false, true),
            "I18-P2: kick overrides pinned_still");
     using cutum::ShouldMarkMissingOnCruiseMovingHoles;
     Expect(ShouldMarkMissingOnCruiseMovingHoles(true, true, 3, 4),
@@ -3319,8 +3534,8 @@ int main()
     Expect(ShouldBypassRaAParkForCruiseFirstMesh(false, 3, false, false, 1, 4,
                                                  true),
            "I8-A1b: fm_consumer_starved bypass RAA park");
-    using cutum::ComputeFmDirtyEnqueueReserve;
     using cutum::ComputeFirstMeshScheduleEffectiveCap;
+    using cutum::ComputeFmDirtyEnqueueReserve;
     Expect(ComputeFmDirtyEnqueueReserve(2, 0) == 2,
            "arch: prior-frame reserve enqueue-schedule");
     Expect(ComputeFmDirtyEnqueueReserve(4, 1) == 3,
@@ -3396,7 +3611,8 @@ int main()
            "Phase5.7R4: fifo>=16 blocks stand side Relight");
     using cutum::RelightFifoBackpressured;
     Expect(RelightFifoBackpressured(16), "Phase5.7R4: fifo 16 backpressured");
-    Expect(!RelightFifoBackpressured(15), "Phase5.7R4: fifo 15 not backpressured");
+    Expect(!RelightFifoBackpressured(15),
+           "Phase5.7R4: fifo 15 not backpressured");
     using cutum::ShouldAdmitRelightFifoEnqueue;
     Expect(ShouldAdmitRelightFifoEnqueue(15, 5),
            "Phase5.7R5: admit far when not backpressured");
@@ -3412,7 +3628,8 @@ int main()
     using cutum::DirtyRemeshScanCap;
     Expect(DirtyRemeshScanCap(8) == 64, "5.7R7: scan cap max(48, schedule*8)");
     Expect(DirtyRemeshScanCap(4) == 48, "5.7R7: scan cap floor 48");
-    Expect(DirtyRemeshScanCap(12) == 96, "5.7R7: scan cap scales with schedule");
+    Expect(DirtyRemeshScanCap(12) == 96,
+           "5.7R7: scan cap scales with schedule");
     using cutum::ShouldDeferFmDirtyEnqueueReserve;
     Expect(ShouldDeferFmDirtyEnqueueReserve(true, false, false),
            "FP-G1.1: defer reserve during enter_lit_gate");
@@ -3442,10 +3659,12 @@ int main()
            "FP-D3: block witness retarget when pin+hold");
     Expect(!ShouldBlockWitnessCaptureRetarget(true, true, true, true),
            "arch: underfeet miss allows retarget");
-    Expect(ShouldBlockWitnessCaptureRetarget(true, true, true, false, false, 48),
-           "MissOwn P1: hard expire still blocks pinned_still retarget");
-    Expect(ShouldBlockWitnessCaptureRetarget(true, true, true, false, false, 47),
-           "R4.6.2: before hard expire pinned_still still blocks");
+    Expect(
+        ShouldBlockWitnessCaptureRetarget(true, true, true, false, false, 48),
+        "MissOwn P1: hard expire still blocks pinned_still retarget");
+    Expect(
+        ShouldBlockWitnessCaptureRetarget(true, true, true, false, false, 47),
+        "R4.6.2: before hard expire pinned_still still blocks");
     using cutum::ShouldConsumeTicketedVbDebtHigh;
     Expect(ShouldConsumeTicketedVbDebtHigh(12, 81),
            "FP-E0: high VB debt consume when nt>=10");
@@ -3454,8 +3673,8 @@ int main()
            "FP-E1: protect miss rim nh<=4 under pin");
     Expect(!ShouldProtectRelightFifoMissRim(12, 0, true, 7, 0),
            "FP-E1: rim nh=5 not protected");
-    using cutum::ShouldPreferMissFinalizeBand;
     using cutum::kVisualStageLitDrawableHoriz;
+    using cutum::ShouldPreferMissFinalizeBand;
     Expect(ShouldPreferMissFinalizeBand(4, kVisualStageLitDrawableHoriz),
            "FP-B1: finalize band nh=4 with lit drawable ring");
     Expect(!ShouldPreferMissFinalizeBand(5, kVisualStageLitDrawableHoriz),
@@ -3477,13 +3696,14 @@ int main()
            "I13-A3: visual_holes bypass ingress GPU block");
     Expect(!ShouldBlockCaptureRetargetForIngressGpuPending(false, 2, false),
            "I13-A3: no GPU pending no block");
-    Expect(!ShouldBlockCaptureRetargetForIngressGpuPending(true, 3, false, 2, false),
+    Expect(!ShouldBlockCaptureRetargetForIngressGpuPending(true, 3, false, 2,
+                                                           false),
            "I13-A1: frontier advance bypasses ingress GPU block");
     Expect(!ShouldBlockCaptureRetargetForIngressGpuPending(true, 2, false, 3,
-                                                            true),
+                                                           true),
            "I13-A1: FM schedule starved bypasses ingress GPU block");
     Expect(!ShouldBlockCaptureRetargetForIngressGpuPending(true, 2, false, -1,
-                                                            false, true),
+                                                           false, true),
            "I14b-C: drawable bypasses ingress GPU block");
     using cutum::ShouldDampWitnessRetargetOnIngressDrawable;
     Expect(ShouldDampWitnessRetargetOnIngressDrawable(true, true, false, 3),
@@ -3548,8 +3768,8 @@ int main()
            "SoT 141300: FullyDark without sky → Note-only");
     Expect(!ShouldRemeshFullyDarkWhenSkyPresent(false, true),
            "SoT 141300: not FullyDark → no sky remesh carve");
-    using cutum::ShouldHealFullyDarkWithRemesh;
     using cutum::ShouldHealFullyDarkWithRelightOnly;
+    using cutum::ShouldHealFullyDarkWithRemesh;
     Expect(ShouldHealFullyDarkWithRemesh(true, false),
            "A23: any_sky → remesh heal");
     Expect(ShouldHealFullyDarkWithRemesh(false, true),
@@ -3572,16 +3792,21 @@ int main()
     Expect(!ShouldDropPendingFullyDarkMesh(false, true, false),
            "A24 R1: helper stays false when not pending");
     using cutum::ShouldCooldownForceEqualRevPendingFullyDark;
-    Expect(ShouldCooldownForceEqualRevPendingFullyDark(true, true, false, 2, 45),
-           "A24 R3: PL+FD equal-rev focus after cooldown → force");
-    Expect(!ShouldCooldownForceEqualRevPendingFullyDark(true, true, false, 2, 10),
-           "A24 R3: before cooldown → no force");
-    Expect(!ShouldCooldownForceEqualRevPendingFullyDark(true, true, true, 2, 45),
-           "A24 R3: light-rev ahead → planner remesh, no cooldown force");
-    Expect(!ShouldCooldownForceEqualRevPendingFullyDark(true, true, false, 9, 45),
-           "A24 R3: outside lit ring → no force");
-    Expect(!ShouldCooldownForceEqualRevPendingFullyDark(false, true, false, 2, 45),
-           "A24 R3: no PendingLight → no force");
+    Expect(
+        ShouldCooldownForceEqualRevPendingFullyDark(true, true, false, 2, 45),
+        "A24 R3: PL+FD equal-rev focus after cooldown → force");
+    Expect(
+        !ShouldCooldownForceEqualRevPendingFullyDark(true, true, false, 2, 10),
+        "A24 R3: before cooldown → no force");
+    Expect(
+        !ShouldCooldownForceEqualRevPendingFullyDark(true, true, true, 2, 45),
+        "A24 R3: light-rev ahead → planner remesh, no cooldown force");
+    Expect(
+        !ShouldCooldownForceEqualRevPendingFullyDark(true, true, false, 9, 45),
+        "A24 R3: outside lit ring → no force");
+    Expect(
+        !ShouldCooldownForceEqualRevPendingFullyDark(false, true, false, 2, 45),
+        "A24 R3: no PendingLight → no force");
   }
 
   // N04 autopsy I3t: hold prior draw across accepted-stale publish
@@ -3623,6 +3848,29 @@ int main()
     using cutum::ApplyBinding;
     using cutum::ClassifyApplyBinding;
     using cutum::EarnedRelightApplyCap;
+    using cutum::PendingBoundaryCaptureTop;
+    const auto covered_top = [](int lo, int hi)
+    { return lo == 32 && hi == 95; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, covered_top) == 31,
+           "resume below certified sky without skipping unresolved terrain");
+    Expect(PendingBoundaryCaptureTop(-64, 94, 64, covered_top) == 94,
+           "unproven boundary keeps original top");
+    const auto complete = [](int, int) { return true; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, complete) == -33,
+           "retain negative final slice");
+    Expect(PendingBoundaryCaptureTop(-256, 95, 64, complete) == -33,
+           "limit coverage probes on tall columns");
+    const auto proven_sky = [](int lo, int hi) { return lo >= 96 && hi <= 319; };
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, proven_sky, 95) == 95,
+           "a coalesced full column must reach the pending terrain below three sky bands");
+    const auto changed_sky = [](int lo, int hi) { return lo > 175 || hi < 175; };
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, changed_sky, 95) == 191,
+           "a changed sample above the pending range prevents skipping its band");
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, complete, -49) == -49,
+           "retain the final underground obligation even if covered");
+    const auto shore_surface = [](int lo, int) { return lo >= -48; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, shore_surface, -49) == -49,
+           "idle focus can re-create -64..95 without a boundary marker");
     using cutum::RelightConsumeSliceMs;
     using cutum::ShouldPrioritizeMeshDrainForTicketedConsume;
     using cutum::ShouldPrioritizeMeshScheduleForTicketedConsume;
@@ -3643,8 +3891,8 @@ int main()
            "FZ26-P0b: drain when mark_relit+stalled");
     Expect(ShouldPrioritizeMeshDrainForTicketedConsume(true, 0, 1),
            "I11-D1: drain on stalled without mark_relit");
-    Expect(ShouldPrioritizeMeshDrainForTicketedConsume(
-               true, 0, 0, 40, 2, 1, false),
+    Expect(ShouldPrioritizeMeshDrainForTicketedConsume(true, 0, 0, 40, 2, 1,
+                                                       false),
            "I11-D1: stop drain on VB progress+void");
     Expect(!ShouldPrioritizeMeshScheduleForTicketedConsume(true, 81, 5, 1),
            "FZ26-P0b: schedule off when drain active");
@@ -3690,7 +3938,7 @@ int main()
     Expect(EarnedRelightApplyCap(20, 16.0, 0.0, 20.0, true, 0, 3.0, 5.0) >= 2,
            "FZ27: light+install cap >=2 in 16ms slice");
     Expect(ShouldStopRelightApplySlice(10.0, 2, 16.0, false, true, 2, 9.0, 0,
-                                        3.0, 5.0),
+                                       3.0, 5.0),
            "FZ27-A: stop at time_cap when unit fills slice");
     Expect(!ShouldStopRelightApplySlice(10.0, 1, 16.0, false, true, 2, 19.0, 0,
                                         1.0, 18.0),
@@ -3709,8 +3957,8 @@ int main()
     Expect(ShouldUseThroughputApplyCap(false, false, false, 8.0, 2.0, 1.0, 1.0,
                                        0, 50, 96, 10, 30),
            "B2c: cheap unit latches throughput");
-    Expect(!ShouldUseThroughputApplyCap(false, false, false, 8.0, 12.0, 6.0, 6.0,
-                                        0, 10, 96, 10, 30),
+    Expect(!ShouldUseThroughputApplyCap(false, false, false, 8.0, 12.0, 6.0,
+                                        6.0, 0, 10, 96, 10, 30),
            "B2c: fat unit no latch without defer");
     Expect(ShouldUseThroughputApplyCap(false, false, false, 8.0, 12.0, 6.0, 6.0,
                                        2, 10, 96, 10, 30),
@@ -3752,8 +4000,9 @@ int main()
            "B2d: min_cap=3 cheap+backlog");
     Expect(RelightThroughputMinApplyCap(true, 3.0, 16.0, 0, 0, 10, 96, 30) == 2,
            "B2d: min_cap=2 cheap no backlog");
-    Expect(RelightThroughputMinApplyCap(true, 3.0, 16.0, 0, 0, 10, 96, 30, false,
-                                        true, /*fully_dark_repair*/ 38) == 3,
+    Expect(RelightThroughputMinApplyCap(true, 3.0, 16.0, 0, 0, 10, 96, 30,
+                                        false, true,
+                                        /*fully_dark_repair*/ 38) == 3,
            "G1: FullyDarkPendingRepair>=20 restores min_cap=3");
     Expect(EarnedRelightApplyCap(20, 16.0, 0.0, 3.0, true, 0, 2.5, 0.1, 0, 70,
                                  96, 55) >= 3,
@@ -3857,11 +4106,11 @@ int main()
 
   // I15-B1 / I15-C1 / I15-D1 policy smoke
   {
-    using cutum::ShouldExitStopVbHoleDrain;
     using cutum::ShouldConsumeTicketedVbStopDrain;
     using cutum::ShouldDampMarkRelitRemeshOnStandVbDebt;
-    using cutum::ShouldForceMissFinalizeOnTelemetryMismatch;
+    using cutum::ShouldExitStopVbHoleDrain;
     using cutum::ShouldForceMissFinalizeOnStandWitnessStuck;
+    using cutum::ShouldForceMissFinalizeOnTelemetryMismatch;
     using cutum::ShouldHoldHoleDrainForStopVbPlateau;
     Expect(!ShouldExitStopVbHoleDrain(2000, 5, 80, true),
            "I15-B1: consume keeps HoleDrain with vb_nt");
@@ -3978,13 +4227,13 @@ int main()
            "I17-P1: focus jump resync");
     Expect(!ShouldRefreshRingResyncForFocusJump(false, false, true, 2),
            "I17-P1: reuse ring sample");
-    Expect(UnfinishedSampleCooldownFrames(1) >= UnfinishedSampleCooldownFrames(3),
+    Expect(UnfinishedSampleCooldownFrames(1) >=
+               UnfinishedSampleCooldownFrames(3),
            "I17-P1: stable unfinished longer cadence");
     Expect(VbRawScanCadenceFrames(true, 4, 20, 50) >=
                VbRawScanCadenceFrames(true, 4, 5, 50),
            "I17-P1: VB stalled plateau throttles scan");
-    Expect(RimIngressFmScheduleFloor(true, 3, 2) >= 2,
-           "I17-P2: rim FM floor");
+    Expect(RimIngressFmScheduleFloor(true, 3, 2) >= 2, "I17-P2: rim FM floor");
     Expect(ShouldDeferRimRevisionBumpForPendingGpu(true, 3, true, true),
            "I17-P2: defer rim revision bump");
     Expect(ShouldConsumeTicketedVbStalledCruise(true, 12, 0, 30),
@@ -4040,8 +4289,8 @@ int main()
            "I18-F1: chain stall watch");
     Expect(EvaluateIngressDebt(debt_in, 3) >= IngressDebtLevel::ShedFar,
            "I18-F1: chain stall shed");
-    Expect(ShouldRateLimitWitnessRetargetUnderDebt(
-               IngressDebtLevel::ShedFar, 10, false),
+    Expect(ShouldRateLimitWitnessRetargetUnderDebt(IngressDebtLevel::ShedFar,
+                                                   10, false),
            "I18-F5: rate limit under debt");
     WitnessSwapGrace grace{{1, 2}, 2};
     Expect(IsWitnessSwapGraceActive(grace, {1, 2}), "I18-D1: grace active");
@@ -4049,8 +4298,8 @@ int main()
 
   // CheapRemesh C5 / prior-lit: keep live *lit* GPU; FullyDark plugs hide.
   {
-    using cutum::ShouldKeepLiveGpuOpaqueDespiteFullyDark;
     using cutum::RelightFifoTrimProtectHoriz;
+    using cutum::ShouldKeepLiveGpuOpaqueDespiteFullyDark;
     Expect(ShouldKeepLiveGpuOpaqueDespiteFullyDark(true, 0, true),
            "C5: underfeet+live lit → keep opaque");
     Expect(ShouldKeepLiveGpuOpaqueDespiteFullyDark(true, 3, true),
@@ -4113,8 +4362,7 @@ int main()
            "P7: unknown unit + ready>=2 lifts Drain");
     Expect(ClampCruiseDrainToReadyCheap(1, 3, 6.5) == 1,
            "P2: fat unit does not lift budget");
-    Expect(ClampCruiseDrainToReadyCheap(1, 1, 2.0) == 1,
-           "P2: ready<2 no lift");
+    Expect(ClampCruiseDrainToReadyCheap(1, 1, 2.0) == 1, "P2: ready<2 no lift");
     Expect(EarnedRelightApplyCap(20, 8.0, 0.0, 2.0, true, 0, 2.0, 0.1, 3, 70,
                                  96, 55) >= 3,
            "P2: earned >= min(ready,4) when cheap");
@@ -4139,8 +4387,9 @@ int main()
     using cutum::ShouldBumpDirtyHeadForVisualHole;
     Expect(ShouldBumpDirtyHeadForVisualHole(true, true, true, 5, true, true),
            "P6: consume FullyDark dirty bumps when light rev ahead");
-    Expect(!ShouldBumpDirtyHeadForVisualHole(true, true, true, 5, true, false),
-           "A21: equal-rev FullyDark (!light_rev_ahead) does not bump at helper");
+    Expect(
+        !ShouldBumpDirtyHeadForVisualHole(true, true, true, 5, true, false),
+        "A21: equal-rev FullyDark (!light_rev_ahead) does not bump at helper");
     Expect(ShouldBumpDirtyHeadForVisualHole(true, false, false, 9, true, false),
            "P6: consume missing mesh bumps even far");
     Expect(!ShouldBumpDirtyHeadForVisualHole(true, false, true, 2, true),
@@ -4181,8 +4430,8 @@ int main()
 
   // CheapRemesh C3: PrimaryLightUnchanged
   {
-    using cutum::PrimaryLightUnchanged;
     using cutum::CHUNK_VOLUME;
+    using cutum::PrimaryLightUnchanged;
     std::array<uint8_t, CHUNK_VOLUME> a{};
     std::array<uint8_t, CHUNK_VOLUME> b{};
     a.fill(0);
@@ -4256,12 +4505,12 @@ int main()
   {
     using cutum::ApplyUnderfeetReservationFloors;
     using cutum::ComputeStreamSpeedClampScale;
-    using cutum::EvaluateUnderfeetReservation;
-    using cutum::IsInputFirstSlaBroken;
-    using cutum::IsInputFirstPlayerSlaBroken;
-    using cutum::NearUnderfeetGpuApplyFloor;
     using cutum::EvaluateIdleMeshDrainCap;
+    using cutum::EvaluateUnderfeetReservation;
     using cutum::IdleMeshDrainCapInput;
+    using cutum::IsInputFirstPlayerSlaBroken;
+    using cutum::IsInputFirstSlaBroken;
+    using cutum::NearUnderfeetGpuApplyFloor;
     using cutum::StreamSpeedClampInput;
     Expect(!IsInputFirstSlaBroken(100.0, 10.0),
            "input-first: wall/phys under SLA");
@@ -4269,8 +4518,7 @@ int main()
            "input-first: player block under SLA");
     Expect(IsInputFirstPlayerSlaBroken(100.0, 20.0),
            "input-first: player block over SLA");
-    Expect(IsInputFirstSlaBroken(140.0, 10.0),
-           "input-first: wall over SLA");
+    Expect(IsInputFirstSlaBroken(140.0, 10.0), "input-first: wall over SLA");
     Expect(IsInputFirstSlaBroken(100.0, 20.0),
            "input-first: do_movement over SLA");
     const auto idle = EvaluateUnderfeetReservation(false, false, 0);
@@ -4366,12 +4614,12 @@ int main()
            "cull: valid far AABB after teleport does not fail-open");
     Expect(!ShouldFailOpenGpuCompactCull(12, 551, true),
            "cull: some on keeps compact");
+    using cutum::OpaqueCullVbEdgeBlocks;
+    using cutum::ShouldReuseOpaqueCullCompact;
+    using cutum::ShouldSkipOpaqueCullHalfRate;
     using cutum::ShouldSkipOpaqueCullLightCruise;
     using cutum::ShouldSkipOpaqueCullStable;
-    using cutum::ShouldSkipOpaqueCullHalfRate;
-    using cutum::ShouldReuseOpaqueCullCompact;
     using cutum::ShouldThrottleFailOpenGpuCompact;
-    using cutum::OpaqueCullVbEdgeBlocks;
     Expect(OpaqueCullVbEdgeBlocks(68, 68, 10, 10, 3, 3, true) == false,
            "Phase5.7R4: rim VB plateau is not vb_edge");
     Expect(OpaqueCullVbEdgeBlocks(68, 60, 10, 10, 3, 3, true),
@@ -4417,8 +4665,9 @@ int main()
     Expect(ShouldSkipOpaqueCullStable(true, cull_key, cull_key, true, true,
                                       true, false, 3),
            "5.7R3: stable skip OK under rim miss nh=3");
-    Expect(!ShouldSkipOpaqueCullHalfRate(true, true, true, true, false, false, 0),
-           "5.7R: legacy half-rate API stays false");
+    Expect(
+        !ShouldSkipOpaqueCullHalfRate(true, true, true, true, false, false, 0),
+        "5.7R: legacy half-rate API stays false");
     Expect(!ShouldSkipOpaqueCullLightCruise(true, cull_key, cull_key, true,
                                             true, 5.8f, false, false),
            "5.7R7: cruise spd~5.8 never light-cruise skips");
@@ -4442,8 +4691,9 @@ int main()
     Expect(!ShouldSkipOpaqueCullLightCruise(true, cull_key, cull_key, true,
                                             true, 5.8f, false, false),
            "5.7R7.2: cruise spd~5.8 never light-cruise skips (lock)");
-    Expect(!ShouldSkipOpaqueCullHalfRate(true, true, true, true, false, false, 0),
-           "5.7R7.2: half-rate stays false (lock)");
+    Expect(
+        !ShouldSkipOpaqueCullHalfRate(true, true, true, true, false, false, 0),
+        "5.7R7.2: half-rate stays false (lock)");
     Expect(ShouldReuseOpaqueCullCompact(true, cull_key, cull_key, true, true,
                                         false, false, 100, 100, 0),
            "5.7R2: compact reuse even frame");
@@ -4473,14 +4723,14 @@ int main()
            "audit M06: compact reuse invalidates on camera translation");
     using cutum::ShouldDeferOpaqueCompactCullForDeadline;
     using cutum::ShouldSkipTransparentFullResort;
-    Expect(ShouldDeferOpaqueCompactCullForDeadline(4.0, true, false, false, true,
-                                                   2),
+    Expect(ShouldDeferOpaqueCompactCullForDeadline(4.0, true, false, false,
+                                                   true, 2),
            "v4 hitch C: defer cull when leftover < cost-class");
     Expect(!ShouldDeferOpaqueCompactCullForDeadline(12.0, true, false, false,
                                                     true, 2),
            "v4 hitch C: run cull when leftover healthy");
-    Expect(!ShouldDeferOpaqueCompactCullForDeadline(1.0, true, true, false, true,
-                                                    0),
+    Expect(!ShouldDeferOpaqueCompactCullForDeadline(1.0, true, true, false,
+                                                    true, 0),
            "v4 hitch C: never defer underfeet miss");
     Expect(!ShouldDeferOpaqueCompactCullForDeadline(1.0, false, false, false,
                                                     true, 2),
@@ -4500,8 +4750,7 @@ int main()
     Expect(OpaqueCullCmdOnStable(100, 100), "5.7R3: cmd equal stable");
     Expect(OpaqueCullCmdOnStable(102, 100), "5.7R3: cmd +2% stable");
     Expect(!OpaqueCullCmdOnStable(103, 100), "5.7R3: cmd +3% unstable");
-    Expect(ShouldThrottleFailOpenGpuCompact(3),
-           "5.7.4: fail-open after N=3");
+    Expect(ShouldThrottleFailOpenGpuCompact(3), "5.7.4: fail-open after N=3");
     Expect(!ShouldThrottleFailOpenGpuCompact(2),
            "5.7.4: fail-open waits for N");
     StreamSpeedClampInput cin{};
@@ -4536,16 +4785,14 @@ int main()
            "underfeet: !draw_ok uses latched");
     Expect(UnderfeetColumnHasDrawable(false, false, false, true),
            "underfeet: opaque in pass");
-    Expect(
-        ReconcileUnderfeetBlockReason(
-            ColumnRenderableState::BlockReason::NotReadyState, true, true,
-            false) == ColumnRenderableState::BlockReason::None,
-        "underfeet: NotReadyState→None when drawable");
-    Expect(
-        ReconcileUnderfeetBlockReason(
-            ColumnRenderableState::BlockReason::NotReadyState, false, false,
-            true) == ColumnRenderableState::BlockReason::GpuInFlight,
-        "underfeet: pending gpu→GpuInFlight");
+    Expect(ReconcileUnderfeetBlockReason(
+               ColumnRenderableState::BlockReason::NotReadyState, true, true,
+               false) == ColumnRenderableState::BlockReason::None,
+           "underfeet: NotReadyState→None when drawable");
+    Expect(ReconcileUnderfeetBlockReason(
+               ColumnRenderableState::BlockReason::NotReadyState, false, false,
+               true) == ColumnRenderableState::BlockReason::GpuInFlight,
+           "underfeet: pending gpu→GpuInFlight");
   }
 
   {
@@ -4591,8 +4838,8 @@ int main()
     Expect(!IsProtectRingFocusMiss(1, 5, false), "mh>4 not protect");
     Expect(!IsProtectRingFocusMiss(0, 3, false), "no focus miss");
     Expect(SyncFocusRingRadiusUnderDebt(
-               9, static_cast<int>(IngressDebtLevel::ShedFar), false, 4,
-               false, false) == 2,
+               9, static_cast<int>(IngressDebtLevel::ShedFar), false, 4, false,
+               false) == 2,
            "ShedFar sync R<=2");
     Expect(SyncFocusRingRadiusUnderDebt(9, 0, true, 4, false, false) == 2,
            "phase_over sync R<=2");
@@ -4604,9 +4851,40 @@ int main()
            "calm keeps full sync R");
   }
 
-  if (gFails != 0)
   {
-    std::cerr << gFails << " failures\n";
+    using namespace cutum;
+    using Level = StreamingPressureLevel;
+    StreamingPressureInput in;
+    StreamingPressureState state;
+    in.pending_light = PendingLightPressure(49, 46, 80);
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red, "active backlog enters red");
+    in.pending_light = PendingLightPressure(49, 0, 80);
+    Expect(RawStreamingPressureLevel(in) == Level::Yellow,
+           "deferred-only backlog preserves background drain");
+    for (int i = 0; i < streaming_pressure::kLevelHoldFrames - 1; ++i)
+      AdvanceStreamingPressure(in, state);
+    in.frame_ms = 80;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red && state.deescalate_hold_frames == 1,
+           "isolated render hitch pauses recovery");
+    in.frame_ms = 20;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Yellow, "leave red after 45 quiet frames");
+    in.pending_light = PendingLightPressure(80, 0, 80);
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red, "global soft cap retains backpressure");
+    in.pending_light = 0;
+    AdvanceStreamingPressure(in, state);
+    in.stream_phase_ms = 61;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.deescalate_hold_frames == streaming_pressure::kLevelHoldFrames,
+           "streaming overrun restarts the full hold");
+  }
+
+  if (Expect.failures != 0)
+  {
+    std::cerr << Expect.failures << " failures\n";
     return EXIT_FAILURE;
   }
   std::cout << "miss_first_mesh_class_test: OK\n";

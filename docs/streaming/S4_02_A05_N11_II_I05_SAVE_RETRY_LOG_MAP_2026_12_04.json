@@ -1,0 +1,12 @@
+{
+  "schema":"s4.02.a05.n11-ii.i05.save-retry-log-map.v1",
+  "status":"REGISTERED_BEFORE_RECOVERABLE_LOG_FIX_NOT_ACCEPTED",
+  "historical_attempts":[
+    {"path":"build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r1/positive-focused-r1/outcome.json","finding":"Invalid one-credit decoded AIR expectation;corrected by preregistered pressure addendum,no production cap change."},
+    {"path":"build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r2/positive-focused-r1/outcome.json","finding":"Actual fixture-only light-file write failure reaches recovery ACK path but CubatariumLogError opens synchronous Windows MessageBoxW. Native pid22204 (verified exact Release image) was stopped;wrapper records terminal FAIL,not PASS. No global dialog suppression was installed."}
+  ],
+  "producer_queue_owner_install_consumer_map":"TrySaveForUnload/current resident stamp -> receipt256 -> RequestSave/reserved credits256 -> validated frame/light snapshots -> worker attempts atomic file commit -> actual failed LightReceipts ACK with same batch/folder/column -> Tick ColumnSaveCompletion consumes operation;last operation completes failed receipt,sets retryAfter=now+1s and clears batch/marker -> LogWorldColumnSave(always=true) -> CubatariumLogError -> synchronous Windows MessageBoxW blocks Tick. Resident data remains installed and authoritative throughout. Subsequent TrySave after default deadline reuses original coordinate and current stamp,then exact successful ACK permits unload. Save snapshots do not install new resident terrain.",
+  "finite_fix":"Only LogWorldColumnSave always-log branch uses existing diagnostic Info log so all existing details remain and recoverable paths do not call the player dialog adapter. Keep general CubatariumLogError/fatal handling unchanged. Fixture explicitly sets dialog suppression false before actual failure;no test-only dialog suppression can mask the result.",
+  "acceptance":"All original I05 W1-W6 and corrected two-wave pressure;actual failed ACK/default delay/no modal block/same-coordinate retry/new edit stamp and RAM preservation. Same6 positive Release routes plus genuine receipt-cap omission/exact restore;each timeout1200;full frozen source/archived binaries. Historical failures preserved and independently linked. Full S0-S6 and fatal disk-full/menu/transactional world move still mandatory at their existing gates.",
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3;serial root,no agents"
+}

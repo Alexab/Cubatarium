@@ -1,0 +1,50 @@
+{
+  "id": "gold_head",
+  "displayName": "Gold Helmet",
+  "types": [
+    "armor",
+    "head"
+  ],
+  "stack_max": 1,
+  "wear_end": "destroy",
+  "model": "models/items/gold_head/model.gltf",
+  "armor": {
+    "slots": [
+      "head"
+    ],
+    "armor_groups": {
+      "fleshy": 45
+    }
+  },
+  "visual": {
+    "wield_scale": 1.0,
+    "fit_axis": "longest",
+    "wield_euler_deg": [
+      -25,
+      0,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 3.6,
+    "size": [
+      0.36,
+      0.24,
+      0.38
+    ],
+    "hardness": 1
+  },
+  "use": {},
+  "throw_category": "equipment"
+}

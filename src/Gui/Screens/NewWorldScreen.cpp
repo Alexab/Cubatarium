@@ -1,22 +1,23 @@
 #include "Gui/Screens/NewWorldScreen.h"
-#include "Gui/Core/GuiMetrics.h"
+#include "App/StoredApplicationActions.h"
+#include "Game/WorldDifficulty.h"
+#include "Game/WorldGameMode.h"
 #include "Gui/Core/GuiContext.h"
+#include "Gui/Core/GuiMetrics.h"
+#include "Gui/Core/GuiOwnerAction.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Interfaces/IUGuiMenuHost.h"
 #include "Gui/Layout/GuiLayout.h"
 #include "Gui/Widgets/GuiButton.h"
+#include "Gui/Widgets/GuiCheckbox.h"
 #include "Gui/Widgets/GuiDialogFrame.h"
-#include "Gui/Widgets/GuiPanel.h"
-#include "Gui/Widgets/GuiScrollView.h"
-#include "Gui/Widgets/GuiTabBar.h"
-#include "Gui/Widgets/GuiWindow.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiListView.h"
+#include "Gui/Widgets/GuiPanel.h"
+#include "Gui/Widgets/GuiWindow.h"
+#include "Gui/Widgets/ResourcePackPickerForm.h"
 #include "Gui/Widgets/WorldGenSettingsForm.h"
 #include "Gui/Widgets/WorldViewSettingsForm.h"
-#include "Gui/Widgets/ResourcePackPickerForm.h"
-#include "Game/WorldDifficulty.h"
-#include "Game/WorldGameMode.h"
 #include <algorithm>
 #include <iostream>
 
@@ -40,8 +41,10 @@ GuiGridSpec BuildWorldGridSpec(const GuiMetrics &metrics, int width)
 std::pair<int, int> NewWorldWindowSize(const GuiTheme &theme, int viewportW,
                                        int viewportH)
 {
-  return {std::min(theme.DialogDefaultWidth, viewportW - theme.DialogMargin),
-          std::min(theme.DialogDefaultHeight, viewportH - theme.DialogMargin)};
+  return {std::min(theme.DialogDefaultWidth,
+                   std::max(1, viewportW - theme.DialogMargin)),
+          std::min(theme.DialogDefaultHeight,
+                   std::max(1, viewportH - theme.DialogMargin))};
 }
 
 } // namespace
@@ -49,6 +52,18 @@ std::pair<int, int> NewWorldWindowSize(const GuiTheme &theme, int viewportW,
 UNewWorldScreen::UNewWorldScreen(IUGuiMenuHost *host) : Host(host) {}
 
 UNewWorldScreen::~UNewWorldScreen() = default;
+
+void CreateWorldMenuAction::operator()() const
+{
+  NewWorldRequest request;
+  request.Settings = settings;
+  request.Selection = packs;
+  request.View = view;
+  request.GameMode = gameMode;
+  request.Difficulty = difficulty;
+  request.AllowCheats = allowCheats;
+  owner->CreateNewWorld(request);
+}
 
 void UNewWorldScreen::OnCreate()
 {
@@ -60,40 +75,40 @@ void UNewWorldScreen::OnCreate()
   const WorldViewSettings view =
       ViewForm ? ViewForm->ReadSettings() : WorldViewSettings{};
   const WorldGameMode gameMode = ReadSelectedGameMode();
-  const WorldDifficulty difficulty = ReadSelectedDifficulty();
+  // Creative worlds always use Peaceful difficulty so hidden Hardcore/Normal
+  // selections from Survival cannot leak into Creative (audit S-7).
+  const WorldDifficulty difficulty = gameMode == WorldGameMode::Creative
+                                         ? WorldDifficulty::Peaceful
+                                         : ReadSelectedDifficulty();
+  const bool allowCheats =
+      gameMode == WorldGameMode::Creative
+          ? true
+          : (AllowCheatsCheckbox && AllowCheatsCheckbox->IsChecked());
   ResourcePackSelection packs =
       PackForm ? PackForm->ReadSelection() : ResourcePackSelection{};
   if (!PackForm && packs.Primary.empty())
   {
     packs = Host->GetDefaultResourcePackSelection();
   }
-  if (packs.Primary.empty())
+  if (packs.Primary.empty() || (PackForm && !PackForm->HasValidSelection()))
   {
-    // Keep the dialog open but make the failure visible in logs/console.
-    std::cerr << "NewWorld: Create ignored — no primary resource pack "
-                 "selected."
+    SyncPackValidationState();
+    if (DialogFrame)
+    {
+      DialogFrame->SetActivePage(2);
+    }
+    std::cerr << "NewWorld: Create ignored — resource-pack selection is "
+                 "invalid."
               << std::endl;
     return;
   }
-  if (PackForm && !PackForm->HasValidSelection())
-  {
-    std::cerr << "NewWorld: Create ignored — resource-pack selection has "
-                 "missing dependencies or conflicts."
-              << std::endl;
-    return;
-  }
-  // The picker derives its owner from the first checked primary pack. Keep
-  // this guard for hosts without a picker and any future alternate entry path.
   if (std::find(packs.Primary.begin(), packs.Primary.end(),
                 packs.WorldgenOwner) == packs.Primary.end())
   {
     packs.WorldgenOwner = packs.Primary.front();
   }
-  auto create = [this, settings, packs, view, gameMode, difficulty]()
-  {
-    Host->CreateNewWorldWithSettings(settings, packs, view, gameMode,
-                                     difficulty);
-  };
+  auto create = CreateWorldMenuAction{Host,       settings, packs,      view,
+                                      gameMode,   difficulty, allowCheats};
   Host->SaveIfNeededAndProceed(create);
 }
 
@@ -141,6 +156,7 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   }
 
   const GuiTheme &theme = ctx.GetTheme();
+  const UiLanguage lang = ctx.GetLanguage();
   const ProceduralSettings procSnap =
       Host ? Host->LoadProceduralTemplate() : ProceduralSettings{};
 
@@ -148,115 +164,158 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   backdrop->SetBounds({0, 0, ViewportW, ViewportH});
 
   const auto [winW, winH] = NewWorldWindowSize(theme, ViewportW, ViewportH);
-  auto window = std::make_unique<UGuiWindow>(&theme, "New World");
+  auto window = std::make_unique<UGuiWindow>(&theme, Tr("New World"));
   Window = window.get();
   window->SetBounds(
       {(ViewportW - winW) / 2, (ViewportH - winH) / 2, winW, winH});
 
   auto frame = std::make_unique<UGuiDialogFrame>(&theme);
   DialogFrame = frame.get();
+  frame->SetScrollbarMode(GuiScrollbarMode::Auto);
+  frame->CreateTabBar({Tr("Basic"), Tr("Worldgen"), Tr("View & Packs")},
+                      GuiOwnerAction{this, +[](UNewWorldScreen *self, int tab)
+                                           { self->OnTabSwitched(tab); }});
 
-  auto scroll = std::make_unique<UGuiScrollView>(&theme);
-  scroll->SetScrollbarMode(GuiScrollbarMode::Auto);
-  BodyScroll = scroll.get();
-  scroll->SetAfterScrollLayout(
-      [this](UGuiScrollView &sv) { LayoutWorldPageInScroll(sv); });
+  // ---- Page 0: Basic / General -----------------------------------------
+  UGuiPanel &general = frame->AddScrollPage();
+  GeneralPage = &general;
 
-  auto body = std::make_unique<UGuiPanel>(&theme);
-  body->SetDrawBackground(false);
-  WorldPage = body.get();
-
-  // Basic / Advanced switch at the very top of the window.
-  auto tabs = std::make_unique<UGuiTabBar>(&theme);
-  MainTabs = tabs.get();
-  tabs->SetTabs({"Basic", "Advanced"});
-  tabs->SetActiveTab(ActiveTab);
-  tabs->SetOnTabChanged([this](int tab) { SetActiveTab(tab); });
-  body->AddChild(std::move(tabs));
-
-  auto viewSection = std::make_unique<UGuiLabel>(&theme, "View:");
-  ViewSectionLabel = viewSection.get();
-  body->AddChild(std::move(viewSection));
-  auto viewPanel = std::make_unique<UGuiPanel>(&theme);
-  viewPanel->SetDrawBackground(false);
-  ViewPanel = viewPanel.get();
-  ViewForm = std::make_unique<UWorldViewSettingsForm>(&theme);
-  ViewForm->SetSettings(WorldViewSettings{});
-  ViewForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
-  ViewForm->BuildInto(*viewPanel);
-  body->AddChild(std::move(viewPanel));
-
-  auto modeSection = std::make_unique<UGuiLabel>(&theme, "Game mode:");
+  auto modeSection = std::make_unique<UGuiLabel>(&theme, Tr("Game mode:"));
   GameModeSectionLabel = modeSection.get();
-  body->AddChild(std::move(modeSection));
+  general.AddChild(std::move(modeSection));
+
   auto modeList = std::make_unique<UGuiListView>(&theme);
   GameModeList = modeList.get();
-  GameModeList->SetItems({"Creative", "Survival"});
+  GameModeList->SetItems({Tr("Creative"), Tr("Survival")});
   GameModeList->SetSelectedIndex(0);
   GameModeList->SetVisibleRowCount(2);
-  body->AddChild(std::move(modeList));
+  GameModeList->SetOnSelectionChanged(
+      GuiOwnerAction{this, +[](UNewWorldScreen *self, int index)
+                           { self->OnGameModeChanged(index); }});
+  general.AddChild(std::move(modeList));
 
   auto modeDesc = std::make_unique<UGuiLabel>(
-      &theme, "Unlimited blocks, fly, no vitals drain.\n"
-              "Build freely from the creative palette.");
+      &theme, Tr("Unlimited blocks, fly, no vitals drain.\nBuild freely from "
+                 "the creative palette."));
   modeDesc->SetUseSecondaryColor(true);
   GameModeDescLabel = modeDesc.get();
-  body->AddChild(std::move(modeDesc));
+  general.AddChild(std::move(modeDesc));
 
-  auto difficultySection = std::make_unique<UGuiLabel>(&theme, "Difficulty:");
+  auto difficultySection =
+      std::make_unique<UGuiLabel>(&theme, Tr("Difficulty:"));
   DifficultySectionLabel = difficultySection.get();
-  body->AddChild(std::move(difficultySection));
+  difficultySection->SetVisible(false);
+  general.AddChild(std::move(difficultySection));
+
   auto difficultyList = std::make_unique<UGuiListView>(&theme);
   DifficultyList = difficultyList.get();
   DifficultyList->SetItems(
-      {"Peaceful", "Easy", "Normal", "Hard", "Hardcore"});
+      {Tr("Peaceful"), Tr("Easy"), Tr("Normal"), Tr("Hard"), Tr("Hardcore")});
   DifficultyList->SetSelectedIndex(2);
   DifficultyList->SetVisibleRowCount(5);
-  body->AddChild(std::move(difficultyList));
+  DifficultyList->SetVisible(false);
+  general.AddChild(std::move(difficultyList));
 
-  WorldForm = std::make_unique<UWorldGenSettingsForm>(&theme);
+  auto allowCheats =
+      std::make_unique<UGuiCheckbox>(&theme, Tr("Allow commands (cheats)"));
+  allowCheats->SetChecked(false);
+  allowCheats->SetVisible(false);
+  AllowCheatsCheckbox = allowCheats.get();
+  general.AddChild(std::move(allowCheats));
+
+  // ---- Page 1: Worldgen customization ----------------------------------
+  UGuiPanel &worldgen = frame->AddScrollPage();
+  WorldgenPage = &worldgen;
+
+  WorldForm = std::make_unique<UWorldGenSettingsForm>(&theme, lang);
   WorldForm->SetSettings(procSnap);
   WorldForm->SetForNewWorldDefaults();
-  WorldForm->UseExternalTabs();
-  WorldForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
-  WorldForm->BuildInto(*body);
-  WorldForm->SetActiveTab(ActiveTab);
+  WorldForm->SetOnLayoutChanged(GuiOwnerAction{
+      this, +[](UNewWorldScreen *self) { self->RequestBodyRelayout(); }});
+  WorldForm->BuildSplitInto(general, worldgen);
 
-  auto packSection = std::make_unique<UGuiLabel>(&theme, "Resource packs:");
+  auto packError = std::make_unique<UGuiLabel>(
+      &theme, Tr("Fix resource pack selection on View & Packs tab."));
+  packError->SetVisible(false);
+  PackErrorLabel = packError.get();
+  general.AddChild(std::move(packError));
+
+  // ---- Page 2: View & Resource packs -----------------------------------
+  UGuiPanel &viewPacks = frame->AddScrollPage();
+  ViewPacksPage = &viewPacks;
+
+  auto viewSection = std::make_unique<UGuiLabel>(&theme, Tr("View:"));
+  ViewSectionLabel = viewSection.get();
+  viewPacks.AddChild(std::move(viewSection));
+
+  auto viewPanel = std::make_unique<UGuiPanel>(&theme);
+  viewPanel->SetDrawBackground(false);
+  ViewPanel = viewPanel.get();
+  ViewForm = std::make_unique<UWorldViewSettingsForm>(&theme, lang);
+  ViewForm->SetSettings(WorldViewSettings{});
+  ViewForm->SetOnLayoutChanged(GuiOwnerAction{
+      this, +[](UNewWorldScreen *self) { self->RequestBodyRelayout(); }});
+  ViewForm->BuildInto(*viewPanel);
+  viewPacks.AddChild(std::move(viewPanel));
+
+  auto packSection = std::make_unique<UGuiLabel>(&theme, Tr("Resource packs:"));
   PackSectionLabel = packSection.get();
-  body->AddChild(std::move(packSection));
+  viewPacks.AddChild(std::move(packSection));
+
   auto packPanel = std::make_unique<UGuiPanel>(&theme);
   packPanel->SetDrawBackground(false);
   PackPanel = packPanel.get();
-  PackForm = std::make_unique<UResourcePackPickerForm>(&theme);
+  PackForm = std::make_unique<UResourcePackPickerForm>(&theme, lang);
   PackForm->SetPacks(Host ? Host->ListInstalledResourcePacks()
                           : std::vector<InstalledPackInfo>{});
   PackForm->SetSelection(Host ? Host->GetDefaultResourcePackSelection()
                               : ResourcePackSelection{});
-  PackForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
+  PackForm->SetOnLayoutChanged(GuiOwnerAction{
+      this, +[](UNewWorldScreen *self) { self->RequestBodyRelayout(); }});
   PackForm->BuildInto(*packPanel);
-  body->AddChild(std::move(packPanel));
-  ApplyTabVisibility();
+  viewPacks.AddChild(std::move(packPanel));
 
-  scroll->Content().AddChild(std::move(body));
-  frame->SetFixedBody(std::move(scroll));
+  frame->SetScrollPageLayout(
+      0,
+      GuiOwnerQuery{this, +[](UNewWorldScreen *self, const GuiRect &area)
+                          { return self->MeasureGeneralPageHeight(area); }},
+      GuiOwnerAction{this, +[](UNewWorldScreen *self, const GuiRect &area)
+                           { self->LayoutGeneralPage(area); }});
+  frame->SetScrollPageLayout(
+      1,
+      GuiOwnerQuery{this, +[](UNewWorldScreen *self, const GuiRect &area)
+                          { return self->MeasureWorldgenPageHeight(area); }},
+      GuiOwnerAction{this, +[](UNewWorldScreen *self, const GuiRect &area)
+                           { self->LayoutWorldgenPage(area); }});
+  frame->SetScrollPageLayout(
+      2,
+      GuiOwnerQuery{this, +[](UNewWorldScreen *self, const GuiRect &area)
+                          { return self->MeasureViewPacksPageHeight(area); }},
+      GuiOwnerAction{this, +[](UNewWorldScreen *self, const GuiRect &area)
+                           { self->LayoutViewPacksPage(area); }});
 
-  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Create"))
-      .SetOnClick([this]() { OnCreate(); });
-  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Cancel"))
-      .SetOnClick(
-          [this]()
-          {
-            if (Host)
-            {
-              Host->ReturnToMainMenu();
-            }
-          });
+  auto createBtn = std::make_unique<UGuiButton>(&theme, Tr("Create"));
+  CreateBtn = createBtn.get();
+  createBtn->SetOnClick(
+      GuiOwnerAction{this, +[](UNewWorldScreen *self) { self->OnCreate(); }});
+  frame->AddFooterButton(std::move(createBtn));
+
+  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, Tr("Cancel")))
+      .SetOnClick(GuiOwnerAction{this, +[](UNewWorldScreen *self)
+                                       {
+                                         if (self->Host)
+                                         {
+                                           self->Host->ReturnToMainMenu();
+                                         }
+                                       }});
 
   window->AddChild(std::move(frame));
   backdrop->AddChild(std::move(window));
   Root = std::move(backdrop);
+
+  SyncPackValidationState();
   Relayout();
+  DialogFrame->SetActivePage(0);
 }
 
 void UNewWorldScreen::OnViewportChanged(int width, int height)
@@ -271,79 +330,74 @@ void UNewWorldScreen::OnViewportChanged(int width, int height)
   Relayout();
 }
 
+void UNewWorldScreen::RelayoutOnMetricsChange()
+{
+  UGuiScreenBase::RelayoutOnMetricsChange();
+  Relayout();
+}
+
 void UNewWorldScreen::Update(double /*dt*/)
 {
-  if (NeedsBodyRelayout && BodyScroll)
+  if (NeedsBodyRelayout && DialogFrame)
   {
     NeedsBodyRelayout = false;
-    BodyScroll->LayoutContent(0, 0);
-  }
-  const bool survival = ReadSelectedGameMode() == WorldGameMode::Survival;
-  if (GameModeDescLabel)
-  {
-    GameModeDescLabel->SetText(
-        survival ? "Gather resources, craft, manage hunger and health.\n"
-                   "Blocks and items are limited — dig and loot to survive."
-                 : "Unlimited blocks, fly, no vitals drain.\n"
-                   "Build freely from the creative palette.");
-  }
-  ApplyTabVisibility();
-  if (survival != DifficultyVisibleCached)
-  {
-    DifficultyVisibleCached = survival;
-    if (BodyScroll)
-    {
-      BodyScroll->LayoutContent(0, 0);
-    }
+    SyncPackValidationState();
+    DialogFrame->RelayoutActivePage();
   }
 }
 
 void UNewWorldScreen::RequestBodyRelayout()
 {
   NeedsBodyRelayout = true;
+  SyncPackValidationState();
 }
 
-void UNewWorldScreen::SetActiveTab(int tab)
+void UNewWorldScreen::OnTabSwitched(int /*tab*/)
 {
-  ActiveTab = tab == 0 ? 0 : 1;
-  if (MainTabs)
+  if (Context)
   {
-    MainTabs->SetActiveTab(ActiveTab);
+    Context->ClearFocusIfHidden();
   }
-  if (WorldForm)
+}
+
+void UNewWorldScreen::OnGameModeChanged(int /*index*/)
+{
+  const bool survival = ReadSelectedGameMode() == WorldGameMode::Survival;
+  if (GameModeDescLabel)
   {
-    WorldForm->SetActiveTab(ActiveTab);
+    GameModeDescLabel->SetText(
+        survival ? Tr("Gather resources, craft, manage hunger and "
+                      "health.\nBlocks and items are limited - dig and loot "
+                      "to survive.")
+                 : Tr("Unlimited blocks, fly, no vitals drain.\nBuild freely "
+                      "from the creative palette."));
   }
-  ApplyTabVisibility();
-  if (BodyScroll)
+  if (DifficultySectionLabel)
   {
-    BodyScroll->SetScrollY(0);
+    DifficultySectionLabel->SetVisible(survival);
+  }
+  if (DifficultyList)
+  {
+    DifficultyList->SetVisible(survival);
+  }
+  if (AllowCheatsCheckbox)
+  {
+    AllowCheatsCheckbox->SetVisible(survival);
   }
   RequestBodyRelayout();
 }
 
-// Basic: game mode, seed, the three sliders and the five checkboxes.
-// Advanced: everything else (view, difficulty, generator, packs, ...).
-void UNewWorldScreen::ApplyTabVisibility()
+void UNewWorldScreen::SyncPackValidationState()
 {
-  const bool basic = ActiveTab == 0;
-  const bool survival = ReadSelectedGameMode() == WorldGameMode::Survival;
-  const auto show = [](UGuiWidget *w, bool v)
+  const bool valid = !PackForm || PackForm->HasValidSelection();
+  if (CreateBtn)
   {
-    if (w)
-    {
-      w->SetVisible(v);
-    }
-  };
-  show(GameModeSectionLabel, basic);
-  show(GameModeList, basic);
-  show(GameModeDescLabel, basic);
-  show(ViewSectionLabel, !basic);
-  show(ViewPanel, !basic);
-  show(DifficultySectionLabel, !basic && survival);
-  show(DifficultyList, !basic && survival);
-  show(PackSectionLabel, !basic);
-  show(PackPanel, !basic);
+    CreateBtn->SetEnabled(valid);
+  }
+  if (PackErrorLabel)
+  {
+    PackErrorLabel->SetVisible(!valid);
+  }
 }
 
 void UNewWorldScreen::Relayout()
@@ -357,106 +411,205 @@ void UNewWorldScreen::Relayout()
   {
     return;
   }
+  if (Root)
+  {
+    Root->SetBounds({0, 0, ViewportW, ViewportH});
+  }
   const auto [winW, winH] = NewWorldWindowSize(*theme, ViewportW, ViewportH);
   Window->SetBounds(
       {(ViewportW - winW) / 2, (ViewportH - winH) / 2, winW, winH});
   DialogFrame->SetBounds(Window->GetClientArea());
   DialogFrame->LayoutFrame();
-  if (BodyScroll)
-  {
-    BodyScroll->SetScrollY(0);
-    BodyScroll->LayoutContent(0, 0);
-  }
 }
 
-int UNewWorldScreen::MeasureWorldPageContentHeight(int width) const
+int UNewWorldScreen::MeasureGeneralPageHeight(const GuiRect &area) const
 {
-  if (width <= 0)
+  if (area.W <= 0)
   {
     return 0;
   }
-  const GuiRect area{0, 0, width, 100000};
-  const GuiGridSpec spec = BuildWorldGridSpec(GetMetrics(), width);
   const GuiTheme *theme = GetMetrics().Theme;
-  const int section_gap = Scaled(12);
-  const int label_h = theme ? theme->TabBarHeight : 28;
-  const bool basic = ActiveTab == 0;
+  const int gap = Scaled(8);
+  const int labelH = theme ? theme->FontSizeBody + theme->Padding : 28;
+  const GuiGridSpec spec = BuildWorldGridSpec(GetMetrics(), area.W);
   int height = 0;
-  if (MainTabs)
+
+  if (GameModeList)
   {
-    height += label_h + section_gap;
-  }
-  if (basic && GameModeList && theme)
-  {
-    height += label_h + GameModeList->GetPreferredHeight() + section_gap;
-    if (GameModeDescLabel)
+    if (spec.columns > 1)
     {
-      height += GameModeDescLabel->GetPreferredHeight() + section_gap;
+      height += std::max(labelH, GameModeList->GetPreferredHeight()) + gap;
+    }
+    else
+    {
+      height += labelH + GameModeList->GetPreferredHeight() + gap;
     }
   }
-  if (!basic && ViewForm && theme)
+  if (GameModeDescLabel)
   {
-    height += label_h + ViewForm->MeasureHeight(area) + section_gap;
+    height += GameModeDescLabel->GetPreferredHeight() + gap;
   }
-  if (!basic && DifficultyList && theme &&
-      ReadSelectedGameMode() == WorldGameMode::Survival)
+  if (DifficultyList && DifficultyList->IsVisible())
   {
-    height += label_h + DifficultyList->GetPreferredHeight() + section_gap;
+    if (spec.columns > 1)
+    {
+      height += std::max(labelH, DifficultyList->GetPreferredHeight()) + gap;
+    }
+    else
+    {
+      height += labelH + DifficultyList->GetPreferredHeight() + gap;
+    }
+  }
+  if (AllowCheatsCheckbox && AllowCheatsCheckbox->IsVisible())
+  {
+    height += AllowCheatsCheckbox->GetPreferredHeight() + gap;
   }
   if (WorldForm)
   {
-    height += WorldForm->MeasureGridHeight(area, spec);
+    height += WorldForm->MeasureBasicGridHeight(area, spec);
   }
-  if (!basic && PackForm && theme)
+  if (PackErrorLabel && PackErrorLabel->IsVisible())
   {
-    height += section_gap + label_h + PackForm->MeasureHeight(area);
+    height += gap + PackErrorLabel->GetPreferredHeight();
   }
   return height;
 }
 
-void UNewWorldScreen::LayoutWorldPageInScroll(UGuiScrollView &scroll) const
-{
-  if (!WorldPage)
-  {
-    return;
-  }
-  const GuiRect vp = scroll.GetBounds();
-  const int scrollY = scroll.GetScrollY();
-  const GuiTheme *theme = GetMetrics().Theme;
-  const int content_pad = theme ? theme->ContentPad : 8;
-  const GuiRect layoutArea{vp.X + content_pad, vp.Y + content_pad - scrollY,
-                           std::max(0, vp.W - 2 * content_pad),
-                           std::max(0, vp.H - 2 * content_pad)};
-  const int contentH = MeasureWorldPageContentHeight(layoutArea.W);
-  const int pageH = std::max(vp.H, contentH + 2 * content_pad);
-  WorldPage->SetBounds({vp.X, vp.Y - scrollY, vp.W, pageH});
-  LayoutWorldPage(layoutArea);
-}
-
-void UNewWorldScreen::LayoutWorldPage(const GuiRect &area) const
+void UNewWorldScreen::LayoutGeneralPage(const GuiRect &area) const
 {
   if (area.W <= 0)
   {
     return;
   }
   const GuiTheme *theme = GetMetrics().Theme;
-  const int section_gap = Scaled(12);
-  const int label_h = theme ? theme->TabBarHeight : 28;
-  const bool basic = ActiveTab == 0;
+  const int gap = Scaled(8);
+  const int labelH = theme ? theme->FontSizeBody + theme->Padding : 28;
+  const GuiGridSpec spec = BuildWorldGridSpec(GetMetrics(), area.W);
   int y = area.Y;
 
-  if (MainTabs)
+  auto placeRow = [&](UGuiLabel *label, UGuiWidget *control, int ctrlH)
   {
-    MainTabs->SetBounds({area.X, y, area.W, label_h});
-    y += label_h + section_gap;
-  }
+    if (spec.columns > 1)
+    {
+      const int colW = std::max(1, (area.W - spec.hGap) / 2);
+      const int rowH = std::max(labelH, ctrlH);
+      if (label)
+      {
+        label->SetBounds({area.X, y, colW, labelH});
+      }
+      if (control)
+      {
+        control->SetBounds({area.X + colW + spec.hGap, y, colW, ctrlH});
+      }
+      y += rowH + gap;
+    }
+    else
+    {
+      if (label)
+      {
+        label->SetBounds({area.X, y, area.W, labelH});
+        y += labelH;
+      }
+      if (control)
+      {
+        control->SetBounds({area.X, y, area.W, ctrlH});
+        y += ctrlH + gap;
+      }
+    }
+  };
 
-  if (!basic && ViewForm)
+  if (GameModeList)
+  {
+    placeRow(GameModeSectionLabel, GameModeList,
+             GameModeList->GetPreferredHeight());
+  }
+  if (GameModeDescLabel)
+  {
+    const int descH = GameModeDescLabel->GetPreferredHeight();
+    GameModeDescLabel->SetBounds({area.X, y, area.W, descH});
+    y += descH + gap;
+  }
+  if (DifficultyList && DifficultyList->IsVisible())
+  {
+    placeRow(DifficultySectionLabel, DifficultyList,
+             DifficultyList->GetPreferredHeight());
+  }
+  if (AllowCheatsCheckbox && AllowCheatsCheckbox->IsVisible())
+  {
+    const int boxH = AllowCheatsCheckbox->GetPreferredHeight();
+    AllowCheatsCheckbox->SetBounds({area.X, y, area.W, boxH});
+    y += boxH + gap;
+  }
+  if (WorldForm)
+  {
+    const int gridH = WorldForm->MeasureBasicGridHeight(area, spec);
+    WorldForm->LayoutBasicGrid({area.X, y, area.W, gridH}, spec);
+    y += gridH;
+  }
+  if (PackErrorLabel && PackErrorLabel->IsVisible())
+  {
+    y += gap;
+    const int errH = PackErrorLabel->GetPreferredHeight();
+    PackErrorLabel->SetBounds({area.X, y, area.W, errH});
+  }
+}
+
+int UNewWorldScreen::MeasureWorldgenPageHeight(const GuiRect &area) const
+{
+  if (!WorldForm || area.W <= 0)
+  {
+    return 0;
+  }
+  return WorldForm->MeasureAdvancedGridHeight(
+      area, BuildWorldGridSpec(GetMetrics(), area.W));
+}
+
+void UNewWorldScreen::LayoutWorldgenPage(const GuiRect &area) const
+{
+  if (!WorldForm || area.W <= 0)
+  {
+    return;
+  }
+  WorldForm->LayoutAdvancedGrid(area, BuildWorldGridSpec(GetMetrics(), area.W));
+}
+
+int UNewWorldScreen::MeasureViewPacksPageHeight(const GuiRect &area) const
+{
+  if (area.W <= 0)
+  {
+    return 0;
+  }
+  const GuiTheme *theme = GetMetrics().Theme;
+  const int gap = Scaled(12);
+  const int labelH = theme ? theme->TabBarHeight : 28;
+  int height = 0;
+  if (ViewForm)
+  {
+    height += labelH + ViewForm->MeasureHeight(area) + gap;
+  }
+  if (PackForm)
+  {
+    height += labelH + PackForm->MeasureHeight(area);
+  }
+  return height;
+}
+
+void UNewWorldScreen::LayoutViewPacksPage(const GuiRect &area) const
+{
+  if (area.W <= 0)
+  {
+    return;
+  }
+  const GuiTheme *theme = GetMetrics().Theme;
+  const int gap = Scaled(12);
+  const int labelH = theme ? theme->TabBarHeight : 28;
+  int y = area.Y;
+  if (ViewForm)
   {
     if (ViewSectionLabel)
     {
-      ViewSectionLabel->SetBounds({area.X, y, area.W, label_h});
-      y += label_h;
+      ViewSectionLabel->SetBounds({area.X, y, area.W, labelH});
+      y += labelH;
     }
     const int viewH = ViewForm->MeasureHeight(area);
     if (ViewPanel)
@@ -464,63 +617,22 @@ void UNewWorldScreen::LayoutWorldPage(const GuiRect &area) const
       ViewPanel->SetBounds({area.X, y, area.W, viewH});
     }
     ViewForm->Layout({area.X, y, area.W, viewH});
-    y += viewH + section_gap;
+    y += viewH + gap;
   }
-
-  if (basic && GameModeList)
+  if (PackForm)
   {
-    if (GameModeSectionLabel)
+    if (PackSectionLabel)
     {
-      GameModeSectionLabel->SetBounds({area.X, y, area.W, label_h});
-      y += label_h;
+      PackSectionLabel->SetBounds({area.X, y, area.W, labelH});
+      y += labelH;
     }
-    const int modeH = GameModeList->GetPreferredHeight();
-    GameModeList->SetBounds({area.X, y, area.W, modeH});
-    y += modeH + section_gap;
-  }
-
-  if (basic && GameModeDescLabel)
-  {
-    const int descH = GameModeDescLabel->GetPreferredHeight();
-    GameModeDescLabel->SetBounds({area.X, y, area.W, descH});
-    y += descH + section_gap;
-  }
-
-  if (!basic && DifficultyList && ReadSelectedGameMode() == WorldGameMode::Survival)
-  {
-    if (DifficultySectionLabel)
+    const int packH = PackForm->MeasureHeight(area);
+    if (PackPanel)
     {
-      DifficultySectionLabel->SetBounds({area.X, y, area.W, label_h});
-      y += label_h;
+      PackPanel->SetBounds({area.X, y, area.W, packH});
     }
-    const int difficultyH = DifficultyList->GetPreferredHeight();
-    DifficultyList->SetBounds({area.X, y, area.W, difficultyH});
-    y += difficultyH + section_gap;
+    PackForm->Layout({area.X, y, area.W, packH});
   }
-
-  if (WorldForm)
-  {
-    const GuiGridSpec spec = BuildWorldGridSpec(GetMetrics(), area.W);
-    const int gridH = WorldForm->MeasureGridHeight(area, spec);
-    WorldForm->LayoutGrid({area.X, y, area.W, gridH}, spec);
-    y += gridH + section_gap;
-  }
-
-  if (basic || !PackForm)
-  {
-    return;
-  }
-  if (PackSectionLabel)
-  {
-    PackSectionLabel->SetBounds({area.X, y, area.W, label_h});
-    y += label_h;
-  }
-  const int packH = PackForm->MeasureHeight(area);
-  if (PackPanel)
-  {
-    PackPanel->SetBounds({area.X, y, area.W, packH});
-  }
-  PackForm->Layout({area.X, y, area.W, packH});
 }
 
 } // namespace cutum

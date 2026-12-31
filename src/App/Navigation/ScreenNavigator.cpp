@@ -1,8 +1,16 @@
 #include "App/Navigation/ScreenNavigator.h"
 
-#include "App/Application.h"
+#include "App/IUApplicationState.h"
+#include "App/OverlayManager.h"
 #include "App/Platform/CursorCapture.h"
 #include "App/Settings/AppState.h"
+#include "Audio/AudioApi.h"
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include "Game/GameSession.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Screens/LoadWorldScreen.h"
@@ -31,9 +39,16 @@ UWindowManager *GetWindowManager(GLFWwindow *window)
 }
 #endif
 
+void PostUiOpenAudio()
+{
+  UAudioEvent audio;
+  audio.Kind = AudioEventKind::UiOpen;
+  UAudioApi::Post(audio);
+}
+
 } // namespace
 
-UScreenNavigator::UScreenNavigator(UApplication *application)
+UScreenNavigator::UScreenNavigator(IUApplicationState *application)
     : Application(application)
 {
 }
@@ -44,15 +59,16 @@ void UScreenNavigator::ShowMainMenu()
   {
     return;
   }
-  Application->ProgressScreen = nullptr;
-  Application->ConsoleOpen = false;
-  Application->SuppressConsoleToggleChar = false;
-  Application->PaletteOpen = false;
-  Application->FreeCursor = false;
-  auto menu = std::make_unique<UMainMenuScreen>(Application->GameSession.get());
-  Application->MainMenuScreen = menu.get();
-  Application->MenuSubview = MenuSubview::Main;
-  Application->GuiContext->SetScreen(std::move(menu));
+  Application->SetProgressScreen(nullptr);
+  Application->GetOverlays().CloseWorldMenuOverlays();
+  Application->SetFreeCursor(false);
+  auto menu =
+      std::make_unique<UMainMenuScreen>(Application->GetGameSessionPtr());
+  auto *incoming = menu.get();
+  Application->SetMainMenuScreen(nullptr);
+  Application->SetMenuSubview(MenuSubview::Main);
+  Application->GetGuiPtr()->SetScreen(std::move(menu));
+  Application->SetMainMenuScreen(incoming);
   Application->SyncCursorVisibility();
 }
 
@@ -62,15 +78,14 @@ void UScreenNavigator::ShowSettings()
   {
     return;
   }
-  Application->ConsoleOpen = false;
-  Application->SuppressConsoleToggleChar = false;
-  Application->PaletteOpen = false;
-  Application->FreeCursor = false;
-  Application->MainMenuScreen = nullptr;
-  Application->MenuSubview = MenuSubview::Settings;
-  Application->GuiContext->SetScreen(
-      std::make_unique<USettingsScreen>(Application));
+  Application->GetOverlays().CloseWorldMenuOverlays();
+  Application->SetFreeCursor(false);
+  Application->SetMainMenuScreen(nullptr);
+  Application->SetMenuSubview(MenuSubview::Settings);
+  Application->GetGuiPtr()->SetScreen(
+      std::make_unique<USettingsScreen>(Application->GetMenuHost()));
   Application->SyncCursorVisibility();
+  PostUiOpenAudio();
 }
 
 void UScreenNavigator::ShowWorldSettings()
@@ -79,15 +94,15 @@ void UScreenNavigator::ShowWorldSettings()
   {
     return;
   }
-  Application->ConsoleOpen = false;
-  Application->SuppressConsoleToggleChar = false;
-  Application->PaletteOpen = false;
-  Application->FreeCursor = false;
-  Application->MainMenuScreen = nullptr;
-  Application->MenuSubview = MenuSubview::WorldSettings;
-  Application->GuiContext->SetScreen(std::make_unique<UWorldResourcePacksScreen>(
-      Application, [this]() { ShowMainMenu(); }));
+  Application->GetOverlays().CloseWorldMenuOverlays();
+  Application->SetFreeCursor(false);
+  Application->SetMainMenuScreen(nullptr);
+  Application->SetMenuSubview(MenuSubview::WorldSettings);
+  Application->GetGuiPtr()->SetScreen(
+      std::make_unique<UWorldResourcePacksScreen>(
+          Application->GetMenuHost(), [this]() { ShowMainMenu(); }));
   Application->SyncCursorVisibility();
+  PostUiOpenAudio();
 }
 
 void UScreenNavigator::ShowNewWorld()
@@ -96,15 +111,14 @@ void UScreenNavigator::ShowNewWorld()
   {
     return;
   }
-  Application->ConsoleOpen = false;
-  Application->SuppressConsoleToggleChar = false;
-  Application->PaletteOpen = false;
-  Application->FreeCursor = false;
-  Application->MainMenuScreen = nullptr;
-  Application->MenuSubview = MenuSubview::NewWorld;
-  Application->GuiContext->SetScreen(
-      std::make_unique<UNewWorldScreen>(Application));
+  Application->GetOverlays().CloseWorldMenuOverlays();
+  Application->SetFreeCursor(false);
+  Application->SetMainMenuScreen(nullptr);
+  Application->SetMenuSubview(MenuSubview::NewWorld);
+  Application->GetGuiPtr()->SetScreen(
+      std::make_unique<UNewWorldScreen>(Application->GetMenuHost()));
   Application->SyncCursorVisibility();
+  PostUiOpenAudio();
 }
 
 void UScreenNavigator::ShowLoadWorld()
@@ -113,15 +127,14 @@ void UScreenNavigator::ShowLoadWorld()
   {
     return;
   }
-  Application->ConsoleOpen = false;
-  Application->SuppressConsoleToggleChar = false;
-  Application->PaletteOpen = false;
-  Application->FreeCursor = false;
-  Application->MainMenuScreen = nullptr;
-  Application->MenuSubview = MenuSubview::LoadWorld;
-  Application->GuiContext->SetScreen(
-      std::make_unique<ULoadWorldScreen>(Application));
+  Application->GetOverlays().CloseWorldMenuOverlays();
+  Application->SetFreeCursor(false);
+  Application->SetMainMenuScreen(nullptr);
+  Application->SetMenuSubview(MenuSubview::LoadWorld);
+  Application->GetGuiPtr()->SetScreen(
+      std::make_unique<ULoadWorldScreen>(Application->GetMenuHost()));
   Application->SyncCursorVisibility();
+  PostUiOpenAudio();
 }
 
 void UScreenNavigator::ReturnToMainMenu()
@@ -130,28 +143,32 @@ void UScreenNavigator::ReturnToMainMenu()
   {
     return;
   }
-  if (Application->State == AppState::InGame)
+  if (Application->GetState() == AppState::InGame)
   {
-    if (Application->GameSession)
+    if (auto *session = Application->GetGameSessionPtr())
     {
-      Application->GameSession->SaveCommandHistory();
+      session->SaveCommandHistory();
     }
 #ifndef __ANDROID__
-    if (auto *wm = GetWindowManager(Application->Window))
+    if (auto *wm = GetWindowManager(Application->GetWindowPtr()))
     {
       wm->ResetGameplayMouseCapture();
     }
 #endif
-    Application->GuiContext->ClearInputState();
+    Application->GetGuiPtr()->ClearInputState();
 #ifndef __ANDROID__
     ReleasePlatformCursorClip();
 #endif
+#ifdef _WIN32
+    HEAP_OPTIMIZE_RESOURCES_INFORMATION info{
+        HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, 0};
+    HeapSetInformation(GetProcessHeap(), HeapOptimizeResources, &info,
+                       sizeof(info));
+#endif
   }
-  Application->ConsoleOpen = false;
-  Application->SuppressConsoleToggleChar = false;
-  Application->PaletteOpen = false;
-  Application->FreeCursor = false;
-  Application->State = AppState::MainMenu;
+  Application->GetOverlays().CloseWorldMenuOverlays();
+  Application->SetFreeCursor(false);
+  Application->SetState(AppState::MainMenu);
   ShowMainMenu();
 }
 
@@ -161,12 +178,8 @@ void UScreenNavigator::CloseInventoryPalette()
   {
     return;
   }
-  Application->PaletteOpen = false;
-  if (Application->PaletteScreen)
-  {
-    Application->PaletteScreen->SetVisible(false);
-  }
-  Application->GuiContext->ClearInputState();
+  Application->GetOverlays().CloseOverlay(OverlayId::Palette, true);
+  Application->GetGuiPtr()->ClearInputState();
   Application->SyncCursorVisibility();
 }
 
@@ -176,14 +189,9 @@ void UScreenNavigator::CloseConsoleOverlay()
   {
     return;
   }
-  Application->ConsoleOpen = false;
-  Application->SuppressConsoleToggleChar = false;
-  if (Application->ConsoleScreen)
-  {
-    Application->ConsoleScreen->SetVisible(false);
-  }
+  Application->GetOverlays().CloseOverlay(OverlayId::Console, true);
   Application->ClearGameplayKeyboard();
-  Application->GuiContext->ClearInputState();
+  Application->GetGuiPtr()->ClearInputState();
   Application->SyncCursorVisibility();
 }
 
@@ -193,12 +201,8 @@ void UScreenNavigator::CloseWorldGenOverlay()
   {
     return;
   }
-  Application->WorldGenOpen = false;
-  if (Application->WorldGenScreen)
-  {
-    Application->WorldGenScreen->SetVisible(false);
-  }
-  Application->GuiContext->ClearInputState();
+  Application->GetOverlays().CloseOverlay(OverlayId::WorldGen, true);
+  Application->GetGuiPtr()->ClearInputState();
   Application->SyncCursorVisibility();
 }
 

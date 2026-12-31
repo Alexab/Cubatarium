@@ -2,419 +2,344 @@
 #include "Core/StallTimer.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Blocks/BlockRegistry.h"
+#include "Core/Memory/GenerationString.h"
+#include "Core/Memory/StlSourceStorage.h"
+#include "Diagnostics/MemoryAccounting/MergePublicationEnvelope.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 #include "Render/Textures/TextureBase.h"
+#include "ResourcePacks/BlockCatalogMerger.h"
 #include "ResourcePacks/BlockNameUtil.h"
+#include "ResourcePacks/CatalogFingerprint.h"
+#include "ResourcePacks/MutableMergeRetainedSource.h"
+#include "ResourcePacks/RuntimeBlockOverlay.h"
 #include <algorithm>
-#include <filesystem>
-#include <iostream>
-#include <nlohmann/json.hpp>
-#include <set>
 #include <shared_mutex>
-#include <unordered_set>
+#include <type_traits>
 
 namespace cutum
 {
 
-namespace fs = std::filesystem;
+namespace
+{
 
-const std::unordered_set<std::string> UBlockMergeRegistry::kTierAWorldgenNames =
+std::unordered_map<std::string, BlockId>
+MergeSnapshotNameToId(const UBlockMergeRegistry *merge)
+{
+  return merge ? merge->SnapshotNameToId()
+               : std::unordered_map<std::string, BlockId>{};
+}
+
+BlockId MergeLookupBlockName(const UBlockMergeRegistry *merge,
+                             const std::string &name)
+{
+  return merge ? merge->LookupBlockName(name) : BLOCK_AIR;
+}
+
+BlockId MergeResolveName(UBlockMergeRegistry *merge, const std::string &name)
+{
+  return merge ? merge->ResolveName(name) : BLOCK_AIR;
+}
+
+const std::string *MergeGetTypeNameById(const UBlockMergeRegistry *merge,
+                                        BlockId id)
+{
+  return merge ? merge->GetTypeNameById(id) : nullptr;
+}
+
+bool MergeHasBlockId(const UBlockMergeRegistry *merge, BlockId id)
+{
+  return merge ? merge->HasBlockId(id) : false;
+}
+
+constexpr BlockMergeLookupHooks kMergeLookupHooks{
+    &MergeSnapshotNameToId,
+    &MergeLookupBlockName,
+    &MergeResolveName,
+    &MergeGetTypeNameById,
+    &MergeHasBlockId,
+    &UBlockMergeRegistry::GetCallingThreadNameInputSourceSnapshot,
+};
+
+struct BlockMergeLookupHooksRegistrar
+{
+  BlockMergeLookupHooksRegistrar() noexcept
+  {
+    UBlockRegistry::RegisterMergeLookupHooks(&kMergeLookupHooks);
+  }
+};
+
+const BlockMergeLookupHooksRegistrar kAutoRegisterMergeLookupHooks{};
+
+} // namespace
+
+const std::array<std::string_view, 18> UBlockMergeRegistry::kTierAWorldgenNames =
     {"bedrock", "stone", "dirt", "grass",    "sand",      "sandstone",
      "gravel",  "snow",  "clay", "ice",      "hellrock",  "water",
      "lava",    "fire",  "wood", "tree_log", "tree_bark", "tree_leaves"};
 
+MutableMergeSourceCertificate
+UBlockMergeRegistry::InitialMutableSource() noexcept
+{
+  MutableMergeSourceCertificate out;
+  StlSourceStorage input;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  input.Add(sizeof(std::_List_node<decltype(BlocksByName)::value_type, void *>));
+  input.Add(sizeof(std::_List_node<decltype(NameToId)::value_type, void *>));
+  input.Add(sizeof(std::_List_node<decltype(IdToName)::value_type, void *>));
+  input.Add(
+      sizeof(std::_List_node<decltype(RuntimeOverlayRemoved)::value_type, void *>));
+  for (int table = 0; table < 4; ++table)
+  {
+    input.Buffer(8, 2 * sizeof(void *));
+  }
+#endif
+  out.retained_payload_upper = input.bytes.requested;
+  out.known = MutableMergeRebuildSource::Supported() && input.bytes.supported &&
+              !input.bytes.overflow;
+  out.overflow = input.bytes.overflow;
+  out.kind = MutableMergeSourceCertificate::Kind::Initial;
+  return out;
+}
+
+UBlockMergeRegistry::UBlockMergeRegistry()
+    : MutableSource(InitialMutableSource())
+{
+  UBlockRegistry::RegisterMergeLookupHooks(&kMergeLookupHooks);
+}
+
+void UBlockMergeRegistry::SetPrimaryPackIds(const std::vector<std::string> &ids)
+{
+  std::unique_lock lock(CatalogMutex);
+  const auto entry = MutableSource;
+  MutableMergeRebuildSource source(*this);
+  const auto next = source.TextVectorCopy(&PrimaryPackIds, ids);
+  size_t whole = entry.retained_payload_upper;
+  source.Replace(whole, entry.primary_payload_upper, next);
+  PrimaryPackIds = ids;
+  if (entry.known && !entry.overflow && source.math.supported &&
+      !source.math.overflow && entry.generation != UINT64_MAX)
+  {
+    MutableSource = entry;
+    MutableSource.primary_payload_upper = next;
+    MutableSource.retained_payload_upper = whole;
+    MutableSource.generation = entry.generation + 1;
+    MutableSource.kind = MutableMergeSourceCertificate::Kind::Primary;
+  }
+}
+
+void UBlockMergeRegistry::SetWorldgenOwnerPackId(const std::string &id)
+{
+  std::unique_lock lock(CatalogMutex);
+  const auto entry = MutableSource;
+  MutableMergeRebuildSource source(*this);
+  const auto next = source.TextCopy(&WorldgenOwnerPackId, id);
+  size_t whole = entry.retained_payload_upper;
+  source.Replace(whole, entry.worldgen_payload_upper, next);
+  WorldgenOwnerPackId = id;
+  if (entry.known && !entry.overflow && source.math.supported &&
+      !source.math.overflow && entry.generation != UINT64_MAX)
+  {
+    MutableSource = entry;
+    MutableSource.worldgen_payload_upper = next;
+    MutableSource.retained_payload_upper = whole;
+    MutableSource.generation = entry.generation + 1;
+    MutableSource.kind = MutableMergeSourceCertificate::Kind::Worldgen;
+  }
+}
+
 void UBlockMergeRegistry::Rebuild(
     const std::vector<ResourcePackManifest> &packs,
     std::shared_ptr<UPlaceholderTextureCache> placeholder,
-    int placeholderTileSize)
+    int placeholderTileSize, const MergePendingSourceObserver *pendingObserver,
+    MergeRebuildOperationReceipt *operationSource,
+    const MergeManifestObserver *operationObserver,
+    const MergeOperationPhaseObserver *phaseObserver,
+    const MergeAtlasObserver *atlasObserver,
+    const MergeTailObserver *tailObserver)
 {
+  const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Merge);
   std::unique_lock lock(CatalogMutex);
-  ActivePacks = packs;
+  if (operationSource)
+  {
+    *operationSource = {};
+  }
+  MutableMergeRebuildSource source(*this);
+  source.SetPhaseObserver(phaseObserver);
+  source.BeginWholeOperation();
+  source.SetAtlasObserver(atlasObserver);
+  source.SetTailObserver(tailObserver);
+  source.BeginAtlasOperation(placeholder);
+  source.BeginManifestOperation(packs, operationSource);
+  source.BeforePacks(packs);
+  BlockFileSource = {};
+  OverrideFileSource = {};
+  TierAMissingLogged.fill(false);
+  const auto activeAdmission =
+      source.BeforeManifestPhase(MergeManifestPhase::ActiveAssignment);
+  if (operationObserver && operationObserver->before)
+  {
+    operationObserver->before(operationObserver->context, activeAdmission);
+  }
+  try
+  {
+    ActivePacks = packs;
+  }
+  catch (...)
+  {
+    if (operationObserver && operationObserver->after)
+    {
+      operationObserver->after(operationObserver->context, activeAdmission,
+                               false);
+    }
+    throw;
+  }
+  source.CommitManifestPhase(activeAdmission);
+  if (operationObserver && operationObserver->after)
+  {
+    operationObserver->after(operationObserver->context, activeAdmission, true);
+  }
   PlaceholderCache = std::move(placeholder);
+  source.AfterPlaceholderSwap();
   PlaceholderTileSize = placeholderTileSize;
   BlocksByName.clear();
   NameToId.clear();
+  LongestBoundNameBytes = 0;
   IdToName.clear();
   CubeDescs.clear();
 
-  std::vector<ResourcePackManifest> sorted = packs;
+  static_assert(std::is_nothrow_move_constructible_v<ResourcePackManifest>);
+  static_assert(std::is_nothrow_move_assignable_v<ResourcePackManifest>);
+  auto sorted = [&]
+  {
+    const auto admission =
+        source.BeforeManifestPhase(MergeManifestPhase::SortedCopy);
+    if (operationObserver && operationObserver->before)
+    {
+      operationObserver->before(operationObserver->context, admission);
+    }
+    try
+    {
+      std::vector<ResourcePackManifest> value(packs);
+      source.CommitManifestPhase(admission);
+      if (operationObserver && operationObserver->after)
+      {
+        operationObserver->after(operationObserver->context, admission, true);
+      }
+      return value;
+    }
+    catch (...)
+    {
+      if (operationObserver && operationObserver->after)
+      {
+        operationObserver->after(operationObserver->context, admission, false);
+      }
+      throw;
+    }
+  }();
   std::sort(sorted.begin(), sorted.end(),
             [](const ResourcePackManifest &a, const ResourcePackManifest &b)
             { return a.EffectivePriority < b.EffectivePriority; });
 
+  source.BeginLoadPending(sorted.size());
+  source.BeginRowDefinitionsOverrides();
   UBlockingWorkPump::Pump("Merging block catalog", 0.0f);
-  MergeBlockCatalog(sorted);
+  MergeBlockCatalog(sorted, &source, pendingObserver);
+  BlockFileSource.complete = true;
   StallStageMark("merge.MergeBlockCatalog");
   UBlockingWorkPump::Pump("Resolving block definitions", 0.25f);
-  ResolveBlockDefinitions(sorted);
+  ResolveBlockDefinitions(sorted, &source);
   StallStageMark("merge.ResolveBlockDefinitions");
   UBlockingWorkPump::Pump("Applying texture overrides", 0.5f);
-  ApplyTextureOverrides(sorted);
+  ApplyTextureOverrides(sorted, &source,
+                        pendingObserver ? pendingObserver->override_apply
+                                        : nullptr);
+  OverrideFileSource.complete = true;
   StallStageMark("merge.ApplyTextureOverrides");
   UBlockingWorkPump::Pump("Resolving texture atlas", 0.75f);
-  ResolveTextureAtlas(sorted);
+  ResolveTextureAtlas(sorted, &source);
   StallStageMark("merge.ResolveTextureAtlas");
 
-  for (const auto &rt : RuntimeOverlay)
-  {
-    if (BlocksByName.find(rt.first.Name) != BlocksByName.end())
-    {
-      continue;
-    }
-    MergedEntry entry;
-    entry.Definition = rt.first;
-    entry.Stems = rt.second;
-    entry.OwnerPackId = "runtime";
-    BlocksByName[rt.first.Name] = entry;
-  }
-  if (!RuntimeOverlay.empty())
-  {
-    ResolveTextureAtlas(sorted);
-  }
-
-  AssignRuntimeIds();
+  URuntimeBlockOverlay::ApplyOverlayEntriesForRebuild(*this, sorted, source);
+  AssignRuntimeIds(&source);
+  source.RetireIdTemporaries();
   RuntimeOverlayDirty = false;
+  source.Commit();
+  source.CompleteWholeOperation();
+}
+
+BlockMergeInputFamilySnapshot
+UBlockMergeRegistry::GetInputFamilySourceSnapshot() const
+{
+  std::shared_lock lock(CatalogMutex);
+  return {MutableSource,
+          PlaceholderCache ? PlaceholderCache->GetRetainedSourceSnapshot()
+                           : PlaceholderRetainedSourceSnapshot{},
+          reinterpret_cast<uintptr_t>(PlaceholderCache.get())};
+}
+
+BlockMergeSourceLayout UBlockMergeRegistry::SourceLayout() noexcept
+{
+  BlockMergeSourceLayout out;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  out.supported = true;
+  out.pending = sizeof(PendingBlock);
+  out.block = sizeof(ResourcePackBlock);
+  out.merged_node =
+      sizeof(std::_List_node<decltype(BlocksByName)::value_type, void *>);
+  out.name_node =
+      sizeof(std::_List_node<decltype(NameToId)::value_type, void *>);
+  out.id_node = sizeof(std::_List_node<decltype(IdToName)::value_type, void *>);
+  out.memo_node = sizeof(std::_List_node<std::pair<const std::string, bool>, void *>);
+  out.owner_node = sizeof(
+      std::_List_node<std::pair<const std::string, const ResourcePackManifest *>,
+                      void *>);
+  out.descriptor = sizeof(MergedCubeDesc);
+#endif
+  return out;
 }
 
 void UBlockMergeRegistry::MergeBlockCatalog(
-    const std::vector<ResourcePackManifest> &sorted)
+    const std::vector<ResourcePackManifest> &sorted,
+    MutableMergeRebuildSource *source,
+    const MergePendingSourceObserver *pendingObserver)
 {
-  struct PendingBlock
-  {
-    std::string RegistryName;
-    std::string LocalName;
-    ResourcePackBlock Block;
-    ResourcePackManifest Pack;
-  };
-  std::vector<PendingBlock> pending;
-
-  for (const auto &pack : sorted)
-  {
-    for (const auto &block : UResourcePack::LoadBlocks(pack))
-    {
-      PendingBlock pb;
-      pb.LocalName = block.Definition.Name;
-      pb.RegistryName = block.Definition.Name;
-      pb.Block = block;
-      pb.Pack = pack;
-      if (pack.MergeMode == PackMergeMode::Duplicate)
-      {
-        pb.RegistryName = MakeQualifiedBlockName(pack.Id, pb.LocalName);
-      }
-      pending.push_back(std::move(pb));
-    }
-  }
-
-  for (const auto &pb : pending)
-  {
-    const auto existing = BlocksByName.find(pb.RegistryName);
-    if (existing != BlocksByName.end() && !pb.Pack.Id.empty() &&
-        existing->second.OwnerPackId == pb.Pack.Id &&
-        pb.RegistryName == pb.LocalName)
-    {
-      continue;
-    }
-    if (existing != BlocksByName.end())
-    {
-      if (pb.Pack.MergeMode == PackMergeMode::SkipExisting)
-      {
-        continue;
-      }
-      if (pb.Pack.MergeMode == PackMergeMode::Override)
-      {
-        MergedEntry entry;
-        entry.Definition = pb.Block.Definition;
-        entry.Definition.Name = pb.RegistryName;
-        entry.Stems = pb.Block.TextureStems;
-        entry.OwnerPackId = pb.Pack.Id;
-        entry.IsQualifiedDuplicate = pb.RegistryName != pb.LocalName;
-        BlocksByName[pb.RegistryName] = entry;
-        continue;
-      }
-      if (pb.Pack.MergeMode == PackMergeMode::Duplicate)
-      {
-        if (BlocksByName.find(pb.RegistryName) != BlocksByName.end())
-        {
-          continue;
-        }
-      }
-    }
-    if (BlocksByName.find(pb.RegistryName) != BlocksByName.end())
-    {
-      continue;
-    }
-    MergedEntry entry;
-    entry.Definition = pb.Block.Definition;
-    entry.Definition.Name = pb.RegistryName;
-    entry.Stems = pb.Block.TextureStems;
-    entry.OwnerPackId = pb.Pack.Id;
-    entry.IsQualifiedDuplicate = pb.RegistryName != pb.LocalName;
-    BlocksByName[pb.RegistryName] = entry;
-  }
+  UBlockCatalogMerger::MergeBlockCatalog(*this, sorted, source, pendingObserver);
 }
 
 void UBlockMergeRegistry::ResolveBlockDefinitions(
-    const std::vector<ResourcePackManifest> & /*sorted*/)
+    const std::vector<ResourcePackManifest> &sorted,
+    MutableMergeRebuildSource *source)
 {
-  for (auto &pair : BlocksByName)
-  {
-    pair.second.Definition.Name = pair.first;
-  }
+  UBlockCatalogMerger::ResolveBlockDefinitions(*this, sorted, source);
 }
 
 void UBlockMergeRegistry::ApplyTextureOverrides(
-    const std::vector<ResourcePackManifest> &sorted)
+    const std::vector<ResourcePackManifest> &sorted,
+    MutableMergeRebuildSource *source,
+    const MergeOverrideApplyObserver *observer)
 {
-  for (const auto &pack : sorted)
-  {
-    const auto overrides = UResourcePack::LoadTextureOverrideMap(pack);
-    for (const auto &[blockName, faceOverrides] : overrides)
-    {
-      auto it = BlocksByName.find(blockName);
-      if (it == BlocksByName.end())
-      {
-        continue;
-      }
-      for (const auto &ov : faceOverrides)
-      {
-        for (int face : ov.Faces)
-        {
-          if (face >= 0 && face < 6)
-          {
-            it->second.Stems[static_cast<size_t>(face)] = ov.Stem;
-          }
-        }
-      }
-    }
-  }
+  UBlockCatalogMerger::ApplyTextureOverrides(*this, sorted, source, observer);
 }
 
-namespace
+std::string UBlockMergeRegistry::ResolveStemInPack(
+    const std::string &stem, const ResourcePackManifest &pack,
+    std::unordered_map<std::string, bool> &memo,
+    MergeAtlasSourceFrame *atlas) const
 {
-/// Per-call memo of "does <pack>/textures/blocks/<stem>.png exist". Most stems
-/// are shared by several faces and blocks; without it every face costs a
-/// filesystem stat (seconds for a ~1800-block catalog).
-std::unordered_map<std::string, bool> *gStemExistsMemo = nullptr;
-} // namespace
-
-std::string
-UBlockMergeRegistry::ResolveStemInPack(const std::string &stem,
-                                       const ResourcePackManifest &pack) const
-{
-  if (stem.empty())
-  {
-    return {};
-  }
-  if (stem.find('/') != std::string::npos)
-  {
-    return stem;
-  }
-  bool exists = false;
-  if (gStemExistsMemo)
-  {
-    const std::string key = pack.Id + '\n' + stem;
-    const auto hit = gStemExistsMemo->find(key);
-    if (hit != gStemExistsMemo->end())
-    {
-      exists = hit->second;
-    }
-    else
-    {
-      exists = fs::exists(UResourcePack::TexturePath(pack, stem));
-      (*gStemExistsMemo)[key] = exists;
-    }
-  }
-  else
-  {
-    exists = fs::exists(UResourcePack::TexturePath(pack, stem));
-  }
-  if (exists)
-  {
-    return PackQualifiedTextureStem(pack.Id, stem);
-  }
-  return {};
+  return UBlockCatalogMerger::ResolveStemInPack(*this, stem, pack, memo, atlas);
 }
-
-namespace
-{
-
-std::unordered_set<std::string> &LoggedPlaceholderStems()
-{
-  static std::unordered_set<std::string> logged;
-  return logged;
-}
-
-} // namespace
 
 void UBlockMergeRegistry::ResolveTextureAtlas(
-    const std::vector<ResourcePackManifest> &sorted)
+    const std::vector<ResourcePackManifest> &sorted,
+    MutableMergeRebuildSource *source)
 {
-  std::unordered_map<std::string, ResourcePackManifest> packById;
-  for (const auto &pack : sorted)
-  {
-    packById[pack.Id] = pack;
-  }
-
-  std::unordered_map<std::string, bool> stem_exists;
-  struct MemoScope
-  {
-    explicit MemoScope(std::unordered_map<std::string, bool> *memo)
-        : Previous(gStemExistsMemo)
-    {
-      gStemExistsMemo = memo;
-    }
-    ~MemoScope() { gStemExistsMemo = Previous; }
-    std::unordered_map<std::string, bool> *Previous;
-  } memo_scope(&stem_exists);
-
-  size_t processed = 0;
-  for (auto &pair : BlocksByName)
-  {
-    if ((++processed & 63u) == 0)
-    {
-      UBlockingWorkPump::Pump("Resolving block textures",
-                              static_cast<float>(processed) /
-                                  static_cast<float>(BlocksByName.size()));
-    }
-    const auto packIt = packById.find(pair.second.OwnerPackId);
-    if (packIt == packById.end())
-    {
-      continue;
-    }
-    const ResourcePackManifest &ownerPack = packIt->second;
-    for (int face = 0; face < 6; ++face)
-    {
-      const std::string rawStem = pair.second.Stems[static_cast<size_t>(face)];
-      std::string resolved = ResolveStemInPack(rawStem, ownerPack);
-      if (resolved.empty())
-      {
-        for (const auto &pack : sorted)
-        {
-          if (pack.Id == ownerPack.Id)
-          {
-            continue;
-          }
-          resolved = ResolveStemInPack(rawStem, pack);
-          if (!resolved.empty())
-          {
-            break;
-          }
-        }
-      }
-      if (!resolved.empty())
-      {
-        pair.second.Stems[static_cast<size_t>(face)] = resolved;
-      }
-      else if (PlaceholderCache)
-      {
-        const std::string logKey =
-            pair.first + ":" + std::to_string(face) + ":" + rawStem;
-        if (LoggedPlaceholderStems().insert(logKey).second)
-        {
-          std::cerr << "BlockMergeRegistry: placeholder texture stem for '"
-                    << pair.first << "' face " << face
-                    << " (owner=" << pair.second.OwnerPackId
-                    << ", stem=" << rawStem << ")" << std::endl;
-        }
-        pair.second.Stems[static_cast<size_t>(face)] =
-            PlaceholderCache->GetOrCreateStem(pair.first, face,
-                                              PlaceholderTileSize);
-      }
-    }
-  }
+  UBlockCatalogMerger::ResolveTextureAtlas(*this, sorted, source);
 }
 
-void UBlockMergeRegistry::AssignRuntimeIds()
+void UBlockMergeRegistry::AssignRuntimeIds(MutableMergeRebuildSource *source)
 {
-  NameToId.clear();
-  IdToName.clear();
-  CubeDescs.clear();
-
-  const auto registerBlock = [this](const std::string &name, MergedEntry &entry,
-                                    BlockId id) -> bool
-  {
-    if (IdToName.count(id))
-    {
-      std::cerr << "BlockMergeRegistry: duplicate block id " << id << " for '"
-                << name << "' and '" << IdToName.at(id) << "'" << std::endl;
-      return false;
-    }
-    entry.Definition.Id = id;
-    NameToId[name] = id;
-    IdToName[id] = name;
-
-    MergedCubeDesc desc;
-    desc.Name = name;
-    desc.Id = id;
-    desc.Stems = entry.Stems;
-    desc.AnimFrames = std::max(1, entry.Definition.Animation.FrameCount);
-    CubeDescs.push_back(desc);
-    return true;
-  };
-
-  for (auto &pair : BlocksByName)
-  {
-    if (!IsPackOwnedEntry(pair.second))
-    {
-      continue;
-    }
-    const BlockId id = pair.second.Definition.Id;
-    if (id >= kPackBlockIdMin && id <= kPackBlockIdMax)
-    {
-      registerBlock(pair.first, pair.second, id);
-    }
-  }
-
-  std::vector<std::string> missingPackIds;
-  for (const auto &pair : BlocksByName)
-  {
-    if (!IsPackOwnedEntry(pair.second))
-    {
-      continue;
-    }
-    if (NameToId.count(pair.first))
-    {
-      continue;
-    }
-    missingPackIds.push_back(pair.first);
-  }
-  std::sort(missingPackIds.begin(), missingPackIds.end());
-
-  BlockId fallbackId = kPackBlockIdMin;
-  for (const auto &idPair : IdToName)
-  {
-    fallbackId = std::max(fallbackId, static_cast<BlockId>(idPair.first + 1));
-  }
-  for (const std::string &name : missingPackIds)
-  {
-    while (IdToName.count(fallbackId))
-    {
-      ++fallbackId;
-    }
-    if (fallbackId > kPackBlockIdMax)
-    {
-      std::cerr << "BlockMergeRegistry: no pack id available for '" << name
-                << "'" << std::endl;
-      continue;
-    }
-    std::cerr << "BlockMergeRegistry: missing stable id for '" << name
-              << "', assigned fallback " << fallbackId << std::endl;
-    registerBlock(name, BlocksByName[name], fallbackId);
-    ++fallbackId;
-  }
-
-  for (auto &pair : BlocksByName)
-  {
-    if (IsPackOwnedEntry(pair.second) || NameToId.count(pair.first))
-    {
-      continue;
-    }
-    BlockId runtimeId = kRuntimeBlockIdMin;
-    for (const auto &idPair : IdToName)
-    {
-      runtimeId = std::max(runtimeId, static_cast<BlockId>(idPair.first + 1));
-    }
-    registerBlock(pair.first, pair.second, runtimeId);
-  }
+  UBlockCatalogMerger::AssignRuntimeIds(*this, source);
 }
 
 bool UBlockMergeRegistry::IsPackOwnedEntry(const MergedEntry &entry)
@@ -425,110 +350,32 @@ bool UBlockMergeRegistry::IsPackOwnedEntry(const MergedEntry &entry)
 std::string UBlockMergeRegistry::ComputeCatalogFingerprint() const
 {
   std::shared_lock lock(CatalogMutex);
-  nlohmann::json root;
-  nlohmann::json packs = nlohmann::json::array();
-  for (const ResourcePackManifest &pack : ActivePacks)
-  {
-    packs.push_back({{"id", pack.Id}, {"version", pack.Version}});
-  }
-  root["packs"] = packs;
-
-  nlohmann::json blocks = nlohmann::json::array();
-  std::vector<std::pair<std::string, BlockId>> sorted;
-  sorted.reserve(NameToId.size());
-  for (const auto &pair : NameToId)
-  {
-    sorted.emplace_back(pair.first, pair.second);
-  }
-  std::sort(sorted.begin(), sorted.end());
-  for (const auto &entry : sorted)
-  {
-    blocks.push_back({{"name", entry.first}, {"id", entry.second}});
-  }
-  root["blocks"] = blocks;
-
-  const std::string payload = root.dump();
+  const std::string payload =
+      BuildCatalogFingerprintPayload(ActivePacks, NameToId);
   return std::to_string(std::hash<std::string>{}(payload));
 }
 
-namespace
-{
-
-std::unordered_set<std::string> &LoggedTierAMissing()
-{
-  static std::unordered_set<std::string> logged;
-  return logged;
-}
-
-} // namespace
-
 BlockId UBlockMergeRegistry::CreateSyntheticBlock(const std::string &name)
 {
-  if (name.empty() || IsReservedBlockName(name))
-  {
-    return BLOCK_AIR;
-  }
-  if (NameToId.count(name))
-  {
-    return NameToId.at(name);
-  }
-
-  const std::string local = LocalBlockName(name);
-  if (kTierAWorldgenNames.count(local) != 0)
-  {
-    if (LoggedTierAMissing().insert(name).second)
-    {
-      std::cerr << "BlockMergeRegistry: CRITICAL missing Tier A block '" << name
-                << "'" << std::endl;
-    }
-    return BLOCK_AIR;
-  }
-
-  MergedEntry entry;
-  entry.Definition.Name = name;
-  entry.Definition.Physics = BlockPhysicsProfile::Solid();
-  entry.Definition.Types = {"unknown"};
-  entry.OwnerPackId = "synthetic";
-  for (int face = 0; face < 6; ++face)
-  {
-    if (PlaceholderCache)
-    {
-      entry.Stems[static_cast<size_t>(face)] =
-          PlaceholderCache->GetOrCreateStem(name, face, PlaceholderTileSize);
-    }
-  }
-  BlocksByName[name] = entry;
-  BlockId nextId = kRuntimeBlockIdMin;
-  for (const auto &pair : IdToName)
-  {
-    nextId = std::max(nextId, static_cast<BlockId>(pair.first + 1));
-  }
-  BlocksByName[name].Definition.Id = nextId;
-  NameToId[name] = nextId;
-  IdToName[nextId] = name;
-
-  MergedCubeDesc desc;
-  desc.Name = name;
-  desc.Id = nextId;
-  desc.Stems = BlocksByName[name].Stems;
-  desc.AnimFrames =
-      std::max(1, BlocksByName[name].Definition.Animation.FrameCount);
-  CubeDescs.push_back(desc);
-  return nextId;
+  return URuntimeBlockOverlay::CreateSyntheticBlock(*this, name);
 }
 
-BlockId UBlockMergeRegistry::LookupBlockName(const std::string &name) const
+std::optional<BlockId>
+UBlockMergeRegistry::FindBoundBlockName(const std::string &name) const
 {
-  std::shared_lock lock(CatalogMutex);
-  if (name.empty())
+  constexpr std::string_view separator(kQualifiedBlockSeparator);
+  const auto delimiter = name.find(separator);
+  const auto ownerBytes = WorldgenOwnerPackId.size();
+  const bool generation = bool(ActiveBufferBudget.budget);
+  const bool qualificationCanMatch =
+      ownerBytes <= LongestBoundNameBytes &&
+      separator.size() <= LongestBoundNameBytes - ownerBytes &&
+      name.size() <= LongestBoundNameBytes - ownerBytes - separator.size();
+  if (delimiter == std::string::npos && ownerBytes &&
+      (generation || qualificationCanMatch))
   {
-    return BLOCK_AIR;
-  }
-  if (!WorldgenOwnerPackId.empty() && !IsQualifiedBlockName(name))
-  {
-    const std::string qualified =
-        MakeQualifiedBlockName(WorldgenOwnerPackId, name);
-    const auto qualifiedIt = NameToId.find(qualified);
+    const UGenerationString qualified({WorldgenOwnerPackId, separator, name});
+    const auto qualifiedIt = NameToId.find(qualified.Get());
     if (qualifiedIt != NameToId.end())
     {
       return qualifiedIt->second;
@@ -539,16 +386,31 @@ BlockId UBlockMergeRegistry::LookupBlockName(const std::string &name) const
   {
     return it->second;
   }
-  if (IsQualifiedBlockName(name))
+  if (delimiter != std::string::npos)
   {
-    const std::string local = LocalBlockName(name);
-    const auto localIt = NameToId.find(local);
-    if (localIt != NameToId.end())
+    const auto suffix =
+        std::string_view(name).substr(delimiter + separator.size());
+    if (generation || suffix.size() <= LongestBoundNameBytes)
     {
-      return localIt->second;
+      const UGenerationString local({suffix});
+      const auto localIt = NameToId.find(local.Get());
+      if (localIt != NameToId.end())
+      {
+        return localIt->second;
+      }
     }
   }
-  return BLOCK_AIR;
+  return std::nullopt;
+}
+
+BlockId UBlockMergeRegistry::LookupBlockName(const std::string &name) const
+{
+  if (name.empty())
+  {
+    return BLOCK_AIR;
+  }
+  std::shared_lock lock(CatalogMutex);
+  return FindBoundBlockName(name).value_or(BLOCK_AIR);
 }
 
 BlockId UBlockMergeRegistry::ResolveBlockName(const std::string &name)
@@ -558,29 +420,9 @@ BlockId UBlockMergeRegistry::ResolveBlockName(const std::string &name)
   {
     return BLOCK_AIR;
   }
-  if (!WorldgenOwnerPackId.empty() && !IsQualifiedBlockName(name))
+  if (const auto bound = FindBoundBlockName(name))
   {
-    const std::string qualified =
-        MakeQualifiedBlockName(WorldgenOwnerPackId, name);
-    const auto qualifiedIt = NameToId.find(qualified);
-    if (qualifiedIt != NameToId.end())
-    {
-      return qualifiedIt->second;
-    }
-  }
-  const auto it = NameToId.find(name);
-  if (it != NameToId.end())
-  {
-    return it->second;
-  }
-  if (IsQualifiedBlockName(name))
-  {
-    const std::string local = LocalBlockName(name);
-    const auto localIt = NameToId.find(local);
-    if (localIt != NameToId.end())
-    {
-      return localIt->second;
-    }
+    return *bound;
   }
   return CreateSyntheticBlock(name);
 }
@@ -593,120 +435,89 @@ BlockId UBlockMergeRegistry::ResolveName(const std::string &name)
 BlockId UBlockMergeRegistry::RegisterRuntimeBlock(
     const BlockDefinition &def, const std::array<std::string, 6> &stems)
 {
-  std::unique_lock lock(CatalogMutex);
-  if (def.Name.empty() || IsReservedBlockName(def.Name))
-  {
-    return BLOCK_AIR;
-  }
-  RuntimeOverlay.erase(std::remove_if(RuntimeOverlay.begin(),
-                                      RuntimeOverlay.end(), [&](const auto &p)
-                                      { return p.first.Name == def.Name; }),
-                       RuntimeOverlay.end());
-  RuntimeOverlay.push_back({def, stems});
-  RuntimeOverlayRemoved.erase(def.Name);
-  RuntimeOverlayDirty = true;
-  if (NameToId.count(def.Name))
-  {
-    return NameToId.at(def.Name);
-  }
-  return BLOCK_AIR;
+  return URuntimeBlockOverlay::RegisterRuntimeBlock(*this, def, stems);
 }
 
 RuntimeOverlayFlushResult UBlockMergeRegistry::FlushRuntimeOverlay()
 {
-  std::unique_lock lock(CatalogMutex);
-  RuntimeOverlayFlushResult result;
-  if (!RuntimeOverlayDirty)
-  {
-    return result;
-  }
-  if (!PlaceholderCache)
-  {
-    RuntimeOverlayDirty = false;
-    RuntimeOverlayRemoved.clear();
-    return result;
-  }
+  return URuntimeBlockOverlay::FlushRuntimeOverlay(*this);
+}
 
-  for (const std::string &name : RuntimeOverlayRemoved)
-  {
-    const auto idIt = NameToId.find(name);
-    if (idIt != NameToId.end())
-    {
-      result.RemovedBlockIds.push_back(idIt->second);
-    }
-  }
-
-  std::vector<ResourcePackManifest> sorted = ActivePacks;
-  std::sort(sorted.begin(), sorted.end(),
-            [](const ResourcePackManifest &a, const ResourcePackManifest &b)
-            { return a.EffectivePriority < b.EffectivePriority; });
-
-  for (const auto &rt : RuntimeOverlay)
-  {
-    MergedEntry entry;
-    entry.Definition = rt.first;
-    entry.Stems = rt.second;
-    entry.OwnerPackId = "runtime";
-    BlocksByName[rt.first.Name] = entry;
-  }
-  if (!RuntimeOverlay.empty())
-  {
-    ResolveTextureAtlas(sorted);
-  }
-  AssignRuntimeIds();
-
-  for (const auto &rt : RuntimeOverlay)
-  {
-    const auto idIt = NameToId.find(rt.first.Name);
-    if (idIt == NameToId.end())
-    {
-      continue;
-    }
-    for (const MergedCubeDesc &desc : CubeDescs)
-    {
-      if (desc.Id == idIt->second)
-      {
-        result.PatchedDescriptors.push_back(desc);
-        break;
-      }
-    }
-  }
-
-  RuntimeOverlayDirty = false;
-  RuntimeOverlayRemoved.clear();
-  return result;
+BlockEmissionPublication UBlockMergeRegistry::UpdateCommittedRuntimeEmission(
+    UBlockDefinitionStorage &storage, BlockId id, int emission)
+{
+  return URuntimeBlockOverlay::UpdateCommittedRuntimeEmission(*this, storage,
+                                                              id, emission);
 }
 
 void UBlockMergeRegistry::UnregisterRuntimeBlock(const std::string &name)
 {
-  std::unique_lock lock(CatalogMutex);
-  RuntimeOverlay.erase(std::remove_if(RuntimeOverlay.begin(),
-                                      RuntimeOverlay.end(), [&](const auto &p)
-                                      { return p.first.Name == name; }),
-                       RuntimeOverlay.end());
-  BlocksByName.erase(name);
-  RuntimeOverlayRemoved.insert(name);
-  RuntimeOverlayDirty = true;
+  URuntimeBlockOverlay::UnregisterRuntimeBlock(*this, name);
+}
+
+DefinitionPublicationInput
+UBlockMergeRegistry::InspectDefinitionPublicationLocked() const
+{
+  DefinitionPublicationInspector inspector;
+  inspector.Map(NameToId);
+  for (const auto &entry : BlocksByName)
+  {
+    inspector.Definition(entry.second.Definition);
+  }
+  for (const auto &entry : RuntimeOverlay)
+  {
+    inspector.Definition(entry.first);
+  }
+  return inspector.Finish();
 }
 
 void UBlockMergeRegistry::PopulateBlockDefinitionStorage(
     UBlockDefinitionStorage &out) const
 {
+  const CatalogBuildLifetime candidateScope(
+      CatalogBuildLifetime::Candidate::Definitions);
   std::shared_lock lock(CatalogMutex);
+  std::size_t sourceUpper = 0;
+  if constexpr (StlSourceStorage::SupportedProfile())
+  {
+    const auto envelope =
+        BoundDefinitionPublication(InspectDefinitionPublicationLocked());
+    if (envelope.supported && !envelope.overflow)
+    {
+      sourceUpper = envelope.requested_heap_upper;
+    }
+  }
+
   std::unordered_map<BlockId, BlockDefinition> byId;
+  byId.reserve(NameToId.size());
   for (const auto &pair : BlocksByName)
   {
-    const BlockId id = NameToId.at(pair.first);
-    byId[id] = pair.second.Definition;
-    byId[id].Id = id;
+    const auto indexed = NameToId.find(pair.first);
+    if (indexed == NameToId.end())
+    {
+      continue;
+    }
+    const BlockId id = indexed->second;
+    const auto entry = byId.insert_or_assign(id, pair.second.Definition).first;
+    entry->second.Id = id;
   }
-  out.ReplaceAll(std::move(byId), NameToId);
+  out.PublishReplacement(decltype(byId)(std::move(byId)),
+                         decltype(NameToId)(NameToId), sourceUpper);
 }
 
 void UBlockMergeRegistry::PopulateTextureBaseStorage(
     UTextureBaseStorage &out) const
 {
-  out.Clear();
+  const CatalogBuildLifetime candidateScope(
+      CatalogBuildLifetime::Candidate::CpuStorage);
+  std::shared_lock lock(CatalogMutex);
+  UTextureBaseStorage prepared;
+  RegisterTextureSources(prepared);
+  out.Swap(prepared);
+}
+
+void UBlockMergeRegistry::RegisterTextureSources(UTextureBaseStorage &out) const
+{
   for (const auto &pack : ActivePacks)
   {
     UResourcePack::RegisterTextures(pack, out);
@@ -721,24 +532,23 @@ void UBlockMergeRegistry::RegisterMissingTextureStems(
     UTextureBaseStorage &out,
     const std::vector<MergedCubeDesc> &descriptors) const
 {
-  std::unordered_set<std::string> needed;
+  const CatalogBuildLifetime candidateScope(
+      CatalogBuildLifetime::Candidate::CpuStorage);
+  std::shared_lock lock(CatalogMutex);
+  const auto &have = out.GetBaseTextures();
+  bool anyMissing = false;
   for (const MergedCubeDesc &desc : descriptors)
   {
     for (const std::string &stem : desc.Stems)
     {
-      if (!stem.empty())
+      if (!stem.empty() && !have.count(stem))
       {
-        needed.insert(stem);
+        anyMissing = true;
+        break;
       }
     }
-  }
-  const auto &have = out.GetBaseTextures();
-  bool anyMissing = false;
-  for (const std::string &stem : needed)
-  {
-    if (!have.count(stem))
+    if (anyMissing)
     {
-      anyMissing = true;
       break;
     }
   }
@@ -746,14 +556,9 @@ void UBlockMergeRegistry::RegisterMissingTextureStems(
   {
     return;
   }
-  for (const auto &pack : ActivePacks)
-  {
-    UResourcePack::RegisterTextures(pack, out);
-  }
-  if (PlaceholderCache)
-  {
-    PlaceholderCache->RegisterAll(out);
-  }
+  UTextureBaseStorage prepared;
+  RegisterTextureSources(prepared);
+  out.MergePrepared(std::move(prepared));
 }
 
 std::unordered_map<std::string, BlockId>
@@ -773,19 +578,6 @@ bool UBlockMergeRegistry::HasBlockId(BlockId id) const
 {
   std::shared_lock lock(CatalogMutex);
   return IdToName.find(id) != IdToName.end();
-}
-
-const std::string *UBlockMergeRegistry::GetTypeNameById(BlockId id) const
-{
-  thread_local std::string cached_name;
-  std::shared_lock lock(CatalogMutex);
-  const auto it = IdToName.find(id);
-  if (it != IdToName.end())
-  {
-    cached_name = it->second;
-    return &cached_name;
-  }
-  return nullptr;
 }
 
 } // namespace cutum

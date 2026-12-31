@@ -1,0 +1,306 @@
+{
+  "status": "PASS_C06_J04_ALL_EIGHT_COOPERATIVE_DISK_GATES",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C06/J04",
+  "baseline_head": "52a63fd3941cae143027957663145908d39de0a9",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J04_DISK_CONTRACT_2026_12_12.json",
+    "bytes": 3497,
+    "sha256": "e207da3fe312ef37a94f44f3b7e22a006141e0aa2e1f0a2e15a2117f38f64c99"
+  },
+  "execution": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J04_CONTEXT_EXECUTION_2026_12_12.json",
+    "bytes": 3295,
+    "sha256": "f26b516248f1e678590060a1afba7eace1a7d0ab23dff3e59de6849ae12dff76"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\verification.json",
+    "bytes": 19447,
+    "sha256": "c0a7adb14cf636698ffd93f0285494a4d886fda9fc26c0c011bb8dad1bd32411"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c06_j04_context_verify.py",
+    "bytes": 10539,
+    "sha256": "9956ad4b40ee61b5c2bcc39898616c21ab91af579764d65db76bf5f84da2e87c"
+  },
+  "legacy_retry_acceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J04_LEGACY_RETRY_ACCEPTANCE_2026_12_12.json",
+    "bytes": 7189,
+    "sha256": "64277498931d7c8efa25ea6f916a28ae6be7e3406950fa76e0b097b26361da6a"
+  },
+  "source_sha256": "0c98fccfc48dd9b6edaa841798b980f761cdcedf3aef57d527bf65a33d4777e9",
+  "verified_references": 48,
+  "reader_mutations_rejected": 12,
+  "original_cases": [
+    {
+      "id": "L01",
+      "gate": "Actual single scanned legacy slice,binary/JSON,known Cooperative preallocation context from sealed operation/source/world/storage/folder;raw direct LoadOne outside candidate remains Unsupported."
+    },
+    {
+      "id": "L02",
+      "gate": "Actual legacy allocation refusal must keep current file/cursor for quiet automatic next-call retry;observe existing catch/early cursor behavior first. Preserve actual file/data and earlier work."
+    },
+    {
+      "id": "L03",
+      "gate": "Actual sealed spatial synchronous column,geometry/decodedAIR/knownabsentAIR,signed-height,known context,partial profiles/save-pending semantics unchanged."
+    },
+    {
+      "id": "L04",
+      "gate": "Actual spatial allocation refusal retains same queue row for quiet retry;no discarded partial data or original save owner."
+    },
+    {
+      "id": "L05",
+      "gate": "Actual Save unresolved-column synchronous recovery declares real one-column ingress before creation and uses current operation/read-source/profile/streamer binding. Transient refusal remains silent and automatic;no player retry requirement."
+    },
+    {
+      "id": "L06",
+      "gate": "Foreign/missing/unsealed input/folder/streamer or invalid profile remains unqualified with existing valid data behavior;generic storage source stays unsupported. Async C05 reused exactly."
+    },
+    {
+      "id": "L07",
+      "gate": "Source queries allocate0;fixed base/session ABI unchanged;borrowed values measured;affected original input/IO and C05 sync/async Release checks."
+    },
+    {
+      "id": "L08",
+      "gate": "Independent join all original paths/controls,current canonical Release/provenance,receipt/index/ledger/plan/commit/witness;J04 only."
+    }
+  ],
+  "actual_cases": [
+    {
+      "detail": [
+        {
+          "AIR_nested_requests": 0,
+          "decoded_AIR": false,
+          "format": 0,
+          "known_before_creation": true,
+          "ordinary_query_allocations": 0,
+          "passive_queries": 8
+        },
+        {
+          "AIR_nested_requests": 0,
+          "decoded_AIR": true,
+          "format": 0,
+          "known_before_creation": true,
+          "ordinary_query_allocations": 0,
+          "passive_queries": 0
+        },
+        {
+          "AIR_nested_requests": 0,
+          "decoded_AIR": false,
+          "format": 1,
+          "known_before_creation": true,
+          "ordinary_query_allocations": 0,
+          "passive_queries": 8
+        },
+        {
+          "AIR_nested_requests": 0,
+          "decoded_AIR": true,
+          "format": 1,
+          "known_before_creation": true,
+          "ordinary_query_allocations": 0,
+          "passive_queries": 0
+        }
+      ],
+      "id": "L01",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "AIR_nested_requests": 0,
+          "AIR_preallocation_witness": true,
+          "explicit_decoded": true,
+          "known_absence": false,
+          "passive_queries": 8
+        },
+        {
+          "AIR_nested_requests": 0,
+          "AIR_preallocation_witness": true,
+          "explicit_decoded": false,
+          "known_absence": true,
+          "passive_queries": 8
+        }
+      ],
+      "id": "L03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "known_before_refusal": true,
+        "ordinary_recovery_allocations": 0,
+        "same_spatial_row_retry": true,
+        "scope_retired": true
+      },
+      "id": "L04",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "actual_Save_Tick": true,
+          "actual_ingress_declared": true,
+          "automatic_recovery": true,
+          "player_edit_preserved": true,
+          "refusal": false,
+          "refused_tick_allocation_attempts": 0
+        },
+        {
+          "actual_Save_Tick": true,
+          "actual_ingress_declared": true,
+          "automatic_recovery": true,
+          "player_edit_preserved": true,
+          "refusal": true,
+          "refused_tick_allocation_attempts": 1
+        }
+      ],
+      "id": "L05",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "actual_data_retained": true,
+          "kind": 0,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 1,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 2,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 3,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 4,
+          "unsupported_before_creation": true
+        },
+        {
+          "invalid_profile_rejected": true,
+          "kind": 5,
+          "ordinary_query_allocations": 0
+        }
+      ],
+      "id": "L06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "base": {
+          "K02_complete": false,
+          "M06_complete": false,
+          "block_world_bytes": 1608,
+          "manager_bytes": 1056,
+          "record_payload_bytes": 240,
+          "source_align": 8,
+          "source_bytes": 72,
+          "state_align": 8,
+          "state_bytes": 40,
+          "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+          "streamer_bytes": 1632,
+          "world_bytes": 19744
+        },
+        "ingress_source_bytes": 120,
+        "input_source_bytes": 168,
+        "read_source_bytes": 256,
+        "scope_value_bytes": 24,
+        "session_bytes": 1280
+      },
+      "id": "L07",
+      "passed": true
+    }
+  ],
+  "production_delta": [
+    "src/World/Core/WorldCooperativeOps.cpp",
+    "src/World/Core/WorldCooperativeOps.h"
+  ],
+  "original_production_projection_restored": true,
+  "borrowed_value_extents_bytes": 568,
+  "compiler_stack_frame_or_peak_claimed": false,
+  "new_fixed_fields": 0,
+  "new_heap_TLS_owners": 0,
+  "new_queues": 0,
+  "new_quotas": 0,
+  "production_change": "Private same-call boolean helper binds current active initialized finite cooperative input,persistence/world/folder and checked target/profile. Exact current legacy candidate or spatial rectangle qualifies scoped Cooperative install. Save unresolved recovery publishes actual one-column ingress and requires its manager/streamer binding before same scoped storage read. Spatial/refused Save read returns silently for automatic retry;only actual Save Init with still-unresolved terrain intent can bypass generic fatal bad_alloc mapping. All other fatal system_error/general Save transitions and storage data gates unchanged.",
+  "fresh_Release_routes": [
+    {
+      "id": "contexts",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\contexts\\raw.json",
+        "bytes": 4110,
+        "sha256": "df4b81c80f511f29cef3890a564033c4d931bfdda80d3e1d0bdc9ab1866588f4"
+      },
+      "status": "PASS_COOPERATIVE_DISK_CREATOR_CONTEXTS_REQUIRES_JOIN"
+    },
+    {
+      "id": "legacy",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\legacy\\raw.json",
+        "bytes": 2041,
+        "sha256": "b6acad36dda8478e5f34bf05d39581bd2e1fc28caee91e4a8c23884de30ce1ae"
+      },
+      "status": "PASS_COOPERATIVE_LEGACY_FILE_AUTOMATIC_RETRY_ONLY"
+    },
+    {
+      "id": "original-input",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\original-input\\raw.json",
+        "bytes": 1004,
+        "sha256": "07ff24ca06ed0e5cdb46c423fc8dc4b9da64a11f7b728b40d455b5702c79a36a"
+      },
+      "status": "PASS_SCOPED_N12_I_K02_INPUT_PREDECESSOR_SOURCE"
+    },
+    {
+      "id": "original-io",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\original-io\\raw.json",
+        "bytes": 9374,
+        "sha256": "68c646c4b30e761f23e7fd888f209f78d6e2962c41be51d7473d85a60e1755f7"
+      },
+      "status": "PASS_SCOPED_N11_II_I06_INSTALL_OWNERSHIP"
+    },
+    {
+      "id": "sync",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\sync\\raw.json",
+        "bytes": 3002,
+        "sha256": "a8acdaa7fa39130cf530b1abf574ce6f45dfaaf9d7247654778b0ccdecc78318"
+      },
+      "status": "PASS_C05_I03_ACTUAL_SYNCHRONOUS_IO_CONTEXTS_ONLY"
+    },
+    {
+      "id": "async",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\async\\raw.json",
+        "bytes": 3453,
+        "sha256": "1aa80270d0fcd439ac43e422381d8a53f484df0f60202639a55621eb164ec808"
+      },
+      "status": "PASS_C05_I04_ACTUAL_ASYNC_IO_CONTEXTS_ONLY"
+    }
+  ],
+  "canonical_Release_current": true,
+  "J04_cases_complete": 8,
+  "J04_cases_total": 8,
+  "J04_complete": true,
+  "C06_cases_complete": 4,
+  "C06_cases_total": 8,
+  "C06_complete": false,
+  "context_phases_complete": 5,
+  "context_phases_total": 8,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J05: reconcile actual Begin/clear/PrepareEnter/focus/required-domain predecessor transitions and retained physical outputs with accepted N12 input/handoff/lifecycle receipts;getters never rewrite predecessor or clear unknown history. J01 result recovery,J02 direct/current-sample retry,J03 worker original-payload binding,J04 all8 disk gates including actual silent automatic Save Tick recovery accepted;do not re-debug. Then J06 remaining controls,J07 complete pricing/affected Release,J08 C06 join;then C07 loaded-only/vertical closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

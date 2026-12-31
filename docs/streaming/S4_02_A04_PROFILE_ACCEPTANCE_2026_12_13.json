@@ -1,0 +1,540 @@
+{
+  "status": "PASS_A04_PROFILE_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_2026_12_13.json",
+    "sha256": "3562595e0fa9c6eef1ff6688d300bd4bc5f8f7f9ea0b3d70f29785d80d05e944",
+    "bytes": 6748
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a04_profile.py",
+    "sha256": "9a74454777e0d6cebedb82bdc622a92e3784d303b3eeb4c879dc043538c78f5d",
+    "bytes": 7992
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\verification.json",
+    "sha256": "25bc6e417cab65fa4c70c862f1a3bde2aa8954898c1a61239346d92d28eccbd9",
+    "bytes": 14310
+  },
+  "result": {
+    "checks": {
+      "lease": {
+        "profiles": [
+          [
+            262143,
+            511,
+            10608,
+            32,
+            1192,
+            1904,
+            12904,
+            33182688,
+            3073969242,
+            1,
+            32,
+            262143,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transitions": [
+          [
+            0,
+            1,
+            2,
+            3,
+            1352,
+            552,
+            1904,
+            1352,
+            552,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        ],
+        "caller": [
+          [
+            9808,
+            672,
+            672,
+            4800,
+            1832,
+            0,
+            416,
+            1296,
+            0,
+            792,
+            0,
+            1
+          ]
+        ],
+        "joined": [
+          [
+            1,
+            1,
+            255,
+            3040788458,
+            3040788458,
+            672,
+            416,
+            168,
+            1296,
+            1,
+            792,
+            0,
+            3040798266
+          ]
+        ],
+        "untested": [
+          "route",
+          "inspection",
+          "visual",
+          "fixture_opaque_depth",
+          "performance"
+        ]
+      },
+      "reapply": {
+        "profiles": [
+          [
+            262143,
+            511,
+            10608,
+            32,
+            1192,
+            1904,
+            12984,
+            33182688,
+            3073969242,
+            1,
+            32,
+            262143,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            262143,
+            511,
+            10870,
+            64,
+            114552,
+            3973327,
+            24359675,
+            208240685568,
+            211278174295,
+            1,
+            64,
+            262143,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1
+          ]
+        ],
+        "transitions": [
+          [
+            0,
+            1,
+            2,
+            3,
+            1352,
+            552,
+            1904,
+            1352,
+            552,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            5,
+            6,
+            3972775,
+            552,
+            3973327,
+            3972775,
+            552,
+            2,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "caller": [
+          [
+            9888,
+            672,
+            672,
+            4800,
+            1832,
+            80,
+            416,
+            1296,
+            0,
+            792,
+            0,
+            1
+          ],
+          [
+            20271764,
+            1120,
+            1120,
+            129084,
+            364550,
+            0,
+            618010,
+            19157376,
+            0,
+            792,
+            832,
+            1
+          ]
+        ],
+        "joined": [
+          [
+            1,
+            1,
+            255,
+            3040788458,
+            3040788458,
+            672,
+            416,
+            168,
+            1296,
+            1,
+            792,
+            0,
+            3040798346
+          ],
+          [
+            1,
+            1,
+            255,
+            3041462054,
+            3041462054,
+            1120,
+            618010,
+            995256,
+            19157376,
+            1,
+            792,
+            832,
+            3061733818
+          ]
+        ],
+        "untested": [
+          "route",
+          "inspection",
+          "visual",
+          "fixture_opaque_depth",
+          "performance"
+        ]
+      }
+    },
+    "actions": [
+      45131,
+      45211,
+      7
+    ],
+    "aliases": [
+      7,
+      204609
+    ],
+    "outcomes": {
+      "desktop": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\desktop.outcome.json",
+        "sha256": "72a2bd183991c74c4b8b19635f2e678eae1f280cd54f671b4ca36a1603471626",
+        "bytes": 362583
+      },
+      "units": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\units.outcome.json",
+        "sha256": "5d02d2eb16972b7ac7a204abee0add15f13cbad711f5968aaff971cca1e6237c",
+        "bytes": 362766
+      },
+      "actions": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\actions.outcome.json",
+        "sha256": "ad82c2bb1c5624ffcbee88d023d4b6916e66680079ea7306e2ef0b0cb626b60d",
+        "bytes": 362717
+      },
+      "repeat": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\repeat.outcome.json",
+        "sha256": "358c4b8275d469f96ea2f0576025c5c5fa7587204c18736d704534caab8cbcc3",
+        "bytes": 362716
+      },
+      "operations": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\operations.outcome.json",
+        "sha256": "645012551d27d99525ae69be83c3958c2749df41ae1df07d171e1ae245b239ba",
+        "bytes": 362693
+      },
+      "lease": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\lease.outcome.json",
+        "sha256": "ccc13bcd3ec822c2b2bbe1017cfcd126f199f961f274b16ad5a2c197195f5373",
+        "bytes": 363078
+      },
+      "reapply": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\reapply.outcome.json",
+        "sha256": "af171340b5b5eb70faed779a69945546f8916392f1747742741fa4d1d69b0af2",
+        "bytes": 363080
+      },
+      "whole": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\whole.outcome.json",
+        "sha256": "ba7c8452b981ccc05a8a3acc0ff4daa18db2434ff49d8182627d66d703230cb3",
+        "bytes": 362727
+      },
+      "worldowned": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\worldowned.outcome.json",
+        "sha256": "c87db8751c69efec758e3628c270cb690fbcc34b68fb71f8bdc2e87717f9e828",
+        "bytes": 362684
+      }
+    },
+    "refs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\registration.json",
+        "sha256": "268a1b9c38537f431253fc9f88b1265caaf299791cbca72794b0579ef7cdb3a3",
+        "bytes": 362654
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\release-provenance.json",
+        "sha256": "9c28ecec21dbbcc065480aa60e830bc2802e6229feb079d1d577d63c96cce7fb",
+        "bytes": 362545
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\actions.json",
+        "sha256": "38acac398e85681e9c1bc1d82559b7b72ea0fff35cbd32a94890fa8686426504",
+        "bytes": 1437
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\repeat.json",
+        "sha256": "38acac398e85681e9c1bc1d82559b7b72ea0fff35cbd32a94890fa8686426504",
+        "bytes": 1437
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\operations.json",
+        "sha256": "e0aa5e8a7b738512336323632aa4ebb0b93630e43f2121a6e27afcb036f8ab79",
+        "bytes": 117769
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\worldowned.json",
+        "sha256": "436ce97c5c2508af588ae396bc699b8e90339a9343b6747398b288c68c89a313",
+        "bytes": 15602
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\whole.json",
+        "sha256": "55905e8e5a14afceb079b980bd3fc31146017611de3205625b831889db63d2a7",
+        "bytes": 51186
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\lease\\smoke-verdict.json",
+        "sha256": "4d1de6500524a1c98ffb12c8d6e29b9eaea538d27de08582218e4327df3ae17c",
+        "bytes": 3411
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\apply-entry.txt",
+        "sha256": "864b77538fff6d5a434aab82cf3220cf5a7eff4470d02939c8216d1216eab4e7",
+        "bytes": 313
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\merge-history.txt",
+        "sha256": "42f465eff0df4b424e32161ae9ab39a2b78e73436a4c74cddedd11c81b16098f",
+        "bytes": 42
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\rebuild-profile.txt",
+        "sha256": "76686aa177dcc0fca34b244471cbe65ea51c2e30537a7cd018e17e77494829dc",
+        "bytes": 83
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\owner-domain.txt",
+        "sha256": "c4493aadb4579b4fea1e21f81314f6db1f1a77a8f896f3474bc352ac8235df9e",
+        "bytes": 112
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\pack-preflight.txt",
+        "sha256": "01ef5664f674ab0293608a7bbe1dec4bea9635be77b8076c008c92c2fac9ff3b",
+        "bytes": 45
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\pack-join.txt",
+        "sha256": "caee5fb8206dcd5e8332681c9e97db94ad7c8092d09b3cf9eba28ba1d21642c3",
+        "bytes": 67
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\apply-live.txt",
+        "sha256": "cbce74a274df1ef94ae6ca70bc2c2ca88c469e9aea449f66c042e0ab5ddb5571",
+        "bytes": 106
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\apply-wrappers.txt",
+        "sha256": "e2af32368b91c4a1d5941d84e4202feb6a49bd47ac96f8a0e285c1dffee0e71f",
+        "bytes": 76
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\pack-progress.txt",
+        "sha256": "e8dd923984c1ef2f7429605bd26b0d855898a8cc5c73c5dba4ab0b83acf45f47",
+        "bytes": 17
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\roots\\construction.txt",
+        "sha256": "3147e6b49a35da508c751deb7f6b8eaefa7465c3163bd562a7237f7d8cf493c4",
+        "bytes": 100
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\reapply\\smoke-verdict.json",
+        "sha256": "f6080682921f4460c0f53ccacd849a36dc0fe431f16665beb99c2e54c123ffdd",
+        "bytes": 3411
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\apply-entry.txt",
+        "sha256": "c6ead84e21f668ee669463534451c8611b837289941751bffacee83b210d789b",
+        "bytes": 313
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\merge-history.txt",
+        "sha256": "9e0de18e14413b13433f355163ee6fb441b62652d305badff2fa38c05a79601a",
+        "bytes": 93
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\rebuild-profile.txt",
+        "sha256": "d1c429410f88051a1a1fd36756a6ab80093a4e25250babecd9a5465c719a9fe3",
+        "bytes": 180
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\owner-domain.txt",
+        "sha256": "c4493aadb4579b4fea1e21f81314f6db1f1a77a8f896f3474bc352ac8235df9e",
+        "bytes": 112
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\pack-preflight.txt",
+        "sha256": "0f5f126ec761e69af925c851fe11f7b000467b70452d26eb662fb0b4023a91da",
+        "bytes": 110
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\pack-join.txt",
+        "sha256": "f6efaaeecc2db8aa5e3fb07fc84f0bcffb821710afbe303777f6355bcb55f791",
+        "bytes": 147
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\apply-live.txt",
+        "sha256": "0a2c5d69c4ff9a77e696f10581a88bcdd076c7a643d674e21a629eac594cf4d6",
+        "bytes": 106
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\apply-wrappers.txt",
+        "sha256": "e2af32368b91c4a1d5941d84e4202feb6a49bd47ac96f8a0e285c1dffee0e71f",
+        "bytes": 76
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\pack-progress.txt",
+        "sha256": "f932a283bbf50de5514b2a83f2ae0d4c19c3441f36e499b0d5908fa96eb77054",
+        "bytes": 37
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\forced\\construction.txt",
+        "sha256": "8b25454029a82ace56c2f9846aa5bce528c00117e4aa5a046572c990edc36949",
+        "bytes": 101
+      }
+    ],
+    "source": "6934c1b8f967fa88727cdab668b18ea67ce223e67fb9cc2faa6751445a1b6e8c"
+  },
+  "cases": [
+    "Before ordinary Rebuild join current validated 18 rows, 9 family envelopes, caller, registry transition and live world settings including actual string requests, generator, streaming and cooperative labels, plan, diagnostic identity, scheduler, job, name and document lifetimes. Compare at return, include operation once. Refuse missing evidence.",
+    "Test each omission, alias, drift, overflow, unknown history, recovery. Reuse scoped caller, manifest, world and callback controls. Validate both normal and forced launcher profiles, stable terms, finite calculations, unchanged config/world. No new gameplay failure.",
+    "Release actions twice, operations, worldowned, whole and two startup smoke launches. Previous smoke gates including provenance and shutdown. Keep unrequested components UNTESTED."
+  ],
+  "criteria": [
+    "A01–A03 соединены в настоящем production вызове; source profile проверяется до заявляемой операции.",
+    "Object/control, shared placeholder, returned и escaped owners учтены ровно по одному; неизвестная история не повышается независимым census.",
+    "Контроли omission/alias/version drift и отказ/восстановление проходят на одном Release; scope остаётся source-profile semantics. Новая глобальная RAM/asset quota самовольно не вводится."
+  ],
+  "case_ids": [
+    "preflight",
+    "rows18",
+    "families9",
+    "world-history",
+    "same-call-merge",
+    "alias-and-drift",
+    "refusal-recovery",
+    "bootstrap-reuse",
+    "forced-rebuild"
+  ],
+  "dependencies": {
+    "A01": {
+      "path": "docs\\streaming\\S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
+      "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53",
+      "bytes": 42323
+    },
+    "A02": {
+      "path": "docs\\streaming\\S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+      "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8",
+      "bytes": 36959
+    },
+    "A03": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+      "bytes": 25914
+    },
+    "caller_sources": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_CALLER_ACCEPTANCE_2026_12_13.json",
+      "sha256": "49f34e44dd4c4263d36c57cc6f5b9e250487c5796199e223bc135fe9dee72710",
+      "bytes": 12524
+    },
+    "merge_sources": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_MERGE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "507088f82d23112007f3f06295bd6b0f11ac7257a946b27c17d1b5e0eb0c48b5",
+      "bytes": 14053
+    }
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A04_PROFILE"
+  },
+  "next_action": "S4.02 -> A09. Map the fixed W01-W83 engine residuals to accepted evidence and exact gaps. Reuse A01-A08. Separate A10 provider obligations. No renewed W81 object enumeration. V06 now ready, preserve V01-V14 and all stage exits.",
+  "producers": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_PRODUCERS_2026_12_13.json",
+    "sha256": "72f9accff01ea5924690214d223a557b7325fbb9537dd51792f19b6ada77f52b",
+    "bytes": 1481
+  },
+  "outcomes": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\catalog-worker-sources.outcome.json",
+      "sha256": "a5d9f631cf48108560d195ccff5a22c8708440d925a4868cf989b4d50f5853ea",
+      "bytes": 622
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\terrain-grid-text-keys.outcome.json",
+      "sha256": "731382937c172fe9a891ba651f271f461436cce1807320a3e85ec697bfb70363",
+      "bytes": 623
+    }
+  ],
+  "scope": "Supplied desktop default owner, one stable world, registered sole Apply caller, ordinary synchronous Rebuild. Unsupported inputs withhold proof and do not impose a new gameplay limit. The envelope is deliberately loose and is not allocated memory or an RSS forecast.",
+  "argument": [
+    "The launcher checks all member terms against actual workers, thread epochs, reservations and callbacks. Only the local admission copy can gain coverage after caller and construction checks. The idle member projection remains partial.",
+    "Publication history covers live and detached pack, diagnostic, registry, image, prefab and definition versions. Documents include their factories. World settings, generator and producer labels, cooperative plan, job reservations and TLS names use retained requests. Matching world and publication snapshots and owner clocks are required at return.",
+    "The distinct caller term excludes action aliases, shared CPU base and repeated world label. Returned completions stay in the producer slots. Registry and placeholder payload enter the retained envelope before the operation. Replace their entry term with the qualified operation once and cross-check the tighter join. No addition of unrelated peaks.",
+    "Both smoke runs have five unrequested components. No visual or performance verdict. Live Apply samples with generation pools absent are supplemented by worker and plan producer fixtures. No assumption of concurrent world mutation. No E12, S4.02, S6 or stage verdict."
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\postcommit-witness.json",
+    "sha256": "cc865080a39a673f086a3e1b70f0a1dd74670a07da0067a233eeead010059ce9",
+    "bytes": 4770
+  }
+}

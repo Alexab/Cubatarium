@@ -1,0 +1,33 @@
+#ifndef HUD_OVERLAY_EXTRAS_H
+#define HUD_OVERLAY_EXTRAS_H
+
+namespace cutum
+{
+
+class UGuiContext;
+class IUConsoleSession;
+class UWorld;
+struct UiSettings;
+
+namespace HudOverlayExtras
+{
+
+/// Renders fading recent chat/command lines in the bottom-left HUD area when
+/// the console overlay is closed.
+void RenderHudChatFeed(UGuiContext &gui, const IUConsoleSession *session,
+                       int width, int height, int insetL, int insetB);
+
+/// Renders the semi-transparent bottom English hint "Press F1 for help"
+/// (desktop only, hidden while F1 help / Console / Death / FlightSim active).
+void RenderBottomF1Hint(UGuiContext &gui, int width, int height, int insetB);
+
+/// Renders the translucent controls help card over the live world when toggled
+/// with F1, dynamically reflecting configured bindings, control scheme & mode.
+void RenderControlsHelpOverlay(UGuiContext &gui, const UiSettings *ui,
+                               const UWorld *world, int width, int height);
+
+} // namespace HudOverlayExtras
+
+} // namespace cutum
+
+#endif // HUD_OVERLAY_EXTRAS_H

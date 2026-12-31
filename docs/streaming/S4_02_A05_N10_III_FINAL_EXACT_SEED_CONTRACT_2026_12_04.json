@@ -1,0 +1,273 @@
+{
+  "schema": "s4.02.a05.n10-iii.final-exact-seed-contract.v1",
+  "status": "REGISTERED_BEFORE_FINAL_CHECKS_NOT_ACCEPTED",
+  "baseline_head": "dbb7a5ff8e8c9d0c8734ff92b6650d01bceca444",
+  "scope": "Original N10 G07/G08:full affected original Release consumers and independent original8-case acceptance. Prior6-case phases accepted only at their exact witnesses;fresh focused producer/scheduler suites verify all6 at current source. N11-N16/full N/A05/S0-S6 are not closed by this receipt.",
+  "affected_map": "Actual changed ChunkBuffer heap storage/writers,ChunkPopulateRequest weak observer,ChunkLoadScheduler same8 lease/source bank/default retained-counter coallocation and AllocatorOwnerCensus full304-byte owner width/canonical weak observer paths. Required fresh ordinary/source/worker/returned/runtime/codec/generation/regression consumers cover those changes. No renderer/GL/performance or desktop/native run in this increment;all original final matrix gates remain mandatory.",
+  "configuration": "Windows Release only;source LOCAL_ENV.ps1 before every process group;no Debug,source mutation or parallel native/GL/build/performance runs;root sequential,no agents",
+  "targets": [
+    "generation_column_source_test",
+    "catalog_worker_retirement_test",
+    "allocator_owner_source_test",
+    "runtime_inline_source_test",
+    "chunk_buffer_capture_test",
+    "worldgen_vegetation_placement_integration_test",
+    "worldgen_populate_parity_probe",
+    "fluid_worldgen_chunk_test",
+    "negative_height_storage_test",
+    "fluid_chunk_io_test",
+    "ready_data_admission_test",
+    "chunk_streamer_committed_column_test",
+    "completed_job_queue_test",
+    "normal_shutdown_test",
+    "async_io_storage_test"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target <registered targets> --parallel 8;one serialized build process,archive/hash all15 outputs",
+    "Launch each registered route against its LIVE Release EXE after matching sealed build archive;raw/process/stdout/stderr/freeze before+after retained per invocation"
+  ],
+  "routes": [
+    {
+      "id": "T01",
+      "target": "generation_column_source_test",
+      "args": [
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T02",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--generation-scheduler-source",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T03",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "<fresh-report>"
+      ],
+      "scope": "full original normal/cancel/refusal cohorts and escaped/pinned owners"
+    },
+    {
+      "id": "T04",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--allocator-graph",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T05",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--allocator-workers",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T06",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--returned-controls",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T07",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--producer-retirement",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T08",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--control-refusal",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T09",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--resident-generation-progress",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T10",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--generation-buffer-ownership",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T11",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--cooperative-owners",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T12",
+      "target": "catalog_worker_retirement_test",
+      "args": [
+        "--runtime-domain",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T13",
+      "target": "allocator_owner_source_test",
+      "args": [
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T14",
+      "target": "allocator_owner_source_test",
+      "args": [
+        "--census",
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T15",
+      "target": "runtime_inline_source_test",
+      "args": [
+        "<fresh-report>"
+      ]
+    },
+    {
+      "id": "T16",
+      "target": "chunk_buffer_capture_test",
+      "args": [],
+      "terminal": "chunk_buffer_capture_test OK"
+    },
+    {
+      "id": "T17",
+      "target": "worldgen_vegetation_placement_integration_test",
+      "args": [],
+      "terminal": "worldgen_vegetation_placement_integration_test: OK",
+      "scope": "full original suite,no focused dispatch"
+    },
+    {
+      "id": "T18",
+      "target": "worldgen_populate_parity_probe",
+      "args": [
+        "--report",
+        "<fresh-report>"
+      ],
+      "terminal": "worldgen_populate_parity_probe: all tests passed",
+      "scope": "All original9 scenarios/10 exact fields against independently qualified exact-seed version;historical baseline immutable. Case6 collision recurrence is mandatory genuine negative."
+    },
+    {
+      "id": "T19",
+      "target": "fluid_worldgen_chunk_test",
+      "args": [],
+      "terminal": "fluid_worldgen_chunk_test: OK"
+    },
+    {
+      "id": "T20",
+      "target": "negative_height_storage_test",
+      "args": [],
+      "terminal": "negative_height_storage_test: OK"
+    },
+    {
+      "id": "T21",
+      "target": "fluid_chunk_io_test",
+      "args": [],
+      "terminal": "fluid_chunk_io_test: OK"
+    },
+    {
+      "id": "T22",
+      "target": "ready_data_admission_test",
+      "args": [],
+      "terminal": "ready_data_admission_test: PASS"
+    },
+    {
+      "id": "T23",
+      "target": "chunk_streamer_committed_column_test",
+      "args": [],
+      "terminal": "chunk_streamer_committed_column_test: OK"
+    },
+    {
+      "id": "T24",
+      "target": "completed_job_queue_test",
+      "args": [],
+      "terminal": "completed_job_queue_test OK"
+    },
+    {
+      "id": "T25",
+      "target": "normal_shutdown_test",
+      "args": [],
+      "terminal": "NormalShutdownTest: PASS"
+    },
+    {
+      "id": "T26",
+      "target": "async_io_storage_test",
+      "args": [
+        "<fresh-report>"
+      ],
+      "scope": "full ordinary codec/stream/request/refusal/lifecycle suite"
+    },
+    {
+      "id": "T27",
+      "target": "worldgen_populate_parity_probe",
+      "args": [
+        "--cold-report",
+        "<fresh-report>"
+      ],
+      "terminal": "worldgen_populate_parity_probe: all tests passed",
+      "scope": "Independent fresh joined thread per original case;all90 values must equal warm and exact-seed oracle"
+    }
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "each_test": 1200
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5,append-only. Frozen source/control variants/exact restores,per-build archives,27 positive results,3 negative results and same-old-key cold isolation,independent reader,full8 receipt,index/ledger,commit and required committed witness.",
+  "G07": "All original26 and extra independent cold9 route T27 PASS,all3 genuine negatives expectedFAIL plus old-key cold isolation PASS and exact restores. Original25/26 failure/diagnostic/oracle qualification and fixture failures retained. Source bodies frozen;all15 fresh positive archives match launch.",
+  "G08": "Independent7ready/G08pending before commit. Required committed full8 witness links all27 positives/3 negatives/legacy-cold isolation,versioned and immutable oracle proofs,receipt/index/ledger/clean exact source. Only then N10 closes,A05 10/32,P2 2/8. N11 next;full N/A05/S0-S6 remain OPEN.",
+  "preserved": "35/42 packages;A01/A02 accepted;23 cards remain. N11-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 and stage exits retained. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Release/provenance before later native/final acceptance.",
+  "agent_policy": "Sequential root,no agents",
+  "original_contract": {
+    "path": "docs/streaming/S4_02_A05_N10_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 6661,
+    "sha256": "e95a51a381c9f5fb4c76171c9c3ad8fd4b591661e503231f7a4fc0cc04ebbf08"
+  },
+  "supersedes": "Only T18 oracle assumption:Nov4 original baseline contains proven old XOR-cache hybrid in case6,contradicting accepted Nov21 exact-input key requirement. Historical baseline remains byte-exact. A separate exact-seed version corrects only2 values,qualified by independent fresh-thread9 vs current warm9 (all90 equal) and actual old-key source control (all90 reproduce legacy). All original9 cases/10 exact keys,26 original command routes and other full G gates remain. No tolerance or gameplay source restoration.",
+  "oracle_contract": {
+    "path": "docs/streaming/S4_02_A05_N10_III_PARITY_ORACLE_CONTRACT_2026_12_04.json",
+    "size_bytes": 3758,
+    "sha256": "499b82bd777edc85fe6da736068b64da00cba3aa2ae7e17d7ff2f73ca3580ce8"
+  },
+  "oracle_qualification": {
+    "path": "docs/streaming/S4_02_A05_N10_III_PARITY_ORACLE_QUALIFICATION_2026_12_04.json",
+    "size_bytes": 2244,
+    "sha256": "a780c4e326682429388592a1555b9547e1131d62bc9faf94789b3e443f6f5d0d"
+  },
+  "historical_baseline": {
+    "path": "src/Test/Data/WorldGenPopulateParityBaseline.json",
+    "size_bytes": 5535,
+    "sha256": "1f72aa6d6c4fac5c9dc28472f671ed4a30eae86ff0b850b6236480f567eed6c7"
+  },
+  "qualified_baseline": {
+    "path": "src/Test/Data/WorldGenPopulateParityExactSeedBaseline.json",
+    "size_bytes": 6175,
+    "sha256": "446539fd81bd9dfbd89c39b97a71943bece8c14d7b1924031d59f87e8b249798"
+  },
+  "original_routes": 26,
+  "positive_routes": 27,
+  "genuine_negative_controls": [
+    "Actual producer declaration omission:boundary[true,true,false],exit1",
+    "Actual configured metadata-capacity omission:coverage125/boundary[true,true,false],exit1",
+    "Actual old XOR settings-key equality branch:all90 values equal immutable historical baseline;only2 case6 fields differ qualified oracle,exit1;under SAME controlled branch cold9 still exact qualified PASS,isolating previous pipeline reuse"
+  ]
+}

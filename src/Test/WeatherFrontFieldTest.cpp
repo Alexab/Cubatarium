@@ -1,20 +1,103 @@
+#include "Test/TestSupport.h"
 #include "World/Environment/WeatherField.h"
 
+#include "Render/Engine/SkyCoverageField.h"
+#include <atomic>
+#include <thread>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool condition, const char *message)
+static constexpr cutum::test::FatalExpectations Expect{"weather_front_field_test"};
+
+namespace
 {
-  if (!condition)
+struct FieldRequest
+{
+  uint32_t seed;
+  bool uniform{};
+  uint8_t uniform_value{};
+};
+
+void CheckSkyWorker(int transition)
+{
+  using namespace cutum;
+  SkyCoverageField field;
+  std::promise<void> release, started;
+  auto gate = release.get_future().share();
+  auto ready = started.get_future();
+  std::atomic<int> calls{0};
+  const auto compute = [&](FieldRequest request, glm::vec2 center, float width,
+                           int resolution, SkyCoverageField::Pixels &out)
   {
-    std::cerr << "weather_front_field_test: " << message << std::endl;
-    std::exit(1);
+    if (++calls == 2)
+    {
+      started.set_value();
+      gate.wait();
+    }
+    out.resize(size_t(resolution) * resolution);
+    UWeatherFrontField weather(request.seed);
+    const auto value = request.uniform ? request.uniform_value :
+        static_cast<uint8_t>(weather.SampleCloudCoverageAt(center) * 255.f);
+    std::fill(out.begin(),out.end(),value);
+    Expect(width == 8192.f, "sky world width");
+  };
+  FieldRequest request{1234};
+  glm::vec2 center(256.f);
+  Expect(field.Update(request,center,128,0.f,compute), "first field");
+  center.x += 512.f;
+  Expect(!field.Update(request,center,256,.1f,compute), "async dispatch");
+  Expect(ready.wait_for(std::chrono::seconds(5)) == std::future_status::ready,
+         "async sky started");
+#ifdef _WIN32
+  const auto check = [](bool live)
+  {
+    using namespace native_thread_stack_detail;
+    if (!Enabled())
+      return;
+    const RegistryLock lock;
+    const auto row = Rows[static_cast<size_t>(NativeThreadKind::SkyField)];
+    Expect(row.active == unsigned(live) && row.peakActive == 1 &&
+           row.entered == row.retired + row.active && !row.borrowed &&
+           (row.reserved != 0) == live, "sky stack ownership");
+  };
+  check(true);
+#endif
+  int resolution = 256;
+  if (transition == 1) field.Invalidate();
+  if (transition == 2) ++request.seed;
+  if (transition == 3) center.y -= 512.f;
+  if (transition == 4) resolution = 128;
+  if (transition == 5) { request.uniform = true; request.uniform_value = 73; }
+  const bool replacement = transition == 1 || transition == 2 || transition == 5;
+  Expect(field.Update(request,center,resolution,.2f,compute) == replacement,
+         "only a first field, new world or uniform replaces immediately");
+  Expect(field.Busy() && calls == (replacement ? 3 : 2), "single async slot");
+  const auto snapshot = field.Data();
+  release.set_value();
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  int installs = 0;
+  while (field.Busy() && std::chrono::steady_clock::now() < deadline)
+  {
+    installs += field.Update(request,center,resolution,.3f,compute);
+    if (field.Busy()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }
+  Expect(!field.Busy() && installs == (replacement ? 0 : 1), "only current result installed");
+  Expect(field.Center() == center && field.Resolution() == resolution &&
+         field.Data().size() == size_t(resolution)*resolution, "installed sky dimensions");
+  if (replacement) Expect(snapshot == field.Data(), "no stale overwrite");
+  Expect(!field.Update(request,center,resolution,.4f,compute) && !field.Busy() &&
+         calls == (transition == 0 ? 2 : 3), "no duplicate after collection");
+#ifdef _WIN32
+  check(false);
+#endif
 }
+} // namespace
 
 int main()
 {
+  for (int transition = 0; transition <= 5; ++transition)
+    CheckSkyWorker(transition);
   cutum::BiomeEnvironmentSample biome;
   biome.SurfaceHeight = 72;
   biome.Temperature = 0.5f;
@@ -22,7 +105,7 @@ int main()
   biome.PrecipitationMultiplier = 1.0f;
   biome.WindExposure = 1.0f;
 
-  cutum::WeatherFrontField field(0xC0B47AULL);
+  cutum::UWeatherFrontField field(0xC0B47AULL);
   const glm::vec3 sample_position(-1300.0f, 80.0f, 527.0f);
   const auto first =
       field.SampleAt(sample_position, biome, 48.0f, 0.00135f, 0.3f, 0.35f);
@@ -63,7 +146,7 @@ int main()
   const auto moved =
       field.SampleAt(sample_position, biome, 48.0f, 0.00135f, 0.3f, 0.35f);
   bool field_moved = false;
-  cutum::WeatherFrontField initial_field(0xC0B47AULL);
+  cutum::UWeatherFrontField initial_field(0xC0B47AULL);
   for (int z = -2048; z <= 2048 && !field_moved; z += 128)
   {
     for (int x = -2048; x <= 2048; x += 128)
@@ -79,7 +162,7 @@ int main()
   }
   Expect(field_moved, "weather field moves with simulation time");
 
-  cutum::WeatherFrontField restored(0xC0B47AULL);
+  cutum::UWeatherFrontField restored(0xC0B47AULL);
   restored.SetSimulationTimeSec(field.GetSimulationTimeSec());
   const auto replayed =
       restored.SampleAt(sample_position, biome, 48.0f, 0.00135f, 0.3f, 0.35f);
@@ -99,8 +182,7 @@ int main()
   biome.Temperature = 0.3f;
   const auto transition =
       restored.SampleAt(sample_position, biome, 48.0f, 0.00135f, 0.3f, 0.35f);
-  Expect(transition.SnowFraction > 0.45f &&
-             transition.SnowFraction < 0.55f,
+  Expect(transition.SnowFraction > 0.45f && transition.SnowFraction < 0.55f,
          "temperature threshold blends rain and snow continuously");
   return 0;
 }

@@ -1,0 +1,513 @@
+{
+  "status": "PASS_A03_APPLYENTRY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_APPLYENTRY_2026_12_13.json",
+    "sha256": "ceb97ac11aae5a01595b7fa7c8baac05746be8fe0b0ea41e6b89b2416bca833e",
+    "bytes": 6377
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-applyentry-r1\\verification.json",
+    "sha256": "3b40667101c0a2a167da16acd701bf4679ed1d2a68bf9e871041d5036c64e690",
+    "bytes": 21381
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_applyentry.py",
+    "sha256": "dfa1bd3e5efea57419d9d40887cc519887cc60d3386da304e2616263ab6da197",
+    "bytes": 21893
+  },
+  "result": {
+    "entries": {
+      "roots": [
+        [
+          1,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          1,
+          1,
+          39,
+          10,
+          1,
+          10870,
+          832,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          176,
+          0,
+          0,
+          0,
+          96,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          258,
+          0,
+          25788,
+          72560,
+          3973327,
+          618010,
+          114552,
+          0,
+          995256,
+          19157376,
+          32
+        ]
+      ],
+      "forced": [
+        [
+          1,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          39,
+          10,
+          1,
+          10870,
+          832,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          176,
+          0,
+          0,
+          0,
+          96,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          258,
+          0,
+          25788,
+          72560,
+          3973327,
+          618010,
+          114552,
+          0,
+          995256,
+          19157376,
+          32
+        ]
+      ]
+    },
+    "worker_text": 18679,
+    "checks": {
+      "text": [
+        "active settings text budget PASS",
+        "final_bytes=0"
+      ],
+      "cache": [
+        "weak_catalog_payloads_retired=1 constructor_refusal_retry=1 final_credits=0"
+      ],
+      "scratch": [
+        "refresh_name_refused=1 retained_text=0 credits=1",
+        "deep_terrain_quota_refused=1",
+        "population scratch success/quota/recovery/cancel PASS"
+      ],
+      "factory": [
+        "actual_population_no_publication=1 unpinned_load_fallback=1 final=0"
+      ],
+      "move": [
+        "factory context transfer PASS"
+      ]
+    },
+    "forced": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        3974367,
+        520,
+        1,
+        512,
+        96,
+        288,
+        3973847,
+        3974967,
+        0,
+        192,
+        32,
+        512,
+        96,
+        288,
+        3974367,
+        3975487,
+        0,
+        192,
+        32,
+        0,
+        0,
+        1
+      ]
+    ],
+    "forced_status": "UNTESTED",
+    "forced_untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "world_allocations": [
+      10462,
+      5271,
+      5079,
+      112
+    ],
+    "pack_calls": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "allocation_checks": [
+      31962,
+      37233,
+      43640
+    ],
+    "refresh": {
+      "menu": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 37,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 13,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 14,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 10803
+          }
+        ],
+        "stale": true
+      },
+      "in-game": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 43,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 19376
+          },
+          {
+            "build": 45,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 16,
+            "slots": 19376
+          },
+          {
+            "build": 45,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 17,
+            "slots": 19376
+          }
+        ],
+        "stale": true
+      }
+    },
+    "dialogs": {
+      "advanced": true,
+      "calls": 2,
+      "cancel": 2,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "create_callbacks": 99,
+      "create_rejections": 4,
+      "load_callbacks": 3,
+      "passive": true,
+      "rejections": 5,
+      "selection": true,
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "cca9027c89f1891d9ea13ddd73fafd932be93441bf0c93b7e8d021afd174a090",
+      "bytes": 15477248
+    },
+    "times": {
+      "desktop": 64.28805360000115,
+      "units": 11.048165100000915,
+      "actions": 0.08444140000210609,
+      "repeat": 0.07224919999134727,
+      "members": 0.275624500005506,
+      "operations": 0.7729371000023093,
+      "dialogs": 0.21747609999147244,
+      "again": 0.22395390000019688,
+      "text": 0.01505830000678543,
+      "cache": 0.1365146000025561,
+      "scratch": 0.11080940000829287,
+      "factory": 0.060429500008467585,
+      "move": 0.029785399994580075,
+      "lease": 74.3054773999902,
+      "reapply": 72.54262260001269
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "9e7adcd0fe9daf76abc172d707da182d0db493565a328ec9489e6e53b2e4fdf8",
+      "bytes": 22439936
+    },
+    "source": "4b11134c67a202a0823e66a062440b8097d92921a03e85fd74eb966e36dc710f",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-worktext-r1\\postcommit-witness.json",
+    "sha256": "2ba2f718530dd9ffc9752383820a5983945496930f225aa65a5966ceddb26a63",
+    "bytes": 4213
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-applyentry-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_APPLYENTRY"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Apply entry captures launcher member terms and checks the sole loader transition. Establish separate bootstrap inputs, revalidate changing resource lifetimes through admission, and join with caller storage without overlap. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "All four desktop launcher scopes lend the actual roots on their own thread. Read before Apply and check the isolated loader transition at reuse or full decision. First LoadConfig explicitly reports Bootstrap without pretending the live domain is complete.",
+    "Normal and forced native reapply must supply actual 18 terms and nine input families with no whole history. This does not reserve the resources, validate all concurrent changes or enable default admission."
+  ],
+  "A03_complete": false
+}

@@ -10,8 +10,8 @@
     "sort_order": 51,
     "natural_spawnable": true,
     "spawn_weight": 1.0,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 1,
+    "spawn_group_max": 2,
     "spawn_biomes": [
       "forest",
       "hills",
@@ -23,17 +23,17 @@
   "bounds": {
     "rest": [
       0.7,
-      0.8,
+      0.53,
       1.2
     ],
     "max": [
       0.7,
-      0.8,
+      0.53,
       1.2
     ],
     "min": [
       0.7,
-      0.6,
+      0.4,
       1.2
     ]
   },
@@ -47,9 +47,18 @@
     "jump_height": 1.0,
     "walk_speed": 2.2
   },
+  "ecology": {
+    "wariness": 4.0,
+    "diet": [
+      "mushrooms",
+      "berries"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.2,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },
@@ -58,7 +67,7 @@
     "texture_layout": "rigid_crop",
     "default_texture": "body",
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.3137254901960784,
         0.27450980392156865,
@@ -69,11 +78,9 @@
     "gltf": {
       "model": "model.gltf",
       "textures": [
-        "body",
-        "face",
-        "leg"
+        "body"
       ],
-      "model_scale": 1.0,
+      "model_scale": 0.75,
       "model_yaw_offset_deg": 0
     },
     "animation": {
@@ -89,13 +96,15 @@
           "start": 34,
           "end": 58,
           "loop": true,
-          "speed": 0.8
+          "speed": 0.8,
+          "ground_distance_per_cycle": 5.390000104904176
         },
         "run": {
           "start": 34,
           "end": 58,
           "loop": true,
-          "speed": 0.8
+          "speed": 0.8,
+          "ground_distance_per_cycle": 5.444999999999999
         },
         "punch": {
           "start": 60,

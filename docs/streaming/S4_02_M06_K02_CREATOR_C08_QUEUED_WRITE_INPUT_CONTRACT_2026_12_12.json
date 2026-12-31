@@ -1,0 +1,89 @@
+{
+  "status": "REGISTERED_BEFORE_BORROWED_WRITE_INPUT_IMPLEMENTATION",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/queued-input/write-extent",
+  "head": "8fdef7b5eefade595da4f9cd915bf3b10b8fef48",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-registration-r1\\preimages\\src\\WorldGen\\Features\\ObjectFeatureConfig.h",
+      "bytes": 8212,
+      "sha256": "b218ef7fcfe2432545087521b4cf42d86ffc1d6000d9d35296aa6e8bd2b6c7d1"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-registration-r1\\preimages\\src\\WorldGen\\Features\\ObjectFeaturePlacer.h",
+      "bytes": 4174,
+      "sha256": "f924962fc7ddf25d59e86d47fef6991d2d18ac130320eedf39e6a2df2bfda850"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-registration-r1\\preimages\\src\\WorldGen\\Features\\ObjectFeaturePlacer.cpp",
+      "bytes": 88759,
+      "sha256": "c29718fa9b056cdd7171398cdf020c9c4f11ebc936b642a64b643564b913ea02"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-registration-r1\\preimages\\src\\WorldGen\\Pipelines\\WorldGenStageRunner.h",
+      "bytes": 1216,
+      "sha256": "0c87dde331230fe308f80416425eb2ec91edd50243cef3d47ac43a73ec66c4b8"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-registration-r1\\preimages\\src\\WorldGen\\Pipelines\\WorldGenStageRunner.cpp",
+      "bytes": 15147,
+      "sha256": "0b74670a4d794502690de3cf638bb247ae47e90cbea4b99b9cf3f401f7bbbe30"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 50918,
+      "sha256": "92300d998ce032ca3a460462d56fa4ad284864bf9d6ca97aba4cbbc256e78bb5"
+    }
+  ],
+  "model": "Borrowed WorldGenWriteInputView references resolved actual settings,registry,objects,effective immutable features and owner-pack label;no World,pipeline,TLS or payload owner. New optional InputWriteExtent contract on placement strategies defaults unknown. Four existing builtin strategies share exact old extent body with both actual-context and borrowed-input paths. Shared stage algorithm selects same config/mask and cave-column declarations. Original generation/placement behavior unchanged.",
+  "cases": [
+    {
+      "id": "E01",
+      "gate": "Exact old four builtin extent bodies and original stage extent algorithm projections;existing actual-context path keeps original rules/strategy dispatch."
+    },
+    {
+      "id": "E02",
+      "gate": "Borrowed input versus actual pipeline extent for6 generators x2 backends x2 toggle profiles;compare direct and worker offsets and checked sample/cardinality results."
+    },
+    {
+      "id": "E03",
+      "gate": "Eight warm borrowed extent reads per case allocate0 and preserve captured owners/input;no pipeline/context/world creation in input view."
+    },
+    {
+      "id": "E04",
+      "gate": "Real immutable wide prefab input affects exact same extent in context/view,including water-surface search;missing prefab explicit knownempty contribution;geometry data placement remains original."
+    },
+    {
+      "id": "E05",
+      "gate": "Legacy custom strategy supplies old WriteExtent but no InputWriteExtent:old context still works,new future-source rejects. Explicit input-aware strategy gives matching known extent;missing mode retains old skip policy."
+    },
+    {
+      "id": "E06",
+      "gate": "Captured feature snapshot versus later catalog change and older/live object definition domains;caller must bind correct input snapshot,not silently reread global catalogs."
+    },
+    {
+      "id": "E07",
+      "gate": "Borrowed view/strategy/config ABI sizes measured;no owned fields,queues,quotas or persisted format change. New virtual method default unknown does not alter old WriteExtent/Place behavior."
+    },
+    {
+      "id": "E08",
+      "gate": "Original generation/cooperative direct/worker/retained-output Release checks and canonical Release provenance;independent receipt/index/ledger/plan/commit witness. Full queued descriptor publication/lifetime/terrain5-source join stays OPEN."
+    }
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-queued-write-input <fresh>/input.json",
+    "existing --terrain-queued-config-source,--terrain-creator-generation-context,--terrain-creator-cooperative-direct,--terrain-creator-cooperative-worker,--cooperative-terrain-worker-source",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_unit": 1200,
+    "desktop": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c08-write-input-r1",
+  "queued_plan_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "full_S0_S6_complete": false
+}

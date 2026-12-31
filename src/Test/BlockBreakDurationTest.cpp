@@ -1,20 +1,17 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDigRules.h"
+#include "Blocks/BlockDefinition.h"
 #include "Creatures/Influence/DigSessionState.h"
 #include "Game/WorldGameMode.h"
+#include "Items/ItemDefinition.h"
+#include "Items/ToolCapabilities.h"
 
 #include <cmath>
 #include <cstdlib>
 #include <glm/glm.hpp>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "block_break_duration_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"block_break_duration_test"};
 
 static void ExpectNear(float actual, float expected, const char *message)
 {
@@ -91,6 +88,36 @@ int main()
     session.Start(glm::ivec3(0, 0, 0));
     session.Tick(1.0f, -1.0f);
     Expect(session.progress == 0.f, "unbreakable dig duration does not progress");
+  }
+
+  // ToolCapabilities harvest gating: bare hand cannot harvest stone, wood
+  // pickaxe can.
+  {
+    cutum::BlockDefinition stone;
+    stone.Hardness = 1.5f;
+    stone.DigGroups["cracky"] = 2;
+    stone.DigGroups["stone"] = 1;
+
+    const cutum::CreatureAttributes attrs{};
+    const auto hand = cutum::ResolveDigParams(nullptr, stone, attrs,
+                                              cutum::WorldGameMode::Survival);
+    Expect(hand.DurationSec > 0.f && !hand.HarvestAllowed,
+           "bare hand breaks stone slowly without harvesting drops");
+
+    cutum::ItemDefinition woodPick;
+    woodPick.Id = "wood_pickaxe";
+    woodPick.Tool.MaxDropLevel = 0;
+    cutum::ToolGroupCap cap;
+    cap.MaxLevel = 1;
+    cap.Uses = 20;
+    cap.Times[2] = 1.6f;
+    cap.Times[3] = 0.8f;
+    woodPick.Tool.GroupCaps["cracky"] = cap;
+    const auto pick = cutum::ResolveDigParams(&woodPick, stone, attrs,
+                                              cutum::WorldGameMode::Survival);
+    Expect(pick.DurationSec > 0.f && pick.HarvestAllowed &&
+               pick.DurationSec < hand.DurationSec,
+           "wood pickaxe harvests stone and mines faster than bare hand");
   }
 
   std::cout << "block_break_duration_test: OK" << std::endl;

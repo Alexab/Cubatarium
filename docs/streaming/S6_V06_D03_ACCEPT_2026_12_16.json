@@ -1,0 +1,301 @@
+{
+  "step": "V06 D03 original negative",
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkDirtyStorageSourceTest.cpp",
+      "sha256": "0bd84a0235c32da9ae2c625d274659e07dd20360fa1931e4476d79e04ad4dc91",
+      "bytes": 16493
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "61b5ace102d348f34025df16d257ae565e1046a502adcee1268f7ae78a73303e",
+      "bytes": 34715
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+      "sha256": "58609e1ddbbb04c4163c94b3d32428913012349c2cdba4e0e34b567202b9a86d",
+      "bytes": 198256
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "e18ee6718f9e3c536ec63c90ebf297d0305fd1fcd84fb7bc939465946e8d4ae6",
+      "bytes": 856632
+    }
+  ],
+  "head": "92683dae9",
+  "owner": "Each ordinary allocation failure must retain accepted owners, flags and order. Prepare screen-ray pins before lane mutation, roll back only new pins. Move staged copy only after admission. RAA insertion before linking. Test rehash and reset.",
+  "mutation": {
+    "new_normal_admission": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        244,
+        301
+      ]
+    },
+    "new_priority_or_lane_transfer": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        304,
+        343
+      ]
+    },
+    "transaction": "vector insert -> membership/priority/ray sets -> age map/column count; catch rolls back every new owner before returning failure. Repeated/coalesced marks keep one current obligation and existing age except explicit lane demotion semantics.",
+    "erase": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        439,
+        464
+      ]
+    },
+    "remove_at": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        484,
+        518
+      ]
+    },
+    "clear": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        467,
+        481
+      ]
+    },
+    "actual_dirty_membership_age_column_sites": [
+      {
+        "line": 189,
+        "text": "void UChunkDirtySet::NoteColumnAdd(glm::ivec3 coord)"
+      },
+      {
+        "line": 197,
+        "text": "void UChunkDirtySet::NoteColumnRemove(glm::ivec3 coord)"
+      },
+      {
+        "line": 266,
+        "text": "const auto queued = RemeshQ.insert(position, coord);"
+      },
+      {
+        "line": 277,
+        "text": "const auto entry = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame);"
+      },
+      {
+        "line": 281,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 285,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(age);"
+      },
+      {
+        "line": 289,
+        "text": "RemeshQ.erase(queued);"
+      },
+      {
+        "line": 296,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord), FirstMeshQ.end());"
+      },
+      {
+        "line": 315,
+        "text": "FirstMeshQ.insert(FirstMeshQ.begin(), coord);"
+      },
+      {
+        "line": 321,
+        "text": "age_added = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame).second;"
+      },
+      {
+        "line": 323,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 327,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 329,
+        "text": "FirstMeshQ.erase(FirstMeshQ.begin());"
+      },
+      {
+        "line": 340,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 371,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 375,
+        "text": "RemeshQ.insert(priority_end, coord);"
+      },
+      {
+        "line": 421,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 425,
+        "text": "RemeshQ.insert(screen_ray_end, coord);"
+      },
+      {
+        "line": 447,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 453,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 461,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 462,
+        "text": "NoteColumnRemove(coord);"
+      },
+      {
+        "line": 469,
+        "text": "FirstMeshQ.clear();"
+      },
+      {
+        "line": 470,
+        "text": "RemeshQ.clear();"
+      },
+      {
+        "line": 478,
+        "text": "EnqueueFrameByCoord.clear();"
+      },
+      {
+        "line": 504,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 509,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 514,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 515,
+        "text": "NoteColumnRemove(coord);"
+      }
+    ],
+    "no_new_admission_during_prune": "Prune may retire only the existing absent-source obligation under original policy. It cannot mint work, fake current geometry, set Ready or waive a protected/newer S4 owner."
+  },
+  "cases": {
+    "bounds": [
+      24,
+      64
+    ],
+    "N": 257,
+    "all_live_no_removal": "For each B, actual HasChunk=true on all257, removed0; each call source visits<=B, no unified snapshot copies/iterator scan; all persistent initial entries visited within ceil(257/B):11calls for24,5calls for64.",
+    "mixed_and_all_ghost": "Retire source-absent nodes using same predicate and true bounded unlink; count actual visits/copies/shifts, not merely removals. A live/current protected owner stays retained according to original lifecycle.",
+    "continuous_churn": "256calls,2 genuinely new arrivals per call plus erase/reinsert current anchor; require natural unordered-map rehash. Persistent original targets not erased meet initial11/5-call bounds; later full-pass witnesses use source-derived N-at-boundary bound with arrivals appended behind current waiters. Do not turn N257 into a production cap.",
+    "ownership": "same-key coalescing, normal/priority lane move, deferred RAA/ray flags, admission ordinary-new refusal at all real prefixes, staged-copy refusal, noexcept commit, explicit unload/removal/clear/world switch and fresh current successor; no new ingress needed for retry.",
+    "genuine_original_negative": "Retain original PruneGhostDirty + EnsureUnified implementation/code hash; same actual all-live257 CPU fixture must report257 examined and full unified-copy work despite24/64 removals quota, with actual expectedFAIL. A compile/API mismatch or fabricated assertion is not evidence.",
+    "restoration": "Exact fixed source/profile and same workload positive PASS after negative; preserve all first failures and binary/provenance identities.",
+    "target_plan": [
+      "existing world_mesh_service_test for pure actual queue semantics and numerical instrumentation",
+      "existing decor_mesh_integration_test CPU-only new ghost-prune branch for real cache/HasChunk/RAA admission/refusal paths, coordinated root CLI; no GL/native needed"
+    ]
+  },
+  "scope": "Exercise allocation prefixes, staged replacement, actual overlap, CTest registration and repeat D03 cache and owner checks.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "chunk_dirty_storage_source_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build/desktop-msvc/Release/chunk_dirty_storage_source_test.exe",
+      "build\\desktop-msvc\\s6-v06-d03-accept\\first.json"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_mesh_service_test",
+      "chunk_dirty_storage_source_test",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(world_mesh_service_test|chunk_dirty_storage_source_test|mesh_ghost_prune_bound_test|mesh_dirty_handoff_test|stale_mesh_dirty_handoff_test)$",
+      "--no-tests=error",
+      "--output-on-failure"
+    ],
+    [
+      "build/desktop-msvc/Release/chunk_dirty_storage_source_test.exe",
+      "build\\desktop-msvc\\s6-v06-d03-accept\\final.json"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--dirty-deferred",
+      "build\\desktop-msvc\\s6-v06-d03-accept\\deferred.json"
+    ],
+    [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--dirty-backing",
+      "0",
+      "build\\desktop-msvc\\s6-v06-d03-accept\\backing.json"
+    ]
+  ],
+  "timeout": [
+    900,
+    120,
+    1200,
+    240,
+    120,
+    1800,
+    120,
+    120
+  ],
+  "expected": "Before fix reproduce partial priority on refusal. After fix every prefix retries, no lost work, all five CTest cases and storage evidence pass.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-accept",
+  "logs": [
+    "first-build.log",
+    "first.log",
+    "build.log",
+    "ctest.log",
+    "final.log",
+    "owners.log",
+    "deferred.log",
+    "backing.log"
+  ]
+}

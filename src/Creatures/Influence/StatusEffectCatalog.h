@@ -8,10 +8,27 @@
 namespace cutum
 {
 
+struct CatalogJsonSourceShape;
+struct StatusParseSource
+{
+  size_t files{}, windows{}, upper{};
+  bool supported{true};
+  void (*observe)(const CatalogJsonSourceShape *) noexcept{};
+};
+
+struct StatusEffectCatalogStorage
+{
+  size_t inlineBytes{}, tableBytes{}, definitions{};
+  bool published{}, filesAttempted{}, builtinsReady{}, supported{};
+};
+
 class UStatusEffectCatalog
 {
 public:
   static UStatusEffectCatalog &Get();
+  static UStatusEffectCatalog LoadFromDirectory(const std::string &dir, StatusParseSource *source = nullptr);
+  static StatusEffectCatalogStorage InspectPublishedStorage() noexcept;
+  StatusEffectCatalogStorage InspectOwnedStorage() const noexcept;
 
   /// Load `models/effects/*.json` then fill any missing builtins (bleed/slow).
   void EnsureBuiltins();
@@ -19,7 +36,7 @@ public:
   const StatusEffectDef *Find(const std::string &id) const;
 
   /// Explicit load path (tests); also invoked from EnsureBuiltins.
-  void TryLoadFromModelsEffects(const std::string &dir = "models/effects");
+  void TryLoadFromModelsEffects(const std::string &dir = "models/effects", StatusParseSource *source = nullptr);
 
 private:
   UStatusEffectCatalog() = default;

@@ -1,0 +1,216 @@
+{
+  "status": "PASS_K05_1_SINGLE_CALL_NODE_ADMISSION",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_ADMISSION_2026_12_12.json",
+    "sha256": "13915c91d4aa91f3d3444f56248786bbe1cf3224b8233896ab499fa8bd5c32a2",
+    "bytes": 4847
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-admission-r1\\verification.json",
+    "sha256": "663c800dcb70ca96bde3aeb6e9389835223dba4df9cb1a5fed2bbdd2bf335fd4",
+    "bytes": 68677
+  },
+  "source_sha256": "4975b2df14d772672b487c8ae0f4e571b6676f2f8b558c0be3f7d6ea6260e8cd",
+  "actual": {
+    "api_count": 11,
+    "empty_next_bytes": 608,
+    "node_overflow_rejected": true,
+    "producer_bytes": 128,
+    "typed_kinds": 28
+  },
+  "layout": {
+    "active_and_stale_query_requests": 0,
+    "empty_and_stale_query_requests": 0,
+    "fixed_store_source_bytes": 344,
+    "new_heap_owners": 0,
+    "new_per_record_fields": 0,
+    "prior_world_bytes": 19728,
+    "prior_world_coallocated_bytes": 19744,
+    "queries_per_state": 8,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "world_bytes": 20072,
+    "world_coallocated_bytes": 20088
+  },
+  "cutoffs": 121,
+  "bindings": {
+    "WorldPending": [
+      [
+        "World.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "WorldEmerge": [
+      [
+        "World.cpp",
+        "PrepareEmerge"
+      ]
+    ],
+    "WorldRenderReady": [
+      [
+        "World.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "WorldFocusRepair": [
+      [
+        "World.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "WorldSettledRepair": [
+      [
+        "World.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "PlanEntry": [
+      [
+        "MarkRelitInstall.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "PlanStall": [
+      [
+        "MarkRelitInstall.cpp",
+        "NotePreferKickStall"
+      ]
+    ],
+    "PlanDarkRepair": [
+      [
+        "MarkRelitInstall.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "PlanProgress": [
+      [
+        "MarkRelitInstall.cpp",
+        "NotePublishProgress"
+      ]
+    ],
+    "RelitSnapshot": [
+      [
+        "MarkRelitInstall.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "RelitTerminal": [
+      [
+        "MarkRelitInstall.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "FlowRetirement": [
+      [
+        "ColumnFlowExecutor.cpp",
+        "SetFlowJobStage"
+      ]
+    ],
+    "FlowStage": [
+      [
+        "ColumnFlowExecutor.cpp",
+        "SetFlowJobStage"
+      ]
+    ],
+    "FlowTruth": [
+      [
+        "ColumnFlowExecutor.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "FlowWorldIntent": [
+      [
+        "ColumnFlowExecutor.cpp",
+        "NoteFlowIntent"
+      ]
+    ],
+    "FlowTransfer": [
+      [
+        "ColumnFlowExecutor.cpp",
+        "NoteFlowIntent"
+      ],
+      [
+        "ColumnFlowExecutor.cpp",
+        "NoteFlowIntent"
+      ]
+    ],
+    "FlowEnqueue": [
+      [
+        "ColumnFlowExecutor.cpp",
+        "NoteFlowIntent"
+      ]
+    ],
+    "FlowWork": [
+      [
+        "ColumnFlowExecutor.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "FlowFocus": [
+      [
+        "ColumnFlowExecutor.cpp",
+        "SetDesired"
+      ]
+    ],
+    "CoordinatorSoftHeld": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "CoordinatorLitCommitted": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "CoordinatorCommittedClear": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "ClearFaceDebt"
+      ]
+    ],
+    "CoordinatorFaceDebt": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "NoteFaceDebt"
+      ]
+    ],
+    "CoordinatorFaceMask": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "ApplyFaceDebtMask"
+      ]
+    ],
+    "CoordinatorPublishProgress": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "NotePublishProgress"
+      ]
+    ],
+    "CoordinatorPublishFollowup": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "GetOrCreate"
+      ]
+    ],
+    "CoordinatorFirstCoverage": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "ClearFaceDebt"
+      ]
+    ],
+    "CoordinatorNeighborDebt": [
+      [
+        "ChunkEmergeCoordinator.cpp",
+        "NoteFaceDebt"
+      ]
+    ]
+  },
+  "validation": "Frozen Windows Release, 23 world routes including all eleven real cold/hot/refused/retried store entries, eight world writers, nineteen flow cases, all original forty flow refusal positions and every measured world prefix. Four async lifecycle modes, CTest and canonical desktop. Exact lookups and retirement order unchanged.",
+  "pricing": "One 64-bit reservation counter and one sticky untyped flag per store. Reordered producer data fits 128 bytes. Store state remains 344, record 240, node and sentinel 304, UWorld 20072, coallocation 20088.",
+  "limits": "Physical current and next single-key slot only. Unsupported direct or stale producer keeps physical reservation without typed qualification. Does not bound the number of producer invocations in a frame. K05.2 and K05.3 open.",
+  "K05_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Bind producer call and input bounds for all 28 kinds to actual retention, including plan, flow and coordinator transfers. Reuse M04 accepted paths. K05.1 single-call node reservation only. Keep K05.3, K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open."
+}

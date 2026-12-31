@@ -1,17 +1,11 @@
+#include "Test/TestSupport.h"
 #include "World/Physics/Replay/ReplayInputLog.h"
 #include "World/Physics/Replay/ReplayWorldFixture.h"
 
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "deterministic_replay_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"deterministic_replay_test"};
 
 static bool CompareRuns(const std::vector<cutum::ReplayTickHash> &lhs,
                         const std::vector<cutum::ReplayTickHash> &rhs)

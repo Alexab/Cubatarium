@@ -1,33 +1,39 @@
 #ifndef CHUNKMESHCACHE_H
 #define CHUNKMESHCACHE_H
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
+#include "Core/Memory/NameStorageSource.h"
 #include "Render/Camera/CullInputKey.h"
+#include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Render/Mesh/AsyncMeshBuilder.h"
-#include "Render/Mesh/BoundaryOverlay.h"
-#include "Render/Mesh/MeshCaptureWorker.h"
+#include "World/Mesh/Contracts/BoundaryOverlay.h"
 #include "Render/Mesh/ChunkDirtySet.h"
+#include "Render/Mesh/DeferredRemeshRing.h"
+#include "Render/Mesh/MeshReconcileSnapshot.h"
 #include "Render/Mesh/ChunkMeshRevisionRegistry.h"
 #include "Render/Mesh/CrossInstanceBatch.h"
-#include "Render/Mesh/FluidSurfaceColumnSlice.h"
-#include "Render/Mesh/GpuPackedMeshTypes.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
-#include "Render/Mesh/MeshCaptureStore.h"
+#include "Render/Mesh/GpuPackedMeshTypes.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
-#include "Render/Mesh/MeshPublishContract.h"
 #include "Render/Mesh/GreedyMeshVertex.h"
+#include "Render/Mesh/MeshCaptureStore.h"
+#include "Render/Mesh/MeshCaptureWorker.h"
 #include "World/Chunks/ChunkManager.h"
-#include "World/Math/GridMath.h"
+#include "World/Fluids/FluidSurfaceColumnSlice.h"
 #include "World/Math/BlockTypes.h"
+#include "World/Math/GridMath.h"
+#include "World/Mesh/Contracts/MeshPublishContract.h"
+#include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Streaming/MeshWorkAdmission.h"
 #include "World/Streaming/StreamIngressPolicy.h"
-#include <array>
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <climits>
 #include <deque>
 #include <functional>
 #include <glm/glm.hpp>
+#include <list>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -35,6 +41,8 @@
 #include <vector>
 namespace cutum
 {
+namespace west_wet_packet { struct Probe; }
+class SectionNoSurfaceProof;
 
 enum class PublishedLightHaloState : uint8_t
 {
@@ -45,6 +53,7 @@ enum class PublishedLightHaloState : uint8_t
 
 enum class MeshRevisionBumpReason : uint8_t;
 struct Frustum;
+struct GreedyQuad;
 struct MeshBuildResult;
 class IUChunkCull;
 class IUChunkMesher;
@@ -65,6 +74,9 @@ struct MeshSnapshotDeferStats
   int DependencyChanged{0};
   int PublicationRejected{0};
   int StoreCommitRejected{0};
+  int MissingNeighborFaces{0};
+  int AllocationRefused{0};
+  bool GeometryLightCapacityRefused{false};
 };
 
 struct FaceInstance
@@ -79,32 +91,62 @@ class UBlockRegistry;
 class UBlockWorld;
 class UChunkMeshCache
 {
+  friend struct west_wet_packet::Probe;
+  friend class UGeometryEngine;
+  friend struct MemberCallbackStorageInspector;
+  friend struct CoordinatorPhysicalWriterProbe;
+  friend struct BoundaryOwnerDomain;
+  friend struct CatalogMeshSources;
+  friend class UWorld;
+  friend class UWorldMeshService;
+  friend class UChunkEmergeCoordinator;
 public:
+  // Publication bookkeeping can change without changing the mesh-cache data
+  // view. Publication owners use this main-thread handle explicitly.
+  std::shared_ptr<UChunkRenderDemandStore> GetRenderDemandStoreHandle() const
+  {
+    return RenderDemandStore;
+  }
+  UChunkRenderDemandStore &GetRenderDemandStore() { return *RenderDemandStore; }
+  const UChunkRenderDemandStore &GetRenderDemandStore() const
+  {
+    return *RenderDemandStore;
+  }
+
   void MarkAllDirty();
   void MarkAllDirtyFromWorld(const UBlockWorld &world,
                              bool clear_existing_caches = false);
   void MarkDirty(glm::ivec3 chunkCoord);
   void MarkDirty(glm::ivec3 chunkCoord, MeshRevisionBumpReason reason);
   void MarkDirtyPriority(glm::ivec3 chunkCoord);
-  void MarkDirtyPriority(glm::ivec3 chunkCoord,
-                         MeshRevisionBumpReason reason);
+  void MarkDirtyPriority(glm::ivec3 chunkCoord, MeshRevisionBumpReason reason);
   /// Re-admit an unfinished target without changing its mesh revision.
   /// Use only when a live render-demand record already owns this exact target.
   void RequeueDirtyPriority(glm::ivec3 chunkCoord,
-                           MeshRevisionBumpReason reason);
+                            MeshRevisionBumpReason reason);
   bool PrioritizeVisibleLightRepairRemesh(glm::ivec3 chunkCoord);
-  bool PrioritizeScreenRayRepairRemesh(glm::ivec3 chunkCoord);
+  bool PrioritizeScreenRayRepair(glm::ivec3 chunkCoord);
   void QueueMeshDependencyInvalidations(
       const UBlockWorld &world,
       const std::vector<glm::ivec3> &changed_input_chunks,
       const char *cause = nullptr);
-  PublishedLightHaloState GetPublishedLightHaloState(
-      glm::ivec3 chunk_coord, const UBlockWorld &world,
-      bool *cache_entry_present = nullptr,
-      bool *signature_stamp_valid = nullptr) const;
+  void QueueMeshDependencyInvalidations(const UBlockWorld &world,
+                                        const glm::ivec3 *changed_input_chunks,
+                                        size_t count,
+                                        const char *cause = nullptr);
+  void QueueMeshDependencyInvalidationsForChunk(const UBlockWorld &world,
+                                                glm::ivec3 changed_input_chunk,
+                                                const char *cause = nullptr)
+  {
+    QueueMeshDependencyInvalidations(world, &changed_input_chunk, 1, cause);
+  }
+  PublishedLightHaloState
+  GetPublishedLightHaloState(glm::ivec3 chunk_coord, const UBlockWorld &world,
+                             bool *cache_entry_present = nullptr,
+                             bool *signature_stamp_valid = nullptr) const;
   void QueueMeshDependencyInvalidation(glm::ivec3 dependent_chunk);
-  void QueueMeshDependencyInvalidation(
-      glm::ivec3 dependent_chunk, MeshRevisionBumpReason reason);
+  void QueueMeshDependencyInvalidation(glm::ivec3 dependent_chunk,
+                                       MeshRevisionBumpReason reason);
   void QueueStaleLightRemesh(glm::ivec3 chunk_coord,
                              const char *cause = nullptr);
   bool HasPendingStaleLightRemesh(glm::ivec3 chunk_coord) const
@@ -184,7 +226,8 @@ public:
   void InvalidateFluidSurfaceForColumn(glm::ivec3 ground_chunk_coord,
                                        bool include_neighbors = true);
   void RemoveChunk(glm::ivec3 chunkCoord);
-  /// Removes all Y slices for a terrain column with one greedy-list invalidation.
+  /// Removes all Y slices for a terrain column with one greedy-list
+  /// invalidation.
   void RemoveColumn(glm::ivec3 ground_coord, int min_cy, int max_cy);
   void RebuildDirtyChunks(UBlockWorld &world, UBlockRegistry &registry,
                           int max_drain_per_frame = 8,
@@ -206,6 +249,22 @@ public:
   double GetLastMeshImmediateMs() const { return LastMeshImmediateMs; }
   int GetLastMeshImmediateCount() const { return LastMeshImmediateCount; }
   bool HasPendingDirty() const;
+  bool IsGeometryAwaitingLight(glm::ivec3 coord) const
+  {
+    return GeometryAwaitingLight_.count(coord) != 0;
+  }
+  /// Scheduling hint for an already-owned result; never a readiness proof.
+  bool NotifyGeometryLightReady(glm::ivec3 coord);
+  size_t GetGeometryAwaitingLightCount() const
+  {
+    return GeometryAwaitingLight_.size();
+  }
+  /// Scheduling hint for existing ready I/O; never proof of data or light.
+  bool NeedsPhysicalFieldInputColumn(glm::ivec3 column) const;
+  size_t GetGeometryAwaitingLightBytes() const
+  {
+    return GeometryAwaitingLightBytes_;
+  }
   bool HasDirtyWithinHorizontalRadius(glm::ivec3 center_chunk,
                                       int radius_chunks) const;
   /// Dirty chunk count inside Chebyshev radius (lit-but-dirty debt metric).
@@ -215,8 +274,10 @@ public:
   {
     return LastFocusDirtyReconcileDelta_;
   }
-  /// Drop Dirty entries inside Chebyshev radius (spawn park while relight deferred).
-  int ParkDirtyWithinHorizontalRadius(glm::ivec3 center_chunk, int radius_chunks);
+  /// Drop Dirty entries inside Chebyshev radius (spawn park while relight
+  /// deferred).
+  int ParkDirtyWithinHorizontalRadius(glm::ivec3 center_chunk,
+                                      int radius_chunks);
   bool HasDirtyInColumnBand(glm::ivec2 ground_xz, int min_y, int max_y) const;
   bool HasPendingAsyncMeshWork() const;
   bool HasAsyncInflightInHorizontalRadius(glm::ivec3 center_ground_chunk,
@@ -230,7 +291,8 @@ public:
   void WaitForAsyncMeshIdle();
   bool WaitForAsyncMeshIdleFor(std::chrono::milliseconds timeout);
   void CancelAsyncMeshWork();
-  /// Cancel in-flight async mesh; coords stay in Dirty (except underfeet lease).
+  /// Cancel in-flight async mesh; coords stay in Dirty (except underfeet
+  /// lease).
   void CancelAsyncInFlightKeepDirty();
   void CancelAsyncInFlightKeepDirty(glm::ivec3 focus_ground_chunk,
                                     int keep_horiz_lease);
@@ -239,8 +301,17 @@ public:
   void CancelInFlightOutsideHorizontalRadius(glm::ivec3 focus_ground_chunk,
                                              int radius_chunks,
                                              int keep_horiz_lease = 1);
-  void DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
-                             int max_per_frame);
+  struct AsyncDrainStats
+  {
+    int consumed{};
+    int completed{};
+    bool deferred{};
+    bool critical{};
+    double critical_ms{};
+    bool exceeded{};
+  };
+  AsyncDrainStats DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
+                             int max_per_frame, bool idle_progress = false);
   double GetLastFlatRebuildMs() const { return LastFlatRebuildMs; }
   double GetLastMeshSyncMs() const { return LastMeshSyncMs; }
   double GetLastMeshSnapshotMs() const { return LastMeshSnapshotMs; }
@@ -347,7 +418,10 @@ public:
   {
     return LastMeshScheduleRetryAfterCaptureN_;
   }
-  void ResetFrameCaptureRetryTelemetry() { LastMeshScheduleRetryAfterCaptureN_ = 0; }
+  void ResetFrameCaptureRetryTelemetry()
+  {
+    LastMeshScheduleRetryAfterCaptureN_ = 0;
+  }
   int GetLastMeshWorkerInflightN() const { return LastMeshWorkerInflightN_; }
   int GetLastMeshPendingCaptureReadyN() const
   {
@@ -376,6 +450,10 @@ public:
   int GetLastDirtyRemeshN() const { return LastDirtyRemeshN; }
   /// CPU mesh-build workers only; excludes GPU extraction tickets.
   int GetAsyncBuilderInFlightCount() const;
+  std::size_t GetAsyncBuilderWorkerCount() const
+  {
+    return AsyncBuilder ? static_cast<std::size_t>(AsyncBuilder->GetWorkerCount()) : 0;
+  }
   /// GPU extraction coordinates, which overlap PendingGpuApplies by design.
   size_t GetGpuExtractInFlightCount() const
   {
@@ -384,6 +462,10 @@ public:
   int GetAsyncInFlightCount() const;
   size_t GetMeshCompletedSize() const;
   size_t GetMeshCompletedCapacity() const;
+  UAsyncMeshBuilder::RetryStorageSnapshot InspectAsyncMeshStorage() const
+  {
+    return AsyncBuilder ? AsyncBuilder->GetRetryStorageSnapshot() : UAsyncMeshBuilder::RetryStorageSnapshot{};
+  }
   uint64_t GetMeshCompletedDiscardedOverflow() const;
   void SetMeshCompletedCapacity(size_t cap);
   uint64_t GetMeshDiscardedLateCount() const;
@@ -468,7 +550,10 @@ public:
   {
     return SoftDeferEmptyPublishAvoided;
   }
-  size_t GetPendingGpuAppliesCount() const { return PendingGpuApplies.size(); }
+  size_t GetPendingGpuAppliesCount() const
+  {
+    return PendingGpuApplies.size() + HasGpuDeliveryOwner();
+  }
   size_t GetPendingGpuQueuedCount() const;
   size_t GetPendingGpuKickedCount() const;
   int GetLastGpuKickN() const { return LastGpuKickN; }
@@ -502,14 +587,109 @@ public:
   int DrainPendingGpuMeshes(UBlockWorld &world, UBlockRegistry &registry,
                             int max_count, double budget_ms);
   size_t GetGreedyCacheSize() const { return GreedyCache.size(); }
+  struct PublicationStorage
+  {
+    NameStorageEnvelope published_cpu, awaiting_cpu, returned_cpu,
+                        synchronous_delivery_cpu, packed_delivery_cpu,
+                        light_outside_world;
+    NameStorageEnvelope completed_result_backing, completed_result_inactive_backing, completed_result_slots;
+    NameStorageEnvelope mesh_task_allocator, gpu_pending_host;
+    UAllocationCountingResource::Snapshot mesh_tasks;
+    UMeshCaptureStore::StorageSnapshot capture_cache;
+    size_t completed_results{}, completed_slot_capacity{}, completed_result_credits{};
+    size_t completed_inactive_slots{};
+    size_t completed_gpu_snapshots{}, gpu_pending_snapshots{};
+    size_t gpu_pending_queue_requested_bytes{};
+    size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
+    size_t returned{};
+    size_t pending_publication_notices{}, embedded_notice_bytes{};
+    bool synchronous_delivery{};
+    size_t packed_delivery_slot_bytes{};
+    size_t awaiting_packed_slots{}, awaiting_packed_slot_bytes{};
+    size_t light_references{}, distinct_lights{}, world_shared_lights{};
+  };
+  // The caller owns a stable census of the world volumes from this phase.
+  PublicationStorage InspectPublicationStorage(
+      const std::unordered_set<const SectionLightVolume *> &world_volumes) const;
+  std::optional<UAsyncMeshBuilder::DispatchStorage> InspectMeshDispatch() const {
+    if (!AsyncBuilder) return UAsyncMeshBuilder::DispatchStorage{};
+    return AsyncBuilder->InspectDispatchStorage();
+  }
+  std::optional<UMeshCaptureWorker::DispatchStorage> InspectCaptureDispatch() const {
+    if (!CaptureWorker) return UMeshCaptureWorker::DispatchStorage{};
+    return CaptureWorker->InspectDispatchStorage();
+  }
+  template<class Inspector> void InspectJobPools(Inspector &out) const {
+    if(AsyncBuilder)AsyncBuilder->InspectJobPools(out);
+    if(CaptureWorker)CaptureWorker->InspectJobPools(out);
+  }
+  using SharedCpuPoolProviderFn = std::shared_ptr<USharedCpuJobPool> (*)(void *);
+  void SetSharedCpuJobPoolProvider(SharedCpuPoolProviderFn provider,
+                                   void *ctx) noexcept
+  {
+    SharedPoolProvider = provider;
+    SharedPoolProviderCtx = ctx;
+  }
+  template<class Inspector> void InspectCompletedCatalogRoots(Inspector &out) const {
+    if(AsyncBuilder)AsyncBuilder->InspectCompletedCatalogRoots(out);
+  }
+  // Quiescent publication-thread diagnostic; worker callable/completion
+  // queues and caller-owned copies are separate supplied roots.
+  template<class Inspector> void InspectCatalogRoots(Inspector &out) const
+  {
+    for(const auto &entry:GreedyCache){
+      const auto &mesh=entry.second;out.Geometry(mesh.RenderGeometryInputs);
+      if(mesh.RenderLight)out.LightSnapshot(*mesh.RenderLight);
+      out.Binding(mesh.RenderLightBinding);out.Binding(mesh.GpuRenderLightBinding);
+      out.NoSurface(mesh.PublishedNoSurface);
+      for(const auto &batch:mesh.batches)out.DrawBatch(batch);
+    }
+    for(const auto &ref:GpuPackedOpaqueRefs)out.DrawBatch(ref);
+    for(const auto &ref:GpuPackedTransparentRefs)out.DrawBatch(ref);
+    for(const auto &batch:CrossBatches)out.CrossBatch(batch);
+    for(const auto &entry:GeometryAwaitingLight_)out.MeshResult(entry.second.result);
+    for(const auto &result:ReturnedMeshResults_)out.MeshResult(result);
+    if (ActiveMeshDelivery_)
+      for (const auto &result : ActiveMeshDelivery_->batch)
+        out.MeshResult(result);
+    if (SynchronousMeshDelivery_)
+      out.MeshResult(*SynchronousMeshDelivery_);
+    for(const auto &pending:PendingGpuApplies){
+      out.BlockCatalog(pending.inputCatalog);out.MeshSnapshot(pending.snapshot);
+    }
+    if (HasGpuDeliveryOwner())
+    {
+      out.BlockCatalog(GpuDelivery_->pending.inputCatalog);
+      out.MeshSnapshot(GpuDelivery_->pending.snapshot);
+    }
+    CaptureStore.InspectCatalogRoots(out);
+  }
   /// Budgeted round-robin sweep: any published mesh whose recorded geometry
   /// input stamps no longer match the resident chunks (and that has no pending
   /// rebuild) is re-dirtied. Guarantees eventual consistency even if an
   /// invalidation event was dropped (stale meshes = see-through holes).
   void ReconcilePublishedMeshInputs(const UBlockWorld &world, int max_checks);
   uint64_t GetReconcileRedirtyCount() const { return ReconcileRedirtyN; }
+  bool RequestPublishedLightRefresh(const UBlockWorld &world,
+                                    const UBlockRegistry &registry,
+                                    glm::ivec3 coord);
+  size_t GetPublishedLightRefreshPendingCount() const
+  {
+    return PublishedLightRefreshPending_.size();
+  }
+  uint64_t GetPublishedLightRefreshCount() const
+  {
+    return PublishedLightRefreshCount_;
+  }
+  bool IsPublishedLightRefreshPending(glm::ivec3 coord) const
+  {
+    return PublishedLightRefreshPending_.count(coord) != 0;
+  }
   /// World used by the redundant-repair guard (set once by UWorld).
-  void SetRepairGuardWorld(const UBlockWorld *world) { RepairGuardWorld = world; }
+  void SetRepairGuardWorld(const UBlockWorld *world)
+  {
+    RepairGuardWorld = world;
+  }
   /// True when the satisfying published mesh was baked from exactly the current
   /// geometry inputs and light (content/incarnation of center + 6 face
   /// neighbors, light revision, neighbor light halos): rebuilding it would
@@ -544,14 +724,28 @@ public:
                ? it->second.PublishedGeomStamps[0].content
                : 0;
   }
+  std::optional<SectionGeometryRenderInputs>
+  GetPublishedGeometryRenderInputs(glm::ivec3 coord) const
+  {
+    const auto it = GreedyCache.find(coord);
+    if (it == GreedyCache.end() || !it->second.RenderGeometryInputs.valid)
+      return std::nullopt;
+    return it->second.RenderGeometryInputs;
+  }
+  std::optional<SectionRenderLightSnapshot>
+  GetPublishedRenderLightSnapshot(glm::ivec3 coord) const
+  {
+    const auto it = GreedyCache.find(coord);
+    return it == GreedyCache.end() ? std::nullopt : it->second.RenderLight;
+  }
   uint32_t GetPublishCount(glm::ivec3 chunk_coord) const
   {
     const auto it = GreedyCache.find(chunk_coord);
     return it != GreedyCache.end() ? it->second.PublishCount : 0;
   }
   /// Diagnostics only: published CPU batches of a chunk (nullptr if none).
-  const std::vector<GreedyMeshBatch> *DebugGetChunkBatches(
-      glm::ivec3 chunk_coord) const
+  const std::vector<GreedyMeshBatch> *
+  DebugGetChunkBatches(glm::ivec3 chunk_coord) const
   {
     const auto it = GreedyCache.find(chunk_coord);
     return it != GreedyCache.end() ? &it->second.batches : nullptr;
@@ -566,19 +760,19 @@ public:
   /// Empty placeholders must NOT clear missing-mesh / SoftDefer holes
   /// (manual 215919: place-block remesh instantly fills "invisible" chunk).
   bool HasDrawableGreedyMesh(glm::ivec3 chunk_coord) const;
+  /// Published cube/packed/Cross representations, including retained
+  /// predecessors. A no-surface proof does not retire these resources.
+  bool HasPublishedSectionDraw(glm::ivec3 chunk_coord) const;
   /// True for an explicitly provisional drawable preview; never light-ready.
   bool HasProvisionalLightPreview(glm::ivec3 chunk_coord) const
   {
     const auto it = GreedyCache.find(chunk_coord);
     return it != GreedyCache.end() && it->second.ProvisionalLightPreview;
   }
-  int CountProvisionalLightPreviewsNear(glm::ivec3 focus_chunk,
-                                        int radius_chunks, int min_cy,
-                                        int max_cy,
-                                        const std::function<bool(glm::ivec3)> &
-                                            is_dynamic_preview = {},
-                                        std::size_t *out_scanned_entries =
-                                            nullptr) const;
+  int CountProvisionalLightPreviewsNear(
+      glm::ivec3 focus_chunk, int radius_chunks, int min_cy, int max_cy,
+      const std::function<bool(glm::ivec3)> &is_dynamic_preview = {},
+      std::size_t *out_scanned_entries = nullptr) const;
   /// R06 R2: last-applied BoundaryOverlay still active (sticky closing faces).
   bool HasActiveBoundaryOverlay(glm::ivec3 chunk_coord) const;
   /// True if overlay missing-face bit for shell face 0..5 is set.
@@ -611,13 +805,18 @@ public:
   {
     return SoftDeferHeld.count(chunk_coord) > 0;
   }
-  /// SoftDefer policy still owns publication for this coord (callback).
+  /// Use the same lighting policy for repair admission and mesh publication.
+  bool ShouldDeferMeshRepairUntilLit(glm::ivec3 chunk_coord) const
+  {
+    return ShouldDeferBakedMeshUntilLit(chunk_coord);
+  }
+  /// Raw legacy column-light callback, retained for diagnostics.
   bool IsDeferMeshUntilLit(glm::ivec3 chunk_coord) const
   {
     return DeferMeshUntilLit && DeferMeshUntilLit(chunk_coord);
   }
   /// Era50: enter void-edge terminal placeholder (Hide⇒Ticket).
-  void HoldSoftDeferFirstMesh(glm::ivec3 chunk_coord);
+  bool HoldSoftDeferFirstMesh(glm::ivec3 chunk_coord);
   /// Era51: latch SoftDefer so MarkDirty under enter gate cannot wipe it.
   void HoldEnterTerminal(glm::ivec3 chunk_coord);
   bool IsEnterTerminalHeld(glm::ivec3 chunk_coord) const
@@ -646,7 +845,8 @@ public:
   }
   /// Era22 I-S2: any SoftDeferHeld slice in column (xz).
   bool HasSoftDeferHeldInColumn(glm::ivec2 ground_xz) const;
-  /// Era51b: drop Dirty + RemeshAfterApply for enter SoftDefer terminal (ring clear).
+  /// Era51b: drop Dirty + RemeshAfterApply for enter SoftDefer terminal (ring
+  /// clear).
   void ClearDirtyAndRemeshAfterApply(glm::ivec3 chunk_coord);
   /// Prefetch immutable Capture into store (MarkRelit / commit). Main only.
   void PrefetchMeshCapture(const UBlockWorld &world, glm::ivec3 chunk_coord,
@@ -678,10 +878,10 @@ public:
   /// A21 P4: observational dark-face census (not sole remesh / LightValidity).
   /// Zero sky+block is legal; remesh from rev mismatch or explicit invalid.
   /// −Y bottoms are ignored (normally unlit).
-  static bool BatchesHaveFullyDarkFace(
-      const std::vector<GreedyMeshBatch> &batches);
-  static bool BatchesHaveLitDrawableFace(
-      const std::vector<GreedyMeshBatch> &batches);
+  static bool
+  BatchesHaveFullyDarkFace(const std::vector<GreedyMeshBatch> &batches);
+  static bool
+  BatchesHaveLitDrawableFace(const std::vector<GreedyMeshBatch> &batches);
   /// Mesh vertex light=0 but current world light at the face air neighbor
   /// is non-zero — stale bake (empty lightmap / missed MarkRelit remesh).
   struct StaleDarkWitness
@@ -694,8 +894,7 @@ public:
     uint8_t face_index{0};
     bool gpu_probe{false};
   };
-  bool ChunkHasStaleDarkFaces(glm::ivec3 chunk_coord,
-                              const UBlockWorld &world,
+  bool ChunkHasStaleDarkFaces(glm::ivec3 chunk_coord, const UBlockWorld &world,
                               StaleDarkWitness *witness = nullptr) const;
   bool ChunkHasStaleDarkFacesUncached(glm::ivec3 chunk_coord,
                                       const UBlockWorld &world,
@@ -704,7 +903,8 @@ public:
       StaleDarkMemo_;
   /// FZ2.7-B1: light revision baked into mesh at last commit (O(1) stale).
   /// Inline like GetMeshPublishRevs — GreedyGpuPublication links without
-  /// ChunkMeshCache.cpp (publication_audit / greedy_vertex_pool_production_test).
+  /// ChunkMeshCache.cpp (publication_audit /
+  /// greedy_vertex_pool_production_test).
   uint64_t GetMeshedLightRevision(glm::ivec3 chunk_coord) const
   {
     const auto it = GreedyCache.find(chunk_coord);
@@ -726,7 +926,8 @@ public:
     return it->second.PublishRevs;
   }
 
-  /// FZ2.7-B1b: single-pass mesh state for MarkRelit snapshot (one GreedyCache lookup).
+  /// FZ2.7-B1b: single-pass mesh state for MarkRelit snapshot (one GreedyCache
+  /// lookup).
   struct LitApplyMeshProbe
   {
     bool has_greedy{false};
@@ -769,11 +970,10 @@ public:
   /// passes see the same dirty set (opaque consume must not blind transparent).
   void BeginGpuPassDirtyFrame() const;
   bool GpuPassDirtyHitsChunk(glm::ivec3 chunk_coord) const;
-  bool HasMissingGreedyMeshInHorizontalRadius(const UBlockWorld &world,
-                                              glm::ivec3 center_ground_chunk,
-                                              int radius_chunks,
-                                              glm::ivec3 *missing_coord_out = nullptr,
-                                              bool *memo_hit_out = nullptr) const;
+  bool HasMissingGreedyMeshInHorizontalRadius(
+      const UBlockWorld &world, glm::ivec3 center_ground_chunk,
+      int radius_chunks, glm::ivec3 *missing_coord_out = nullptr,
+      bool *memo_hit_out = nullptr) const;
   bool FindNearestMissingGreedyMesh(const UBlockWorld &world,
                                     glm::ivec3 center_ground_chunk,
                                     int radius_chunks,
@@ -809,10 +1009,7 @@ public:
   int GetVbFocusStableFrames() const { return VbFocusStableFrames_; }
   int GetVbFocusBlinkDelta() const { return VbFocusBlinkDelta_; }
   void SetEnterFovLitPressure(bool v) { EnterFovLitPressure_ = v; }
-  void SetColumnLoadedNoMeshPressure(int n)
-  {
-    ColumnLoadedNoMeshPressure_ = n;
-  }
+  void SetColumnLoadedNoMeshPressure(int n) { ColumnLoadedNoMeshPressure_ = n; }
   void SetFmDirtyEnqueueReserve(int n) { FmDirtyEnqueueReserveN_ = n; }
   int GetFmDirtyToGpuFinishMatchN() const { return FmDirtyToGpuFinishMatchN_; }
   int ConsumeFmDirtyToGpuFinishMatchN()
@@ -852,9 +1049,12 @@ public:
     return LastRebuildTickStats;
   }
   size_t GetDirtyCount() const { return Dirty.GetCount(); }
+  ChunkDirtyStorageSource GetDirtyStorageSourceSnapshot() const noexcept
+  {return Dirty.GetStorageSourceSnapshot();}
   bool HasScreenRayRepairPin(glm::ivec3 chunk_coord) const
   {
-    return Dirty.IsScreenRayRemesh(chunk_coord);
+    return Dirty.IsScreenRayRemesh(chunk_coord) ||
+           Dirty.IsScreenRayFirstMesh(chunk_coord);
   }
   void ReserveDirtyCapacity(size_t n) { Dirty.ReserveCapacity(n); }
   int MaybeDropFarthestDirty(glm::ivec3 focus_ground_chunk, size_t soft_cap,
@@ -877,8 +1077,20 @@ public:
     return MeshRevisions.Current(chunk_coord);
   }
   bool HasInflightMeshBuild(glm::ivec3 chunk_coord) const;
-  /// Drop stale async apply for this chunk (revision bump + clear RemeshAfterApply).
+  /// Actual async CPU worker/completed ownership; unlike the compatibility
+  /// source-revision owner, this ends when the result transfers to GPU apply.
+  bool HasCpuMeshBuildInFlight(glm::ivec3 chunk_coord) const;
+  struct SectionWorkObservation
+  {
+    const char *owner;
+    const char *next_transition;
+  };
+  /// Describe the concrete publication owner without advancing any queue.
+  SectionWorkObservation ObserveSectionWork(glm::ivec3 coord) const;
+  /// Drop stale async apply for this chunk (revision bump + clear
+  /// RemeshAfterApply).
   void InvalidateInFlightMeshBuild(glm::ivec3 chunk_coord);
+  void InvalidateInFlightMeshBuild(glm::ivec3 chunk_coord, MeshRevisionBumpReason reason);
   uint64_t GetInflightSourceRevision(glm::ivec3 chunk_coord) const;
   size_t GetInstanceCount() const { return Instances.size(); }
   size_t GetGreedyVertexCount() const;
@@ -899,9 +1111,9 @@ public:
   /// Fill one sphere per greedy chunk for GPU frustum compaction.
   void CollectGreedyCullSpheres(std::vector<CullSphereEntry> &out) const;
   /// Rebuild flat greedy refs for chunks marked visible (parallel to Collect).
-  void RebuildFlatGreedyFromVisibilityMask(const uint32_t *vis,
-                                           size_t vis_count,
-                                           const std::vector<CullSphereEntry> &entries);
+  void RebuildFlatGreedyFromVisibilityMask(
+      const uint32_t *vis, size_t vis_count,
+      const std::vector<CullSphereEntry> &entries);
 
   /// Bound once from RenderBackendFactory (non-owning).
   void SetCullBackend(IUChunkCull *cull) { CullBackend = cull; }
@@ -917,7 +1129,8 @@ public:
   }
   void SetMeshRebuildFocus(glm::ivec3 ground_chunk_coord, int radius_chunks,
                            uint64_t frame_epoch = 0);
-  /// preferred_cy: sea/surface slice; prefer_lower_cy=true when camera underwater.
+  /// preferred_cy: sea/surface slice; prefer_lower_cy=true when camera
+  /// underwater.
   void SetMeshVerticalPriority(int preferred_cy, bool prefer_lower_cy)
   {
     MeshVerticalPreferredCy = preferred_cy;
@@ -931,7 +1144,9 @@ public:
     MeshForwardBiasK = bias_k;
     MeshForwardXz = forward_xz;
   }
-  /// When true for a chunk coord, SyncRebuildVisibleMissing skips rebuild (await light).
+  /// Legacy baked-light mesh gate. Physical geometry proceeds independently;
+  /// its publication requires the actual current field through
+  /// PrepareRenderLight.
   void SetDeferMeshUntilLitFn(std::function<bool(glm::ivec3)> fn)
   {
     DeferMeshUntilLit = std::move(fn);
@@ -977,8 +1192,8 @@ public:
   }
   /// Notify after each accepted mesh publication, including intentional-empty
   /// coverage, so target-local boundary-overlay debt can be reconciled.
-  void SetOnBoundaryOverlayPublishedFn(
-      std::function<void(glm::ivec3, uint8_t)> fn)
+  void
+  SetOnBoundaryOverlayPublishedFn(std::function<void(glm::ivec3, uint8_t)> fn)
   {
     OnBoundaryOverlayPublished = std::move(fn);
   }
@@ -992,8 +1207,7 @@ public:
   {
     OnFaceDebtDirty = std::move(fn);
   }
-  void NoteFaceDebt(glm::ivec3 chunk_coord,
-                     bool schedule_dirty = false) const
+  void NoteFaceDebt(glm::ivec3 chunk_coord, bool schedule_dirty = false) const
   {
     if (OnFaceDebt)
     {
@@ -1049,8 +1263,38 @@ public:
   {
     OnPackedRepresentationSwitch = std::move(fn);
   }
+  using PrepareRenderLightFn =
+      std::function<std::shared_ptr<SectionRenderLightBinding>(
+          uint64_t, const SectionGeometryRenderInputs &,
+          const SectionRenderLightSnapshot &)>;
+  /// When installed, every publication must prepare a compatible live GPU
+  /// lease before overwriting geometry or retiring a packed predecessor.
+  void SetPrepareRenderLightFn(PrepareRenderLightFn fn)
+  {
+    if (!fn)
+    {
+      ClearPublishedLightRefresh(true);
+      if (PrepareRenderLight)
+      {
+        RequestCpuSettingsRetirement();
+        RequestPackedSettingsRetirement();
+      }
+    }
+    PrepareRenderLight = std::move(fn);
+    if (CpuSettingsRetirementPending_)
+      (void)TryRetireMeshWorkForSettings(nullptr);
+  }
+  std::shared_ptr<SectionRenderLightBinding>
+  GetPublishedRenderLightBinding(glm::ivec3 coord) const
+  {
+    const auto it = GreedyCache.find(coord);
+    return it == GreedyCache.end() ? nullptr : it->second.RenderLightBinding;
+  }
   /// When true, skip outside-focus dirty trickle (near holes / pending light).
-  void SetStarveOutsideFocusMesh(bool starve) { StarveOutsideFocusMesh = starve; }
+  void SetStarveOutsideFocusMesh(bool starve)
+  {
+    StarveOutsideFocusMesh = starve;
+  }
   /// When true, skip remesh (already has greedy) until holes clear.
   void SetStarveRemeshForHoles(bool starve) { StarveRemeshForHoles = starve; }
   /// Keep remesh within this Chebyshev radius while StarveRemeshForHoles
@@ -1084,7 +1328,10 @@ public:
   /// no mid-flight RAA park that refeeds GPU.
   void SetEnterLitQuiesce(bool active) { EnterLitQuiesce = active; }
   bool IsEnterLitQuiesce() const { return EnterLitQuiesce; }
-  const MeshWorkAdmission &GetMeshWorkAdmission() const { return WorkAdmission; }
+  const MeshWorkAdmission &GetMeshWorkAdmission() const
+  {
+    return WorkAdmission;
+  }
   bool TryConsumeDirtyAdmit()
   {
     if (DirtyAdmitRemaining <= 0)
@@ -1106,7 +1353,9 @@ public:
   /// Drop Dirty beyond keep shell (Chebyshev horiz + optional |cy|).
   /// remesh_only: only drop entries that already have greedy mesh (or are in
   /// RemeshAfterApply) — safe on cruise; idle F2 fd_end uses remesh_only=false
-  /// to also clear first-mesh/air Dirty outside the eye shell.
+  /// to also clear first-mesh/air Dirty outside the eye shell. Actual FirstMesh
+  /// owners in the known configured render ring survive either maintenance
+  /// mode until their required publication can be produced.
   int DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk, int keep_radius,
                                   int keep_cy = kNoChunkSlice,
                                   bool remesh_only = false);
@@ -1116,13 +1365,14 @@ public:
                                         int keep_radius,
                                         int keep_cy = kNoChunkSlice);
   /// SRBR-P0: Remove Dirty / RemeshAfterApply coords without a resident chunk.
-  int PruneGhostDirty(UBlockWorld &world, int cap);
+  int PruneGhostDirty(UBlockWorld &world, int cap, int *examined = nullptr);
   /// Chebyshev radius for SyncRebuildVisibleMissing hole-fill (1=underfeet).
   void SetSyncHoleFillRadius(int radius_chunks)
   {
     SyncHoleFillRadius = std::max(0, radius_chunks);
   }
   /// Cap outside-focus dirty schedules per frame (0 = hard deny).
+  void SetLeadingMeshMotion(bool moving) { LeadingMeshMotion = moving; }
   void SetMaxOutsideFocusMeshPerFrame(int count)
   {
     MaxOutsideFocusMeshPerFrame = std::max(0, count);
@@ -1135,7 +1385,7 @@ public:
   /// Queue remesh after in-flight Apply (light changed mid-build).
   void RequestRemeshAfterApply(glm::ivec3 chunk_coord)
   {
-    RemeshAfterApply.insert(chunk_coord);
+    RemeshAfterApply.Insert(chunk_coord, Dirty.MaintenanceSequence);
   }
   size_t GetRemeshAfterApplyCount() const { return RemeshAfterApply.size(); }
   bool IsRemeshAfterApplyPending(glm::ivec3 chunk_coord) const
@@ -1146,7 +1396,8 @@ public:
                                         int radius_chunks,
                                         glm::ivec3 &out_coord) const;
   /// When >= 0, prefer scheduling within this Chebyshev distance. Chunks
-  /// farther may still schedule up to MeshScheduleOverflowPerFrame (soft prefer).
+  /// farther may still schedule up to MeshScheduleOverflowPerFrame (soft
+  /// prefer).
   void SetMeshScheduleMaxHorizontalDist(int radius_chunks)
   {
     MeshScheduleMaxHorizontalDist = radius_chunks;
@@ -1178,6 +1429,25 @@ public:
   const FluidSurfaceColumnSlice *
   GetFluidSurfaceSlice(const UBlockWorld &world, UBlockRegistry &registry,
                        glm::ivec3 groundChunkCoord, int scanHintY);
+  FluidSurfaceSliceStep AdvanceFluidSurfaceSlice(
+      const UBlockWorld &world, UBlockRegistry &registry,
+      glm::ivec3 groundChunkCoord, int scanHintY, FluidSurfaceCpuBudget &budget,
+      bool allow_over_deadline = false);
+  // The platform clears the lease at the next logic frame, including Loading.
+  void ResetEarlyFluidSurfaceBudget() { EarlyFluidSurfaceBudget.reset(); }
+  int ResumePendingCpuFluidSurfaceScan(const UBlockWorld &world,
+                                      const UBlockRegistry &registry,
+                                      glm::vec3 renderEye, uint64_t frameEpoch);
+  FluidSurfaceCpuBudget *GetEarlyFluidSurfaceBudget(uint64_t frameEpoch);
+  FluidSurfaceCpuBudget &ShareEarlyFluidSurfaceBudget(uint64_t frameEpoch);
+  void AcknowledgeFluidSurfaceStaging(glm::ivec3 groundChunkCoord);
+  std::optional<glm::ivec3> PendingCpuFluidSurfaceGround() const
+  {
+    return CpuFluidSurfaceBuild.Ground();
+  }
+  void CancelCpuFluidSurfaceBuild();
+  void PruneFluidSurfaceDirtyOutsideWindow(glm::ivec2 originBlock,
+                                           int sizeBlocks);
   const std::unordered_set<glm::ivec3, IVec3Hash> &
   GetFluidSurfaceDirtyGroundChunks() const
   {
@@ -1206,6 +1476,26 @@ public:
   }
   UGpuMeshPipeline *GetGpuMeshPipeline();
   const UGpuMeshPipeline *GetGpuMeshPipeline() const;
+  struct GreedyBatchWithLightView
+  {
+    const GreedyMeshBatch *batch{nullptr};
+    const SectionRenderLightBinding *renderLight{nullptr};
+  };
+  GreedyBatchWithLightView
+  TryGetGreedyBatchWithLight(const GreedyBatchRef &ref) const
+  {
+    const auto it = GreedyCache.find(ref.chunkCoord);
+    if (it == GreedyCache.end() || ref.batchIndex >= it->second.batches.size())
+    {
+      return {};
+    }
+    return {&it->second.batches[ref.batchIndex],
+            it->second.RenderLightBinding.get()};
+  }
+  uint64_t GetGreedyCacheContentEpoch() const noexcept
+  {
+    return GreedyCacheContentEpoch_;
+  }
   const GreedyMeshBatch *TryGetGreedyBatch(const GreedyBatchRef &ref) const
   {
     const auto it = GreedyCache.find(ref.chunkCoord);
@@ -1237,9 +1527,54 @@ public:
   float MaxCullDistance() const;
 
 private:
+  friend struct ChunkMeshCaptureAdmissionTestAccess;
+  // Shared only with enqueue-side diagnostics; another world/cache gets its
+  // own state, and worker execution never reads the mutable store.
+  std::shared_ptr<UChunkRenderDemandStore> RenderDemandStore =
+      std::make_shared<UChunkRenderDemandStore>();
+  uint64_t GreedyCacheContentEpoch_{1};
+
   void MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
-                             MeshRevisionBumpReason reason,
-                             bool bump_revision);
+                             MeshRevisionBumpReason reason, bool bump_revision,
+                             bool orphaned_retry = false);
+  void ConsumeMeshOverflowRetries(const UBlockWorld &world);
+  void ConsumeDiscardedMeshRetries(const UBlockWorld &world);
+  bool TryTransferMeshRetryToDirty(const UBlockWorld &world, glm::ivec3 coord,
+                                   bool bump_revision = false);
+  void CaptureDirtyRevisitSnapshot();
+  void EmitDirtyTickForensicTraces(
+      const UBlockWorld &world, int scheduled, int max_schedule_per_frame,
+      int first_mesh_cap_base, int first_mesh_cap,
+      int pre_first_mesh_schedule_limit, int max_pipeline,
+      double snapshot_budget_ms,
+      std::chrono::high_resolution_clock::time_point dirty_tick_t0);
+
+  enum class MeshNoticeStage : uint8_t
+  {
+    GeometryDirty = 1, Boundary = 2, Coverage = 4, LitDrawable = 8,
+    LitPending = 16, Repair = 32
+  };
+  enum class MeshPublicationPath : uint8_t { Cpu, Packed, KeepPacked };
+  struct MeshPublicationEffects
+  {
+    MeshPublicationPath path;
+    uint8_t missing_faces;
+    bool refresh_after_stale{false};
+    bool prefer_kept_packed{false};
+  };
+  struct MeshPublicationNotice
+  {
+    MeshPublicationNotice *previous{nullptr};
+    MeshPublicationNotice *next{nullptr};
+    glm::ivec3 coord{0};
+    uint32_t publication{0};
+    uint64_t world_epoch{0};
+    uint64_t capture_generation{0};
+    uint64_t incarnation{0};
+    uint64_t sequence{0};
+    uint8_t stages{0};
+    MeshPublicationEffects effects{};
+  };
 
   struct ChunkGreedyMesh
   {
@@ -1248,6 +1583,9 @@ private:
     bool GpuResident{false};
     int GpuSlotIndex{-1};
     uint32_t GpuQuadCount{0};
+    // Own the field belonging to the live packed slot independently of newer
+    // CPU/Cross publications retained alongside it during replacement.
+    std::shared_ptr<SectionRenderLightBinding> GpuRenderLightBinding;
     bool GpuTransparent{false};
     bool GpuHasDarkFace{false};
     bool GpuHasLitDrawableFace{false};
@@ -1269,13 +1607,45 @@ private:
     /// any lost invalidation (level-triggered check, not event-triggered).
     std::array<ChunkInputStamp, 7> PublishedGeomStamps{};
     bool PublishedGeomStampsValid{false};
+    SectionGeometryRenderInputs RenderGeometryInputs;
+    std::shared_ptr<const SectionNoSurfaceProof> PublishedNoSurface;
+    uint64_t NoSurfaceWorldEpoch{0};
+    std::optional<SectionRenderLightSnapshot> RenderLight;
+    std::shared_ptr<SectionRenderLightBinding> RenderLightBinding;
     uint32_t PublishCount{0};
+    MeshPublicationNotice PendingNotice;
     /// Center content revision baked into the live GPU packed slot (0 unknown).
     uint64_t GpuBoundContentRev{0};
+    MeshReconcileNodeLinks ReconcileLinks;
   };
   static void RecordPublishedGeomStamps(
       ChunkGreedyMesh &mesh,
-      const std::array<ChunkInputStamp, kChunkMeshInputStampCount> *stamps);
+      const std::array<ChunkInputStamp, kChunkMeshInputStampCount> *stamps,
+      SectionGeometryRenderInputs geometry_inputs = {},
+      std::optional<SectionRenderLightSnapshot> source_light = std::nullopt,
+      const SectionNoSurfaceProof *no_surface = nullptr,
+      uint64_t source_world_epoch = 0);
+  bool TryPrepareRenderLight(
+      uint64_t source_world_epoch,
+      const std::array<ChunkInputStamp, kChunkMeshInputStampCount> *stamps,
+      const SectionGeometryRenderInputs &geometry,
+      const std::optional<SectionRenderLightSnapshot> &light, bool provisional,
+      std::shared_ptr<SectionRenderLightBinding> &prepared,
+      const SectionNoSurfaceProof *no_surface = nullptr);
+  bool CanRefreshPublishedLight(
+      const UBlockWorld &world, glm::ivec3 coord,
+      const std::shared_ptr<const BlockDefinitionCatalog> &catalog) const;
+  bool QueuePublishedLightRefresh(
+      const UBlockWorld &world, glm::ivec3 coord,
+      const std::shared_ptr<const BlockDefinitionCatalog> &catalog);
+  bool QueuePublishedLightHint(glm::ivec3 coord);
+  bool HasInflightGeometryBuild(glm::ivec3 coord) const;
+  void DropPublishedLightRefresh(glm::ivec3 coord);
+  void RetirePublishedLightRefreshToStaleLight(glm::ivec3 coord);
+  void ClearPublishedLightRefresh(bool keep_debt);
+  void FinishPublishedLightRefresh(const UBlockWorld &world, glm::ivec3 coord);
+  int DrainPublishedLightRefresh(const UBlockWorld &world,
+                                 UBlockRegistry &registry, int max_count);
   struct PendingGpuApply
   {
     enum class Phase : uint8_t
@@ -1288,6 +1658,8 @@ private:
     uint64_t sourceRevision{0};
     ChunkMeshSnapshot snapshot;
     std::unique_ptr<UPipelineCreditGuard> resultCredit;
+    // Pending payload plus reserved staging envelope, released with this owner.
+    std::unique_ptr<UPipelineCreditGuard> gpuCredit;
     std::shared_ptr<const BlockDefinitionCatalog> inputCatalog;
     std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> crossCenters;
     Phase phase{Phase::Queued};
@@ -1299,28 +1671,179 @@ private:
     bool accepted_input_stale{false};
     /// Sysreset v6: geom-stale Accept (not light) — dark reject + light-fresh.
     bool accepted_geom_stale{false};
+    enum class KickNoticeStep : uint8_t { None, Stage, Extract, Progress };
+    KickNoticeStep kick_notice_step{KickNoticeStep::None};
     UGpuMeshPipeline::GpuApplyTicket ticket{};
   };
+  struct PackedGpuDelivery
+  {
+    PendingGpuApply pending;
+    GpuMeshProcessResult result;
+    bool waiting{false};
+    bool applying{false};
+    bool cancelled{false};
+    bool kick_handoff{false};
+  };
+  // Reserve one reusable owner before collecting finished GPU work. It holds
+  // the existing job's credits and slot while publication is deferred.
+  std::unique_ptr<PackedGpuDelivery> GpuDelivery_;
+  bool HasGpuDeliveryOwner() const
+  {return GpuDelivery_&&(GpuDelivery_->waiting||GpuDelivery_->kick_handoff);}
+  bool PackedSettingsRetirementPending_{false};
+  void RequestPackedSettingsRetirement();
   void EnsureGpuPipeline();
+  void ReleasePendingGpuTicket(PendingGpuApply &pending);
+  bool TryDispatchGpuKickNotice(PendingGpuApply &pending);
+  void ResetGpuDelivery();
+  void DropGpuDelivery(glm::ivec3 coord);
+  bool PublishGpuDelivery(const UBlockWorld &world, UBlockRegistry &registry,
+                          bool replay = false);
+  void CancelPendingGpuOutsideLease(glm::ivec3 focus, int keep_horiz_lease);
+  void RequeueFailedGpuMesh(glm::ivec3 coord);
   bool CommitGpuMeshResult(
       const UBlockWorld &world, UBlockRegistry &registry, glm::ivec3 coord,
       uint64_t source_revision, GpuMeshProcessResult &&gpu_result,
-      std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> cross_centers,
-      bool accepted_input_stale = false,
-      uint64_t source_light_revision = 0,
+      std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &&cross_centers,
+      bool accepted_input_stale = false, uint64_t source_light_revision = 0,
       bool has_source_light_revision = false,
       BoundaryOverlayState boundary_overlay = {},
-      bool accepted_geom_stale = false,
-      JobStageSpan stage_trace = {},
+      bool accepted_geom_stale = false, JobStageSpan stage_trace = {},
       const std::array<ChunkInputStamp, kChunkMeshInputStampCount>
-          *source_stamps = nullptr);
+          *source_stamps = nullptr,
+      SectionGeometryRenderInputs source_geometry = {},
+      std::optional<SectionRenderLightSnapshot> source_light = std::nullopt,
+      uint64_t source_world_epoch = 0,
+      std::unique_ptr<UPipelineCreditGuard> &&result_credit = nullptr,
+      const std::array<uint64_t, kChunkMeshNeighborStampCount>
+          *source_light_signatures = nullptr,
+      MeshLightInputs light_inputs = MeshLightInputs::Baked,
+      uint64_t capture_policy_generation = 0,
+      bool *defer_delivery = nullptr, const bool *cancelled = nullptr);
   int ProcessPendingGpuMeshes(UBlockWorld &world, UBlockRegistry &registry,
                               int max_count, double budget_ms,
                               MeshRebuildTickStats &stats);
+  enum class SynchronousRebuildResult : uint8_t
+  {
+    Processed,
+    DeferredCoordinate,
+    DeferredBatch
+  };
+  SynchronousRebuildResult TryRebuildSynchronousChunk(
+      const UBlockWorld &world, UBlockRegistry &registry, glm::ivec3 coord,
+      bool immediate = false);
+  uint8_t ObserveSynchronousGreedyStorage(
+      const ChunkMeshSnapshot &snapshot, const IUChunkMesher *backend,
+      const std::vector<GreedyQuad> &quads,
+      const std::unordered_map<BlockId, GreedyMeshBatch> &grouping,
+      const std::vector<GreedyMeshBatch> &batches,
+      const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers,
+      bool physical) noexcept;
+  void NoteSynchronousGreedyPublication(uint8_t sequence, glm::ivec3 coord, uint64_t world_epoch,
+                                       uint64_t capture_generation, uint64_t revision,
+                                       bool physical) noexcept;
+  struct SynchronousGreedyStorageCheckpoint
+  {
+    glm::ivec3 coord{};
+    uint64_t world_epoch{}, capture_generation{}, revision{};
+    uint32_t prior_count{};
+    bool physical{}, published{};
+  };
+  static constexpr size_t kSyncStorageSamplesPerGroup = 4;
+  std::array<SynchronousGreedyStorageCheckpoint, 4 * kSyncStorageSamplesPerGroup> SyncStorageCheckpoints{};
+  std::array<size_t, 4> SyncStorageSampleCounts{};
+  PublicationStorage InspectPublicationBacking() const;
+  static NameStorageEnvelope InspectPackedPendingBacking(
+      const PendingGpuApply &pending, packed_host_phase::PacketChildren *children = nullptr) noexcept;
+  void ObservePackedHostPhase(const PendingGpuApply &pending,
+                              const GpuStagingSlotKey &staging,
+                              packed_host_phase::Point point,
+                              packed_host_phase::RangeKind range_kind,
+                              packed_host_phase::Outcome outcome,
+                              const GpuMeshProcessResult *range,
+                              bool local_packet) const noexcept;
+  void ObserveMeshDrainPreparation(
+      const UAsyncMeshBuilder::DrainPreparationStorage &storage, uint64_t frame) noexcept;
+  size_t MeshDrainStorageSamples_{};
+  uint64_t NextMeshDrainSampleFrame_{};
+  void ObserveGpuBatchReadbackStorage(const MeshBuildResult &result, size_t old_output_capacity) noexcept;
+  std::array<size_t, 2> GpuBatchStorageSampleCounts{};
+  struct MeshDeliveryStorage
+  {
+    NameStorageEnvelope slots, prefix, current, suffix, parked;
+    NameStorageEnvelope ready_slots, ready_backing, inactive_backing;
+    size_t active_index{}, local_count{}, local_capacity{}, parked_count{};
+    size_t ready_count{}, ready_capacity{}, inactive_count{};
+    size_t prefix_payloads{}, ready_credits{};
+  };
+  MeshDeliveryStorage InspectMeshDeliveryStorage() const;
+  void DrainBakedMeshFollowUp(const UBlockWorld &world);
+  void DropBakedMeshFollowUp(glm::ivec3 first, int max_y);
+  uint64_t QueueMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,
+                                      bool had_mesh, bool is_drawable,
+                                      bool lit_drawable, bool lit_pending,
+                                      MeshPublicationEffects effects);
+  void FinishMeshPublicationRepair(glm::ivec3 coord, MeshPublicationEffects effects);
+  void DispatchMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,
+                                      uint64_t sequence, MeshNoticeStage stage);
+  void DrainMeshPublicationNotices(const UBlockWorld &world, int max_count);
+  void LinkMeshPublicationNotice(MeshPublicationNotice &notice);
+  void UnlinkMeshPublicationNotice(MeshPublicationNotice &notice);
+  using GreedyCacheMap =
+      std::unordered_map<glm::ivec3, ChunkGreedyMesh, IVec3Hash>;
+  std::pair<GreedyCacheMap::iterator, bool>
+  TryEmplaceGreedyChunk(glm::ivec3 coord);
+  void EraseGreedyChunk(glm::ivec3 coord);
+  bool TryAdmitSynchronousMesh(const UChunk &chunk, bool immediate,
+                               bool promote_priority = false);
+  void AdmitDeferredSynchronousMeshes(const UBlockWorld &world, int budget);
+  void DropDeferredSynchronousMeshes(glm::ivec3 first, int max_y);
   void RebuildChunk(const UBlockWorld &world, UBlockRegistry &registry,
-                    glm::ivec3 chunkCoord);
+                    glm::ivec3 chunkCoord, bool physical_publication);
+  int DrainSynchronousMeshDelivery(const UBlockWorld &world,
+                                   UBlockRegistry &registry);
+  void ClearSynchronousMeshDelivery();
   void ApplyMeshResult(const UBlockWorld &world, UBlockRegistry &registry,
-                       MeshBuildResult &&result);
+                       MeshBuildResult &&result, bool *defer_delivery = nullptr);
+  int DrainMeshCompletions(const UBlockWorld &world, UBlockRegistry &registry,
+                           int max_count, int &completed);
+  void DropReturnedMeshResult(glm::ivec3 coord);
+  void ClearReturnedMeshResults(JobTerminalReason reason);
+  void RequestCpuSettingsRetirement();
+  struct KeepDirtyCancellation
+  {
+    glm::ivec3 focus;
+    int radius;
+    bool Outside(glm::ivec3 coord) const;
+  };
+  bool TryCancelMeshWorkKeepingDirty(const KeepDirtyCancellation &request,
+                                     const UBlockWorld *world = nullptr);
+  void RetireCaptureRequests(const KeepDirtyCancellation &request);
+  bool MeshDeliveryIsApplying() const;
+  bool MeshPublicationHasPendingRetirement(glm::ivec3 coord) const;
+  bool MeshCaptureOwnerStillCurrent(const UBlockWorld &world,
+                                    uint64_t world_epoch, uint64_t generation,
+                                    MeshLightInputs policy) const;
+  bool ConfigureCapturePolicy(const UBlockWorld &world);
+  bool TryRetireMeshWorkForSettings(
+      const UBlockWorld *world, std::optional<MeshLightInputs> new_policy = std::nullopt);
+  bool HasPhysicalNoSurfacePublication(glm::ivec3 coord) const;
+  bool ShouldDeferBakedMeshUntilLit(glm::ivec3 coord) const;
+  bool IsCurrentPhysicalGeometry(const UBlockWorld &world,
+                                 const UBlockRegistry &registry,
+                                 const MeshBuildResult &result) const;
+  bool RetainGeometryAwaitingLight(
+      const UBlockWorld &world, const UBlockRegistry &registry,
+      MeshBuildResult &&result,
+      GpuMeshProcessResult *gpu = nullptr,
+      bool *allocation_refused = nullptr);
+  int DrainGeometryAwaitingLight(const UBlockWorld &world,
+                                 UBlockRegistry &registry, int max_count);
+  struct GeometryAwaitingLight;
+  void ReleaseAwaitingLightStorage(const GeometryAwaitingLight &owner);
+  bool IsApplyingAwaitingLight(glm::ivec3 coord) const;
+  void DropGeometryAwaitingLight(
+      glm::ivec3 coord, JobTerminalReason reason = JobTerminalReason::JobIdentityReplaced);
+  void ClearGeometryAwaitingLight(JobTerminalReason reason);
   void EnsureAsyncBuilder();
   void EnsureCaptureWorker();
   enum class SnapshotAcquireKind : uint8_t
@@ -1338,18 +1861,28 @@ private:
     DependencyChanged,
     PublicationRejected,
     StoreCommitRejected,
+    MissingNeighborFaces,
+    AllocationRefused,
   };
+  SnapshotAcquireDeferReason SubmitWorkerCapture(const UBlockWorld &world,
+                                                  const UBlockRegistry *registry,
+                                                  glm::ivec3 coord,
+                                                  uint64_t source_revision);
   struct SnapshotAcquireResult
   {
     SnapshotAcquireKind kind{SnapshotAcquireKind::Deferred};
     SnapshotAcquireDeferReason deferReason{SnapshotAcquireDeferReason::None};
     std::optional<ChunkMeshSnapshot> snapshot;
   };
-  SnapshotAcquireResult TryAcquireSnapshotForSchedule(
-      const UBlockWorld &world, UBlockRegistry &registry, glm::ivec3 coord,
-      uint64_t source_revision);
+  SnapshotAcquireResult TryAcquireSnapshotForSchedule(const UBlockWorld &world,
+                                                      UBlockRegistry &registry,
+                                                      glm::ivec3 coord,
+                                                      uint64_t source_revision);
   int RetryPendingCaptures(UBlockWorld &world, UBlockRegistry &registry,
                            int max_per_frame, int &scheduled);
+  MeshEnqueueResult TryScheduleCpuMesh(ChunkMeshSnapshot &&snapshot,
+                                       UBlockRegistry &registry, bool force_cpu);
+  void ObserveAdmittedMeshSnapshotStorage() noexcept;
   int ComputeCaptureRetryBudget(int max_schedule_per_frame,
                                 int scheduled_ok) const;
   bool ShouldDeferNewCaptureEnqueue(int first_mesh_cap) const;
@@ -1357,17 +1890,17 @@ private:
                                  const UBlockRegistry *registry,
                                  int max_per_frame = 8);
   WorkToken MakeCaptureWorkToken(glm::ivec3 coord) const;
-  bool TryCommitCompletedCapture(const UBlockWorld &world,
-                                 const UBlockRegistry *registry,
-                                 UMeshCaptureWorker::CompletedCapture &&done);
+  void CommitCompletedCapture(const UBlockWorld &world,
+                              const UBlockRegistry *registry,
+                              UMeshCaptureWorker::CompletedCapture &done);
   /// Main-thread capture+commit. Q7: reserves snapshot credits first; false if
   /// admission exhausted or band/deps fail (no allocate-then-drop).
-  bool CaptureAndCommitOnMain(const UBlockWorld &world,
-                              const UBlockRegistry *registry,
-                              glm::ivec3 coord, uint64_t source_revision,
-                              SnapshotAcquireDeferReason *defer_reason = nullptr);
-  void AgePendingCaptureEntries(const UBlockWorld *world = nullptr,
-                                const UBlockRegistry *registry = nullptr);
+  bool
+  CaptureAndCommitOnMain(const UBlockWorld &world,
+                         const UBlockRegistry *registry, glm::ivec3 coord,
+                         uint64_t source_revision,
+                         SnapshotAcquireDeferReason *defer_reason = nullptr);
+  void AgePendingCaptureEntries();
   bool IsWorkerCaptureSaturated() const;
   uint8_t ComputeNeighborShellFaceMask(glm::ivec3 coord,
                                        glm::ivec3 neighbor_coord) const;
@@ -1387,8 +1920,32 @@ private:
   void TouchPendingGpuIndex() { ++PendingGpuMutationEpoch; }
   void EnsurePendingGpuIndex() const;
   std::unordered_map<glm::ivec3, std::vector<FaceInstance>, IVec3Hash> Cache;
-  std::unordered_map<glm::ivec3, ChunkGreedyMesh, IVec3Hash> GreedyCache;
+  GreedyCacheMap GreedyCache;
+  MeshPublicationNotice *FirstMeshPublicationNotice_{nullptr};
+  MeshPublicationNotice *LastMeshPublicationNotice_{nullptr};
+  size_t MeshPublicationNoticeCount_{0};
+  uint64_t NextMeshPublicationNotice_{0};
+  bool DispatchingMeshPublicationNotice_{false};
   UChunkDirtySet Dirty;
+  UChunk::MeshAdmissionLink DeferredSynchronousMeshes;
+  struct BakedMeshFollowUp
+  {
+    enum class Step { FaceDebt, Demand, Boundary, Coverage, LitDrawable, PackedSuccessor, LitPending };
+    glm::ivec3 coord;
+    uint64_t world_epoch;
+    uint64_t capture_generation;
+    uint64_t incarnation;
+    uint32_t publish_count;
+    uint8_t missing_faces;
+    bool keep_packed;
+    bool prefer_gpu;
+    bool notify_lit;
+    bool first_coverage;
+    bool lit_drawable;
+    Step step{Step::FaceDebt};
+  };
+  std::optional<BakedMeshFollowUp> BakedMeshFollowUp_;
+  bool ApplyingBakedMeshFollowUp_{false};
   std::vector<FaceInstance> Instances;
   std::vector<GreedyBatchRef> GreedyOpaqueCutoutRefs;
   std::vector<GreedyBatchRef> GreedyTransparentRefs;
@@ -1408,6 +1965,53 @@ private:
   int AltitudeFogThresholdBlocks{32};
   RenderSettings Render;
   std::unique_ptr<UAsyncMeshBuilder> AsyncBuilder;
+  // The delivery batch keeps its result credits through allocation refusal.
+  // Work which has not reached the owner thread stays in the worker ring.
+  static constexpr int kMeshDeliveryBatchSize = 32;
+  std::vector<MeshBuildResult> ReturnedMeshResults_;
+  struct ActiveMeshDelivery
+  {
+    const std::vector<MeshBuildResult> &batch;
+    size_t index{};
+  };
+  const ActiveMeshDelivery *ActiveMeshDelivery_{nullptr};
+  std::optional<KeepDirtyCancellation> PendingKeepDirtyCancellation_;
+  bool CpuSettingsRetirementPending_{false};
+  bool MeshCompletionBatchApplying_{false};
+  // Owner-thread rebuilds may finish while publication allocators refuse.
+  // One reserved result bounds synchronous output independently of workers.
+  std::unique_ptr<MeshBuildResult> SynchronousMeshDelivery_;
+  bool SynchronousMeshDeliveryRegistered_{false};
+  bool SynchronousMeshDeliveryApplying_{false};
+  bool SynchronousMeshDeliveryCancelled_{false};
+  bool SynchronousDirtyRemeshNext_{false};
+  uint64_t MeshDeliveryReset_{0};
+  // Cursor diagnostics expose the pending admission IDs, not vector offsets.
+  std::array<uint64_t, 2> SynchronousDirtyCursor_{};
+  std::array<glm::ivec3, 2> SynchronousDirtyNext_{};
+  struct GeometryAwaitingLight
+  {
+    MeshBuildResult result;
+    size_t bytes{0};
+    std::optional<GpuMeshProcessResult> gpu;
+    bool lightReadyHint{false};
+    bool cancelled{false};
+  };
+  // Completed geometry retains its result credit and GPU staging key, if any,
+  // until paired or retired.
+  // Both limits are independent of the number of loaded world sections.
+  static constexpr size_t kAwaitingLightMaxCount = 32;
+  static constexpr size_t kAwaitingLightMaxBytes = 32u * 1024u * 1024u;
+  std::unordered_map<glm::ivec3, GeometryAwaitingLight, IVec3Hash>
+      GeometryAwaitingLight_;
+  // A binding callback may cancel the active node or reenter a drain. Keep
+  // its references and queue charge valid until the outer attempt returns.
+  GeometryAwaitingLight *ApplyingAwaitingLight_{nullptr};
+  // Reserve all queue positions before accepting the first candidate so a
+  // still-waiting entry can rotate without allocating.
+  std::vector<glm::ivec3> GeometryAwaitingLightQueue_;
+  size_t GeometryAwaitingLightBytes_{0};
+  uint8_t GeometryAwaitingLightDrainPhase_{0};
   std::unique_ptr<UGpuMeshPipeline> GpuPipeline;
   UMeshCaptureStore CaptureStore;
   int CaptureRefreshBudgetLeft{4};
@@ -1417,19 +2021,25 @@ private:
   /// Rolling capture cost estimate used to translate snapshot ms into a bounded
   /// refresh count. LastMeshSnapshotMs remains the authoritative time limit.
   double CaptureSnapshotCostEmaMs_{0.5};
-  /// A42b: reserved Capture refreshes for LightRepair remesh when FM spent budget.
+  /// A42b: reserved Capture refreshes for LightRepair remesh when FM spent
+  /// budget.
   int LightRepairCaptureReserveLeft{0};
   /// Keep one count-budget refresh for an active focus FirstMesh miss.
   int FirstMeshCaptureReserveLeft{0};
   /// A27 S5: resumable Capture/dirty scan cursor across frames.
   ResumableWorkCursor CaptureWorkCursor_{};
   bool GpuPipelineInitAttempted{false};
-  std::deque<PendingGpuApply> PendingGpuApplies;
+  UAllocationCountingResource PendingGpuMemory;
+  std::pmr::deque<PendingGpuApply> PendingGpuApplies{&PendingGpuMemory};
   mutable std::unordered_map<glm::ivec3, PendingGpuApply::Phase, IVec3Hash>
       PendingGpuIndex;
   uint64_t PendingGpuMutationEpoch{0};
   mutable uint64_t PendingGpuIndexEpoch{0};
   std::unordered_set<glm::ivec3, IVec3Hash> GpuExtractInFlight;
+  /// A failed section stays on the canonical CPU route until eviction/reset.
+  /// This is resource recovery policy, never evidence of presentation
+  /// readiness.
+  std::unordered_set<glm::ivec3, IVec3Hash> CpuMeshRecovery;
   double LastFlatRebuildMs{0.0};
   double LastGpuCullMs{0.0};
   double LastMeshSyncMs{0.0};
@@ -1471,11 +2081,13 @@ private:
   {
     uint64_t source_revision{0};
     int age_frames{0};
+    uint64_t capture_id{0};
   };
-  static constexpr int kMaxPendingCaptureSet = 64;
+  static constexpr auto kMaxPendingCaptureSet = UMeshCaptureWorker::kMaxOutstanding;
   static constexpr int kPendingCaptureStaleFrames = 8;
   static constexpr int kWorkerInflightCap = 8;
 
+  bool WorkerCaptureEnabled_{UMeshCaptureWorker::kWorkerCaptureEnabled};
   std::unique_ptr<UMeshCaptureWorker> CaptureWorker;
   std::unordered_map<glm::ivec3, PendingCaptureEntry, IVec3Hash>
       PendingCaptureSet_;
@@ -1519,9 +2131,14 @@ private:
   uint64_t RedundantRepairSkipN{0};
   const UBlockWorld *RepairGuardWorld{nullptr};
   uint64_t ReconcileFrame{0};
-  size_t ReconcileCursor{0};
-  std::vector<glm::ivec3> ReconcileKeys;
-  std::unordered_map<glm::ivec3, uint64_t, IVec3Hash> ReconcileLastMarkFrame;
+  MeshReconcileResidentOrder ReconcileOrder;
+  struct ReconcileRepairStamp
+  {
+    uint64_t Frame{0};
+    uint64_t Publication{0};
+  };
+  std::unordered_map<glm::ivec3, ReconcileRepairStamp, IVec3Hash>
+      ReconcileLastRepair;
   /// SoT 100303: accepted-stale would have held empty spoof — publish instead.
   uint64_t I3tHoldEmptySpoofN{0};
   /// I3t: last ApplyMeshResult held prior draw (not a Completed publish).
@@ -1538,12 +2155,18 @@ private:
   uint64_t PubAcceptFirstPublishN{0};
   /// Prior-lit hold: dark/unlit commit rejected because lit prior exists (R05).
   uint64_t PriorLitHoldN{0};
-  /// Sysreset I3t: max age (frames) of any PriorLit hold this session.
+  /// Keep the historical maximum retry count for existing telemetry only.
   int PriorLitHoldAgeMax{0};
-  std::unordered_map<glm::ivec3, int, IVec3Hash> PriorLitHoldAge;
-  int NotePriorLitHold(glm::ivec3 coord);
+  struct PriorLitHold
+  {
+    std::chrono::steady_clock::time_point started{};
+    int attempts{0};
+    int ElapsedMs(std::chrono::steady_clock::time_point now) const;
+  };
+  std::unordered_map<glm::ivec3, PriorLitHold, IVec3Hash> PriorLitHolds;
+  void NotePriorLitHold(glm::ivec3 coord);
   void ClearPriorLitHoldAge(glm::ivec3 coord);
-  int GetPriorLitHoldAge(glm::ivec3 coord) const;
+  int GetPriorLitHoldAgeMs(glm::ivec3 coord) const;
   /// Era46: RemeshAfterApply erase → MarkDirtyPriority (not PreferKick).
   uint64_t RaaCommitMarkDirtyN{0};
   /// Era46: MarkDirty*/Active → RemeshAfterApply insert.
@@ -1575,13 +2198,12 @@ private:
   /// Era39: frames since SoftDeferEmptyPublishAvoided (Dirty damp).
   std::unordered_map<glm::ivec3, int, IVec3Hash> SoftDeferEmptyAvoidFrames;
   void NoteSoftDeferEmptyPublishAvoided(glm::ivec3 coord);
-  void MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord);
+  bool TryHoldSoftDeferEmptyResult(glm::ivec3 coord);
+  void MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord,
+                                             bool consuming_dirty = false);
   void AgeSoftDeferEmptyAvoidFrames();
   IUChunkCull *CullBackend{nullptr};
   IUChunkMesher *MesherBackend{nullptr};
-  std::chrono::steady_clock::time_point LastFlatRebuildAt{};
-  /// Era21 I-R2: bypass 50ms flat rate-limit after residency demote / keep-GPU.
-  bool ForceFlatRebuildNext{false};
   bool PendingMeshRevisionBump{false};
   UChunkMeshRevisionRegistry MeshRevisions;
   std::unordered_map<glm::ivec3, uint64_t, IVec3Hash> ActiveMeshSourceRevision;
@@ -1600,25 +2222,29 @@ private:
   std::unordered_map<glm::ivec3, FluidSurfaceColumnSlice, IVec3Hash>
       FluidSurfaceCache;
   std::unordered_set<glm::ivec3, IVec3Hash> FluidSurfaceDirty;
+  FluidSurfaceCpuBuild CpuFluidSurfaceBuild;
+  std::optional<FluidSurfaceCpuBudget> EarlyFluidSurfaceBudget;
+  uint64_t EarlyFluidSurfaceBudgetFrame{0};
   void BumpMeshRevisionIfNeeded();
-  bool ShouldBumpChunkMeshRevisionOnDirty(
-      glm::ivec3 chunk_coord, MeshRevisionBumpReason reason) const;
+  bool ShouldBumpChunkMeshRevisionOnDirty(glm::ivec3 chunk_coord,
+                                          MeshRevisionBumpReason reason) const;
   void BumpChunkMeshRevision(glm::ivec3 chunk_coord,
                              MeshRevisionBumpReason reason);
   void ClearSatisfiedScreenRayRepairPin(glm::ivec3 chunk_coord);
   void DrainMeshDependencyInvalidations(UBlockWorld &world,
                                         int max_schedule_per_frame);
-  void DrainStaleLightRemeshDebt(UBlockWorld &world,
+  void DrainStaleLightRemeshDebt(UBlockWorld &world, UBlockRegistry &registry,
                                  int max_schedule_per_frame);
   /// Draw SoT: GreedyCache GpuResident flags must match live allocator slot.
   bool ChunkHasLiveGpuDraw(glm::ivec3 chunk_coord) const;
   void ClearStaleGpuResidentFlags(glm::ivec3 chunk_coord);
   bool TryEvictFarthestGpuMeshForStagingSlot(const UBlockWorld &world,
-                                              UGpuMeshPipeline &pipeline);
+                                             UGpuMeshPipeline &pipeline);
   bool HasAnyValidatedDrawRefs() const;
   void RebuildFluidSurfaceSlice(const UBlockWorld &world,
                                 UBlockRegistry &registry,
-                                glm::ivec3 groundChunkCoord, int scanHintY);
+                                glm::ivec3 groundChunkCoord, int scanHintY,
+                                bool allow_over_deadline = false);
   size_t TotalCrossCenterCount() const;
   bool TrySkipFlatRebuildForVisibleChunks(const Frustum *frustum,
                                           const glm::vec3 *cameraPos,
@@ -1630,6 +2256,8 @@ private:
   glm::ivec3 MeshFocusGroundChunk{0};
   int MeshFocusRadiusChunks{6};
   uint64_t MeshFocusFrameEpoch{0};
+  uint64_t LastMeshTaskStorageSampleFrame{0};
+  uint8_t MeshTaskStorageSamples{0};
   bool MeshFocusValid{false};
   /// Kept for existing telemetry consumers; the value is zero now that dirty
   /// membership is counted by the authoritative Dirty set column index.
@@ -1650,8 +2278,9 @@ private:
   /// SyncRebuildVisibleMissing: fill missing within this Chebyshev radius.
   int SyncHoleFillRadius{1};
   int MaxOutsideFocusMeshPerFrame{2};
+  bool LeadingMeshMotion{false};
   int MaxRearFocusMeshPerFrame{0};
-  std::unordered_set<glm::ivec3, IVec3Hash> RemeshAfterApply;
+  PendingRemeshAfterApply RemeshAfterApply;
   /// Published neighbor meshes awaiting input/coverage-dependent remesh. Kept
   /// separate from Dirty so filtered side effects cannot silently drop debt.
   std::unordered_map<glm::ivec3, MeshRevisionBumpReason, IVec3Hash>
@@ -1659,15 +2288,35 @@ private:
   /// Stale-light remesh requests survive Dirty admission until the replacement
   /// mesh publishes the current light-field revision.
   std::unordered_set<glm::ivec3, IVec3Hash> PendingStaleLightRemeshes_;
+  struct PublishedLightRefreshTicket
+  {
+    enum class Stage : uint8_t { Refresh, Demand, Notify, RetireToStaleLight };
+    uint64_t world_epoch{0};
+    uint32_t publication_count{0};
+    Stage stage{Stage::Refresh};
+    bool notify_lit{false};
+    uint64_t sequence{0};
+    std::list<glm::ivec3>::iterator position;
+  };
+  /// At most one lightweight ticket per resident published geometry artifact.
+  /// No voxel captures, mesh payloads, or staging allocations are retained.
+  std::unordered_map<glm::ivec3, PublishedLightRefreshTicket, IVec3Hash>
+      PublishedLightRefreshPending_;
+  std::list<glm::ivec3> PublishedLightRefreshQueue_;
+  bool DrainingPublishedLightRefresh_{false};
+  uint64_t PublishedLightRefreshCount_{0};
+  uint64_t NextPublishedLightRefreshTicket_{0};
   int MeshDependencyQueuedSinceDrain_{0};
   int LastMeshDependencyQueuedN_{0};
   int LastMeshDependencyAppliedN_{0};
   std::function<void(glm::ivec3)> OnMeshDependencyAppliedFn_;
   /// SoftDefer dropped !Drawable FirstMesh outside focus — requeue when
   /// MayMesh / focus admits (rim plan B4; avoid forever-RemoveAt).
+  static constexpr size_t kSoftDeferHeldCapacity = 384;
   std::unordered_set<glm::ivec3, IVec3Hash> SoftDeferHeld;
   /// R4.3: frames each SoftDeferHeld coord has remained Held (ticket-only).
   std::unordered_map<glm::ivec3, int, IVec3Hash> SoftDeferHeldAge;
+  bool TryReleaseSoftDeferToDirty(glm::ivec3 coord);
   void RequeueSoftDeferHeld();
   /// GPU pool incremental upload: chunks mutated since last Consume.
   mutable std::unordered_set<glm::ivec3, IVec3Hash> GeometryDirtyChunks;
@@ -1694,6 +2343,7 @@ private:
   mutable std::function<void(glm::ivec3, uint8_t)> OnFaceDebtMask;
   mutable std::function<void(glm::ivec3)> OnGpuPipelineProgress;
   std::function<void(glm::ivec3)> OnPackedRepresentationSwitch;
+  PrepareRenderLightFn PrepareRenderLight;
   // Per-streaming-update-frame memo: HasMissing/FindNearest are called many
   // times during one movement/update cycle.
   mutable uint64_t HoleQueryEpoch{0};
@@ -1726,14 +2376,14 @@ private:
   bool EnterFovLitPressure_{false};
   int ColumnLoadedNoMeshPressure_{0};
   int FmDirtyEnqueueReserveN_{0};
-  /// I12-D1 / I13-C: FM dirty coords scheduled awaiting GpuFinish (age in frames).
+  /// I12-D1 / I13-C: FM dirty coords scheduled awaiting GpuFinish (age in
+  /// frames).
   std::unordered_map<glm::ivec3, int, IVec3Hash> FmDirtyGpuWatchAge_;
   static constexpr int kFmDirtyGpuWatchMaxAgeFrames = 120;
   int FmDirtyToGpuFinishMatchN_{0};
   int FmDirtyGpuWatchTimeoutDelta_{0};
   int LastGpuFinishWatchRimN_{0};
   WitnessSwapGrace WitnessSwapGrace_{};
-  void NoteFmDirtyGpuScheduled(glm::ivec3 coord);
   void AgeFmDirtyGpuWatchFrames();
   bool TryConsumeFmDirtyGpuWatch(glm::ivec3 coord);
   int LastFirstMeshScheduleEffectiveCap_{0};
@@ -1742,14 +2392,20 @@ private:
   int LastScheduleLaneStarveReason_{0};
   bool EnterUnderfeetExitBlocked_{false};
   bool Fz2DeferGated_{true};
-  std::deque<glm::ivec3> RemeshDeferredRing_;
+  friend struct DeferredRemeshStorage;
+  DeferredRemeshRing RemeshDeferredRing_;
   std::unordered_set<glm::ivec3, IVec3Hash> RemeshDeferredSet_;
-  void DeferRemeshCoord(const glm::ivec3 &coord);
+  /// False at capacity: caller retains its existing Dirty owner.
+  void ReconcileMeshReservations(UBlockWorld &world);
+  void ReconcileRemeshAfterApply(UBlockWorld &world);
+  bool DeferRemeshCoord(const glm::ivec3 &coord);
   void RequeueDeferredRemesh(int max_n);
   bool ShouldLeaveInRemeshUnderPlPressure() const
   {
     return PendingLightFocusPressure_ > 30;
   }
+  SharedCpuPoolProviderFn SharedPoolProvider{nullptr};
+  void *SharedPoolProviderCtx{nullptr};
 };
 } // namespace cutum
 #endif

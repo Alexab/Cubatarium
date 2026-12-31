@@ -14,6 +14,9 @@ SRC = REPO_ROOT / "src"
 
 def cmake_cpp_paths() -> set[str]:
     text = CMAKE.read_text(encoding="utf-8", errors="ignore")
+    modules = re.findall(r"(?m)^[ \t]*include\((cmake/(?:Tests/)?[A-Za-z0-9_]+\.cmake)\)", text)
+    for module in modules:
+        text += "\n" + (CMAKE.parent / module).read_text(encoding="utf-8")
     paths = set(re.findall(r"src/[A-Za-z0-9_./-]+\.cpp", text))
     return {p.replace("\\", "/") for p in paths}
 

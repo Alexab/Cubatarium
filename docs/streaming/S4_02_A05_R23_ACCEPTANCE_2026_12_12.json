@@ -1,0 +1,308 @@
+{
+  "status": "PASS_R23_CURRENT_FLOW_WORLD_LIFECYCLE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_R23_FLOW_NATIVE_2026_12_12.json",
+    "sha256": "93d2f92c0fe769a93547d06db2a74155c3047c18af3daa5cabdd328bfffa948c",
+    "bytes": 2714
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\r23_flow.py",
+    "sha256": "7a857260a4bac5d44ae3ea4f0cead327c86e186b7af37b4c966770efe9cacaa6",
+    "bytes": 5132
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r23-flow-native-r1\\verification.json",
+    "sha256": "7f47379f92aea772de862f4ba8360f7e3c52bfad61a831d454e839a31ece0e91",
+    "bytes": 8439
+  },
+  "source_sha256": "5f8c27e34bf527e8bf16975f509d896057ad99587924bd6f7f30499abf95bf6d",
+  "seconds": 53.34863970000879,
+  "report": {
+    "flow_forget": [
+      {
+        "cooldown_released": true,
+        "forgotten": true,
+        "isolated": true,
+        "mode": 0,
+        "repeat_noop": true
+      },
+      {
+        "cooldown_released": true,
+        "forgotten": true,
+        "isolated": true,
+        "mode": 1,
+        "repeat_noop": true
+      },
+      {
+        "cooldown_released": true,
+        "forgotten": true,
+        "isolated": true,
+        "mode": 2,
+        "repeat_noop": true
+      }
+    ],
+    "flow_signed_publication": [
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 0,
+        "round": 0
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 0,
+        "round": 1
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 1,
+        "round": 0
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 1,
+        "round": 1
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 2,
+        "round": 0
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 2,
+        "round": 1
+      }
+    ],
+    "flow_metadata_lifetime": [
+      {
+        "absent_not_stored": true,
+        "clear_retires_metadata": true,
+        "mode": 0,
+        "retry_counts_by_age": [
+          1,
+          1,
+          0
+        ],
+        "retry_expired": true
+      },
+      {
+        "absent_not_stored": true,
+        "clear_retires_metadata": true,
+        "mode": 1,
+        "retry_counts_by_age": [
+          1,
+          1,
+          0
+        ],
+        "retry_expired": true
+      },
+      {
+        "absent_not_stored": true,
+        "clear_retires_metadata": true,
+        "mode": 2,
+        "retry_counts_by_age": [
+          1,
+          1,
+          0
+        ],
+        "retry_expired": true
+      }
+    ],
+    "flow_cooldown_expiry": [
+      {
+        "before": 1,
+        "counts_by_age": [
+          1,
+          1,
+          0
+        ],
+        "exact": true,
+        "mode": 0,
+        "receipts_after": 0
+      },
+      {
+        "before": 1,
+        "counts_by_age": [
+          1,
+          1,
+          0
+        ],
+        "exact": true,
+        "mode": 1,
+        "receipts_after": 0
+      },
+      {
+        "before": 1,
+        "counts_by_age": [
+          1,
+          1,
+          0
+        ],
+        "exact": true,
+        "mode": 2,
+        "receipts_after": 0
+      }
+    ],
+    "flow_capacity": {
+      "actual_current_successor": true,
+      "automatic_readmission": true,
+      "limit": 1024,
+      "refused_intent_retained": true
+    },
+    "flow_world_lifecycle": {
+      "current_successor": true,
+      "destructor_retired": true,
+      "foreign_preserved": true,
+      "old_owner_retired": true,
+      "retargeted": true,
+      "world_records_retired": true
+    },
+    "world_record_allocator": [
+      {
+        "bytes_after": 304,
+        "bytes_before": 608,
+        "empty_baseline_bytes": 304,
+        "mode": 0,
+        "records_before": 1,
+        "returned_to_baseline": true
+      },
+      {
+        "bytes_after": 304,
+        "bytes_before": 912,
+        "empty_baseline_bytes": 304,
+        "mode": 1,
+        "records_before": 2,
+        "returned_to_baseline": true
+      },
+      {
+        "bytes_after": 304,
+        "bytes_before": 912,
+        "empty_baseline_bytes": 304,
+        "mode": 2,
+        "records_before": 2,
+        "returned_to_baseline": true
+      }
+    ],
+    "column_record_interest_retirement": {
+      "current_publication": true,
+      "fresh_intent": true,
+      "fresh_stage": true,
+      "max_visited": 32,
+      "orphans_gone": true,
+      "protected_owners_kept": true,
+      "released_owners_retired": true,
+      "retired": 100
+    },
+    "column_history_pressure": {
+      "deferred_limit_peak": 117,
+      "deferred_peak": 117,
+      "first_deferred": 104,
+      "first_markers": 200,
+      "first_records": 200,
+      "first_retirement_ms": 1.9021,
+      "fully_retired": true,
+      "holds_preserved": true,
+      "latest_preserved": true,
+      "marker_peak": 212,
+      "marker_store_inline_bytes": 112,
+      "max_visited": 448,
+      "max_visited_after_first": 64,
+      "peak_retirement_ms_after_first": 0.2656,
+      "per_step": 32,
+      "record_peak": 212,
+      "record_store_inline_bytes": 440,
+      "related_limit_peak": 234,
+      "steps": 128,
+      "transient_distinct_key_per_lane": true,
+      "window_admission_peaks_after_first": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "window_lanes": [
+        "deferred",
+        "pending",
+        "markers",
+        "records"
+      ],
+      "window_peaks": [
+        548,
+        548,
+        548,
+        548
+      ],
+      "window_peaks_after_first": [
+        149,
+        244,
+        244,
+        244
+      ],
+      "within_envelope": true
+    },
+    "generation": {
+      "new_flow_generation": 2,
+      "new_ticket_generation": 2,
+      "old_flow_generation": 1,
+      "old_ticket_generation": 1
+    }
+  },
+  "scope": "Current CPU Flat signed flow lifecycle and allocator. Overall startup-only smoke UNTESTED. Separate R24 full Flat probe FAIL preserved.",
+  "R24_attempt": {
+    "status": "FAIL",
+    "report": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r1\\native\\terrain-save-probe\\report.json",
+      "sha256": "3ef3fa658ec9be5af938caeed2fff871b4f2a385bc6a1b857ff67f55dc60ddf5",
+      "bytes": 105983
+    },
+    "native": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r1\\smoke.outcome.json",
+      "sha256": "6e7b1f1377ed9feb19efc2c957e6c2860814008f061497dbb29b277c19c38e8d",
+      "bytes": 814
+    },
+    "verdict": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r1\\native\\smoke-verdict.json",
+      "sha256": "ede1ced13e744206b2e805ea88a37a1fa05732854f71ebc53565903cde9d324a",
+      "bytes": 4172
+    },
+    "reason": "actual generation arrival seeds both signed sections and coalesces shore obligation",
+    "observed": {
+      "actual_seed_completed": false,
+      "fluid_frontier_depth": 12,
+      "shore_coalesced": true,
+      "signed_sections": true
+    },
+    "original": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+      "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+      "bytes": 5447
+    },
+    "matched_Q01_R1": true
+  },
+  "A05_cases": "23/32",
+  "P3_cases": "7/8",
+  "A05_complete": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r23-flow-native-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_R23"
+  },
+  "next_action": "S4.02 -> A05 -> P3 -> R24. Q01-R1 current values match original but full Flat publication failed at seed_arrival_bands. Verify both water cells and exact receiver membership before accepting. P4, other A/V and S0-S6 exits open."
+}

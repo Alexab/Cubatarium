@@ -1,0 +1,11 @@
+{
+  "status":"REGISTERED_BEFORE_CURRENT_POSITIVE_REQUEST_ARRAY_PROBES",
+  "membership":"Exact20 cases and original request arrays from S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json. No original prefix removed/rebased. Execute prefix-1 positive only to compare current operation/request window and actual consumer.",
+  "source_map":"First5 and pipeline2 observe Shared::Operation under original request witness; consumer follows outside that window. Coverage13 config/bootstrap and normal consumers call actual DrainFaceDebtRepairs, changed since historical leaves. Current positive/array comparison is necessary for dependency decisions; it does not automatically requalify817 refusals or native15.",
+  "profiles":"FlatCPU indices6,8,37 and38..50; Full indices2,5,7 and actual GPU4.3 pipeline36. Existing CLI queries real GL caps. Original physical fixtures/coordinates/certificates unchanged.",
+  "binary":"Reuse exact restored Release88ace1561 binary verified against C06 archive and unchanged C++/CMake inputs. No build.",
+  "command":"python -B tools/b05_physical_positive_check.py --run build/desktop-msvc/s4-blockmerge-source/b05-current-physical20-positive-r1",
+  "gates":["process exit0 and actual original positive PASS", "current required physical consumer or expected unknown/insufficient peer refusal", "source/hot/owner gates of original fixture unchanged", "exact original request-size array comparison; mismatch retained as unresolved, never rebased"],
+  "limits":{"each_process_seconds":120,"original_physical_seconds":10},
+  "B05_complete":false,"C08_complete":false
+}

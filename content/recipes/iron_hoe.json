@@ -1,0 +1,21 @@
+{
+  "id": "iron_hoe",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "iron_ingot",
+      "count": 2
+    },
+    {
+      "id": "stick",
+      "count": 2
+    }
+  ],
+  "output": {
+    "id": "iron_hoe",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Tools",
+  "seconds": 0
+}

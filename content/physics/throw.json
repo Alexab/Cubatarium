@@ -1,0 +1,13 @@
+{
+  "_comment": "Throw tuning (Stage 2 usability). Launch speed = (base_speed + STR) / sqrt(1 + mass / mass_scale) / (1 + size_penalty * L^2) * (charge_floor + (1 - charge_floor) * charge). Arrows keep arrow_gravity; thrown items fall with item_gravity. normalize_impact_damage keeps impact damage at the pre-Stage-2 level.",
+  "base_speed": 12.0,
+  "mass_scale": 8.0,
+  "size_penalty": 0.25,
+  "charge_floor": 0.5,
+  "charge_seconds": 0.75,
+  "item_gravity": 14.0,
+  "arrow_gravity": 20.0,
+  "loft_degrees": 5.0,
+  "runner_carry": 0.5,
+  "normalize_impact_damage": true
+}

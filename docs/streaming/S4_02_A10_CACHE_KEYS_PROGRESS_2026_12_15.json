@@ -1,0 +1,230 @@
+{
+  "status": "PASS_A10_WEAK_AND_ALIAS_KEYS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_CACHE_KEYS_2026_12_15.json",
+    "sha256": "bf8ee01864524b1835017a8afea4254ea2360b0e6cb48731a4ba88e67d6c839c",
+    "bytes": 2164
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\VisualCacheKeys.h",
+      "sha256": "5afa684d1ab265d502b9b486e4e9afd17ac7947aa79e0c8a513afb01928103f3",
+      "bytes": 1497
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfCache.cpp",
+      "sha256": "07923b95d05162c3cb37a6508e22eaffee082052a69300a68cdc8a8bd76c3031",
+      "bytes": 4738
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\BoneSkeleton\\CreatureBoneSkeletonCache.cpp",
+      "sha256": "57e5113e6204f6f6fb3b3432a1a292efb4ea6d541bed4645a3a328187bc5ef12",
+      "bytes": 3169
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.cpp",
+      "sha256": "0eada9eef34968fd9e80df367e30e9421204ff0bb327fd51d2700b5dc81399a4",
+      "bytes": 33187
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\SharedVisualSourceStorageFixture.h",
+      "sha256": "14c84340f3bbf166b6534031b0a99d64973d92a17065b23693686b6d86b64e1c",
+      "bytes": 39445
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ApplicationOperationStorageTest.cpp",
+      "sha256": "caeab28308f5a6409a05589dc7a4564a67c0b449db402405e49c932753c5da11",
+      "bytes": 84520
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\0.log",
+      "sha256": "7d0b941a95c2b27984189a1d02c7e136f706c212413cc60526aa01059b146e4c",
+      "bytes": 16428
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\1.log",
+      "sha256": "4f9b60ce31e6e5d4ceabe94a0bb523e078b09f00f807512ffc00171d639ff15f",
+      "bytes": 93611
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\2.log",
+      "sha256": "21b9e6745e8c443ac940d77fbd9122d97f7e626318f9033dc3c2e694382826ec",
+      "bytes": 93601
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\trial1.json",
+      "sha256": "8717df588a76fbc0a3c0805b2cd9ce807c3e397434c3cb7021f666ed5bf4988f",
+      "bytes": 135875
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\trial2.json",
+      "sha256": "0a5032c43dcd23f00196c705a299b6de52c403f8372002178d1800eb991f42c5",
+      "bytes": 135873
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\desktop.log",
+      "sha256": "cda755bc440cb9e554a6dc6135f4a954cdbdbc3d0b5037d29970890dbc5341c0",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\release-provenance.json",
+      "sha256": "bc769b4f22198a22ec08154da4fa52656e03c3e883df7751834902239a329b10",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\native.log",
+      "sha256": "b61f554efa7cd31cc308f02a51a8bcd9a3b1204838b7f1ea08524aaa9f754c14",
+      "bytes": 2673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\outcome.json",
+      "sha256": "f8ffe684176aff3fb16cabb507b9788b4bc5c6611aace6b375285733250f2e08",
+      "bytes": 227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\native\\smoke-verdict.json",
+      "sha256": "6a4cf1de0e5822ca311bfaa868387cbaae9e1dfc4604bb84c07185bec8c517a2",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-cache-keys-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "2d87ca9e41c252fe50e71c8e57974c0be4d047db39a735ee3afc7ad9e844e31b",
+      "bytes": 1595428
+    }
+  ],
+  "controls": {
+    "after_sweep": 2,
+    "alias_limit": 8192,
+    "negative_limit": 1024,
+    "retired": true,
+    "weak_limit": 4096
+  },
+  "publication": [
+    {
+      "mode": "late_success",
+      "peak": 2108242,
+      "returned": 1648
+    },
+    {
+      "mode": "late_failure",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "both_valid",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "clear",
+      "peak": 2108242,
+      "returned": 896
+    }
+  ],
+  "native": {
+    "loaders": {
+      "gltf": {
+        "active": 0,
+        "attempts": 3,
+        "completed": 3,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "item": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "rigid": {
+        "active": 0,
+        "attempts": 6,
+        "completed": 6,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "skeleton": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "order": [
+      "gltf",
+      "skeleton",
+      "rigid",
+      "item"
+    ],
+    "peak": 1
+  },
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS",
+    "generation_shutdown": "PASS"
+  },
+  "aggregate": "UNTESTED",
+  "scope": "Entry limits selected for weak models, negative keys and alias tables. Saturation uses production helpers with local synthetic tables. Separate tests exercise real publication, cache hits, retained draws and reload. Full live tables bypass insertion. Missing entries may retry after eviction. No global memory or FPS claim.",
+  "next_action": "S4.02 A10 next check strong canonical item assets and their uploaded geometry, rigid model retention and temporary byte extents. Reuse shared model decode limit, A09 visual events and 13 queue source entries. A11 frozen Release, V01-V14, motion and W58 failures remain mandatory.",
+  "A10_complete": false
+}

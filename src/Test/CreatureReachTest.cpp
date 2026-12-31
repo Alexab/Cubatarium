@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Core/CreatureFacing.h"
 #include "Creatures/Core/CreatureFeetSnap.h"
@@ -11,14 +12,7 @@
 #include <iostream>
 #include <vector>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_reach_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_reach_test"};
 
 static bool Near(float a, float b, float eps = 1e-4f)
 {

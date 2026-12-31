@@ -1,0 +1,78 @@
+{
+  "status": "REGISTERED_BEFORE_CONFIG_BINDING_DIAGNOSTIC_AND_FIX",
+  "head": "cc808e7c9b9315598553678cde68c162baf35c57",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\World\\Core\\CooperativeTerrainGenerationPlanSource.h",
+      "bytes": 1810,
+      "sha256": "87c1f68b9beeebd1b9e86161240b5f1005d5e34184009e4bf73fb49fe30424fa"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 164916,
+      "sha256": "6207ad10a57dd53dfa7f8a24d625a65e958be485cc74e4e7e5aec117fee2a143"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.h",
+      "bytes": 16330,
+      "sha256": "a7dd187c63b3adea505dd5a19ab61466bf130b311f84f2457070d2f53ed0716c"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\Test\\CooperativeTerrainInputSourceFixture.h",
+      "bytes": 14879,
+      "sha256": "65c5deebb08ce576aa0cee7284c4ed58442ddc0a93eb20825f88a4c52e757fd4"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 52348,
+      "sha256": "2b8d1c3f3a39d774e956e8b4be733e59bcb2f9c0804d60ec6ce43916105c07e1"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\Test\\TerrainGridTextKeysFixture.h",
+      "bytes": 11839,
+      "sha256": "851022551f267862fc6a2724228497764f60103adcafb768089d806ca86a8c77"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\Test\\TerrainUnscheduledGridFixture.h",
+      "bytes": 12710,
+      "sha256": "2e3b131e07ca077661e914a70206025c247ce7d8157a8125a54ed4a0e2d5cc4b"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\WorldGen\\Pipelines\\ComposableWorldGenerator.h",
+      "bytes": 5436,
+      "sha256": "dcd29ee28f0682798c2ef9c9cd411298d91c4dbda37fd0900116d608ab0abb26"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-registration-r1\\preimages\\src\\WorldGen\\Core\\WorldGenStageMask.h",
+      "bytes": 885,
+      "sha256": "fa27912aad084f3160cbab3407fe89cf8dab9887bca1751ef90d0d22bd0c9d08"
+    }
+  ],
+  "cases": {
+    "Y01": "Actual builtin generator reconstructed in same owned allocation,unchanged settings/content/text/objects but changed Config.Decoration. Baseline stale49;actual new preparation63. Preserve before-fix diagnostic.",
+    "Y02": "Capture exact2 enum values,16 configuration bools and all32 StageMask bits. Each independent change rejects cached qualification before provider calculation. Restore exact input for positive.",
+    "Y03": "Real same-address producer rebuild with foreign World or Registry references rejects at getter,without writing or clearing original world. Explicit original refs restore positive.",
+    "Y04": "Actual new configuration preparation publishes expanded63;old snapshot rejects;actual same-address equivalent input can retain conservative known bound only when all semantic inputs are identical.",
+    "Y05": "Eight passive queries allocate0,preserve world/owner inputs,and invoke no extent provider. Forged configuration snapshot rejected.",
+    "Y06": "Exact fixed config key16 bytes added to cache/snapshot/session only;no heap owner,per-record field,queue or quota;reprice only affected layouts.",
+    "Y07": "Frozen final Release15 prior routes plus config route,canonical Release,independent full-input source review and reuse of accepted grid/text/physical output contracts. Preserve historical FAIL and expected controls.",
+    "Y08": "Receipt->four authority docs->commit->postcommit witness. Accept unscheduled grid only if all actual input fields are bound. Full Terrain/five-source union and C08 remain OPEN."
+  },
+  "design": [
+    "Four uint32 values encode full config TerrainMode,HeightPreset,16 independent bool bits,and32-bit StageMask.Bits. This is an injective value representation,not a hash or sampled setting list.",
+    "Read actual config/mask at publication and passive getter;recheck direct context World/Registry refs. Bind key in snapshot currentness. Worker footprint remains derived by already shared factory/config/mask from captured actual settings/content.",
+    "Full dependency map:settings scalar tuple+three exact strings;actual owner label;registry/catalog identities+mutable provider/library revision;actual Objects pointer;effective resolved/pinned features and revision;actual direct config/mask;known callbacks/type;actual grid/cursors/operation/world clock/frame."
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --terrain-grid-config-baseline <fresh>/baseline.json",
+    "world_owned_storage_test.exe --terrain-grid-config-source <fresh>/config.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "unit_process": 1200,
+    "desktop": 2400
+  }
+}

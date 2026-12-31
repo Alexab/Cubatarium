@@ -1,0 +1,29 @@
+{
+  "base": "3ee2ed8551c1a16fc6e426ba631ba42e2110757a",
+  "r1": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R1_RESULT_2026_12_16.json",
+    "sha256": "434f1e206c76f2dab97e1ac3b66e5a8df8e175d26dbaea81551e690b37a43a9e",
+    "bytes": 1953
+  },
+  "r9": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R9_RESULT_2026_12_16.json",
+    "sha256": "df29c2427db71801f762549938dc8e2600d68a6672d4c935f1db7a322494836c",
+    "bytes": 17427
+  },
+  "r10": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R10_RESULT_2026_12_16.json",
+    "sha256": "1341be547539ec9b5203e93193e55991b1fde9b3c6488a05d125719b6b8136f0",
+    "bytes": 9356
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_qhd.py"
+  ],
+  "timeout_seconds": 300,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r2\\qhd.json",
+  "gates": [
+    "Both QHD commands equivalent except fresh artifact root. Validate R9 provenance, replay, sealed pose, actual backend, all client/framebuffer/viewport, scale, 24 inspection poses and PNG per profile, 2K size, scale and viewport rejection controls.",
+    "Retain diagnostic environment distinction, failed/unverified gates, full reference gaps and R10. No reuse as final native or reference acceptance."
+  ]
+}

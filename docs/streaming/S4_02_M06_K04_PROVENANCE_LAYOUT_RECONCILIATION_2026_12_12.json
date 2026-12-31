@@ -1,0 +1,108 @@
+{
+  "status": "REGISTERED_BEFORE_EXACT_LAYOUT_ASSERTION_RECONCILIATION",
+  "reason": "K04.3 RelightRequestAdmission88 is embedded once in world Returned result;MSVC baseline World19752+88=19840. Existing layout assertions must price that exact new field while retaining all core constants and numeric memory/performance thresholds.",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\ColumnFiveSourceJoinFixture.h",
+      "bytes": 11613,
+      "sha256": "599c1e8910f78f2fa8caf93d4bcf18704b3363fae4c47f9063893c11090d4082"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\ColumnMetadataIoQueueBoundFixture.h",
+      "bytes": 7581,
+      "sha256": "0ad32778778177c876f1f0522514813cb51cf5aada20866b6a8e57286a768e59"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\ColumnMetadataQueueBoundFixture.h",
+      "bytes": 6987,
+      "sha256": "f793e507ff5cd4a1be5f8769f35c0bdf0234f0e33994939a241e41d98de30760"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\ColumnMetadataUnionFixture.h",
+      "bytes": 14918,
+      "sha256": "8ecf0cfacb9340a17476ba43c14a625956580cfa1895521a2007fc24f3ef47dd"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\DeferredColumnAdmissionFixture.h",
+      "bytes": 9345,
+      "sha256": "220c3b073141db050c8844bc1c729fd3a332f164913441cf6e190ef52e70423f"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\MarkerColumnAdmissionFixture.h",
+      "bytes": 11525,
+      "sha256": "be0587f553237ca963ee7c5db0aab6bc99eca379ccb9fceedba396ad3fb7a438"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\TerrainCreatorContextFixture.h",
+      "bytes": 13425,
+      "sha256": "8b7231eb3bd82bfd22a8cd2cf22ad088e0914f4fb2850032ec96ed3ebfd40d19"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\TerrainCreatorGenerationContextFixture.h",
+      "bytes": 21596,
+      "sha256": "f55408db6d40525d80077c9268c9574e5d965b616f4a5f09d1e0e65ddc1120eb"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\TerrainCreatorIoAsyncFixture.h",
+      "bytes": 11952,
+      "sha256": "5194a609d09f983da0cfbaf0ebf7ca777609dd67a16789737b7f55a9e777829d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\TerrainCreatorIoContextFixture.h",
+      "bytes": 23536,
+      "sha256": "679b5548f050f6cc8ac3d5699a9cb9d437ec1ae20382ed9dd4ff42ea5c950108"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\TerrainUnionProtocolFixture.h",
+      "bytes": 16180,
+      "sha256": "a22f150dd5515adb5b52fe7a8bf9b7a5b9548a3289ce725634b8dd8548a5bdfc"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-layout-registration-r1\\preimages\\src\\Test\\TerrainCreatorSourceLayoutFixture.h",
+      "bytes": 782,
+      "sha256": "70a2412f722744412d38ea80d968cc10b853d50d58259197589410cdf609f098"
+    }
+  ],
+  "allowed_replacement": {
+    "old": "==19752",
+    "new": "==(19752+sizeof(RelightRequestAdmission))"
+  },
+  "helper_fields": {
+    "world_bytes_before_request_provenance": 19752,
+    "world_relight_request_provenance_fixed_bytes": 88
+  },
+  "extra_routes": [
+    [
+      "queue",
+      "--column-metadata-queue-bound"
+    ],
+    [
+      "join",
+      "--column-metadata-io-queue-bound"
+    ],
+    [
+      "creator",
+      "--terrain-creator-context"
+    ],
+    [
+      "generation",
+      "--terrain-creator-generation-context"
+    ],
+    [
+      "sync",
+      "--terrain-creator-io-sync"
+    ],
+    [
+      "async",
+      "--terrain-creator-io-async"
+    ],
+    [
+      "protocol",
+      "--terrain-union-protocol"
+    ]
+  ],
+  "source_owner_changes": 0,
+  "threshold_changes": 0,
+  "prior_failure": "n14-m06-k04-provenance-r3/five.json:all owned layouts unchanged;F01-F05 passed",
+  "full_S0_S6_complete": false
+}

@@ -1,35 +1,32 @@
 #include "Gui/Screens/CreativePaletteScreen.h"
 #include "Content/ContentTypeRegistry.h"
-#include "Game/ModePolicy.h"
-#include "Game/GameSession.h"
+#include "Content/IUContentCatalog.h"
 #include "Game/Inventory/SlotInteraction.h"
+#include "Game/ModePolicy.h"
 #include "Gui/Core/GuiContext.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Gui/Core/GuiRenderer.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
+#include "Gui/Interfaces/IUPaletteSession.h"
 #include "Gui/Layout/DockedOverlayLayout.h"
-#include "Gui/Layout/GuiTooltipLayout.h"
+#include "Gui/Layout/GuiLayout.h"
+#include "Gui/Layout/PlayerWindowLayout.h"
 #include "Gui/Preview/ContentPreviewDock.h"
 #include "Gui/Preview/ContentPreviewRenderer.h"
-#include "Gui/Core/GuiRenderer.h"
+#include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiTabBar.h"
-#include "Items/ItemDefinitionStorage.h"
-#include "World/Core/World.h"
-
-#include "ResourcePacks/BlockNameUtil.h"
-
 #include <algorithm>
+#include <new>
 
 namespace cutum
 {
 
-UCreativePaletteScreen::UCreativePaletteScreen(IUContentCatalog *catalog,
-                                               UGameSession *session,
-                                               IUGuiIconSource *icons,
-                                               UContentPreviewRenderer *previewRenderer)
+UCreativePaletteScreen::UCreativePaletteScreen(
+    IUContentCatalog *catalog, IUPaletteSession *session,
+    IUGuiIconSource *icons, UContentPreviewRenderer *previewRenderer)
     : Catalog(catalog), Session(session), Icons(icons),
       PreviewRenderer(previewRenderer)
 {
@@ -60,34 +57,6 @@ bool UCreativePaletteScreen::PickHotbarStrip(int x, int y,
   return false;
 }
 
-bool UCreativePaletteScreen::PickGridSlot(int x, int y, SlotAddress &out) const
-{
-  if (!Visible)
-  {
-    return false;
-  }
-  for (size_t i = 0; i < GridSlots.size(); ++i)
-  {
-    const UGuiSlot *slot = GridSlots[i];
-    if (!slot || !slot->IsVisible() || !slot->GetBounds().Contains(x, y))
-    {
-      continue;
-    }
-    if (i >= GridEntryIds.size())
-    {
-      return false;
-    }
-    out = SlotAddress{};
-    out.surface = SlotSurface::PaletteGrid;
-    out.paletteKind = Kind;
-    out.entryId = GridEntryIds[i];
-    out.bar = 0;
-    out.slot = 0;
-    return true;
-  }
-  return false;
-}
-
 bool UCreativePaletteScreen::PickSlot(int x, int y, SlotAddress &out) const
 {
   if (PickHotbarStrip(x, y, out))
@@ -99,17 +68,16 @@ bool UCreativePaletteScreen::PickSlot(int x, int y, SlotAddress &out) const
 
 void UCreativePaletteScreen::SetVisible(bool visible)
 {
-  if (visible && Session &&
-      !ModePolicy::AllowsCreativePalette(Session->GetWorldGameMode()))
+  if (visible)
   {
-    visible = false;
+    RefreshListingPolicy();
   }
   Visible = visible;
   if (Root)
   {
     Root->SetVisible(visible);
   }
-  if (!visible)
+  if (!visible && !Hosted)
   {
     SelectedEntryId.clear();
     if (PreviewDock)
@@ -117,6 +85,51 @@ void UCreativePaletteScreen::SetVisible(bool visible)
       PreviewDock->ClearSelection();
     }
   }
+  else
+  {
+    RelayoutPanel();
+  }
+}
+
+void UCreativePaletteScreen::SetCatalogAllowed(bool allowed)
+{
+  CatalogAllowed = allowed;
+  if (!CatalogAllowed)
+  {
+    Listing = PaletteListing::Backpack;
+    Built = false;
+  }
+  if (CatalogButton)
+  {
+    CatalogButton->SetVisible(CatalogAllowed);
+  }
+}
+
+void UCreativePaletteScreen::SetListingBackpack(bool backpack)
+{
+  if (backpack)
+  {
+    Listing = PaletteListing::Backpack;
+  }
+  else if (CatalogAllowed)
+  {
+    Listing = PaletteListing::Catalog;
+  }
+  Built = false;
+  RelayoutPanel();
+}
+
+void UCreativePaletteScreen::RefreshListingPolicy()
+{
+  const bool creative =
+      Session && Session->GetInventoryMode() == InventoryMode::Creative;
+  SetCatalogAllowed(creative);
+}
+
+InventoryMode UCreativePaletteScreen::CurrentListingMode() const
+{
+  return Listing == PaletteListing::Backpack ? InventoryMode::Owned
+                                             : InventoryMode::Creative;
 }
 
 void UCreativePaletteScreen::Toggle() { SetVisible(!Visible); }
@@ -145,12 +158,9 @@ void UCreativePaletteScreen::ApplyMainTab(int tab)
   {
     MainTabs->SetActiveTab(tab);
   }
-  if (Catalog)
-  {
-    const auto Types = Catalog->GetTypeIds(Kind);
-    ActiveTypeId = Types.empty() ? "misc" : Types.front();
-  }
+  ActiveTypeId.clear();
   SelectedEntryId.clear();
+  TypeTabsCacheValid = false;
   if (PreviewDock)
   {
     PreviewDock->ClearSelection();
@@ -161,6 +171,7 @@ void UCreativePaletteScreen::ApplyMainTab(int tab)
 
 void UCreativePaletteScreen::OpenWithMainTab(int tab)
 {
+  SetListingBackpack(false);
   ApplyMainTab(tab);
   SetVisible(true);
 }
@@ -189,84 +200,133 @@ int UCreativePaletteScreen::GetActiveMainTab() const
 
 void UCreativePaletteScreen::Build(UGuiContext &ctx)
 {
-  Theme = &ctx.GetTheme();
-  Renderer = &ctx.GetRenderer();
-  HotbarStripBuilt = false;
-  HotbarStripSlots.clear();
-  HotbarStripLabel = nullptr;
+  const auto &theme = ctx.GetTheme();
+  auto root = std::make_unique<UGuiPanel>(&theme);
+  root->SetDrawBackground(false);
+  root->SetClipChildren(false);
+  root->SetVisible(Visible);
+  root->ReserveChildren(Session ? 17 : 6);
 
-  auto rootShell = std::make_unique<UGuiPanel>(Theme);
-  rootShell->SetDrawBackground(false);
-  rootShell->SetClipChildren(false);
-  RootShell = rootShell.get();
-
-  auto panel = std::make_unique<UGuiPanel>(Theme);
+  auto panel = std::make_unique<UGuiPanel>(&theme);
+  auto *nextPanel = panel.get();
   panel->SetDrawBackground(true);
   panel->SetZOrder(10);
-  Panel = panel.get();
+  panel->ReserveChildren(5);
 
-  auto mainTabs = std::make_unique<UGuiTabBar>(Theme);
-  mainTabs->SetTabs({"Blocks", "Objects", "Creatures", "Skins", "Tools"});
-  MainTabs = mainTabs.get();
-  mainTabs->SetOnTabChanged(
-      [this](int tab) { ApplyMainTab(tab); });
+  auto mainTabs = std::make_unique<UGuiTabBar>(&theme);
+  auto *nextMainTabs = mainTabs.get();
+  mainTabs->SetTabs({"Blocks", "Objects", "Creatures", "Skins", "Items"});
+  mainTabs->SetActiveTab(GetActiveMainTab());
+  mainTabs->SetOnTabChanged([this](int tab) { ApplyMainTab(tab); });
 
-  auto subTabs = std::make_unique<UGuiTabBar>(Theme);
-  SubTabs = subTabs.get();
-  subTabs->SetOnTabChanged(
-      [this](int tab)
-      {
-        if (Catalog)
-        {
-          const auto Types = Catalog->GetTypeIds(Kind);
-          if (tab >= 0 && tab < static_cast<int>(Types.size()))
-          {
-            ActiveTypeId = Types[static_cast<size_t>(tab)];
-          }
-        }
-        SelectedEntryId.clear();
-        if (PreviewDock)
-        {
-          PreviewDock->ClearSelection();
-        }
-        Built = false;
-      });
-
-  auto scroll = std::make_unique<UGuiScrollView>(Theme);
-  Scroll = scroll.get();
-
-  auto tooltip = std::make_unique<UGuiLabel>(Theme, "");
+  auto tooltip = std::make_unique<UGuiLabel>(&theme, "");
+  auto *nextTooltip = tooltip.get();
   tooltip->SetVisible(false);
-  TooltipLabel = tooltip.get();
   panel->AddChild(std::move(tooltip));
 
   auto usageHint = std::make_unique<UGuiLabel>(
-      Theme,
-      "Click → selected slot · Drag onto Hotbar row below · keys 1-0 = hand");
+      &theme,
+      "Catalog templates | Picked items: Backpack | Click: assign | 1-0: hand");
+  auto *nextUsageHint = usageHint.get();
   usageHint->SetUseSecondaryColor(true);
   usageHint->SetVisible(false);
-  UsageHintLabel = usageHint.get();
   panel->AddChild(std::move(usageHint));
 
-  auto stripLabel = std::make_unique<UGuiLabel>(Theme, "Hotbar (drop here)");
+  auto stripLabel = std::make_unique<UGuiLabel>(&theme, "Hotbar (drop here)");
+  auto *nextStripLabel = stripLabel.get();
   stripLabel->SetUseSecondaryColor(true);
-  HotbarStripLabel = stripLabel.get();
-  rootShell->AddChild(std::move(stripLabel));
+  stripLabel->SetZOrder(49);
+  root->AddChild(std::move(stripLabel));
+
+  auto catalogBtn = std::make_unique<UGuiButton>(&theme, "Catalog");
+  auto *nextCatalogButton = catalogBtn.get();
+  catalogBtn->SetOnClick([this] { SetListingBackpack(false); });
+  root->AddChild(std::move(catalogBtn));
+
+  auto bagBtn = std::make_unique<UGuiButton>(&theme, "Backpack");
+  auto *nextBackpackButton = bagBtn.get();
+  bagBtn->SetOnClick(
+      [this]
+      {
+        if (Session)
+          Session->OpenPlayerWindow(0);
+      });
+  root->AddChild(std::move(bagBtn));
 
   panel->AddChild(std::move(mainTabs));
-  panel->AddChild(std::move(subTabs));
-  panel->AddChild(std::move(scroll));
-  rootShell->AddChild(std::move(panel));
+  root->AddChild(std::move(panel));
+  auto &tabChild = nextPanel->GetChildrenMutable().emplace_back();
+  auto &scrollChild = nextPanel->GetChildrenMutable().emplace_back();
 
-  PreviewDock =
-      std::make_unique<UContentPreviewDock>(Theme, PreviewRenderer);
-  rootShell->AddChild(PreviewDock->ReleasePanel());
+  auto navigation = std::make_unique<UGuiTabBar>(&theme);
+  auto *nextPlayerTabs = navigation.get();
+  navigation->SetTabs(
+      {"Backpack", "Equipment", "Status", "Appearance", "Catalog"});
+  navigation->SetActiveTab(4);
+  navigation->SetOnTabChanged(
+      [this](int section)
+      {
+        if (section != 4 && Session)
+          Session->OpenPlayerWindow(section);
+      });
+  root->AddChild(std::move(navigation));
+  auto &dockChild = root->GetChildrenMutable().emplace_back();
 
-  Root = std::move(rootShell);
-  Kind = ContentKind::Block;
-  ActiveTypeId = "misc";
-  Built = false;
-  EnsureHotbarStrip();
+  std::array<UGuiSlot *, 10> nextStripSlots{};
+  auto *nextStripDivider =
+      Session ? BuildHotbarStrip(*root, theme, nextStripSlots) : nullptr;
+
+  if (Root)
+  {
+    // Keep the published widgets and their live interaction state.
+    const auto transfer = [](UGuiWidget &owner, const UGuiWidget *widget,
+                             std::unique_ptr<UGuiWidget> &target)
+    {
+      auto &children = owner.GetChildrenMutable();
+      const auto position = std::find_if(
+          children.begin(), children.end(),
+          [widget](const auto &child) { return child.get() == widget; });
+      target = std::move(*position);
+    };
+    transfer(*Panel, SubTabs, tabChild);
+    transfer(*Panel, Scroll, scrollChild);
+    transfer(*RootShell, PreviewDock->GetPanel(), dockChild);
+  }
+  else
+  {
+    auto subTabs = std::make_unique<UGuiTabBar>(&theme);
+    subTabs->SetOnTabChanged([this](int tab) { SelectTypeTab(tab); });
+    auto scroll = std::make_unique<UGuiScrollView>(&theme);
+    scroll->SetAfterScrollLayout(
+        [this](UGuiScrollView &) { LayoutGridInScroll(); });
+    auto dock = std::make_unique<UContentPreviewDock>(&theme, PreviewRenderer);
+    const auto types =
+        Catalog ? Catalog->GetTypeIds(Kind) : std::vector<std::string>{};
+    std::string initialType = types.empty() ? "misc" : types.front();
+    SubTabs = subTabs.get();
+    Scroll = scroll.get();
+    tabChild = std::move(subTabs);
+    scrollChild = std::move(scroll);
+    dockChild = dock->ReleasePanel();
+    PreviewDock = std::move(dock);
+    ActiveTypeId.swap(initialType);
+  }
+
+  Theme = &theme;
+  Renderer = &ctx.GetRenderer();
+  RootShell = root.get();
+  Panel = nextPanel;
+  MainTabs = nextMainTabs;
+  PlayerTabs = nextPlayerTabs;
+  TooltipLabel = nextTooltip;
+  UsageHintLabel = nextUsageHint;
+  CatalogButton = nextCatalogButton;
+  BackpackButton = nextBackpackButton;
+  HotbarStripLabel = nextStripLabel;
+  HotbarStripDivider = nextStripDivider;
+  HotbarStripSlots = nextStripSlots;
+  Root = std::move(root);
+  RelayoutPanel();
 }
 
 void UCreativePaletteScreen::OnViewportChanged(int width, int height)
@@ -281,156 +341,177 @@ void UCreativePaletteScreen::RelayoutPanel()
   {
     return;
   }
-  DockedLayout layout = DockedOverlayLayout::Compute(
-      ViewportW, ViewportH, GetContentOffsetX(), GetContentOffsetY(), 70, 28,
-      *Theme);
-  const int slotSize = Theme->HotbarSlotSize;
-  const int hotbarReserve =
-      slotSize + Theme->HotbarMarginBottom + Theme->Padding * 2;
-  const int maxPanelH =
-      std::max(Scaled(120), ViewportH - hotbarReserve - ViewportH / 12);
-  if (layout.main.H > maxPanelH)
+  GuiRect panelRect;
+  if (Hosted)
   {
-    const int shrink = layout.main.H - maxPanelH;
-    layout.main.H = maxPanelH;
-    layout.main.Y += shrink / 2;
-    layout.preview.H = maxPanelH;
-    layout.preview.Y = layout.main.Y;
-  }
-  const int maxBottom =
-      GetContentOffsetY() + ViewportH - hotbarReserve;
-  if (layout.main.Y + layout.main.H > maxBottom)
-  {
-    layout.main.Y = maxBottom - layout.main.H;
-    layout.preview.Y = layout.main.Y;
-  }
-  if (RootShell)
-  {
+    const auto shared =
+        PlayerWindowLayout::Compute(ViewportW, ViewportH, Metrics,
+                                    GetContentOffsetX(), GetContentOffsetY());
     RootShell->SetBounds(
         {GetContentOffsetX(), GetContentOffsetY(), ViewportW, ViewportH});
+    PlayerTabs->SetVisible(false);
+    CatalogButton->SetVisible(false);
+    BackpackButton->SetVisible(false);
+    HotbarStripLabel->SetVisible(false);
+    if (HotbarStripDivider)
+      HotbarStripDivider->SetVisible(false);
+    if (HotbarStripDivider)
+      for (auto *slot : HotbarStripSlots)
+        slot->SetVisible(false);
+    panelRect = shared.Content;
+    Panel->SetBounds(panelRect);
+    if (PreviewDock)
+      PreviewDock->Relayout(shared.Preview);
   }
-  Panel->SetBounds(layout.main);
-  if (PreviewDock)
+  else
   {
-    PreviewDock->Relayout(layout.preview);
+    DockedLayout layout =
+        DockedOverlayLayout::Compute(ViewportW, ViewportH, GetContentOffsetX(),
+                                     GetContentOffsetY(), 70, 28, *Theme);
+    const int slotSize = Theme->HotbarSlotSize;
+    const int hotbarReserve =
+        slotSize + Theme->HotbarMarginBottom + Theme->Padding * 2;
+    const int maxPanelH =
+        std::max(Scaled(120), ViewportH - hotbarReserve - ViewportH / 12);
+    if (layout.main.H > maxPanelH)
+    {
+      const int shrink = layout.main.H - maxPanelH;
+      layout.main.H = maxPanelH;
+      layout.main.Y += shrink / 2;
+      layout.preview.H = maxPanelH;
+      layout.preview.Y = layout.main.Y;
+    }
+    const int maxBottom = GetContentOffsetY() + ViewportH - hotbarReserve;
+    if (layout.main.Y + layout.main.H > maxBottom)
+    {
+      layout.main.Y = maxBottom - layout.main.H;
+      layout.preview.Y = layout.main.Y;
+    }
+    if (RootShell)
+    {
+      RootShell->SetBounds(
+          {GetContentOffsetX(), GetContentOffsetY(), ViewportW, ViewportH});
+    }
+    const int navH = Theme->TabBarHeight + Theme->Padding;
+    if (PlayerTabs)
+    {
+      PlayerTabs->SetBounds(
+          {layout.main.X, layout.main.Y, layout.main.W, Theme->TabBarHeight});
+      PlayerTabs->SetVisible(true);
+      PlayerTabs->SetActiveTab(4);
+    }
+    layout.main.Y += navH;
+    layout.main.H = std::max(120, layout.main.H - navH);
+    Panel->SetBounds(layout.main);
+    const int modeW = 100;
+    panelRect = layout.main;
+    panelRect.X += modeW;
+    panelRect.W = std::max(160, panelRect.W - modeW);
+    Panel->SetBounds(panelRect);
+    if (CatalogButton)
+    {
+      CatalogButton->SetVisible(CatalogAllowed);
+      CatalogButton->SetBounds(
+          {panelRect.X - modeW, panelRect.Y, modeW - 6, 40});
+    }
+    if (BackpackButton)
+    {
+      BackpackButton->SetVisible(true);
+      BackpackButton->SetBounds(
+          {panelRect.X - modeW, panelRect.Y + 46, modeW - 6, 40});
+    }
+    if (PreviewDock)
+    {
+      PreviewDock->Relayout(layout.preview);
+    }
   }
-
-  const int panelX = layout.main.X;
-  const int panelY = layout.main.Y;
-  const int panelW = layout.main.W;
-  const int panelH = layout.main.H;
+  const int panelX = panelRect.X;
+  const int panelY = panelRect.Y;
+  const int panelW = panelRect.W;
+  const int panelH = panelRect.H;
 
   const int pad = Theme->Padding;
   const int tabH = Theme->TabBarHeight;
   if (MainTabs)
   {
-    MainTabs->SetBounds(
-        {panelX + pad, panelY + pad, panelW - pad * 2, tabH});
+    MainTabs->SetBounds({panelX + pad, panelY + pad, panelW - pad * 2, tabH});
   }
   if (SubTabs)
   {
-    SubTabs->SetBounds({panelX + pad, panelY + pad + tabH + pad, panelW - pad * 2,
-                        tabH});
+    SubTabs->SetBounds(
+        {panelX + pad, panelY + pad + tabH + pad, panelW - pad * 2, tabH});
   }
-  const int hintH = Theme->FontSizeBody + 4;
+  const bool showHint = panelW >= Scaled(650);
+  const int hintH = showHint ? Theme->FontSizeBody + 4 : 0;
   if (UsageHintLabel)
   {
-    UsageHintLabel->SetVisible(true);
-    UsageHintLabel->SetBounds(
-        {panelX + pad, panelY + pad + tabH + pad + tabH + pad / 2,
-         panelW - pad * 2, hintH});
+    UsageHintLabel->SetVisible(showHint);
+    UsageHintLabel->SetBounds({panelX + pad,
+                               panelY + pad + tabH + pad + tabH + pad / 2,
+                               panelW - pad * 2, hintH});
   }
   if (Scroll)
   {
     const int hintGap = hintH + pad / 2;
-    const int scrollTop =
-        panelY + pad + tabH + pad + tabH + pad + hintGap;
+    const int scrollTop = panelY + pad + tabH + pad + tabH + pad + hintGap;
     const int scrollH = std::max(0, panelH - (scrollTop - panelY) - pad);
     Scroll->SetBounds({panelX + pad, scrollTop, panelW - pad * 2, scrollH});
     if (Built)
     {
       Scroll->LayoutContent();
-      LayoutGridInScroll();
     }
   }
   LayoutHotbarStrip();
 }
 
-void UCreativePaletteScreen::EnsureHotbarStrip()
+UGuiPanel *UCreativePaletteScreen::BuildHotbarStrip(
+    UGuiPanel &root, const GuiTheme &theme, std::array<UGuiSlot *, 10> &slots)
 {
-  if (HotbarStripBuilt || !RootShell || !Theme || !Session)
+  for (size_t i = 0; i < slots.size(); ++i)
   {
-    return;
-  }
-  for (size_t i = 0; i < 10; ++i)
-  {
-    auto slot = std::make_unique<UGuiSlot>(Theme);
-    const size_t index = i;
-    SlotAddress address;
-    address.surface = SlotSurface::Hotbar;
-    address.bar = 0;
-    address.slot = index;
+    auto slot = std::make_unique<UGuiSlot>(&theme);
     slot->SetOnClick(
-        [this, index]()
+        [this, i]
         {
-          if (!Session)
-          {
-            return;
-          }
-          if (!Session->ApplyPendingAssignment(0, index))
-          {
-            Session->SelectSlot(0, index);
-          }
+          if (!Session->ApplyPendingAssignment(0, i))
+            Session->SelectSlot(0, i);
         });
     slot->SetOnBeginDrag(
-        [this, address]()
+        [this, i]
         {
-          if (!Session)
-          {
-            return;
-          }
-          const InventoryEntryRef entry =
-              Session->GetHotbarEntryRef(address.bar, address.slot);
+          const auto entry = Session->GetHotbarEntryRef(0, i);
           if (!entry.empty)
           {
+            SlotAddress address;
+            address.surface = SlotSurface::Hotbar;
+            address.slot = i;
             Session->BeginDragFromSlot(address, entry);
           }
         });
-    const int hotkeyNumber = (index < 9) ? static_cast<int>(index + 1) : 0;
-    slot->SetCornerHint(std::to_string(hotkeyNumber));
-    HotbarStripSlots.push_back(
-        static_cast<UGuiSlot *>(RootShell->AddChild(std::move(slot))));
-    HotbarStripSlots.back()->SetZOrder(50);
+    slot->SetCornerHint(std::to_string((i + 1) % 10));
+    slot->SetZOrder(50);
+    slots[i] = static_cast<UGuiSlot *>(root.AddChild(std::move(slot)));
   }
-  if (HotbarStripLabel)
-  {
-    HotbarStripLabel->SetZOrder(49);
-  }
-  auto divider = std::make_unique<UGuiPanel>(Theme);
+  auto divider = std::make_unique<UGuiPanel>(&theme);
   divider->SetDrawBackground(true);
   divider->SetZOrder(49);
-  HotbarStripDivider = static_cast<UGuiPanel *>(RootShell->AddChild(std::move(divider)));
-  HotbarStripBuilt = true;
-  LayoutHotbarStrip();
+  return static_cast<UGuiPanel *>(root.AddChild(std::move(divider)));
 }
 
 void UCreativePaletteScreen::LayoutHotbarStrip()
 {
-  if (!HotbarStripBuilt || !Theme)
-  {
+  if (Hosted || !HotbarStripDivider || !Theme)
     return;
-  }
-  EnsureHotbarStrip();
+  HotbarStripLabel->SetVisible(true);
   const int slotSize = Theme->HotbarSlotSize;
   const int gap = Theme->HotbarSlotGap;
   const int sectionGap = gap * 3 + std::max(2, Theme->BorderThickness * 2);
   const int slotCount = static_cast<int>(HotbarStripSlots.size());
-  const int totalW =
-      slotCount * slotSize + std::max(0, slotCount - 1) * gap +
-      (slotCount > 5 ? sectionGap - gap : 0);
+  const int totalW = slotCount * slotSize + std::max(0, slotCount - 1) * gap +
+                     (slotCount > 5 ? sectionGap - gap : 0);
   const int startX = GetContentOffsetX() + (ViewportW - totalW) / 2;
-  const int rowY = GetContentOffsetY() + ViewportH - Theme->HotbarMarginBottom -
-                   slotSize;
+  const int rowY =
+      GetContentOffsetY() + ViewportH - Theme->HotbarMarginBottom - slotSize;
   if (HotbarStripLabel)
   {
     HotbarStripLabel->SetBounds(
@@ -472,11 +553,14 @@ void UCreativePaletteScreen::LayoutHotbarStrip()
 
 void UCreativePaletteScreen::SyncHotbarStrip()
 {
-  if (!Session || !HotbarStripBuilt)
-  {
+  if (Hosted || !HotbarStripDivider)
     return;
-  }
-  const auto primary = Session->GetBarSlots(0);
+
+  auto primary = Session->GetBarSlots(0);
+  std::array<GLuint, 10> textures{};
+  if (Icons)
+    for (size_t i = 0; i < primary.size(); ++i)
+      textures[i] = Icons->GetEntryIcon(primary[i].entryKind, primary[i].Id);
   for (size_t i = 0; i < HotbarStripSlots.size() && i < primary.size(); ++i)
   {
     UGuiSlot *slot = HotbarStripSlots[i];
@@ -485,30 +569,9 @@ void UCreativePaletteScreen::SyncHotbarStrip()
       continue;
     }
     slot->SetSelected(primary[i].selected);
-    slot->SetLabel(primary[i].label);
-    GLuint tex = 0;
-    if (Icons && !primary[i].Id.empty())
-    {
-      switch (primary[i].entryKind)
-      {
-      case InventoryEntryKind::Block:
-        tex = Icons->GetBlockIconTexture(primary[i].Id);
-        break;
-      case InventoryEntryKind::Object:
-        tex = Icons->GetObjectIconTexture(primary[i].Id);
-        break;
-      case InventoryEntryKind::UCreature:
-        tex = Icons->GetCreatureIconTexture(primary[i].Id);
-        break;
-      case InventoryEntryKind::Skin:
-        tex = Icons->GetSkinIconTexture(primary[i].Id);
-        break;
-      case InventoryEntryKind::Item:
-        tex = Icons->GetItemIconTexture(primary[i].Id);
-        break;
-      }
-    }
-    slot->SetIconTexture(tex);
+    slot->SwapLabel(primary[i].label);
+    slot->SwapCountHint(primary[i].CountLabel);
+    slot->SetIconTexture(textures[i]);
     slot->SetWearProgress(primary[i].entryKind == InventoryEntryKind::Item
                               ? primary[i].wear
                               : 0.f);
@@ -533,241 +596,80 @@ void UCreativePaletteScreen::SetPointerPressed(bool pressed)
   PointerPressed = pressed;
 }
 
-void UCreativePaletteScreen::UpdateTooltip()
+void UCreativePaletteScreen::SyncTypeTabs()
 {
-  if (!TooltipLabel || !Theme)
-  {
+  if (!SubTabs || !Catalog || !Session)
     return;
-  }
-  std::string text;
-  int tipX = PointerX;
-  int tipY = PointerY;
-  auto labelAt = [this](size_t index) -> std::string {
-    if (index < GridEntryLabels.size() && !GridEntryLabels[index].empty())
-    {
-      return GridEntryLabels[index];
-    }
-    if (index < GridEntryIds.size())
-    {
-      return HumanizeBlockName(GridEntryIds[index]);
-    }
-    return {};
-  };
-
-  if (HoldTimer >= kHoldTooltipSeconds && HoldSlotIndex >= 0 &&
-      static_cast<size_t>(HoldSlotIndex) < GridEntryIds.size())
-  {
-    text = labelAt(static_cast<size_t>(HoldSlotIndex));
-    if (Kind == ContentKind::UCreature &&
-        static_cast<size_t>(HoldSlotIndex) < GridSpawnHints.size() &&
-        !GridSpawnHints[static_cast<size_t>(HoldSlotIndex)].empty())
-    {
-      text += "\n" + GridSpawnHints[static_cast<size_t>(HoldSlotIndex)];
-    }
-    if (Kind == ContentKind::Item && Session)
-    {
-      const auto world = Session->GetWorld();
-      UItemDefinitionStorage *items =
-          world ? world->GetItemDefinitionStorage() : nullptr;
-      const ItemDefinition *def =
-          items ? items->Get(GridEntryIds[static_cast<size_t>(HoldSlotIndex)])
-                : nullptr;
-      text = BuildItemTooltipText(text, def);
-    }
-    if (PointerX < 0 || PointerY < 0)
-    {
-      UGuiSlot *slot = static_cast<size_t>(HoldSlotIndex) < GridSlots.size()
-                           ? GridSlots[static_cast<size_t>(HoldSlotIndex)]
-                           : nullptr;
-      if (slot)
-      {
-        const GuiRect b = slot->GetBounds();
-        tipX = b.X + b.W / 2;
-        tipY = b.Y + b.H / 2;
-      }
-    }
-  }
-  else if (PointerX >= 0 && PointerY >= 0 && Scroll)
-  {
-    for (size_t i = 0; i < GridSlots.size(); ++i)
-    {
-      UGuiSlot *slot = GridSlots[i];
-      if (slot && slot->IsVisible() &&
-          slot->GetBounds().Contains(PointerX, PointerY) &&
-          i < GridEntryIds.size())
-      {
-        text = labelAt(i);
-        if (Kind == ContentKind::UCreature &&
-            static_cast<size_t>(i) < GridSpawnHints.size() &&
-            !GridSpawnHints[i].empty())
-        {
-          text += "\n" + GridSpawnHints[i];
-        }
-        if (Kind == ContentKind::Item && Session)
-        {
-          const auto world = Session->GetWorld();
-          UItemDefinitionStorage *items =
-              world ? world->GetItemDefinitionStorage() : nullptr;
-          const ItemDefinition *def =
-              items ? items->Get(GridEntryIds[i]) : nullptr;
-          text = BuildItemTooltipText(text, def);
-        }
-        break;
-      }
-    }
-  }
-
-  if (text.empty() || tipX < 0 || tipY < 0)
-  {
-    TooltipLabel->SetVisible(false);
+  const InventoryMode mode = CurrentListingMode();
+  const size_t signature =
+      mode == InventoryMode::Owned ? Session->GetInventorySignature() : 0;
+  if (TypeTabsCacheValid && TypeTabSignature == signature &&
+      TypeTabKind == Kind && TypeTabMode == mode)
     return;
+
+  auto types = Catalog->GetTypeIds(Kind);
+  std::vector<std::string> labels;
+  std::vector<bool> enabled;
+  labels.reserve(types.size());
+  enabled.reserve(types.size());
+  for (const std::string &id : types)
+  {
+    labels.push_back(Catalog->GetTypeDisplayName(id));
+    enabled.push_back(Session->HasEntries(Kind, id, mode));
+  }
+  if (labels.empty())
+  {
+    labels.push_back("Misc");
+    enabled.push_back(true);
   }
 
-  const GuiRect viewport{GetContentOffsetX(), GetContentOffsetY(), ViewportW,
-                         ViewportH};
-  const int textW = MeasureTooltipTextWidth(text, *Theme, Renderer);
-  LayoutTooltipNearPointer(*TooltipLabel, text, tipX, tipY, viewport, *Theme,
-                             textW);
+  const auto current = std::find(types.begin(), types.end(), ActiveTypeId);
+  const int previous =
+      current == types.end() ? 0 : static_cast<int>(current - types.begin());
+  const int active = NearestEnabledIndex(previous, enabled);
+  std::string nextType =
+      active >= 0 && static_cast<size_t>(active) < types.size() &&
+              enabled[static_cast<size_t>(active)]
+          ? types[static_cast<size_t>(active)]
+          : std::string{};
+  const bool changed = ActiveTypeId != nextType ||
+                       (mode == InventoryMode::Owned && TypeTabsCacheValid &&
+                        signature != TypeTabSignature);
+
+  SubTabs->SetTabs(std::move(labels), std::move(enabled));
+  SubTabs->SetActiveTab(std::max(0, active));
+  TypeTabTypes.swap(types);
+  ActiveTypeId.swap(nextType);
+  TypeTabSignature = signature;
+  TypeTabKind = Kind;
+  TypeTabMode = mode;
+  TypeTabsCacheValid = true;
+  if (changed)
+    Built = false;
 }
 
-void UCreativePaletteScreen::Update(double dt)
+void UCreativePaletteScreen::SelectTypeTab(int tab)
 {
-  if (!Visible || !Panel || !Catalog || !Theme)
-  {
+  const auto index = static_cast<size_t>(tab);
+  if (index >= TypeTabTypes.size())
     return;
-  }
-  RelayoutPanel();
-  SyncHotbarStrip();
-
-  // UX tail: append the next grid chunk while the tab materializes.
-  if (Visible && !GridPendingViews.empty() &&
-      GridBuiltCount < GridPendingViews.size())
+  try
   {
-    AppendGridSlotsChunk();
-    if (GridBuiltCount >= GridPendingViews.size())
-    {
-      FinishGridBuild();
-    }
-    else
-    {
-      LayoutGridInScroll();
-    }
-  }
-
-  // UX U4: drain queued block icons; refresh textures in place when the
-  // queue empties (a full grid rebuild would re-create every widget).
-  if (Visible && Icons)
-  {
-    const bool hadQueue = Icons->PendingBlockIcons() > 0;
-    Icons->WarmupBlockIcons(4);
-    if (hadQueue && Icons->PendingBlockIcons() == 0 &&
-        Kind == ContentKind::Block)
-    {
-      RefreshGridIconTextures();
-    }
-  }
-
-  if (PointerPressed && PointerX >= 0 && PointerY >= 0)
-  {
-    int slotUnderPointer = -1;
-    for (size_t i = 0; i < GridSlots.size(); ++i)
-    {
-      UGuiSlot *slot = GridSlots[i];
-      if (slot && slot->IsVisible() &&
-          slot->GetBounds().Contains(PointerX, PointerY))
-      {
-        slotUnderPointer = static_cast<int>(i);
-        break;
-      }
-    }
-    if (slotUnderPointer >= 0)
-    {
-      if (slotUnderPointer != HoldSlotIndex)
-      {
-        HoldSlotIndex = slotUnderPointer;
-        HoldTimer = 0.0;
-      }
-      else
-      {
-        HoldTimer += dt;
-      }
-    }
-    else
-    {
-      HoldSlotIndex = -1;
-      HoldTimer = 0.0;
-    }
-  }
-
-  if (SubTabs)
-  {
-    const auto Types = Catalog->GetTypeIds(Kind);
-    std::vector<std::string> labels;
-    for (const auto &Id : Types)
-    {
-      labels.push_back(Catalog->GetTypeDisplayName(Id));
-    }
-    if (labels.empty())
-    {
-      labels.push_back("Misc");
-    }
-    SubTabs->SetTabs(labels);
-    if (!Types.empty())
-    {
-      auto it = std::find(Types.begin(), Types.end(), ActiveTypeId);
-      if (it == Types.end())
-      {
-        ActiveTypeId = Types.front();
-        SubTabs->SetActiveTab(0);
-      }
-      else
-      {
-        SubTabs->SetActiveTab(
-            static_cast<int>(std::distance(Types.begin(), it)));
-      }
-    }
-    else
-    {
-      ActiveTypeId.clear();
-      SubTabs->SetActiveTab(0);
-    }
-  }
-
-  if (!Built)
-  {
-    RebuildGrid();
-  }
-  if (PreviewDock)
-  {
-    PreviewDock->Update(dt);
-  }
-  UpdateTooltip();
-}
-
-void UCreativePaletteScreen::SyncPreviewDock()
-{
-  if (!PreviewDock)
-  {
-    return;
-  }
-  PreviewDock->SetOnChange(nullptr);
-  if (SelectedEntryId.empty() || !PreviewRenderer ||
-      !PreviewRenderer->SupportsKind(Kind))
-  {
+    auto next = TypeTabTypes[index];
     PreviewDock->ClearSelection();
-    return;
+    ActiveTypeId.swap(next);
+    SelectedEntryId.clear();
+    Built = false;
   }
-  std::string label = SelectedEntryId;
-  for (size_t i = 0; i < GridEntryIds.size(); ++i)
+  catch (const std::bad_alloc &)
   {
-    if (GridEntryIds[i] == SelectedEntryId &&
-        i < GridEntryLabels.size())
-    {
-      label = GridEntryLabels[i];
-      break;
-    }
+    const auto previous =
+        std::find(TypeTabTypes.begin(), TypeTabTypes.end(), ActiveTypeId);
+    SubTabs->SetActiveTab(
+        previous == TypeTabTypes.end()
+            ? 0
+            : static_cast<int>(previous - TypeTabTypes.begin()));
   }
-  PreviewDock->SetSelection(Kind, SelectedEntryId, label);
 }
 
 void UCreativePaletteScreen::RenderPreview()
@@ -778,206 +680,16 @@ void UCreativePaletteScreen::RenderPreview()
   }
 }
 
-void UCreativePaletteScreen::RebuildGrid()
+std::string UCreativePaletteScreen::GetSectionStateKey() const
 {
-  if (!Scroll || !Catalog || !Session || !Theme)
-  {
-    return;
-  }
-  Scroll->Content().ClearChildren();
-  GridSlots.clear();
-  GridEntryIds.clear();
-  GridEntryLabels.clear();
-  GridSpawnHints.clear();
-
-  const std::string groupId =
-      ActiveTypeId.empty() ? "misc" : ActiveTypeId;
-  GridPendingViews = Session->GetEntries(Kind, groupId);
-  GridBuiltCount = 0;
-
-  // UX tail: materialize the first chunk only; Update appends the rest per
-  // frame so the Blocks tab (1754 entries) does not construct every widget
-  // in one tick.
-  AppendGridSlotsChunk();
-  if (GridBuiltCount >= GridPendingViews.size())
-  {
-    FinishGridBuild();
-  }
+  return std::to_string(int(Kind)) + "|" + ActiveTypeId + "|" +
+         SelectedEntryId + "|" + std::to_string(Scroll->GetScrollY()) + "|" +
+         (PreviewDock ? PreviewDock->GetViewStateKey() : "");
 }
 
-void UCreativePaletteScreen::AppendGridSlotsChunk()
+GuiRect UCreativePaletteScreen::GetPreviewBounds() const
 {
-  if (!Scroll || !Theme)
-  {
-    return;
-  }
-  constexpr size_t kSlotsPerFrame = 256;
-  const int slotSize = Theme->HotbarSlotSize;
-  const size_t target =
-      std::min(GridPendingViews.size(), GridBuiltCount + kSlotsPerFrame);
-  for (; GridBuiltCount < target; ++GridBuiltCount)
-  {
-    const InventoryEntryView &view = GridPendingViews[GridBuiltCount];
-    auto slot = std::make_unique<UGuiSlot>(Theme);
-    slot->SetBounds({0, 0, slotSize, slotSize});
-    const std::string entryId = view.ref.Id;
-    slot->SetSelected(entryId == SelectedEntryId);
-    if (Icons)
-    {
-      GLuint tex = 0;
-      if (Kind == ContentKind::Block)
-      {
-        // UX U4: never render icons in the build pass - placeholders +
-        // per-frame drain with a warmup queue.
-        tex = Icons->GetBlockIconTextureIfCached(entryId);
-        if (tex == 0)
-        {
-          Icons->QueueBlockIcon(entryId);
-        }
-      }
-      else if (Kind == ContentKind::Object)
-      {
-        tex = Icons->GetObjectIconTexture(entryId);
-      }
-      else if (Kind == ContentKind::UCreature)
-      {
-        tex = Icons->GetCreatureIconTexture(entryId);
-      }
-      else if (Kind == ContentKind::Skin)
-      {
-        tex = Icons->GetSkinIconTexture(entryId);
-      }
-      else if (Kind == ContentKind::Item)
-      {
-        tex = Icons->GetItemIconTexture(entryId);
-      }
-      slot->SetIconTexture(tex);
-    }
-    InventoryEntryRef entry = view.ref;
-
-    SlotAddress address;
-    address.surface = SlotSurface::PaletteGrid;
-    address.paletteKind = Kind;
-    address.entryId = entryId;
-
-    slot->SetOnClick(
-        [this, entry]()
-        {
-          if (!Session)
-          {
-            return;
-          }
-          SelectedEntryId = entry.Id;
-          SyncPreviewDock();
-          const size_t bar = 0;
-          const size_t slot = Session->GetSelectedSlot(bar);
-          if (Session->AssignToHotbar(entry, bar, slot))
-          {
-            Session->ClearPendingAssignment();
-            Session->SelectSlot(bar, slot);
-          }
-          else
-          {
-            Session->BeginPendingAssignment(entry);
-          }
-          Built = false;
-        });
-    slot->SetOnBeginDrag(
-        [this, address, entry]()
-        {
-          if (Session)
-          {
-            Session->BeginDragFromSlot(address, entry);
-          }
-        });
-    std::string spawnHint;
-    if (Kind == ContentKind::UCreature && Session)
-    {
-      const bool canSpawn = Session->CanSpawnCreatureByView(entryId);
-      slot->SetDimmed(!canSpawn);
-      if (!canSpawn)
-      {
-        spawnHint = Session->GetCreatureSpawnBlockedHint(entryId);
-      }
-    }
-    UGuiSlot *ptr =
-        static_cast<UGuiSlot *>(Scroll->Content().AddChild(std::move(slot)));
-    GridSlots.push_back(ptr);
-    GridEntryIds.push_back(entryId);
-    GridEntryLabels.push_back(view.label);
-    GridSpawnHints.push_back(std::move(spawnHint));
-  }
-}
-
-void UCreativePaletteScreen::FinishGridBuild()
-{
-  Scroll->SetAfterScrollLayout([this](UGuiScrollView &)
-                               { LayoutGridInScroll(); });
-  Scroll->LayoutContent();
-  LayoutGridInScroll();
-  SyncPreviewDock();
-  Built = true;
-}
-
-void UCreativePaletteScreen::RefreshGridIconTextures()
-{
-  if (!Icons || Kind != ContentKind::Block)
-  {
-    return;
-  }
-  for (size_t i = 0; i < GridSlots.size() && i < GridEntryIds.size(); ++i)
-  {
-    if (GridSlots[i] && GridSlots[i]->GetIconTexture() == 0)
-    {
-      GridSlots[i]->SetIconTexture(
-          Icons->GetBlockIconTextureIfCached(GridEntryIds[i]));
-    }
-  }
-}
-
-void UCreativePaletteScreen::LayoutGridInScroll()
-{
-  if (!Scroll || !Theme)
-  {
-    return;
-  }
-  const GuiRect contentRect = Scroll->Content().GetBounds();
-  const int slotSize = Theme->HotbarSlotSize;
-  const int gap = Theme->HotbarSlotGap;
-  const int viewportW = contentRect.W;
-  const int viewportH = std::max(1, Scroll->GetBounds().H);
-  const int denom = std::max(1, slotSize + gap);
-  const int cols = std::max(1, (viewportW + gap) / denom);
-  const int contentTop = contentRect.Y;
-
-  int x = contentRect.X;
-  int y = contentTop;
-  for (size_t i = 0; i < GridSlots.size(); ++i)
-  {
-    UGuiSlot *slot = GridSlots[i];
-    if (!slot)
-    {
-      continue;
-    }
-    slot->SetBounds({x, y, slotSize, slotSize});
-    if ((i + 1) % static_cast<size_t>(cols) == 0)
-    {
-      x = contentRect.X;
-      y += slotSize + gap;
-    }
-    else
-    {
-      x += slotSize + gap;
-    }
-  }
-
-  const int rows = GridSlots.empty()
-                       ? 0
-                       : static_cast<int>((GridSlots.size() + cols - 1) / cols);
-  const int contentHeight =
-      std::max(viewportH, rows * (slotSize + gap) - (rows > 0 ? gap : 0) + 8);
-  Scroll->Content().SetBounds(
-      {contentRect.X, contentTop, viewportW, contentHeight});
+  return PreviewDock ? PreviewDock->GetViewportBounds() : GuiRect{};
 }
 
 } // namespace cutum

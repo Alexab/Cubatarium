@@ -1,0 +1,63 @@
+{
+  "schema": "s4.02.original-m04-b05-coordinator-writers-contract.v1",
+  "status": "REGISTERED_BEFORE_FIXTURE_AND_PRODUCTION_CHANGES_NOT_ACCEPTED",
+  "date": "2026-12-11",
+  "baseline_head": "f5e46a77bbc27438321984b4c9e1cf846365a09d",
+  "baseline_source_sha256": "7bb1dd471c696c36e41755964ef97d9faa4e62a5a2442ca79609947158442234",
+  "parent_contract": "S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+  "accepted_predecessor": "S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_ACCEPTANCE_2026_12_11.json",
+  "objective": "Complete original B05 across actual ChunkEmergeCoordinator record writers and classify all gated diagnostic ingress. Real invoking coordinator/world/store/callback input/publication/debt/neighbor source must precede reachable cold insertion. Preserve actual publication/debt and predecessor;no fabricated GPU handles,readiness or source inventory substituted for production provenance. Do not claim M05 signed envelope or M06 finite configured union.",
+  "producer_queue_owner_install_consumer": {
+    "producer": "Real stored mesh callbacks installed by InstallSoftDeferCallbacks,OnSoftDeferHeld and first-coverage neighbor processing;actual chunk coord/mask/face/current publication/debt inputs.",
+    "queue": "Real SoftDeferHeld membership,world durable FirstMesh intent/actual scheduler,PendingFaceDebtRepairs_/set,per-column record and per-section demand/coverage ownership.",
+    "owner": "Actual invoking UChunkEmergeCoordinator and its existing SoftDeferPolicy.world;actual world/store/manager/clock/frame/input revision/capture epoch. Source must borrow fixed binding directly,no getter census or extra strong world pin.",
+    "install": "Before-node typed source for every reachable new-record writer;existing-key projections declare0. Preserve original zero-mask guard and ClearFaceDebt semantics,including creating behavior where actually reachable.",
+    "consumer": "Actual first-mesh admission/replay,real mesh publication/progress,original face repair queue drain/current demand/coverage and neighbor dirty successor. Source-only callback invocation cannot stand in for physical publication."
+  },
+  "mapped_callsites": [
+    {"id":"E01","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":142,"api":"GetOrCreate","producer":"OnSoftDeferHeld actual stored callback coord and frame policy","gate":"Real HoldSoftDeferFirstMesh->installed callback. Cold record source precedes node and actual FirstMesh intent;hot LightRepair not demoted. Missing/unbound policy retains original behavior."},
+    {"id":"E02","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":6951,"api":"GetOrCreate","producer":"MakeStoredInstallSoftDeferCallbacks4/LitDrawableCommitted actual chunk","gate":"Real physical LitDrawable successor;actual source before reachable cold record,or prove real upstream dominance. Clear attempt/deadline/legal-dark only by original callback behavior;never clear a record to force cold publication."},
+    {"id":"E03","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":6961,"api":"ClearFaceDebt","producer":"same actual committed publisher under legacy clear gate","gate":"Normally E02 dominates same key. Cutover default forbids column clear. Preserve current per-section publisher/subscriber debt across Y-slices."},
+    {"id":"E04","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":7039,"api":"NoteFaceDebt","producer":"MakeStoredInstallSoftDeferCallbacks5 actual debt chunk","gate":"Real missing-face debt,unknown-face mask,queued repair and actual authority identity/coverage. Keep accepted debt/queue/predecessor through every original allocation cutoff."},
+    {"id":"E05","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":7258,"api":"ApplyFaceDebtMask","producer":"MakeStoredInstallSoftDeferCallbacks7 actual mask and coord","gate":"Actual legacy branch only;all six bits and combinations. Zero mask/nonbound return noncreating;authority branch owns per-section demand and must not invent a column birth."},
+    {"id":"E06","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":7312,"api":"NotePublishProgress","producer":"MakeStoredInstallSoftDeferCallbacks9 actual GPU progress event","gate":"Real GPU operation/progress or exact branch-source proof;actual callback input/protocol before cold insert. Real counter saturating/projection semantics retained;no manufactured handle/progress flag."},
+    {"id":"E07","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":7313,"api":"GetOrCreate","producer":"same actual progress event follow-up","gate":"E06 dominates same key;declaration0 and original visual transition. Do not manufacture an independent cold follow-up."},
+    {"id":"E08","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":7337,"api":"ClearFaceDebt","producer":"MakeStoredInstallSoftDeferCallbacks10 actual first drawable coverage","gate":"Real published chunk and legacy clear gate/current per-section peer coverage. Preserve original creating semantics if reachable;no synthetic readiness or currentness."},
+    {"id":"E09","path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","baseline_line":7511,"api":"NoteFaceDebt","producer":"actual first-coverage horizontal neighbor n and face_toward","gate":"All four horizontal directions,real publisher/neighbor coverage and required generation joins,actual coalescing/dirty successor. Unknown/unready peer remains noncreating;vertical dependency route stays preserved and separately observed."}
+  ],
+  "gated_diagnostic_rows": [
+    {"id":"G01","baseline_line":3617,"api":"GetOrCreate","classification":"Probe read after actual Flow drain/truth;prove existing-key dominance or retain diagnostic unknown."},
+    {"id":"G02","baseline_line":3657,"api":"GetOrCreate","classification":"Probe read after subsequent actual Flow dispatch/truth;same rule as G01."},
+    {"id":"G03","baseline_line":5418,"api":"NoteFlowIntent","classification":"Probe retirement input after actual SetColumnJobStage/World Emerge;missing diagnostic origin never becomes a normal producer."},
+    {"id":"G04","baseline_line":6786,"api":"NoteFlowIntent","classification":"Direct cold probe-owned retention setup;semantic source unsupported/unknown,not supported zero or game-domain envelope."},
+    {"id":"G05","baseline_line":6920,"api":"GetOrCreate","classification":"Direct cold diagnostic lifetime replacement;unknown before actual normal producer,not normal cold source proof."},
+    {"id":"G06","baseline_line":7435,"api":"GetOrCreate","classification":"Pending-light probe read;retain actual World writer dominance or explicit unknown."},
+    {"id":"G07","baseline_line":7437,"api":"GetOrCreate","classification":"Same pending-light probe read,no new declaration on existing key."},
+    {"id":"G08","baseline_line":7443,"api":"GetOrCreate","classification":"Same probe terminal read;no source manufactured by a read."},
+    {"id":"G09","baseline_line":7542,"api":"GetOrCreate","classification":"Probe-owned replacement callback,not production coordinator callback. Explicit unsupported diagnostic origin;cannot prove E02 through this substitute."},
+    {"id":"G10","baseline_line":7764,"api":"GetOrCreate","classification":"Actual retained GPU projection read after Flow truth;no fabricated GPU handle or normal source inferred from direct probe ingress."},
+    {"id":"G11","baseline_line":7766,"api":"GetOrCreate","classification":"Same actual GPU predecessor projection check,existing-key dominance or explicit unknown."},
+    {"id":"G12","baseline_line":7775,"api":"GetOrCreate","classification":"Same CPU successor projection read,existing-key dominance or explicit unknown."}
+  ],
+  "finite_cases": [
+    {"id":"C01","gate":"Freeze actual complete42 physical inventory,9 coordinator E01-E09 rows and12 gated G01-G12,aliases/owner/input/dominance/effect/consumer. Classifications remain navigation,not production source or supported bound."},
+    {"id":"C02","gate":"Before production source changes execute real cache HoldSoftDeferFirstMesh with normal installed coordinator callback in actual Full and Flat worlds. Save exact ordinary request sequence,common before-node source,data/hold/intent/owner and same-key repeat. Expected missing coordinator semantic source is a baseline,not full B05 acceptance."},
+    {"id":"C03","gate":"All E01-E09 real callback inputs/actual cold-hot-dominated-noncreating branches,current physical publication/progress/face debt/neighbor consumer. Fix actual baseline operation IDs and original ordinary allocation arrays before denial. No impossible cold cases obtained by erasing accepted publication or record."},
+    {"id":"C04","gate":"One fresh process per original measured allocation cutoff for every finite reachable operation. Same unchanged operation retry preserves data/intent/debt/repair/predecessor and reaches actual successor;do not shrink original arrays or discard accepted state. After two failed hypotheses map producer->queue->owner->install->consumer."},
+    {"id":"C05","gate":"All valid demand regimes:authorityOFF/cutoverOFF,authorityON/cutoverOFF,default authorityON/cutoverON. Real zero/all six mask bits,legacy clear/default per-section sole-writer,multiple Y slices/four horizontal neighbors and vertical successor,actual coalescing/generation and unknown-peer noncreation. Register finite exact membership before fixture implementation;M05 full signed envelope stays open."},
+    {"id":"C06","gate":"Genuine omission of actual E01 coordinator producer gives semantic-source FAIL while independent data/hold/intent/common accounting survives;byte-exact restoration. Foreign/missing/stale/expired/frame/epoch/owner/input/overflow contexts reject qualification. Eight passive queries in supported/unknown states allocate0 and preserve strong counts. Record/node/sentinel304 unchanged and fixed source/root bytes explicitly priced;full portable ABI stays B06."},
+    {"id":"C07","gate":"At final source run affected original Release routes and exact dependency checks for accepted B01-B04. Required real rendering branches need actual current canonical Full/Flat GL/native evidence or exact unchanged source proof;reuse accepted branch receipts only at unchanged dependencies. No full accepted audit restart."},
+    {"id":"C08","gate":"Independent source/raw/allocation/owner/inventory/actual queue/physical consumer/negative control/exact restoration reader maps C01-C08,E01-E09,G01-G12. Receipt->index/ledger/plan->commit->committed witness required. Only then M04 becomes5/8;B06-B08/M04/N14/A05 and all S0-S6 remain OPEN."}
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "unit_build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_flow_scheduler_test --parallel 8",
+    "baseline": "world_owned_storage_test.exe --column-coordinator-birth-baseline <fresh-report>",
+    "baseline_environment": {"CUBATARIUM_FORCE_CPU":"1"},
+    "canonical_if_required": "python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+    "native_if_required": "tools/engine_smoke_run.py -> tools/flight_sim_run.py -> bin/Cubatarium.exe;only qualified bounded75 fixture,original physical prerequisites,strict-no-relocation,source/config restoration"
+  },
+  "timeouts_seconds": {"unit_build_test_reader":1200,"canonical_build":2400,"native_wrapper":1200,"native_process":220,"physical_completion":10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coordinator-baseline-r1;append-only after actual fixture/engine changes;current full inventory/E01-E09/G01-G12 map,baseline actual Full/Flat allocation/source/hold/intent reports,finite actual membership before denial,current Release/native/controls,independent receipt and committed witness",
+  "scope_preserved": "Registration accepts nothing. B01-B04 remain accepted,M04 4/8,phases1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}

@@ -1,0 +1,8 @@
+{
+  "base": "ba440e0d7",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "native": "S4_02_A09_VISUAL_ACTOR_2026_12_13.json commands.actor and env with fresh a09-actors-r1 directory, QA behavior human,human,badger",
+  "timeouts_seconds": [1800,720],
+  "gates": ["isolated world, restored config and source, normal shutdown, no relocation", "menu, first, frame 60 and terminal actor ownership, distinct appearance payloads versus local copies, populated bone poses, duplicate source counted once", "preserve all legacy failures"],
+  "scope": "Visual-held appearance and skeletal buffers only. World cache table, detached sources with no visual, hierarchy, glTF and rendering scratch remain separate."
+}

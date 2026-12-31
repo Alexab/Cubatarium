@@ -1,0 +1,78 @@
+{
+  "inputs": {
+    "GL_OWNER_JOIN": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+      "bytes": 25563
+    },
+    "POOL_BUDGET": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_BUDGET_PROGRESS_2026_12_13.json",
+      "sha256": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
+      "bytes": 5253
+    },
+    "RESOURCE_JOIN": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+      "bytes": 3291
+    },
+    "GLYPH_REPLACE": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
+      "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+      "bytes": 3488
+    },
+    "ACTOR_REVISION": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_REVISION_PROGRESS_2026_12_13.json",
+      "sha256": "b15c36975cf67a3bd085052bb9e40924d76acf671e1b22550420f566ca4300ae",
+      "bytes": 6303
+    },
+    "GEOMETRY_STREAM": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+      "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+      "bytes": 17470
+    },
+    "EFFECTS_COMPUTE": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EFFECTS_COMPUTE_PROGRESS_2026_12_13.json",
+      "sha256": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
+      "bytes": 6696
+    }
+  },
+  "method": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json",
+    "sha256": "900956a7b400573d8101acefbaf06ce5c6391b742fcfb9424c2648b7aceeeb5a",
+    "bytes": 22365
+  },
+  "cases": "W66 two queue aliases and one pending key, old revision across reload, W67 nonempty and empty retained batches versus last allocated instance bytes; native World_261 owner release join by names",
+  "gate": "Exact deduplicated pending and resident storage, no alias double charge, stale descriptor controls. Existing Release GL fixture twice, startup-only smoke UNTESTED expected with startup and normal shutdown PASS.",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-dynamic-stores-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-dynamic-stores-r1/repeat.json",
+    "python -B tools/release_build_with_provenance.py",
+    "python -B tools/engine_smoke_run.py --world World_261 --artifacts build/desktop-msvc/a09-dynamic-stores-r1/native --startup-only --normal-shutdown --fly-seconds 8 --idle-seconds 3 --stop-seconds 5 --process-timeout 300"
+  ],
+  "timeout_seconds": [
+    900,
+    120,
+    120,
+    1800,
+    420,
+    90
+  ],
+  "reader": "python -B docs/streaming/readers/a09_dynamic_stores.py build/desktop-msvc/a09-dynamic-stores-r1",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1/{test-build.log,first.*,repeat.*,build.log,native.log,native/,result.json}",
+  "env": {
+    "CUBA_REGISTERED_STACK_CHECKPOINTS": "1"
+  },
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_IDENTITY_PROGRESS_2026_12_13.json",
+      "sha256": "cd9cc0501725ddb678b34cde08bf055763cf94348c3327fa2efdb151585527b4",
+      "bytes": 39858
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_BATCH_MEMBERSHIP_PROGRESS_2026_12_13.json",
+      "sha256": "221006c00fbf006110e32c69564fcffca18cb1be9f9265f6aff71f2fe5966a33",
+      "bytes": 4262
+    }
+  ]
+}

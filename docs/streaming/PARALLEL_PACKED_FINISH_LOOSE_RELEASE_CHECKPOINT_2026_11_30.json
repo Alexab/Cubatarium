@@ -1,0 +1,92 @@
+{
+  "schema": "parallel-packed-finish-loose-release-checkpoint.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_GL_AND_NATIVE_RGB_PASS_FULL_PLAN_OPEN",
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "new_packages_closed": 0,
+    "current_package": "S4.02",
+    "full_S0_S6_complete": false
+  },
+  "accepted_slices": {
+    "packed_alternate_finish": {
+      "path": "S4_02_Q03_Q05_PACKED_ALTERNATE_FINISH_2026_11_30.json",
+      "sha256": "d71d8840e83a280f282ea05549d5951b9e9b553e10754b75fee959149f54dd4a"
+    },
+    "legacy_loose_queue_GL": {
+      "path": "S5_04_LEGACY_LOOSE_QUEUE_GL_2026_11_30.json",
+      "sha256": "fe236b7eb0adc07efe9d19f11cf1c13910d5e119a2b02d0359eee36dbdec5df7"
+    },
+    "legacy_loose_native_RGB": {
+      "path": "S5_04_LEGACY_LOOSE_NATIVE_2026_11_30.json",
+      "sha256": "cd97fd400bba929735e93adfc776c64516d6c6939cab300397e6bf567b8efe57"
+    }
+  },
+  "root_independent_verification": {
+    "path": "build/desktop-msvc/s5-legacy-loose/root-final-verification.json",
+    "sha256": "32436132c9ea3d6fe6c3b952732d16a2a6d34966db904f548853e27aaf366f6a",
+    "packed_certificate_source_artifact_links_verified": 37,
+    "legacy_queue_source_artifact_asset_links_verified": 25,
+    "legacy_native_unique_source_artifact_pack_files_verified": 56,
+    "current_release_provenance": "PASS",
+    "case_checks": "3 app exits0;3 normal shutdown PASS;0 relocations and rider assignments;9 exact RGBA probes",
+    "negative_controls": "13 unit checks PASS;10 offline actual-data negatives rejected with identical selected coordinates;exact restored full receipt and original inputs unchanged",
+    "worlds_config_and_archives": "World_261 and ItemVisualPerfQA original fingerprints unchanged;all5 config backups equal currentoriginal;5ownedQA worlds and1pack archived and absent from runtime paths"
+  },
+  "release_scope": {
+    "old_record": {
+      "path": "build/desktop-msvc/s4-packed-alternate-finish/desktop-release-provenance.json",
+      "sha256": "87bdf8df14c1d7fa9732ff9da7dd8518cdd5d9d0fab4fff28fe352748f5d5201"
+    },
+    "current_record": {
+      "path": "build/desktop-msvc/s4-packed-alternate-finish/desktop-release-provenance-r2.json",
+      "sha256": "a5e931681f684c0dcc3987f3c0f4d98cad90b814ab92d38ebc5f02c84c42a56b"
+    },
+    "native_build_delta": [
+      "tools/engine_legacy_loose_reference.py",
+      "tools/test_engine_legacy_loose_reference.py"
+    ],
+    "all_declared_CXX_and_shader_inputs_identical": true,
+    "binary_hashes_identical": false,
+    "policy": "Pin each native case to its actual retained binary. The Release version refresh changed the binary; no claim of binary equivalence or full frozen-source matrix follows from declared source reuse."
+  },
+  "results": {
+    "GPU_GL": "3/3 current driver groups PASS: ordinary B3/C3, histogram B3, mutable11 and8concurrentleases plus4real-cache CPU replacements",
+    "related_GPU_regression": "14/14 PASS on retained r2 executable with unchanged relevant production code; no whole historical-tree identity claim",
+    "legacy_queue": "one visible provider event/0culled;pending physical Transient inc1/rev0 remains visible with3ambientdraws;6equipment draws keep controlled certifiedcarrierstamp;prior FP/UI9 endpoint rows pass",
+    "native_RGBA": {
+      "physical0_12": [
+        56,
+        38,
+        19,
+        255
+      ],
+      "physical0_0": [
+        18,
+        12,
+        6,
+        255
+      ],
+      "declared_old_default1_0": [
+        188,
+        125,
+        63,
+        255
+      ]
+    },
+    "native_profile": "1600x900,ordinary physics,pin_actorfalse,strict-no-relocation,45seconds,normal shutdown,metricsdisabled"
+  },
+  "historical_attempts": {
+    "retained": true,
+    "GPU_five_early_FAIL": "Unknown synthetic material in physical input, insufficient cubic atlas overlap, and an overbroad GL fence counter corrected in the fixture; no gates or original CPU publication assertions relaxed. Live atlas8-page census and zero packed PBO copies/compute dispatch distinguish normal field retirement.",
+    "native_geometry_FAIL": "Old center-seed selector failed to find existing valid spread probes; deterministic source-only clique fallback retains exact24px/.12/tolerance2 and original FP checker unchanged.",
+    "native2k_profile": "App1 after framebuffer/request mismatch;actual dimensions notlogged. Retained as unresolved profile observation, never accepted or described as a confirmed host clamp."
+  },
+  "next_composition_plan": {
+    "path": "S4_02_Q03_Q05_PACKED_HOST_PHASE_COMPOSITION_2026_11_30.json",
+    "sha256": "bc51be6a4fe6d7a2b6c2b4b34a8147c78179853673bb1bfd3559a724e2a56d6e"
+  },
+  "next_action": "S4.02: execute the three preregistered packed host-phase composition mechanisms in S4_02_Q03_Q05_PACKED_HOST_PHASE_COMPOSITION_2026_11_30.json: join same-phase existing cache/worker owners, account the moved Pass-A candidate exactly once, and transfer ordinary/histogram range backing through delivery/awaiting/publication without double counting. Alternate Finish histogram and mutable readback recovery are scoped accepted. In parallel S5.04 continues the original modern nine pending-frame observation and remaining consumer endpoints using the existing recipe/input/body joins; legacy loose admission/pending/equipment controls and native own-cell RGB in two rooms are accepted within pinned source/binary profiles. Preserve full packed/baked/GLES/shared/C06/E12, original native/visual/performance/memory/backend matrices and final frozen-source S6 control refresh. The experimental2560x1440 request/framebuffer mismatch is an OPEN diagnostic-profile observation; establish actual client/framebuffer/viewport/DPI values before claiming that profile.",
+  "remaining": "Parent S4.02 and S5.04 remain OPEN;all original S0-S6 requirements retained including full stage reconciliation,modern pending/carry/other consumers,native routes,cave/wet/transparency/independentRGB,pose/depth/occlusion,nonzeroFog,CPU/GPU/backend parity and full performance/memory/lifecycle/persistence/compatibility acceptance."
+}

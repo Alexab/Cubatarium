@@ -10,8 +10,8 @@
     "sort_order": 22,
     "natural_spawnable": true,
     "spawn_weight": 1.0,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 1,
+    "spawn_group_max": 2,
     "spawn_biomes": [
       "plains",
       "forest",
@@ -46,9 +46,18 @@
     "jump_height": 1.0,
     "walk_speed": 2.0
   },
+  "ecology": {
+    "wariness": 3.0,
+    "tameable": true,
+    "prey": [
+      "rat"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.0,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },
@@ -57,7 +66,7 @@
     "texture_layout": "rigid_crop",
     "default_texture": "body",
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.7843137254901961,
         0.6666666666666666,
@@ -70,8 +79,8 @@
       "textures": [
         "body"
       ],
-      "model_scale": 0.35,
-      "model_yaw_offset_deg": 0
+      "model_scale": 0.31,
+      "model_yaw_offset_deg": 180
     },
     "animation": {
       "walk_cycle_hz": 2.0,
@@ -86,13 +95,15 @@
           "start": 0,
           "end": 96,
           "loop": true,
-          "speed": 2.8
+          "speed": 2.8,
+          "ground_distance_per_cycle": 0.25
         },
         "run": {
           "start": 0,
           "end": 96,
           "loop": true,
-          "speed": 3.3333333333333335
+          "speed": 3.3333333333333335,
+          "ground_distance_per_cycle": 0.24
         }
       },
       "state_map": {

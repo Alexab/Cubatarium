@@ -1,0 +1,164 @@
+{
+  "status": "WIP_RELEASE_VERIFIED_SCOPED_GRID_CONTROLS_FULL_INPUT_KEY_OPEN",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02/unscheduled-grid",
+  "source_sha256": "aec316b4973a47c25bc31d725dba1fb5059c8786fbb9d99e985f4db7cb554481",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-r3\\verification.json",
+    "bytes": 19565,
+    "sha256": "e076cbeb059f5c53c9f22b583ca568a9c02b480dad406582f60f0918350f6202"
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_UNSCHEDULED_GRID_CONTRACT_2026_12_12.json",
+    "bytes": 6383,
+    "sha256": "26fca29815706467b6f5e25f4950d22eb09194e16bec3c4f0d0468125f808f1f"
+  },
+  "review": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_UNSCHEDULED_GRID_REVIEW_2026_12_12.json",
+    "bytes": 1885,
+    "sha256": "c3bf682cfd2fa875e4b325c2b067cc9b8ea199ddb0d23449158328544e9f58d4"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-r3\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "cases": [
+    {
+      "detail": {
+        "capture_known": true,
+        "known": true,
+        "rows": 9409,
+        "upper": 49,
+        "worker_rows": 49
+      },
+      "id": "G01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "allocations": 0,
+        "queries": 8,
+        "remaining": 9408
+      },
+      "id": "G02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "retained_direct_settings": true,
+        "route_change_rejected": true,
+        "worker_prepared_upper": 49
+      },
+      "id": "G03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "physical_outputs": 2,
+        "physical_upper": 2,
+        "remaining": 47
+      },
+      "id": "G04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_refresh": true,
+        "metadata_refusal_attempts": 1,
+        "original_output_owners": 2,
+        "producer_replacement_rejected": true,
+        "settings_content_library_provider_changes_rejected": true
+      },
+      "id": "G05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_completed_suffix": 0,
+        "changed_callback_and_owner_label_rejected": true,
+        "foreign_forged_expired_missing_retarget_invalid_operation_rejected": true,
+        "retained_outputs_released_by_owner": true
+      },
+      "id": "G06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "capture_bytes": 536,
+        "new_heap_owners": 0,
+        "prior_session_bytes": 1280,
+        "session_bytes": 1816,
+        "settings_key_bytes": 328,
+        "source_bytes": 664,
+        "temporary_settings_copies": 2,
+        "temporary_settings_value_bytes": 392,
+        "temporary_text_bytes_per_copy": 8208,
+        "weak_control_requests": [
+          24,
+          160,
+          776,
+          104,
+          192,
+          80
+        ],
+        "weak_control_upper_bytes": 1336,
+        "weak_keys_per_capture": 6
+      },
+      "id": "G07",
+      "passed": true
+    }
+  ],
+  "layout": {
+    "capture_bytes": 536,
+    "new_heap_owners": 0,
+    "prior_session_bytes": 1280,
+    "session_bytes": 1816,
+    "settings_key_bytes": 328,
+    "source_bytes": 664,
+    "temporary_settings_copies": 2,
+    "temporary_settings_value_bytes": 392,
+    "temporary_text_bytes_per_copy": 8208,
+    "weak_control_requests": [
+      24,
+      160,
+      776,
+      104,
+      192,
+      80
+    ],
+    "weak_control_upper_bytes": 1336,
+    "weak_keys_per_capture": 6
+  },
+  "release_routes": [
+    "grid",
+    "lifecycle",
+    "direct",
+    "input-source",
+    "publication",
+    "input",
+    "generation",
+    "coop-direct",
+    "coop-worker",
+    "worker",
+    "handoff",
+    "core"
+  ],
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-r3\\release-provenance.json",
+    "bytes": 347935,
+    "sha256": "59377a58c1229188b0ff1af1a01d094abe9489bce2fe8a44cf4ff36eaaa3265a"
+  },
+  "qualified_scope": "Actual Flat direct/worker grid,retained settings,route/config/content/library/provider/producer changes,metadata refusal,expired/missing/forged/retarget/invalid/operation/callback/label controls;old physical outputs retained. Exact source projections and73 references verified.",
+  "remaining_gap": "MakePipelineSettingsKey intentionally excludes SeedText,WorldGenPackId,WorldGenPresetId. InputWriteExtent receives full ProceduralSettings,so an extensible input provider could depend on their text. The new cache does not yet retain exact text keys. Current owner-label qualification accepts only empty/current Pack Id;general actual retained label binding also needs exact capture. Full unscheduled grid qualification is OPEN.",
+  "next_finite_steps": [
+    "Register a real input-aware provider whose extent depends on text;preserve a before-fix stale-cache diagnostic.",
+    "Retain exact four text keys in private session metadata,not copied snapshot;price fixed fields/actual capacities and publish/query/refusal behavior. Getter must still allocate0 and run no extent provider.",
+    "Bind actual retained direct and worker settings/owner label,including same-scalar changed-text controls;retarget and metadata refusal must reject only proof and preserve work.",
+    "Repeat registered affected Release routes and canonical build;independent reader,receipt,authority,commit before accepting the full grid source."
+  ],
+  "unscheduled_grid_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "full_S0_S6_complete": false
+}

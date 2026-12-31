@@ -1,0 +1,108 @@
+{
+  "base": "5d98d101a",
+  "artifacts": "build\\desktop-msvc\\s6-bound-r1",
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "world": "bin/worlds/World_261",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "timeout_seconds": [
+    600,
+    600,
+    180
+  ],
+  "gates": [
+    "Producer qualification only. No matrix approval or final acceptance. Actual W261 fingerprint, seed, natural pose, exact route and yaw/pitch, first replay observation and rendered camera, sequence and strict no relocation. Keep measured deltas, no assumed pose correction.",
+    "Check QHD surface every in-game frame and real backend evidence, replay, normal shutdown, restored source/config and preserve all smoke and legacy failures.",
+    "Reject swapped profiles, wrong origin, changed route and first sequence. Never manufacture reference images from candidate."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-bound-r1\\stock",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510",
+      "--observe-bound-light"
+    ],
+    "env": {},
+    "case": "qhd2560x1440-desktop-gpu-full-mdi"
+  },
+  "cpu": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-bound-r1\\cpu",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510",
+      "--force-cpu-backends",
+      "--no-packed-meshing",
+      "--observe-bound-light"
+    ],
+    "env": {},
+    "case": "qhd2560x1440-desktop-cpu-full-direct"
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "required": "stock GPU positive, forced CPU positive, GPU and fallback zero; repeat driver and paired route checks",
+  "reader": "python -B docs/streaming/readers/v01_bound.py",
+  "ray_gates": [
+    "Same 48 inspection poses and actual process transport checks as V01 inspection/light",
+    "Join every available pixel record to unique streaming epoch, derive perspective pixel center ray independently using actual rendered lens and basis. Reject wrong epoch, mirrored pixel and wrong lens. Record incomplete joins and error extrema.",
+    "No visual acceptance or cross-profile pixel subtraction. Track inspection overlap separately."
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-ray-r1\\ray-join.json",
+    "sha256": "2251fe51b464922cb3f469886a5337ffef0a9d253c90a4480921db21dbaa0b2d",
+    "bytes": 63241
+  },
+  "bound_gates": [
+    "Retain frame 25895 gap. Compute seam crossing independently and compare both candidate sections.",
+    "Repeat both W261 profiles with bound light observation. Require exact frame, world, field and geometry identity, valid capture and CPU agreement before counting verified bindings. Record gaps, no retroactive or visual PASS.",
+    "Controls: reject wrong epoch, field revision and missing capture."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "status": "REGISTERED_BEFORE_K03_3_IO_QUEUE_JOIN",
+  "path": "S4.02/A05/N14/M06/K03.3",
+  "head": "1f953579dab5aad4b393636e58680b4640085784",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.h",
+      "bytes": 26588,
+      "sha256": "9b56017d00ac7f3f8576dc9c0a6f755e156946ea3c3fc89ee5992671e186f906"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "bytes": 316883,
+      "sha256": "cd4f08d5886df8b726ec837bc83055b9a7a9f71892a2b38c84b3066ad3d13c4f"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-registration-r1\\preimages\\src\\World\\Persistence\\ColumnMetadataQueueBound.h",
+      "bytes": 882,
+      "sha256": "7a477d224ed61db8ea4fc79f5000b486e3ce02dc65b923c740a670c71be164f6"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-registration-r1\\preimages\\src\\World\\Persistence\\TerrainIoInstallSource.h",
+      "bytes": 2652,
+      "sha256": "429cde5579528ebbb81792206de5f9ab585949ae8a9124a5da001cafc48f88cd"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-registration-r1\\preimages\\src\\Test\\CooperativeTerrainLifecycleSourceFixture.h",
+      "bytes": 20819,
+      "sha256": "b645c94bf8c8f0b55fe7c1c63cf060d12851ab414e922aea6897d3ef514af0b9"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 54727,
+      "sha256": "c40e7aeb589a0cd5f3cd6c1fceac7951e0393d53765d4f693bbfa3f13ce46c3f"
+    }
+  ],
+  "cases": {
+    "J01": "Same submitting world/service/storage/folder/manager weakclock/input revision;read/save/veto credit caps32+256+256 and one shared FIFO96/visible8=648. Disabled IO known-empty contributes0,not absent-source zero. No Deferred/marker total qualification.",
+    "J02": "Actual owned configured signed-height IO world;park workers,real pending disk read,real geometry save batch+authenticated veto,actual queued relight input;independent components and guard owner bits1,2|4,16;resident edit/stamp preserved. Actual returned unconsumed ACKs still protect batch/veto;only real ACK/cancel consumer release ends ownership.",
+    "J03": "Eight stable composite/currentness reads allocate0 and preserve manager/credit ownership. Missing/world/service/clock/frame/folder/storage/input/count/cap/sum overflow controls;actual unauthenticated save veto returns unknown but keeps veto/work;exact clear restores known source. Expired world rejected.",
+    "J04": "Frozen Release new composite plus old queue,metadata,retention,indexed,IO-install,save/read and five-source regressions;canonical Release/provenance;independent original-scope source projection,price borrowed source,receipt/index/ledger/plan/commit/witness. No new owned fields or producer/consumer changes."
+  },
+  "command": "LOCAL_ENV.ps1;cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8;registered unit routes;python -B tools/release_build_with_provenance.py",
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "unit_route": 1200,
+    "canonical": 2400
+  },
+  "numeric_expression": "I_read_plan+I_save_batch+I_save_veto+Q_shared_fifo+Q_visible;actual3 indexed IO sources and2 queue sources,not physical credit counts again. Conservative overlap between owners;ordinary+priority share single FIFO bound.",
+  "K03_complete": false,
+  "full_S0_S6_complete": false
+}

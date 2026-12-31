@@ -1,0 +1,28 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.required-first-mesh-contract.v1",
+  "status": "REGISTERED_AFTER_ACTUAL_RETIREMENT_BEFORE_REGRESSION_OR_FIX",
+  "baseline_head": "f848b1a4c",
+  "actual_diagnostic": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-flat-dirty-owner-diagnostic-r1/diagnostic-outcome.json",
+  "observation": "Two actual drop_remesh_beyond_radius decisions remove FirstMesh(-2,4,1),geometry2/publication0,at center(1,-4,3),keep_h1/keep_cy2,remesh_only0. The section lies inside the actual RD4 required ring. Native diagnostic PASS is retained as diagnostic,not proof that earlier ordinary Flat failures are resolved.",
+  "producer_queue_owner_install_consumer": "Actual resident block or actual changed cross-only publication -> ordinary MarkDirtyPriority FirstMesh owner -> debt-policy DropRemeshDirtyBeyondRadius -> owner must survive while inside the configured required render ring -> real current publication through the original mesh consumer. Outside-ring pruning remains finite and unchanged;no new work or publication is invented by queue maintenance.",
+  "cases": [
+    {"id": "horizontal", "gate": "Actual new resident section at h3 in RD4,without predecessor. Eye-shell keep_h1 must retain its real FirstMesh owner."},
+    {"id": "vertical", "gate": "Actual new resident section inside horizontal RD4 but outside keep_cy2. Vertical eye-shell pruning must retain the required section's FirstMesh owner."},
+    {"id": "cross", "gate": "Actual Flat cross-only publication,then a real additional cross block and ordinary repair. HasPublishedSectionDraw true,HasDrawableGreedyMesh false;retain data,predecessor publication and real FirstMesh owner until its actual current successor."},
+    {"id": "outside", "gate": "Actual new section outside RD4 remains eligible for original farther-queue retirement;data and any predecessor remain preserved."},
+    {"id": "batch", "gate": "Eight actual inside-ring FirstMesh requests and eight outside. First maintenance call drops exactly6 outside requests,keeps all8 inside;second drops remaining2 outside. Never exceed original6-row drop cap or publish during maintenance."},
+    {"id": "remesh", "gate": "Actual drawable predecessor and real edit create ordinary Remesh ownership outside keep_h1. Existing ordinary remesh pruning remains eligible and retains the actual predecessor/data."}
+  ],
+  "baseline_rule": "Preserve actual failing inside/cross/batch cases before a behavior fix. Prerequisite failure is not an engine failure. Inspect actual queue class and source/publication revisions;never set fixture classification flags.",
+  "allocation_gate": "Measure ordinary-new requests of the real public maintenance call. If nonzero,refuse every original observed cutoff in a fresh GL process and require preserved data/predecessor plus identical retry. Zero requests are an actual measurement,not a fabricated refusal case.",
+  "fix_if_reproduced": "Preserve actual FirstMesh queue membership within the known configured mesh-focus/render-distance ring,regardless of the smaller horizontal/vertical maintenance shell. Unknown focus makes no new ring claim. Keep original outside-ring/ordinary-remesh policy and6-row drop cap. No new fields,queues,admissions,revision bumps,forced settlement or timeout changes.",
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "CUBATARIUM_FORCE_CPU=1;world_owned_storage_test.exe --required-first-mesh <horizontal|vertical|cross|outside|batch|remesh> <-1-positive-or-original-cutoff> <fresh-report>",
+    "After actual baseline and fix:current dependency3/12/9 regression routes,canonical exact Release wrapper and original untraced native enclosure matrix;no inference of complete B03 or S0-S6 from these focused cases."
+  ],
+  "timeouts_seconds": {"build_or_unit": 1200, "canonical_build": 2400, "native_wrapper": 1200, "native_process": 220},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-required-first-mesh-execution-r1",
+  "scope": "Necessary startup dependency only. Full G03-G06/C01/C03-C06,B04-B08/N14/N15/N16/P3/P4/A-V and all S0-S6 unchanged. Accepted G01/G02/C02 and prior dependency proof preserved;35/42 packages,23 cards. No audit restart,W81/OS scan,new tolerance or agents. Release/build/GL/native serial."
+}

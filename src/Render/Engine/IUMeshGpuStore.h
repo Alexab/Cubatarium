@@ -47,6 +47,8 @@ public:
                                uint64_t sort_revision,
                                bool consume_dirty = true) = 0;
 
+  /// Retire draw ranges and bindings, keeping pool storage for re-entry.
+  virtual void ClearPass(GreedyGpuPassCache &cache) = 0;
   virtual void DestroyPass(GreedyGpuPassCache &cache) = 0;
   virtual void DestroyAll(GreedyGpuPassCache &opaque, GreedyGpuPassCache &cutout,
                           GreedyGpuPassCache &transparent) = 0;
@@ -60,6 +62,8 @@ public:
   virtual void FlipBucketOwnership(MeshGpuBucketHandle /*handle*/) {}
 
   virtual bool SupportsMultiDrawIndirect() const { return false; }
+  /// Nonzero baseInstance must be supported before indexing per-draw handles.
+  virtual bool SupportsDrawLightRows() const { return false; }
 
   /// Build indirect cmds for pooled batches in [begin, end). Local indices +
   /// baseVertex (vertex byte offset / stride).

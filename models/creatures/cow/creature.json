@@ -48,9 +48,19 @@
     "jump_height": 1.0,
     "walk_speed": 1.8
   },
+  "ecology": {
+    "wariness": 2.0,
+    "group_max": 7,
+    "diet": [
+      "grass",
+      "flowers"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 1.8,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },
@@ -251,7 +261,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.55,
         0.35,
@@ -263,8 +273,8 @@
     "geometry_file": "geometry.geo.json",
     "texture": "diffuse",
     "texture_size": [
-      64,
-      32
+      128,
+      128
     ],
     "animation_profile": "quadruped"
   },
@@ -285,5 +295,15 @@
     "intelligence": 3,
     "luck": 6,
     "perception": 8
-  }
+  },
+  "drops": [
+    {
+      "id": "raw_meat",
+      "count": 1
+    },
+    {
+      "id": "leather",
+      "count": 1
+    }
+  ]
 }

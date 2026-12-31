@@ -1,0 +1,180 @@
+{
+  "head": "acbd446b40f7958616b5dafa89db97871e437048",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gate": {
+    "id": "R24",
+    "gate": "Reuse original Q01 refusal/lifecycle receipts at exact dependencies,close all remaining guards"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r23-flow-native-r1\\postcommit-witness.json",
+    "sha256": "234c3423fc9af7aeee8436902fb551b3559dbb85397910681c0c42099b61f884",
+    "bytes": 668
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r4",
+  "cases": [
+    "Q01-R1 current flat-publication with full original refusal, zero admission, seam no-op and current successor. Compare original fields. CPU Flat launch on unchanged R22 build. Original config and world restored, runtime startup provenance and shutdown PASS. No whole smoke claim.",
+    "Q01-C1 six signed current publications vs original and R23. Bind all P3 committed witnesses and aggregate only after acceptance. No A05 completion.",
+    "Fixture only. Two distinct actual flowing cells at Y=-40,+24. Each must schedule center + 4 sides + below, none above, 6 per section, 12 total. Verify by real queue duplicate suppression without enqueue/drop delta, then two positive above controls. Same callback, shore, and real frontier budgets. Repeat current Q01-R1 and verify current Q01-C1 dependencies.",
+    "Preserve full previous workload and all assertions. Move 12 QA-only UWorld locals inside !face_only && !flow_only to scoped heap ownership to reduce main thread stack. Require native completion, prior crash preserved.",
+    "Actual overlay repair path: peer coverage -> dependency invalidation -> dirty scheduling -> worker completion -> main-thread drain -> current publication and zero remaining debt. Keep all eight-pass limits, require worker idle within 5 seconds and drain real returned meshes. No synchronous replacement. Preserve prior overlay failure."
+  ],
+  "originals": [
+    {
+      "id": "Q01-R1",
+      "queue": "Q01",
+      "status": "REUSE",
+      "required_result": "Zero admission retains unpublished demand without ghost running token; reissue publishes; seam no-op retires without token.",
+      "evidence": "build/desktop-msvc/s4-mesh-same-key-fixed-20261121-native/terrain-save-probe/report.json",
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+        "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+        "bytes": 5447
+      }
+    },
+    {
+      "id": "Q01-C1",
+      "queue": "Q01",
+      "status": "REUSE",
+      "required_result": "Upgrade/replace coalesces signed Y bands without losing requested work; remove/clear retires old ticket; repeated current demand completes.",
+      "evidence": "build/desktop-msvc/s4-flow-publication-acceptance-20261121.json",
+      "coverage_note": "Q01-C1: scheduler repro5 violations fixed by lossless scope union; local Release scheduler/audit tests PASS, remove/clear/ABA/exact signed scope/full-focus/urgency. Actual current CPU/Flat native6 cases same-kind/upgrade/dependent replacement x initial/reissue: real executor admission and both cy-3/+2 current drawable publications. Accepted ticket ingress adapter, no derived-producer/backend/Full-light/framebuffer/fairness/heap-cap claim.",
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-flow-publication-acceptance-20261121.json",
+        "sha256": "3a6146575585c90d8c908ff96a2a61c7373dedba91eb5e1dabd3d93d09b19d5e",
+        "bytes": 2551
+      }
+    }
+  ],
+  "native": [
+    "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "tools/engine_smoke_run.py",
+    "--world",
+    "EngineSmoke_N12Qualification_20261204_r1",
+    "--artifacts",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r4\\native",
+    "--startup-only",
+    "--normal-shutdown",
+    "--probe-generation-shutdown",
+    "--minimum-chunks",
+    "16",
+    "--fly-seconds",
+    "300",
+    "--idle-seconds",
+    "5",
+    "--stop-seconds",
+    "20",
+    "--process-timeout",
+    "480",
+    "--probe-terrain-save-failure",
+    "--flat-publication"
+  ],
+  "timeout_seconds": {
+    "native": 660,
+    "reader": 120,
+    "build": 2400
+  },
+  "reader": "python -B docs/streaming/readers/r24_flow.py",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "previous": {
+    "status": "FAIL",
+    "report": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r1\\native\\terrain-save-probe\\report.json",
+      "sha256": "3ef3fa658ec9be5af938caeed2fff871b4f2a385bc6a1b857ff67f55dc60ddf5",
+      "bytes": 105983
+    },
+    "native": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r1\\smoke.outcome.json",
+      "sha256": "6e7b1f1377ed9feb19efc2c957e6c2860814008f061497dbb29b277c19c38e8d",
+      "bytes": 814
+    },
+    "verdict": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r1\\native\\smoke-verdict.json",
+      "sha256": "ede1ced13e744206b2e805ea88a37a1fa05732854f71ebc53565903cde9d324a",
+      "bytes": 4172
+    },
+    "reason": "actual generation arrival seeds both signed sections and coalesces shore obligation",
+    "observed": {
+      "actual_seed_completed": false,
+      "fluid_frontier_depth": 12,
+      "shore_coalesced": true,
+      "signed_sections": true
+    },
+    "original": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+      "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+      "bytes": 5447
+    },
+    "matched_Q01_R1": true
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "prior_crash": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_R24_FLOW_REFUSAL_R2_2026_12_12.json",
+      "sha256": "671cddc4bcc511f4c625b3622d4e2c41cbd84de79eb488ba2064ce2a853918bd",
+      "bytes": 5955
+    },
+    "outcome": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r2\\smoke.outcome.json",
+      "sha256": "80dd3414a981b4866add4f79357f483387eb746595c8c2b33c587a6f153a72cb",
+      "bytes": 814
+    },
+    "verdict": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r2\\native\\smoke-verdict.json",
+      "sha256": "06223a523d7749efc3d4a836d1406041ee7740341934c10a8ff21bd9fda81621",
+      "bytes": 3889
+    },
+    "log": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r2\\native\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.ERROR.20261212-202802.1252",
+      "sha256": "3a530b6ca556906b1feb5477a1d87f429b0c598d4f33aee07625ca5b4a5f74e8",
+      "bytes": 1926
+    },
+    "registration": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r2\\registration.json",
+      "sha256": "1e5f707bffeca5058f20f10d7dfc2631f0c7010b4899083e9a7005e70dfcea8f",
+      "bytes": 353840
+    },
+    "dump": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r2\\native\\logs\\cubatarium_crash_20261212_202802_1252.dmp",
+      "sha256": "49c853c98f9509f3f350b469b0d332f4c8b14b96bce61cd43d0f6ec16709ce1b",
+      "bytes": 16262187
+    }
+  },
+  "prior_overlay": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_R24_FLOW_REFUSAL_R3_2026_12_12.json",
+      "sha256": "617930dedace7cb109eb4c63e4da1d61507c4caa073bc87cf6237529e285d103",
+      "bytes": 7843
+    },
+    "result": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r3\\native\\terrain-save-probe\\report.json",
+      "sha256": "2dc49d5bdb242bfc6753fc8bb60896a77f16b2b9f37f596c954dbfc9531108db",
+      "bytes": 114495
+    },
+    "outcome": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r3\\smoke.outcome.json",
+      "sha256": "582ea77600389f5044de52b2869d94d772ce0b15d2a4b71b0049f195d79fb7f0",
+      "bytes": 814
+    },
+    "verdict": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r3\\native\\smoke-verdict.json",
+      "sha256": "66137faa6318341a907b21250a98ee1f4fdb5505161fb3e6ca089cec0ee3742f",
+      "bytes": 4182
+    },
+    "registration": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r3\\registration.json",
+      "sha256": "7734f0d1e7242aae9eda9702419a57c9bbfddce02f7337020f616b21a9d6f458",
+      "bytes": 353840
+    }
+  }
+}

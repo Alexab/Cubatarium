@@ -1,0 +1,36 @@
+{
+  "status": "PASS_CLI_ONLY_14_OF_50_NOT_APPROVED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R1_2026_12_16.json",
+    "sha256": "1ed570c4f5635e672e8fddeb1a1cbf5494b35b06ab499ddf57b5f618a0bd604f",
+    "bytes": 1756
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_launch.py",
+    "sha256": "c5876754c6205e3a79e97b792c634fc4bd171136fb963c646cfd52bebac3edb8",
+    "bytes": 6155
+  },
+  "manifest": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_MANIFEST_2026_12_16.json",
+    "sha256": "9d6fcbea43b04369cc6f8ff7381e13c632842b0a637e9678d7ef27134d9ad8ed",
+    "bytes": 33013
+  },
+  "commands": [
+    "startup",
+    "frontier",
+    "roundtrip",
+    "rgb-air-packed",
+    "rgb-air-sync",
+    "wet-cave",
+    "read-fault",
+    "world164-startup",
+    "world164-frontier",
+    "world164-roundtrip",
+    "desktop-cpu-full-direct-dry-parity",
+    "desktop-cpu-full-direct-wet-parity",
+    "qhd2560x1440-desktop-gpu-full-mdi",
+    "qhd2560x1440-desktop-cpu-full-direct"
+  ],
+  "scope": "Generation and independent verifier PASS. Both sealed and runtime hashes match. Dry/wet CPU parity producers omit world: resolved via W261 profile and seed after initial missing-key error. CLI parser calls intercepted, no world launch. R9 QHD argv reused without diagnostic environment, not evidence of final references or acceptance. Negative controls: save, backend, timeout, phases.",
+  "next_action": "S6.05 V01 launch R2. Join QHD 2k client/framebuffer/viewport/DPI evidence and reference gaps to launch R1, then bind 18 optics rows by backend/scene. Preserve 36 unbound rows, 50/84 proposal, four performance positions and all launch gates. C_MATRIX not approved. Retain R10 geometry and bounded capture rechecks, prior failures including W58, W75-77 and motion. V12 C_PROVIDER approval before measurements. All exits open."
+}

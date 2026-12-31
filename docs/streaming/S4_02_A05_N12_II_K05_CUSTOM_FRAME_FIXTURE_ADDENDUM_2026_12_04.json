@@ -1,0 +1,12 @@
+{
+  "schema":"s4.02.a05.n12-ii.k05.custom-frame-fixture-addendum.v1",
+  "status":"REGISTERED_BEFORE_FIXTURE_INPUT_CORRECTION_NOT_ACCEPTED",
+  "historical_fail":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r3/focused-run-r1/outcome.json",
+  "observed":"r3 Release build passed;runtime reached the final custom callback control after the real scheduler retarget/install,signed decoded/absent IO,checked bounds,and eight allocation-refused complete queries. The custom fixture callback writes one unvalidated voxel but returns TerrainColumnRead::Loaded. EnsureChunkLoaded explicitly checks whole-column completion for Loaded,then clears partial/incomplete disk input. The fixture therefore does not supply the valid complete data needed by its preserved-data predicate.",
+  "producer_queue_owner_install_consumer_map":"Custom fixture callback -> SetCallbacks marks ingress unknown BEFORE publication -> EnsureDataColumns -> real EnsureChunkLoaded -> callback reports Loaded -> validated complete-column check -> partial input cleanup. Use a genuine codec-decoded own-column frame through ApplyTerrainSliceLoad so the custom callback's Loaded result satisfies this existing consumer contract. Default-source refusal and sticky unknown must remain unchanged.",
+  "finite_correction":"Only custom fixture input: serialize and decode an actual one-slice CCHK frame with voxel8,install it through the real validated own-column primitive,then report Loaded. Keep the same data8/source-unknown predicates and default-callback restoration refusal. No production change,no tolerance or deadline change. r4 retains all H1-H8 requirements and all prior FAIL evidence.",
+  "commands":["LOCAL_ENV.ps1 first","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","world_owned_storage_test --cooperative-terrain-handoff-source <fresh-report>"],
+  "timeout_seconds":1200,
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r4",
+  "preserved":"K05 OPEN,N12 4/8,A05 11/32;full S0-S6 and prior accepted work unchanged. Sequential root,no agents."
+}

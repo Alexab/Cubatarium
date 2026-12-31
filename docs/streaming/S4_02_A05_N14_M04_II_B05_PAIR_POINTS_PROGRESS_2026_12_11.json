@@ -1,0 +1,101 @@
+{
+  "status": "MEASURED_ORIGINAL_PAIR4_REFUSAL_POINTS_NOT_RECOVERY_ACCEPTANCE",
+  "tested_head": "fd7371f1339b1f3913aa075537229fe38224eb2a",
+  "refs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\measurement.json",
+      "sha256": "0afe0044b83d2234acc6b88d9430b51eefa3b1aea4108c2c9c259c5ecaba7efd",
+      "bytes": 8992
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\world_owned_storage_test.exe",
+      "sha256": "0891323bf0dae85954dbea63c90a3b8d13bed482ee743b9a5bbd57591aa37c2b",
+      "bytes": 16300032
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\47-0\\outcome.json",
+      "sha256": "1f7903634b3709fe45926efc27eb432f51bc6a43b96d771e1f9eb344b6a2a3a6",
+      "bytes": 1282
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\47-0\\raw.json",
+      "sha256": "ff700d42fb404cf0e92d3daf75c518ddbe468d6c59b4c818b90a29a0664ab100",
+      "bytes": 15838
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\47-0\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\47-0\\stderr.log",
+      "sha256": "24d8c5cadf83fb251813eef0bf1ed2dd90354f3dd26341c63bae4aa261ff2e4f",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\47-39\\outcome.json",
+      "sha256": "1006e4530efdc91a887a49421e21b20ce330bc03bfee1b26c15b4758a5511c11",
+      "bytes": 1287
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\47-39\\raw.json",
+      "sha256": "83c8a2aca2605b79e1bab0d4df03c580b7749741f2e94e2b7a95ad287515df22",
+      "bytes": 16185
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\47-39\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\47-39\\stderr.log",
+      "sha256": "db1bff45d74b3a2c336aaf951dba29f3c7cd72c2a456a9b238f3954d72f87e8a",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\48-0\\outcome.json",
+      "sha256": "3cb6cf7f94b80e289a1e72d5dbec8e33a41321dd7680d05bcc296d417047aed4",
+      "bytes": 1282
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\48-0\\raw.json",
+      "sha256": "e2b0dd25c6485e746d9136476c6728ce6f86c5222f340e3722a43493bb7456d0",
+      "bytes": 15837
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\48-0\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\48-0\\stderr.log",
+      "sha256": "607ead476c7c3eb0e0112e2d5ece96040c01890b24bb59e510c6b7f73938719c",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\48-39\\outcome.json",
+      "sha256": "7498ce3b411bbe09461348d98b6728496f43b7c2755400898642e014a180db8e",
+      "bytes": 1287
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\48-39\\raw.json",
+      "sha256": "875d206b632fcb9c73f7663a334ecd3b52e365e25fb75f47c6ae5f9f1b6d9463",
+      "bytes": 16185
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\48-39\\stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-points-r1\\48-39\\stderr.log",
+      "sha256": "d8762fcf2caefb6be2e4dac0d42c264d1e26414eeefbcd3b42d58a35723a0d7d",
+      "bytes": 268
+    }
+  ],
+  "remaining_original_positions": 245,
+  "original_positions_with_individual_pass_evidence": 572,
+  "B05_complete": false,
+  "full_S0_S6_scope_preserved": true,
+  "next_action": "For measured O48/O49 prefixes0 and39 both original calls returned and O49 real frame boundary returned;no bad_alloc propagated. Do not replay publication/BeginFrame. Execute bounded normal consumers from actual saved first/second owner states and verify both current publications,target successor and actual frame admission/coalescing. Register finite full159 recovery before extending diagnosis to acceptance;other prefixes may still propagate and must be observed separately."
+}

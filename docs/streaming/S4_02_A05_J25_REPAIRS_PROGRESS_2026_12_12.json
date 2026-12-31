@@ -1,0 +1,564 @@
+{
+  "status": "PASS_J25_REPAIR_DRAINS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_REPAIRS_2026_12_12.json",
+    "sha256": "52780f3c30825ac77343671c7c63f3dfab48d546335c1ed46ed434b8be1f6dbf",
+    "bytes": 3220
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-repairs-r1\\verification.json",
+    "sha256": "0e42a21d3816fee52bee282d5d9d38adcfe26841bdbcd244b9f9c5df934cc76b",
+    "bytes": 34996
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_repairs.py",
+    "sha256": "7bb59f9e0eecd9d6b42be8b16aab6546746f8c5236e55a986cd0c92034068061",
+    "bytes": 11154
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "repairs": {
+    "passes": [
+      {
+        "actual": 1448,
+        "after": 8,
+        "before": 8,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 8,
+        "frame": 0,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 8,
+        "queued": 0,
+        "refused": 1,
+        "request": 0,
+        "source": 0,
+        "upper": 4200
+      },
+      {
+        "actual": 1912,
+        "after": 4,
+        "before": 8,
+        "calls": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 8,
+        "frame": 0,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 8,
+        "queued": 4,
+        "refused": 0,
+        "request": 0,
+        "source": 0,
+        "upper": 4200
+      },
+      {
+        "actual": 2388,
+        "after": 0,
+        "before": 4,
+        "calls": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 8,
+        "frame": 0,
+        "pre": [
+          0,
+          4,
+          0,
+          0
+        ],
+        "published": 8,
+        "queued": 8,
+        "refused": 0,
+        "request": 2147483647,
+        "source": 0,
+        "upper": 4200
+      },
+      {
+        "actual": 2388,
+        "after": 0,
+        "before": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 9,
+        "frame": 0,
+        "pre": [
+          0,
+          8,
+          0,
+          0
+        ],
+        "published": 8,
+        "queued": 8,
+        "refused": 0,
+        "request": 1,
+        "source": 0,
+        "upper": 12596
+      },
+      {
+        "actual": 1448,
+        "after": 3,
+        "before": 3,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "frame": 0,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 0,
+        "refused": 0,
+        "request": 0,
+        "source": 1,
+        "upper": 1448
+      },
+      {
+        "actual": 1448,
+        "after": 3,
+        "before": 3,
+        "calls": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "count": 1,
+        "frame": 0,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 0,
+        "refused": 1,
+        "request": 1,
+        "source": 1,
+        "upper": 1780
+      },
+      {
+        "actual": 1564,
+        "after": 2,
+        "before": 3,
+        "calls": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "count": 1,
+        "frame": 0,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 1,
+        "refused": 0,
+        "request": 1,
+        "source": 1,
+        "upper": 1780
+      },
+      {
+        "actual": 1680,
+        "after": 0,
+        "before": 2,
+        "calls": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "count": 3,
+        "frame": 0,
+        "pre": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 2,
+        "refused": 0,
+        "request": 2147483647,
+        "source": 1,
+        "upper": 2468
+      },
+      {
+        "actual": 1448,
+        "after": 2,
+        "before": 2,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "frame": 1,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 0,
+        "refused": 0,
+        "request": 0,
+        "source": 2,
+        "upper": 1448
+      },
+      {
+        "actual": 1448,
+        "after": 3,
+        "before": 2,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 5,
+        "frame": 1,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 0,
+        "refused": 0,
+        "request": 1,
+        "source": 2,
+        "upper": 3156
+      },
+      {
+        "actual": 1448,
+        "after": 3,
+        "before": 3,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 6,
+        "frame": 1,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 0,
+        "refused": 1,
+        "request": 1,
+        "source": 2,
+        "upper": 3512
+      },
+      {
+        "actual": 1448,
+        "after": 3,
+        "before": 3,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 6,
+        "frame": 2,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 0,
+        "refused": 0,
+        "request": 1,
+        "source": 2,
+        "upper": 3512
+      },
+      {
+        "actual": 1448,
+        "after": 3,
+        "before": 3,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 6,
+        "frame": 3,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 0,
+        "refused": 0,
+        "request": 1,
+        "source": 2,
+        "upper": 3512
+      },
+      {
+        "actual": 1596,
+        "after": 3,
+        "before": 3,
+        "calls": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "count": 6,
+        "frame": 4,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 1,
+        "refused": 0,
+        "request": 1,
+        "source": 2,
+        "upper": 3512
+      },
+      {
+        "actual": 1744,
+        "after": 3,
+        "before": 3,
+        "calls": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "count": 7,
+        "frame": 5,
+        "pre": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "published": 3,
+        "queued": 2,
+        "refused": 0,
+        "request": 1,
+        "source": 2,
+        "upper": 3844
+      }
+    ],
+    "status": "PASS_DIRTY_REPAIRS"
+  },
+  "assumptions": [
+    "Individual drain intervals with direct section fixtures, Flat light calculation and seeded publication tickets. Charge stale discovery after refresh from current publications plus debt. Bound dependencies by pending keys and refresh by actual visit limit.",
+    "Candidate reserve refusal and first refresh readmission failure only. Full scheduler composition, streaming and real visual acceptance remain open."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-repairs-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_REPAIRS"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining scheduler walks, sync retries, streaming traversal and remaining ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer, reservation/RAA reconciliation and repair drain bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}

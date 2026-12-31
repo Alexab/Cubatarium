@@ -1,0 +1,43 @@
+{
+  "head": "5cc9b1c1459a6f9d8ae93b0107d7fe3215658170",
+  "path": "S4.02/A05/N14/M06/K04.4",
+  "scope": "Physical relight work slots including cancelled predecessor and same-ID successor. Logical list and returned totals still open.",
+  "cases": [
+    "Pre-capture input domain for actual job or prebuilt snapshot, checked additive accounting until callable destruction",
+    "Unknown input, strict overflow, final reset and no allocations",
+    "Park real job 9106 at worker start, cancel and transfer debt, overlap successor, late publication and return to zero",
+    "Existing lifecycle, retry pressure/retirement, capture, 17 affected routes, canonical provenance"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target async_relight_lifecycle_test world_owned_storage_test --parallel 8",
+    "ctest -C Release -R ^async_relight_lifecycle_test$",
+    "async_relight_lifecycle_test.exe --retry-pressure / --retry-retirement / --capture-domain",
+    "routes=[('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts": [
+    1200,
+    20,
+    1200,
+    2400
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-worker-r1",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\AsyncRelightBuilder.h",
+      "sha256": "864a5df17ec9c153700f7016dda96c6733072c88e183b94c6c42005f82b46285",
+      "bytes": 7066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\AsyncRelightBuilder.cpp",
+      "sha256": "b26f399e684ceba7da2ea1bc4fc974184753baff0742f6101d52c6eec3bb5c1c",
+      "bytes": 32677
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\AsyncRelightLifecycleTest.cpp",
+      "sha256": "88f20bcb540f5d64228fb956377830bccc0c5c1c0db1ba5b8ad0b6ffa477eecd",
+      "bytes": 68982
+    }
+  ]
+}

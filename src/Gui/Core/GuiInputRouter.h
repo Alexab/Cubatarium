@@ -9,14 +9,14 @@ namespace cutum
 
 class UGuiWidget;
 class UGuiScreenBase;
-class UGuiRenderer;
+class IUGuiRenderer;
 
 class UGuiInputRouter
 {
 public:
   void SetRoot(UGuiWidget *root);
   void SetActiveScreen(UGuiScreenBase *screen);
-  void SetRenderer(UGuiRenderer *renderer) { Renderer = renderer; }
+  void SetRenderer(IUGuiRenderer *renderer) { Renderer = renderer; }
 
   bool OnMouseDown(const GuiMouseEvent &event);
   bool OnMouseUp(const GuiMouseEvent &event);
@@ -32,17 +32,19 @@ public:
   /// Сброс фокуса/захвата (обязательно при смене экрана — виджеты
   /// уничтожаются).
   void ClearInteractionState();
+  void ClearFocusIfHidden();
   /// Только обнулить указатели (после уничтожения виджетов при shutdown).
   void ReleaseFocusWithoutNotify();
 
 private:
+  friend class UGuiContext;
   void SetKeyboardFocus(UGuiWidget *widget, bool reveal);
   void CollectFocusOrder();
   void FocusNext(bool reverse);
 
   UGuiWidget *Root{nullptr};
   UGuiScreenBase *Screen{nullptr};
-  UGuiRenderer *Renderer{nullptr};
+  IUGuiRenderer *Renderer{nullptr};
   UGuiWidget *KeyboardFocus{nullptr};
   UGuiWidget *MousePressedWidget{nullptr};
   UGuiWidget *HoveredWidget{nullptr};

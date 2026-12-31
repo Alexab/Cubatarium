@@ -1,0 +1,75 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_FLIGHTS_RESULT_2026_12_16.json",
+    "sha256": "1ed5c26692371b561265959203eb8617a063da8f7b9bb091f2e069c5bce4941a",
+    "bytes": 66282
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "f3c4e63058f67b16b3791f9069fd9d6a4c68a69612cf81374e7ffae1e9789957",
+      "bytes": 7473
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GpuRelightSnapshotDriverTest.cpp",
+      "sha256": "58a69a74ca7112a4ac72bffe0381ca6e8b8fbd8f955e9d2d17829656531b471c",
+      "bytes": 15997
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe",
+      "--gl33"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe",
+      "--gl33"
+    ]
+  ],
+  "logs": [
+    "before-build.log",
+    "before43.log",
+    "before33.log",
+    "after-build.log",
+    "after43.log",
+    "after33.log"
+  ],
+  "timeout": [
+    1800,
+    30,
+    30,
+    1800,
+    30,
+    30
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-gpu",
+  "criteria": "Actual GL4.3 and 3.3+ARB drivers. Exact all bytes vs independent Jacobi reference for 1x1x17,19x9x23,80x128x80. Mixed opaque/air/liquid, both channels and sky only. 9 trials incl first on large. Keep 15 dispatches 1 readback and 16 bytes GPU scratch per cell, state, retirement, fallback, memory checks. Timings descriptive, no V13 approval."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "iron_pickaxe",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "iron_ingot",
+      "count": 3
+    },
+    {
+      "id": "stick",
+      "count": 2
+    }
+  ],
+  "output": {
+    "id": "iron_pickaxe",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Tools",
+  "seconds": 0
+}

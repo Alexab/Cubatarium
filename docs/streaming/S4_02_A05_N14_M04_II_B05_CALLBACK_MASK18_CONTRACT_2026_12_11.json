@@ -1,0 +1,15 @@
+{
+  "status": "REGISTERED_BEFORE_REMAINING_OVERLAY_MASK_POSITIVES",
+  "cases": [14,15,16,17,18,19,22,23,24,25,26,27,30,31,32,33,34,35],
+  "mask_values": [2,4,8,16,32,63],
+  "regimes": ["legacy","authority","cutover"],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-worker <case> -1 <raw.json>",
+  "scene": "Existing qualified no-edit resident context, original signed target(-20,-3,30), profile[-64,-17]. Same actual original callback, Full binding, real relight worker and mesh consumer used by seven accepted WORKER9 positives.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30},
+  "build": "Reuse Release binary built at3157b7bc6, session51882, only after git diff verifies all source/build inputs unchanged by subsequent docs-only commits. No rebuild needed.",
+  "gates": ["Original semantic/data/same-input positives", "Actual GL query successful", "Current drawable plus exact light settlement and live binding", "Current physical input/revision matching", "Accepted target/unrelated data preserved", "No original callback replay or direct generation/readiness/publication writes"],
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-mask18-r1",
+  "failure_policy": "Stop after first unexpected exception or missing physical success, preserve exact outcome. No source changes during serial GL cases.",
+  "qualification": "Remaining eighteen mask target positives only. Does not close whole callback31/B05/source/context/cutoff/native joins or unresolved peer-edit controls.",
+  "B05_complete": false
+}

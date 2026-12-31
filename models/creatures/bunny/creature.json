@@ -11,7 +11,7 @@
     "natural_spawnable": true,
     "spawn_weight": 1.2,
     "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_max": 3,
     "spawn_biomes": [
       "plains",
       "forest",
@@ -48,9 +48,19 @@
     "jump_height": 1.0,
     "walk_speed": 2.5
   },
+  "ecology": {
+    "wariness": 6.0,
+    "group_max": 5,
+    "diet": [
+      "grass",
+      "flowers"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.5,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },
@@ -195,7 +205,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.7058823529411765,
         0.6274509803921569,
@@ -208,8 +218,14 @@
     "texture": "diffuse",
     "texture_size": [
       64,
-      32
+      64
     ],
     "animation_profile": "rabbit"
-  }
+  },
+  "drops": [
+    {
+      "id": "raw_meat",
+      "count": 1
+    }
+  ]
 }

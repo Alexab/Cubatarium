@@ -1,0 +1,65 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_COMPACT_RESULT_2026_12_16.json",
+    "sha256": "5b92d48f4581f4c947f420090d5f9d525913a2a059fa50545b670ec450b613ef",
+    "bytes": 11369
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-ops",
+  "before": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\ApplicationOperationStorageTest.cpp",
+    "sha256": "caeab28308f5a6409a05589dc7a4564a67c0b449db402405e49c932753c5da11",
+    "bytes": 84520
+  },
+  "criteria": "Preserve prior console artifacts and separate all application storage test inputs from stable report output. Run same default CTest twice. Both independent GPU allocation and application tests must pass twice with no cleanup dependency. Preserve reports. No changes to application.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "gpu_light_transport_driver_test",
+      "application_operation_storage_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(gpu_light_transport_driver|application_operation_storage)_test$",
+      "--output-on-failure",
+      "--no-tests=error",
+      "--timeout",
+      "300"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(gpu_light_transport_driver|application_operation_storage)_test$",
+      "--output-on-failure",
+      "--no-tests=error",
+      "--timeout",
+      "300"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "first.log",
+    "second.log"
+  ],
+  "timeout": [
+    1800,
+    680,
+    680
+  ]
+}

@@ -1,0 +1,476 @@
+{
+  "schema": "engine-parallel-integration-checkpoint.v1",
+  "date": "2026-11-29",
+  "status": "SCOPED_RELEASE_CHECKS_PASS_LATER_TERRAIN_GATE_OPEN",
+  "full_S0_S6_complete": false,
+  "completed_work_packages": 23,
+  "total_work_packages": 42,
+  "merge_commits": {
+    "S4.06": "cc5f4c8b5bc78857e706f6adbaf63f1566a0f0b3",
+    "S6.03": "023fe2a2ef7272bcf92e5bce0c68b9c8f9275a9e",
+    "S6.06": "360798c95219a56a3c88ea2c7e73e23f51e2861f"
+  },
+  "merge_policy": "Explicit --no-ff merge commits; WIP and historical artifacts retained.",
+  "python_integration": {
+    "passed": 111,
+    "artifact": {
+      "path": "build/desktop-msvc/parallel-integration/root-python-tests-final.log",
+      "sha256": "12e5880c60beddf38b884198880efef4c567e7e2cc2a2708b89a4b2448149fee"
+    }
+  },
+  "archived_controls_from_primary_checkout": [
+    {
+      "path": "build/desktop-msvc/parallel-integration/engine_hidden_face_depth_control.json",
+      "sha256": "ae9cb615c8651518496d67a1651982d7bb4e0afa15d6207f005985f8ed212263",
+      "result": "PASS"
+    },
+    {
+      "path": "build/desktop-msvc/parallel-integration/engine_s6_historical_light_controls.json",
+      "sha256": "8bb0522a1c9b2d86fe214c8360fa376607c4f2834bb8faa21c958a5dfad6bfcb",
+      "result": {
+        "zero_blocklight": "PASS",
+        "stale_removal": "PASS"
+      }
+    },
+    {
+      "path": "build/desktop-msvc/parallel-integration/engine_air_field_identity_control.json",
+      "sha256": "9db693865f61ec81192a7bad3ba10eb98612e230dc48657ce753c5093e950683",
+      "result": "PASS"
+    },
+    {
+      "path": "build/desktop-msvc/parallel-integration/engine_floor_light_binding_control.json",
+      "sha256": "873c80e22f6fb6d847106cd557497e51ad976c7f95ffc73794b4af6423bd61d0",
+      "result": "PASS"
+    },
+    {
+      "path": "build/desktop-msvc/parallel-integration/engine_wet_reference_pack_control.json",
+      "sha256": "98c902d36081d25148aec498ee653f18217679d9f8c5d8cca93e1f4e126c9618",
+      "result": "PASS"
+    }
+  ],
+  "portable_archive_root_fix": "fbb103ed0a7b2a078380683089df4fdd1bc9026f",
+  "native_before_fix": {
+    "stage_report": {
+      "path": "build/desktop-msvc/parallel-integration/fatal-save-stage/terrain-save-probe/report.json",
+      "sha256": "8ef2c76b9178115aee3918084a14edbb5189236657f95b5e162ee2226842fd6a"
+    },
+    "first_chance_report": {
+      "path": "build/desktop-msvc/parallel-integration/fatal-save-stack/terrain-save-probe/report.json",
+      "sha256": "e03dd17a0704c45fee7a34dad7dba549f4c589e94adeb94bb9774ac308e55690"
+    },
+    "symbolized_trace": {
+      "path": "build/desktop-msvc/parallel-integration/first-chance-symbolized.json",
+      "sha256": "5ee895eb6894d8cfca4d81178178e520766f4923aab89c506e42bd30a888097d"
+    },
+    "release_map": {
+      "path": "build/desktop-msvc/parallel-integration/stack.map",
+      "sha256": "2c214479deae086c1c08dcbd2ed7a75bf1239c39c27304162e884b7b14e5b91f"
+    },
+    "release_executable": {
+      "path": "build/desktop-msvc/parallel-integration/stack-Cubatarium.exe",
+      "sha256": "1d7c1a31f6e52b24a2ff69a435c121b62985b8f2c06ad3efe2073ff1d4c58fc7"
+    },
+    "provenance": {
+      "path": "build/desktop-msvc/parallel-integration/stack-map-provenance.json",
+      "sha256": "d6892ac776a7e68573976059cccafa5985fa56ac4f0392bb6572b282006b0203"
+    },
+    "throwing_path": "TickAsyncChunkSystems -> RefreshStreamingPressure -> AdmitUnfinishedVisualDemand -> vector::reserve -> length_error",
+    "cause": "cy1=-3; the old reserve cast cy1+1=-2 to size_t. The fixed reservation uses the nonnegative inclusive cy0..cy1 count with widened subtraction.",
+    "temporary_first_chance_recorder_removed": true
+  },
+  "source_fixes": {
+    "vertical_reservation": "aff2f7c660478739ab330c642ab88d4537b3d4d5",
+    "fixture_binding_and_ctest": "4ce781a7bcf0838199ac8e172407aea4ef99a428",
+    "flat_fixture_pipeline": "b23600d1992be308e746e7a985f28b3245863cd7"
+  },
+  "final_release": {
+    "git_sha": "b23600d1992be308e746e7a985f28b3245863cd7",
+    "source_sha256": "a2c240efda910728a791c51a1ca4f918fe044455c4a6288ad11128e8f3d9af35",
+    "exe_sha256": "72c85dfb948c343e9191faae3b49f56913aeacaef724c3cda0411a34581db9f6",
+    "provenance": {
+      "path": "build/desktop-msvc/parallel-integration/height-flat-provenance.json",
+      "sha256": "9fcae55daff5f24dd3bcf791bb3a37afdafef60d56c09b0f19786f5404f77643"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/parallel-integration/height-flat-release-build.log",
+      "sha256": "ecfd96833180166f1c905f168e79ff2240b49d4863a8ab7f0160649f73f763f5"
+    }
+  },
+  "release_regressions": {
+    "passed": 2,
+    "ctest": {
+      "path": "build/desktop-msvc/parallel-integration/height-flat-ctest.log",
+      "sha256": "fe307107354099f9f02d24910f4bbf00ff351772559a2f0191adb70272930c10"
+    },
+    "full_test_output": {
+      "path": "build/desktop-msvc/parallel-integration/height-flat-last-test.log",
+      "sha256": "0d14b447783232fbf5367c1490d4e2e438e1ed38b7542ced3930e44edbbd1cfd"
+    },
+    "height_ranges": [
+      {
+        "admitted": 1,
+        "max_y": -33,
+        "min_y": -48,
+        "queued": true,
+        "unfinished": 1
+      },
+      {
+        "admitted": 1,
+        "max_y": -1,
+        "min_y": -16,
+        "queued": true,
+        "unfinished": 1
+      },
+      {
+        "admitted": 1,
+        "max_y": 15,
+        "min_y": -16,
+        "queued": true,
+        "unfinished": 1
+      },
+      {
+        "admitted": 1,
+        "max_y": 47,
+        "min_y": 16,
+        "queued": true,
+        "unfinished": 1
+      }
+    ],
+    "initial_fixture_failures_preserved": [
+      {
+        "path": "build/desktop-msvc/parallel-integration/height-ranges-initial.log",
+        "sha256": "9b6a31b51f95b853ffc67f862f5f8f1402d9c03151c1a6fe5a5917d3c99af32b"
+      },
+      {
+        "path": "build/desktop-msvc/parallel-integration/final-height-ctest.log",
+        "sha256": "05bb006eb41e70d3bc2778def6d56a7189826d30d909fb70fe1ca1b03e5ba91e"
+      }
+    ]
+  },
+  "common_release_native": {
+    "report": {
+      "path": "build/desktop-msvc/parallel-integration/fatal-save-height-fixed/terrain-save-probe/report.json",
+      "sha256": "445ba7fbe33873b4542aa11341b6341c560825b12cd244f14bd267320a8d2998"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/parallel-integration/fatal-save-height-fixed/smoke-verdict.json",
+      "sha256": "667b7d68e1f18ea081b5edf5750fc4f466fd9034720a61e9727a9a04a82d8f53"
+    },
+    "runner_exit_code": 1,
+    "aggregate": "UNTESTED",
+    "component_status": {
+      "runtime": "PASS",
+      "startup": "PASS",
+      "observation": "PASS",
+      "route": "UNTESTED",
+      "inspection": "UNTESTED",
+      "visual": "UNTESTED",
+      "fixture_opaque_depth": "UNTESTED",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS",
+      "terrain_save_failure": "UNTESTED",
+      "save_error_ui": "UNTESTED"
+    },
+    "disk_frontiers": [
+      {
+        "accepted": true,
+        "async_io": false,
+        "changed": true,
+        "covered": false,
+        "cy": -3,
+        "downward": false,
+        "falling": false,
+        "material": false,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -3
+      },
+      {
+        "accepted": true,
+        "async_io": false,
+        "changed": true,
+        "covered": false,
+        "cy": -3,
+        "downward": false,
+        "falling": false,
+        "material": true,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -3
+      },
+      {
+        "accepted": true,
+        "async_io": true,
+        "changed": true,
+        "covered": false,
+        "cy": -3,
+        "downward": false,
+        "falling": false,
+        "material": false,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -3
+      },
+      {
+        "accepted": true,
+        "async_io": true,
+        "changed": true,
+        "covered": false,
+        "cy": -3,
+        "downward": false,
+        "falling": false,
+        "material": true,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -3
+      },
+      {
+        "accepted": true,
+        "async_io": false,
+        "changed": true,
+        "covered": true,
+        "cy": -3,
+        "downward": false,
+        "falling": false,
+        "material": false,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -3
+      },
+      {
+        "accepted": true,
+        "async_io": false,
+        "changed": true,
+        "covered": true,
+        "cy": -3,
+        "downward": false,
+        "falling": false,
+        "material": true,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -3
+      },
+      {
+        "accepted": true,
+        "async_io": false,
+        "changed": true,
+        "covered": false,
+        "cy": -3,
+        "downward": true,
+        "falling": true,
+        "material": false,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -2
+      },
+      {
+        "accepted": true,
+        "async_io": true,
+        "changed": true,
+        "covered": true,
+        "cy": -3,
+        "downward": false,
+        "falling": false,
+        "material": false,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -3
+      },
+      {
+        "accepted": true,
+        "async_io": true,
+        "changed": true,
+        "covered": true,
+        "cy": -3,
+        "downward": false,
+        "falling": false,
+        "material": true,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -3
+      },
+      {
+        "accepted": true,
+        "async_io": true,
+        "changed": true,
+        "covered": false,
+        "cy": -3,
+        "downward": true,
+        "falling": true,
+        "material": false,
+        "no_new_columns": true,
+        "save_owner": true,
+        "seed_receipts": 1,
+        "seed_retired": true,
+        "source_cy": -2
+      }
+    ],
+    "dense_seed_budget": {
+      "accepted": true,
+      "held_while_full": true,
+      "initial_drops": 0,
+      "no_new_columns": true,
+      "peak_depth": 3,
+      "queue_cap": 3,
+      "reached": 49,
+      "receivers": 49,
+      "save_owner": true,
+      "seed_frames": 115,
+      "seed_receipts": 1,
+      "seed_retired": true
+    },
+    "retry_budget": {
+      "drops": 6,
+      "ordered": true,
+      "peak_depth": 3,
+      "processed": 9,
+      "queue_empty": true
+    },
+    "local_section_reader": {
+      "pending_light": true,
+      "physical": false,
+      "stage": "PendingLight"
+    },
+    "later_failure": "actual complete publications promote through real cache callback",
+    "later_publication_steps": [
+      {
+        "callbacks": 1,
+        "complete": false,
+        "draw_permission": true,
+        "light_current": true,
+        "phase": "lower_only",
+        "presentation_publication_debt": 1,
+        "promotions": 0,
+        "sections": [
+          {
+            "capture": false,
+            "cy": -3,
+            "dirty": false,
+            "drawable": true,
+            "extract": false,
+            "gpu_pending": false,
+            "inflight": false,
+            "inputs_current": true,
+            "mesh_revision": 1,
+            "no_surface": false,
+            "publication_current": true,
+            "publications": 1,
+            "published_draw": true,
+            "published_geometry": 1,
+            "published_light": 2,
+            "satisfying": true
+          },
+          {
+            "capture": false,
+            "cy": -2,
+            "dirty": false,
+            "drawable": false,
+            "extract": false,
+            "gpu_pending": false,
+            "inflight": false,
+            "inputs_current": false,
+            "mesh_revision": 0,
+            "no_surface": false,
+            "publication_current": false,
+            "publications": 0,
+            "published_draw": false,
+            "published_geometry": 0,
+            "published_light": 0,
+            "satisfying": false
+          }
+        ],
+        "terrain_complete": true
+      },
+      {
+        "callbacks": 2,
+        "complete": true,
+        "draw_permission": true,
+        "light_current": true,
+        "phase": "both_published",
+        "presentation_publication_debt": 0,
+        "promotions": 0,
+        "sections": [
+          {
+            "capture": false,
+            "cy": -3,
+            "dirty": false,
+            "drawable": true,
+            "extract": false,
+            "gpu_pending": false,
+            "inflight": false,
+            "inputs_current": true,
+            "mesh_revision": 1,
+            "no_surface": false,
+            "publication_current": true,
+            "publications": 1,
+            "published_draw": true,
+            "published_geometry": 1,
+            "published_light": 2,
+            "satisfying": true
+          },
+          {
+            "capture": false,
+            "cy": -2,
+            "dirty": false,
+            "drawable": true,
+            "extract": false,
+            "gpu_pending": false,
+            "inflight": false,
+            "inputs_current": true,
+            "mesh_revision": 1,
+            "no_surface": false,
+            "publication_current": true,
+            "publications": 1,
+            "published_draw": true,
+            "published_geometry": 1,
+            "published_light": 1,
+            "satisfying": true
+          }
+        ],
+        "terrain_complete": true
+      }
+    ],
+    "normal_shutdown": {
+      "path": "build/desktop-msvc/parallel-integration/fatal-save-height-fixed/desktop-normal-shutdown.json",
+      "sha256": "205cf10ed2ca6dc70f9c32fbe2802ce70fae331215985ec016fd22dd506e1ed8"
+    },
+    "save_error_ui": {
+      "path": "build/desktop-msvc/parallel-integration/fatal-save-height-fixed/terrain-save-probe/save-error-ui/report.json",
+      "sha256": "1efb743772abede98222f9b8e2dc7770d7ca4be1fa93e8c72ca4cdf0ea5da78d"
+    },
+    "save_error_ui_status": "PASS",
+    "fatal_autosave": {
+      "committed_predecessor_retained": true,
+      "dirty_edit_retained": true,
+      "fault_count": 1
+    },
+    "scope": "Raw fatal-autosave UI and named disk-arrival lifecycle only. Aggregate remains UNTESTED; the later S4.01 callback gate is FAIL. No full persistence, visual or performance acceptance."
+  },
+  "remaining": {
+    "S4.02": "Continue the existing E11/C06 and E12 owner/process composition. Named mesh-drain preparation proof remains scoped. Original native/performance/memory and backend matrix remains open.",
+    "S4.01_later_native_gate": "Both sections are current and drawable, callbacks=2, complete=true after return, promotions=0. Inspect synchronous delivery ownership during the callback and preserve the complete-column and refusal/retry gates.",
+    "S4.06": "Silent transient retry including timer entry, fatal menu recovery, and full transactional world relocation remain required.",
+    "S6.03": "Exactly two post-merge native series on matching common source: hidden-face baseline/omission/restored with outer timeout240; blocklight baseline/zero/restored with fly360. Four accepted offline controls need no new native run.",
+    "S6.06": "Matched approved baseline and current machine/world/route/cache/diagnostics measurements under the merged comparator contract. Existing samples are observations.",
+    "full_scope": "S4.03..06, S5, S6 and final stage reconciliation remain open; known ecology fixture mismatch retained. No audit restart, reduced criteria or arbitrary cap."
+  }
+}

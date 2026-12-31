@@ -1,0 +1,234 @@
+{
+  "schema": "s5.04.modern-item-current-field-native.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_CURRENT_FIELD_FRAME_PASS_HISTORICAL_PENDING_NOT_REPRODUCED",
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "source": {
+    "canonical_release": {
+      "path": "build/desktop-msvc/s4-packed-host-phase-join/desktop-release-provenance.json",
+      "bytes": 312010,
+      "sha256": "18bcb8ec3aaee73a6f9b0578b4c815f1a1605a37c214ab2c007dd85a4fa067eb"
+    },
+    "retained_exe": {
+      "path": "build/desktop-msvc/s4-packed-host-phase-join/verified-Cubatarium.exe",
+      "bytes": 20127744,
+      "sha256": "d8d46864ba8849510cd046473654c9e48c438e7e00cefaeafec7fb36996cb21f"
+    },
+    "reconstruction": {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/source-scope-7a6bba0-r2/reconstruction.json",
+      "bytes": 4428,
+      "sha256": "c00b91cf6cc3bdce4a95d5cff6d68966d4778e67a9d073181dc806e06e0c2701"
+    },
+    "exact_recipe": {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/source-scope-7a6bba0-r2/replay-recipe.json",
+      "bytes": 2877,
+      "sha256": "7ddd628b0e78e7addb19e402d2b4d38814f633286e0f0f054fa8c7b5942ac2e5"
+    },
+    "actual_command": {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/command.json",
+      "bytes": 1939,
+      "sha256": "5b6d39cc9df7a69dc91f7e3a03c31ba67a2539144bc18dd748b86b6935b5fada"
+    },
+    "input_note": "Exact archived world, route, saved item UID and three model assets. Prepared config bytes match before the existing audio muting wrapper; normal shutdown is added after the route. Runtime body IDs are reassigned at deserialize, with the persistent item UID joining the body."
+  },
+  "observer_reference": {
+    "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/modern-observer-reference.json",
+    "bytes": 2002,
+    "sha256": "e975076637493b2cba0bdec8a8735121c6a285e0d31a10c273799c38c60fce93"
+  },
+  "observed_status": "CURRENT_ONLY",
+  "current_frame": {
+    "current": {
+      "phase": "current",
+      "body_id": 7,
+      "saved_body_id": 18,
+      "item_instance": 117625122491269154,
+      "world_epoch": 4,
+      "streaming_frame_epoch": 1418,
+      "rendered_frame_sequence": 28699,
+      "capture_id": 33,
+      "own_sample": {
+        "cell": [
+          -326,
+          -60,
+          51
+        ],
+        "field_incarnation": 11918,
+        "field_revision": 1,
+        "packed": 15,
+        "physical": true,
+        "ready": true,
+        "rounded_cell_solid": false,
+        "state": 2
+      },
+      "presentation_source": "current_own_sample",
+      "expected_gain": 0.9547416216656357,
+      "expected_fog": 0.5539211435413846,
+      "shader_gains": [
+        0.9547416567802429,
+        0.9547416567802429,
+        0.9547416567802429
+      ],
+      "issued_primitives": 3,
+      "artifact_sha256": {
+        "modern_item_current.png": "e012f718cbad1feab68472bf3cc6dad4084efa75c322b0dbffce0f7ef139ca05",
+        "modern_item_current.png.item.json": "345e8fa83ffa81ca97afc43a9ac4d8c6189f1dcc859de89938cafe11e2a2f425",
+        "modern_item_current.png.json": "f33ebb8542c0cd0878800582f358d8631cde8f155b5525ee2f1f6e2c0f8cc291"
+      }
+    }
+  },
+  "target_trace": {
+    "receipt": {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/target-field-trace-summary.json",
+      "bytes": 56721,
+      "sha256": "915059502b4002df98110de7ad944ad31401ad6d2b21b718ab36cc7d5b99c878"
+    },
+    "draw_rows": 184,
+    "issued_primitives": 552,
+    "pending_rows": 0,
+    "stream_frames": [
+      1418,
+      1795
+    ]
+  },
+  "verification": {
+    "unit_tests": {
+      "passed": 9,
+      "total": 9,
+      "log": {
+        "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/modern-observer-unit-tests.log",
+        "bytes": 1826,
+        "sha256": "457ec0c48ca39b219e5e819cb3a385f4650233734fcdeee1e0ec4375fd5429da"
+      }
+    },
+    "actual_copy_negatives": {
+      "passed": 10,
+      "total": 10,
+      "receipt": {
+        "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/modern-observer-actual-controls/controls-summary.json",
+        "bytes": 6031,
+        "sha256": "8e9fe695afdc8e0f075ed1758874b9cfbfe7ce691568ce793d062af0eedfd337"
+      },
+      "pristine_restored": true
+    },
+    "scope": "Physical own-cell state and actual material bindings, independent light/fog calculation and same-window-frame GL_BACK PNG identity. Full-frame identity does not establish item-triangle raster RGB, visibility, pose or depth."
+  },
+  "native_execution": {
+    "app_exit": 0,
+    "wrapper_exit": 1,
+    "diagnostic_bot": {
+      "enabled": true,
+      "startup_observation": false,
+      "state": "complete",
+      "waypoints_visited": 2,
+      "plan_attempts": 0,
+      "plan_expansions": 0,
+      "inspection_capture_requested_n": 30,
+      "inspection_capture_queued_n": 30,
+      "reason": ""
+    },
+    "strict_no_relocation": true,
+    "relocations_after_start": 0,
+    "chunks_traveled": 22,
+    "outside_initial_resident_samples": 973,
+    "ingame_frames": 1796,
+    "wall_elapsed_sec": 347.782,
+    "normal_shutdown_status": "PASS",
+    "normal_shutdown": {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/desktop-normal-shutdown.json",
+      "bytes": 1617898,
+      "sha256": "8864c1622815be80bba7e6fcaed0cb320214d4b24b97970cdbe5f13cb479ddd9"
+    },
+    "flight_report": {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/flight_sim_report.json",
+      "bytes": 2244,
+      "sha256": "b93e43b12dfdbb1bcd421038c4ceaa1f34e4488b8a28076dbec21b2dcd92cc1a"
+    }
+  },
+  "raw_analysis": {
+    "pass": false,
+    "manifest_acceptance": {
+      "manifest_acceptance_pass": false,
+      "manifest_acceptance_fails": [
+        "manifest_missing:scenario"
+      ],
+      "manifest_untested_fields": [
+        "light_distance_settings"
+      ]
+    },
+    "gates": {
+      "visual_holes_sample_coverage_ge_0_95": true,
+      "visual_holes_rate_le_0_10": true,
+      "dirty_med_le_400": false,
+      "dirty_not_plateau_gt800_10s": true,
+      "pending_light_focus_med_le_15": true,
+      "stream_pressure_red_rate_le_0_30": false,
+      "mesh_async_not_stuck_10s": true,
+      "wall_ms_med_le_25": false,
+      "chunks_traveled_ge_3": true,
+      "post_load_ring_not_ready_eq_0": false,
+      "spawn_soft_defer_progress": false,
+      "mesh_async_floor_when_dirty": false,
+      "stop_dark_face_near_lt_100": true,
+      "miss_stuck_max_run_sec_le_4": false,
+      "miss_end_eq_0": false,
+      "miss_end_stop_eq_0": false,
+      "post_stop_focus_miss_zero": false,
+      "post_stop_miss_low_cy_zero": false,
+      "post_stop_underfeet_ok_miss_zero": false,
+      "tail_focus_miss_zero": false,
+      "tail_miss_low_cy_zero": false,
+      "tail_underfeet_ok_miss_zero": false,
+      "opaque_idle_churn_max_le_120": false,
+      "emerge_spike_frac_le_0_05": false,
+      "chunk_not_ready_med_le_4": false,
+      "cruise_schedule_ok_med_ge_2": false,
+      "mesh_schedule_retry_after_capture_gt_0": false,
+      "witness_latch_diet_share_ge_0_70": false,
+      "wall_ms_fly_le_120": false,
+      "effective_holes_blink_rate_le_0_05": true,
+      "stream_ms_le_90": true,
+      "prep_untagged_gap_le_35": true,
+      "policy_headers_have_budget": false,
+      "nh_no_miss_rate_le_025": true,
+      "wall_ms_fly_le_33": false,
+      "wall_ms_fly_le_16_6": false,
+      "attribution_refresh_self_ratio_le_0_10": true,
+      "attribution_scene_self_ratio_le_0_10": true,
+      "scene_ms_le_5": false,
+      "stream_phase_ms_le_5": false
+    },
+    "stop_gates": {
+      "post_stop_pending_med_le_15": true,
+      "post_stop_black_sticky_zero": true,
+      "post_stop_visible_black_no_ticket_zero": true,
+      "post_stop_visible_black_stalled_zero": true,
+      "post_stop_missing_zero": true,
+      "post_stop_visual_holes_zero": true,
+      "post_stop_effective_holes_zero": true,
+      "post_stop_pending_falling": true,
+      "post_stop_relight_active": true,
+      "post_stop_pending_not_plateau_8s": true,
+      "post_stop_healthy_fps_not_unfinished": true,
+      "post_stop_not_ready_falling": true,
+      "post_stop_focus_dirty_falling": true
+    },
+    "receipt": {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/legacy-gates.json",
+      "bytes": 41060,
+      "sha256": "2a0ccc08c0f7cf2b76f929af7a12f8acf95bc39ad41f087f4603c81dd0fd2d1e"
+    },
+    "disposition": "Preserved FAIL results; the current item observation does not replace streaming/performance acceptance. No causal attribution or matched-baseline performance conclusion is made."
+  },
+  "preservation": {
+    "path": "build/desktop-msvc/s4-packed-host-phase-join/runtime-preservation.json",
+    "bytes": 661,
+    "sha256": "39150d6928e9768a0f2a5b6f6b717b11ae821150dc7b15c82cee378cc734be09"
+  },
+  "remaining": [
+    "Original nine historical pending frames and causal recovery proof.",
+    "Modern raster RGB, occlusion, pose/depth, remaining item/carrier/tool/creature/wet/transparency endpoints.",
+    "All original native/performance/memory/backend and final frozen S6 matrices."
+  ]
+}

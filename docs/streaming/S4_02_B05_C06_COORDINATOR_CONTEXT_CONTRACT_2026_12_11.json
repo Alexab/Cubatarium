@@ -1,0 +1,12 @@
+{
+  "status":"REGISTERED_BEFORE_COORDINATOR_CONTEXT_FIXTURE",
+  "command":"world_owned_storage_test.exe --column-coordinator-source-contexts <raw.json>",
+  "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "cases":["actual installed Hold callback E01 immutable owner/input/world source and8 passive reads", "23 snapshot context forgeries rejected with actual source/data unchanged", "real frame advance and voxel input mutation invalidate old source", "real foreign/missing producer passed to store remains semantic unknown,8 passive reads each", "12 actual factory guard states with8 nonallocating invocations each", "actual destruction expires source,8 expired queries and same-address replacement reject old source"],
+  "factory_states":["unbound policy","foreign invoking owner","foreign birth world","foreign manager","missing frame","exhausted frame","missing clock","exhausted clock","zero revision","exhausted revision","overflow","non-coordinator kind"],
+  "gates":["all cases PASS", "passive requests0 and strong counts unchanged", "original target/unrelated voxels retained", "no extra production fields or factory mutation", "direct factory guard tests do not substitute actual E02-E09 callback executions"],
+  "limits":{"build_seconds":600,"process_seconds":60},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-c06-coordinator-context-r1",
+  "reuse":"D5 pricing and common/Flow contexts reference current STL202609 receipts; genuine E01 omission/restoration references its immutable receipt. Full C06 join and C08 still require independent reader.",
+  "B05_complete":false
+}

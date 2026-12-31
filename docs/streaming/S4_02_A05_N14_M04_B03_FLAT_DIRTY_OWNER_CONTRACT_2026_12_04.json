@@ -1,0 +1,31 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.flat-dirty-owner-contract.v1",
+  "status": "REGISTERED_AFTER_REPEATED_ACTUAL_STARTUP_FAILURE_BEFORE_DIAGNOSTIC_CODE",
+  "baseline_head": "466276fa2a6f041eb0035e412c2485e31115930b",
+  "evidence": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-dependency-retirement-native-execution-r1/independent-verification-partial.json",
+  "observed": "The bounded current-dependency fix passes3 actual cases,12 original allocation cutoffs and9 current Release routes. Two untraced native Flat launches still fail before first paint. Both end with section(-2,4,1):provisional1,greedy drawable0,published section draw1,desired geometry newer than publication,and no executable owner. Real unowned-debt recovery repeatedly reports Dirty owner_after1. A separate existing CUBA_TRACE_CHUNK diagnostic passes all6 native components and publishes the selected section;this is diagnostic evidence,not stable-startup qualification. Original failures remain FAIL.",
+  "producer_queue_owner_install_consumer": {
+    "producer": "Real required-ring and geometry-debt recovery admits the exact resident section;the original dependency admission failure is absent after the current fix.",
+    "queue": "Dirty owner exists at recovery admission but disappears before later required-presentation sampling;no CPU/GPU/capture/RAA owner remains.",
+    "owner": "Check actual retirement first. DropRemeshDirtyBeyondRadius defaults remesh_only=false;both preparation and post-apply debt policies can call it with keep_h1/keep_cy2. This is a hypothesis,not an observed cause.",
+    "install": "The ordinary CPU path can publish a zero-greedy-quad section with cross instances. A provisional predecessor cannot certify current required-ring inputs.",
+    "consumer": "The configured81-column/1944-section first-paint ring needs a real current publication or its original valid no-surface proof;no relaxation of the220-second process timeout."
+  },
+  "cases": ["One original focus/CPU-Flat native launch with CUBA_TRACE_DIRTY_OWNER=-2,4,1 and CUBA_TRACE_CHUNK unset."],
+  "diagnostic": "Add only low-volume opt-in visit/drop observations to actual DropRemeshDirtyBeyondRadius decisions for the selected coordinate. Log actual queue class,keep shell,remesh_only,provisional/draw/revisions and decision. Do not query or warm geometry/light proof caches. No new object fields,queue/admission/residency/clock behavior or allocator hook.",
+  "gates": [
+    "Clean frozen source/head,current canonical Release executable and exact build provenance.",
+    "Same accepted75-file source world,seed,fixture,RD4 and explicit CPU selector;exact config/source restoration.",
+    "Record original native verdict even if the diagnostic does not reproduce the failure.",
+    "Use actual visit/drop events to prove or reject this retirement path before a behavior fix. No event is not proof of correct ownership.",
+    "Any subsequent behavior fix first needs a real failing regression of the implicated producer/queue/owner transition,then identical retry/current successor and affected checks."
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "python -B tools/release_build_with_provenance.py;wrapped exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+    "python -B tools/engine_smoke_run.py --world EngineSmoke_N12Qualification_20261204_r1 --startup-only --normal-shutdown --probe-generation-shutdown --probe-column-record-writers --column-record-writer-case focus --force-cpu-backends --fixture-scene open-sky-plane --minimum-chunks16 --render-distance4 --fly-seconds300 --idle-seconds5 --stop-seconds20 --process-timeout220"
+  ],
+  "timeouts_seconds": {"canonical_build": 2400, "native_wrapper": 1200, "native_process": 220},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-flat-dirty-owner-diagnostic-r1",
+  "scope": "Necessary startup dependency only. G03/G04/C03/C04/B03 remain OPEN;B03 1/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all S0-S6 retained. No audit restart,W81/OS scan,new tolerance or agents. Release/build/GL/native serial."
+}

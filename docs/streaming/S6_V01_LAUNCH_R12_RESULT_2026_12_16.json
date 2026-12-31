@@ -1,0 +1,437 @@
+{
+  "status": "PASS_DESKTOP_COMMANDS_AND_SIMULATED_HANDOFF_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R12_2026_12_16.json",
+    "sha256": "dbbebe19b258b40a18074bc4df42e0de76e06206bd7e71157da95f86daeaa719",
+    "bytes": 1583
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\test_engine_source_chain.py",
+      "sha256": "64bb0dafb76577efe897716bb6422dc0359605b349c1fec8ca7966e57fa7fcb4",
+      "bytes": 4275
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_chain.py",
+      "sha256": "efc024b96ea39bcd2c16c55ffa5db874135f18e8fb888a2c10aa4a0a42365842",
+      "bytes": 5781
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "sha256": "1215182d4c27c6615632255f6835eaf36f081176b8d34480e3f65cba223fa00f",
+      "bytes": 96221
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r12\\test0.log",
+      "sha256": "74dacf629e604e9a493349e4bed323be8d9454308dc9df727b059dd087d59673",
+      "bytes": 432
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r12\\test1.log",
+      "sha256": "597debd43aa72464695319178a2bc7ba47c2c29c58106ba3ee670bedfe864f49",
+      "bytes": 6170
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r12\\test2.log",
+      "sha256": "d3ce39ea71907ca4fe644f9d48102aaf5b8329b80f885935ed35401380188d73",
+      "bytes": 1606
+    }
+  ],
+  "commands": [
+    {
+      "profile": "desktop-gpu-full-mdi",
+      "total_seconds": null,
+      "stage": "source-edit-return",
+      "actions": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "stone",
+            "replacement": "glowstone"
+          }
+        ]
+      },
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "$admitted_cave",
+        "--artifacts",
+        "source-edit-return",
+        "--world-actions",
+        "source-edit-return.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--round-trip",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ]
+    },
+    {
+      "profile": "desktop-gpu-full-mdi",
+      "total_seconds": null,
+      "stage": "source-edit-cold-reload",
+      "actions": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "glowstone"
+          }
+        ]
+      },
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "$source-edit-return.fixture_world",
+        "--artifacts",
+        "source-edit-cold-reload",
+        "--world-actions",
+        "source-edit-cold-reload.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--startup-only",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ]
+    },
+    {
+      "profile": "desktop-gpu-full-mdi",
+      "total_seconds": null,
+      "stage": "source-removal-return",
+      "actions": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "glowstone",
+            "replacement": "air"
+          }
+        ]
+      },
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "$source-edit-cold-reload.fixture_world",
+        "--artifacts",
+        "source-removal-return",
+        "--world-actions",
+        "source-removal-return.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--round-trip",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ]
+    },
+    {
+      "profile": "desktop-gpu-full-mdi",
+      "total_seconds": null,
+      "stage": "source-removal-cold-reload",
+      "actions": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "air"
+          }
+        ]
+      },
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "$source-removal-return.fixture_world",
+        "--artifacts",
+        "source-removal-cold-reload",
+        "--world-actions",
+        "source-removal-cold-reload.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--startup-only",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25"
+      ]
+    },
+    {
+      "profile": "desktop-cpu-full-direct",
+      "total_seconds": 900,
+      "stage": "source-edit-return",
+      "actions": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "stone",
+            "replacement": "glowstone"
+          }
+        ]
+      },
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "$admitted_cave",
+        "--artifacts",
+        "source-edit-return",
+        "--world-actions",
+        "source-edit-return.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--round-trip",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25",
+        "--force-cpu-backends"
+      ]
+    },
+    {
+      "profile": "desktop-cpu-full-direct",
+      "total_seconds": 900,
+      "stage": "source-edit-cold-reload",
+      "actions": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "glowstone"
+          }
+        ]
+      },
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "$source-edit-return.fixture_world",
+        "--artifacts",
+        "source-edit-cold-reload",
+        "--world-actions",
+        "source-edit-cold-reload.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--startup-only",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25",
+        "--force-cpu-backends"
+      ]
+    },
+    {
+      "profile": "desktop-cpu-full-direct",
+      "total_seconds": 900,
+      "stage": "source-removal-return",
+      "actions": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "glowstone",
+            "replacement": "air"
+          }
+        ]
+      },
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "$source-edit-cold-reload.fixture_world",
+        "--artifacts",
+        "source-removal-return",
+        "--world-actions",
+        "source-removal-return.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--round-trip",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25",
+        "--force-cpu-backends"
+      ]
+    },
+    {
+      "profile": "desktop-cpu-full-direct",
+      "total_seconds": 900,
+      "stage": "source-removal-cold-reload",
+      "actions": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "air"
+          }
+        ]
+      },
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "$source-removal-return.fixture_world",
+        "--artifacts",
+        "source-removal-cold-reload",
+        "--world-actions",
+        "source-removal-cold-reload.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--startup-only",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25",
+        "--force-cpu-backends"
+      ]
+    }
+  ],
+  "scope": "Parser and simulated transfers only. Desktop actions require admitted cave snapshot. CPU 900s total deadline applies dynamically. No native run, backend or image proof. GLES still open."
+}

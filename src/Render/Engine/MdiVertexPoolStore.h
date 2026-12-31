@@ -2,6 +2,8 @@
 
 #include "Render/Camera/Frustum.h"
 #include "Render/Engine/CpuStagingGpuStore.h"
+#include "Render/Engine/GpuCompactCuller.h"
+#include "Render/Engine/MdiCullDiagnostics.h"
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <vector>
@@ -15,11 +17,17 @@ namespace cutum
 class UMdiVertexPoolStore final : public UCpuStagingGpuStore
 {
 public:
+  explicit UMdiVertexPoolStore(bool allow_base_instance = true)
+      : AllowBaseInstance(allow_base_instance)
+  {
+  }
   ~UMdiVertexPoolStore() override;
 
   const char *BackendName() const override { return "mdi_vertex_pool"; }
 
   bool SupportsMultiDrawIndirect() const override { return true; }
+  bool SupportsDrawLightRows() const override;
+  void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
 
   uint64_t LastSubmitDrawCmds() const override { return LastDrawCmds; }
 
@@ -45,7 +53,7 @@ public:
                        uint64_t sort_revision,
                        bool consume_dirty = true) override;
 
-  /// CPU frustum → drawInstanceCount (fallback).
+  /// CPU frustum -> drawInstanceCount (fallback).
   void ApplyFrustumInstanceCull(GreedyGpuPassCache &cache,
                                 const Frustum &frustum,
                                 const glm::vec3 &camera_pos,
@@ -53,8 +61,6 @@ public:
                                 bool horizontal_distance = false);
 
   /// P2: GPU compact writes instanceCount into 1:1 IndirectCmdsBuffer.
-  /// probe_period / force_probe: Phase 5.7R7 fail-open AABB diet (period 6
-  /// on healthy cruise; force under underfeet / VB edge).
   bool ApplyGpuCompactCull(GreedyGpuPassCache &cache, const Frustum &frustum,
                            const glm::vec3 &camera_pos,
                            float max_cull_distance,
@@ -69,119 +75,93 @@ public:
   void FlipBucketOwnership(MeshGpuBucketHandle handle) override;
 
   uint64_t GetMappedUploadFrames() const { return MappedUploadFrames; }
-  uint64_t LastCullOpaqueTotal() const { return LastCullOpaqueTotal_; }
-  uint64_t LastCullOpaqueOn() const { return LastCullOpaqueOn_; }
-  uint64_t LastCpuAabbWouldOn() const { return LastCpuAabbWouldOn_; }
-  /// CPU wall around compact GL command submission (not GPU execution time).
-  double LastCullSubmitCpuMs() const { return LastCullSubmitCpuMs_; }
-  double LastCullTotalMs() const { return LastCullTotalMs_; }
-  double LastCullAabbProbeCpuMs() const { return LastCullAabbProbeCpuMs_; }
-  double LastCullFallbackCpuMs() const { return LastCullFallbackCpuMs_; }
-  double LastCullSetupCpuMs() const { return LastCullSetupCpuMs_; }
-  double LastCullQueryPollCpuMs() const { return LastCullQueryPollCpuMs_; }
-  double LastCullPostSubmitCpuMs() const { return LastCullPostSubmitCpuMs_; }
-  double LastCullStatsPollCpuMs() const { return LastCullStatsPollCpuMs_; }
+  uint64_t LastCullOpaqueTotal() const
+  {
+    return CullDiagnostics_.LastCullOpaqueTotal;
+  }
+  uint64_t LastCullOpaqueOn() const
+  {
+    return CullDiagnostics_.LastCullOpaqueOn;
+  }
+  uint64_t LastCpuAabbWouldOn() const
+  {
+    return CullDiagnostics_.LastCpuAabbWouldOn;
+  }
+  double LastCullSubmitCpuMs() const
+  {
+    return CullDiagnostics_.LastCullSubmitCpuMs;
+  }
+  double LastCullTotalMs() const { return CullDiagnostics_.LastCullTotalMs; }
+  double LastCullAabbProbeCpuMs() const
+  {
+    return CullDiagnostics_.LastCullAabbProbeCpuMs;
+  }
+  double LastCullFallbackCpuMs() const
+  {
+    return CullDiagnostics_.LastCullFallbackCpuMs;
+  }
+  double LastCullSetupCpuMs() const
+  {
+    return CullDiagnostics_.LastCullSetupCpuMs;
+  }
+  double LastCullQueryPollCpuMs() const
+  {
+    return CullDiagnostics_.LastCullQueryPollCpuMs;
+  }
+  double LastCullPostSubmitCpuMs() const
+  {
+    return CullDiagnostics_.LastCullPostSubmitCpuMs;
+  }
+  double LastCullStatsPollCpuMs() const
+  {
+    return CullDiagnostics_.LastCullStatsPollCpuMs;
+  }
   double LastCullStatsFencePollCpuMs() const
   {
-    return LastCullStatsFencePollCpuMs_;
+    return CullDiagnostics_.LastCullStatsFencePollCpuMs;
   }
   double LastCullStatsBufferReadCpuMs() const
   {
-    return LastCullStatsBufferReadCpuMs_;
+    return CullDiagnostics_.LastCullStatsBufferReadCpuMs;
   }
-  double LastCullStatsArmCpuMs() const { return LastCullStatsArmCpuMs_; }
-  double LastCullBatchStateCpuMs() const { return LastCullBatchStateCpuMs_; }
+  double LastCullStatsArmCpuMs() const
+  {
+    return CullDiagnostics_.LastCullStatsArmCpuMs;
+  }
+  double LastCullBatchStateCpuMs() const
+  {
+    return CullDiagnostics_.LastCullBatchStateCpuMs;
+  }
   double LastCullPostSubmitOtherCpuMs() const
   {
-    return LastCullPostSubmitOtherCpuMs_;
+    return CullDiagnostics_.LastCullPostSubmitOtherCpuMs;
   }
-  /// Delayed GPU timestamp when queries available; else unavailable (<0).
-  double LastCullGpuExecMs() const;
-  bool CullGpuTimingAvailable() const { return CullGpuTimingAvailable_; }
+  double LastCullGpuExecMs() const
+  {
+    return CullDiagnostics_.LastCullGpuExecMs();
+  }
+  bool CullGpuTimingAvailable() const
+  {
+    return CullDiagnostics_.CullGpuTimingAvailable();
+  }
 
-  /// Opt in to repeated exact GPU CullStats samples. The fence uses a zero-time
-  /// poll, but the later staging-buffer read can still stall the CPU; keep this
-  /// disabled on the normal render path and use RequestCullStatsReadbackOnce()
-  /// for explicit diagnostics.
   void SetCullStatsReadbackEnabled(bool enabled)
   {
-    CullStatsReadbackEnabled_ = enabled;
+    CullDiagnostics_.SetCullStatsReadbackEnabled(enabled);
   }
 
 private:
-  bool EnsureCullProgram();
+  friend struct MdiVertexPoolStoreDriverTestAccess;
   void RebuildIndirectCmdTable(GreedyGpuPassCache &cache);
 
+  bool AllowBaseInstance{true};
   GLuint IndirectBuffer{0};
   size_t IndirectCapacityBytes{0};
   uint64_t LastDrawCmds{0};
   uint64_t MappedUploadFrames{0};
-  uint64_t LastCullOpaqueTotal_{0};
-  uint64_t LastCullOpaqueOn_{0};
-  uint64_t LastCpuAabbWouldOn_{0};
-  double LastCullSubmitCpuMs_{0.0};
-  double LastCullTotalMs_{0.0};
-  double LastCullAabbProbeCpuMs_{0.0};
-  double LastCullFallbackCpuMs_{0.0};
-  double LastCullSetupCpuMs_{0.0};
-  double LastCullQueryPollCpuMs_{0.0};
-  double LastCullPostSubmitCpuMs_{0.0};
-  double LastCullStatsPollCpuMs_{0.0};
-  double LastCullStatsFencePollCpuMs_{0.0};
-  double LastCullStatsBufferReadCpuMs_{0.0};
-  double LastCullStatsArmCpuMs_{0.0};
-  double LastCullBatchStateCpuMs_{0.0};
-  double LastCullPostSubmitOtherCpuMs_{0.0};
-  bool CullGpuTimingAvailable_{false};
 
-  struct GpuTimestampQueryRing
-  {
-    static constexpr int kSlots = 8;
-    GLuint Queries[kSlots]{};
-    int WriteIdx{0};
-    uint64_t FrameIds[kSlots]{};
-    bool Pending[kSlots]{};
-    GreedyGpuPassId PassIds[kSlots]{};
-    uint64_t NextSubmission{1};
-    bool Initialized{false};
-  };
-  GpuTimestampQueryRing CullGpuTimeRing_{};
-  double LastCullGpuExecMs_{-1.0};
-  double ReadyCullGpuMs_[4]{-1.0, -1.0, -1.0, -1.0};
-  uint64_t ReadyCullGpuSequence_[4]{};
-
-  void InitCullGpuTimingIfNeeded();
-  void BeginCullGpuTimestamp();
-  void EndCullGpuTimestamp(uint64_t frame_id);
-  void PollCullGpuTimestampRing();
-
-  GLuint CullProgram{0};
-  GLuint CullFrustumUbo{0};
-  GLuint CullStatsSsbo{0};
-  bool CullInitAttempted{false};
-  bool CullProgramIsSphere{false};
-  bool CullStatsReadbackEnabled_{false};
-  bool StagedCullStatsValid_{false};
-  uint64_t StagedCullStatsVisible_{0};
-
-  /// Q8: delayed CullStats samples — copy SSBO→staging + fence; poll timeout=0.
-  struct CullStatsAsyncRing
-  {
-    static constexpr int kSlots = 4;
-    GLuint Staging[kSlots]{};
-    void *Fence[kSlots]{};
-    bool Pending[kSlots]{};
-    uint64_t FrameIds[kSlots]{};
-    GreedyGpuPassId PassIds[kSlots]{};
-    int WriteIdx{0};
-    bool Initialized{false};
-  };
-  CullStatsAsyncRing CullStatsAsync_{};
-
-  void EnsureCullStatsAsyncRing();
-  void DestroyCullStatsAsyncRing();
-  void PollCullStatsAsyncRing();
-  void ArmCullStatsAsyncSample(GreedyGpuPassId pass_id);
+  UMdiCullDiagnostics CullDiagnostics_{};
+  UGpuCompactCuller Culler_{};
 
   std::vector<uint8_t> StagingScratch;
   MeshGpuBucketHandle MappedHandle{};
@@ -189,12 +169,5 @@ private:
   size_t MappedVboCapacity{0};
   void *MappedPtr{nullptr};
 };
-
-/// Period consume of completed CullStats readbacks (async or legacy).
-uint64_t ConsumeGpuCullStatsReadbackCount();
-/// Q8: blocking SubData / ClientWaitSync count (should stay ~0 on HUD path).
-uint64_t ConsumeCullStatsSyncReadN();
-/// Arm one upcoming ApplyGpuCompactCull for an async CullStats sample.
-void RequestCullStatsReadbackOnce();
 
 } // namespace cutum

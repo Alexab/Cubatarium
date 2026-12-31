@@ -1,0 +1,156 @@
+version: 3
+id: cooked_meat
+atlas_size: 256
+texels_per_metre: 230
+triangle_budget: 600
+presentation:
+  carry_euler_deg: [0.0, 0.0, 0.0]
+  carry_right_grip: [0.095764, 0.010059, 0.027671]
+  carry_left_grip: [-0.101868, 0.006257, 0.033572]
+  tp_euler_deg:
+  - -30
+  - 0
+  - 20
+  right_grip:
+  - 0
+  - 0
+  - 0
+  left_grip:
+  - 0
+  - 0
+  - 0
+  fp_euler_deg:
+  - -26
+  - 0
+  - -20
+  fp_scale: 0.48
+  fp_hand_offset:
+  - -0.04
+  - 0.12
+  - 0
+  tp_scale: 1.5
+materials:
+  crust:
+    color:
+    - 113
+    - 65
+    - 31
+    pattern: roast
+  fat:
+    color:
+    - 180
+    - 133
+    - 68
+    pattern: food
+  charred:
+    color:
+    - 69
+    - 41
+    - 25
+    pattern: roast
+parts:
+- name: roasted_cut
+  material: crust
+  shape: revolve
+  profile:
+  - - -0.055
+    - 0.025
+  - - -0.035
+    - 0.105
+  - - 0.025
+    - 0.12
+  - - 0.06
+    - 0.085
+  sides: 7
+  offset:
+  - 0
+  - 0
+  - 0
+  scale:
+  - 1
+  - 1
+  - 0.65
+- name: rendered_fat
+  material: fat
+  shape: bevel_box
+  size:
+  - 0.1
+  - 0.003
+  - 0.014
+  bevel: 0.0005
+  offset:
+  - 0.012
+  - 0.0615
+  - 0.012
+  rotation:
+  - 0
+  - -22
+  - 0
+- name: sear0
+  material: charred
+  shape: extrude
+  contour:
+  - - -0.003
+    - -0.001
+  - - 0.003
+    - -0.001
+  - - 0.003
+    - 0.001
+  - - -0.003
+    - 0.001
+  depth: 0.05
+  offset:
+  - -0.045
+  - 0.0607
+  - -0.01
+  rotation:
+  - 0
+  - -18
+  - 0
+- name: sear1
+  material: charred
+  shape: extrude
+  contour:
+  - - -0.003
+    - -0.001
+  - - 0.003
+    - -0.001
+  - - 0.003
+    - 0.001
+  - - -0.003
+    - 0.001
+  depth: 0.05
+  offset:
+  - 0
+  - 0.0607
+  - -0.01
+  rotation:
+  - 0
+  - -18
+  - 0
+- name: sear2
+  material: charred
+  shape: extrude
+  contour:
+  - - -0.003
+    - -0.001
+  - - 0.003
+    - -0.001
+  - - 0.003
+    - 0.001
+  - - -0.003
+    - 0.001
+  depth: 0.05
+  offset:
+  - 0.045
+  - 0.0607
+  - -0.01
+  rotation:
+  - 0
+  - -18
+  - 0
+authorship:
+  construction: Cubatarium supply coordinate drawings
+  reference_kind: functional real-world objects and materials
+  external_meshes: false
+  external_pixels: false

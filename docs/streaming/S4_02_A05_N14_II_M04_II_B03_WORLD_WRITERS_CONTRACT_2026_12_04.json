@@ -1,0 +1,104 @@
+{
+  "schema": "s4.02.a05.n14-m04-ii-b03.world-writers-contract.v1",
+  "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head": "c8b4254be5628cf75da11858601dcc1a3559a501",
+  "baseline_source_sha256": "9964e82c95bc6dd748a66eac5c137b128716daec4094748a995bfa1d709bc2e0",
+  "parent_contract": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+  "inventory": "docs/streaming/S4_02_A05_N14_II_M04_WRITER_INVENTORY_2026_12_04.json",
+  "accepted_predecessor": {
+    "receipt": "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json",
+    "receipt_size_bytes": 9280,
+    "receipt_sha256": "caa522c0cade4f66d7b30a0e807f76572238aa8bba9930f4e6f503952375f49d",
+    "committed_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/checkpoint-r1/n14-m04-i-acceptance.json",
+    "scope": "M04.I B01/B02 accepted2/8,phase1/3 only. N14 remains3/8,phase1/3;A05 remains13/32,P2 5/8;35/42 packages and23 execution cards remain. No whole M04 or N14 qualification."
+  },
+  "objective": "Complete original B03 across the exact5 World and6 MarkRelit record-store callsites. Real invoking world/store/producer/current input/protocol must reach the common source before any new node allocation. Actual accepted ranges,old records,immutable publication predecessors and exact retry inputs survive every original admitted/refused prefix. Do not invent further acceptance levels for individual callsites;B03 stays OPEN until all finite cases below pass.",
+  "producer_queue_owner_install_consumer": [
+    {
+      "family": "pending-light",
+      "producer": "UWorld::NotePendingLightBeforeMesh / TryNotePendingLightBeforeMesh actual signed request band",
+      "queue": "PendingLightBeforeMesh coverage and PendingLightRepairScan",
+      "owner": "same UWorld,actual map entry/coverage,manager input identity,streaming frame",
+      "install": "SetColumnEmergeState Lighting,then pending-light record projection",
+      "consumer": "real relight repair scan,coverage completion and mesh gate",
+      "ordering_to_verify": "Coverage/scan admission currently precedes SetEmerge/record allocation. A retry with no newly added sections currently returns early. Reproduce exact failure prefixes before choosing a repair;do not report this static observation as a runtime FAIL."
+    },
+    {
+      "family": "emerge",
+      "producer": "UWorld::SetColumnEmergeState actual ground/state and accepted bump result",
+      "queue": "ColumnEmergeStates authoritative map plus existing readiness dirty list",
+      "owner": "same actual world/store/key and requested legal transition",
+      "install": "dual-write ColumnRecord emerge;RenderReady clears actual inflight job",
+      "consumer": "readiness/flow and focus-column classification",
+      "ordering_to_verify": "Authoritative map and telemetry currently change before record insertion. Same-state bump returns Noop. Reproduce record-node refusal followed by the identical call and require consistent final map/record/telemetry,without removing previously accepted work."
+    },
+    {
+      "family": "world-current-repair",
+      "producer": "actual current slice demand/light/publication observations in focus admission and settled draw-gate repair",
+      "queue": "actual render demand,dirty/capture work and SettledDrawGateMeshRepairRetries",
+      "owner": "actual MeshService/cache,chunk incarnation,current field/publication revisions and actual request coordinate",
+      "install": "LightRepair/GeomRepair record projection and legal emerge state",
+      "consumer": "actual remesh/capture/publication successor;retained predecessor remains usable"
+    },
+    {
+      "family": "mark-relit",
+      "producer": "actual completed relight result -> MarkRelitChunksForMesh -> real snapshot/planner -> ExecuteLitApplyPlan",
+      "queue": "actual demand/cache/repair/async-relight/pending-light and sticky work",
+      "owner": "actual world/MeshService/plan/result/current chunk and publication identities",
+      "install": "record obligation,stall/progress,legal-dark/light-repair,finalize gate and persistence projection",
+      "consumer": "actual prioritized mesh work and immutable publication successor"
+    }
+  ],
+  "mapped_callsites": [
+    {"id":"W01","path":"src/World/Core/World.cpp","baseline_line":2750,"api":"GetOrCreate","producer":"NotePendingLightBeforeMesh","input":"actual admitted key,clamped band,added/current coverage and real map owner","reachability":"SetEmerge may already create the same key;prove actual equivalent-key reuse rather than manufacturing a second cold insertion"},
+    {"id":"W02","path":"src/World/Core/World.cpp","baseline_line":3220,"api":"SetEmerge","producer":"SetColumnEmergeState","input":"actual normalized ground,state,current/bump result and authoritative owner","reachability":"cold and existing legal transitions;Denied/Noop retain original noncreating behavior except an evidenced required consistency repair"},
+    {"id":"W03","path":"src/World/Core/World.cpp","baseline_line":3227,"api":"GetOrCreate","producer":"SetColumnEmergeState RenderReady","input":"same accepted RenderReady key and original inflight reset","reachability":"dominated by W02 for the same key;verify hot/no-new-declaration behavior,not a fabricated independent cold branch"},
+    {"id":"W04","path":"src/World/Core/World.cpp","baseline_line":6431,"api":"GetOrCreate","producer":"real focus admission relight-only dark-surface repair","input":"actual slice/demand/current field/open-sky repair state and real mesh work owner","reachability":"qualify through real production branch and exact current successor inputs"},
+    {"id":"W05","path":"src/World/Core/World.cpp","baseline_line":7798,"api":"GetOrCreate","producer":"actual settled draw-gate mesh repair","input":"actual chunk incarnation,field revision,dirty admission and retry entry","reachability":"qualify through actual settled field and publication state;no fabricated GPU handles"},
+    {"id":"R01","path":"src/World/Core/MarkRelitInstall.cpp","baseline_line":115,"api":"GetOrCreate","producer":"ExecuteLitApplyPlan entry","input":"actual plan,column,ground,finalize gate and owned MeshService","reachability":"cold where actually reachable,plus existing-key reuse;null service remains noncreating"},
+    {"id":"R02","path":"src/World/Core/MarkRelitInstall.cpp","baseline_line":125,"api":"NotePreferKickStall","producer":"actual plan.note_prefer_kick_stall","input":"real prefer-kick work and exact column","reachability":"dominated by R01;verify stall changes without claiming Dirty/progress or another birth"},
+    {"id":"R03","path":"src/World/Core/MarkRelitInstall.cpp","baseline_line":233,"api":"GetOrCreate","producer":"actual AlreadySatisfied dark-repair/open-sky branch","input":"real dirty candidate,actual demand and current dark publication witness","reachability":"candidate column may differ from primary;trace actual key identity and owner"},
+    {"id":"R04","path":"src/World/Core/MarkRelitInstall.cpp","baseline_line":518,"api":"NotePublishProgress","producer":"actual dirty_admitted_n greater than0","input":"real admitted dirty work,primary record and exact column","reachability":"dominated by R01;only real Dirty admission increments progress"},
+    {"id":"R05","path":"src/World/Core/MarkRelitInstall.cpp","baseline_line":769,"api":"GetOrCreate","producer":"actual fully-dark drawable relit snapshot","input":"actual completed relit chunk/current snapshot and primary key","reachability":"real drawable publication required;no test-set flags/handles"},
+    {"id":"R06","path":"src/World/Core/MarkRelitInstall.cpp","baseline_line":849,"api":"GetOrCreate","producer":"actual primary terminal legal-dark/light-repair classification","input":"actual relit snapshots,open-sky event,world epoch,repair proof and primary key","reachability":"cold only if not already dominated by a real earlier writer;test both reachable classifications"}
+  ],
+  "cases": [
+    {"id":"C01","gate":"Freeze the exact current5+6 mapped source callsites and their real owner/input/dominance graph. Preserve the full28 runtime plus12 gated probe inventory. A callsite inventory or caller enum alone is not a production source. Record unsupported/unreached rows explicitly;no B03 PASS with such rows."},
+    {"id":"C02","gate":"Real UWorld emerge and pending-light cold/existing/no-op transitions,actual signed/clamped coverage and scan ownership. Observe every original ordinary allocation prefix for cold and existing-owner expansion. For each refusal retain old data/record/range/telemetry and accepted work;an identical unmodified retry must synchronize real state and complete. Reproduce suspected map-before-record and no-new-sections ordering first. Include valid unfinished cache dirty admission and its actual refusal behavior;do not invalidate unrelated caches just to avoid the case."},
+    {"id":"C03","gate":"Exercise W04/W05 through actual current world demand/field/mesh/publication inputs. The real new-key source must be visible at its node allocation boundary;equivalent-key projection declares0. Every actual affected refusal prefix preserves accepted repair/dirty work and the immutable published predecessor;identical retry completes. Native branch prerequisites must be satisfied or this case stays INCOMPLETE."},
+    {"id":"C04","gate":"Exercise all R01-R06 through real completed light calculation/installation and the actual production snapshot/planner/ExecuteLitApplyPlan path. Cover actual stall,real Dirty progress,fully-dark drawable and legal-dark versus open-sky repair,current pending/sticky successors. Prove structurally dominated hot calls by their actual field/consumer effects and declare0;never force an impossible independent cold branch. No fake service,synthetic publication handle or direct fixture-set classification to substitute for these producers."},
+    {"id":"C05","gate":"Actual common source binds invoking store/world/current input and semantic producer before insertion. Genuine omission of an actual B03 producer source row preserves independent data/work but rejects qualification;exact restoration. Foreign/missing/stale input controls reject supported zero. Passive source reads allocate0 and preserve strong owners. Keep ColumnRecord/StoredRecord payload and304-byte host nodes/sentinel unchanged;price any additional fixed store/world bytes and original allocation request counts. Full supported-ABI gating remains mandatory B06 and cannot be claimed here."},
+    {"id":"C06","gate":"At one final frozen code head run all8 affected Release routes and the required actual Flat/Full native branches at most once per source attempt. Independent raw/source/inventory/allocation-prefix/actual-consumer/control/restore reader proves C01-C06,then B03 receipt -> index/ledger/plan -> commit -> committed witness. Only B03 may advance after all cases PASS. B04-B08 and full M04/N14 remain OPEN;do not relabel a focused success as a whole-stage exit."}
+  ],
+  "execution_order": [
+    "Before production changes:add the finite actual-world prefix/retry fixture and save its baseline results,including any reproduced FAIL. Do not repeat accepted S0-S6 audit.",
+    "Resolve only evidenced B03 ordering/provenance dependencies. After two failed hypotheses use the exact producer/queue/owner/install/consumer map above before another change.",
+    "Complete actual high-level writer coverage and genuine control/restoration at frozen source. Serial builds/runtime/GL;no new agents.",
+    "Independent verification and scoped B03 checkpoint only when every required row/branch/prefix passes. Historical FAIL remains preserved."
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_emerge_bump_test relight_result_install_test --parallel 8",
+    "routes": [
+      "world_owned_storage_test.exe --column-record-world-writers <fresh-report>",
+      "world_owned_storage_test.exe --column-record-birth-source <fresh-report>",
+      "world_owned_storage_test.exe <fresh-original-world-report>",
+      "root_storage_source_test.exe <fresh-report>",
+      "column_emerge_bump_test.exe",
+      "relight_result_install_test.exe --pending-coverage",
+      "relight_result_install_test.exe --demand-air",
+      "relight_result_install_test.exe --light-proof"
+    ],
+    "native": {
+      "required": "C03/C04 actual rendering branches that cannot be qualified headlessly;unreached mapped branch prevents B03 PASS",
+      "canonical": "python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+      "driver": "python -B tools/engine_smoke_run.py -> tools/flight_sim_run.py -> bin/Cubatarium.exe",
+      "profiles": ["flat","full"],
+      "fixture": "Reuse qualified EngineSmoke_N12Qualification_20261204_r1 bounded75-file/72-frame source. Verify only its pinned manifest;no older-world enumeration. Keep original physical/cooperative/current-successor criteria and exact source/config restoration.",
+      "qualification": "Actual B03 writer/source/current-consumer evidence only. Existing unrequested visual/performance components cannot become PASS by omission."
+    }
+  },
+  "timeouts_seconds": {"each_build_test_or_reader":1200,"canonical_build":2400,"native_process":220,"native_wrapper":1200,"real_completion":10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r1;append-only attempts with current source/HEAD,real prefix/retry baseline,original FAIL if any,11-row branch coverage,actual allocation boundary,control/restoration,8 Release routes,native required branches,independent reader,scoped checkpoint and witness",
+  "remaining_scope": "This registration closes nothing. M04 remains2/8;B03-B08 OPEN,N14 remains3/8,A05 13/32,P2 5/8,35/42 packages and23 cards. Preserve all M04/B04 real4 intent kinds/default scheduler/refusal/replay,B05 coordinator/publication/debt/neighbor/diagnostic provenance,B06 ABI/lifecycle/byte,B07 final14 current routes,B08 full M04 witness. All M05-M08,N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No new tolerances,audit restart,W81/OS scan or parallel agents without acute necessity. Release only."
+}

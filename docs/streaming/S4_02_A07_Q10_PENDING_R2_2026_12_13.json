@@ -1,0 +1,132 @@
+{
+  "head": "88c4f28ab83a0da2377df0e2dcbd372b2e89961f",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+    "sha256": "ccd5b20bfe0293f232815d86b7e1ba5ad1f749cebb685ccde1b1e72a37f4be06",
+    "bytes": 3320
+  },
+  "scope": "Q10 pending map backing, signed slice ownership, cooldown, save completions and edit revisions on actual A05 inputs.",
+  "cases": [
+    "32 plans, cancellation, 224 cooldowns plus 32 real plans, retry exhaustion at 256, expiry and readmission. Price hash tables, consumed sets and AIR receipts. Cancellation tokens shared with IO tracked separately.",
+    "128 pending saves with 256 credits, queued and ready parity, second wave with 256 stamps, consumed, retry after temporary failure. Price pending, veto, receipts, operation sets and strings including retained buckets, exclude shared catalog.",
+    "A05 live-world producer union with Q08 FIFO96 and pending read/save/veto. Two successive public edits of the same column, later edit while older ACK ready, dirty flag retained through old ACK, current revision required for unloading. Zero allocations during storage observation."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "read": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-read-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\read.json"
+    ],
+    "save": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-save-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\save.json"
+    ],
+    "union": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\union.json"
+    ],
+    "read2": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-read-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\read2.json"
+    ],
+    "save2": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-save-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\save2.json"
+    ],
+    "union2": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\union2.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "read": 300,
+    "save": 300,
+    "union": 300,
+    "read2": 300,
+    "save2": 300,
+    "union2": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "read.json",
+    "save.json",
+    "union.json",
+    "verification.json",
+    "postcommit-witness.json",
+    "*2.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a07_q10_pending.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen Release sources, all original admission and union gates plus pending joins and revision checks. Do not equate phase observations with global limits or A07 closure.",
+  "previous": {
+    "status": "FAIL_READ_NO_REPORT",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_PENDING_2026_12_13.json",
+      "sha256": "dcf85df8f05155c7e522dfdcf21eb4ef57cc0fb0349f3c0b5b7e3a97d538a2ea",
+      "bytes": 2863
+    },
+    "files": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\registration.json",
+        "sha256": "046b3c5430768232e938d5c04feb60bda00dd55be0288131283865a19f74325f",
+        "bytes": 358418
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\build.outcome.json",
+        "sha256": "c8e337a21ff70cbddc2f5e751b7c1506813f22f7fe84519cc396fb29dd41a668",
+        "bytes": 245
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\read.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\read.outcome.json",
+        "sha256": "31d17d12a9c855e97c1e3586eada2e8e5bbe521304e8e810d0211e7aeebbf14d",
+        "bytes": 297
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\save.outcome.json",
+        "sha256": "16d6f31505ebe8ce7f1fd6b9fc0499c167e4d9061dcb120cb288ef06352fb28d",
+        "bytes": 288
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\save.json",
+        "sha256": "7a6c0306f2d2805c03628e4f849f259ac2ab6fff6de271c3290e2a7bf77e6bee",
+        "bytes": 5726
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\union.outcome.json",
+        "sha256": "29ff189b86ed9b82455930f8a51baec95269795366679bb9a7aebe95c38f4772",
+        "bytes": 291
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\union.json",
+        "sha256": "5c576a85761af0af051413b354942b05ff3aa612ed52343a6028a431733faf81",
+        "bytes": 36018
+      }
+    ],
+    "finding": "Read exited without report. Process-wide allocation denial in newly added storage queries overlapped real async work, invalidating the measurement. Count ordinary allocation attempts on the observing thread only. Keep original parked refusal controls. Repeat each case twice."
+  }
+}

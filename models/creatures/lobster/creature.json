@@ -10,8 +10,8 @@
     "sort_order": 76,
     "natural_spawnable": true,
     "spawn_weight": 1.0,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 1,
+    "spawn_group_max": 2,
     "spawn_biomes": [
       "ocean",
       "beach"
@@ -21,21 +21,21 @@
   "bounds": {
     "rest": [
       0.7,
-      0.35,
+      0.24,
       1.0
     ],
     "max": [
       0.7,
-      0.35,
+      0.24,
       1.0
     ],
     "min": [
       0.7,
-      0.35,
+      0.24,
       1.0
     ]
   },
-  "eye_height": 0.25,
+  "eye_height": 0.23,
   "habitat": "aquatic",
   "locomotion_archetype": "aquatic",
   "locomotion": {
@@ -44,6 +44,10 @@
     "can_jump": false,
     "jump_height": 1.0,
     "walk_speed": 1.8
+  },
+  "ecology": {
+    "out_of_habitat_sec": 120,
+    "land_motion": "walk"
   },
   "behavior": "wander",
   "behavior_params": {
@@ -56,7 +60,7 @@
     "texture_layout": "rigid_crop",
     "default_texture": "body",
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.7058823529411765,
         0.23529411764705882,
@@ -67,12 +71,10 @@
     "gltf": {
       "model": "model.gltf",
       "textures": [
-        "body",
-        "face",
-        "leg"
+        "body"
       ],
-      "model_scale": 1.0,
-      "model_yaw_offset_deg": 0
+      "model_scale": 0.4,
+      "model_yaw_offset_deg": 180
     },
     "animation": {
       "walk_cycle_hz": 2.0,
@@ -81,25 +83,26 @@
           "start": 0,
           "end": 100,
           "loop": true,
-          "speed": 3.3333333333333335
+          "speed": 1
         },
         "walk": {
           "start": 100,
           "end": 200,
           "loop": true,
-          "speed": 3.3333333333333335
+          "speed": 1,
+          "ground_distance_per_cycle": 1.71
         },
         "punch": {
           "start": 200,
           "end": 300,
           "loop": false,
-          "speed": 3.3333333333333335
+          "speed": 1
         },
         "die": {
           "start": 200,
           "end": 300,
           "loop": false,
-          "speed": 3.3333333333333335
+          "speed": 1
         }
       },
       "state_map": {

@@ -1,0 +1,51 @@
+{
+  "status": "REGISTERED_BEFORE_J02_CODE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C06/J02",
+  "preimage": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j02-registration-r1\\WorldCooperativeOps.cpp",
+    "bytes": 151188,
+    "sha256": "306064a08feda8fb2a913dc6d48958a07d5d8bacb4a2d1867774e133558bd0ce"
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "gate": "Actual first direct sample under allocation refusal retains queue cursor/current input and retires scope;retry same coordinates. Preserve observed skipped-sample baseline if present."
+    },
+    {
+      "id": "D02",
+      "gate": "Actual Create flat sample known Cooperative before first cold allocation;8 passive reads allocate0,scope ends before progress."
+    },
+    {
+      "id": "D03",
+      "gate": "Active Load only with sealed actual legacy/spatial input and current same-world Direct source;unsupported incomplete input retains valid output."
+    },
+    {
+      "id": "D04",
+      "gate": "Actual custom/derived/foreign target or registry cannot acquire supported context;data preserved."
+    },
+    {
+      "id": "D05",
+      "gate": "Foreign submitting world and missing operation/active source remain Unsupported;original data behavior retained."
+    },
+    {
+      "id": "D06",
+      "gate": "No getter reset of sticky unknown history;known nested scope does not hide prior unknown creation."
+    },
+    {
+      "id": "D07",
+      "gate": "Measured source/scope/session/base layouts and no new persistent fields or quota;exact source projection plus affected original input/direct and J01 recovery Release routes."
+    },
+    {
+      "id": "D08",
+      "gate": "Independent join registered finite cases/controls,current canonical Release/provenance,receipt/index/ledger/plan/commit/witness;J02 only."
+    }
+  ],
+  "known_context": "Input initialized,active,complete checked finite prefix,current actual session/world/clock;Direct current,complete checked finite envelope,active and LastProducer actualWorldGen. Existing PublishDirect rejects custom/foreign/composition registry. Borrow Cooperative scope only for actual GenerateColumn call.",
+  "baseline_command": "world_owned_storage_test --terrain-creator-cooperative-direct-baseline <artifact>/raw.json",
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "canonical": 2400
+  },
+  "scope": "J02 only;J03-J08,C07/C08,full S0-S6 remain mandatory. No new audit,agents,quota or OS/disk enumeration."
+}

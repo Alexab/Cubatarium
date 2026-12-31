@@ -1,6 +1,6 @@
 # Resolves the Cubatarium version string from git.
 # - Exact semver tag on HEAD -> tag name (optional leading v)
-# - Else -> {nearest_tag}-{branch}-{short_hash}
+# - Else -> {newer of project version and nearest tag}-{branch}-{short_hash}
 # - No tags -> {fallback}-{branch}-{short_hash}
 # - Uncommitted changes -> "-dirty" suffix
 # - No git -> contents of <source>/VERSION, else the fallback (PROJECT_VERSION)
@@ -137,7 +137,9 @@ function(cubatarium_resolve_version OUT_VAR SOURCE_DIR FALLBACK)
         set(_hash "0000000")
     endif()
 
-    if(NOT _nearest_tag)
+    # A release candidate must identify the upcoming version before its tag
+    # exists. Retain the source branch, hash and dirty flag until tagging.
+    if(NOT _nearest_tag OR _nearest_tag VERSION_LESS FALLBACK)
         set(_nearest_tag "${_fallback}")
     endif()
     set(_resolved "${_nearest_tag}-${_branch}-${_hash}${_dirty}")

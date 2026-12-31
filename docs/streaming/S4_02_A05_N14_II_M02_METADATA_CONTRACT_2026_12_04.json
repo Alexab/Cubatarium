@@ -1,0 +1,116 @@
+{
+  "schema": "s4.02.a05.n14-ii-m02-metadata-contract.v1",
+  "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head": "4df53c1828ed06792e191f91d6cd6148db72292a",
+  "parent_contract": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
+  "accepted_predecessor": {
+    "receipt": "docs/streaming/S4_02_A05_N14_I_COARSE_GUARD_SOURCE_2026_12_04.json",
+    "committed_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/checkpoint-r1/n14-i-acceptance.json",
+    "scope": "M01 five coarse guards only;N14 remains1/8,A05 13/32,P2 5/8. Reuse accepted N13 and M01;do not restart them."
+  },
+  "objective": "Complete original M02 actual read/save/veto,deferred relight,FIFO/visible reservations and markers,including overlap,transfer and last retirement. Do not equate marker presence with an independent work owner or present counts with complete producer bounds.",
+  "actual_source_map": [
+    {
+      "producer": "RequestAsyncTerrainColumnLoad and real cancellation/ACK",
+      "owner": "PendingAsyncColumnLoadSlices",
+      "guard": "HasTerrainColumnIoOwner",
+      "consumer": "coarse retention plus HasTerrainColumnMetadataOwner"
+    },
+    {
+      "producer": "TrySaveTerrainColumnForUnload/RequestAsyncTerrainColumnSave and actual save ACK",
+      "owner": "PendingAsyncColumnSaveSlices and ChunkStorage::PendingSaveColumns",
+      "guard": "HasTerrainColumnIoOwner",
+      "consumer": "resident save veto and record retention;completed unload receipts remain a separate N11 source"
+    },
+    {
+      "producer": "DeferFarRelightColumn, FIFO refusal/replacement and deferred admission",
+      "owner": "DeferredFarRelightColumns",
+      "guard": "HasTerrainColumnMetadataOwner and TryRetireDeferredFarRelightColumn",
+      "consumer": "deferred sweep before retry/marker/record passes"
+    },
+    {
+      "producer": "EnqueueTerrainColumnRelight/EnqueueVisibleRelight and real dequeue/cancel",
+      "owner": "PendingTerrainColumnRelightKeys plus two physical FIFO deques",
+      "guard": "HasQueuedTerrainRelightOwner",
+      "consumer": "deferred and marker retention plus HasTerrainColumnMetadataOwner"
+    },
+    {
+      "producer": "actual EnqueueVisibleRelight bounded reserve branch",
+      "owner": "DeferredVisibleDrawGateRelightYBands",
+      "guard": "HasQueuedTerrainRelightOwner",
+      "consumer": "deferred/marker/record protection,then promotion or cancellation"
+    },
+    {
+      "producer": "real queued,draw-gate,first-mesh and boundary marker methods",
+      "owner": "UTerrainRelightMarkers three bands and boundary bit",
+      "guard": "RetireTerrainRelightMarkers checks queued/visible and deferred owners",
+      "consumer": "out-of-interest stale bookkeeping may retire only after dependent work owners retire;boundary producers themselves remain M05"
+    }
+  ],
+  "implementation_limits": [
+    "Use the same real guard evaluator for diagnostic source and normal production consumers. Preserve original short-circuit order and production supported-coordinate behavior.",
+    "Borrowed same-call classification/current cardinalities only. No new per-world/per-record fields or strong lifetime pins. No test reread,posthoc filesystem census,peak or history-window substitution for a producer bound.",
+    "Classify read,save batch,save veto,deferred,FIFO and visible separately. Record actual marker kinds and exact current lane sizes. Unknown/missing source must not qualify as supported zero or authorize record deletion.",
+    "Preserve checked RelightBlockOrigin conversion. Exercise unrepresentable signed input without unchecked multiplication. Its whole boundary/domain qualification remains M05/M06.",
+    "Do not manufacture in-flight jobs,insert directly into production owner maps,raise FIFO96/visible8/read32/write256 caps,change content/parity fixtures,or weaken accepted lifecycle/refusal criteria.",
+    "Marker-only stale bookkeeping is explicitly distinguishable from queued/deferred ownership. Do not add a new retention policy merely to make marker-only tests pass."
+  ],
+  "cases": [
+    {
+      "id": "Q1",
+      "gate": "Actual visible-only reservation protects a real record and first-mesh marker outside coarse interest after original96 FIFO entries are admitted through production API. Source covers all6 guards and actual visible bit. Genuine omission of actual visible guard row leaves actual reservation/marker/record intact,conservatively retains,and gives independent boundary[true,true,false]. No direct owner-map insertion."
+    },
+    {
+      "id": "Q2",
+      "gate": "Real owned cold read plan protects otherwise empty record through pending/cancel/physical ACK. Real resident geometry and codec AIR save protect through batch and pending-save veto;real completed/returned/consumed ACK ownership follows original N11 semantics. Authenticate real marker and also exercise public unauthenticated veto as retained but unknown provenance. Reuse original N11 fixture/helpers rather than repeat full pressure audit."
+    },
+    {
+      "id": "Q3",
+      "gate": "Actual FIFO key alone protects real record and all actual attached marker kinds. Actual deferred-only owner protects marker/record before deferred retirement;real out-of-interest deferred sweep invalidates disk light and retires only unowned deferred/bookkeeping. Marker-only stale bookkeeping has no invented independent work guard."
+    },
+    {
+      "id": "Q4",
+      "gate": "Actual visible reserve8 is created under production FIFO96 pressure with all possible FIFO victims protected. Repeated same target coalesces band,does not add owner;actual reserve/cancel/promotion behavior and signed keys retained. Do not modify real96/8 capacities or count prepared test keys as production owners."
+    },
+    {
+      "id": "Q5",
+      "gate": "Actual deferred-to-FIFO and deferred-to-visible transfers preserve merged intervals/current successors and clear only predecessor. Overlap read/save/deferred/FIFO/visible on same column is not treated as distinct numeric columns;removing one owner cannot retire record or dependent marker while another remains. Actual last-owner removal permits real sweep."
+    },
+    {
+      "id": "Q6",
+      "gate": "Eight current/empty/active/unknown passive source queries under persistent ordinary allocation refusal allocate0 and preserve strong counts. Missing/forged row,changed actual owner state,foreign persistence/world,frame/folder change,expired and same-address world replacement reject stale qualification. Signed representable endpoints and unrepresentable block-origin inputs never overflow. Original record payload/node304 unchanged."
+    },
+    {
+      "id": "Q7",
+      "gate": "All ten current Release routes below at identical frozen source,each terminal/no timeout. Fresh expected omission and exact restored rebuild. Original consumers retain their own precise success predicates;unsupported coarse reports are not promoted to full global qualification. No new desktop/native acceptance until M07 requires final source."
+    },
+    {
+      "id": "Q8",
+      "gate": "Independent source/raw/binary/control/restoration reader maps Q1-Q8,then M02 receipt->index/ledger/plan->commit->committed witness. Only after this M02 is accepted,N14 becomes2/8,phases remains1/3,A05 stays13/32,P2 5/8. M03-M08 and complete original S0-S6 remain OPEN."
+    }
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_flow_scheduler_test async_relight_lifecycle_test --parallel 8",
+    "routes": [
+      "world_owned_storage_test.exe --column-metadata-owner-source <fresh-report>",
+      "world_owned_storage_test.exe --column-retention-owner-source <fresh-report>",
+      "world_owned_storage_test.exe <fresh-original-world-report>",
+      "root_storage_source_test.exe <fresh-report>",
+      "column_flow_scheduler_test.exe",
+      "world_owned_storage_test.exe --terrain-read-admission-source <fresh-report>",
+      "world_owned_storage_test.exe --terrain-save-admission-source <fresh-report>",
+      "world_owned_storage_test.exe --terrain-io-install-source <fresh-report>",
+      "async_relight_lifecycle_test.exe --catalog-queue-owners <fresh-report>",
+      "async_relight_lifecycle_test.exe --retry-retirement"
+    ]
+  },
+  "timeouts_seconds": {
+    "each_build_test_or_reader": 1200,
+    "worker_park": 15,
+    "worker_ready": 5,
+    "save_ack": 10
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r1;append-only new attempt after source changes;freeze/build/positive/control/restoration/current-routes/independent/checkpoint/commit witness",
+  "remaining_scope": "M03 exact retry/sample leases;M04 actual record births/flow/publish/debt;M05 boundary/envelope/lifecycle;M06 finite producer and transient bounds;M07-M08 final full N14. All N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No W81/OS scan,audit restart,new tolerances,or parallel agents without acute necessity. All builds/native/GL serial;Release only."
+}

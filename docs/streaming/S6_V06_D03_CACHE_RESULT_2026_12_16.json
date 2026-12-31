@@ -1,0 +1,114 @@
+{
+  "status": "PASS_CACHE_BOUNDED_PRUNE_AND_DEFERRED_STORAGE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_CACHE_2026_12_16.json",
+    "sha256": "2e001028439dbace3538a221bb573be21f31433c24eb7e59f17d398ce3b442d6",
+    "bytes": 10118
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "abdd2c8ab1279930266501599749da3097752153630598742b67add7f6eaf0e1",
+      "bytes": 10318
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "61b5ace102d348f34025df16d257ae565e1046a502adcee1268f7ae78a73303e",
+      "bytes": 34715
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.h",
+      "sha256": "8736a04f5bc28fd0a8db7f8dcbf28485bf31cb232fb311a50d20473e4ec4b298",
+      "bytes": 101393
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "7c3af50107e2c00051f6807b94d99a798e99a878697d69c729ac91843d342145",
+      "bytes": 664846
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "e18ee6718f9e3c536ec63c90ebf297d0305fd1fcd84fb7bc939465946e8d4ae6",
+      "bytes": 856632
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\DeferredRemeshStorage.h",
+      "sha256": "1dc1f41f253a2db3af257572fe4532f2244c6bda708d6ce1aeba4bc8bd41275e",
+      "bytes": 4530
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshMaintenanceOrder.h",
+      "sha256": "25618b300e40304635159656b26560937e31a35a8cc041891f70aec730455892",
+      "bytes": 3131
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\backing.json",
+      "sha256": "9a6a811b9a371c3dd0aa90af6d4182d149e26e99781309537a4f198455d52872",
+      "bytes": 690
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\build.log",
+      "sha256": "84e5f08aafb9158dd81ea3208c9314f332cdcfb11625cf7e97624413e3e95ca4",
+      "bytes": 3488
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\cache.log",
+      "sha256": "f23d60e9e806b7aa8c8f267e3915704d9bbd6ced8c8551ef0d35a52e925047f3",
+      "bytes": 408
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\deferred.json",
+      "sha256": "18605ea659085a2f23c575dcfca07db5cc0a4d287a8040ce268a00fb483fc4d3",
+      "bytes": 2289
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\r2-backing.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\r2-build.log",
+      "sha256": "84e5f08aafb9158dd81ea3208c9314f332cdcfb11625cf7e97624413e3e95ca4",
+      "bytes": 3488
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\r2-cache.log",
+      "sha256": "f23d60e9e806b7aa8c8f267e3915704d9bbd6ced8c8551ef0d35a52e925047f3",
+      "bytes": 408
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\r2-deferred.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-cache\\r2-owners-build.log",
+      "sha256": "0d3b533c4cd76bd2cb4abebc09a0a7ced25824859f82473bb95e61d4e4598224",
+      "bytes": 24799
+    }
+  ],
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_BASELINE_RESULT_2026_12_16.json",
+    "sha256": "c4169a22525fe897746d19c64f6446dbf8cd45d7be3f555410ff615b154214cf",
+    "bytes": 6511
+  },
+  "cache": [
+    "D03 cap=24 mode=0 examined=24 unified=0 removed=0",
+    "D03 cap=24 mode=1 examined=24 unified=0 removed=0",
+    "D03 cap=24 mode=2 examined=24 unified=0 removed=0",
+    "D03 cap=24 mode=3 examined=24 unified=0 removed=0",
+    "D03 cap=64 mode=0 examined=64 unified=0 removed=0",
+    "D03 cap=64 mode=1 examined=64 unified=0 removed=0",
+    "D03 cap=64 mode=2 examined=64 unified=0 removed=0",
+    "D03 cap=64 mode=3 examined=64 unified=0 removed=0"
+  ],
+  "checks": [
+    "Release cache 4 ownership modes x 2 caps. 257 distinct complete checks with oversized budget. Empty world drains within 11/5 calls. Continuous arrivals do not starve RAA.",
+    "PASS_DEFERRED_BACKING",
+    "PASS_DIRTY_DEFERRED"
+  ],
+  "scope": "Real cache visit bound only. No timing or D04 acceptance. Restored UTF8 comments before final r2 runs.",
+  "next_action": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39."
+}

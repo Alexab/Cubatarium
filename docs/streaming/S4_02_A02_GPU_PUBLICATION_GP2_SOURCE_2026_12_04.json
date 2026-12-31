@@ -1,0 +1,300 @@
+{
+  "schema": "s4.02.a02.gpu-publication-gp2-source.v1",
+  "status": "PASS_SCOPED_GP2_ALL7_WITH_GP1_ORIGINAL_GL",
+  "date": "2026-12-04",
+  "source_commit": "81337305fcf842e61dc72a472e82881aadc6d0d6",
+  "source_sha256": "c52f897e89c5b45c42e600924443f4b7048803abf8c5709ebf16fa34a509f933",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 12589,
+    "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
+  },
+  "preregistration": {
+    "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP2_IMPLEMENTATION_2026_12_04.json",
+    "size_bytes": 4250,
+    "sha256": "6ca68b49f0bc795c9cbf707033bdfe2498668476f0c3ed70543848d6893211be"
+  },
+  "prior_GP1": {
+    "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_SOURCE_2026_12_04.json",
+    "size_bytes": 16204,
+    "sha256": "f1fb8aa4f4444498e3db0b58d49e53204d6c7f1ea950e5d4f9784dc05531b800"
+  },
+  "accepted_increment": "Original GP2 G25-G31 actual weak typed texture publication source,transitive current bases and immutable definitions,version/control/alias/expiry,missing RuntimeText and zero-request metadata gates",
+  "GP1": "COMPLETE_ALL24_REUSED_AND_REGRESSION_PASS",
+  "GP2": "COMPLETE_ALL7",
+  "GP3": "G32-G36_PENDING",
+  "phase_steps_complete": 2,
+  "phase_steps_total": 3,
+  "original_cases_complete": 31,
+  "original_cases_total": 36,
+  "completed_original_cases": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14",
+    "G15",
+    "G16",
+    "G17",
+    "G18",
+    "G19",
+    "G20",
+    "G21",
+    "G22",
+    "G23",
+    "G24",
+    "G25",
+    "G26",
+    "G27",
+    "G28",
+    "G29",
+    "G30",
+    "G31"
+  ],
+  "newly_complete_original_cases": [
+    "G25",
+    "G26",
+    "G27",
+    "G28",
+    "G29",
+    "G30",
+    "G31"
+  ],
+  "remaining_original_cases": [
+    "G32",
+    "G33",
+    "G34",
+    "G35",
+    "G36"
+  ],
+  "cases": [
+    {
+      "id": "G25",
+      "pass": true
+    },
+    {
+      "id": "G26",
+      "pass": true
+    },
+    {
+      "id": "G27",
+      "pass": true
+    },
+    {
+      "id": "G28",
+      "pass": true
+    },
+    {
+      "id": "G29",
+      "pass": true
+    },
+    {
+      "id": "G30",
+      "pass": true
+    },
+    {
+      "id": "G31",
+      "pass": true
+    }
+  ],
+  "GpuPublication_family_qualified": false,
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_7_OF_9_UNCHANGED",
+  "family_mask": 127,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "acceptance": {
+    "typed_boundary": [
+      {
+        "check": "native_pixels",
+        "pass": true
+      },
+      {
+        "check": "own_source",
+        "pass": true
+      },
+      {
+        "check": "typed_source",
+        "pass": true
+      }
+    ],
+    "base": {
+      "base_factory_once": 72,
+      "payload": 4316,
+      "version_only": true
+    },
+    "definitions": {
+      "catalog_factory_in_declaration": 160,
+      "child_version": true,
+      "declared": 36560,
+      "payload": 40916,
+      "same_geometry_lineage": true,
+      "wrapper_factory_once": 40
+    },
+    "wrapper": {
+      "same_owner_noop_zero_requests": true,
+      "shared_catalog_rebind_invalidates": true
+    },
+    "identities": {
+      "alias": true,
+      "control": true,
+      "independent": true,
+      "null_children": true,
+      "null_expired": true,
+      "wrong_stamp_family": true
+    },
+    "lifetimes": [
+      {
+        "base_payload": 3180,
+        "definition_declared": 0,
+        "exact": true,
+        "expected_weak_tail": 200,
+        "gl_retired": true,
+        "ordinary": 5140,
+        "own": 1760,
+        "pass": true,
+        "root_factory_separate": 128,
+        "source": 5012,
+        "variant": 0,
+        "weak_tail": 200,
+        "zero": true
+      },
+      {
+        "base_payload": 3180,
+        "definition_declared": 792,
+        "exact": true,
+        "expected_weak_tail": 360,
+        "gl_retired": true,
+        "ordinary": 5972,
+        "own": 1760,
+        "pass": true,
+        "root_factory_separate": 128,
+        "source": 5844,
+        "variant": 1,
+        "weak_tail": 360,
+        "zero": true
+      },
+      {
+        "base_payload": 3180,
+        "definition_declared": 1856,
+        "exact": true,
+        "expected_weak_tail": 360,
+        "gl_retired": true,
+        "ordinary": 7036,
+        "own": 1760,
+        "pass": true,
+        "root_factory_separate": 128,
+        "source": 6908,
+        "variant": 2,
+        "weak_tail": 360,
+        "zero": true
+      }
+    ],
+    "unfed": {
+      "emission": 3,
+      "published_without_declaration": true,
+      "raw_unknown": true
+    },
+    "metadata": {
+      "checked_overflow": true,
+      "frame": 1240,
+      "profile": 136,
+      "zero_requests": true
+    },
+    "actual_eight_binding": {
+      "actual_mask": 255,
+      "all": 511,
+      "gpu_source": true,
+      "legacy_supported": true,
+      "shared_base_rejected": true,
+      "supported": false,
+      "upper": 0
+    },
+    "source_model": "O(1) current own/base metadata and existing immutable definition declaration;weak root/base/catalog keys;default factories once;no strong payload lease",
+    "control": "Only actual factory typed capture omitted;native full pixels and own-source exactness PASS,typed source FAIL,exit1,no later cases. Exact source restoration before all positive builds.",
+    "original_GL_prefixes": 627,
+    "original_GP1_cases": 24,
+    "scope_rule": "Root default factory remains separate. Current base default factory72 and definition-wrapper factory40 included once. Catalog factory160 already included in immutable declared upper. Default/ReplaceAll transitive graphs exactly equal observed ordinary requests+root factory128;emission-only declaration is a conservative existing upper. Full domain admission/external deleter/allocator backing/driver/backend leases remain A03/A04/E12/S6. No GL byte allocation claim."
+  },
+  "artifacts": {
+    "run_gp2.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/run_gp2.py",
+      "size_bytes": 6992,
+      "sha256": "3898a2944a3361ceda374392f3288934eaacdd517a8f070ec551759e8e535e11"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/source-freeze.json",
+      "size_bytes": 329386,
+      "sha256": "c63ad62e04e6edaf5081defe11c06e532341afcf31531452103e408f2c9874de"
+    },
+    "control-r1/restoration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/control-r1/restoration.json",
+      "size_bytes": 328618,
+      "sha256": "5185d97bfd3f3df59d9e649e02986e54c8027c2358af2c24d9d7d8368b7774be"
+    },
+    "positive-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/positive-outcome.json",
+      "size_bytes": 329180,
+      "sha256": "b8e515163fd0e26ece3d71e16e2f39f5a82b4c7806a4b3ad92dac1244f14bb94"
+    },
+    "positive-typed-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/positive-typed-r1/raw.json",
+      "size_bytes": 2730,
+      "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7"
+    },
+    "positive-eight-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/positive-eight-r1/raw.json",
+      "size_bytes": 409,
+      "sha256": "6e314d693c12a612c2a5dadfe219d4a31786c6b4a3d88c2c238029e738c75788"
+    },
+    "positive-gp1-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/positive-gp1-r1/raw.json",
+      "size_bytes": 5595,
+      "sha256": "0dc3102122fa606779ad7dc92b787beaeea3ec78dcc626edf19ffc9ecea38ba9"
+    },
+    "independent_reader.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/independent_reader.py",
+      "size_bytes": 6952,
+      "sha256": "022c345af6e7b90de87fb15103ef4a11b38f2bccabed4f80ecb46ecfe22aa823"
+    },
+    "independent-verification.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/independent-verification.json",
+      "size_bytes": 11758,
+      "sha256": "eae1614f6611959b75a522d930613bd41e8e8f781024e79d1c0739468798f69d"
+    }
+  },
+  "protected_ref_count": 36,
+  "metrics": {
+    "scope": "Measured final GP2 transitive typed source only",
+    "coding_active_seconds": null,
+    "focused_checks": 7,
+    "retained_equalities": 3,
+    "genuine_typed_capture_omission_controls": 1,
+    "original_GL_prefixes": 627,
+    "metadata_requests": 0,
+    "profile_bytes": 136,
+    "frame_bytes": 1240,
+    "build_seconds": 50.7079465999268,
+    "verification_seconds": 2.2361711002886295,
+    "failed_engine_hypotheses": 0,
+    "positive_attempts": 1,
+    "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
+  },
+  "canonical": "Historical after GP1 production change;GP3 canonical Release/provenance and original2consumers mandatory. No native game/performance run in GP2.",
+  "scope_preserved": "All36 GpuPublication cases,all9 A02 families,18 actual owners/default admission/A03/A04/C05/C06/E12/LIMIT-C1 and entire S0-S6/stage exits remain required. Accepted work not re-audited.",
+  "next_action": "GP3 G32 fresh affected full CpuTexture dependency,G33 complete original GL final source,G34 canonical Release/provenance,G35 original2consumers,G36 independent full36 receipt/index/ledger/committed acceptance. Then remaining RuntimeText and all remaining cards.",
+  "agent_policy": "Sequential root work;no agents launched"
+}

@@ -1,0 +1,994 @@
+{
+  "schema": "s4.02.limit.q03-q05.terrain-io-background-storage.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "25dbe072a",
+  "source_commit": "6537e6efdc366e155a5e21ee0657908a7ce72537",
+  "source_sha256": "11f1ce50fb65e9fa6e93814d983f34ed314afb506d11b16cf46e5712e59e5e40",
+  "executable_sha256": "4b5917d285cd5a892ab766591cfdaf50902c5fd89a82bf2d43b75e59983c21a3",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-terrain-io-background-storage/provenance.json",
+    "sha256": "1c72738ec8731738f217064303fd515090e0abed247acd1aeef92332b70c9324"
+  },
+  "scope": {
+    "receipts": "The ordinary receipt write retains the source receipt vector, its fields when present, the encoded bytes and explicit path backing. The same operation, batch and slice reaches the caller and is accepted by the current-world save owner.",
+    "cleanup": "The cleanup worker measures its index key and path allocations immediately before a slice removal. The same batch and cleanup range is accepted at the ordinary caller boundary.",
+    "index": "The asynchronous warmup observes the selected initialized folder and its populated index from the shared storage service. The worker and retained queues have their own joined subtotal. Historical directory iterator storage is reported from the scan as a separate checkpoint.",
+    "limits": "Each checkpoint covers one executing owner or one caller batch. The per-worker codec, caller and retained index totals describe distinct lifetimes. Q10 fixture controls cover the shared-pool and caller-held ownership combinations."
+  },
+  "negative_controls": {
+    "old_route_missing_background_receipt_and_cleanup": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/historical-rejection.log",
+      "sha256": "4d0632f8bdd3f0eda369b0d9d63329869da3e4d995368a3942b6e2876787f66a"
+    },
+    "verifier_units": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/verifier-tests.log",
+      "sha256": "c6645417bd2e0de2978f62ba61642b019784f97f044d0e7887b2e644e30a21c1"
+    },
+    "verifier_unit_count": 38,
+    "index_ownership_control": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/index-accounting-control.json",
+      "sha256": "d9170ea8d90e4e701e7f1daf1a0da0593394239d18544fe3f37bb6c92cb41327"
+    },
+    "fixture_scope": "The Release fixture inspects the selected published index, accounts for the live cleanup path and checks that the earlier directory iterator bytes are absent after retirement."
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "light_cache_certificate_test",
+      "ready_data_admission_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "async_relight_storage_test",
+      "async_relight_overflow_refusal_test",
+      "async_relight_pipeline_storage_test",
+      "async_relight_working_storage_test",
+      "async_relight_capture_domain_test",
+      "relight_compute_storage_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_capture_worker_handoff_test",
+      "mesh_worker_allocation_refusal_test",
+      "mesh_pre_credit_memory_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "allocator_owner_graph_test",
+      "allocator_worker_threads_test",
+      "allocator_returned_controls_test",
+      "generation_producer_retirement_test",
+      "scheduler_control_refusal_test",
+      "resident_generation_progress_test",
+      "generation_buffer_ownership_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_streamer_committed_column_test",
+      "negative_height_storage_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_worker_integration_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "chunk_lighting_propagation_test",
+      "mesh_schedule_retry_test",
+      "chunk_buffer_capture_test",
+      "worldgen_scatter_block_resolve_test",
+      "catalog_worker_retirement_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test",
+      "gpu_relight_snapshot_driver_test",
+      "gpu_relight_snapshot_gl33_driver_test"
+    ],
+    "dedicated": [
+      "application_operation_storage_test",
+      "async_io_storage_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/cpu-ctest.log",
+      "sha256": "bcc6694c508dabc26f3ff100c25847c7c2e53fbf4e6fd917d4a875784caeca8d"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/gl-ctest.log",
+      "sha256": "72ce39734661f6a74e1d9415c467df33f0eca639a19078410aff5114bbc7e5a7"
+    }
+  },
+  "dedicated_test_receipts": {
+    "application_operation_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/application_operation_storage_test-runtime.json",
+        "sha256": "ef46d983e86d58d9208f67a55d2429ed0323d94ef0cf06cf00502b89ecd95f61"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/application_operation_storage_test.log",
+        "sha256": "e814be3151d450787748af9c22c8820327cb055fdad76e91cfb2e70465e99708"
+      }
+    },
+    "async_io_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/async_io_storage_test.json",
+        "sha256": "1f033ec534fea5d66db5de08620ec259019620e101118879d7deed3c171ff467"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/async_io_storage_test.log",
+        "sha256": "0f4995e65acc6ae833ed3957193480110ebb939d491500ec179148215b0e9d3a"
+      }
+    }
+  },
+  "release_fixture_nonempty_receipt_encoded_bytes": 16461,
+  "catalog_worker_retirement_receipt": {
+    "path": "build/desktop-msvc/s4-terrain-io-background-storage/catalog-worker-retirement.json",
+    "sha256": "ebbd17a7a41a6c827d40a6e5dc40412d206ed9757bd875dfab656672f7926aca"
+  },
+  "native": {
+    "world": "World_261",
+    "aggregate_smoke_status": "UNTESTED",
+    "components_not_passed": {
+      "visual": "UNTESTED",
+      "performance": "UNTESTED"
+    },
+    "scoped_checks": [
+      "runtime",
+      "build_provenance",
+      "startup",
+      "normal_shutdown",
+      "route",
+      "inspection",
+      "route_path"
+    ],
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "diagnostic_relocations_after_start": 0,
+    "normal_shutdown": "PASS",
+    "phase_checkpoints": 10,
+    "accepted_metadata": {
+      "receipts": 6,
+      "cleanup": 6
+    },
+    "largest_accepted_receipt": {
+      "active_workers": 1,
+      "cleanup_slice_count": 0,
+      "codec_output_bytes": 48,
+      "codec_scratch_bytes": 96,
+      "coord": [
+        8,
+        0,
+        -4
+      ],
+      "credit_aliases": 1,
+      "decoded_bytes": 0,
+      "encoded_bytes": 0,
+      "input_bytes": 0,
+      "io_owner": 2736817391120,
+      "joined_requested_bytes": 238222,
+      "key": 5016,
+      "kind": "receipts",
+      "operation": "column_light_receipts",
+      "path_bytes": 0,
+      "queued": [
+        0,
+        8,
+        0,
+        0,
+        0,
+        1
+      ],
+      "ready": [
+        0,
+        0,
+        0
+      ],
+      "receipt_count": 0,
+      "retained_requested_bytes": 237846,
+      "retained_shared_bytes": 140424,
+      "schema": "terrain-io-metadata-working-storage.v1",
+      "shared_aliases": 2,
+      "shared_overlap_bytes": 64,
+      "worker_callable_bytes": 112,
+      "worker_capture_bytes": 0,
+      "worker_local_bytes": 224,
+      "worker_requested_bytes": 440,
+      "worker_shared_bytes": 104,
+      "consumed_same_result": true
+    },
+    "largest_accepted_cleanup": {
+      "active_workers": 1,
+      "cleanup_slice_count": 16,
+      "codec_output_bytes": 0,
+      "codec_scratch_bytes": 447,
+      "coord": [
+        8,
+        4,
+        -4
+      ],
+      "credit_aliases": 1,
+      "decoded_bytes": 0,
+      "encoded_bytes": 0,
+      "input_bytes": 0,
+      "io_owner": 2736817391120,
+      "joined_requested_bytes": 96997,
+      "key": 5016,
+      "kind": "cleanup",
+      "operation": "slice_range",
+      "path_bytes": 0,
+      "queued": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ready": [
+        0,
+        9,
+        0
+      ],
+      "receipt_count": 0,
+      "retained_requested_bytes": 96286,
+      "retained_shared_bytes": 136,
+      "schema": "terrain-io-metadata-working-storage.v1",
+      "shared_aliases": 2,
+      "shared_overlap_bytes": 64,
+      "worker_callable_bytes": 184,
+      "worker_capture_bytes": 0,
+      "worker_local_bytes": 527,
+      "worker_requested_bytes": 775,
+      "worker_shared_bytes": 64,
+      "consumed_same_result": true
+    },
+    "index_checkpoint": {
+      "active_workers": 1,
+      "coord": [
+        0,
+        0,
+        0
+      ],
+      "credit_aliases": 0,
+      "decoded_bytes": 0,
+      "directory_peak_recorded": true,
+      "encoded_bytes": 0,
+      "historical_directory_heap_bytes": 526,
+      "historical_directory_stack_bytes": 48,
+      "index_columns": 179,
+      "index_folders": 1,
+      "index_initialized_folders": 1,
+      "index_requested_bytes": 24731,
+      "index_slice_requested_bytes": 7084,
+      "index_slices": 1546,
+      "input_bytes": 0,
+      "io_owner": 2736817391120,
+      "joined_requested_bytes": 84630,
+      "key": 1,
+      "kind": "index",
+      "path_bytes": 0,
+      "queued": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ready": [
+        0,
+        0,
+        0
+      ],
+      "retained_requested_bytes": 84438,
+      "retained_shared_bytes": 96,
+      "schema": "terrain-io-index-storage.v1",
+      "selected_columns": 179,
+      "selected_slices": 1546,
+      "shared_aliases": 1,
+      "shared_overlap_bytes": 24,
+      "storage_owner": 2736766363344,
+      "worker_callable_bytes": 72,
+      "worker_capture_bytes": 80,
+      "worker_local_bytes": 0,
+      "worker_requested_bytes": 216,
+      "worker_shared_bytes": 64
+    },
+    "sampled_nonempty_field_receipt": false,
+    "metadata_checkpoints": [
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 0,
+        "codec_output_bytes": 48,
+        "codec_scratch_bytes": 96,
+        "coord": [
+          8,
+          0,
+          -4
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 238222,
+        "key": 5016,
+        "kind": "receipts",
+        "operation": "column_light_receipts",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          8,
+          0,
+          0,
+          0,
+          1
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 237846,
+        "retained_shared_bytes": 140424,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 112,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 224,
+        "worker_requested_bytes": 440,
+        "worker_shared_bytes": 104,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 16,
+        "codec_output_bytes": 0,
+        "codec_scratch_bytes": 447,
+        "coord": [
+          8,
+          4,
+          -4
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 96997,
+        "key": 5016,
+        "kind": "cleanup",
+        "operation": "slice_range",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          9,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 96286,
+        "retained_shared_bytes": 136,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 184,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 527,
+        "worker_requested_bytes": 775,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 0,
+        "codec_output_bytes": 48,
+        "codec_scratch_bytes": 96,
+        "coord": [
+          8,
+          0,
+          -3
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 238222,
+        "key": 5032,
+        "kind": "receipts",
+        "operation": "column_light_receipts",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          8,
+          0,
+          0,
+          0,
+          1
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 237846,
+        "retained_shared_bytes": 140424,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 112,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 224,
+        "worker_requested_bytes": 440,
+        "worker_shared_bytes": 104,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 16,
+        "codec_output_bytes": 0,
+        "codec_scratch_bytes": 447,
+        "coord": [
+          8,
+          4,
+          -3
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 96997,
+        "key": 5032,
+        "kind": "cleanup",
+        "operation": "slice_range",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          9,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 96286,
+        "retained_shared_bytes": 136,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 184,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 527,
+        "worker_requested_bytes": 775,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 0,
+        "codec_output_bytes": 48,
+        "codec_scratch_bytes": 96,
+        "coord": [
+          8,
+          0,
+          -2
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 238222,
+        "key": 5042,
+        "kind": "receipts",
+        "operation": "column_light_receipts",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          8,
+          0,
+          0,
+          0,
+          1
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 237846,
+        "retained_shared_bytes": 140424,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 112,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 224,
+        "worker_requested_bytes": 440,
+        "worker_shared_bytes": 104,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 16,
+        "codec_output_bytes": 0,
+        "codec_scratch_bytes": 447,
+        "coord": [
+          8,
+          4,
+          -2
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 96997,
+        "key": 5042,
+        "kind": "cleanup",
+        "operation": "slice_range",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          9,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 96286,
+        "retained_shared_bytes": 136,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 184,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 527,
+        "worker_requested_bytes": 775,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 0,
+        "codec_output_bytes": 48,
+        "codec_scratch_bytes": 96,
+        "coord": [
+          8,
+          0,
+          -1
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 238222,
+        "key": 5052,
+        "kind": "receipts",
+        "operation": "column_light_receipts",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          8,
+          0,
+          0,
+          0,
+          1
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 237846,
+        "retained_shared_bytes": 140424,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 112,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 224,
+        "worker_requested_bytes": 440,
+        "worker_shared_bytes": 104,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 16,
+        "codec_output_bytes": 0,
+        "codec_scratch_bytes": 447,
+        "coord": [
+          8,
+          4,
+          -1
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 96997,
+        "key": 5052,
+        "kind": "cleanup",
+        "operation": "slice_range",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          9,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 96286,
+        "retained_shared_bytes": 136,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 184,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 527,
+        "worker_requested_bytes": 775,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 0,
+        "codec_output_bytes": 47,
+        "codec_scratch_bytes": 96,
+        "coord": [
+          8,
+          0,
+          0
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 256045,
+        "key": 5062,
+        "kind": "receipts",
+        "operation": "column_light_receipts",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          9,
+          0,
+          0,
+          0,
+          1
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 255670,
+        "retained_shared_bytes": 157960,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 112,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 223,
+        "worker_requested_bytes": 439,
+        "worker_shared_bytes": 104,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 15,
+        "codec_output_bytes": 0,
+        "codec_scratch_bytes": 447,
+        "coord": [
+          8,
+          5,
+          0
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 97149,
+        "key": 5062,
+        "kind": "cleanup",
+        "operation": "slice_range",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          10,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 96438,
+        "retained_shared_bytes": 136,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 184,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 527,
+        "worker_requested_bytes": 775,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 0,
+        "codec_output_bytes": 47,
+        "codec_scratch_bytes": 96,
+        "coord": [
+          8,
+          0,
+          1
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 256045,
+        "key": 5072,
+        "kind": "receipts",
+        "operation": "column_light_receipts",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          9,
+          0,
+          0,
+          0,
+          1
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 255670,
+        "retained_shared_bytes": 157960,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 112,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 223,
+        "worker_requested_bytes": 439,
+        "worker_shared_bytes": 104,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "cleanup_slice_count": 15,
+        "codec_output_bytes": 0,
+        "codec_scratch_bytes": 447,
+        "coord": [
+          8,
+          5,
+          1
+        ],
+        "credit_aliases": 1,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 97149,
+        "key": 5072,
+        "kind": "cleanup",
+        "operation": "slice_range",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          10,
+          0
+        ],
+        "receipt_count": 0,
+        "retained_requested_bytes": 96438,
+        "retained_shared_bytes": 136,
+        "schema": "terrain-io-metadata-working-storage.v1",
+        "shared_aliases": 2,
+        "shared_overlap_bytes": 64,
+        "worker_callable_bytes": 184,
+        "worker_capture_bytes": 0,
+        "worker_local_bytes": 527,
+        "worker_requested_bytes": 775,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      }
+    ],
+    "index_checkpoints": [
+      {
+        "active_workers": 1,
+        "coord": [
+          0,
+          0,
+          0
+        ],
+        "credit_aliases": 0,
+        "decoded_bytes": 0,
+        "directory_peak_recorded": true,
+        "encoded_bytes": 0,
+        "historical_directory_heap_bytes": 526,
+        "historical_directory_stack_bytes": 48,
+        "index_columns": 179,
+        "index_folders": 1,
+        "index_initialized_folders": 1,
+        "index_requested_bytes": 24731,
+        "index_slice_requested_bytes": 7084,
+        "index_slices": 1546,
+        "input_bytes": 0,
+        "io_owner": 2736817391120,
+        "joined_requested_bytes": 84630,
+        "key": 1,
+        "kind": "index",
+        "path_bytes": 0,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 84438,
+        "retained_shared_bytes": 96,
+        "schema": "terrain-io-index-storage.v1",
+        "selected_columns": 179,
+        "selected_slices": 1546,
+        "shared_aliases": 1,
+        "shared_overlap_bytes": 24,
+        "storage_owner": 2736766363344,
+        "worker_callable_bytes": 72,
+        "worker_capture_bytes": 80,
+        "worker_local_bytes": 0,
+        "worker_requested_bytes": 216,
+        "worker_shared_bytes": 64
+      }
+    ],
+    "phase_report": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/retained-phases.json",
+      "sha256": "6c0a11a48c751ef95bb3f12bfdb4dc8a599cbf15de84f9870c34f186aeaa1e32"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/route.json",
+      "sha256": "2074110cf4c99e00fe60c2a1ea7e9c33f64a15ba261f5b7707e2ba97f06a1167"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/smoke-verdict.json",
+      "sha256": "7cb4e53c259c24c3a92f72a9872d0333c10c746c8e0f491254ddd756a3492676"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/flight_sim_report.json",
+      "sha256": "77be5ebb932899eb911db1a2b0bbb59e1d2576a63733e070b13617c0608d9955"
+    },
+    "phase_logs": [
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-090614.15732",
+        "sha256": "a7a309b9d3efdd6ef076e497d9af87da2db0047be73a535b03586534a456f275"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-090758.15732",
+        "sha256": "2eaec1632873592ca42e57d2abbaf11196ef60cf9d17d30104977c5e2e69f86c"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-090807.15732",
+        "sha256": "fb5c8ef72332f8eae124a949c6f430adb8401a6d69bb30e11b0fffc4cf2221ce"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-090835.15732",
+        "sha256": "3ff48398349f9ef8c8304e10441bbc47159ac0a453d5fd6a3af561021ed9f79b"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-090915.15732",
+        "sha256": "d5c9fbd239365c2be073651e093dc958cf3a9d8a4f1174e691f8ceca8da6512a"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-091009.15732",
+        "sha256": "cb922862614cc1e50fe6fc291617a68642426290163c60f2b5300a9ff2ca8b5d"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-091150.15732",
+        "sha256": "a5b473d2dec50013cae5d6bd8a06e4f60465b2a46237fbfbf1ca7fba8188b278"
+      }
+    ]
+  },
+  "remaining": [
+    "Compose synchronous and alternate CPU/GPU mesh temporaries, later generation stages and relight solver scratch across their lifetime overlaps.",
+    "Confirm a native full-world save with nonempty field receipts when the scenario provides those fields.",
+    "Integrate the executing I/O and caller scopes with the retained, codec and platform bounds across concurrent operation and world ownership.",
+    "Complete E11/E12 driver and whole-process memory and the full S0–S6 native, backend, performance and visual acceptance."
+  ]
+}

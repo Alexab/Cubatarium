@@ -1,0 +1,472 @@
+{
+  "schema": "s4.02.s6.02.c06-refresh-gl-query-witness.v1",
+  "status": "SCOPED_C06_REFRESH_AND_MEASURED_GL_QUERY_WITNESS_WIRE_AND_OPTICS_OPEN",
+  "completed": 35,
+  "total": 42,
+  "new_packages_closed": 0,
+  "S4_02": "OPEN",
+  "S6_02": "OPEN",
+  "full_S0_S6_complete": false,
+  "c06_refresh": {
+    "head": "70b8978f7e3437a1faabba4dab2d6b2b938c2ac0",
+    "source_sha256": "24534ade5096b82f7e536a8c7656cdaaa2abab89a8352f6f9284616c24fdb32e",
+    "independent": {
+      "path": "build/desktop-msvc/s4-two-world-owner-join/append-early-current-r1/independent-verification-current-r1.json",
+      "size_bytes": 16743,
+      "sha256": "7f028f1bb3fdf728998386292b6c82327c2b99df152b0f2eb7a9169e9da0f7d2"
+    },
+    "raw": {
+      "path": "build/desktop-msvc/s4-two-world-owner-join/append-early-current-r1/current-r1/raw.json",
+      "size_bytes": 17875,
+      "sha256": "9cc20b2e76915244ec0a6ce47ca1a8ded6d861d20f35fd34e284b575f4e49f62"
+    },
+    "execution": {
+      "path": "build/desktop-msvc/s4-two-world-owner-join/append-early-current-r1/current-r1/outcome.json",
+      "size_bytes": 650872,
+      "sha256": "d121e7e727dbf6aab5d7b11fd327cbc6648f143f5cd642bf4665c59d44f37f4f"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s4-two-world-owner-join/append-early-current-r1/current-r1/verified-world_owned_storage_test.exe",
+      "size_bytes": 11582976,
+      "sha256": "02a21068deba5f9cf0ea69001f447355cfadb54cd3a8ee98c416f982fe5e98b3"
+    },
+    "catalog_arithmetic": {
+      "worker_one_catalog_no_wrapper": {
+        "named": 5448,
+        "requested_source_upper": 5746
+      },
+      "one_catalog_one_wrapper": {
+        "named": 5472,
+        "requested_source_upper": 5834
+      },
+      "two_catalogs_one_wrapper": {
+        "named": 10920,
+        "requested_source_upper": 11580
+      }
+    },
+    "actual_runtime": {
+      "worlds": [
+        157075572272,
+        157075553024
+      ],
+      "selected_mesh_pools": [
+        1456085961048,
+        1456086473304
+      ],
+      "auxiliary_pools": [
+        {
+          "active": 0,
+          "identity": 1456113028112,
+          "kind": "capture",
+          "pending": 0,
+          "worker_cap": 1,
+          "workers": 1
+        },
+        {
+          "active": 0,
+          "identity": 1456113582048,
+          "kind": "capture",
+          "pending": 0,
+          "worker_cap": 1,
+          "workers": 1
+        }
+      ],
+      "task_bytes_per_selected_job": [
+        38680,
+        38680
+      ],
+      "snapshot_admission_bytes_per_job": 38400,
+      "work_slot_sequence": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "catalog_upper": {
+        "before": 5834,
+        "both_held": 11580,
+        "both_retired": 5834,
+        "first_retired": 11580
+      },
+      "one_catalog_without_wrapper_upper": 5746,
+      "callback_hold_ns": [
+        1673059773564100,
+        1673059774408400
+      ],
+      "publish_ns": 1673059774443500,
+      "cancellations": [
+        {
+          "after_cancel_while_held": {
+            "admission": {
+              "gpu_bytes": 0,
+              "gpu_limit": 268435456,
+              "result_bytes": 0,
+              "result_limit": 134217728,
+              "snapshot_bytes": 76800,
+              "snapshot_limit": 100663296,
+              "work_slot_limit": 8,
+              "work_slots": 2
+            },
+            "builder_inflight_count": 1,
+            "owns_job_or_retry": false,
+            "pool": {
+              "active": 1,
+              "identity": 1456085961048,
+              "kind": "mesh",
+              "pending": 0,
+              "worker_cap": 8,
+              "workers": 8
+            },
+            "task_allocations": 1,
+            "task_bytes": 38680,
+            "time_ns": 1673059774584000,
+            "tracked": false
+          },
+          "after_idle": {
+            "admission": {
+              "gpu_bytes": 0,
+              "gpu_limit": 268435456,
+              "result_bytes": 0,
+              "result_limit": 134217728,
+              "snapshot_bytes": 38400,
+              "snapshot_limit": 100663296,
+              "work_slot_limit": 8,
+              "work_slots": 1
+            },
+            "builder_inflight_count": 0,
+            "late_drop_delta": 1,
+            "late_epoch_drop_delta": 1,
+            "task_allocations": 0,
+            "task_bytes": 0,
+            "time_ns": 1673059774627100
+          },
+          "job": 1,
+          "owns_job_or_retry_before_cancel": true,
+          "tracked_before_cancel": true,
+          "world": 157075572272
+        },
+        {
+          "after_cancel_while_held": {
+            "admission": {
+              "gpu_bytes": 0,
+              "gpu_limit": 268435456,
+              "result_bytes": 0,
+              "result_limit": 134217728,
+              "snapshot_bytes": 38400,
+              "snapshot_limit": 100663296,
+              "work_slot_limit": 8,
+              "work_slots": 1
+            },
+            "builder_inflight_count": 1,
+            "owns_job_or_retry": false,
+            "pool": {
+              "active": 1,
+              "identity": 1456086473304,
+              "kind": "mesh",
+              "pending": 0,
+              "worker_cap": 8,
+              "workers": 8
+            },
+            "task_allocations": 1,
+            "task_bytes": 38680,
+            "time_ns": 1673059774707300,
+            "tracked": false
+          },
+          "after_idle": {
+            "admission": {
+              "gpu_bytes": 0,
+              "gpu_limit": 268435456,
+              "result_bytes": 0,
+              "result_limit": 134217728,
+              "snapshot_bytes": 0,
+              "snapshot_limit": 100663296,
+              "work_slot_limit": 8,
+              "work_slots": 0
+            },
+            "builder_inflight_count": 0,
+            "late_drop_delta": 1,
+            "late_epoch_drop_delta": 1,
+            "task_allocations": 0,
+            "task_bytes": 0,
+            "time_ns": 1673059774737400
+          },
+          "job": 1,
+          "owns_job_or_retry_before_cancel": true,
+          "tracked_before_cancel": true,
+          "world": 157075553024
+        }
+      ],
+      "previous_a_pointee_expired_b_active": true
+    },
+    "first_adapter": {
+      "path": {
+        "path": "build/desktop-msvc/s4-two-world-owner-join/append-early-current-r1/verify_current_two_world_r1.py",
+        "size_bytes": 8319,
+        "sha256": "7bedeead760650ef4622cf6ce22f688c884c23fc352f41d0eb768ec11acd43bd"
+      },
+      "result": "SOURCE_DELTA_ASSERTION_FAILED_BEFORE_RESULT",
+      "amendment": {
+        "path": "build/desktop-msvc/s4-two-world-owner-join/append-early-current-r1/verify_current_two_world_r2.py",
+        "size_bytes": 875,
+        "sha256": "bb42b40ff75b1d4c49019f8f57d6b249161233b0d5308c4bdfc7f5d57b40db93"
+      },
+      "cause": "The adapter conflated older 2b516 with f916. Its R2 correction removes CatalogConstructionComposition.h from the three actual f916 source deltas. The raw Release result and accounting predicates are unchanged."
+    },
+    "scope": "Current fixed two-World job/cache/cancellation and BlockCatalog/Storage unique-owner replay. The actual fixture supplies no Merge owner. The cache shell increase and Merge source metadata transfers are not catalog charges. No new copied controls, engine run or whole C06/C05/E12 acceptance."
+  },
+  "canonical_release": {
+    "head": "6f52c4849ab7a61eaec3d5fbac242951f8fd965a",
+    "source_sha256": "3ba23888fd685f50b8550aa713cf8abacf6fe7c1b3b8e8642d4706bb2098e575",
+    "exe_sha256": "0768b65486821494ec6da087ac597e57589a48a907e98a17d1522960579b8cdb",
+    "provenance": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/release-provenance-r1.json",
+      "size_bytes": 324933,
+      "sha256": "a81cb9470175607854fe672fcc5ae003e90b5d405ca3d5164f9cb5953a48f6ba"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/verified-Cubatarium-r1.exe",
+      "size_bytes": 20945920,
+      "sha256": "0768b65486821494ec6da087ac597e57589a48a907e98a17d1522960579b8cdb"
+    },
+    "build": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/desktop-release-build-r1.log",
+      "size_bytes": 16084,
+      "sha256": "a548a6c6aa76152e19afc2d55f56b6243fa34e7effe60ab90f55938f659f69ec"
+    },
+    "source_freeze": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/source-freeze-r1.json",
+      "size_bytes": 324873,
+      "sha256": "dd4c1389e1f3dee82e03611ee5537828c1ce2ec233562b2169ee6c9e18de1732"
+    }
+  },
+  "addressed_native": {
+    "execution_count": 1,
+    "app_exit": 0,
+    "legacy_driver_exit": 1,
+    "frames": 184,
+    "wall_elapsed_seconds": 16.8787,
+    "shutdown": "PASS",
+    "restoration": "RESTORED",
+    "artifacts": {
+      "execution": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-execution-r1.json",
+        "size_bytes": 852,
+        "sha256": "2da9cf3125015cdb2e5b6da8ae04dc232dadf76f1fc7aa720bb1b6aa40e047a3"
+      },
+      "launch": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-launch-prereg-r1.json",
+        "size_bytes": 4129,
+        "sha256": "3f35438b71c1eccd4dd0e73808945d891179000780949096425ea9b75665fe3c"
+      },
+      "packet": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-west-first-r1/west-wet-production-packet.json",
+        "size_bytes": 94125,
+        "sha256": "2e0f92b03de7de5427c53d96e1e8e71d2fe551294fd5621ef5b51aeb8c3ff022"
+      },
+      "progress": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-west-first-r1/west-wet-progress.jsonl",
+        "size_bytes": 560741,
+        "sha256": "c711c35a3ef3976f004fa29a9e128a144fbdc187745b5afeefbafad5755abee0"
+      },
+      "flight": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-west-first-r1/flight_sim_report.json",
+        "size_bytes": 2284,
+        "sha256": "f56aefd1d075bce019da400524c1d2d26594ec342de310aa9ab1c880f85f3254"
+      },
+      "legacy": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-west-first-r1/legacy-gates.json",
+        "size_bytes": 40842,
+        "sha256": "b0f0bd44fd4950cb4d021dff76ab736eee767131d3ce0cc507dca593c7eb2b73"
+      },
+      "restoration": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-west-first-r1/fixture-restoration.json",
+        "size_bytes": 988,
+        "sha256": "348fa7bc1046540e139cbb05212be6d5f085590ef8696bb582f183c20ea63f00"
+      },
+      "normal_shutdown": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-west-first-r1/desktop-normal-shutdown.json",
+        "size_bytes": 1596889,
+        "sha256": "e8614068c27044c16127443f9f5fe6dc894f4fc17928d422391d0b8864037491"
+      }
+    },
+    "measured_polygon_witness": {
+      "status": "QUALIFIED_MEASURED_DRAW_WITNESS",
+      "recorded_mode": 6914,
+      "actual_written_count": 1,
+      "context": {
+        "major": 3,
+        "minor": 3,
+        "profile_mask": 1
+      },
+      "raw_legacy_slots": [
+        6914,
+        0
+      ]
+    },
+    "raw_query_state": {
+      "gl_profile": {
+        "diagnostic_compilation": "unchanged_greedy_expressions_plus_macro_only_SSBO_GLSL430",
+        "glsl": "4.60",
+        "renderer": "AMD Radeon (TM) Graphics",
+        "vendor": "ATI Technologies Inc.",
+        "version": "3.3.0 Core Profile Context 22.20.27.09.230330"
+      },
+      "legacy_slots": [
+        6914,
+        0
+      ],
+      "witness": {
+        "context": {
+          "major": 3,
+          "minor": 3,
+          "profile_mask": 1
+        },
+        "errors": {
+          "context": {
+            "codes": [],
+            "drain_truncated": false,
+            "first_unretained": 0
+          },
+          "first": {
+            "codes": [],
+            "drain_truncated": false,
+            "first_unretained": 0
+          },
+          "legacy": {
+            "codes": [],
+            "drain_truncated": false,
+            "first_unretained": 0
+          },
+          "prior": {
+            "codes": [],
+            "drain_truncated": false,
+            "first_unretained": 0
+          },
+          "second": {
+            "codes": [],
+            "drain_truncated": false,
+            "first_unretained": 0
+          }
+        },
+        "first": {
+          "initial": [
+            -1,
+            -2
+          ],
+          "returned": [
+            6914,
+            -2
+          ],
+          "written_count": 1
+        },
+        "schema": "west-wet-polygon-mode-query.v1",
+        "second": {
+          "initial": [
+            -3,
+            -4
+          ],
+          "returned": [
+            6914,
+            -4
+          ],
+          "written_count": 1
+        }
+      }
+    },
+    "first_reader": {
+      "receipt": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-polygon-witness-independent-r1.json",
+        "size_bytes": 10518,
+        "sha256": "d9efd7131fb9570238fe1b61894f605caeafd9fd1657cc1022265190f9e04f9a"
+      },
+      "wire": {
+        "status": "FAIL",
+        "code": "source_medium",
+        "reason": "runtime medium differs from sealed authored source in [18, -43, 51]",
+        "S6.02": "OPEN"
+      }
+    },
+    "source_medium": {
+      "cause": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/source-medium-first-failure-r1.json",
+        "size_bytes": 4774,
+        "sha256": "055a7cc27967a339b3e239a5595dcc1a2ca653be5d976f0830aa0801affd1a6b"
+      },
+      "amendment_prereg": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/source-medium-correction-prereg-r1.json",
+        "size_bytes": 4024,
+        "sha256": "acc363b02a1d747aaddbd8f3dd9487437ec9d75292c936fbe33357f1bee772c8"
+      },
+      "controls": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/source-medium-copy-controls-r1/summary.json",
+        "size_bytes": 3228,
+        "sha256": "847711ce02d4050a4a716af19fb2e500377ee7fcc9f04acf4582502e07ffc3b8"
+      },
+      "authored_cells": {
+        "air": 36,
+        "stone": 190,
+        "water": 94
+      },
+      "same_packet_corrected_whole_wire_replays": 1
+    },
+    "corrected_reader": {
+      "receipt": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-polygon-witness-independent-r3.json",
+        "size_bytes": 10899,
+        "sha256": "7d8dd3b3e64e07a97ac3a62b335281b893449dddf4f64da09584f78045abf450"
+      },
+      "wire": {
+        "status": "FAIL",
+        "code": "map_publication",
+        "reason": "map owner/window/mesh revision changed, or staging contains pending target work",
+        "S6.02": "OPEN"
+      },
+      "pending_rebuild_count": 8,
+      "required": 0
+    },
+    "unchanged_fixed_gates": {
+      "world_varying_projection_pixels": 0.01,
+      "depth": 1e-06,
+      "rgb": 2
+    },
+    "earlier_wire_fail": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/current-integration-r1/native-wire-verdict-r1.json",
+      "size_bytes": 136,
+      "sha256": "ef4033367abe7a5a0068e0e0c3a2fbcf21226c0c56cea6cb9fa28ca19048b4ba"
+    },
+    "earlier_strict_optics_fail": {
+      "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/early-progress-offline-r1/wet-operands-terminal-diagnosis-r1.json",
+      "size_bytes": 50946,
+      "sha256": "75187de3efee55f57067f5c60ba2a0ee0749cf7c7323ece5b39f295da104c723"
+    },
+    "scope": "Selected draw Core GL query and source-medium type qualification only. Whole map, full producer-generation, independent optics, observer-OFF and final transparent acceptance remain open."
+  },
+  "source_checkpoint": [
+    {
+      "path": "src/Render/Engine/WestWetPacketObservation.h",
+      "sha256": "298395b00b84b73e47add93a9989518562f3cc838b4971e88c6dc81fa88526cb",
+      "git_commit": "6f52c4849ab7a61eaec3d5fbac242951f8fd965a",
+      "git_blob_sha256": "9a264d4438041b06ad8c3550a599f878a4a97b6759d257340c85c875744db70d",
+      "raw_join": [
+        "CRLF"
+      ],
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+    }
+  ],
+  "archived_source": {
+    "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/c06-wire-query-checkpoint-r1/source-archive-r1/WestWetPacketObservation.h",
+    "size_bytes": 40023,
+    "sha256": "298395b00b84b73e47add93a9989518562f3cc838b4971e88c6dc81fa88526cb"
+  },
+  "prior_checkpoint": {
+    "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/append-early-progress-checkpoint-r1/post-commit-verification-r1.json",
+    "size_bytes": 711,
+    "sha256": "3990ecf9e48105099d2fafcedfcc2f2c73e9105d20b4c062ea68cf4c1a0e16cc"
+  },
+  "first_checkpoint_preflight_failure": {
+    "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/c06-wire-query-checkpoint-r1/checkpoint-preflight-r1-failure.json",
+    "size_bytes": 1066,
+    "sha256": "4f670c2a255907c8b1edc1653cc7d0fa23035ab9a18b3fba0c58b492ba225d02"
+  },
+  "next_action": "35/42 complete. S4.02 remains current. Verify the prepared known-entry retained M_BlockMerge Rebuild source declaration against genuine old Rebuild and unfed-writer controls, current Release allocation and owner evidence. Continue unfed mutation and whole-operation/aggregate Append source bindings. Bind all nine declared source families to actual runtime owners. C05/C06/E12 and W81 remain open. Parallel S6.02 retains the measured single-value GL 3.3 Core query and exact authored fluid source decoding. Preserve the full map publication failure at eight pending rebuilds. Prove complete current producer generation and versioned 3D source/texture/tag/shader binding before the unchanged physical wet/dry, projection and optical checks. Preserve the source scene, original route, shared5 ms and local8 ms budgets, .01px/1e-6/2RGB gates, observer-OFF/final ordered transparency, S6.03 live controls, S6.04 remaining D03-D07 gates, S6.05-S6.07 and the full native/backend/performance/memory/wet/transparency/ecology/2k matrix."
+}

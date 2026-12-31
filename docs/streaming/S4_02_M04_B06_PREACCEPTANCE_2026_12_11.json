@@ -1,0 +1,51 @@
+{
+  "status": "PASS_ORIGINAL_B06_L01_L11_PENDING_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B06_FINITE_CONTRACT_2026_12_11.json",
+    "sha256": "9c6eda12ebd173d335fd44edcba7f8226c4e79aa07d2be8258d67385a1dffc7d",
+    "bytes": 4150
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\independent-verification.json",
+    "sha256": "83b341b2e694f2216ae24e30f4445844fe0e5f0fab7bfaaef76b1ee30214120d",
+    "bytes": 10851
+  },
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-baseline-r1\\outcome.json",
+    "sha256": "95220f756da9eafc2a8fc1436ccdd57d532863a1374338a4122372d5bbfcd61f",
+    "bytes": 344687
+  },
+  "focused_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\summary.json",
+    "sha256": "6b740b75c2c72769d69ba3876c97bdbf6f69b563e0c534ddb236754ade2b6b6c",
+    "bytes": 2143
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\m04_b06_verify.py",
+    "sha256": "5b01b03d553821f5a6e8eca09f5ce7cc8071179674d9520d5796bb2f85635159",
+    "bytes": 10083
+  },
+  "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+  "current_supported_profile": "Win64/MSVC-STL145/202609/iterator0",
+  "historical_supported_profile": "Win64/MSVC-STL145/202604/iterator0 actual prior immutable request proof + exact unchanged payload/node model",
+  "lifecycle_cases": 9,
+  "affected_release_routes": 5,
+  "passive_states": 9,
+  "queries_per_state": 8,
+  "record_node_bytes": 304,
+  "record_sentinel_bytes": 304,
+  "fixed_source_bytes": 344,
+  "world_bytes": 19744,
+  "world_coallocated_bytes": 19760,
+  "new_per_record_fields": 0,
+  "new_fixed_store_fields": 0,
+  "production_change": "Native ABI/node-type gate and snapshot-only node byte operand; existing source revision advances on Flow invalidation. No data/queue/intent algorithm mutation.",
+  "baseline_report_clarification": "Original baseline generation_after_clear was printed after subsequent retirement and includes both increments. Before/after source currentness, revisions and actual allocator sizes are unambiguous. Focused fixture reports both generation_after_clear and generation_after_retire separately.",
+  "required_postcommit_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\committed-preacceptance-witness.json",
+  "B06_complete": false,
+  "M04_cases": "5/8 UNTIL_WITNESS",
+  "M04_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Commit receipt/index/ledger/plan and verify committed actual source/raw/profiles; then accept B06/M04 6/8. B07 original fourteen Release routes and exact affected native/provenance dependency proof next; B08 full M04 aggregate/witness after B07. All S0-S6 retained."
+}

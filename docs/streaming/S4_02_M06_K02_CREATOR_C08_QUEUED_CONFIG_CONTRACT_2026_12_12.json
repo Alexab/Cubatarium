@@ -1,0 +1,67 @@
+{
+  "status": "REGISTERED_BEFORE_QUEUED_CONFIG_SOURCE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/queued-input/configuration",
+  "head": "2ed8f86b2146e0515bfe37895c544bb0b5098874",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-registration-r1\\preimages\\src\\WorldGen\\Core\\WorldGeneratorRegistry.cpp",
+      "bytes": 7780,
+      "sha256": "b208ad8f1f9a8062c46cdc87be8ea7b07b69b50995d4f57ab0249a75470875b2"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-registration-r1\\preimages\\src\\WorldGen\\Core\\WorldGeneratorDescriptor.h",
+      "bytes": 1131,
+      "sha256": "f9f0c283dce8d8f87ebd67067d81f468309e2064f9c208c1aa565259833b57a7"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 50613,
+      "sha256": "2441f3a8a7ab1e6f6bb5052c41c9ee97072f487ffdb5a6ef95a608c3b506c185"
+    }
+  ],
+  "problem": "Worker uses captured settings/content to build actual pipeline. Reading direct WorldGen config cannot substitute for worker request;constructing an extra pipeline in a passive getter is forbidden. Share six real factory configuration builders for future predispatch input view.",
+  "change": "Factor exact existing6 Create* configuration bodies into pure Config* settings readers. Existing factories and new public ReadComposableConfiguration use the same builders. Bind lookup to actual immutable descriptor Create pointer. Unknown selectors refuse new qualification while original factory fallback remains unchanged. No factory fields or owned state added.",
+  "cases": [
+    {
+      "id": "Q01",
+      "gate": "Exact source projection proves all six original configuration bodies retained,including flags/backend transformations;factory order/defaults/descriptor table and fallback unchanged."
+    },
+    {
+      "id": "Q02",
+      "gate": "Actual factory versus input descriptor across6 generators x2 terrain backends x2 toggle profiles=24 cases. Compare every configuration member after same existing pack mask."
+    },
+    {
+      "id": "Q03",
+      "gate": "Eight pure descriptor queries under ordinary allocation denial per case;zero allocations and input settings unchanged;no pipeline/context/catalog construction inside reader."
+    },
+    {
+      "id": "Q04",
+      "gate": "Unknown selector rejects descriptor without overwriting output;original factory still follows existing Overworld fallback."
+    },
+    {
+      "id": "Q05",
+      "gate": "Measure descriptor/config value sizes;no object fields,heap owners,queues,quotas or record changes."
+    },
+    {
+      "id": "Q06",
+      "gate": "Existing generation creator,cooperative direct/worker and retained old/new worker output routes PASS on frozen Release;canonical Release provenance;reader/index/ledger/plan/commit witness. This prerequisite does not close queued plan,T02,C08 or K02."
+    }
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-queued-config-source <fresh>/config.json",
+    "existing --terrain-creator-generation-context,--terrain-creator-cooperative-direct,--terrain-creator-cooperative-worker,--cooperative-terrain-worker-source",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_unit": 1200,
+    "desktop": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c08-config-r1",
+  "queued_plan_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "full_S0_S6_complete": false
+}

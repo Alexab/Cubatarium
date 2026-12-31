@@ -33,16 +33,6 @@ inline int PlayerPhysicsSubstepCap(bool streaming_red)
 /// Max leftover player steps kept across a hitch (not a spiral-of-death dump).
 constexpr int kPhysicsPlayerCarryMaxSteps = 4;
 
-/// Skip world/NPC AI on red hitch frames; player still runs full substeps.
-inline bool ShouldTickWorldCreatures(bool streaming_red, double prev_wall_ms)
-{
-  if (!streaming_red)
-  {
-    return true;
-  }
-  return prev_wall_ms <= 40.0;
-}
-
 struct PhysicsAccumulatorDrain
 {
   int steps{0};

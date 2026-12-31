@@ -1,0 +1,62 @@
+{
+  "head": "d89741980c2731c6c162be6f12504aa30a9fd52d",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\postcommit-witness.json",
+    "sha256": "d0ce3b0cbe3b99b5db3451fde5fc42a93b4ad4a1698b293f5191159393a068cb",
+    "bytes": 2966
+  },
+  "scope": "A08 Q11 physical seed and water sealing queue ingress. No changes to work budgets. Real commit, neighbor and synchronous producer routes must use the same insertion logic.",
+  "cases": [
+    "Refuse each ordinary allocation through first successful insertion, bounded at 16 attempts per shape. Seed, shore-only, shore with intra and existing-shore upgrade. Empty and eight predecessors. On refusal preserve all previous owners, remove new partial keys, immediately re-admit, dedupe, and retire.",
+    "128 distinct signed XZ columns with 4 signed section seeds each. Check queue/index bijections, duplicate seeds, rescan, late intra upgrade and duplicate requests without new allocations. Price retained bytes including historical MSVC deque map and separate scratch; no use of per-frame drain budget as a memory limit.",
+    "World replacement clears owners, same keys re-admit, no memory held after destruction. Repeat in fresh process and rerun real A05 metadata producer regression."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "seal": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-seed-seal-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\seal.json"
+    ],
+    "union": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\union.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-seed-seal-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\repeat.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "seal": 180,
+    "union": 300,
+    "repeat": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "seal.json",
+    "union.json",
+    "repeat.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_q11_seal.py",
+  "reader_timeout": 120,
+  "acceptance": "Windows Release frozen inputs. Every refusal and success prefix, all queue counts and prior entries qualify. Preserve actual terrain-arrival, eviction and drain controls for A08 composition. This increment does not establish a global bound from a test peak."
+}

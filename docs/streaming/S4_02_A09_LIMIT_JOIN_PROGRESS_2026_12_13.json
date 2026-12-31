@@ -1,0 +1,199 @@
+{
+  "status": "PASS_LIMIT_MAPPING_AND_CAPTURE_RELEASE_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_2026_12_13.json",
+    "sha256": "296fbca34a4fbeaa57015025817f2d27d1422f59f6015d332525581499a6a76f",
+    "bytes": 2950
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_limit_join.py",
+    "sha256": "c0e1be1fdc9a015dbb48340d40b28743a77c5a5e17dfbe1f8fb30067a6f2ae1c",
+    "bytes": 5481
+  },
+  "result": {
+    "groups": {
+      "Q01": {
+        "card": "A05",
+        "rows": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06",
+          "D07",
+          "D08",
+          "N09",
+          "N10",
+          "N11",
+          "N12",
+          "N13",
+          "N14",
+          "N15",
+          "N16",
+          "R17",
+          "R18",
+          "R19",
+          "R20",
+          "R21",
+          "R22",
+          "R23",
+          "R24",
+          "J25",
+          "J26",
+          "J27",
+          "J28",
+          "J29",
+          "J30",
+          "J31",
+          "J32"
+        ],
+        "prior_disposition": "CHECK",
+        "explicit_limit_verdict": false
+      },
+      "Q02": {
+        "card": "A05",
+        "rows": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06",
+          "D07",
+          "D08",
+          "N09",
+          "N10",
+          "N11",
+          "N12",
+          "N13",
+          "N14",
+          "N15",
+          "N16",
+          "R17",
+          "R18",
+          "R19",
+          "R20",
+          "R21",
+          "R22",
+          "R23",
+          "R24",
+          "J25",
+          "J26",
+          "J27",
+          "J28",
+          "J29",
+          "J30",
+          "J31",
+          "J32"
+        ],
+        "prior_disposition": "CHECK",
+        "explicit_limit_verdict": false
+      },
+      "Q03_Q05": {
+        "card": "A06",
+        "rows": [
+          "Q03-C1",
+          "Q03-N1",
+          "Q05-C1"
+        ],
+        "prior_disposition": "CHECK",
+        "explicit_limit_verdict": false
+      },
+      "Q04": {
+        "card": "A06",
+        "rows": [
+          "Q04-R1",
+          "Q04-R2",
+          "Q04-R3",
+          "Q04-R4",
+          "Q04-C1",
+          "Q04-C2",
+          "Q04-C3"
+        ],
+        "prior_disposition": "REUSE",
+        "explicit_limit_verdict": false
+      },
+      "Q06": {
+        "card": "A06",
+        "rows": [
+          "Q06-R1",
+          "Q06-C1",
+          "Q06-C2"
+        ],
+        "prior_disposition": "CHECK",
+        "explicit_limit_verdict": false
+      },
+      "Q08": {
+        "card": "A07",
+        "rows": [
+          "Q08-R1",
+          "Q08-C1",
+          "Q08-C2"
+        ],
+        "prior_disposition": "CHECK",
+        "explicit_limit_verdict": false
+      },
+      "Q09": {
+        "card": "A08",
+        "rows": [
+          "Q09-R1",
+          "Q09-C1",
+          "LIMIT-C1.Q09"
+        ],
+        "prior_disposition": "CHECK",
+        "explicit_limit_verdict": true
+      },
+      "Q10": {
+        "card": "A07",
+        "rows": [
+          "Q10-R1",
+          "Q10-C1",
+          "Q10-C2"
+        ],
+        "prior_disposition": "CHECK",
+        "explicit_limit_verdict": false
+      },
+      "Q11_Q12": {
+        "card": "A08",
+        "rows": [
+          "Q11-C1",
+          "Q12-R1",
+          "Q12-C1",
+          "LIMIT-C1.Q11_Q12"
+        ],
+        "prior_disposition": "CHECK",
+        "explicit_limit_verdict": true
+      }
+    },
+    "witnesses": {
+      "A03": "683f1673c40c181302510a97842c4c586e9c6696",
+      "A04": "ab5f4dd7bca210d9671cfe947fd21ef9c701b611",
+      "A05": "d302cae883241eabac2a2bdbb6fdb07e01eb4c2a",
+      "A06": "3216f401a7e61e53d6a3127045223d625d3c7ffc",
+      "A07": "96bcd98097d258a95c109a2046908627b9db5f77",
+      "A08": "02485d3247456c10d4568884fcba34e6b5ab85de"
+    },
+    "records": 59,
+    "controls": 3
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-limit-join-r1\\0.log",
+      "sha256": "8cafaf20675dc97d2841f9ef92fa49d0755b274a819ff88ef4dd610e9bd01ae6",
+      "bytes": 4774
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-limit-join-r1\\1.log",
+      "sha256": "eb6ce0d0d16567e53a02a961ce60e08403b518a8e98c4908305375f8f0f921eb",
+      "bytes": 850
+    }
+  ],
+  "header": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshCaptureWorker.h",
+    "sha256": "0469790cfce08215f997abe8e86f81ec4a72ffa8d6b178e4dcc8c093cf02f118",
+    "bytes": 3461
+  },
+  "scope": "Q03-N1 remains fixture only after dispatch accounting change. Original hash checked at A06 commit. A08 direct limit verdicts reused. Other mappings do not alone establish full limit acceptance.",
+  "next_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff."
+}

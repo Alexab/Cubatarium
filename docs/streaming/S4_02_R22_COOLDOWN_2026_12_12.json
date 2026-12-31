@@ -1,0 +1,48 @@
+{
+  "head": "4df7f7c96907f88d3b10d9fee2d62d4d51e4fd48",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gate": {
+    "id": "R22",
+    "gate": "Actual stage/intent/retirement/cooldown stores and pressure backing joined once"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r2\\postcommit-witness.json",
+    "sha256": "7fd2dff57ea69666504b21a7da5bae98bdbc28f496a7ced2e8c06f786e1f0727",
+    "bytes": 678
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1",
+  "cases": [
+    "For fresh retry reject each first-insertion allocation including partial receipt backing. No dangling deadline. Reject renewal append and keep prior deadline/receipt. Repeat after restoring allocation.",
+    "Signed coordinates, exact receipt replacement, three advances across uint32 wrap, expiry and clear. Dispatch and retry actual backing under 16 probes on each of 3 frames, repeated for 96 frames. Track ordinary requests independently. No owner beyond 48 receipts per lane.",
+    "Check scheduler cap and bytes, all 19 flow positives, pressure prefix, union including R20/R21. Keep joined record/queue accounting open until full numeric proof."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test column_flow_scheduler_test --parallel 8",
+    "column_flow_scheduler_test.exe",
+    "world_owned_storage_test.exe --column-cooldown-storage <fresh-json>",
+    "world_owned_storage_test.exe --column-flow-record-writers <fresh-json>",
+    "world_owned_storage_test.exe --column-flow-record-writers-case 13 0 <fresh-json>",
+    "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "steps": [
+    "build",
+    "scheduler",
+    "cooldown",
+    "positive",
+    "prefix",
+    "union",
+    "desktop"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "desktop": 2400,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/r22_cooldown.py"
+}

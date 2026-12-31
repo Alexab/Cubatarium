@@ -1,4 +1,5 @@
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "Test/TestSupport.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "World/Chunks/ChunkInputStamp.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/LightUtil.h"
@@ -8,16 +9,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 bool DrawableAlwaysFalse(void *, glm::ivec3) { return false; }
 bool DrawableAlwaysTrue(void *, glm::ivec3) { return true; }
@@ -77,8 +69,7 @@ int main()
              true, true, snap2.inputStamps, world, snap2.lightHaloSignatures) ==
              cutum::MeshApplyStaleInputReason::Ok,
          "unrelated neighbor light revision classifies as Ok");
-  auto &neighbor_light = neighbor_chunk->GetLightDataMutable();
-  neighbor_light[cutum::UChunk::LocalIndex({0, 0, 0})] = cutum::PackLight(8, 0);
+  neighbor_chunk->SetLightLocal({0, 0, 0}, 8, 0);
   Expect(!snap2.InputsStillValid(world), "halo light sample invalidates stamp");
   Expect(ChunkMeshSnapshot::ClassifyStaleInput(
              true, true, snap2.inputStamps, world, snap2.lightHaloSignatures) ==
@@ -144,9 +135,9 @@ int main()
     (void)ov0;
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " test(s) failed\n";
+    std::cerr << Expect.failures << " test(s) failed\n";
     return 1;
   }
   std::cout << "InputsStillValidVisualTest: PASS\n";

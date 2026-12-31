@@ -22,12 +22,55 @@ float AdvanceAnimPhase(float phase, float horizontalSpeed, float walkCycleHz,
 
 void SettleFrozenLocomotionFacts(CreatureLocomotionFacts &facts)
 {
+  facts.actualVelocity = {};
   const bool airborne = facts.state == LocomotionState::Fly ||
                         facts.state == LocomotionState::Hover ||
                         facts.state == LocomotionState::Glide;
   facts.state = airborne ? LocomotionState::Hover : LocomotionState::Idle;
   facts.horizontalSpeed = 0.0f;
   facts.verticalSpeed = 0.0f;
+}
+
+int ConsumeFootstepAudio(const CreatureLocomotionFacts &facts,
+                         CreatureFootstepAudioState &state)
+{
+  constexpr float kTwoPi = 6.283185307f;
+  constexpr float kHalfCycle = kTwoPi * 0.5f;
+  constexpr float kMoveEpsilon = 0.05f;
+
+  const bool moving = facts.horizontalSpeed >= kMoveEpsilon;
+  int crossing = 0;
+
+  if (state.Seeded && facts.onGround && !state.PrevOnGround)
+  {
+    crossing = -1; // grounded transition: landing
+  }
+
+  if (moving && facts.onGround && !facts.swimming && facts.mode!=CreatureMovementMode::Flying)
+  {
+    // Accumulate only actual forward phase motion (idle drift is skipped);
+    // each half-cycle boundary is one footfall of the walk cycle.
+    const float delta = facts.animPhase - state.PrevPhase;
+    if (delta > 0.f && delta < kTwoPi)
+    {
+      const float before = state.AccumPhase;
+      state.AccumPhase += delta;
+      if (!state.Seeded)
+      {
+        crossing = 0;
+      }
+      else if (static_cast<int>(before / kHalfCycle) !=
+               static_cast<int>(state.AccumPhase / kHalfCycle))
+      {
+        crossing = 1;
+      }
+    }
+  }
+
+  state.PrevPhase = facts.animPhase;
+  state.PrevOnGround = facts.onGround;
+  state.Seeded = true;
+  return crossing;
 }
 
 void FillTerrestrialRawFacts(CreatureLocomotionFacts &out,
@@ -38,6 +81,7 @@ void FillTerrestrialRawFacts(CreatureLocomotionFacts &out,
   out.archetype = archetype;
   out.bodyYaw = bodyYaw;
   out.bodyPitch = bodyPitch;
+  out.actualVelocity = {};
   if (!input.locomotion)
   {
     return;
@@ -50,6 +94,14 @@ void FillTerrestrialRawFacts(CreatureLocomotionFacts &out,
   if (input.dt > 1e-6f)
   {
     const glm::vec3 delta = input.bodyOriginAfter - input.bodyOriginBefore;
+    if (std::isfinite(input.dt) && std::isfinite(delta.x) &&
+        std::isfinite(delta.y) && std::isfinite(delta.z))
+    {
+      const auto measured = delta / input.dt;
+      if (std::isfinite(measured.x) && std::isfinite(measured.y) &&
+          std::isfinite(measured.z))
+        out.actualVelocity = measured;
+    }
     // XZ only, aerials included: vertical bob is not travel. A hovering
     // wasp with a blocked horizontal wish derived Fly from the 3D speed and
     // "stood in Fly" forever (its anim never returned to Hover).

@@ -1,0 +1,38 @@
+{
+  "status": "PASS_CURRENT_ORIGINAL8_83_FULL_B03_OPEN",
+  "positive_processes": 8,
+  "original_refusal_processes": 83,
+  "total_fresh_processes": 91,
+  "original_ordered_membership_unchanged": true,
+  "actual_data_intent_telemetry_and_identical_retry_preserved": true,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-final83-current-r2\\source-freeze.json",
+    "sha256": "b88814216d99a615f95bf3bef88204fa1be293afd0c00ec571d9795b74793351",
+    "bytes": 347119
+  },
+  "verified_reference_count": 570,
+  "schema": "s4.02.b03.c06.final83-current.v1",
+  "date": "2026-12-10",
+  "tested_head": "c6642188afbc23a072ee8bbbe2f506bb5336e78d",
+  "source_sha256": "fd2b97b9ca9f9c30dbd4a22bd3b61d79232e21661eb22912e637aad8625bf244",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-final83-current-r2\\independent-verification.json",
+    "sha256": "b7c8433370301a9aad94564d3e62c39fe1721d68b06be005285134caf876e822",
+    "bytes": 157402
+  },
+  "scope_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_G06_FINAL_CONTRACT_2026_12_05.json",
+    "sha256": "74af765107aecbc783a8f718e376d12cfd23f98e5c387d62305a42b08a83fa28",
+    "bytes": 5969
+  },
+  "scope": "Original final C02 eight positive scenarios and83 original refusal positions,91 actual fresh current-source ordinary Release processes. Full C04/C06/B03/G06/B05 and parent/card/package acceptance remain OPEN.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-final83-current-r2/checkpoint-final83-r1/final83-acceptance.json",
+  "next_action": "A05.N14.M04.II.B03.C06: Final original C02 positives8 and83 exact original refusal positions now actually executed at fd2b97b9/current ordinary Release0979e186,91 fresh processes,original ordered request arrays unchanged. All actual refusal/data/intent/map/telemetry/source/identical-retry checks passed;independent raw and terminal reader plus committed scoped witness required. Native53+trusted4 already qualified by current38/prior explicit Full19;all original74 unit/dependency and371/1963 controls retained with accepted source bridge,no historical runs relabeled current. NEXT: reconcile current9 routes and genuine World source-omission/exact-restoration evidence with precise unchanged dependency proof;refresh exact41 physical/11 logical owner/input/dominance map including accepted real sticky successor;independent full C01-C06/B03 acceptance,receipt/index/ledger/plan,commit/witness. C04/C06/B03/G06/fullB05 aggregate still OPEN,B03 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration."
+}

@@ -1,0 +1,627 @@
+{
+  "schema": "s5.04.legacy-loose-native.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_NATIVE_RELEASE_PASS",
+  "package_status": "OPEN",
+  "scope": "Actual Windows Release world rendering of one settled, uncarried legacy raw_meat body in a torch-lit and a dark room, plus an explicit old-binding control. Independent source-projected RGB and issue-level uniforms join the actual body and world frame.",
+  "source": {
+    "canonical_release_builds": {
+      "original": {
+        "git_sha": "2df0455f860d151ea34f86e293ec62d66738de93",
+        "declared_source_sha256": "52094d25bdfc052e02df2d37dce0ab57f96ffba064177dbd40cbd6cacfb4870e",
+        "command": [
+          "cmake",
+          "--build",
+          "build/desktop-msvc",
+          "--config",
+          "Release",
+          "--target",
+          "Cubatarium",
+          "--parallel",
+          "8"
+        ],
+        "provenance": "build/desktop-msvc/s4-packed-alternate-finish/desktop-release-provenance.json",
+        "provenance_sha256": "87bdf8df14c1d7fa9732ff9da7dd8518cdd5d9d0fab4fff28fe352748f5d5201",
+        "retained_exe": "build/desktop-msvc/s4-packed-alternate-finish/verified-Cubatarium.exe",
+        "retained_exe_sha256": "52f904ce2414f80b0d1af93f4a33e1bf8f98086a017a8cdb760bbb2f3acf405b"
+      },
+      "r2": {
+        "git_sha": "ece46bc1ccfc041d4577eed416948a7db0132561",
+        "declared_source_sha256": "039a724a8e29ff5352b95c425025472097005e9563165d5c5356c7b60628277a",
+        "command": [
+          "cmake",
+          "--build",
+          "build/desktop-msvc",
+          "--config",
+          "Release",
+          "--target",
+          "Cubatarium",
+          "--parallel",
+          "8"
+        ],
+        "provenance": "build/desktop-msvc/s4-packed-alternate-finish/desktop-release-provenance-r2.json",
+        "provenance_sha256": "a5e931681f684c0dcc3987f3c0f4d98cad90b814ab92d38ebc5f02c84c42a56b",
+        "retained_exe": "build/desktop-msvc/s4-packed-alternate-finish/verified-Cubatarium-r2.exe",
+        "retained_exe_sha256": "6ea3397b1b6554517eaf9869c241196e4aef43a9aa1dc8e35b46017e8a803cb4"
+      }
+    },
+    "changed_declared_inputs_between_builds": [
+      "tools/engine_legacy_loose_reference.py",
+      "tools/test_engine_legacy_loose_reference.py"
+    ],
+    "same_Cpp_and_shaders": true,
+    "note": "Lit uses the original retained exe; dark and the default control use the distinct r2 exe. Declared input changes affect only the two checked offline Python files.",
+    "shared_source_sha256": {
+      "CMakeLists.txt": "3b4f311fdf6d8836f07f41d1b143e0445e151be5f72816f179cdbc56b7151659",
+      "src/App/Application.cpp": "d304282bc447d186bbb2c736db11a12a98954088a27c48ce67ff224c4e1fb1ab",
+      "src/World/Items/WorldItemSystem.cpp": "64e9f870b4993987c1262dc6b31e9f79d1f726263e7505708fab6ce3b6d2acb1",
+      "src/World/Core/World.cpp": "81cd66d3bce11db0af35369f2807d97d9507420e0579a69b768dc6416e200a17",
+      "src/Creatures/Visual/WornEquipmentDrawer.cpp": "fbc22ade7f91919380e2ca077a98ea9f2b6d00afe7a25e7f0f72c71bd5f0ac87",
+      "src/Creatures/Visual/CreatureDrawQueue.cpp": "01b0e7647f0419f37cf4a61c2adc946881cfa3af8433cd89599146af6b6dadb7",
+      "src/Items/LegacyLooseItemDrawAudit.h": "5fe6afd8709daa6774452558b321e8a928b8de9dae110ed2bd1184807a1c89ce",
+      "src/Render/Engine/CreatureDrawPass.cpp": "329bcb32c711e3503a3d13e1d42773ed26a8f5c64625e1a16498a68afaf2ce83",
+      "src/Test/Native/ItemWorldVisualQa.h": "6a447b46907012b8b58c82dcea490f84c9e04053f6dae4da810002dfc90dd416",
+      "shaders/fshader_creature.glsl": "42d6e0a0974aac7d34842d2a42caa705931eb60c005c6495c2fe98bbab0c179d"
+    },
+    "r2_offline_source_sha256": {
+      "tools/engine_legacy_loose_reference.py": "fb241036e871244966380758d5b860b277e057d76ac66f4508dbf8b1a48171c7",
+      "tools/test_engine_legacy_loose_reference.py": "e3fb4bbf6d4ce64e5a4379bd22c9e4a8f6713fddb166efed44eeb49ed88872ad"
+    }
+  },
+  "prior_standalone_queue_GL": {
+    "certificate": "docs/streaming/S5_04_LEGACY_LOOSE_QUEUE_GL_2026_11_30.json",
+    "sha256": "fe236b7eb0adc07efe9d19f11cf1c13910d5e119a2b02d0359eee36dbdec5df7"
+  },
+  "verification": {
+    "scope": "Normal item position and world transform, frustum admission, own physical cell, actual creature material draw and default framebuffer. Current visual poses are recorded inputs to geometry projection.",
+    "profile": "build/desktop-msvc/s5-legacy-loose/resolution-profile-1600.json",
+    "profile_sha256": "628816a64309d17aa5ad4895b70e92cc2818aeeec078e922c955010c1ee86daa",
+    "actual_resolution": [
+      1600,
+      900
+    ],
+    "source_geometry": "Fixed legacy glTF triangles and actual issued MVP select three strict interior coordinates before decoding the capture PNG. The loose-only selector retains the prior geometric path and finds a triple by pairwise spread after an unsuccessful center seed. The .12 interior margin, 24-pixel minimum pairwise separation and RGB tolerance 2 are unchanged.",
+    "material_reference": "The independent checker uses encoded atlas RGBA and the creature shader's unpowered light curve from the certified own-cell packed values and recorded environment. Actual OpenGL uniforms match the predicted material inputs. Both rooms and the control had neutral tint and zero fog factor. The default control uses a predeclared [1,0] with sampling disabled and is rejected by the physical checker.",
+    "normalization": "World/frame/body/instance keys join capture, sample and three 36-index issues. Actual no-fly, strict-no-relocation runs finished normally. Frame performance and host resource collection were disabled.",
+    "cases": [
+      {
+        "case": "native-lit-1600",
+        "room": "interior-lit",
+        "world": "LegacyLoose_native_lit_1600_969e7106faQA",
+        "build_receipt": "original",
+        "path": "build/desktop-msvc/s5-legacy-loose/native-lit-1600",
+        "staged_world_sha256": "754501fb4650713eb39ed00823fcefbfb8dbf966911186179d6a76235ab95d55",
+        "frame": {
+          "world_epoch": 4,
+          "streaming_frame_epoch": 522,
+          "body_id": 1,
+          "item_instance": 117702844434743298
+        },
+        "capture_sequence": 522,
+        "actor_positions_initial_and_capture": {
+          "body_origin": [
+            0.0,
+            3.5,
+            0.0
+          ],
+          "camera_position": [
+            0.0,
+            5.119999885559082,
+            0.0
+          ],
+          "eye_position": [
+            0.0,
+            5.119999885559082,
+            0.0
+          ]
+        },
+        "settled_body_position": [
+          -0.550000011920929,
+          3.5500917434692383,
+          2.0999999046325684
+        ],
+        "body_light_sample": {
+          "block_light": 12,
+          "cell": [
+            -1,
+            4,
+            2
+          ],
+          "field_incarnation": 96,
+          "field_revision": 2,
+          "packed": 192,
+          "physical": true,
+          "ready": true,
+          "sky": 0,
+          "state": 2,
+          "streaming_frame_epoch": 522,
+          "world_epoch": 4
+        },
+        "sample_requests": 1,
+        "physical_acceptance": true,
+        "actual_programs": [
+          55,
+          55,
+          55
+        ],
+        "actual_sky_block": [
+          [
+            0.0,
+            0.800000011920929
+          ],
+          [
+            0.0,
+            0.800000011920929
+          ],
+          [
+            0.0,
+            0.800000011920929
+          ]
+        ],
+        "independent_field_gain": 0.2933199987411499,
+        "expected_and_actual_rgba": [
+          56,
+          38,
+          19,
+          255
+        ],
+        "probes": [
+          {
+            "pixel_gl": [
+              797,
+              434
+            ],
+            "pixel_png": [
+              797,
+              465
+            ],
+            "actual_rgba": [
+              56,
+              38,
+              19,
+              255
+            ],
+            "match": true
+          },
+          {
+            "pixel_gl": [
+              819,
+              444
+            ],
+            "pixel_png": [
+              819,
+              455
+            ],
+            "actual_rgba": [
+              56,
+              38,
+              19,
+              255
+            ],
+            "match": true
+          },
+          {
+            "pixel_gl": [
+              781,
+              452
+            ],
+            "pixel_png": [
+              781,
+              447
+            ],
+            "actual_rgba": [
+              56,
+              38,
+              19,
+              255
+            ],
+            "match": true
+          }
+        ],
+        "flight_process_exit": 0,
+        "strict_no_relocation": true,
+        "diagnostic_relocations_after_start": 0,
+        "carrier_assignments_after_start": 0,
+        "normal_shutdown": "PASS",
+        "artifact_sha256": {
+          "fixture.json": "4987643aafae1c57b51db2861461d52989220c45951a0546a676d736e87d94c2",
+          "request.json": "5835e136cb8415baaff9dc5737b0057daf84d2ceee9cc529a2d7fa0464c80502",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "runtime-installation.json": "505432898c20c39abdf8d5db60ec1f841c7aff627bfda699a077bba9981848ee",
+          "native.json": "2e8b989c12f4fde7415eb1a2fc31ceede16e841995ed3fa7bb6759a274ee074f",
+          "raw_meat.png": "0a092d82b2b9921c108df7103f3ef289ecb85c75bed7f4e63e6027ffb85293be",
+          "reference-r2.json": "1864aa84bd0b8072523bb4a19a4eeccde78fd0aa24cf2208ac1ad7ca7bc9ac08",
+          "flight-run.log": "7720999a7e55338c1c0b8077fecd46314be84c093ba88ae3cc5d3fb15c92ca21",
+          "flight.json": "d9d8b42969e7bf80d3cc800d0e348aa20d7c7159a48be6bf6da3f96da9a57b74",
+          "runtime/flight_sim_report.json": "75779ee43e70b53bd5b2d85adb59651eb33326e443d6af54c2cecc8a1a0a6874",
+          "runtime/desktop-normal-shutdown.json": "5578282c8bf735c9f0051ce61e0ecb8830f1754279ade5f802a7ed45ac519910"
+        }
+      },
+      {
+        "case": "native-dark",
+        "room": "interior",
+        "world": "LegacyLoose_native_dark_c9cd315f1dQA",
+        "build_receipt": "r2",
+        "path": "build/desktop-msvc/s5-legacy-loose/native-dark",
+        "staged_world_sha256": "408f28f29507d92bee77b3b7113863a78b2fbc58467fe3a8751a547ace5f405f",
+        "frame": {
+          "world_epoch": 4,
+          "streaming_frame_epoch": 634,
+          "body_id": 1,
+          "item_instance": 117702878084726786
+        },
+        "capture_sequence": 634,
+        "actor_positions_initial_and_capture": {
+          "body_origin": [
+            0.0,
+            3.5,
+            0.0
+          ],
+          "camera_position": [
+            0.0,
+            5.119999885559082,
+            0.0
+          ],
+          "eye_position": [
+            0.0,
+            5.119999885559082,
+            0.0
+          ]
+        },
+        "settled_body_position": [
+          -0.550000011920929,
+          3.5500917434692383,
+          2.0999999046325684
+        ],
+        "body_light_sample": {
+          "block_light": 0,
+          "cell": [
+            -1,
+            4,
+            2
+          ],
+          "field_incarnation": 99,
+          "field_revision": 2,
+          "packed": 0,
+          "physical": true,
+          "ready": true,
+          "sky": 0,
+          "state": 2,
+          "streaming_frame_epoch": 634,
+          "world_epoch": 4
+        },
+        "sample_requests": 1,
+        "physical_acceptance": true,
+        "actual_programs": [
+          55,
+          55,
+          55
+        ],
+        "actual_sky_block": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "independent_field_gain": 0.09268237189501495,
+        "expected_and_actual_rgba": [
+          18,
+          12,
+          6,
+          255
+        ],
+        "probes": [
+          {
+            "pixel_gl": [
+              797,
+              434
+            ],
+            "pixel_png": [
+              797,
+              465
+            ],
+            "actual_rgba": [
+              18,
+              12,
+              6,
+              255
+            ],
+            "match": true
+          },
+          {
+            "pixel_gl": [
+              819,
+              444
+            ],
+            "pixel_png": [
+              819,
+              455
+            ],
+            "actual_rgba": [
+              18,
+              12,
+              6,
+              255
+            ],
+            "match": true
+          },
+          {
+            "pixel_gl": [
+              781,
+              452
+            ],
+            "pixel_png": [
+              781,
+              447
+            ],
+            "actual_rgba": [
+              18,
+              12,
+              6,
+              255
+            ],
+            "match": true
+          }
+        ],
+        "flight_process_exit": 0,
+        "strict_no_relocation": true,
+        "diagnostic_relocations_after_start": 0,
+        "carrier_assignments_after_start": 0,
+        "normal_shutdown": "PASS",
+        "artifact_sha256": {
+          "fixture.json": "50a76adc5d5e98699a1c9b2ba3102739840be44c204967bd7c40d51fd49efed2",
+          "request.json": "e51e4086a3ea273b137d33bbff607fbe925e6da556fd20bfb936356e74cb04ca",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "runtime-installation.json": "28a2b3a27c5e9064b264906f07619aa5a6c626f0f9b0bfe06044058348628f4e",
+          "native.json": "a286749cf8d15626a656b245903515d3c04768faf11cf3d68929a4ca5b49e404",
+          "raw_meat.png": "bf9566d4ef191f9fabbbb400998c196a6848fc31abb99f597a39866a725f2630",
+          "reference.json": "b86993abd3f76a32c6ab4eacfc9440abd6ed3f76cbdf0a19e9cd6ac1dc285186",
+          "flight-run.log": "32821f47420f0c096f8177a4132a5f438b70f9548d999d5b364817cccc6e4fdb",
+          "flight.json": "66848a1f40b82c21a9089f0102d8d797f9a973bec9e5f764b8659d1a003b1571",
+          "runtime/flight_sim_report.json": "3e14e3b8e148bbcf038834fb25f9cec048ff466967261e8a9b6661ca6926a509",
+          "runtime/desktop-normal-shutdown.json": "9eeb5592bd2c733b66bb912e4b8c1abb4c163c38f7993466e44fb3a016357ba2"
+        }
+      },
+      {
+        "case": "native-default-control",
+        "room": "interior-lit",
+        "world": "LegacyLoose_native_default_control_c9cd315f1dQA",
+        "build_receipt": "r2",
+        "path": "build/desktop-msvc/s5-legacy-loose/native-default-control",
+        "staged_world_sha256": "f5bec2df76d1a76864cc3f3c9fac58c624c37dd6c44fb5718613ac2a7f0f3058",
+        "frame": {
+          "world_epoch": 4,
+          "streaming_frame_epoch": 608,
+          "body_id": 1,
+          "item_instance": 117702886704545794
+        },
+        "capture_sequence": 608,
+        "actor_positions_initial_and_capture": {
+          "body_origin": [
+            0.0,
+            3.5,
+            0.0
+          ],
+          "camera_position": [
+            0.0,
+            5.119999885559082,
+            0.0
+          ],
+          "eye_position": [
+            0.0,
+            5.119999885559082,
+            0.0
+          ]
+        },
+        "settled_body_position": [
+          -0.550000011920929,
+          3.5500028133392334,
+          2.0999999046325684
+        ],
+        "body_light_sample": {
+          "block_light": null,
+          "cell": [
+            0,
+            0,
+            0
+          ],
+          "field_incarnation": 0,
+          "field_revision": 0,
+          "packed": null,
+          "physical": false,
+          "ready": false,
+          "sky": null,
+          "state": 0,
+          "streaming_frame_epoch": 608,
+          "world_epoch": 4
+        },
+        "sample_requests": 0,
+        "physical_acceptance": false,
+        "actual_programs": [
+          55,
+          55,
+          55
+        ],
+        "actual_sky_block": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0
+          ]
+        ],
+        "independent_field_gain": null,
+        "expected_and_actual_rgba": [
+          188,
+          125,
+          63,
+          255
+        ],
+        "probes": [
+          {
+            "pixel_gl": [
+              797,
+              434
+            ],
+            "expected": [
+              188,
+              125,
+              63,
+              255
+            ],
+            "actual": [
+              188,
+              125,
+              63,
+              255
+            ]
+          },
+          {
+            "pixel_gl": [
+              819,
+              444
+            ],
+            "expected": [
+              188,
+              125,
+              63,
+              255
+            ],
+            "actual": [
+              188,
+              125,
+              63,
+              255
+            ]
+          },
+          {
+            "pixel_gl": [
+              781,
+              452
+            ],
+            "expected": [
+              188,
+              125,
+              63,
+              255
+            ],
+            "actual": [
+              188,
+              125,
+              63,
+              255
+            ]
+          }
+        ],
+        "flight_process_exit": 0,
+        "strict_no_relocation": true,
+        "diagnostic_relocations_after_start": 0,
+        "carrier_assignments_after_start": 0,
+        "normal_shutdown": "PASS",
+        "artifact_sha256": {
+          "fixture.json": "e67b4f9c593e4cc0de2ffae02796b9db849ecd240028db702e9ab7ee297c1f26",
+          "request.json": "2e5fe9052e96dc458bb9af12568747e1aa9a9b00e44f00ea137fee04cfb5d845",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "runtime-installation.json": "bddc39c4ca7aa105f23102f7257e613e2b719db49ff0cbb926ea87968687ec4c",
+          "native.json": "cb8fbf9346488f02884d4bcb20a0890b220c5fb44b43430559dc37c53cf3e4e6",
+          "raw_meat.png": "99b180be53d191668d269367970d1e647de35c9bec0c24efb9d635ca4d2e6142",
+          "control-reference.json": "9c857f2e0d681faf53680b15575e1e4428dcadbf4bca1059a6d4a26ccc23c062",
+          "flight-run.log": "da25278e7e3b64cd3e8275f2dcdfdd5379666bc406c6a6bda18d0e53822eee4a",
+          "flight.json": "fec833976b9e2bb3376642e4d8a01adab3c6793d1467ac1353664a136fe1a031",
+          "runtime/flight_sim_report.json": "14a46968e3f30d01dd775295135d38eb5babf516bb9ae78fda0b00b030ef8a98",
+          "runtime/desktop-normal-shutdown.json": "c44153a957ac8f7a96520ba4de794d35b120e9370d22ba8fa838437188f6ecae"
+        }
+      }
+    ]
+  },
+  "isolated_fixture": {
+    "source_world": "bin/worlds/ItemVisualPerfQA",
+    "source_world_fingerprint_unchanged": "085150dcedd8c3ee274917aa98cfd44e2b2d16968fcee23002731b5e9892abb2",
+    "World_261_fingerprint_unchanged": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "restored_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "legacy_reference_asset": "models/items/raw_meat/_itemgen_reference",
+    "asset_sha256": {
+      "model.gltf": "4d456562861c1c46162560374f16e804d09be88e4a7891ce4de431feb18b791c",
+      "model.bin": "9720a6eb3d6345d148560a587b1d6a2a6783eef0e363dae8e4a5db1b66a1ef15",
+      "textures/diffuse.png": "068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e"
+    },
+    "flat_reference_rgba": [
+      192,
+      128,
+      64,
+      255
+    ],
+    "pack": "engine_qa_legacy_fp_1df4bdaf58",
+    "manifest_sha256": "0fd119abc1d825c0bbf64a1da6eba07f74dba2a87fd7b5aef11c181a6359019d",
+    "item_definition_sha256": "1c1eceb7416770741359e27e06a5ccbf5bf7a0f333d80f434c663f8002bb29c5",
+    "archive_receipt": "build/desktop-msvc/s5-legacy-loose/runtime-archival.json",
+    "archive_receipt_sha256": "5df97ac653740daa337dcc789c3d0c7dd7dbb266594e8defa0e5d0f280a2fa51",
+    "archived_owned_worlds": 5,
+    "archived_owned_item_packs": 1
+  },
+  "controls": {
+    "summary": "build/desktop-msvc/s5-legacy-loose/actual-1600-offline-controls/controls-summary.json",
+    "summary_sha256": "07c352060a476a9324dbcc1a5941dfedd6062d301a1f671a9a101e0da16851e1",
+    "negative_cases_passed": [
+      "wrong-binder-sky1-block0",
+      "pending-own-field",
+      "stale-own-field-frame",
+      "missing-certified-field-revision",
+      "wrong-issued-body",
+      "wrong-issued-instance",
+      "wrong-issued-frame",
+      "wrong-issued-world",
+      "missing-actual-primitive-issue",
+      "blank-png-same-coordinates"
+    ],
+    "restored_full_checker_receipt_equals_original": true,
+    "original_inputs_unchanged": true,
+    "same_geometric_coordinates_in_mutated_copies": true,
+    "unit_test_log": "build/desktop-msvc/s5-legacy-loose/offline-reference-tests-r2.log",
+    "unit_test_log_sha256": "05c7f74bbee9b9c337e7f538333a3d1868b58483f50bbabe02e6d222fb8c9465",
+    "unit_tests_passed": 13
+  },
+  "retained_earlier_attempts": {
+    "1280x720": {
+      "native_status": "PASS",
+      "early_offline_selector_status": "FAIL",
+      "offline_receipt": "build/desktop-msvc/s5-legacy-loose/native-lit/reference.json",
+      "sha256": "30d5f55762286af4069a5a24d6f0cb6b6901283781c826da6f8a134410c701ff"
+    },
+    "1600x900_prior_selector": {
+      "same_current_lit_native_capture": true,
+      "early_offline_selector_status": "FAIL",
+      "offline_receipt": "build/desktop-msvc/s5-legacy-loose/native-lit-1600/reference.json",
+      "sha256": "30d5f55762286af4069a5a24d6f0cb6b6901283781c826da6f8a134410c701ff"
+    },
+    "2560x1440_request": {
+      "native_process_exit": 1,
+      "failure": "Unexpected world capture framebuffer size",
+      "flight_receipt": "build/desktop-msvc/s5-legacy-loose/native-lit-2k/flight.json",
+      "flight_sha256": "5720021d951df81a7ab30ca90d1fcb9f1ec82fa75090fda61444ded4558d1745",
+      "error_log": "build/desktop-msvc/s5-legacy-loose/native-lit-2k/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.ERROR.20261130-043434.19672",
+      "error_log_sha256": "7eb92afac6f3a029ea5b8664bf235640b8b8811e8653695ab85fcfaa85afd73e",
+      "actual_framebuffer_dimensions": null,
+      "resolution_profile_status": "OPEN"
+    }
+  },
+  "remaining": [
+    "Legacy physical cargo and native carrier selection, historical modern pending item case, tools and additional item consumers.",
+    "Creature, wet and transparent consumer endpoints, independent pose, scene depth, occlusion, nonzero fog material response and other backends.",
+    "Full S5.04 and final frozen S6 route, performance and lifecycle matrices remain open."
+  ]
+}

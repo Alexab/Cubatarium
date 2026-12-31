@@ -1,0 +1,136 @@
+{
+  "head": "07cbc05ec03f15469bc90c6039e04a323751e8f1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+    "sha256": "eba71ff54e9958462d8ebef453685a822dfc05a0557e20b3e290c4aab41c32ae",
+    "bytes": 2386
+  },
+  "scope": "A08 joint Q09 Q11 Q12 native pressure in a single real streaming owner. Retain all A08 native controls. Does not close future source bound.",
+  "cases": [
+    "Synchronous and asynchronous duplicate share one entry. Fluid maps all three routes become current after invalidation.",
+    "Temporary quiesce retains both owners. World change retires both. Veto preserves old resident, unload retires, fresh reissue succeeds.",
+    "Streaming drain and replacement drain see seed, actual shore edit, light, save, invalidated and refreshed map, fresh incarnation, no old world, terminal, no pending seed or shore.",
+    "Face dedupe and missing peer retention, current successor, removal and fresh reissue, world epoch and replacement successor, actual overlay, dependency transfer, same-state refusal and current successor.",
+    "Before replacement hold two seed sections, two shores with intra work and two face requests. Deduplicate. Install real flat generation scheduler, one real result ready, 1023 waiting. Deny unique excess without loss, retain all at zero budget. Worker deadline 10 seconds.",
+    "Allow one generation install and one missing face retirement. Admit the refused coordinate on released credit. Require new seed and shore from production commit plus old keys still held. Retire queued generation, seeds, shores and face epoch in world replacement, real fresh drain and map checks still pass.",
+    "Old profile includes the flat strata and signed underwater sections. Real installed stone at (120,1,8) and seed at (7,0,0). Restore original signed replacement profile."
+  ],
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480",
+      "--probe-terrain-save-failure",
+      "--flat-publication"
+    ]
+  },
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "timeout_seconds": {
+    "desktop": 1800,
+    "lease": 1200
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "release-provenance.json",
+    "lease/flight_sim_report.json",
+    "lease/smoke-verdict.json",
+    "lease/terrain-save-probe/report.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_joint.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen sources, valid build and executable, config and input world restored. Require runtime startup observation normal_shutdown generation_shutdown build_provenance terrain_save_failure save_error_ui PASS. Scoped smoke UNTESTED only outside required checks, record omissions. No unexpected FAIL. Joint capacity remains open.",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "previous": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_2026_12_13.json",
+      "sha256": "eb848f2c3b32fba36cd1448bd6f7b0bdaff2164d0606c0482135749db31e863a",
+      "bytes": 3906
+    },
+    "failure": "joint ready column. WaitForWorkersIdle calls Completed.DrainAll, consuming the ready output. Observe ready count with a ten-second deadline. Flat column needs y=0..3 and material aliases. Check actual stone in addition to the scheduler commit.",
+    "artifacts": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\probe.patch",
+        "sha256": "ffcad0fbb9da9d89cf8f047717dc230d50bc65e77b8679a36b9727147c478251",
+        "bytes": 6522
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\desktop.log",
+        "sha256": "e0721aa2407a487e7891e2427bc01c60cabed0bc41dab3df95ed0df1654dd72c",
+        "bytes": 17872
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\desktop.outcome.json",
+        "sha256": "58eb8ac8a01e9f9176a7b393ed15e793d5ce1dde0dd96ef4a14972928da4180b",
+        "bytes": 357796
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease.log",
+        "sha256": "eeb1e998aff7974a7e74462d2afd501e5f6b443941453e9f6c67e70a301014a3",
+        "bytes": 3251
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease.outcome.json",
+        "sha256": "3f199e0ecd212a673ab31594cbfede91e5f03cd78d8c0a7ea44ec3b6f7382a73",
+        "bytes": 358353
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\registration.json",
+        "sha256": "88103a968c90b93a852d8ef1b036c6d8cbabefbcb65fd35cbbcf01956e6d7fa9",
+        "bytes": 357865
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\release-provenance.json",
+        "sha256": "e2a758552313225ce300a26a23022cf7f77bd7b74a6ca2204b822ea867ce189f",
+        "bytes": 357758
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease\\smoke-verdict.json",
+        "sha256": "09da6f297977c578d11e25784b5661cadd89668e4856a004c00c7eeb1f65d7bb",
+        "bytes": 4107
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease\\terrain-save-probe\\report.json",
+        "sha256": "6cf031d76d07728438398aa15483673b75232bf554c4fb255f07d26ad35b2b48",
+        "bytes": 106655
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease\\flight_sim_report.json",
+        "sha256": "68c8c0dc1d7b0923556de6a6567a660f160574b6e9335eb122ea3f4f55729d95",
+        "bytes": 2247
+      }
+    ]
+  }
+}

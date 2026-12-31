@@ -1,0 +1,21 @@
+{
+  "schema":"s4.02.b03.c06.legacy-unchanged116-contract.v1",
+  "status":"REGISTERED_BEFORE_SCOPED_ORIGINAL116_REFUSALS",
+  "date":"2026-12-05",
+  "parent_contract":"docs/streaming/S4_02_A05_N14_M04_B03_C06_LEGACY_ENCLOSURE_CURRENT_CONTRACT_2026_12_05.json",
+  "source_sha256":"8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "observation":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-enclosure-current-r1/positive-membership.json",
+  "cases":[
+    {"case":"focus","profile":"full","original_requests":26},
+    {"case":"relit-dark","profile":"full","original_requests":33},
+    {"case":"relit-dark","profile":"flat","original_requests":12},
+    {"case":"relit-bright","profile":"full","original_requests":33},
+    {"case":"relit-bright","profile":"flat","original_requests":12}
+  ],
+  "separate_open_case":{"case":"focus","profile":"flat","original_requests":24,"current_requests":24,"status":"CHANGED_ORDERED_MEMBERSHIP_OPEN_NO_FAULT_EXTENSION","evidence":"Original and current arrays differ although both count24. Actual central dirty state changes true->false;returned admission count2 unchanged. Do not infer exact removed/replaced/new sites from this size array or accept an unchanged-count shortcut. Retain all original24 obligations for actual source/site/owner mapping before this case's faults."},
+  "policy":"Parent phase F for all6/140 remains blocked by focus/flat. This separate finite contract permits only the5 unchanged original cases/116 cutoffs with exactly frozen original arrays and functional prerequisites. It does not replace the original140 gate or accept the full legacy dependency set. Source/EXE frozen,actual real allocation refusal/data/predecessor/same-input retry/current consumer required at every position;original old/new data and every FAIL retained. No renderer revision reversion or new tolerance.",
+  "commands":{"environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","run":"build/desktop-msvc/Release/world_owned_storage_test.exe --column-record-native-writer <registered kind> <registered profile> <all registered cutoffs> <fresh raw.json>","driver":"python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-enclosure-current-r1/run_unchanged_prefixes.py"},
+  "timeout_seconds":{"each_process":1200,"physical_frame":10},
+  "gates":["All original5 exact positive arrays/physical predicates frozen before116 refusal runs.","All116 positions really deny an allocation and pass original source/data/predecessor/retry/current-publication gates.","Independent scoped receipt,index/ledger/remaining plan,commit/witness;legacy full140,focus/flat24,current native53,C03/C04/C06/B03 remain OPEN."],
+  "scope_preserved":"Original cohort68/1150 stays accepted as scoped;original older enclosure6/140 fully retained,not new scope. No native case added beyond original53.35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged. Root sequential,Release only,no source edits/agents/OS-disk enumeration."
+}

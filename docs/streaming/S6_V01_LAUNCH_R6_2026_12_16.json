@@ -1,0 +1,99 @@
+{
+  "base": "7acc14f0ed93fe7851958be056dd91228267db9d",
+  "r5": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R5_RESULT_2026_12_16.json",
+    "sha256": "0408a633347e14576fe87b01be508113a30e0968b9c99ff6ad624e2dbb9bac76",
+    "bytes": 21530
+  },
+  "r3": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R3_RESULT_2026_12_16.json",
+    "sha256": "0358e6e7074b518d581621ab8bc6d97aa6752e1fbe2a114cfdbe8b5c08d8cd59",
+    "bytes": 1709
+  },
+  "case": "optics-desktop-gpu-full-mdi-wet-far-original",
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "commands": {
+    "ON": {
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r6\\ON",
+        "--fixture-scene",
+        "fixed-wet-far-negative-cave",
+        "--optics-observer",
+        "ON",
+        "--startup-only",
+        "--normal-shutdown",
+        "--qhd-window",
+        "--observe-bound-light",
+        "--render-distance",
+        "4",
+        "--minimum-chunks",
+        "8",
+        "--fly-seconds",
+        "65",
+        "--process-timeout",
+        "510"
+      ],
+      "config_sha256": "fc0631ceda1f0f11b3bd94ec8a352a01a47cd0a77a96bc2c0ffa2e3d550eb768"
+    },
+    "OFF": {
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r6\\OFF",
+        "--fixture-scene",
+        "fixed-wet-far-negative-cave",
+        "--optics-observer",
+        "OFF",
+        "--startup-only",
+        "--normal-shutdown",
+        "--qhd-window",
+        "--observe-bound-light",
+        "--render-distance",
+        "4",
+        "--minimum-chunks",
+        "8",
+        "--fly-seconds",
+        "65",
+        "--process-timeout",
+        "510"
+      ],
+      "config_sha256": "fc0631ceda1f0f11b3bd94ec8a352a01a47cd0a77a96bc2c0ffa2e3d550eb768"
+    }
+  },
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_far.py"
+  ],
+  "timeouts": [
+    1800,
+    600,
+    600,
+    180
+  ],
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r6\\pair.json",
+  "gates": [
+    "Windows Release, same build, sealed world and config restored after each. Actual Full GPU MDI backend and QHD scale, no relocation, normal shutdown. Record first and last camera, signed drift, fixed-ray .025 gate, eye/angles for every observed frame.",
+    "Only ON has indexed fragment output. Check center depth candidates and available full capture receipts. Preserve missing/failed controls and aggregate UNTESTED. No inference of transparency, live OFF binding, or visual acceptance."
+  ]
+}

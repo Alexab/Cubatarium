@@ -3,6 +3,8 @@
 
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Player/PlayerCapsule.h"
+#include "World/Math/GridMath.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <glm/glm.hpp>
@@ -23,14 +25,30 @@ float &CreatureMoveSpeedScaleOverride();
 class UCreatureLocomotionController
 {
 public:
+  static constexpr float TerminalFallSpeed = 50.0f;
   void Reset();
   void SetCapabilities(const CreatureLocomotionCapabilities &caps);
   void SetCollisionProfile(const glm::vec3 &sizeBlocks, float eyeHeight);
 
-  float GetWalkSpeed() const { return Caps.walkSpeed; }
+  float GetWalkSpeed() const { return Caps.walkSpeed * WalkSpeedScale; }
   float GetFlySpeed() const
   {
-    return Caps.walkSpeed * Caps.flySpeedMultiplier;
+    return Caps.walkSpeed * Caps.flySpeedMultiplier * FlySpeedScale;
+  }
+  void SetWalkSpeedScale(float scale)
+  {
+    WalkSpeedScale = std::clamp(scale, 0.25f, 5.0f);
+  }
+  void SetFlySpeedScale(float scale)
+  {
+    FlySpeedScale = std::clamp(scale, 0.25f, 5.0f);
+  }
+  float GetWalkSpeedScale() const { return WalkSpeedScale; }
+  float GetFlySpeedScale() const { return FlySpeedScale; }
+  void ResetSpeedScales()
+  {
+    WalkSpeedScale = 1.0f;
+    FlySpeedScale = 1.0f;
   }
   const CreatureLocomotionCapabilities &GetCapabilities() const { return Caps; }
 
@@ -40,6 +58,7 @@ public:
   CreatureMovementMode GetMode() const { return Mode; }
   void SetMode(CreatureMovementMode mode);
 
+  bool IsSwimming() const { return Swimming; }
   bool IsOnGround() const { return OnGround; }
   /// NPC creatures stand on whatever their box rests on (HasBodySupport);
   /// the player camera keeps the center-footprint rule (HasGroundSupport).
@@ -64,6 +83,17 @@ public:
   /// External ground-invalidation hook: the caller verified the support
   /// vanished (e.g. blocks dug out under an idle body) — drop the grounded
   /// state so the next motor step re-engages gravity.
+  /// Thrown up from the ground, whatever the species can do.
+  void Hop(float heightBlocks)
+  {
+    BreakGroundSupport();
+    VerticalVelocity = JumpSpeedFromHeight(heightBlocks, kGravityMagnitude);
+    Hopping = true;
+  }
+  /// A flyer that means to fly: touching the ground does not end the flight.
+  void SetHoldFlight(bool hold) { HoldFlight = hold; }
+  /// In the air after Hop(): the feet must not be pulled to the ground.
+  bool IsHopping() const { return Hopping && !OnGround; }
   void BreakGroundSupport()
   {
     OnGround = false;
@@ -97,10 +127,15 @@ private:
   bool BodySupportMode{false};
   CreatureId MountSupportId{0};
   float MountSupportBackY{0.f};
+  float WalkSpeedScale{1.0f};
+  float FlySpeedScale{1.0f};
 
   // UpdateLocomotion mode branches (audit 4.2 tail).
   void UpdateFlight(const UWorld *world, glm::vec3 &eyePos,
                     const CreatureInput &input);
+  void UpdateBuoyantSwim(const UWorld *world, glm::vec3 &eyePos,
+                         const CreatureInput &input, float dt,
+                         const PlayerCapsule &cap, CreatureId skipCreatureId);
   void UpdateSwimming(const UWorld *world, glm::vec3 &eyePos,
                       const CreatureInput &input, float dt,
                       const struct SampledFluidState &fluid,
@@ -138,6 +173,9 @@ private:
   float FeetY{0.0f};
   bool FeetAnchored{false};
   bool OnGround{false};
+  bool Swimming{false};
+  bool Hopping{false};
+  bool HoldFlight{false};
   float VerticalVelocity{0.0f};
   bool SpaceWasPressed{false};
   bool SuppressNextJump{false};

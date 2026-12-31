@@ -1,0 +1,26 @@
+{
+  "base": "a0211246e",
+  "artifacts": "build\\desktop-msvc\\a09-sky-owner-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DESKTOP_THREAD_PROGRESS_2026_12_13.json",
+    "sha256": "557336a7b8662baf2e00709e9f108dbb309a52a679e0bcad56c9c4d6397040fd",
+    "bytes": 36488
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target weather_front_field_test mesh_publish_contract_test --parallel 8",
+  "test": "ctest --test-dir build/desktop-msvc -C Release -R ^(weather_front_field|mesh_publish_contract)_test$ --no-tests=error --timeout 30 --repeat until-fail:10 -V",
+  "timeout_seconds": [
+    1800,
+    600,
+    600
+  ],
+  "cases": [
+    "ordinary",
+    "CUBATARIUM_WORLD_MEMORY_PHASES=1"
+  ],
+  "gates": [
+    "Single std::async slot with owned values, no second launch while held. Blocked job survives invalidation without blocking render; cannot publish after reset or seed, center or resolution mismatch.",
+    "Successful retry, exact field length, no duplicate schedule after collect. Check actual registered SkyField stack enters/retires. Test process only; no claimed active desktop sky or private CRT backing.",
+    "Release desktop and both tests, no visual or performance verdict."
+  ]
+}

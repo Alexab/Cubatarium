@@ -1,0 +1,714 @@
+{
+  "schema": "s4.02.a05.n11.io-ownership-source.v1",
+  "status": "PASS_FULL8_N11_IO_OWNERSHIP_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "ece7c45e0a8d536be4af7254c61b54dd174abc72",
+  "source_sha256": "bbb197fec1d48b8f59d1c9b4e22c2399d915438579c02d1b1e8b67cc1a668c42",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N11_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 6094,
+    "sha256": "7882358300d9c5e2b47170fd6025812779ee0657c58321f3255a5296c5b64b4d"
+  },
+  "original_contract": {
+    "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
+    "size_bytes": 5215,
+    "sha256": "5d54dd3ee0bc84c61259e49af9ad851114a47102b86585c99c03d174c79ec68a"
+  },
+  "idle_root_addendum": {
+    "path": "docs/streaming/S4_02_A05_N11_III_IDLE_ROOT_BINDING_ADDENDUM_2026_12_04.json",
+    "size_bytes": 2285,
+    "sha256": "da6a28f900c7811c65ed1879f662d34d04c7564b9564a36a85611eee60054486"
+  },
+  "historical_failed_attempt": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r1/P01/outcome.json",
+    "size_bytes": 663992,
+    "sha256": "848508b3cced46e61f19bb83b92519b52edd57c07a19703260e02e0b8198080a"
+  },
+  "idle_world_root_binding": true,
+  "accepted_I01_I06_production_bodies_unchanged": true,
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+    "schema": "a05-n11-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+  },
+  "acceptance_precondition": "N11 full8 and A05 original11/32 require the committed witness linking all8 original cases,current frozen source,26 real Release routes,4 genuine missing-source expected FAIL/exact restore controls,actual default-world IO/root/catalog join,accepted prior receipts and committed full receipt/plan/index/ledger. Independent precommit PASS alone does not close N11.",
+  "accepted_increment": "Full original cold IO ownership source:actual load256/write256/flag1/warmup1 caps,counter identities and queued/active/ready/returned/cancel/last-owner credit lifetime;Persistence plan32/combined cooldown256 admission and reserved resident lane;actual save batch/ACK/receipt/pending-marker provenance and current resident veto;validated binary/JSON/legacy/indexed-AIR one-target installs,partial/retry/cancel/retained/edit/geometry overlap,folder/new-world association and last physical owners after plan retirement. Manual/uncovered marks remain unknown,not count-fitted. Recoverable save errors stay diagnostic-only and actual quiet retry is verified with dialog suppression disabled. Actual default shared-world constructors and their own Persistence/Storage/IO admit4 cold reads and5 save operations;physical IO/returned cohorts and actual borrowed registry/catalog/root/world sources compose once,64 root aliases deduplicate,8 queries allocate0 without strong owner changes;explicit current submitting-world/IO/storage/registry/lifetime/phase binding rejects foreign roots at idle;missing/duplicate/closed/cohort controls reject. Historical failed assumption about generic idle borrowed-root matching is preserved;no data/admission semantics changed. Fresh original retained/default allocator/scheduler/IO/storage/root/codec/Dirty consumers pass,not historical whole-source substitution.",
+  "N11_complete": true,
+  "N11_cases": "8/8_REQUIRES_COMMITTED_WITNESS",
+  "N11_phases": "3/3_REQUIRES_COMMITTED_WITNESS",
+  "I07_complete": true,
+  "I08_complete_only_with_committed_witness": true,
+  "all8_case_map": [
+    {
+      "id": "I01",
+      "status": "PASS",
+      "current_routes": [
+        "P02",
+        "P07"
+      ],
+      "current_controls": [
+        "C01-load"
+      ]
+    },
+    {
+      "id": "I02",
+      "status": "PASS",
+      "current_routes": [
+        "P02",
+        "P05",
+        "P07"
+      ],
+      "current_controls": [
+        "C01-load"
+      ]
+    },
+    {
+      "id": "I03",
+      "status": "PASS",
+      "current_routes": [
+        "P02",
+        "P07",
+        "P10",
+        "P11"
+      ],
+      "current_controls": [
+        "C01-load"
+      ]
+    },
+    {
+      "id": "I04",
+      "status": "PASS",
+      "current_routes": [
+        "P03",
+        "P09"
+      ],
+      "current_controls": [
+        "C02-read"
+      ]
+    },
+    {
+      "id": "I05",
+      "status": "PASS",
+      "current_routes": [
+        "P01",
+        "P04",
+        "P07",
+        "P09"
+      ],
+      "current_controls": [
+        "C03-save"
+      ]
+    },
+    {
+      "id": "I06",
+      "status": "PASS",
+      "current_routes": [
+        "P05",
+        "P09",
+        "P22",
+        "P23"
+      ],
+      "current_controls": [
+        "C04-install"
+      ]
+    },
+    {
+      "id": "I07",
+      "status": "PASS",
+      "current_routes": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18",
+        "P19",
+        "P20",
+        "P21",
+        "P22",
+        "P23",
+        "P24",
+        "P25",
+        "P26"
+      ],
+      "current_controls": []
+    },
+    {
+      "id": "I08",
+      "status": "PASS",
+      "current_routes": [
+        "CURRENT_INDEPENDENT_ALL8_READER_RECEIPT_INDEX_LEDGER_AND_REQUIRED_COMMITTED_WITNESS"
+      ],
+      "current_controls": []
+    }
+  ],
+  "current_positive_routes": [
+    {
+      "id": "P01",
+      "route": [
+        "world_owned_storage_test",
+        "--terrain-io-default-owner-join",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS_SCOPED_N11_III_DEFAULT_OWNER_IO_JOIN",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P01/outcome.json",
+        "size_bytes": 663978,
+        "sha256": "55b8cef21f6608984626250728d08c05cb8236be3af35c011ec7a8d8a7879657"
+      }
+    },
+    {
+      "id": "P02",
+      "route": [
+        "async_io_storage_test",
+        "--admission-source",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS_SCOPED_N11_I_ACTUAL_IO_CREDIT_SOURCE",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P02/outcome.json",
+        "size_bytes": 663940,
+        "sha256": "c2d1793bd884057255e29d053135e8448d3f989d8ff4bfd0670834a1548d2586"
+      }
+    },
+    {
+      "id": "P03",
+      "route": [
+        "world_owned_storage_test",
+        "--terrain-read-admission-source",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS_SCOPED_N11_II_I04_READ_ADMISSION",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P03/outcome.json",
+        "size_bytes": 663977,
+        "sha256": "2c3d29ce8c1eff4996967d3c378bc344f2f67aa65539a6774e41d90d47df4c02"
+      }
+    },
+    {
+      "id": "P04",
+      "route": [
+        "world_owned_storage_test",
+        "--terrain-save-admission-source",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS_SCOPED_N11_II_I05_SAVE_ADMISSION",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P04/outcome.json",
+        "size_bytes": 663974,
+        "sha256": "09e37205288d5e57c796a78ad87e8c310030f9a9e5c584048bacb6e4150d3059"
+      }
+    },
+    {
+      "id": "P05",
+      "route": [
+        "world_owned_storage_test",
+        "--terrain-io-install-source",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS_SCOPED_N11_II_I06_INSTALL_OWNERSHIP",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P05/outcome.json",
+        "size_bytes": 663969,
+        "sha256": "ae3dbb0338c3d3837b44b88fb0339b24d6bbf52816bd62d5a29f3fec354a7bba"
+      }
+    },
+    {
+      "id": "P06",
+      "route": [
+        "world_owned_storage_test",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P06/outcome.json",
+        "size_bytes": 663904,
+        "sha256": "6545f33d6d070aa3c1b559d936c078540c5ffb70bac055c551ab798dc2dbbb58"
+      }
+    },
+    {
+      "id": "P07",
+      "route": [
+        "async_io_storage_test",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P07/outcome.json",
+        "size_bytes": 663892,
+        "sha256": "21cb18ad934d72d2135b2e1e9bceee5c4b1a06560af6cd1e27eef4f2badcb5cc"
+      }
+    },
+    {
+      "id": "P08",
+      "route": [
+        "root_storage_source_test",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P08/outcome.json",
+        "size_bytes": 663906,
+        "sha256": "b74cee7219f52f522526d3f5b03177a60bdee8d0c952f16d453882f4680b8382"
+      }
+    },
+    {
+      "id": "P09",
+      "route": [
+        "negative_height_storage_test"
+      ],
+      "status": "PASS",
+      "terminal": "negative_height_storage_test: OK",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P09/outcome.json",
+        "size_bytes": 663524,
+        "sha256": "61b07a3fbbfdf912ace3d4e4aa7bfe7483aa623b7bf141efbfe360c13e82bb36"
+      }
+    },
+    {
+      "id": "P10",
+      "route": [
+        "allocator_owner_source_test",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P10/outcome.json",
+        "size_bytes": 663910,
+        "sha256": "934d9eaf609a947ab09ab0ad95e3980f7bec31465676579791cf9cf30858269a"
+      }
+    },
+    {
+      "id": "P11",
+      "route": [
+        "allocator_owner_source_test",
+        "--census",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P11/outcome.json",
+        "size_bytes": 663940,
+        "sha256": "0c4201491441c078919ce9cf825d4ef323fcf485a04ac6e8a8ae57bb0b7a0eda"
+      }
+    },
+    {
+      "id": "P12",
+      "route": [
+        "pipeline_retained_storage_test",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P12/outcome.json",
+        "size_bytes": 663920,
+        "sha256": "7115cc213feff1ad28637f2e5a138f9810d9f79e7ffd4e552324e238953ad9a8"
+      }
+    },
+    {
+      "id": "P13",
+      "route": [
+        "catalog_worker_retirement_test",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P13/outcome.json",
+        "size_bytes": 663920,
+        "sha256": "4efcf39a6c520e841b2c4289f5325a4324c64247c9770b9fe3e5d54133fe5c01"
+      }
+    },
+    {
+      "id": "P14",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--allocator-graph",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P14/outcome.json",
+        "size_bytes": 663970,
+        "sha256": "7ae958c85c37c1ea2545fa3e82368f915c1cbae1fb5a09d38b23985dd2b1b83e"
+      }
+    },
+    {
+      "id": "P15",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--allocator-workers",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P15/outcome.json",
+        "size_bytes": 663974,
+        "sha256": "2fe2b506f4716d768bbf1f27b77bf8ed7128332bac0a67c484cb6ae7f6692721"
+      }
+    },
+    {
+      "id": "P16",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--returned-controls",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P16/outcome.json",
+        "size_bytes": 663974,
+        "sha256": "c80f98b93036adffb4d1b1e3e72198116146e84915bbac20c4375b0afbea19bf"
+      }
+    },
+    {
+      "id": "P17",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--producer-retirement",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P17/outcome.json",
+        "size_bytes": 663978,
+        "sha256": "5f1eddfa9b2f9fe7023b7ae4ebbac0e3fb168bb204fa0852164f825757427ee4"
+      }
+    },
+    {
+      "id": "P18",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--control-refusal",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P18/outcome.json",
+        "size_bytes": 663969,
+        "sha256": "ee7889d6c53d8800600a6a024c3d3a05217fcb99bc1d17840fbf4aadccb820dc"
+      }
+    },
+    {
+      "id": "P19",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--generation-buffer-ownership",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P19/outcome.json",
+        "size_bytes": 663993,
+        "sha256": "5eac24564ee8421574276759ad8de8854dec501bbc71b3fd692b8a94212622f2"
+      }
+    },
+    {
+      "id": "P20",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--resident-generation-progress",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P20/outcome.json",
+        "size_bytes": 663995,
+        "sha256": "566f96751c5b56f7e1fed262eea2201d0e8d5594087c61f2bf1199b1fa75638a"
+      }
+    },
+    {
+      "id": "P21",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--generation-scheduler-source",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS_SCOPED_N10_II_G05_G06_SOURCE_AND_OWNER_LIMITS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P21/outcome.json",
+        "size_bytes": 663995,
+        "sha256": "b4d0b481b73e9fad536396d5a7ae28bb472dece29084d5f1235965ef91a72432"
+      }
+    },
+    {
+      "id": "P22",
+      "route": [
+        "chunk_buffer_capture_test"
+      ],
+      "status": "PASS",
+      "terminal": "chunk_buffer_capture_test OK",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P22/outcome.json",
+        "size_bytes": 663515,
+        "sha256": "fc8485686b54e9baafffc7765ed960d1fa91bbb59c1354d1efd3797d45b725ee"
+      }
+    },
+    {
+      "id": "P23",
+      "route": [
+        "terrain_column_util_test"
+      ],
+      "status": "PASS",
+      "terminal": "terrain_column_util_test: OK",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P23/outcome.json",
+        "size_bytes": 663511,
+        "sha256": "dfe6080bf5343c69d0568f8d27a10a69b4a18ec7e10840eb826c85a67fffedeb"
+      }
+    },
+    {
+      "id": "P24",
+      "route": [
+        "chunk_dirty_storage_source_test",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS_SCOPED_DIRTY_BACKING_REQUIRES_OWNER_BRIDGE",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P24/outcome.json",
+        "size_bytes": 663921,
+        "sha256": "72c5f30198a6a813b86da4d86b53cc42c9404d8b64a7571d2ec4865a0ed41f63"
+      }
+    },
+    {
+      "id": "P25",
+      "route": [
+        "generation_column_source_test",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS_SCOPED_N10_I_PRODUCER_SOURCE_REQUIRES_OWNER_JOIN",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P25/outcome.json",
+        "size_bytes": 663919,
+        "sha256": "03c6e9c14fa80c3ce4d4928d0511280becb0c0dddeefd103977e132a8bfd96b4"
+      }
+    },
+    {
+      "id": "P26",
+      "route": [
+        "catalog_worker_retirement_test",
+        "--runtime-domain",
+        "<report>"
+      ],
+      "status": "PASS",
+      "terminal": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/P26/outcome.json",
+        "size_bytes": 663966,
+        "sha256": "1a182466e5c5bbec7fd25f0d46876fc52fde044e3b5dfd6782d38a72a31b22d8"
+      }
+    }
+  ],
+  "current_controls": [
+    {
+      "id": "C01-load",
+      "status": "PASS_EXPECTED_FAIL_EXACT_RESTORE",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/C01-load/run/outcome.json",
+        "size_bytes": 663993,
+        "sha256": "05a99a447ecbee060eb94bbd815cc6edf801fa2ea1bfea4380af63dc31b376ed"
+      }
+    },
+    {
+      "id": "C02-read",
+      "status": "PASS_EXPECTED_FAIL_EXACT_RESTORE",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/C02-read/run/outcome.json",
+        "size_bytes": 664029,
+        "sha256": "145e92ea9f52e03e8121c73231a0e5bd8a6177b3846b12c2654e5c1769f96a9b"
+      }
+    },
+    {
+      "id": "C03-save",
+      "status": "PASS_EXPECTED_FAIL_EXACT_RESTORE",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/C03-save/run/outcome.json",
+        "size_bytes": 664029,
+        "sha256": "a50c9a6ee6f8992571f526d5d40da3ea34aa98d79c2079b49fe9a2dd0ff6b763"
+      }
+    },
+    {
+      "id": "C04-install",
+      "status": "PASS_EXPECTED_FAIL_EXACT_RESTORE",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/C04-install/run/outcome.json",
+        "size_bytes": 664040,
+        "sha256": "0aa419675205b191e4e7938d974bb92031d095efe21906878b33acb308a11aa4"
+      }
+    }
+  ],
+  "sealed_prior_increments": {
+    "phaseI": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-i-io-admission-source-execution-r1/checkpoint-r1/n11-i-acceptance.json",
+        "size_bytes": 3205,
+        "sha256": "c29960a0ab9e49953b82688430a0d09a2f503caeb4469981e629ff746a8952c1"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
+        "size_bytes": 5359,
+        "sha256": "9f35ab3720b8e82406139fef22ac9a421343e710b6d16ff7c89bb1055cb31fec"
+      },
+      "accepted_source_commit": "dedf25b8824d602bb32f258cedf56474f94165e6"
+    },
+    "I04": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/checkpoint-r1/i04-acceptance.json",
+        "size_bytes": 3570,
+        "sha256": "d7a7158376e7b5d21e43a5b27043479aa91edf1be3df8d605a909a319a2cd33b"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json",
+        "size_bytes": 6592,
+        "sha256": "405f23b09d813673a5e28517bb82dfcb16536e6590032fdd5967b1a7cb219b35"
+      },
+      "accepted_source_commit": "60629ec35655c4fdb62ddd95d2fdc8bfa5331100"
+    },
+    "I05": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3/checkpoint-r1/i05-acceptance.json",
+        "size_bytes": 4731,
+        "sha256": "6c52e85acc5003e5c63849677343f07c862f1c902d95a42542189e6c0d36b74e"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json",
+        "size_bytes": 8515,
+        "sha256": "44d6eeb2daa033d3014a44d0c708d556f148a51e8194e77c831ddacd0f82f69f"
+      },
+      "accepted_source_commit": "302228815497f4c3438910a0d517d6f8f7d83676"
+    },
+    "I06": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i06-install-ownership-execution-r1/checkpoint-r1/i06-acceptance.json",
+        "size_bytes": 3777,
+        "sha256": "3ce0a3c7a98357c8655a213685879c0eee23c26ac7a22b8360d9848ef82df857"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_SOURCE_2026_12_04.json",
+        "size_bytes": 7441,
+        "sha256": "55e998596295b59abd80ed731c56062dc37ba240fd70b1bb7990df1ba7cdd486"
+      },
+      "accepted_source_commit": "c8c1b3750e0a9e71c425da04200e24bbe40037d9"
+    }
+  },
+  "prior_I06_accepted_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_SOURCE_2026_12_04.json",
+    "size_bytes": 7441,
+    "sha256": "55e998596295b59abd80ed731c56062dc37ba240fd70b1bb7990df1ba7cdd486"
+  },
+  "prior_I06_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i06-install-ownership-execution-r1/checkpoint-r1/i06-acceptance.json",
+    "schema": "a05-n11-i06-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N11_I06_INSTALL_OWNERSHIP_SOURCE"
+  },
+  "acceptance": {
+    "actual_credit_limits": [
+      256,
+      256,
+      1,
+      1
+    ],
+    "actual_plan_limit": 32,
+    "actual_combined_plan_cooldown_limit": 256,
+    "actual_batch_marker_receipt_limits": [
+      256,
+      256,
+      256
+    ],
+    "actual_validated_install_columns": 1,
+    "actual_indexed_absence_columns": 1,
+    "partial_plan_columns_upper": 32,
+    "physical_read_columns_upper": 256,
+    "overlapping_terrain_io_owner_columns_upper": 1280,
+    "upper_is_not_global_N": true,
+    "default_world_actual_admitted_slots": [
+      4,
+      5,
+      0,
+      0
+    ],
+    "default_source_query_count": 8,
+    "default_source_query_requests": 0,
+    "default_io_root_world_catalog_join": true,
+    "all26_current_positive_routes": "PASS",
+    "all4_current_missing_source_controls": "PASS_EXPECTED_FAIL_EXACT_RESTORE",
+    "original_full_world_ordinary_requests_refusal_retry_final0": "PASS",
+    "original_full_io_active_queued_returned_borrowed_catalog_joins": "PASS",
+    "original_full_default_allocator_graph_worker_returned_and_retained_pipeline": "PASS",
+    "original_legacy_signed_terrain_and_current_buffer_sources": "PASS",
+    "historical_failures_preserved": true
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/independent-verification.json",
+    "size_bytes": 66364,
+    "sha256": "85d0f6d7f3384b921fe3cd27f4ceadc22d6d6c26ee055e16520f2778e622ccd7"
+  },
+  "protected_refs_count": 193,
+  "metrics": {
+    "scope": "Measured final N11 phase only;no forecast",
+    "coding_active_seconds": null,
+    "N11_cases_expected": 8,
+    "N11_cases_pass": 8,
+    "positive_routes_expected": 26,
+    "positive_routes_pass": 26,
+    "positive_routes_untested": 0,
+    "genuine_expected_fail_controls": 4,
+    "historical_failed_attempts": 1,
+    "historical_failure_closed": "Explicit current submitting-world/root association now qualifies idle physical IO join;generic borrowed-root semantics preserved",
+    "exact_restores": 4,
+    "build_seconds": 216.4098952000495,
+    "verification_seconds": 13.679178200662136,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "A05_cases": "11/32_REQUIRES_COMMITTED_WITNESS",
+  "A05_P2_cases": "3/8_REQUIRES_COMMITTED_WITNESS",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "This closes only original N11,cold terrain IO cardinality/overlap.1280 overlapping IO obligations are not global N or physical payload bytes. N12 startup/cooperative/handoff/retarget/preexisting/write domain then N13 direct edit,N14 all record/boundary owners,N15 checked full union,N16 actual frame/entry/world/default associations remain;P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain mandatory. Accepted N10/P1/N09/A01/A02 retained. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "A05.N12 startup/cooperative/handoff/retarget/preexisting terrain/write domain. N11 closes only with required committed all8 witness;then A05 original11/32. N12-N16/P3/P4/A03/A04/all S0-S6 retained.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

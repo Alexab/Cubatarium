@@ -1,0 +1,255 @@
+{
+  "schema": "s4.02.a05.n13-i.common-creation-source.v1",
+  "status": "PASS_SCOPED_N13_I_COMMON_CREATION_SOURCE_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "899ba4e015afc374c78b14e5975e423b1b4e207c",
+  "source_sha256": "f59ba7b4c49f6d1df165fb3e8a8089aa2eec550f1eff3831999f8edca16520eb",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_CONTRACT_2026_12_04.json",
+    "size_bytes": 9166,
+    "sha256": "af0099aae3ed69c7bf5a26e0b57421a1b4e7c4c07a8e572c9370ef2f28b25e10"
+  },
+  "boundary_addendum": {
+    "path": "docs/streaming/S4_02_A05_N13_I_BOUNDARY_CONTROL_ADDENDUM_2026_12_04.json",
+    "size_bytes": 2438,
+    "sha256": "29339773356dc48ae59e84b73184a39c9dd97c6c7aa3c9f1f4597ee46ffa19aa"
+  },
+  "historical_r1_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r1/control-r1/run/outcome.json",
+    "size_bytes": 667734,
+    "sha256": "75921f8cd710d841bf1ed625cde63118141825ba4ab6913b581793e4fd92153c"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/checkpoint-r1/n13-i-acceptance.json",
+    "schema": "a05-n13-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N13_I_COMMON_CREATION_SOURCE"
+  },
+  "accepted_increment": "Both actual private UChunkManager terrain-creating branches declare a one-column obligation before first fallible chunk/field allocation,after existing-owner/token/cancel rejection. Repeated existing chunk writes do not grow declarations. AIR materialization,vertical slices and refused attempts conservatively overlap;no posthoc output census/history peak. Fixed40-byte per-manager source binds actual lifetime/input/creation/clear revisions;current getters allocate0 without retaining strong owners. Actual preallocation refusal/retry/clear/destruction/same-address replacement and genuine actual AIR getter row omission preserve data and refuse missing/forged/stale/overflow source. Default scratch factory remains exactly modeled and retires0. Seven original affected Release routes pass at final source.",
+  "original_cases": [
+    {
+      "id": "E01",
+      "status": "PASS"
+    },
+    {
+      "id": "E02",
+      "status": "PASS"
+    },
+    {
+      "id": "E03",
+      "status": "PASS"
+    }
+  ],
+  "subchecks": [
+    {
+      "id": "B1",
+      "status": "PASS"
+    },
+    {
+      "id": "B2",
+      "status": "PASS"
+    },
+    {
+      "id": "B3",
+      "status": "PASS"
+    },
+    {
+      "id": "B4",
+      "status": "PASS"
+    },
+    {
+      "id": "B5",
+      "status": "PASS"
+    },
+    {
+      "id": "B6",
+      "status": "PASS"
+    },
+    {
+      "id": "B7",
+      "status": "PASS"
+    },
+    {
+      "id": "B8",
+      "status": "PASS"
+    }
+  ],
+  "current_routes": {
+    "focused-run-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/focused-run-r1/outcome.json",
+        "size_bytes": 667681,
+        "sha256": "9c885ef58dc8b50465dffcf22a6faa3f200dd31011fc1a88b36b9e8ae67cbac4"
+      },
+      "status": "PASS_SCOPED_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/focused-run-r1/raw.json",
+        "size_bytes": 3009,
+        "sha256": "02b5fafe3d9440f645c9fc147f514a24dba0007cbf39158556b6085820360f61"
+      },
+      "exit_code": 0
+    },
+    "control-r1/run": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/control-r1/run/outcome.json",
+        "size_bytes": 667690,
+        "sha256": "fd85a737bacde919ecfd4aedb4d1e25a23e1a69d1f4f9fc07c581f0c762d08d1"
+      },
+      "status": "PASS_EXPECTED_SOURCE_OMISSION",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/control-r1/run/raw.json",
+        "size_bytes": 505,
+        "sha256": "12de90b5f44ccfbeede6f671a0c5d7859577c8bd6f9685ab104f66d700e45f31"
+      },
+      "exit_code": 1
+    },
+    "affected-focused-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-focused-r1/outcome.json",
+        "size_bytes": 667702,
+        "sha256": "5f1fecc95a901f3b11c4354cf5042b6c18fef050a9dc536516dd94860f99398f"
+      },
+      "status": "PASS_SCOPED_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-focused-r1/raw.json",
+        "size_bytes": 3009,
+        "sha256": "02b5fafe3d9440f645c9fc147f514a24dba0007cbf39158556b6085820360f61"
+      },
+      "exit_code": 0
+    },
+    "affected-io-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-io-r1/outcome.json",
+        "size_bytes": 667685,
+        "sha256": "2ced7800844bb8eabc577fd76eef45ae80b2fcee22e161f2ee802fa310771204"
+      },
+      "status": "PASS_SCOPED_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-io-r1/raw.json",
+        "size_bytes": 9374,
+        "sha256": "68c646c4b30e761f23e7fd888f209f78d6e2962c41be51d7473d85a60e1755f7"
+      },
+      "exit_code": 0
+    },
+    "affected-resident-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-resident-r1/outcome.json",
+        "size_bytes": 667744,
+        "sha256": "42e66d3bb888f8ff6335d8ed80012d964099200fad6e91ac790f4e73fdddeabc"
+      },
+      "status": "PASS_SCOPED_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-resident-r1/raw.json",
+        "size_bytes": 4587,
+        "sha256": "68c51b96dadf8bb175705958c8b588ea310be1a16c4f6f20f8dcedd707271e8b"
+      },
+      "exit_code": 0
+    },
+    "affected-root-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-root-r1/outcome.json",
+        "size_bytes": 667640,
+        "sha256": "b8af2c6f87e7edada29ef35f821bf24f885a5a150f77573683d15ae4d3d5870b"
+      },
+      "status": "PASS_SCOPED_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-root-r1/raw.json",
+        "size_bytes": 1765,
+        "sha256": "364c64136d8e7d77344e5c3f085df9db6830588f580712a4e0099f9d4f016e36"
+      },
+      "exit_code": 0
+    },
+    "affected-world-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-world-r1/outcome.json",
+        "size_bytes": 667642,
+        "sha256": "ec881d796057ecec82399f4a0e3612a797613d89571b5f180accfc9598f5f43f"
+      },
+      "status": "PASS_SCOPED_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-world-r1/raw.json",
+        "size_bytes": 15602,
+        "sha256": "1c4a6988265211cfd80836d1d6f8326ff45ff7ddb671afd7fb9c394bac543806"
+      },
+      "exit_code": 0
+    },
+    "affected-worker-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-worker-r1/outcome.json",
+        "size_bytes": 667725,
+        "sha256": "71ea0afb7327050235f00a029a0c481e03f60f8e6ce98a99eb726282ece05af6"
+      },
+      "status": "PASS_SCOPED_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-worker-r1/raw.json",
+        "size_bytes": 1191,
+        "sha256": "d064c28b38a9d0f2ade589538fd9c911b1b267478db1c52e78c8a6b2008b470f"
+      },
+      "exit_code": 0
+    },
+    "affected-lifecycle-r1": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-lifecycle-r1/outcome.json",
+        "size_bytes": 667743,
+        "sha256": "991f383552bd88930d9dd9958377e3a739605a41b2362a4bee16e765fd4067a0"
+      },
+      "status": "PASS_SCOPED_RELEASE_ROUTE",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/affected-lifecycle-r1/raw.json",
+        "size_bytes": 1107,
+        "sha256": "a3304d7bb7559d35e4330195a01d73ac9e97f2cbc9a2c50c1e9ead02860438a0"
+      },
+      "exit_code": 0
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/independent-verification.json",
+    "size_bytes": 25267,
+    "sha256": "22de0de86d6888d0b698ede4ba2b74e7eabbdfda2260e4235328c727015f19f8"
+  },
+  "prior_N12_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/checkpoint-r1/n12-full-acceptance.json",
+    "size_bytes": 22223,
+    "sha256": "e8fb2ba4432245ef3a8a107143cc4227093ac9cc29b495263010d64bc0831ece"
+  },
+  "metrics": {
+    "scope": "N13.I common creation source only",
+    "original_cases_expected": 3,
+    "original_cases_pass": 3,
+    "subchecks_expected": 8,
+    "subchecks_pass": 8,
+    "current_affected_Release_routes": 7,
+    "genuine_omission_controls": 1,
+    "exact_source_restoration": true,
+    "fixed_per_manager_state_bytes": 40,
+    "new_per_column_fields": 0,
+    "N13_complete": false,
+    "whole_N_qualified": false,
+    "canonical_current_source_verified": false,
+    "desktop_native_run": false,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N13_cases": "3/8",
+  "N13_complete": false,
+  "A05_cases": "12/32",
+  "A05_P2_cases": "4/8",
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "remaining_original_cases": [
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08"
+  ],
+  "scope_preserved": "Full original N13 producer interval/footprints and streaming/nonstreaming handoff remain required;E07 full affected/current canonical/native/E08 full acceptance mandatory. N14-N16/P3/P4 and full S0-S6 unchanged. Common declarations are not a configured admission ceiling or global N. N12 historical-source full8 receipt/witness retained,not reinterpreted as current native verification.",
+  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N12 full8 acceptance retained at pinned source. N13.I common terrain creation source E01-E03 accepted only with committed witness:both actual geometry/decoded-AIR branches declare before allocation;fixed40 bytes per manager,no per-column growth;refusal/retry/clear/lifetime/current-source and zero-allocation queries proved. N13 OPEN3/8,phaseI1/3. NEXT N13.II E04 actual signed prefab/removal/explicit callback target,then E05 falling/fluid/material rules,E06 streaming/nonstreaming/cooperative handoff. Common producer declarations since clear are not a configured admission ceiling,full N13/global N/default18/process proof. E07 original affected/full current canonical/native and E08 full N13 acceptance remain. N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents."
+}

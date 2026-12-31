@@ -1,4 +1,5 @@
 #include "Gui/Preview/ContentPreviewRenderer.h"
+#include "Render/Engine/RenderImageStorage.h"
 
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
@@ -12,7 +13,7 @@
 #include "World/Objects/ObjectLibrary.h"
 #include "Gui/Preview/ItemPreviewRenderer.h"
 
-#include "Render/GlIncludes.h"
+#include "Render/Textures/GlTextureOwner.h"
 #include <algorithm>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -24,6 +25,19 @@ namespace
 
 constexpr float kDefaultOrbitDistance = 3.5f;
 constexpr float kFovDeg = 35.0f;
+constexpr int kMinTargetSize = 64;
+constexpr int kMaxTargetSize = 512;
+
+void BeginPreviewDraw(int size)
+{
+  glViewport(0, 0, size, size);
+  glEnable(GL_DEPTH_TEST);
+  glDepthMask(GL_TRUE);
+  glDisable(GL_CULL_FACE);
+  const GLfloat background[]{0.12f, 0.12f, 0.14f, 1.0f};
+  glClearBufferfv(GL_COLOR, 0, background);
+  glClear(GL_DEPTH_BUFFER_BIT);
+}
 
 } // namespace
 
@@ -48,49 +62,87 @@ bool UContentPreviewRenderer::Initialize()
   {
     return false;
   }
-  Shader = ShaderManager->CreateShader(
+  auto shader = ShaderManager->CreateShader(
       "gui_prefab_icon", "shaders/vshader.glsl", "shaders/fshader.glsl");
-  if (!Shader || !Shader->IsValid())
+  if (!shader || !shader->IsValid() || !Cube.Initialize())
   {
     return false;
   }
-  return InitCubeMesh();
+  Shader = std::move(shader);
+  return true;
 }
 
 void UContentPreviewRenderer::Shutdown()
 {
-  if (DepthRbo != 0)
-  {
-    glDeleteRenderbuffers(1, &DepthRbo);
-    DepthRbo = 0;
-  }
-  if (ColorTex != 0)
-  {
-    glDeleteTextures(1, &ColorTex);
-    ColorTex = 0;
-  }
-  if (Fbo != 0)
-  {
-    glDeleteFramebuffers(1, &Fbo);
-    Fbo = 0;
-  }
+  Target.Reset();
   FboSize = 0;
-  if (CubeEbo != 0)
-  {
-    glDeleteBuffers(1, &CubeEbo);
-    CubeEbo = 0;
-  }
-  if (CubeVbo != 0)
-  {
-    glDeleteBuffers(1, &CubeVbo);
-    CubeVbo = 0;
-  }
-  if (CubeVao != 0)
-  {
-    glDeleteVertexArrays(1, &CubeVao);
-    CubeVao = 0;
-  }
+  Cube.Reset();
   Shader.reset();
+}
+
+void UContentPreviewRenderer::InspectVisualAssets(VisualAssetCensus &census,
+    const UCreaturePreviewRenderer *alreadyInspected) const
+{
+  if (Creatures && Creatures.get() != alreadyInspected)
+    Creatures->InspectVisualAssets(census);
+  if (ItemPreview)
+    ItemPreview->InspectVisualAssets(census);
+}
+
+void UContentPreviewRenderer::InspectRenderImages(RenderImageCensus &out) const
+{
+  out.Add(RenderImageRole::ContentColor, GL_TEXTURE_2D, Target.Color);
+  out.Add(RenderImageRole::ContentDepth, GL_RENDERBUFFER, Target.Depth);
+  if (ItemPreview)
+    ItemPreview->InspectRenderImages(out);
+}
+
+void UContentPreviewRenderer::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  Cube.InspectGpuBuffers(out);
+  if (Creatures)
+    Creatures->InspectGpuBuffers(out);
+  if (ItemPreview)
+    ItemPreview->InspectGpuBuffers(out);
+}
+
+ContentPreviewRendererStorage UContentPreviewRenderer::InspectOwnedStorage(
+    const UObjectLibrary *objects, const UTextureCubeStorage *textures,
+    const UBlockDefinitionStorage *blocks, const UShaderManager *shaders,
+    const UCreaturePreviewRenderer *creatures) const noexcept
+{
+  ContentPreviewRendererStorage out;
+  out.present = true;
+  if (!objects || !shaders || Objects.get() != objects || Textures.get() != textures ||
+      BlockDefs.get() != blocks || ShaderManager.get() != shaders || Creatures.get() != creatures)
+    return out;
+
+  const bool mesh = Cube.Vao && Cube.Vbo && Cube.Ebo && Cube.Vbo != Cube.Ebo;
+  const bool target = Target.Framebuffer && Target.Color && Target.Depth &&
+                      FboSize >= kMinTargetSize && FboSize <= kMaxTargetSize;
+  if ((!mesh && (Cube.Vao || Cube.Vbo || Cube.Ebo || Shader)) ||
+      (mesh && (!Shader || !Shader->IsValid())) ||
+      (!target && (Target.Framebuffer || Target.Color || Target.Depth || FboSize)))
+    return out;
+
+  out.rendererBytes = sizeof(*this);
+  out.vertexBytes = mesh ? PreviewCubeMesh::kCubeVertexBytes : 0;
+  out.indexBytes = mesh ? PreviewCubeMesh::kCubeIndexBytes : 0;
+  out.targetSize = FboSize;
+  out.colorTexels = static_cast<std::size_t>(FboSize) * FboSize;
+  out.depthSamples = out.colorTexels;
+  out.vertexArray = Cube.Vao;
+  out.vertexBuffer = Cube.Vbo;
+  out.indexBuffer = Cube.Ebo;
+  out.framebuffer = Target.Framebuffer;
+  out.colorTexture = Target.Color;
+  out.depthBuffer = Target.Depth;
+  out.shaderPresent = bool(Shader);
+  out.creatureSourcePresent = bool(Creatures);
+  out.itemSourcePresent = bool(ItemPreview);
+  out.bindingsMatch = true;
+  out.supported = true;
+  return out;
 }
 
 bool UContentPreviewRenderer::SupportsKind(ContentKind kind) const
@@ -102,99 +154,12 @@ bool UContentPreviewRenderer::SupportsKind(ContentKind kind) const
 
 bool UContentPreviewRenderer::EnsureFboSize(int size)
 {
-  const int clamped = std::max(64, std::min(size, 512));
-  if (Fbo != 0 && FboSize == clamped)
-  {
+  const int clamped = std::clamp(size, kMinTargetSize, kMaxTargetSize);
+  if (Target.Framebuffer && FboSize == clamped)
     return true;
-  }
-
-  if (DepthRbo != 0)
-  {
-    glDeleteRenderbuffers(1, &DepthRbo);
-    DepthRbo = 0;
-  }
-  if (ColorTex != 0)
-  {
-    glDeleteTextures(1, &ColorTex);
-    ColorTex = 0;
-  }
-  if (Fbo != 0)
-  {
-    glDeleteFramebuffers(1, &Fbo);
-    Fbo = 0;
-  }
-
-  glGenFramebuffers(1, &Fbo);
-  glGenTextures(1, &ColorTex);
-  glBindTexture(GL_TEXTURE_2D, ColorTex);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, clamped, clamped, 0, GL_RGBA,
-                 GL_UNSIGNED_BYTE, nullptr);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         ColorTex, 0);
-#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-  glDrawBuffer(GL_COLOR_ATTACHMENT0);
-  glReadBuffer(GL_COLOR_ATTACHMENT0);
-#endif
-
-  glGenRenderbuffers(1, &DepthRbo);
-  glBindRenderbuffer(GL_RENDERBUFFER, DepthRbo);
-  glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, clamped,
-                        clamped);
-  glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
-                            GL_RENDERBUFFER, DepthRbo);
-
-  const bool complete =
-      glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-  FboSize = complete ? clamped : 0;
-  return complete;
-}
-
-bool UContentPreviewRenderer::InitCubeMesh()
-{
-  if (CubeVao != 0)
-  {
-    return true;
-  }
-  const float cubeShift = 1.0f / 6.0f;
-  const float vertices[] = {
-      -0.5f, -0.5f, 0.5f,  0.0f, 1.0f,  0.5f,  -0.5f, 0.5f,  cubeShift, 1.0f,
-      -0.5f, 0.5f,  0.5f,  0.0f, 0.0f,  0.5f,  0.5f,  0.5f,  cubeShift, 0.0f,
-      0.5f,  -0.5f, 0.5f,  cubeShift, 1.0f, 0.5f,  -0.5f, -0.5f, cubeShift * 2.0f,
-      1.0f,  0.5f,  0.5f,  0.5f,  cubeShift, 0.0f, 0.5f,  0.5f,  -0.5f, cubeShift * 2.0f,
-      0.0f,  0.5f,  -0.5f, -0.5f, cubeShift * 2.0f, 1.0f, -0.5f, -0.5f, -0.5f,
-      cubeShift * 3.0f, 1.0f, 0.5f, 0.5f, -0.5f, cubeShift * 2.0f, 0.0f, -0.5f, 0.5f,
-      -0.5f, cubeShift * 3.0f, 0.0f, -0.5f, -0.5f, -0.5f, cubeShift * 3.0f, 1.0f,
-      -0.5f, -0.5f, 0.5f,  cubeShift * 4.0f, 1.0f, -0.5f, 0.5f, -0.5f, cubeShift * 3.0f,
-      0.0f,  -0.5f, 0.5f,  0.5f,  cubeShift * 4.0f, 0.0f, -0.5f, 0.5f,  0.5f,
-      cubeShift * 4.0f, 0.0f, 0.5f, 0.5f, 0.5f, cubeShift * 5.0f, 0.0f, -0.5f, 0.5f,
-      -0.5f, cubeShift * 4.0f, 1.0f, 0.5f, 0.5f, -0.5f, cubeShift * 5.0f, 1.0f,
-      -0.5f, -0.5f, -0.5f, cubeShift * 5.0f, 0.0f, 0.5f, -0.5f, -0.5f, 1.0f, 0.0f,
-      -0.5f, -0.5f, 0.5f,  cubeShift * 5.0f, 1.0f, 0.5f, -0.5f, 0.5f, 1.0f, 1.0f,
-  };
-  const unsigned int indices[] = {
-      0,  1,  2,  2,  1,  3,  4,  5,  6,  6,  5,  7,  8,  9,  10, 10, 9,  11,
-      12, 13, 14, 14, 13, 15, 16, 17, 18, 18, 17, 19, 20, 21, 22, 22, 21, 23,
-  };
-
-  glGenVertexArrays(1, &CubeVao);
-  glGenBuffers(1, &CubeVbo);
-  glGenBuffers(1, &CubeEbo);
-  glBindVertexArray(CubeVao);
-  glBindBuffer(GL_ARRAY_BUFFER, CubeVbo);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, CubeEbo);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
-               GL_STATIC_DRAW);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), nullptr);
-  glEnableVertexAttribArray(0);
-  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                        reinterpret_cast<void *>(3 * sizeof(float)));
-  glEnableVertexAttribArray(1);
-  glBindVertexArray(0);
+  if (!Target.Initialize(clamped))
+    return false;
+  FboSize = clamped;
   return true;
 }
 
@@ -311,39 +276,28 @@ GLuint UContentPreviewRenderer::RenderUnique(ContentKind kind,
     return 0;
   }
 
-  if (!EnsureFboSize(size) || FboSize <= 0)
-  {
+  UGlStateScope glState(kGlMaskIconFbo | GlStateBit::DepthMask);
+  if (!EnsureFboSize(size))
     return 0;
-  }
 
-  const int clamped = std::max(64, std::min(FboSize, 512));
-  GLuint tex = 0;
-  glGenTextures(1, &tex);
-  glBindTexture(GL_TEXTURE_2D, tex);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, clamped, clamped, 0, GL_RGBA,
-               GL_UNSIGNED_BYTE, nullptr);
+  const int clamped = FboSize;
+  GLuint name = 0;
+  glGenTextures(1, &name);
+  UGlTextureOwner texture(name);
+  if (!texture.Get())
+    return 0;
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, texture.Get());
+  if (!AllocatePreviewColor(clamped))
+    return 0;
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-  UGlStateScope glState(kGlMaskIconFbo);
-
-  glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         tex, 0);
-  if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-  {
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    glDeleteTextures(1, &tex);
+  UGlIconColorAttachment attachment(Target.Framebuffer, texture.Get(), Target.Color);
+  if (!attachment.Ready() || glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
     return 0;
-  }
 
-  glViewport(0, 0, clamped, clamped);
-  glEnable(GL_DEPTH_TEST);
-  glDepthMask(GL_TRUE);
-  glDisable(GL_CULL_FACE);
-  glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+  BeginPreviewDraw(clamped);
 
   if (kind == ContentKind::Object)
   {
@@ -351,9 +305,6 @@ GLuint UContentPreviewRenderer::RenderUnique(ContentKind kind,
         Objects ? Objects->Get(id) : nullptr;
     if (!object || object->voxels.empty() || !Shader)
     {
-      glBindFramebuffer(GL_FRAMEBUFFER, 0);
-      glBindTexture(GL_TEXTURE_2D, 0);
-      glDeleteTextures(1, &tex);
       return 0;
     }
     const ObjectPreviewFit fit = FitWorldObjectPreview(*object);
@@ -366,7 +317,7 @@ GLuint UContentPreviewRenderer::RenderUnique(ContentKind kind,
     Shader->SetInt("texture0", 0);
     Shader->SetInt("uAnimFrame", 0);
     Shader->SetInt("uAnimFrameCount", 1);
-    glBindVertexArray(CubeVao);
+    glBindVertexArray(Cube.Vao);
 
     for (const ObjectVoxel &voxel : object->voxels)
     {
@@ -395,25 +346,16 @@ GLuint UContentPreviewRenderer::RenderUnique(ContentKind kind,
   {
     if (!BlockDefs || id.empty() || !Shader)
     {
-      glBindFramebuffer(GL_FRAMEBUFFER, 0);
-      glBindTexture(GL_TEXTURE_2D, 0);
-      glDeleteTextures(1, &tex);
       return 0;
     }
     const BlockDefinition *def = BlockDefs->GetByName(id);
     if (!def || def->Id == BLOCK_AIR)
     {
-      glBindFramebuffer(GL_FRAMEBUFFER, 0);
-      glBindTexture(GL_TEXTURE_2D, 0);
-      glDeleteTextures(1, &tex);
       return 0;
     }
     const GLuint blockTex = GetBlockTexture(def->Id);
     if (blockTex == 0)
     {
-      glBindFramebuffer(GL_FRAMEBUFFER, 0);
-      glBindTexture(GL_TEXTURE_2D, 0);
-      glDeleteTextures(1, &tex);
       return 0;
     }
 
@@ -425,7 +367,7 @@ GLuint UContentPreviewRenderer::RenderUnique(ContentKind kind,
     Shader->SetInt("texture0", 0);
     Shader->SetInt("uAnimFrame", 0);
     Shader->SetInt("uAnimFrameCount", 1);
-    glBindVertexArray(CubeVao);
+    glBindVertexArray(Cube.Vao);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, blockTex);
@@ -440,11 +382,7 @@ GLuint UContentPreviewRenderer::RenderUnique(ContentKind kind,
     Shader->Unuse();
   }
 
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         ColorTex, 0);
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-  glBindTexture(GL_TEXTURE_2D, 0);
-  return tex;
+  return texture.Release();
 }
 
 GLuint UContentPreviewRenderer::RenderObject(const std::string &objectName,
@@ -453,19 +391,16 @@ GLuint UContentPreviewRenderer::RenderObject(const std::string &objectName,
 {
   const WorldObjectDefinition *object =
       Objects ? Objects->Get(objectName) : nullptr;
-  if (!object || object->voxels.empty() || !Shader || !EnsureFboSize(size))
+  if (!object || object->voxels.empty() || !Shader)
   {
     return 0;
   }
 
-  UGlStateScope glState(kGlMaskIconFbo);
-  glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
-  glViewport(0, 0, FboSize, FboSize);
-  glEnable(GL_DEPTH_TEST);
-  glDepthMask(GL_TRUE);
-  glDisable(GL_CULL_FACE);
-  glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+  UGlStateScope glState(kGlMaskIconFbo | GlStateBit::DepthMask);
+  if (!EnsureFboSize(size))
+    return 0;
+  glBindFramebuffer(GL_FRAMEBUFFER, Target.Framebuffer);
+  BeginPreviewDraw(FboSize);
 
   const ObjectPreviewFit fit = FitWorldObjectPreview(*object);
 
@@ -478,7 +413,7 @@ GLuint UContentPreviewRenderer::RenderObject(const std::string &objectName,
   Shader->SetInt("texture0", 0);
   Shader->SetInt("uAnimFrame", 0);
   Shader->SetInt("uAnimFrameCount", 1);
-  glBindVertexArray(CubeVao);
+  glBindVertexArray(Cube.Vao);
 
   for (const ObjectVoxel &voxel : object->voxels)
   {
@@ -502,14 +437,14 @@ GLuint UContentPreviewRenderer::RenderObject(const std::string &objectName,
 
   glBindVertexArray(0);
   Shader->Unuse();
-  return ColorTex;
+  return Target.Color;
 }
 
 GLuint UContentPreviewRenderer::RenderBlock(const std::string &blockName,
                                             int size, float yawDeg,
                                             float pitchDeg)
 {
-  if (!BlockDefs || blockName.empty() || !Shader || !EnsureFboSize(size))
+  if (!BlockDefs || blockName.empty() || !Shader)
   {
     return 0;
   }
@@ -524,14 +459,11 @@ GLuint UContentPreviewRenderer::RenderBlock(const std::string &blockName,
     return 0;
   }
 
-  UGlStateScope glState(kGlMaskIconFbo);
-  glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
-  glViewport(0, 0, FboSize, FboSize);
-  glEnable(GL_DEPTH_TEST);
-  glDepthMask(GL_TRUE);
-  glDisable(GL_CULL_FACE);
-  glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+  UGlStateScope glState(kGlMaskIconFbo | GlStateBit::DepthMask);
+  if (!EnsureFboSize(size))
+    return 0;
+  glBindFramebuffer(GL_FRAMEBUFFER, Target.Framebuffer);
+  BeginPreviewDraw(FboSize);
 
   const glm::mat4 projection =
       glm::perspective(glm::radians(kFovDeg), 1.0f, 0.1f, 50.0f);
@@ -542,7 +474,7 @@ GLuint UContentPreviewRenderer::RenderBlock(const std::string &blockName,
   Shader->SetInt("texture0", 0);
   Shader->SetInt("uAnimFrame", 0);
   Shader->SetInt("uAnimFrameCount", 1);
-  glBindVertexArray(CubeVao);
+  glBindVertexArray(Cube.Vao);
 
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, tex);
@@ -555,7 +487,7 @@ GLuint UContentPreviewRenderer::RenderBlock(const std::string &blockName,
 
   glBindVertexArray(0);
   Shader->Unuse();
-  return ColorTex;
+  return Target.Color;
 }
 
 } // namespace cutum

@@ -1,0 +1,49 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_MIXED_FLIGHT_RESULT_2026_12_16.json",
+    "sha256": "dc93a169521e576776119a34b98c8ba465a3eaf23f438bcae2b4e9c6e2dd493a",
+    "bytes": 33277
+  },
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-owner\\motion",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "motion.log"
+  ],
+  "timeout": [
+    1800,
+    630
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-owner",
+  "criteria": "Retain all prior gates. Require stable Release identity, same route, verified inspections, normal retirement. Partition audited physics ticks into disjoint blocks, fluids, light and visual dispatch. Rank total elapsed and per tick distribution. No simulation or budget change. Retain all nonpass and separate instrumentation from performance approval.",
+  "environment": {
+    "CUBATARIUM_PHYSICS_TIMING": "1",
+    "CUBATARIUM_MESH_OWNER_TRACE": "1"
+  },
+  "change": "Read-only optional census every 2s, max 8 missing columns and 32 resident slices each. Compare cached vs live MissingMesh, admission and dirty queue ownership, GPU and scheduling radius. Require no fallback to pixel assumptions. Full same native gates. If no late missing meshes, do not claim a fix."
+}

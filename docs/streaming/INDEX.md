@@ -1,0 +1,119 @@
+# Документы о загрузке и отрисовке мира
+
+Для текущих проверок Windows начните с [правил визуальной стабильности](../../AGENTS.md) и [инструкции сборки](../../BUILD_INSTRUCTIONS.md). [Обзор архитектуры](../ARCHITECTURE.md) описывает подсистемы движка.
+
+## Проверки и выпуск
+
+- [Выпуск Windows 0.0.4.2](WINDOWS_0_0_4_2_2026_12_17.md) и [план R1–R8](RELEASE_PLAN_R1_R8_2026_12_16.md) дают контекст последней приёмки.
+- [Открытые работы S0–S6](ENGINEERING_BACKLOG_S0_S6_2026_12_16.md) и [состояние RC16](S6_RC16_READINESS_2026_12_16.md) описывают границы прежних проверок.
+- [Порядок диагностики рендера](ENGINE_RENDER_DIAGNOSTIC_RUNBOOK.md), [маршруты](FLIGHT_EXPERIMENT_SCRIPTS.md) и [условия матрицы S6](S6_MATRIX_EXECUTION_CONTRACT_2026_12_11.md) нужны для воспроизведения старых измерений. Для новой приёмки используйте актуальные команды из AGENTS.md.
+- [Карта очереди](S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md), [устаревшие результаты освещения](S3_04_STALE_INSTALL_MATRIX_2026_11_20.md) и [сохранённые сертификаты](S3_05_PERSISTED_CERTIFICATE_CARD_2026_11_20.md) объясняют, что проверяют отдельные тесты.
+
+## Архив
+
+Документы сгруппированы по месяцу первого добавления в Git. Исторические планы и отчёты отражают состояние проекта на момент их составления. Часть старых документов остаётся по исходным путям, на которые ссылаются проверки, исходные данные и другие руководства. То же относится к каталогам воспроизведения ошибок и к скриптам в [readers](readers/).
+
+Для воспроизведения прежних проверок с путями из старых отчётов можно распаковать дерево до переноса в отдельный каталог. Команда из корня репозитория создаёт ZIP с документами, скриптами и локальными планами прежней ревизии.
+
+```powershell
+git archive --format=zip -o build/streaming-20261219.zip fb6bffde5 docs/streaming .cursor/plans bin/iter_reports
+```
+
+Старые ссылки на журналы из bin/logs могут вести к файлам, которые не входили в Git. Для материалов текущих проверок используйте каталоги запусков в build.
+
+### 2026-10
+
+- [FOG_PRESENTATION](archive/2026-10/FOG_PRESENTATION.md)
+- [HOLE_ROOT_CAUSES_2026-10-21](archive/2026-10/HOLE_ROOT_CAUSES_2026-10-21.md)
+- [VOXEL_STREAMING_RESEARCH_2026-10-06](archive/2026-10/VOXEL_STREAMING_RESEARCH_2026-10-06.md)
+
+### 2026-09
+
+- [A21_ACCEPTANCE_MATRIX](archive/2026-09/A21_ACCEPTANCE_MATRIX.md)
+- [A21_OPERATOR_EYE_MATRIX](archive/2026-09/A21_OPERATOR_EYE_MATRIX.md)
+- [A21_P0_BASELINE_AF_EVIDENCE](archive/2026-09/A21_P0_BASELINE_AF_EVIDENCE.md)
+- [A21_P2_CUTOVER_ROLLBACK](archive/2026-09/A21_P2_CUTOVER_ROLLBACK.md)
+- [A21_P5_MAIN_THREAD_OP_INVENTORY](archive/2026-09/A21_P5_MAIN_THREAD_OP_INVENTORY.md)
+- [A21_P8_PROFILE_GATES](archive/2026-09/A21_P8_PROFILE_GATES.md)
+- [A21_REPLAY_POSE_FIXTURES](archive/2026-09/A21_REPLAY_POSE_FIXTURES.md)
+- [A21_RESIDUAL_BLACK_114954](archive/2026-09/A21_RESIDUAL_BLACK_114954.md)
+- [A22_ADR_LIGHT_SEAM](archive/2026-09/A22_ADR_LIGHT_SEAM.md)
+- [A22_FLIGHT_LOG](archive/2026-09/A22_FLIGHT_LOG.md)
+- [A22_MANUAL_133440](archive/2026-09/A22_MANUAL_133440.md)
+- [A23_FLIGHT_LOG](archive/2026-09/A23_FLIGHT_LOG.md)
+- [A24_FLIGHT_LOG](archive/2026-09/A24_FLIGHT_LOG.md)
+- [A24_REGRESS_AUDIT](archive/2026-09/A24_REGRESS_AUDIT.md)
+- [A25_P2_WRITERS_INVENTORY](archive/2026-09/A25_P2_WRITERS_INVENTORY.md)
+- [A25_P7_RING_DEFERRED](archive/2026-09/A25_P7_RING_DEFERRED.md)
+- [A25_P8_SKIP](archive/2026-09/A25_P8_SKIP.md)
+- [A26_N7_RING_DEFERRED](archive/2026-09/A26_N7_RING_DEFERRED.md)
+- [A26_N8_PROFILE_SKIP](archive/2026-09/A26_N8_PROFILE_SKIP.md)
+- [A26_P3_CALLERS_INVENTORY](archive/2026-09/A26_P3_CALLERS_INVENTORY.md)
+- [A27_S1_ACCEPTANCE](archive/2026-09/A27_S1_ACCEPTANCE.md)
+- [A27_S2_FLIGHT_STOP](archive/2026-09/A27_S2_FLIGHT_STOP.md)
+- [A27_S4_SEAM_PRODUCT](archive/2026-09/A27_S4_SEAM_PRODUCT.md)
+- [A27_S5_P5_P6_HOTPATH](archive/2026-09/A27_S5_P5_P6_HOTPATH.md)
+- [A27_S6_RING_DEFERRED](archive/2026-09/A27_S6_RING_DEFERRED.md)
+- [A27_S7_PROFILE_SKIP](archive/2026-09/A27_S7_PROFILE_SKIP.md)
+- [A28_T1_HOLES_THRASH](archive/2026-09/A28_T1_HOLES_THRASH.md)
+- [A28_T2_EYE](archive/2026-09/A28_T2_EYE.md)
+- [A28_T6_RING_DEFERRED](archive/2026-09/A28_T6_RING_DEFERRED.md)
+- [A28_T7_PROFILE_SKIP](archive/2026-09/A28_T7_PROFILE_SKIP.md)
+- [A29_U1_HOLES](archive/2026-09/A29_U1_HOLES.md)
+- [A29_U4_RING_DEFERRED](archive/2026-09/A29_U4_RING_DEFERRED.md)
+- [A29_U5_PROFILE_SKIP](archive/2026-09/A29_U5_PROFILE_SKIP.md)
+- [A30_V4_RING_DEFERRED](archive/2026-09/A30_V4_RING_DEFERRED.md)
+- [A30_V5_PROFILE_SKIP](archive/2026-09/A30_V5_PROFILE_SKIP.md)
+- [A31_P5_ATTRIBUTION_NOTES](archive/2026-09/A31_P5_ATTRIBUTION_NOTES.md)
+- [A31_P6_ACCEPTANCE_MATRIX](archive/2026-09/A31_P6_ACCEPTANCE_MATRIX.md)
+- [A32_CONFORMANCE_2026-09-23](archive/2026-09/A32_CONFORMANCE_2026-09-23.md)
+- [A33_CONFORMANCE_2026-09-23](archive/2026-09/A33_CONFORMANCE_2026-09-23.md)
+- [A34_CONFORMANCE_2026-09-23](archive/2026-09/A34_CONFORMANCE_2026-09-23.md)
+- [A35_P0_P1_EVIDENCE_2026-09-23](archive/2026-09/A35_P0_P1_EVIDENCE_2026-09-23.md)
+- [A35_P5_P6_P7_ACCEPT_2026-09-23](archive/2026-09/A35_P5_P6_P7_ACCEPT_2026-09-23.md)
+- [A35_R3_ARTIFACT_RETIREMENT_2026-09-23](archive/2026-09/A35_R3_ARTIFACT_RETIREMENT_2026-09-23.md)
+- [A36_CONFORMANCE_2026-09-23](archive/2026-09/A36_CONFORMANCE_2026-09-23.md)
+- [A36_S0_EVIDENCE_BASELINE](archive/2026-09/A36_S0_EVIDENCE_BASELINE.md)
+- [A36_S1_DEFECT_CLASS](archive/2026-09/A36_S1_DEFECT_CLASS.md)
+- [A36_S2_DEMAND_WRITERS](archive/2026-09/A36_S2_DEMAND_WRITERS.md)
+- [A36_S6_S7_ACCEPT](archive/2026-09/A36_S6_S7_ACCEPT.md)
+- [A37_CONFORMANCE_2026-09-23](archive/2026-09/A37_CONFORMANCE_2026-09-23.md)
+- [A37_H1_DEFECT_CLASS](archive/2026-09/A37_H1_DEFECT_CLASS.md)
+- [A38_CONFORMANCE_2026-09-23](archive/2026-09/A38_CONFORMANCE_2026-09-23.md)
+- [A38_H1_DEFECT_CLASS](archive/2026-09/A38_H1_DEFECT_CLASS.md)
+- [A39_CONFORMANCE_2026-09-24](archive/2026-09/A39_CONFORMANCE_2026-09-24.md)
+- [A39_P0_MANUAL_BASELINE_2026-09-24](archive/2026-09/A39_P0_MANUAL_BASELINE_2026-09-24.md)
+- [A39_P6_GATE8_NOTES](archive/2026-09/A39_P6_GATE8_NOTES.md)
+- [A41_CONFORMANCE_2026-09-24](archive/2026-09/A41_CONFORMANCE_2026-09-24.md)
+- [A41_P0_WRITERS_INVENTORY_2026-09-24](archive/2026-09/A41_P0_WRITERS_INVENTORY_2026-09-24.md)
+- [A41_P6_GATE8_NOTES](archive/2026-09/A41_P6_GATE8_NOTES.md)
+- [A42_P4_GATE8_NOTES](archive/2026-09/A42_P4_GATE8_NOTES.md)
+- [ADR_BOUNDARY_OVERLAY_2026-09-16](archive/2026-09/ADR_BOUNDARY_OVERLAY_2026-09-16.md)
+- [ADR_LIGHT_VALIDITY_FULLY_DARK_2026-09](archive/2026-09/ADR_LIGHT_VALIDITY_FULLY_DARK_2026-09.md)
+- [ADR_PER_CHUNK_RENDER_DEMAND_2026-09](archive/2026-09/ADR_PER_CHUNK_RENDER_DEMAND_2026-09.md)
+- [ADR_PUBLICATION_EPOCH_ORDER_ONLY_2026-09](archive/2026-09/ADR_PUBLICATION_EPOCH_ORDER_ONLY_2026-09.md)
+- [ADR_SEAM_COVERAGE_CONTRACT_2026-09](archive/2026-09/ADR_SEAM_COVERAGE_CONTRACT_2026-09.md)
+- [AUDIT_2026-09-10](archive/2026-09/AUDIT_2026-09-10.md)
+- [LIGHT_BOUNDARY_CONDITIONS_2026-09](archive/2026-09/LIGHT_BOUNDARY_CONDITIONS_2026-09.md)
+- [RING_READINESS_BUDGET_NOTES_2026-09](archive/2026-09/RING_READINESS_BUDGET_NOTES_2026-09.md)
+- [SYSRESET_V4_AF_EVIDENCE](archive/2026-09/SYSRESET_V4_AF_EVIDENCE.md)
+- [SYSRESET_V4_AUDIT_101105](archive/2026-09/SYSRESET_V4_AUDIT_101105.md)
+- [SYSRESET_V5_AF_EVIDENCE](archive/2026-09/SYSRESET_V5_AF_EVIDENCE.md)
+- [SYSRESET_V5_AUDIT_112357](archive/2026-09/SYSRESET_V5_AUDIT_112357.md)
+- [SYSRESET_V6_AUDIT_145008](archive/2026-09/SYSRESET_V6_AUDIT_145008.md)
+
+### 2026-08
+
+- [COLUMN_PIPELINE_EXPERIMENT_LOG](archive/2026-08/COLUMN_PIPELINE_EXPERIMENT_LOG.md)
+- [ERA22_EXPERIMENT_LOG](archive/2026-08/ERA22_EXPERIMENT_LOG.md)
+- [ERA30_OCEAN_PARITY](archive/2026-08/ERA30_OCEAN_PARITY.md)
+- [enter_perf_audit](archive/2026-08/enter_perf_audit.md)
+- [land_manual_parity_diag](archive/2026-08/land_manual_parity_diag.md)
+
+### 2026-07
+
+- [FLUID_MAP_BUDGET](archive/2026-07/FLUID_MAP_BUDGET.md)
+- [FOG_WATER_UNFINISHED](archive/2026-07/FOG_WATER_UNFINISHED.md)
+- [IMPLEMENTATION_PLAN](archive/2026-07/IMPLEMENTATION_PLAN.md)
+- [PHASE_EXECUTION](archive/2026-07/PHASE_EXECUTION.md)
+- [PHASE_EXECUTION_REPORT](archive/2026-07/PHASE_EXECUTION_REPORT.md)

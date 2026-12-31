@@ -1,10 +1,12 @@
 #include "World/Diagnostics/JobStageTrace.h"
+#include "World/Diagnostics/VisualBlackCompactStorage.h"
 #include "World/Streaming/VisibleBlackAttribution.h"
 
 #include <algorithm>
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <deque>
 #include <mutex>
@@ -23,6 +25,12 @@ std::atomic<uint64_t> LatestScreenRayTraceFrameEpoch{0};
 std::atomic<uint64_t> LatestVisualHoleEventFrameEpoch{0};
 std::atomic<uint64_t> LatestStalledVisualBlackFrameEpoch{0};
 std::atomic<uint64_t> LatestStreamingFrameEpoch{0};
+std::atomic<bool> JobTraceEnabled{true};
+// -1 = auto (VisualBlackTraceEnabled), 0 = disabled, 1 = enabled.
+std::atomic<int8_t> CullDecisionTraceMode{-1};
+// -1 = env default, 0 = disabled, 1 = enabled (test overrides).
+std::atomic<int8_t> VisibilityLatencyMode{-1};
+std::atomic<int8_t> VisualBlackTraceMode{-1};
 
 struct Ring
 {
@@ -65,6 +73,11 @@ struct VisualChunkKeyHash
 
 bool VisibilityLatencyEnabled()
 {
+  const int8_t mode = VisibilityLatencyMode.load(std::memory_order_relaxed);
+  if (mode >= 0)
+  {
+    return mode != 0;
+  }
   static const bool enabled = []() {
     const char *env = std::getenv("CUBATARIUM_VISIBILITY_AUDIT");
     return env != nullptr && env[0] != '\0' && env[0] != '0';
@@ -81,35 +94,112 @@ double VisibilityTraceNowMs()
 
 struct LatencyAccumulator
 {
-  std::vector<double> samples;
+  static constexpr size_t kMaxSamples =
+      UJobStageTrace::kLatencyAccumulatorWindowCapacity;
+  std::vector<double> Samples;
+  size_t WriteIndex{0};
+  uint64_t TotalCount{0};
+  double TotalMs{0.0};
+  double MaxMs{0.0};
 
   void Add(double value)
   {
-    if (value >= 0.0)
+    if (value < 0.0)
     {
-      samples.push_back(value);
+      return;
     }
+    ++TotalCount;
+    TotalMs += value;
+    if (value > MaxMs)
+    {
+      MaxMs = value;
+    }
+    if (Samples.size() < kMaxSamples)
+    {
+      if (Samples.size() == Samples.capacity() &&
+          Samples.capacity() < kMaxSamples)
+      {
+        const size_t nextCap =
+            (std::min)(kMaxSamples, (std::max)(size_t{64}, Samples.capacity() * 2));
+        Samples.reserve(nextCap);
+      }
+      Samples.push_back(value);
+    }
+    else
+    {
+      Samples[WriteIndex % kMaxSamples] = value;
+    }
+    ++WriteIndex;
   }
 
   VisibilityLatencyMetric Finalize() const
   {
     VisibilityLatencyMetric result;
-    result.count = samples.size();
-    if (samples.empty())
+    result.count = TotalCount;
+    result.totalMs = TotalMs;
+    result.maxMs = MaxMs;
+    if (Samples.empty())
     {
       return result;
     }
-    std::vector<double> sorted = samples;
+    std::vector<double> sorted = Samples;
     std::sort(sorted.begin(), sorted.end());
-    for (double value : sorted)
-    {
-      result.totalMs += value;
-    }
     result.medianMs = sorted[sorted.size() / 2];
-    result.p95Ms = sorted[static_cast<size_t>(
-        std::ceil(sorted.size() * 0.95) - 1.0)];
-    result.maxMs = sorted.back();
+    const size_t p95Idx = static_cast<size_t>(
+        (std::max)(0.0, std::ceil(sorted.size() * 0.95) - 1.0));
+    result.p95Ms = sorted[(std::min)(p95Idx, sorted.size() - 1)];
     return result;
+  }
+};
+
+template <typename Key, typename Value, typename Hash = std::hash<Key>>
+struct BoundedFifoMap
+{
+  std::unordered_map<Key, Value, Hash> Entries;
+  std::deque<Key> Order;
+
+  void InsertOrAssign(const Key &key, const Value &value, size_t capacity)
+  {
+    auto it = Entries.find(key);
+    if (it != Entries.end())
+    {
+      it->second = value;
+      return;
+    }
+    Entries.emplace(key, value);
+    Order.push_back(key);
+    while (Entries.size() > capacity && !Order.empty())
+    {
+      const Key oldest = Order.front();
+      Order.pop_front();
+      Entries.erase(oldest);
+    }
+    if (Order.size() > capacity * 4)
+    {
+      std::deque<Key> compacted;
+      for (const Key &k : Order)
+      {
+        if (Entries.find(k) != Entries.end())
+        {
+          compacted.push_back(k);
+        }
+      }
+      Order.swap(compacted);
+    }
+  }
+
+  auto Find(const Key &key) { return Entries.find(key); }
+  auto End() { return Entries.end(); }
+  size_t Erase(const Key &key) { return Entries.erase(key); }
+  void Erase(typename std::unordered_map<Key, Value, Hash>::iterator it)
+  {
+    Entries.erase(it);
+  }
+  size_t Size() const noexcept { return Entries.size(); }
+  void Clear()
+  {
+    Entries.clear();
+    Order.clear();
   }
 };
 
@@ -121,10 +211,11 @@ struct DemandLatencyState
 
 struct VisibilityLatencyState
 {
+  static constexpr size_t kMaxDeferredColumns = 16384;
   std::mutex mu;
-  std::unordered_map<uint64_t, DemandLatencyState> attempts;
-  std::unordered_map<VisualChunkKey, double, VisualChunkKeyHash> edits;
-  std::unordered_map<uint64_t, double> meshBuiltElapsed;
+  BoundedFifoMap<uint64_t, DemandLatencyState> attempts;
+  BoundedFifoMap<VisualChunkKey, double, VisualChunkKeyHash> edits;
+  BoundedFifoMap<uint64_t, double> meshBuiltElapsed;
   LatencyAccumulator demandToPublish;
   LatencyAccumulator demandToLightSettled;
   LatencyAccumulator lightSettledToPublish;
@@ -156,15 +247,6 @@ VisibilityLatencyState &GetVisibilityLatencyState()
   return state;
 }
 
-template <typename Map>
-void BoundLatencyMap(Map &map, size_t capacity)
-{
-  while (map.size() > capacity)
-  {
-    map.erase(map.begin());
-  }
-}
-
 void NoteVisibilityJob(const JobStageSpan &span)
 {
   if (!VisibilityLatencyEnabled())
@@ -185,19 +267,18 @@ void NoteVisibilityJob(const JobStageSpan &span)
     state.meshBuild.Add(span.stage_ms);
     if (span.job_id != 0)
     {
-      state.meshBuiltElapsed[span.job_id] = span.elapsed_ms;
-      BoundLatencyMap(state.meshBuiltElapsed, 8192);
+      state.meshBuiltElapsed.InsertOrAssign(span.job_id, span.elapsed_ms, 8192);
     }
     break;
   case JobStage::Published:
     state.meshCreatedToPublish.Add(span.elapsed_ms);
     if (span.job_id != 0)
     {
-      const auto built = state.meshBuiltElapsed.find(span.job_id);
-      if (built != state.meshBuiltElapsed.end())
+      const auto built = state.meshBuiltElapsed.Find(span.job_id);
+      if (built != state.meshBuiltElapsed.End())
       {
         state.meshBuiltToPublish.Add(span.elapsed_ms - built->second);
-        state.meshBuiltElapsed.erase(built);
+        state.meshBuiltElapsed.Erase(built);
       }
     }
     break;
@@ -206,7 +287,7 @@ void NoteVisibilityJob(const JobStageSpan &span)
     ++state.meshJobsTerminalWithoutPublish;
     if (span.job_id != 0)
     {
-      state.meshBuiltElapsed.erase(span.job_id);
+      state.meshBuiltElapsed.Erase(span.job_id);
     }
     break;
   default:
@@ -225,15 +306,15 @@ void NoteVisibilityDemand(const DemandTransitionSpan &span)
   const uint64_t attempt = span.attempt_id;
   if (span.kind == DemandTransitionKind::AttemptCreated && attempt != 0)
   {
-    state.attempts[attempt] = DemandLatencyState{span.event_ms, 0.0};
-    BoundLatencyMap(state.attempts, 8192);
+    state.attempts.InsertOrAssign(attempt,
+                                  DemandLatencyState{span.event_ms, 0.0}, 8192);
     ++state.attemptsCreated;
     return;
   }
   if (span.kind == DemandTransitionKind::LightCalculationSettled && attempt != 0)
   {
-    const auto it = state.attempts.find(attempt);
-    if (it != state.attempts.end())
+    const auto it = state.attempts.Find(attempt);
+    if (it != state.attempts.End())
     {
       if (it->second.lightSettledMs <= 0.0)
       {
@@ -247,8 +328,8 @@ void NoteVisibilityDemand(const DemandTransitionSpan &span)
   {
     if (attempt != 0)
     {
-      const auto it = state.attempts.find(attempt);
-      if (it != state.attempts.end())
+      const auto it = state.attempts.Find(attempt);
+      if (it != state.attempts.End())
       {
         state.demandToPublish.Add(span.event_ms - it->second.createdMs);
         if (it->second.lightSettledMs > 0.0)
@@ -256,22 +337,22 @@ void NoteVisibilityDemand(const DemandTransitionSpan &span)
           state.lightSettledToPublish.Add(span.event_ms -
                                           it->second.lightSettledMs);
         }
-        state.attempts.erase(it);
+        state.attempts.Erase(it);
       }
     }
     const VisualChunkKey key{span.cx, span.cy, span.cz};
-    const auto edit = state.edits.find(key);
-    if (edit != state.edits.end())
+    const auto edit = state.edits.Find(key);
+    if (edit != state.edits.End())
     {
       state.editToPublish.Add(span.event_ms - edit->second);
-      state.edits.erase(edit);
+      state.edits.Erase(edit);
     }
     return;
   }
   if (span.kind == DemandTransitionKind::AttemptReminted)
   {
     const uint64_t previous_attempt = span.previous_attempt_id;
-    if (previous_attempt != 0 && state.attempts.erase(previous_attempt) != 0)
+    if (previous_attempt != 0 && state.attempts.Erase(previous_attempt) != 0)
     {
       ++state.attemptsTerminalWithoutPublish;
       ++state.attemptsReminted;
@@ -281,7 +362,7 @@ void NoteVisibilityDemand(const DemandTransitionSpan &span)
   if ((span.kind == DemandTransitionKind::InstallRetained ||
        span.kind == DemandTransitionKind::InstallRejected ||
        span.kind == DemandTransitionKind::InstallCancelled) &&
-      attempt != 0 && state.attempts.erase(attempt) != 0)
+      attempt != 0 && state.attempts.Erase(attempt) != 0)
   {
     ++state.attemptsTerminalWithoutPublish;
     if (span.kind == DemandTransitionKind::InstallRetained)
@@ -376,32 +457,79 @@ bool IsVisualChunkWatched(int32_t cx, int32_t cy, int32_t cz)
   return IsOpenSkyLifecycleChunkWatched(cx, cy, cz);
 }
 
-struct WatchedJobRing
+template <typename T, size_t Capacity>
+struct LazySpanRing
 {
-  std::array<JobStageSpan, UJobStageTrace::kVisualLifecycleRingCapacity> slots{};
+  std::vector<T> slots;
   size_t write{0};
   size_t count{0};
   std::mutex mu;
+
+  void Push(const T &item)
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    if (slots.size() < Capacity)
+    {
+      if (slots.size() == slots.capacity() && slots.capacity() < Capacity)
+      {
+        const size_t nextCap =
+            (std::min)(Capacity, (std::max)(size_t{64}, slots.capacity() * 2));
+        slots.reserve(nextCap);
+      }
+      slots.push_back(item);
+    }
+    else
+    {
+      slots[write % Capacity] = item;
+    }
+    ++write;
+    if (count < Capacity)
+    {
+      ++count;
+    }
+  }
+
+  void ForEachNewest(size_t max_n, void (*fn)(const T &, void *), void *ctx)
+  {
+    if (!fn)
+    {
+      return;
+    }
+    std::lock_guard<std::mutex> lock(mu);
+    const size_t n = (max_n < count) ? max_n : count;
+    const size_t sz = slots.size();
+    for (size_t i = 0; i < n; ++i)
+    {
+      const size_t abs = (write + sz - 1 - i) % sz;
+      fn(slots[abs], ctx);
+    }
+  }
+
+  void ClearAndRelease()
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    std::vector<T>().swap(slots);
+    write = 0;
+    count = 0;
+  }
+
+  size_t AllocatedBytes()
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    return slots.capacity() * sizeof(T);
+  }
 };
 
-struct OpenSkyLifecycleRing
-{
-  std::array<JobStageSpan, UJobStageTrace::kOpenSkyLifecycleRingCapacity>
-      slots{};
-  size_t write{0};
-  size_t count{0};
-  std::mutex mu;
-};
-
-struct DemandTransitionRing
-{
-  std::array<DemandTransitionSpan,
-             UJobStageTrace::kDemandTransitionRingCapacity>
-      slots{};
-  size_t write{0};
-  size_t count{0};
-  std::mutex mu;
-};
+using WatchedJobRing =
+    LazySpanRing<JobStageSpan, UJobStageTrace::kVisualLifecycleRingCapacity>;
+using OpenSkyLifecycleRing =
+    LazySpanRing<JobStageSpan, UJobStageTrace::kOpenSkyLifecycleRingCapacity>;
+using DemandTransitionRing =
+    LazySpanRing<DemandTransitionSpan,
+                 UJobStageTrace::kDemandTransitionRingCapacity>;
+using OpenSkyDemandTransitionRing =
+    LazySpanRing<DemandTransitionSpan,
+                 UJobStageTrace::kOpenSkyDemandTransitionRingCapacity>;
 
 DemandTransitionRing &GetDemandTransitionRing()
 {
@@ -420,16 +548,6 @@ OpenSkyLifecycleRing &GetOpenSkyLifecycleRing()
   static OpenSkyLifecycleRing r;
   return r;
 }
-
-struct OpenSkyDemandTransitionRing
-{
-  std::array<DemandTransitionSpan,
-             UJobStageTrace::kOpenSkyDemandTransitionRingCapacity>
-      slots{};
-  size_t write{0};
-  size_t count{0};
-  std::mutex mu;
-};
 
 OpenSkyDemandTransitionRing &GetOpenSkyDemandTransitionRing()
 {
@@ -451,203 +569,294 @@ CullDecisionRing &GetCullDecisionRing()
   return r;
 }
 
-template <size_t Capacity> struct VisualBlackTraceRing
+// Lazily allocated, compact typed ring storage for visual-black trace classes.
+// Allocates zero heap bytes when tracing is unused and grows on demand up to
+// Capacity without overshooting.
+template <typename CompactRecord, size_t Capacity,
+          CompactRecord (*PackFn)(const VisualBlackTraceRecord &),
+          VisualBlackTraceRecord (*UnpackFn)(const CompactRecord &)>
+struct CompactVisualTraceRing
 {
-  std::vector<VisualBlackTraceRecord> slots;
+  std::vector<CompactRecord> slots;
   size_t write{0};
   size_t count{0};
   std::mutex mu;
 
-  VisualBlackTraceRing() { slots.reserve(Capacity); }
+  void Push(const VisualBlackTraceRecord &record)
+  {
+    CompactRecord packed = PackFn(record);
+    std::lock_guard<std::mutex> lock(mu);
+    if (slots.size() < Capacity)
+    {
+      if (slots.size() == slots.capacity() && slots.capacity() < Capacity)
+      {
+        const size_t nextCap =
+            (std::min)(Capacity, (std::max)(size_t{64}, slots.capacity() * 2));
+        slots.reserve(nextCap);
+      }
+      slots.push_back(std::move(packed));
+    }
+    else
+    {
+      slots[write % Capacity] = std::move(packed);
+    }
+    ++write;
+    if (count < Capacity)
+    {
+      ++count;
+    }
+  }
+
+  void ForEachNewest(size_t max_n,
+                     void (*fn)(const VisualBlackTraceRecord &, void *),
+                     void *ctx)
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    const size_t n = (max_n < count) ? max_n : count;
+    const size_t sz = slots.size();
+    for (size_t i = 0; i < n; ++i)
+    {
+      const size_t abs = (write + sz - 1 - i) % sz;
+      const VisualBlackTraceRecord unpacked = UnpackFn(slots[abs]);
+      fn(unpacked, ctx);
+    }
+  }
+
+  void ClearAndRelease()
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    std::vector<CompactRecord>().swap(slots);
+    write = 0;
+    count = 0;
+  }
+
+  void ClearRetaining()
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    slots.clear();
+    write = 0;
+    count = 0;
+  }
+
+  size_t AllocatedBytes()
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    size_t total = slots.capacity() * sizeof(CompactRecord);
+    for (const CompactRecord &item : slots)
+    {
+      total += trace_compact::ExtraAllocatedBytes(item);
+    }
+    return total;
+  }
 };
 
-VisualBlackTraceRing<UJobStageTrace::kVisualBlackTraceRingCapacity> &
+template <size_t Capacity>
+using VisualSliceTraceRing = CompactVisualTraceRing<
+    trace_compact::CompactVisualSliceRecord, Capacity,
+    trace_compact::PackCompactVisualSliceRecord,
+    trace_compact::UnpackCompactVisualSliceRecord>;
+
+template <size_t Capacity>
+using PixelProbeTraceRing = CompactVisualTraceRing<
+    trace_compact::CompactPixelProbeRecord, Capacity,
+    trace_compact::PackCompactPixelProbeRecord,
+    trace_compact::UnpackCompactPixelProbeRecord>;
+
+template <size_t Capacity>
+using ScreenRayTraceRing = CompactVisualTraceRing<
+    trace_compact::CompactScreenRayRecord, Capacity,
+    trace_compact::PackCompactScreenRayRecord,
+    trace_compact::UnpackCompactScreenRayRecord>;
+
+template <size_t Capacity>
+using FirstMeshFlowTraceRing = CompactVisualTraceRing<
+    trace_compact::CompactFirstMeshFlowRecord, Capacity,
+    trace_compact::PackCompactFirstMeshFlowRecord,
+    trace_compact::UnpackCompactFirstMeshFlowRecord>;
+
+template <size_t Capacity>
+using FirstMeshFrontierTraceRing = CompactVisualTraceRing<
+    trace_compact::CompactFirstMeshFrontierRecord, Capacity,
+    trace_compact::PackCompactFirstMeshFrontierRecord,
+    trace_compact::UnpackCompactFirstMeshFrontierRecord>;
+
+template <size_t Capacity>
+using FluidDrawWitnessTraceRing = CompactVisualTraceRing<
+    trace_compact::CompactFluidDrawWitnessRecord, Capacity,
+    trace_compact::PackCompactFluidDrawWitnessRecord,
+    trace_compact::UnpackCompactFluidDrawWitnessRecord>;
+
+template <size_t Capacity>
+using GpuDrawStateTraceRing = CompactVisualTraceRing<
+    trace_compact::CompactGpuDrawStateRecord, Capacity,
+    trace_compact::PackCompactGpuDrawStateRecord,
+    trace_compact::UnpackCompactGpuDrawStateRecord>;
+
+VisualSliceTraceRing<UJobStageTrace::kVisualBlackTraceRingCapacity> &
 GetVisualBlackTraceRing()
 {
-  static VisualBlackTraceRing<UJobStageTrace::kVisualBlackTraceRingCapacity> r;
+  static VisualSliceTraceRing<UJobStageTrace::kVisualBlackTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kVisualPixelTraceRingCapacity> &
+PixelProbeTraceRing<UJobStageTrace::kVisualPixelTraceRingCapacity> &
 GetVisualPixelTraceRing()
 {
-  static VisualBlackTraceRing<UJobStageTrace::kVisualPixelTraceRingCapacity> r;
+  static PixelProbeTraceRing<UJobStageTrace::kVisualPixelTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kGpuDrawStateTraceRingCapacity> &
+GpuDrawStateTraceRing<UJobStageTrace::kGpuDrawStateTraceRingCapacity> &
 GetGpuDrawStateTraceRing()
 {
-  static VisualBlackTraceRing<
+  static GpuDrawStateTraceRing<
       UJobStageTrace::kGpuDrawStateTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<
+FluidDrawWitnessTraceRing<
     UJobStageTrace::kFluidDrawWitnessTraceRingCapacity> &
 GetFluidDrawWitnessTraceRing()
 {
-  static VisualBlackTraceRing<
+  static FluidDrawWitnessTraceRing<
       UJobStageTrace::kFluidDrawWitnessTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kScreenRayTraceRingCapacity> &
+ScreenRayTraceRing<UJobStageTrace::kScreenRayTraceRingCapacity> &
 GetScreenRayTraceRing()
 {
-  static VisualBlackTraceRing<UJobStageTrace::kScreenRayTraceRingCapacity> r;
+  static ScreenRayTraceRing<UJobStageTrace::kScreenRayTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kRendererGateTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kRendererGateTraceRingCapacity> &
 GetRendererGateTraceRing()
 {
-  static VisualBlackTraceRing<UJobStageTrace::kRendererGateTraceRingCapacity> r;
+  static VisualSliceTraceRing<UJobStageTrace::kRendererGateTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kFrustumCoverageTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kFrustumCoverageTraceRingCapacity> &
 GetFrustumCoverageTraceRing()
 {
-  static VisualBlackTraceRing<
+  static VisualSliceTraceRing<
       UJobStageTrace::kFrustumCoverageTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kFrustumProbeSummaryTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kFrustumProbeSummaryTraceRingCapacity> &
 GetFrustumProbeSummaryTraceRing()
 {
-  static VisualBlackTraceRing<
+  static VisualSliceTraceRing<
       UJobStageTrace::kFrustumProbeSummaryTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<
+VisualSliceTraceRing<
     UJobStageTrace::kCameraBandPeakRenderProbeTraceRingCapacity> &
 GetCameraBandPeakRenderProbeTraceRing()
 {
-  static VisualBlackTraceRing<
+  static VisualSliceTraceRing<
       UJobStageTrace::kCameraBandPeakRenderProbeTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kVisualBlackAttributionTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kVisualBlackAttributionTraceRingCapacity> &
 GetVisualBlackAttributionTraceRing()
 {
-  static VisualBlackTraceRing<
+  static VisualSliceTraceRing<
       UJobStageTrace::kVisualBlackAttributionTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kVisualRepairTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kVisualRepairTraceRingCapacity> &
 GetVisualRepairTraceRing()
 {
-  static VisualBlackTraceRing<UJobStageTrace::kVisualRepairTraceRingCapacity> r;
+  static VisualSliceTraceRing<UJobStageTrace::kVisualRepairTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kMeshScheduleTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kMeshScheduleTraceRingCapacity> &
 GetMeshScheduleTraceRing()
 {
-  static VisualBlackTraceRing<UJobStageTrace::kMeshScheduleTraceRingCapacity> r;
+  static VisualSliceTraceRing<UJobStageTrace::kMeshScheduleTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kPriorityRemeshTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kPriorityRemeshTraceRingCapacity> &
 GetPriorityRemeshTraceRing()
 {
-  static VisualBlackTraceRing<
+  static VisualSliceTraceRing<
       UJobStageTrace::kPriorityRemeshTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kWatchedMeshScheduleTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kWatchedMeshScheduleTraceRingCapacity> &
 GetWatchedMeshScheduleTraceRing()
 {
-  static VisualBlackTraceRing<
+  static VisualSliceTraceRing<
       UJobStageTrace::kWatchedMeshScheduleTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kCameraBandPeakTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kCameraBandPeakTraceRingCapacity> &
 GetCameraBandNoDrawablePeakTraceRing()
 {
-  static VisualBlackTraceRing<
+  static VisualSliceTraceRing<
       UJobStageTrace::kCameraBandPeakTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kCameraBandPeakTraceRingCapacity> &
+VisualSliceTraceRing<UJobStageTrace::kCameraBandPeakTraceRingCapacity> &
 GetCameraBandUnownedPeakTraceRing()
 {
-  static VisualBlackTraceRing<
+  static VisualSliceTraceRing<
       UJobStageTrace::kCameraBandPeakTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<UJobStageTrace::kFirstMeshFrontierTraceRingCapacity> &
+FirstMeshFrontierTraceRing<UJobStageTrace::kFirstMeshFrontierTraceRingCapacity> &
 GetFirstMeshFrontierTraceRing()
 {
-  static VisualBlackTraceRing<
+  static FirstMeshFrontierTraceRing<
       UJobStageTrace::kFirstMeshFrontierTraceRingCapacity> r;
   return r;
 }
 
-VisualBlackTraceRing<256> &GetTerrainIncompleteTraceRing()
+FirstMeshFlowTraceRing<256> &GetTerrainIncompleteTraceRing()
 {
-  static VisualBlackTraceRing<256> r;
+  static FirstMeshFlowTraceRing<256> r;
   return r;
 }
 
-VisualBlackTraceRing<8192> &GetFirstMeshFlowTraceRing()
+FirstMeshFlowTraceRing<8192> &GetFirstMeshFlowTraceRing()
 {
-  static VisualBlackTraceRing<8192> r;
+  static FirstMeshFlowTraceRing<8192> r;
   return r;
 }
 
-VisualBlackTraceRing<
+FirstMeshFrontierTraceRing<
     UJobStageTrace::kCameraBandPeakScheduleTraceRingCapacity> &
 GetCameraBandPeakScheduleTraceRing()
 {
-  static VisualBlackTraceRing<
-      UJobStageTrace::kCameraBandPeakScheduleTraceRingCapacity>
-      r;
+  static FirstMeshFrontierTraceRing<
+      UJobStageTrace::kCameraBandPeakScheduleTraceRingCapacity> r;
   return r;
 }
 
-template <size_t Capacity>
-void PushVisualTrace(VisualBlackTraceRing<Capacity> &ring,
-                     const VisualBlackTraceRecord &record)
+template <typename RingType>
+void PushVisualTrace(RingType &ring, const VisualBlackTraceRecord &record)
 {
-  std::lock_guard<std::mutex> lock(ring.mu);
-  if (ring.slots.size() < Capacity)
-  {
-    ring.slots.push_back(record);
-  }
-  else
-  {
-    ring.slots[ring.write % Capacity] = record;
-  }
-  ++ring.write;
-  if (ring.count < Capacity)
-  {
-    ++ring.count;
-  }
+  ring.Push(record);
 }
 
-template <size_t Capacity>
+template <typename RingType>
 void ForEachVisualTraceNewest(
-    VisualBlackTraceRing<Capacity> &ring, size_t max_n,
+    RingType &ring, size_t max_n,
     void (*fn)(const VisualBlackTraceRecord &, void *), void *ctx)
 {
-  std::lock_guard<std::mutex> lock(ring.mu);
-  const size_t n = (max_n < ring.count) ? max_n : ring.count;
-  const size_t capacity = ring.slots.size();
-  for (size_t i = 0; i < n; ++i)
-  {
-    const size_t abs = (ring.write + capacity - 1 - i) % capacity;
-    fn(ring.slots[abs], ctx);
-  }
+  ring.ForEachNewest(max_n, fn, ctx);
 }
 
 struct CameraBandPeakFrameDispatch
@@ -669,17 +878,163 @@ void DispatchCameraBandPeakFrameRecord(const VisualBlackTraceRecord &record,
 
 } // namespace
 
+void UJobStageTrace::SetJobTraceEnabled(bool enabled) noexcept
+{
+  if (JobTraceEnabled.load(std::memory_order_relaxed) != enabled)
+  {
+    JobTraceEnabled.store(enabled, std::memory_order_relaxed);
+  }
+}
+
+bool UJobStageTrace::IsJobTraceEnabled() noexcept
+{
+  return JobTraceEnabled.load(std::memory_order_relaxed);
+}
+
+void UJobStageTrace::SetCullDecisionTraceEnabled(bool enabled) noexcept
+{
+  const int8_t target = enabled ? 1 : 0;
+  if (CullDecisionTraceMode.load(std::memory_order_relaxed) != target)
+  {
+    CullDecisionTraceMode.store(target, std::memory_order_relaxed);
+  }
+}
+
+bool UJobStageTrace::IsCullDecisionTraceEnabled() noexcept
+{
+  const int8_t mode = CullDecisionTraceMode.load(std::memory_order_relaxed);
+  if (mode >= 0)
+  {
+    return mode != 0;
+  }
+  return VisualBlackTraceEnabled();
+}
+
+void UJobStageTrace::SetVisibilityLatencyEnabledForTest(int8_t mode) noexcept
+{
+  VisibilityLatencyMode.store(mode, std::memory_order_relaxed);
+}
+
+void UJobStageTrace::SetVisualBlackTraceEnabledForTest(int8_t mode) noexcept
+{
+  VisualBlackTraceMode.store(mode, std::memory_order_relaxed);
+}
+
+size_t UJobStageTrace::GetEstimatedTraceRingBytes() noexcept
+{
+  size_t total = 0;
+  total += GetWatchedJobRing().AllocatedBytes();
+  total += GetOpenSkyLifecycleRing().AllocatedBytes();
+  total += GetDemandTransitionRing().AllocatedBytes();
+  total += GetOpenSkyDemandTransitionRing().AllocatedBytes();
+  total += GetVisualBlackTraceRing().AllocatedBytes();
+  total += GetVisualPixelTraceRing().AllocatedBytes();
+  total += GetGpuDrawStateTraceRing().AllocatedBytes();
+  total += GetFluidDrawWitnessTraceRing().AllocatedBytes();
+  total += GetScreenRayTraceRing().AllocatedBytes();
+  total += GetRendererGateTraceRing().AllocatedBytes();
+  total += GetFrustumCoverageTraceRing().AllocatedBytes();
+  total += GetFrustumProbeSummaryTraceRing().AllocatedBytes();
+  total += GetCameraBandPeakRenderProbeTraceRing().AllocatedBytes();
+  total += GetVisualBlackAttributionTraceRing().AllocatedBytes();
+  total += GetVisualRepairTraceRing().AllocatedBytes();
+  total += GetMeshScheduleTraceRing().AllocatedBytes();
+  total += GetPriorityRemeshTraceRing().AllocatedBytes();
+  total += GetWatchedMeshScheduleTraceRing().AllocatedBytes();
+  total += GetCameraBandNoDrawablePeakTraceRing().AllocatedBytes();
+  total += GetCameraBandUnownedPeakTraceRing().AllocatedBytes();
+  total += GetFirstMeshFrontierTraceRing().AllocatedBytes();
+  total += GetTerrainIncompleteTraceRing().AllocatedBytes();
+  total += GetFirstMeshFlowTraceRing().AllocatedBytes();
+  total += GetCameraBandPeakScheduleTraceRing().AllocatedBytes();
+  return total;
+}
+
+void UJobStageTrace::ResetForTest()
+{
+  JobTraceEnabled.store(true, std::memory_order_relaxed);
+  CullDecisionTraceMode.store(-1, std::memory_order_relaxed);
+  VisibilityLatencyMode.store(-1, std::memory_order_relaxed);
+  VisualBlackTraceMode.store(-1, std::memory_order_relaxed);
+  LatestCameraBandPeakFrameEpoch.store(0, std::memory_order_relaxed);
+  LatestScreenRayTraceFrameEpoch.store(0, std::memory_order_relaxed);
+  LatestVisualHoleEventFrameEpoch.store(0, std::memory_order_relaxed);
+  LatestStalledVisualBlackFrameEpoch.store(0, std::memory_order_relaxed);
+  LatestStreamingFrameEpoch.store(0, std::memory_order_relaxed);
+  {
+    auto &r = GetRing();
+    std::lock_guard<std::mutex> lock(r.mu);
+    r.write = 0;
+    r.count = 0;
+  }
+  {
+    auto &r = GetCullDecisionRing();
+    std::lock_guard<std::mutex> lock(r.mu);
+    r.write = 0;
+    r.count = 0;
+  }
+  GetWatchedJobRing().ClearAndRelease();
+  GetOpenSkyLifecycleRing().ClearAndRelease();
+  GetDemandTransitionRing().ClearAndRelease();
+  GetOpenSkyDemandTransitionRing().ClearAndRelease();
+  GetVisualBlackTraceRing().ClearAndRelease();
+  GetVisualPixelTraceRing().ClearAndRelease();
+  GetGpuDrawStateTraceRing().ClearAndRelease();
+  GetFluidDrawWitnessTraceRing().ClearAndRelease();
+  GetScreenRayTraceRing().ClearAndRelease();
+  GetRendererGateTraceRing().ClearAndRelease();
+  GetFrustumCoverageTraceRing().ClearAndRelease();
+  GetFrustumProbeSummaryTraceRing().ClearAndRelease();
+  GetCameraBandPeakRenderProbeTraceRing().ClearAndRelease();
+  GetVisualBlackAttributionTraceRing().ClearAndRelease();
+  GetVisualRepairTraceRing().ClearAndRelease();
+  GetMeshScheduleTraceRing().ClearAndRelease();
+  GetPriorityRemeshTraceRing().ClearAndRelease();
+  GetWatchedMeshScheduleTraceRing().ClearAndRelease();
+  GetCameraBandNoDrawablePeakTraceRing().ClearAndRelease();
+  GetCameraBandUnownedPeakTraceRing().ClearAndRelease();
+  GetFirstMeshFrontierTraceRing().ClearAndRelease();
+  GetTerrainIncompleteTraceRing().ClearAndRelease();
+  GetFirstMeshFlowTraceRing().ClearAndRelease();
+  GetCameraBandPeakScheduleTraceRing().ClearAndRelease();
+  {
+    auto &w = GetVisualChunkWatches();
+    std::lock_guard<std::mutex> lock(w.mu);
+    w.chunks.clear();
+    w.order.clear();
+  }
+  {
+    auto &w = GetOpenSkyLifecycleWatches();
+    std::lock_guard<std::mutex> lock(w.mu);
+    w.chunks.clear();
+  }
+  {
+    auto &w = GetCameraBandPeakWatches();
+    std::lock_guard<std::mutex> lock(w.mu);
+    w.chunks.clear();
+  }
+  ResetVisibilityLatencySummary();
+}
+
 void UJobStageTrace::Note(const JobStageSpan &span)
 {
   NoteVisibilityJob(span);
+  const bool job_trace_enabled =
+      JobTraceEnabled.load(std::memory_order_relaxed);
+  const bool visual_trace_enabled = VisualBlackTraceEnabled();
+  if (!job_trace_enabled && !visual_trace_enabled)
+  {
+    return;
+  }
   JobStageSpan stamped_span = span;
   if (stamped_span.frame_epoch == 0)
   {
     stamped_span.frame_epoch =
         LatestStreamingFrameEpoch.load(std::memory_order_relaxed);
   }
-  auto &r = GetRing();
+  if (job_trace_enabled)
   {
+    auto &r = GetRing();
     std::lock_guard<std::mutex> lock(r.mu);
     r.slots[r.write % kRingCapacity] = stamped_span;
     ++r.write;
@@ -688,36 +1043,18 @@ void UJobStageTrace::Note(const JobStageSpan &span)
       ++r.count;
     }
   }
-  if (!VisualBlackTraceEnabled() ||
+  if (!visual_trace_enabled ||
       !IsVisualChunkWatched(stamped_span.cx, stamped_span.cy,
                             stamped_span.cz))
   {
     return;
   }
 
-  {
-    auto &watched = GetWatchedJobRing();
-    std::lock_guard<std::mutex> lock(watched.mu);
-    watched.slots[watched.write % kVisualLifecycleRingCapacity] =
-        stamped_span;
-    ++watched.write;
-    if (watched.count < kVisualLifecycleRingCapacity)
-    {
-      ++watched.count;
-    }
-  }
+  GetWatchedJobRing().Push(stamped_span);
   if (IsOpenSkyLifecycleChunkWatched(stamped_span.cx, stamped_span.cy,
                                      stamped_span.cz))
   {
-    auto &open_sky = GetOpenSkyLifecycleRing();
-    std::lock_guard<std::mutex> lock(open_sky.mu);
-    open_sky.slots[open_sky.write % kOpenSkyLifecycleRingCapacity] =
-        stamped_span;
-    ++open_sky.write;
-    if (open_sky.count < kOpenSkyLifecycleRingCapacity)
-    {
-      ++open_sky.count;
-    }
+    GetOpenSkyLifecycleRing().Push(stamped_span);
   }
 }
 
@@ -725,6 +1062,11 @@ void UJobStageTrace::NoteTerminal(JobStageSpan span,
                                   JobStage terminal_stage,
                                   JobTerminalReason reason)
 {
+  if (!JobTraceEnabled.load(std::memory_order_relaxed) &&
+      !VisualBlackTraceEnabled() && !VisibilityLatencyEnabled())
+  {
+    return;
+  }
   span.stage = terminal_stage;
   span.terminal_reason = reason;
   span.stage_ms = 0.0;
@@ -862,6 +1204,10 @@ void UJobStageTrace::NoteCullDecision(int32_t cx, int32_t cy, int32_t cz,
                                       uint64_t attempt_id,
                                       uint64_t published_rev)
 {
+  if (!IsCullDecisionTraceEnabled())
+  {
+    return;
+  }
   JobStageSpan span{};
   span.cx = cx;
   span.cy = cy;
@@ -941,6 +1287,11 @@ void UJobStageTrace::ForEachCullDecisionNewest(
 
 bool UJobStageTrace::VisualBlackTraceEnabled()
 {
+  const int8_t mode = VisualBlackTraceMode.load(std::memory_order_relaxed);
+  if (mode >= 0)
+  {
+    return mode != 0;
+  }
   static const bool enabled = []() {
     const char *env = std::getenv("CUBA_VISUAL_BLACK_TRACE");
     return env != nullptr && env[0] != '\0' && env[0] != '0';
@@ -1148,19 +1499,13 @@ void UJobStageTrace::NoteCameraBandPeakSchedule(
 
 void UJobStageTrace::ResetCameraBandPeakTrace(uint8_t sample_kind)
 {
-  auto reset = [](auto &ring) {
-    std::lock_guard<std::mutex> lock(ring.mu);
-    ring.slots.clear();
-    ring.write = 0;
-    ring.count = 0;
-  };
   if (sample_kind == 12)
   {
-    reset(GetCameraBandNoDrawablePeakTraceRing());
+    GetCameraBandNoDrawablePeakTraceRing().ClearRetaining();
   }
   else if (sample_kind == 13)
   {
-    reset(GetCameraBandUnownedPeakTraceRing());
+    GetCameraBandUnownedPeakTraceRing().ClearRetaining();
   }
 }
 
@@ -1203,39 +1548,13 @@ void UJobStageTrace::ForEachVisualBlackNewest(
 void UJobStageTrace::ForEachWatchedNewest(
     size_t max_n, void (*fn)(const JobStageSpan &, void *), void *ctx)
 {
-  if (!fn)
-  {
-    return;
-  }
-  auto &r = GetWatchedJobRing();
-  std::lock_guard<std::mutex> lock(r.mu);
-  const size_t n = (max_n < r.count) ? max_n : r.count;
-  for (size_t i = 0; i < n; ++i)
-  {
-    const size_t abs =
-        (r.write + kVisualLifecycleRingCapacity - 1 - i) %
-        kVisualLifecycleRingCapacity;
-    fn(r.slots[abs], ctx);
-  }
+  GetWatchedJobRing().ForEachNewest(max_n, fn, ctx);
 }
 
 void UJobStageTrace::ForEachOpenSkyLifecycleNewest(
     size_t max_n, void (*fn)(const JobStageSpan &, void *), void *ctx)
 {
-  if (!fn)
-  {
-    return;
-  }
-  auto &r = GetOpenSkyLifecycleRing();
-  std::lock_guard<std::mutex> lock(r.mu);
-  const size_t n = (max_n < r.count) ? max_n : r.count;
-  for (size_t i = 0; i < n; ++i)
-  {
-    const size_t abs =
-        (r.write + kOpenSkyLifecycleRingCapacity - 1 - i) %
-        kOpenSkyLifecycleRingCapacity;
-    fn(r.slots[abs], ctx);
-  }
+  GetOpenSkyLifecycleRing().ForEachNewest(max_n, fn, ctx);
 }
 
 void UJobStageTrace::NoteDemandTransition(const DemandTransitionSpan &span)
@@ -1252,28 +1571,11 @@ void UJobStageTrace::NoteDemandTransition(const DemandTransitionSpan &span)
     stamped_span.frame_epoch =
         LatestStreamingFrameEpoch.load(std::memory_order_relaxed);
   }
-  {
-    auto &r = GetDemandTransitionRing();
-    std::lock_guard<std::mutex> lock(r.mu);
-    r.slots[r.write % kDemandTransitionRingCapacity] = stamped_span;
-    ++r.write;
-    if (r.count < kDemandTransitionRingCapacity)
-    {
-      ++r.count;
-    }
-  }
+  GetDemandTransitionRing().Push(stamped_span);
   if (IsOpenSkyLifecycleChunkWatched(stamped_span.cx, stamped_span.cy,
                                      stamped_span.cz))
   {
-    auto &open_sky = GetOpenSkyDemandTransitionRing();
-    std::lock_guard<std::mutex> lock(open_sky.mu);
-    open_sky.slots[open_sky.write % kOpenSkyDemandTransitionRingCapacity] =
-        stamped_span;
-    ++open_sky.write;
-    if (open_sky.count < kOpenSkyDemandTransitionRingCapacity)
-    {
-      ++open_sky.count;
-    }
+    GetOpenSkyDemandTransitionRing().Push(stamped_span);
   }
 }
 
@@ -1287,9 +1589,9 @@ void UJobStageTrace::NoteBlockEdit(int32_t cx, int32_t cy, int32_t cz,
   auto &state = GetVisibilityLatencyState();
   std::lock_guard<std::mutex> lock(state.mu);
   // A second edit before publication retargets the outstanding visible result.
-  state.edits[{cx, cy, cz}] =
-      event_ms > 0.0 ? event_ms : VisibilityTraceNowMs();
-  BoundLatencyMap(state.edits, 1024);
+  state.edits.InsertOrAssign({cx, cy, cz},
+                             event_ms > 0.0 ? event_ms : VisibilityTraceNowMs(),
+                             1024);
 }
 
 void UJobStageTrace::NoteRelightDeferred(int32_t cx, int32_t cz,
@@ -1316,7 +1618,11 @@ void UJobStageTrace::NoteRelightDeferred(int32_t cx, int32_t cz,
     ++state.relightOtherDeferred;
     break;
   }
-  state.relightDeferredColumns.insert({cx, 0, cz});
+  if (state.relightDeferredColumns.size() <
+      VisibilityLatencyState::kMaxDeferredColumns)
+  {
+    state.relightDeferredColumns.insert({cx, 0, cz});
+  }
 }
 
 VisibilityLatencySummary UJobStageTrace::GetVisibilityLatencySummary()
@@ -1348,8 +1654,8 @@ VisibilityLatencySummary UJobStageTrace::GetVisibilityLatencySummary()
   result.relightFarthestTrimDeferred = state.relightFarthestTrimDeferred;
   result.relightOtherDeferred = state.relightOtherDeferred;
   result.relightUniqueDeferredColumns = state.relightDeferredColumns.size();
-  result.pendingAttempts = state.attempts.size();
-  result.pendingEdits = state.edits.size();
+  result.pendingAttempts = state.attempts.Size();
+  result.pendingEdits = state.edits.Size();
   return result;
 }
 
@@ -1357,9 +1663,9 @@ void UJobStageTrace::ResetVisibilityLatencySummary()
 {
   auto &state = GetVisibilityLatencyState();
   std::lock_guard<std::mutex> lock(state.mu);
-  state.attempts.clear();
-  state.edits.clear();
-  state.meshBuiltElapsed.clear();
+  state.attempts.Clear();
+  state.edits.Clear();
+  state.meshBuiltElapsed.Clear();
   state.relightDeferredColumns.clear();
   state.demandToPublish = {};
   state.demandToLightSettled = {};
@@ -1418,65 +1724,23 @@ void UJobStageTrace::NoteMeshRevisionBump(
   span.event_ms = std::chrono::duration<double, std::milli>(
                       std::chrono::steady_clock::now().time_since_epoch())
                       .count();
-  {
-    auto &r = GetDemandTransitionRing();
-    std::lock_guard<std::mutex> lock(r.mu);
-    r.slots[r.write % kDemandTransitionRingCapacity] = span;
-    ++r.write;
-    if (r.count < kDemandTransitionRingCapacity)
-    {
-      ++r.count;
-    }
-  }
+  GetDemandTransitionRing().Push(span);
   if (IsOpenSkyLifecycleChunkWatched(span.cx, span.cy, span.cz))
   {
-    auto &open_sky = GetOpenSkyDemandTransitionRing();
-    std::lock_guard<std::mutex> lock(open_sky.mu);
-    open_sky.slots[open_sky.write % kOpenSkyDemandTransitionRingCapacity] =
-        span;
-    ++open_sky.write;
-    if (open_sky.count < kOpenSkyDemandTransitionRingCapacity)
-    {
-      ++open_sky.count;
-    }
+    GetOpenSkyDemandTransitionRing().Push(span);
   }
 }
 
 void UJobStageTrace::ForEachDemandTransitionNewest(
     size_t max_n, void (*fn)(const DemandTransitionSpan &, void *), void *ctx)
 {
-  if (!fn)
-  {
-    return;
-  }
-  auto &r = GetDemandTransitionRing();
-  std::lock_guard<std::mutex> lock(r.mu);
-  const size_t n = (max_n < r.count) ? max_n : r.count;
-  for (size_t i = 0; i < n; ++i)
-  {
-    const size_t abs = (r.write + kDemandTransitionRingCapacity - 1 - i) %
-                       kDemandTransitionRingCapacity;
-    fn(r.slots[abs], ctx);
-  }
+  GetDemandTransitionRing().ForEachNewest(max_n, fn, ctx);
 }
 
 void UJobStageTrace::ForEachOpenSkyDemandTransitionNewest(
     size_t max_n, void (*fn)(const DemandTransitionSpan &, void *), void *ctx)
 {
-  if (!fn)
-  {
-    return;
-  }
-  auto &r = GetOpenSkyDemandTransitionRing();
-  std::lock_guard<std::mutex> lock(r.mu);
-  const size_t n = (max_n < r.count) ? max_n : r.count;
-  for (size_t i = 0; i < n; ++i)
-  {
-    const size_t abs =
-        (r.write + kOpenSkyDemandTransitionRingCapacity - 1 - i) %
-        kOpenSkyDemandTransitionRingCapacity;
-    fn(r.slots[abs], ctx);
-  }
+  GetOpenSkyDemandTransitionRing().ForEachNewest(max_n, fn, ctx);
 }
 
 const char *UJobStageTrace::StageName(JobStage s)
@@ -1507,6 +1771,8 @@ const char *UJobStageTrace::StageName(JobStage s)
     return "gpu_counters_ready";
   case JobStage::GpuReady:
     return "gpu_ready";
+  case JobStage::AwaitingLight:
+    return "awaiting_light";
   default:
     return "unknown";
   }
@@ -1571,6 +1837,20 @@ const char *UJobStageTrace::MeshRevisionBumpReasonName(
     return "priority_dirty_enqueued";
   case MeshRevisionBumpReason::InvalidatedInFlight:
     return "invalidated_inflight";
+  case MeshRevisionBumpReason::InvalidatePublishedLightRetry:
+    return "invalidate_published_light_retry";
+  case MeshRevisionBumpReason::InvalidateOrphanedBuild:
+    return "invalidate_orphaned_build";
+  case MeshRevisionBumpReason::InvalidateImmediateRebuild:
+    return "invalidate_immediate_rebuild";
+  case MeshRevisionBumpReason::InvalidateDeferredEdit:
+    return "invalidate_deferred_edit";
+  case MeshRevisionBumpReason::InvalidateImmediateEdit:
+    return "invalidate_immediate_edit";
+  case MeshRevisionBumpReason::InvalidateSynchronousBuild:
+    return "invalidate_synchronous_build";
+  case MeshRevisionBumpReason::InvalidateEditNeighborhood:
+    return "invalidate_edit_neighborhood";
   case MeshRevisionBumpReason::MissingHoleSeamNeighbor:
     return "missing_hole_seam_neighbor";
   case MeshRevisionBumpReason::MarkRelitInstall:

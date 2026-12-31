@@ -12,9 +12,9 @@ typedef unsigned int GLuint;
 namespace cutum
 {
 
+class IUWorldRenderReadModel;
 class UShaderManager;
 class UShaderProgram;
-class UWorld;
 
 /// Hit chips + break burst debris. Dig progress from DigSessionState (poll)
 /// and DigProgress / Dig Applied Influence events (bus sink).
@@ -23,17 +23,20 @@ class UBlockBreakFxPass : public IUInfluenceEventSink
 public:
   bool InitShaders(const std::shared_ptr<UShaderManager> &shader_manager);
   void DestroyGpuResources();
+  void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
 
   /// Spawns hit/burst debris from break-session transitions, then draws.
-  void UpdateAndRender(UWorld &world, float dt_seconds,
+  void UpdateAndRender(const IUWorldRenderReadModel &world, float dt_seconds,
                        const glm::mat4 &view_proj, const glm::vec3 &camera_right,
                        const glm::vec3 &camera_up);
 
   void OnInfluenceEvent(const InfluenceEvent &event) override;
 
 private:
+  friend struct EffectsGpuStorageProbe;
   bool EnsureGpu();
-  void SyncFromWorld(UWorld &world);
+  void DestroyBuffers();
+  void SyncFromWorld(const IUWorldRenderReadModel &world);
   void ApplyDigProgress(glm::ivec3 block_pos, float progress);
   void NotifyDigEnded(bool completed);
   void DrawInstances(const glm::mat4 &view_proj, const glm::vec3 &camera_right,

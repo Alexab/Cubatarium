@@ -1,0 +1,1128 @@
+{
+  "head": "342cc200172be94d80620f6cad9e1223a9789623",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j28-lifecycle-r1\\postcommit-witness.json",
+    "sha256": "2a6f01230aeba90068b66f327c08f817e86e38d0655016b3c0ea90aacedcc861",
+    "bytes": 659
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1",
+  "scope": "J29 current Windows Release A05 regression and layout checks. No J30 desktop, J31 native or J32 claim.",
+  "cases": [
+    "Build affected targets and execute all listed CTests serially, no skip or missing test. Require J27/J28 signed lifecycle and pressure outcomes.",
+    "Repeat J26 30 routes, M07 14 original and 10 boundary checks, R17/R20/R22 distinct sources and 13 affected refusal cutoffs. Compare evidence to original hashes and reports. Recompute known layout and memory gates. No unreviewed output differences or threshold changes."
+  ],
+  "targets": [
+    "world_owned_storage_test",
+    "chunk_dirty_storage_source_test",
+    "edit_mesh_remesh_policy_test",
+    "dig_seam_queue_test",
+    "world_mesh_service_test",
+    "root_storage_source_test",
+    "column_flow_scheduler_test",
+    "column_emerge_bump_test",
+    "column_desired_stage_test",
+    "column_job_graph_stage_test",
+    "chunk_render_demand_test",
+    "relight_result_install_test",
+    "decor_mesh_integration_test",
+    "mesh_schedule_retry_test",
+    "chunk_mesh_revision_test",
+    "terrain_mesh_dirty_seam_test",
+    "sticky_overlay_remesh_policy_test",
+    "mesh_reconcile_snapshot_test",
+    "mesh_publish_contract_test",
+    "mesh_neighbor_policy_test",
+    "frame_streaming_budget_test",
+    "streaming_render_ready_invariants_test"
+  ],
+  "tests": [
+    "mesh_schedule_retry_test",
+    "chunk_mesh_revision_test",
+    "terrain_mesh_dirty_seam_test",
+    "sticky_overlay_remesh_policy_test",
+    "mesh_reconcile_snapshot_test",
+    "mesh_publish_contract_test",
+    "mesh_neighbor_policy_test",
+    "frame_streaming_budget_test",
+    "streaming_render_ready_invariants_test",
+    "mesh_worker_overflow_refusal_test",
+    "mesh_dirty_handoff_test",
+    "mesh_capture_policy_refusal_test",
+    "mesh_capture_allocation_refusal_test",
+    "mesh_capture_worker_handoff_test",
+    "mesh_worker_allocation_refusal_test",
+    "mesh_pre_credit_memory_test",
+    "published_light_refusal_test",
+    "published_light_cancel_refusal_test",
+    "published_light_notification_test",
+    "mesh_publication_notice_test",
+    "mesh_boundary_repair_notice_test",
+    "decor_mesh_integration_test",
+    "gpu_geometry_light_lifecycle_driver_test",
+    "gpu_material_visibility_driver_test",
+    "gpu_packed_settings_handoff_driver_test"
+  ],
+  "routes": {
+    "storage": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\chunk_dirty_storage_source_test.exe",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\storage.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\storage.json",
+        "sha256": "11263b20e8d2a1a82e9ef0afb75c145b98ba8aa7ce5199140444022038403975",
+        "bytes": 84814
+      },
+      "force": null
+    },
+    "owner": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-storage-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\owner.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\owner.json",
+        "sha256": "93a6362dd1407b3baf00201933012aace5f5d3d9d77679ead671dc647dcaf9bb",
+        "bytes": 3055
+      },
+      "force": null
+    },
+    "gpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-delivery-writer",
+        "36",
+        "-1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\gpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\gpu.json",
+        "sha256": "f34c29af3797097caad3d84ce3278f535ddce02243d88123fc06e080acbc9b84",
+        "bytes": 7922
+      },
+      "force": 0
+    },
+    "cpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-delivery-writer",
+        "37",
+        "-1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\cpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\cpu.json",
+        "sha256": "3625cc8309cdd919faf0f445440085ea5f2ed3489711e361e29b14c4b5069c11",
+        "bytes": 6089
+      },
+      "force": 1
+    },
+    "gpu7": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-delivery-writer",
+        "36",
+        "7",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\gpu7.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\gpu7.json",
+        "sha256": "008476c3d8dfece677470a7dd6c2f14db349d6dc94770e4697749a697287d717",
+        "bytes": 9416
+      },
+      "force": 0
+    },
+    "cpu0": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-delivery-writer",
+        "37",
+        "0",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\cpu0.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\cpu0.json",
+        "sha256": "aa98c272737156f1c81c97eaaae1132965155a1723dd98cc82da671fd8dd85bd",
+        "bytes": 9324
+      },
+      "force": 1
+    },
+    "policy": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\edit_mesh_remesh_policy_test.exe"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "seam": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\dig_seam_queue_test.exe"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "edit": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-edit-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\edit.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\edit.json",
+        "sha256": "4e0f3e961291148a973766a1d6a53f3bbe8bd7f5cd819cc08e932cdb8beb63ce",
+        "bytes": 6368
+      },
+      "force": 1
+    },
+    "world": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_mesh_service_test.exe"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "movegpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-motion",
+        "36",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\movegpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\movegpu.json",
+        "sha256": "0abb9b84042ca473b8bc7b1c313ae16e6e77495bfb5daa743df2e60f08674770",
+        "bytes": 1822
+      },
+      "force": 0
+    },
+    "movecpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-motion",
+        "37",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\movecpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\movecpu.json",
+        "sha256": "462acfa4a9b61ce03c8e1874aa5a19a08664a0d4fdbebe69c5e4d76016ffc837",
+        "bytes": 1817
+      },
+      "force": 1
+    },
+    "deferred": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-deferred",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\deferred.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\deferred.json",
+        "sha256": "5430a55041b5ebf8c1dac88cf04443f88a65e6aff68d1df88a8626b834a77131",
+        "bytes": 2287
+      },
+      "force": null
+    },
+    "recgpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-reconcile",
+        "36",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\recgpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\recgpu.json",
+        "sha256": "25d6d97fb8681316c68a456ab85bec58e19b4dbae249e4849a65a6d2133d7d99",
+        "bytes": 10970
+      },
+      "force": 0
+    },
+    "reccpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-reconcile",
+        "37",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\reccpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\reccpu.json",
+        "sha256": "b77ae6a00a4c9feeb33f9fa0760046dc5aad0ca63f45670c4d964fdbbc5f6434",
+        "bytes": 10965
+      },
+      "force": 1
+    },
+    "repairs": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-repairs",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\repairs.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\repairs.json",
+        "sha256": "d91cbaef1683c133f127c4135e8feca04823c695e52b03aaa1684f3fc63f9702",
+        "bytes": 6094
+      },
+      "force": 1
+    },
+    "buildgpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-rebuild",
+        "36",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\buildgpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\buildgpu.json",
+        "sha256": "8f9c4c61b63b81ad22f14a9ea7d7dfdc5f6d1d6fee2fa611cf043379f21dfe0e",
+        "bytes": 5279
+      },
+      "force": 0
+    },
+    "buildcpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-rebuild",
+        "37",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\buildcpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\buildcpu.json",
+        "sha256": "2d0b09e84c45330cbaea1e5ae24173c1649927e21777b22da30080a831cfea88",
+        "bytes": 5274
+      },
+      "force": 1
+    },
+    "traversal": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-traversal",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\traversal.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\traversal.json",
+        "sha256": "85f0c13f3b9c6996c866b328d4c4123072971f671ecb7da7d5a54951c8b7720c",
+        "bytes": 1888
+      },
+      "force": 1
+    },
+    "tickgpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-tick",
+        "36",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\tickgpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\tickgpu.json",
+        "sha256": "2226e11885968c0f6d98942946ce10a3b5994b663e4cafd602fa23d8162eb7cb",
+        "bytes": 15596
+      },
+      "force": 0
+    },
+    "tickcpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-tick",
+        "37",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\tickcpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\tickcpu.json",
+        "sha256": "87a158c754129b561e4742dc46c4fd1f0bfdff602ee1fa39e4718810f1aa0004",
+        "bytes": 15591
+      },
+      "force": 1
+    },
+    "setgpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-settings",
+        "36",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\setgpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\setgpu.json",
+        "sha256": "cc474bc45cfb7fafc405959beb1bc618169959f7543a6da39138bb531c65ca3e",
+        "bytes": 2190
+      },
+      "force": 0
+    },
+    "setcpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-settings",
+        "37",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\setcpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\setcpu.json",
+        "sha256": "e3619b47e1c65e7fd23807a8c7ff2e7e4f9636b087b51bdad5c4b7dbf804c0b2",
+        "bytes": 1641
+      },
+      "force": 1
+    },
+    "historygpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-history",
+        "36",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\historygpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\historygpu.json",
+        "sha256": "ac98420574a5ca58f36f443bab08940147f4528653da4dfce28abf295bc5f743",
+        "bytes": 1861
+      },
+      "force": 0
+    },
+    "historycpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-history",
+        "37",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\historycpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\historycpu.json",
+        "sha256": "0fde8dc347d6dae72b55f4c06db3493544b91ddf62df79c46c9ee2e3c9618279",
+        "bytes": 1856
+      },
+      "force": 1
+    },
+    "residentgpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-resident",
+        "36",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\residentgpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\residentgpu.json",
+        "sha256": "a4bd27ebee6f77ed6da91a449a3f771480a85049692b8c198cc02db9b5cb4ac3",
+        "bytes": 6343
+      },
+      "force": 0
+    },
+    "residentcpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-resident",
+        "37",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\residentcpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\residentcpu.json",
+        "sha256": "1aeacb0ead66daafa94323379bc84eb38870fd65cd07b37003367cf6fb663e00",
+        "bytes": 6338
+      },
+      "force": 1
+    },
+    "retiregpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-retire",
+        "36",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\retiregpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\retiregpu.json",
+        "sha256": "dd87d1acc4737fdcf314aac3751eb6a2f9cc7650871fed75464e03da3e6f8df9",
+        "bytes": 2865
+      },
+      "force": 0
+    },
+    "retirecpu": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-retire",
+        "37",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\retirecpu.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\retirecpu.json",
+        "sha256": "5525fdde75f210eb1a56f571adff6b3f7522ebd87c528b0906a171472aaba294",
+        "bytes": 2863
+      },
+      "force": 1
+    },
+    "backing": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--dirty-backing",
+        "0",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\backing.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\backing.json",
+        "sha256": "5fea9ce805718ffb18b968ceb5ba66a0572722f44b5674e8a5e50fae626c4efc",
+        "bytes": 690
+      },
+      "force": 1
+    },
+    "U01": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-record-birth-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\U01.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U01.json",
+        "sha256": "b734be3c1e76b205245224c48cfd72b4ad9b476423748c6ad6863523e8ebec4b",
+        "bytes": 8231
+      },
+      "force": null
+    },
+    "U02": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-retention-owner-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\U02.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U02.json",
+        "sha256": "3659af996ccc84f7bd3b36a8952ed0a9e947a9dc0457404938c9090d170521bc",
+        "bytes": 2147
+      },
+      "force": null
+    },
+    "U03": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-metadata-owner-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\U03.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U03.json",
+        "sha256": "2d99d425635c5498cc7008a39980c649403550f894d2fb71ad91e8b8bd9d2ab7",
+        "bytes": 3043
+      },
+      "force": null
+    },
+    "U04": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-retry-sample-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\U04.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U04.json",
+        "sha256": "bd20e79eee53a2c792a95f32ab6f5f1138d6f7e98190fc1578b9148324b2bbe0",
+        "bytes": 5851
+      },
+      "force": null
+    },
+    "U05": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\U05.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U05.json",
+        "sha256": "436ce97c5c2508af588ae396bc699b8e90339a9343b6747398b288c68c89a313",
+        "bytes": 15602
+      },
+      "force": null
+    },
+    "U06": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\root_storage_source_test.exe",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\U06.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\U06.json",
+        "sha256": "bfeac3c8982b3d237f4a9a5755fb0d9a2912ac0e791220fc1d1aa2ffc26d9955",
+        "bytes": 1765
+      },
+      "force": null
+    },
+    "U07": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\column_flow_scheduler_test.exe"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "U08": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\column_emerge_bump_test.exe"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "U09": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\column_desired_stage_test.exe"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "U10": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\column_job_graph_stage_test.exe"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "U11": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\chunk_render_demand_test.exe"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "U12": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\relight_result_install_test.exe",
+        "--pending-coverage"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "U13": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\relight_result_install_test.exe",
+        "--demand-air"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "U14": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\relight_result_install_test.exe",
+        "--light-proof"
+      ],
+      "prior": null,
+      "force": null
+    },
+    "bound-approach": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-physical-ingress",
+        "approach",
+        "-1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-approach.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\approach.json",
+        "sha256": "d491399a8f82cae20798d6d1196fae458cee78981e4a6e7623e5d581f0c8da78",
+        "bytes": 8762
+      },
+      "force": "1"
+    },
+    "bound-approach-default": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-physical-ingress",
+        "approach",
+        "-1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-approach-default.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\approach-default.json",
+        "sha256": "e281ab1018b847a797827913b832a4ed84749f0a7570c624aa8b2f787e7e282d",
+        "bytes": 10684
+      },
+      "force": null
+    },
+    "bound-approach-missing": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-physical-ingress",
+        "approach-missing",
+        "-1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-approach-missing.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\approach-missing.json",
+        "sha256": "798391f90b7ea343b54a4ddc4d7c9f4c92dd318764f4ebc43d1d66d4eefa2ee7",
+        "bytes": 7600
+      },
+      "force": "1"
+    },
+    "bound-sea": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-physical-ingress",
+        "sea",
+        "-1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-sea.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\sea.json",
+        "sha256": "350c7dbeffc4e7bf516fdcd4b06abe2bc234b0e9ee639269d5e652f97e232545",
+        "bytes": 6692
+      },
+      "force": "1"
+    },
+    "bound-sea-outside": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-physical-ingress",
+        "sea-outside",
+        "-1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-sea-outside.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\sea-outside.json",
+        "sha256": "8e37001b765bf3c97a28fca75e0fe1263c17bb82d8a8f636037fc3f07574159a",
+        "bytes": 5756
+      },
+      "force": "1"
+    },
+    "bound-peer-remove-flat": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-surviving-lifecycle",
+        "peer-remove",
+        "flat",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-peer-remove-flat.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\peer-remove-flat.json",
+        "sha256": "416bc3103a19b60c5a5a7da4297abcb0f73d4eab699e1481f1add3eff19d8649",
+        "bytes": 12210
+      },
+      "force": "1"
+    },
+    "bound-peer-remove-full": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-surviving-lifecycle",
+        "peer-remove",
+        "full",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-peer-remove-full.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\peer-remove-full.json",
+        "sha256": "4b5249a794cee32ea92b09bb4ce46a93bb17a3ee4ec84201bf5f57b286a56108",
+        "bytes": 18154
+      },
+      "force": null
+    },
+    "bound-world-replace-flat": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-lifecycle",
+        "world-replace",
+        "flat",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-world-replace-flat.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\world-replace-flat.json",
+        "sha256": "46c15dcfae0ced691df003940a21ecb729b20b710918cfc61875ec99db32027d",
+        "bytes": 5020
+      },
+      "force": "1"
+    },
+    "bound-world-replace-full": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-lifecycle",
+        "world-replace",
+        "full",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\bound-world-replace-full.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\world-replace-full.json",
+        "sha256": "6a6ac222ff99a9e5f7eb3b2132e86bce98aa5163e196ca2ac273640274202ffd",
+        "bytes": 5019
+      },
+      "force": null
+    },
+    "envelope": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--boundary-repair-envelope",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\envelope.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\envelope.json",
+        "sha256": "79f9d35fad3ab8e0fd703d19381cca6ac92d3ec1f3c9167b4a8dc79cf75bb546",
+        "bytes": 4291
+      },
+      "force": null
+    },
+    "record-terrain": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--terrain-union-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-terrain.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\terrain.json",
+        "sha256": "2c9c3d4421b34ff4039285f3a6b98996b1d9734a5e3e3e912ceec6ab627cf03a",
+        "bytes": 23592
+      },
+      "force": null
+    },
+    "record-lifecycle": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--cooperative-terrain-lifecycle-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-lifecycle.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\lifecycle.json",
+        "sha256": "b6f3754a4d047bb14fb952199c49bf07406b59439601aaeabb13f3bb2857d1f2",
+        "bytes": 1107
+      },
+      "force": null
+    },
+    "record-protocol": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--terrain-union-protocol",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-protocol.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\protocol.json",
+        "sha256": "1e660a04993c313c2af3ece208917a79bbb58b733e3d2cf8f775f8d963a6c39c",
+        "bytes": 3723
+      },
+      "force": null
+    },
+    "record-five": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-five-source-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-five.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r2\\five.json",
+        "sha256": "21cc493ef62285e72c369503d7023d5b8e1a6bcc2030494b12e3e00ee08ace90",
+        "bytes": 3862
+      },
+      "force": null
+    },
+    "record-deferred": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-deferred-admission-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-deferred.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r2\\deferred.json",
+        "sha256": "c0824242768f86e1e33868379400a27782c3af82000ef43a18b48307d3ebc4da",
+        "bytes": 1660
+      },
+      "force": null
+    },
+    "record-marker": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-marker-admission-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-marker.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r2\\marker.json",
+        "sha256": "b08a49f190003cd4f47c8119f9efce42b4ff96fb203e388e03e48e7e86161d0c",
+        "bytes": 2049
+      },
+      "force": null
+    },
+    "record-cooldown": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-cooldown-storage",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cooldown.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cooldown.json",
+        "sha256": "2ab4302e18504255109a86bd66f0bc291980346c5dbae4af43ded992aea83443",
+        "bytes": 618
+      },
+      "force": null
+    },
+    "record-positive": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-positive.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\positive.json",
+        "sha256": "26c94a43673a05f9aac384228b39e781441f2073b57c3ba1d1b0487fc31d597c",
+        "bytes": 19149
+      },
+      "force": null
+    },
+    "record-prefix": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "13",
+        "0",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-prefix.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\prefix.json",
+        "sha256": "f89a51fad64f0e3cf252308f61b33bc0ef6c3d0d358a8cb467928b6b5a063cb0",
+        "bytes": 1309
+      },
+      "force": null
+    },
+    "record-union": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-metadata-producer-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-union.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\union.json",
+        "sha256": "cf93c90c24cc16862adab1cc2b65acfd54bdd400680baf3a3208a73b19547512",
+        "bytes": 33743
+      },
+      "force": null
+    },
+    "record-cut-14-0": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "14",
+        "0",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-14-0.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-14-0.json",
+        "sha256": "0fed069c1873cd7106941b54e59b9e79a543e66bc3a5544f9c8e89d0f03c5da6",
+        "bytes": 819
+      },
+      "force": null
+    },
+    "record-cut-14-1": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "14",
+        "1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-14-1.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-14-1.json",
+        "sha256": "de22f126894369d9f32eb8dd8a01fbf3a6c946c167fac1a1d900d113f38c52ab",
+        "bytes": 819
+      },
+      "force": null
+    },
+    "record-cut-14-2": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "14",
+        "2",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-14-2.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-14-2.json",
+        "sha256": "56e43fc6f1f52d595524c8e9c965be9269562c6b38b795bacd731858f0e6b8a4",
+        "bytes": 819
+      },
+      "force": null
+    },
+    "record-cut-14-3": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "14",
+        "3",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-14-3.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-14-3.json",
+        "sha256": "cab4d91af49240fa675a106c2c0be9973b56dce56e23009592a65e12d3126c0e",
+        "bytes": 819
+      },
+      "force": null
+    },
+    "record-cut-14-4": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "14",
+        "4",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-14-4.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-14-4.json",
+        "sha256": "9c1aad32a960d5f4e2b80717e3fa6f1162d07bf99cb37dfe9b11112850e45659",
+        "bytes": 819
+      },
+      "force": null
+    },
+    "record-cut-14-5": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "14",
+        "5",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-14-5.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-14-5.json",
+        "sha256": "8f172f46a16b3ecc2a07b3758e4dfab66d3404ecb35473ca12d386f4f9b0f9ab",
+        "bytes": 819
+      },
+      "force": null
+    },
+    "record-cut-14-6": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "14",
+        "6",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-14-6.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-14-6.json",
+        "sha256": "5cdc8694a21decf5a3eeb3ba269da1d97a9d5d5fa9bccd2d974bc21e49720c00",
+        "bytes": 819
+      },
+      "force": null
+    },
+    "record-cut-14-7": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "14",
+        "7",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-14-7.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-14-7.json",
+        "sha256": "b7d89223c69ff37d1b7cbea182d7fc53d29322700b57b3a280901ddc2a55737f",
+        "bytes": 819
+      },
+      "force": null
+    },
+    "record-cut-18-0": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "18",
+        "0",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-18-0.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-18-0.json",
+        "sha256": "09b8dab1983ec306b291f1e469365e3d8a1fe8de52bea17c8a69a12cbaf8b850",
+        "bytes": 899
+      },
+      "force": null
+    },
+    "record-cut-18-1": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "18",
+        "1",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-18-1.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-18-1.json",
+        "sha256": "df8a87c71d29b1998689aebeba29fafbdca1ae521f5601822b8995c4964b838e",
+        "bytes": 899
+      },
+      "force": null
+    },
+    "record-cut-18-2": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "18",
+        "2",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-18-2.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-18-2.json",
+        "sha256": "bcc80c5f1c49ab6fe3edf71eab263e32916d8e07279432b7a566b1b8f241f601",
+        "bytes": 899
+      },
+      "force": null
+    },
+    "record-cut-18-3": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "18",
+        "3",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-18-3.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-18-3.json",
+        "sha256": "ddf4e962ebfd61a56682e95019502515fe58f68f7464d88e868def59ebaeb433",
+        "bytes": 899
+      },
+      "force": null
+    },
+    "record-cut-18-4": {
+      "args": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\world_owned_storage_test.exe",
+        "--column-flow-record-writers-case",
+        "18",
+        "4",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\record-cut-18-4.json"
+      ],
+      "prior": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\cut-18-4.json",
+        "sha256": "094ffd166cc6ba3539b799bcac397a1321a8c669e511c1f363bc8ae406c108f8",
+        "bytes": 899
+      },
+      "force": null
+    }
+  },
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "chunk_dirty_storage_source_test",
+      "edit_mesh_remesh_policy_test",
+      "dig_seam_queue_test",
+      "world_mesh_service_test",
+      "root_storage_source_test",
+      "column_flow_scheduler_test",
+      "column_emerge_bump_test",
+      "column_desired_stage_test",
+      "column_job_graph_stage_test",
+      "chunk_render_demand_test",
+      "relight_result_install_test",
+      "decor_mesh_integration_test",
+      "mesh_schedule_retry_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "sticky_overlay_remesh_policy_test",
+      "mesh_reconcile_snapshot_test",
+      "mesh_publish_contract_test",
+      "mesh_neighbor_policy_test",
+      "frame_streaming_budget_test",
+      "streaming_render_ready_invariants_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-j",
+      "1",
+      "-R",
+      "^(mesh_schedule_retry_test|chunk_mesh_revision_test|terrain_mesh_dirty_seam_test|sticky_overlay_remesh_policy_test|mesh_reconcile_snapshot_test|mesh_publish_contract_test|mesh_neighbor_policy_test|frame_streaming_budget_test|streaming_render_ready_invariants_test|mesh_worker_overflow_refusal_test|mesh_dirty_handoff_test|mesh_capture_policy_refusal_test|mesh_capture_allocation_refusal_test|mesh_capture_worker_handoff_test|mesh_worker_allocation_refusal_test|mesh_pre_credit_memory_test|published_light_refusal_test|published_light_cancel_refusal_test|published_light_notification_test|mesh_publication_notice_test|mesh_boundary_repair_notice_test|decor_mesh_integration_test|gpu_geometry_light_lifecycle_driver_test|gpu_material_visibility_driver_test|gpu_packed_settings_handoff_driver_test)$",
+      "--no-tests=error",
+      "--timeout",
+      "300",
+      "-V"
+    ]
+  ],
+  "timeout_seconds": {
+    "build": 1200,
+    "ctest": 1200,
+    "route": 300
+  },
+  "reader": "python -B docs/streaming/readers/j29_release.py"
+}

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/AudioSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "App/Settings/UiSettings.h"
 #include "ResourcePacks/ResourcePackResolver.h"
 #include <string>
@@ -22,6 +23,7 @@ struct AppSettingsSnapshot
   float ActivityTickHz{20.0f};
   RenderSettings Render;
   UiSettings Ui;
+  AudioSettings Audio;
   std::vector<std::string> DefaultResourcePacksEnabled;
   ResourcePackSelection DefaultResourcePacks;
 };

@@ -1,0 +1,21 @@
+{
+  "id": "gold_head",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "gold_ingot",
+      "count": 5
+    },
+    {
+      "id": "cord",
+      "count": 1
+    }
+  ],
+  "output": {
+    "id": "gold_head",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Armor",
+  "seconds": 0
+}

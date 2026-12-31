@@ -1,0 +1,72 @@
+{
+  "head": "444a0d7518889aff3287b3306204c97e1b00efd6",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
+    "sha256": "7b67d2a0754215799c0e388ca1cb8640bcb8cc1bc0193cacbc216a4fe8ca16b5",
+    "bytes": 3488
+  },
+  "m05": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_COMMITTED_ACCEPTANCE_2026_12_12.json",
+    "sha256": "d36b841a1fa1d57580e457e5dae79790457677a1bb2603a6990a4e9f0921f656",
+    "bytes": 5075
+  },
+  "m05_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c08-aggregate-r1\\committed-acceptance-witness.json",
+    "sha256": "8b85d36db43a2e3d9c7ab1c5123db9b675561b40319a6b9e3c3adf70655594a6",
+    "bytes": 1132
+  },
+  "scope": "A08 Q12 physical face FIFO and dedupe storage on MSVC. Reuse M05 repair consumers. Actual missing target retirement, pressure rotation and new world epoch.",
+  "cases": [
+    "First allocation through successful insertion with 0, 8 and 256 prior keys. At most 16 refusals per shape. Each failure leaves ordered indexed predecessors, immediate retry succeeds once.",
+    "257 signed keys. Zero drain, dedupe without allocations, actual retirement of 127 missing targets then replenishment, eight cycles. Check exact order, hash storage plus pinned map and block upper, transient front, replacement and re-admission, zero after destruction.",
+    "Separate fresh repeat and spatial front/corrupt membership regression."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "face": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--face-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\face.json"
+    ],
+    "spatial": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--boundary-spatial-domain",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\spatial.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--face-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\repeat.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "face": 180,
+    "spatial": 180,
+    "repeat": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "face.json",
+    "spatial.json",
+    "repeat.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_q12_face.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen Release. All cases and fresh repeat agree. Scope excludes world-wide count proof and native joint scenarios. Profile high water is 257 plus one transient front. Constructor charges are separate."
+}

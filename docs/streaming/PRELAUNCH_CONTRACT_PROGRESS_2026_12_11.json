@@ -1,0 +1,42 @@
+{
+  "schema": "remediation.prelaunch-contract-progress.v1",
+  "status": "PASS_DECISION_PACKET_STRUCTURE_CONTRACTS_OPEN",
+  "source_head": "73f900e8d48f0ddea6b457869962e1d792056af8",
+  "contract": {
+    "path": "docs/streaming/PRELAUNCH_CONTRACT_PREPARATION_2026_12_11.json",
+    "sha256": "230ff72c6c0741a091cc76bfbe608fa39e49be557c18d09f717512a796fd02fe",
+    "bytes": 1073
+  },
+  "validation": {
+    "path": "build/desktop-msvc/prelaunch-contract-preparation-20261211-r1/validation.json",
+    "sha256": "a39cc7ab7928133b2075cd6c1aaf65995dc6cecae7b915c39b668aad1070dad8",
+    "bytes": 711
+  },
+  "V12_packet": {
+    "path": "build/desktop-msvc/prelaunch-contract-preparation-20261211-r1/S6_PERFORMANCE_PRELAUNCH_DECISION_2026_12_11.json",
+    "sha256": "c82b0bf091457c7ebe8a41ea61374c1fcf5b8905181c1e7b7982a24e11bbe4bb",
+    "bytes": 6525
+  },
+  "A10_packet": {
+    "path": "build/desktop-msvc/prelaunch-contract-preparation-20261211-r1/S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json",
+    "sha256": "900956a7b400573d8101acefbaf06ce5c6391b742fcfb9424c2648b7aceeeb5a",
+    "bytes": 22365
+  },
+  "tracked_packets": [
+    "docs/streaming/S6_PERFORMANCE_PRELAUNCH_DECISION_2026_12_11.json",
+    "docs/streaming/S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json"
+  ],
+  "provider_domains": 8,
+  "original_measurement_statements_mapped": 14,
+  "numeric_approvals": 0,
+  "native_runs": 0,
+  "agents": 0,
+  "packages_closed": 0,
+  "forecast_available": false,
+  "remaining_decisions": [
+    "V12 target FPS preference and remaining independent numeric limits/durations/repeats/profile approval",
+    "A10 method approval plus adequate current provider-internal bounds and executed matched evidence",
+    "C_MATRIX exact execution adapters and membership approval"
+  ],
+  "next_action": "Continue independent saved B05 work in finite batches while V12 preference/contract review is pending. Reuse25 callback target positives and existing817/15 evidence only with relevant dependency joins; do not launch performance candidate or new OS/disk enumeration. Next focused B05 gates: four hold cases0/1/3/4 and peer-debt10/11 with exact remaining face2/4 owners/proofs, then joins/C06/C08."
+}

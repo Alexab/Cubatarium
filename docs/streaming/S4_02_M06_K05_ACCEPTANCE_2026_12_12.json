@@ -1,0 +1,105 @@
+{
+  "status": "PASS_ORIGINAL_K05_RECORD_BIRTH_BOUNDS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_AGGREGATE_2026_12_12.json",
+    "sha256": "08bcc6d4618472727efc48f3817d3f3ceb5366ffa5d39b5d2b537262e82f19cf",
+    "bytes": 2214
+  },
+  "shared_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_SHARED_2026_12_12.json",
+    "sha256": "a12d246f13462642eaa284b69d2024fb901675f99edc9f669f342df01a6cb276",
+    "bytes": 3257
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\verification.json",
+    "sha256": "7e9271159fde47ebe1d33a90cf7ddd21515350e4ae37a58bde5ca6b906312ca7",
+    "bytes": 254466
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k05_aggregate.py",
+    "sha256": "e64cd5ae0d3cae3b764b8059e20c83f37aaf8eeca5b54e1dd72f1f17304a9f8a",
+    "bytes": 8957
+  },
+  "source_sha256": "9954348425e1d1dbbd7ffe97409a92909b4d12da3f1c4d1b89aaaac115e52bb3",
+  "completed_cases": [
+    "K05.1",
+    "K05.2",
+    "K05.3"
+  ],
+  "kinds": 28,
+  "apis": 11,
+  "layout": {
+    "fixed_source": 344,
+    "observed_node": 304,
+    "observed_sentinel": 304,
+    "record": 240,
+    "source_has_node_layout_operand": true,
+    "world": 20072
+  },
+  "cutoffs": {
+    "flow": 40,
+    "world": 81
+  },
+  "partial": "40 flow and 81 World isolated allocation cutoffs. The first two drain cutoffs and first unbound transfer cutoff record two refused requests each. A ticket or pending intent survives on the accepted owner and the same input retries successfully. Four marker kinds share a key and retire individually.",
+  "desktop": {
+    "U34-g05-open-sky-consume-full": {
+      "wrapper": "UNTESTED",
+      "components": [
+        "runtime",
+        "startup",
+        "observation",
+        "build_provenance",
+        "normal_shutdown",
+        "generation_shutdown",
+        "column_record_writers"
+      ],
+      "profile": "full",
+      "probe": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\U34-g05-open-sky-consume-full\\run\\record-writer-probe\\report.json",
+        "sha256": "de0d0df33a977d90f15b0c1ceea38b0077746535a6df79e9bb93b59a723d3f41",
+        "bytes": 16113
+      }
+    },
+    "U35-g05-open-sky-consume-flat": {
+      "wrapper": "UNTESTED",
+      "components": [
+        "runtime",
+        "startup",
+        "observation",
+        "build_provenance",
+        "normal_shutdown",
+        "generation_shutdown",
+        "column_record_writers"
+      ],
+      "profile": "flat",
+      "probe": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\U35-g05-open-sky-consume-flat\\run\\record-writer-probe\\report.json",
+        "sha256": "1a0d88d4c669b8e57dfd3433f5865e13a5e581344575ebbf8e626ade073ea55d",
+        "bytes": 16019
+      }
+    },
+    "coordinator-O37": {
+      "wrapper": "UNTESTED",
+      "components": [
+        "runtime",
+        "startup",
+        "observation",
+        "build_provenance",
+        "normal_shutdown",
+        "generation_shutdown",
+        "column_record_writers"
+      ],
+      "profile": "full",
+      "probe": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\native\\run\\record-writer-probe\\report.json",
+        "sha256": "fc3fe6b39206d6ac4bf8b0b23862a98846802ff64bb68c7b3ee12d2c2e486827",
+        "bytes": 3574
+      }
+    }
+  },
+  "shared_count": 69,
+  "scope": "3 current desktop executions, 50 shared current positives and recovery, 5 matching Flat planner and 14 current coordinator cases reused. Native wrappers compared to accepted M05. Scoped required components PASS. Whole smoke remains UNTESTED on all three startup-only commands. No full matrix or M07 claim.",
+  "K05_complete": true,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Join seven M05 boundary families to actual signed input envelopes and section multiplicity, second halo, overlapping coalescing/dependency/light/geometry, prior and current generations and removed-peer restoration. Reuse accepted M05. K07-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open."
+}

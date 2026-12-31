@@ -1,0 +1,98 @@
+{
+  "status": "USER_APPROVED_ORDER_CHANGE_ONLY",
+  "prior": {
+    "A09": {
+      "title": "Свести оставшийся engine-owned E12",
+      "acceptance": [
+        "Зафиксирован конечный перечень residual owners из существующих W01–W83: logger, launch/stack/TLS/FLS, allocator shells, renderer scratch, temporary GL/GUI/upload и old/current candidates.",
+        "У каждой обязательной строки есть принятый certificate/source proof или исполненный принятый owner/lifetime receipt. Перечень недостающих тестов является только подготовкой; запланированный, но не выполненный тест оставляет A09 OPEN.",
+        "Новые W84/W85 не добавляются по одному обнаруженному имени объекта; новые блокирующие находки привязываются к исходному требованию с явной причиной."
+      ],
+      "next_action": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats."
+    },
+    "A10": {
+      "title": "Закрыть конечный provider/platform контракт и matched totals",
+      "acceptance": [
+        "До реализации для provider-internal/UNATTRIBUTED доменов записаны точное исходное обязательство, способ доказательства и поддерживаемый профиль; отсутствие доказательства не объявляется PASS.",
+        "Существующие PSAPI/WDDM/stack/CRT/TLS/handle наблюдения сведены в совпадающие фазы. Engine requested bytes, physical process totals и kernel/driver charges различимы; двойного счёта нет.",
+        "Соблюдён W81 finite stop: новые перечисления дисковых/OS объектов и повторные directory scans не являются следующим шагом; runtime file locking не утверждается без evidence.",
+        "Контракт утверждён до приёмки; source proof не заменён одним наблюдаемым пиком процесса и исходный объём E12 не сокращён."
+      ],
+      "next_action": "A09/A10: require source and ownership envelopes for unmodeled engine owners and independent provider evidence under the finite method, including W58 driver retirement and W75-W77 unsupported backing. No repeat inventory, teardown variants or W81. Preserve all A11 dependencies. Continue independent V01."
+    },
+    "A11": {
+      "title": "Принять S4.02 по полной таблице обязательств",
+      "acceptance": [
+        "Все обязательные LIMIT-C1 подстроки и C05/C06/E11/E12 связаны с итоговыми положительными verdict/receipt; обязательных CHECK/BLOCKED/UNTESTED не осталось. Один конечный follow-up без выполнения не закрывает строку.",
+        "31 ledger row и 10 source limits сверены, Q04 reuse сопоставлен явно. Принятая работа имеет terminal outcome и актуальный successor.",
+        "На frozen Release проходят совместные source/counter/retirement и необходимые затронутые native regression случаи.",
+        "Полные S6.05/S6.06 матрицы остаются отдельными обязательствами; они не дублируются бесконечно внутри S4.02 и не считаются принятыми startup-образцом."
+      ],
+      "next_action": null
+    }
+  },
+  "provider_before": {
+    "id": "C_PROVIDER",
+    "step": "A10",
+    "status": "FINITE_METHOD_TABLE_PROPOSED_PROVIDER_BOUND_GAPS_OPEN",
+    "deliverable": "Конечная таблица исходное обязательство→поддерживаемый domain→метод доказательства→PASS/FAIL для provider/UNATTRIBUTED. Никакого нового перечисления OS/disk objects и никакого снижения исходного критерия.",
+    "source": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+    "prior_status": "UNSPECIFIED_FINAL_PROOF_METHOD",
+    "proposal": "docs/streaming/S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json"
+  },
+  "gates": {
+    "A09": [
+      "Use W01-W83 evidence for engine-owned resources only. Map every required engine lifetime, release, cancellation, replacement and recovery to source or executed receipt. Keep unresolved engine gaps open.",
+      "Reuse the six visual event groups. No new platform inventory, individual library allocation tracing or driver teardown variants."
+    ],
+    "A10": [
+      "Verify source limits and admission for engine queues, caches, loaders and temporary buffers, including overflow, retirement and recovery. No extrapolation from sampled peaks.",
+      "Reconcile all current ledger source entries, including Q04 reuse. Keep engine requests distinct from physical totals."
+    ],
+    "A11": [
+      "Require positive engine verdicts for C05/C06/E11/E12 and LIMIT-C1, all 31 ledger rows and 13 current source entries. Preserve explicit inapplicability and Q04 reuse. Record outstanding external memory requirements under V12/V13.",
+      "Frozen Release source, counters, retirement and affected native regression checks must pass. No S6 long runs required for S4.02 package acceptance."
+    ],
+    "V12": [
+      "Approve C_PROVIDER method and supported profile before measurement. Retain all original thresholds and unresolved decisions. Use existing platform evidence and matched S6 phases. No standalone OS, disk, library or driver investigations."
+    ],
+    "V13": [
+      "Execute long matched memory runs including resource growth, recovery, queues and frame timing. Reconcile process and GPU totals separately from engine requests. Preserve original external E12 requirements and W58 FAIL, W75-W77 gaps until supported evidence resolves them. No peak-only proof."
+    ],
+    "V14": [
+      "Require V13 memory verdict and explicit disposition of every transferred E12 obligation before final stage exits. No unresolved mandatory failures or incomplete evidence."
+    ]
+  },
+  "source_entries": [
+    "src/World/Streaming/ColumnFlowScheduler.h",
+    "src/Render/Mesh/ChunkDirtySet.h",
+    "src/Render/Mesh/MeshCaptureStore.h",
+    "src/Core/Jobs/PipelineAdmission.h",
+    "src/Render/Mesh/AsyncMeshBuilder.h",
+    "src/Core/Jobs/JobThreadPool.h",
+    "src/Render/Mesh/GpuMeshPipeline.h",
+    "src/World/Persistence/WorldPersistence.h",
+    "src/World/IO/AsyncChunkIO.h",
+    "src/Render/Mesh/AsyncMeshBuilder.cpp",
+    "src/World/Chunks/ChunkLoadScheduler.h",
+    "src/World/Streaming/WorldStreaming.cpp",
+    "src/World/Streaming/ChunkEmergeCoordinator.cpp"
+  ],
+  "cases": {
+    "LIMIT-C1.Q01": "CHECK",
+    "LIMIT-C1.Q02": "CHECK",
+    "LIMIT-C1.Q03_Q05": "CHECK",
+    "LIMIT-C1.Q04": "REUSE",
+    "LIMIT-C1.Q06": "CHECK",
+    "LIMIT-C1.Q08": "CHECK",
+    "LIMIT-C1.Q09": "CHECK",
+    "LIMIT-C1.Q10": "CHECK",
+    "LIMIT-C1.Q11_Q12": "CHECK"
+  },
+  "visual": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_EVENTS_PROGRESS_2026_12_13.json",
+    "sha256": "e2ae350a1e870798b2701a9ff9ca0ee09068f48a1378a06e3db3c0cab277ec91",
+    "bytes": 2921
+  },
+  "next_action": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14."
+}

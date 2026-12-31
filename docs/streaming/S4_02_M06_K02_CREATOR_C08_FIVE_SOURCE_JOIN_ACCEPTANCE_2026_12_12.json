@@ -1,0 +1,294 @@
+{
+  "status": "PASS_SAME_CONTEXT_FIVE_SOURCE_COARSE_BOUND_T07",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T07",
+  "source_sha256": "6357d3658f1edf1a1df93a95729601f010e1254437e7bbb3402e528fd086a260",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_FIVE_SOURCE_JOIN_CONTRACT_2026_12_12.json",
+    "bytes": 5270,
+    "sha256": "81ed44123940574bf1e85edb64e0a9ba44032c9b8abaa66f2562a4c6c154a616"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-r3\\verification.json",
+    "bytes": 33615,
+    "sha256": "47f1957d79c126c4989f4ac58aa3d27be99fc8afda4ff4e526ed06aa92b14465"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-r3\\five.json",
+    "bytes": 3739,
+    "sha256": "64e78dae071defea031c8070f441a24aedd6e34c4fb404fe786c53598bdd8d8a"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-r3\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-r3\\release-provenance.json",
+    "bytes": 348768,
+    "sha256": "01ea4c612ad7287e2e90446a776ff332a223749ecc5deb1907fe0dccb13d271f"
+  },
+  "release_routes": [
+    "five",
+    "interest",
+    "indexed",
+    "relight",
+    "retention",
+    "union",
+    "protocol",
+    "candidate",
+    "config",
+    "runtime-text",
+    "typed-text",
+    "text",
+    "grid",
+    "lifecycle",
+    "direct",
+    "input-source",
+    "publication",
+    "input",
+    "generation",
+    "coop-direct",
+    "coop-worker",
+    "worker",
+    "handoff",
+    "core"
+  ],
+  "independent_refs": 125,
+  "actual_sums_checked": 6,
+  "layout": {
+    "actual_expired_manager": true,
+    "actual_frame_cancel_ack": true,
+    "base_layout": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1616,
+      "manager_bytes": 1064,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 48,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19752
+    },
+    "new_heap_owners": 0,
+    "new_owned_fields": 0,
+    "source_bytes": 2944
+  },
+  "cases": [
+    {
+      "detail": {
+        "parts_I_T_G_R_IO": [
+          81,
+          1402,
+          2048,
+          137,
+          544
+        ],
+        "upper": 4212
+      },
+      "id": "F01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_guard_mask": 31,
+        "guards": [
+          {
+            "bound": {
+              "parts_I_T_G_R_IO": [
+                81,
+                1404,
+                2,
+                137,
+                544
+              ],
+              "upper": 2168
+            },
+            "column": [
+              -1,
+              -2
+            ],
+            "owners": 3
+          },
+          {
+            "bound": {
+              "parts_I_T_G_R_IO": [
+                81,
+                1404,
+                2,
+                137,
+                544
+              ],
+              "upper": 2168
+            },
+            "column": [
+              -30,
+              40
+            ],
+            "owners": 4
+          },
+          {
+            "bound": {
+              "parts_I_T_G_R_IO": [
+                81,
+                1404,
+                2,
+                137,
+                544
+              ],
+              "upper": 2168
+            },
+            "column": [
+              -29,
+              39
+            ],
+            "owners": 4
+          },
+          {
+            "bound": {
+              "parts_I_T_G_R_IO": [
+                81,
+                1404,
+                2,
+                137,
+                544
+              ],
+              "upper": 2168
+            },
+            "column": [
+              -31,
+              41
+            ],
+            "owners": 10
+          },
+          {
+            "bound": {
+              "parts_I_T_G_R_IO": [
+                81,
+                1404,
+                2,
+                137,
+                544
+              ],
+              "upper": 2168
+            },
+            "column": [
+              -32,
+              42
+            ],
+            "owners": 16
+          }
+        ],
+        "real_retirement_count": 0
+      },
+      "id": "F02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "owners_and_data_preserved": true,
+        "queries": 8,
+        "query_allocations": 0
+      },
+      "id": "F03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_positive_restore": true,
+        "generation_cap_decrease_preserved_work": true,
+        "relight_lossless_preserved_work": true
+      },
+      "id": "F04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "foreign_context_rejected": true,
+        "mixed_sources_rejected": true,
+        "overflow_rejected": true,
+        "packet_rejections": 12
+      },
+      "id": "F05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_expired_manager": true,
+        "actual_frame_cancel_ack": true,
+        "base_layout": {
+          "K02_complete": false,
+          "M06_complete": false,
+          "block_world_bytes": 1616,
+          "manager_bytes": 1064,
+          "record_payload_bytes": 240,
+          "source_align": 8,
+          "source_bytes": 72,
+          "state_align": 8,
+          "state_bytes": 48,
+          "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+          "streamer_bytes": 1632,
+          "world_bytes": 19752
+        },
+        "new_heap_owners": 0,
+        "new_owned_fields": 0,
+        "source_bytes": 2944
+      },
+      "id": "F06",
+      "passed": true
+    }
+  ],
+  "source_projection": "Removing two new const read/currentness methods exactly recovers old streaming implementation;headers differ by declarations/include/test friend only. All existing guards,retirement,admission,producer and consumer paths unchanged.",
+  "numeric_scope": "Checked conservative I+T+G+R+IO;real future source ceilings,not current counts. Terrain retains six accepted actual predecessor/admitted operands;Generation and IO reuse exact nested handoff sources.",
+  "history": [
+    {
+      "note": "r1 compile failure:test probe lacked private retirement access;friend declaration only.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-r1\\unit-build.log",
+        "bytes": 17081,
+        "sha256": "635ce67f8f714d2de24a2c8b0c2525e7718d4b49f92853e4d89e298a79e0ba7c"
+      }
+    },
+    {
+      "note": "r2 F01 PASS;F02 fixture wrote IO section y=-4 outside configured0..15 profile,so real request correctly returned Absent. Corrected to actual saved y=0 frame;production unchanged. Producer->queue->owner map in r3 registration.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-r2\\five.json",
+        "bytes": 345,
+        "sha256": "270eafd78d6b58c9bc567d2089d4c6ba22769a9a12730a06bc22f57aa1e4bc2e"
+      }
+    }
+  ],
+  "reused_receipts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_INTEREST_PROGRESS_2026_12_12.json",
+      "bytes": 4265,
+      "sha256": "9a05bafe5ddc6d89b27b56ed89846dbfb9705023ccfd2d85a3eb983798393ad3"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_INDEXED_PROGRESS_2026_12_12.json",
+      "bytes": 4375,
+      "sha256": "ba2fa5a4bab6d8c4ada23751014abcb6252a05920194264a52a689ee54961c87"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_BOUND_PROGRESS_2026_12_12.json",
+      "bytes": 5516,
+      "sha256": "879f5f3822013a3ce4d25f41249965cdb6925a9cd12b0a44c6bf818f64adbef0"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TERRAIN_UNION_BINDING_ACCEPTANCE_2026_12_12.json",
+      "bytes": 8550,
+      "sha256": "b66c6d97bb6a6716b2f9050b34e93b83e2923a979eec915d3f38b6993b123d1c"
+    }
+  ],
+  "runner_note": "Copied driver final stdout footer/T02 flag describe an older increment;acceptance derives from exact five.json cases,24 routes,source snapshot and independent verification. C08 remains open intentionally.",
+  "T07_complete": true,
+  "five_source_join_complete": true,
+  "C08_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}

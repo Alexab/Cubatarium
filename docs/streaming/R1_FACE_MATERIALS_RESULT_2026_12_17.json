@@ -1,0 +1,55 @@
+{
+  "inputs": [
+    {
+      "path": "src/Render/Mesh/GreedyMesher.cpp",
+      "sha256": "493292159fa4541b8bb92b5c4fb50e74f70df29ff48f23364a6e43efa1b3bfce"
+    },
+    {
+      "path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "sha256": "37d3594f0d27e4feff927f6b4ca2f06453a8c2cd570955caebd7d9c567d78bec"
+    }
+  ],
+  "rejected_patch": {
+    "path": "build/desktop-msvc/r1-face-materials-17/trial.patch",
+    "sha256": "ebadfc1330d87708cc61243c41ac5e318ff9e906bda4c21dcf0556a9b08c73c6"
+  },
+  "source_restored": true,
+  "before": [
+    58586,
+    58480,
+    60712,
+    57969,
+    58276
+  ],
+  "after": [
+    50445,
+    50522,
+    50493,
+    50636,
+    50553
+  ],
+  "logs": [
+    {
+      "path": "build/desktop-msvc/r1-face-materials-17/after0.log",
+      "sha256": "adc3586204f4a663d3a38f6a47a667f5ecafa1123c837e60afff9e5aec63e3e3"
+    },
+    {
+      "path": "build/desktop-msvc/r1-face-materials-17/after1.log",
+      "sha256": "23a600973bac88c78a3cc6fba4aa63aba46458ed0ed3fdfea42ed95c6750e85f"
+    },
+    {
+      "path": "build/desktop-msvc/r1-face-materials-17/before0.log",
+      "sha256": "d98c1f67fd59c509954daa40b0e9efb91bb83b0f4852eb0125fea16f64152520"
+    },
+    {
+      "path": "build/desktop-msvc/r1-face-materials-17/before1.log",
+      "sha256": "b6bdfb2c8ba999e20ea16ce9bbe4b5b3f82e090d2022fa03de13511b513ac7ff"
+    }
+  ],
+  "test_precondition": {
+    "path": "build/desktop-msvc/r1-face-materials-17/test-only.json",
+    "sha256": "6185aba3a92d407e40f7847844bb0738947dd7e851c8841c47ee5f6571936db1"
+  },
+  "status": "MICRO_REJECTED",
+  "reason": "Median of 24 builds 58480 to 50522 microseconds. 13.61% < 15%. Both Release decor fixture runs passed. Source restored, no application build or flights for this variation."
+}

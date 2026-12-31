@@ -7,6 +7,7 @@ namespace cutum
 
 namespace
 {
+
 bool TryAcquire(std::atomic<std::size_t> &pending, std::size_t cap,
                 std::size_t bytes)
 {
@@ -17,8 +18,9 @@ bool TryAcquire(std::atomic<std::size_t> &pending, std::size_t cap,
   std::size_t cur = pending.load(std::memory_order_relaxed);
   while (cur <= cap && bytes <= cap - cur)
   {
-    if (pending.compare_exchange_weak(cur, cur + bytes, std::memory_order_acq_rel,
-                                     std::memory_order_relaxed))
+    if (pending.compare_exchange_weak(cur, cur + bytes,
+                                      std::memory_order_acq_rel,
+                                      std::memory_order_relaxed))
     {
       return true;
     }
@@ -34,11 +36,12 @@ void Release(std::atomic<std::size_t> &pending, std::size_t bytes)
   }
   std::size_t cur = pending.load(std::memory_order_relaxed);
   while (!pending.compare_exchange_weak(cur, cur >= bytes ? cur - bytes : 0,
-                                      std::memory_order_acq_rel,
-                                      std::memory_order_relaxed))
+                                        std::memory_order_acq_rel,
+                                        std::memory_order_relaxed))
   {
   }
 }
+
 } // namespace
 
 UPipelineAdmission &UPipelineAdmission::Get()
@@ -49,7 +52,8 @@ UPipelineAdmission &UPipelineAdmission::Get()
 
 bool UPipelineAdmission::TryAcquireSnapshotBytes(const std::size_t bytes)
 {
-  return TryAcquire(SnapshotPending, SnapshotCap, bytes);
+  return TryAcquire(SnapshotPending,
+                    SnapshotCap.load(std::memory_order_acquire), bytes);
 }
 
 void UPipelineAdmission::ReleaseSnapshotBytes(const std::size_t bytes)
@@ -59,7 +63,8 @@ void UPipelineAdmission::ReleaseSnapshotBytes(const std::size_t bytes)
 
 bool UPipelineAdmission::TryAcquireResultBytes(const std::size_t bytes)
 {
-  return TryAcquire(ResultPending, ResultCap, bytes);
+  return TryAcquire(ResultPending, ResultCap.load(std::memory_order_acquire),
+                    bytes);
 }
 
 void UPipelineAdmission::ReleaseResultBytes(const std::size_t bytes)
@@ -69,7 +74,7 @@ void UPipelineAdmission::ReleaseResultBytes(const std::size_t bytes)
 
 bool UPipelineAdmission::TryAcquireGpuPendingBytes(const std::size_t bytes)
 {
-  return TryAcquire(GpuPending, GpuCap, bytes);
+  return TryAcquire(GpuPending, GpuCap.load(std::memory_order_acquire), bytes);
 }
 
 void UPipelineAdmission::ReleaseGpuPendingBytes(const std::size_t bytes)
@@ -94,7 +99,8 @@ std::size_t UPipelineAdmission::GpuPendingBytes() const
 
 bool UPipelineAdmission::TryAcquireWorkSlot()
 {
-  return TryAcquire(WorkSlotsPending, WorkSlotCap, 1);
+  return TryAcquire(WorkSlotsPending,
+                    WorkSlotCap.load(std::memory_order_acquire), 1);
 }
 
 void UPipelineAdmission::ReleaseWorkSlot()
@@ -105,55 +111,56 @@ void UPipelineAdmission::ReleaseWorkSlot()
 UPipelineCreditGuard::UPipelineCreditGuard(const PipelineCreditKind kind,
                                            const std::size_t bytes,
                                            const bool acquired)
-    : Kind_(kind), Bytes_(bytes), Held_(acquired && bytes > 0)
+    : Kind(kind), Bytes(bytes), IsHeld(acquired && bytes > 0)
 {
 }
 
 UPipelineCreditGuard::~UPipelineCreditGuard() { Release(); }
 
-UPipelineCreditGuard::UPipelineCreditGuard(UPipelineCreditGuard &&other) noexcept
-    : Kind_(other.Kind_), Bytes_(other.Bytes_), Held_(other.Held_)
+UPipelineCreditGuard::UPipelineCreditGuard(
+    UPipelineCreditGuard &&other) noexcept
+    : Kind(other.Kind), Bytes(other.Bytes), IsHeld(other.IsHeld)
 {
-  other.Held_ = false;
-  other.Bytes_ = 0;
+  other.IsHeld = false;
+  other.Bytes = 0;
 }
 
-UPipelineCreditGuard &UPipelineCreditGuard::operator=(
-    UPipelineCreditGuard &&other) noexcept
+UPipelineCreditGuard &
+UPipelineCreditGuard::operator=(UPipelineCreditGuard &&other) noexcept
 {
   if (this != &other)
   {
     Release();
-    Kind_ = other.Kind_;
-    Bytes_ = other.Bytes_;
-    Held_ = other.Held_;
-    other.Held_ = false;
-    other.Bytes_ = 0;
+    Kind = other.Kind;
+    Bytes = other.Bytes;
+    IsHeld = other.IsHeld;
+    other.IsHeld = false;
+    other.Bytes = 0;
   }
   return *this;
 }
 
 void UPipelineCreditGuard::Release()
 {
-  if (!Held_)
+  if (!IsHeld)
   {
     return;
   }
   auto &adm = UPipelineAdmission::Get();
-  switch (Kind_)
+  switch (Kind)
   {
   case PipelineCreditKind::Snapshot:
-    adm.ReleaseSnapshotBytes(Bytes_);
+    adm.ReleaseSnapshotBytes(Bytes);
     break;
   case PipelineCreditKind::Result:
-    adm.ReleaseResultBytes(Bytes_);
+    adm.ReleaseResultBytes(Bytes);
     break;
   case PipelineCreditKind::Gpu:
-    adm.ReleaseGpuPendingBytes(Bytes_);
+    adm.ReleaseGpuPendingBytes(Bytes);
     break;
   }
-  Held_ = false;
-  Bytes_ = 0;
+  IsHeld = false;
+  Bytes = 0;
 }
 
 } // namespace cutum

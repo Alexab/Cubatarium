@@ -1,0 +1,209 @@
+{
+  "schema": "s4.02.a05.n12-i.k02.input-predecessor-source.v1",
+  "status": "PASS_SCOPED_N12_I_K02_INPUT_PREDECESSOR_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "768884fb1ae2ec4dd3b19e4c193e8a2c27cd0a7b",
+  "source_sha256": "9d254e682209531aef4d10817f3bf3ed68ee890c0d324c609ec22d2fcfbf7084",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_CONTRACT_2026_12_04.json",
+    "size_bytes": 5442,
+    "sha256": "dd7ada088972110fa10f6f850ecc2ff17fa2d417f9a535fe67de3dbf41eade4a"
+  },
+  "full_N12_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7334,
+    "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/checkpoint-r1/k02-acceptance.json",
+    "schema": "a05-n12-k02-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K02_INPUT_PREDECESSOR_SOURCE"
+  },
+  "acceptance_precondition": "K02 and2/8 N12 acceptance require committed witness linking all8 B1-B8,actual frozen source and Release controls/routes,receipt/plan/index/ledger. N12 remains OPEN;K03-K08 mandatory,A05 unchanged11/32.",
+  "accepted_increment": "Actual BeginLoad/Save/Create captures predecessor N0 and weak existing manager identity before Init writes/clears. Existing root epoch allocator gives operation identity;no new heap control/per-column field. Actual incremental scan remains unknown until same-call end seals existing candidate count,including alternate format/duplicate XZ. Partial/full actual consumer retains input after vector retirement. Actual spatial producer seals checked signed rectangle before filling queue;coordinate/progress overflow refuses before queue allocation. Real synchronous read and parked async plan stay in captured input domain. Cancel seals encountered candidates and retires future ingress,retaining accepted spatial envelope;new Begin replaces epoch. Actual foreign Tick invalidates provenance;missing/zero/forged/overflow/foreign/expired sources reject. Eight passive source/current queries allocate0 and preserve strong counts/progress. Actual default session factory matches sizeof plus existing hash backing and retires to0. Genuine actual predecessor row omission leaves captured N0 and data unchanged but fails boundary[true,true,false];exact restore. Eight fresh Release routes pass including retained K01 and full original world/root/IO/signed storage/required/cooperative-owner consumers.",
+  "accepted_N12_case": "K02",
+  "K02_subchecks": [
+    {
+      "id": "B1",
+      "status": "PASS"
+    },
+    {
+      "id": "B2",
+      "status": "PASS"
+    },
+    {
+      "id": "B3",
+      "status": "PASS"
+    },
+    {
+      "id": "B4",
+      "status": "PASS"
+    },
+    {
+      "id": "B5",
+      "status": "PASS"
+    },
+    {
+      "id": "B6",
+      "status": "PASS"
+    },
+    {
+      "id": "B7",
+      "status": "PASS"
+    },
+    {
+      "id": "B8",
+      "status": "PASS"
+    }
+  ],
+  "historical_fail": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r1/positive-focused-r1/outcome.json",
+    "size_bytes": 664735,
+    "sha256": "1344b5978dfd7a331ed126acca7f8ce7c0cbeb4aa2e918cc20203fae5f8d9fad"
+  },
+  "fixture_addendum": {
+    "path": "docs/streaming/S4_02_A05_N12_I_K02_RETAINED_QUEUE_FIXTURE_ADDENDUM_2026_12_04.json",
+    "size_bytes": 1375,
+    "sha256": "2a0e385d60f0c3a1c3a5d66afe04b79209eba637dc41615beca74bd53b518cf6"
+  },
+  "actual_results": {
+    "N12_complete": false,
+    "actual_saved_edits_preserved": true,
+    "async_plan_rows": 1,
+    "boundary_checks": [
+      true,
+      true,
+      true
+    ],
+    "boundary_data_preserved": true,
+    "cancel_encountered_candidates": 1,
+    "candidate_paths_retired": true,
+    "cases": {
+      "B1": true,
+      "B2": true,
+      "B3": true,
+      "B4": true,
+      "B5": true,
+      "B6": true,
+      "B7_positive_boundary": true
+    },
+    "factory_bytes": 1304,
+    "factory_model": 1304,
+    "fixed_input_metadata_bytes": 88,
+    "invalid_spatial_plans": 4,
+    "legacy_candidates": 3,
+    "legacy_prefix_upper": 4,
+    "new_per_column_fields": 0,
+    "output_source_qualified": false,
+    "scan_batches": 4,
+    "schema": "cooperative-terrain-input-k02.v1",
+    "source_query_count": 8,
+    "source_query_requests": 0,
+    "spatial_columns": 25,
+    "spatial_prefix_upper": 26,
+    "spatial_reads": 1,
+    "status": "PASS_SCOPED_N12_I_K02_INPUT_PREDECESSOR_SOURCE",
+    "unknown_scan_batches": 3,
+    "whole_N_qualified": false
+  },
+  "prior_K01_receipt": {
+    "path": "docs/streaming/S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json",
+    "size_bytes": 7084,
+    "sha256": "1d188e3c1a2d78a307c38f45d6ee128ddea14b386032d23e7e380ef56460abe0"
+  },
+  "prior_K01_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r2/checkpoint-r1/k01-acceptance.json",
+    "schema": "a05-n12-k01-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K01_CHECKED_COOPERATIVE_BOUNDS"
+  },
+  "prior_full_N11_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+    "size_bytes": 25565,
+    "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
+  },
+  "prior_full_N11_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+    "schema": "a05-n11-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+  },
+  "source_omission": "PASS_EXPECTED_FAIL_ACTUAL_PREDECESSOR_ROW_DATA_PRESERVED",
+  "exact_restore": true,
+  "affected_original_consumers": {
+    "k01": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/retained-k01-r1/outcome.json",
+      "size_bytes": 664691,
+      "sha256": "918c02173e30d4dba820f826a913c3909bb76e756ac4620d2b76d837213557ac"
+    },
+    "world": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/original-world-r1/outcome.json",
+      "size_bytes": 664659,
+      "sha256": "e0f841cbc8e973b84c6951a3e2cce30562c6f9f9abd1029a7522a93b14bb4c43"
+    },
+    "root": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/original-root-r1/outcome.json",
+      "size_bytes": 664656,
+      "sha256": "15377a9ed27fb71cb7539bff762ae379b85c673cbc88217a24e7ddeeecae75e1"
+    },
+    "io": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/original-io-r1/outcome.json",
+      "size_bytes": 664633,
+      "sha256": "afe47364a3c6a4ee3d349329e9982e373b87e33bcd1a59fe6a6e75b8955585db"
+    },
+    "negative-height": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/original-negative-height-r1/outcome.json",
+      "size_bytes": 664295,
+      "sha256": "55b1b00a059901ba57ccd25f567212d4195414e6d61e09fc6ed70724dfa7bb13"
+    },
+    "required": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/original-required-r1/outcome.json",
+      "size_bytes": 664263,
+      "sha256": "64f1054db4a291d0fd4e3fc8bf3c560f2c606f33100f7c5f92a78344ce2bcc47"
+    },
+    "owners": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/original-cooperative-owners-r1/outcome.json",
+      "size_bytes": 664750,
+      "sha256": "41b2141f3588d5923caf5d905fc2f90f727df5a55e953ed891e91d9b3fec12f2"
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/independent-verification.json",
+    "size_bytes": 23062,
+    "sha256": "0b2db8712ecd9b369be69285533fd5efa0bba2213095fc148e32e4d5641b391c"
+  },
+  "protected_refs_count": 71,
+  "metrics": {
+    "scope": "Measured K02 increment only;no forecast",
+    "K02_subchecks_expected": 8,
+    "K02_subchecks_pass": 8,
+    "K02_subchecks_untested": 0,
+    "genuine_expected_fail_controls": 1,
+    "historical_failed_attempts": 1,
+    "historical_failure_closed": "Fixture now checks unchanged inherited queue capacity,not assumed zero;production and gates unchanged",
+    "positive_routes": 8,
+    "build_seconds": 63.042012699879706,
+    "verification_seconds": 8.154522400116548,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N12_cases": "2/8",
+  "N12_phases": "1/3",
+  "N12_I_cases": "2/2",
+  "N12_complete": false,
+  "A05_cases": "11/32_UNCHANGED",
+  "A05_P2_cases": "3/8_UNCHANGED",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "output_source_qualified": false,
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "K01/K02 qualify operation inputs only. K03 actual direct write source,K04 captured queued/active/ready/returned/escaped output,K05 startup/entry/handoff/retarget old leases,K06 lifecycle/current world/epoch,K07 original consumers and K08 full N12 acceptance remain required. Accepted N11 full8,N10,P1,N09,A01,A02 retained. Full N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "N12_II K03 actual synchronous cooperative generator prewrite configuration/extent source;then K04 captured worker outputs,K05 startup/entry/handoff/retarget,K06 lifecycle/current world/epoch,K07/K08 full N12 acceptance. K01/K02 inputs do not qualify outputs/global N;A05 remains11/32. All S0-S6 retained.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

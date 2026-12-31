@@ -1,0 +1,184 @@
+{
+  "schema": "s4.02.q01.l3.orphan-repair.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_sha": "07815f6bd",
+  "fixed_commit": "3253d98f4bdc8a2db86b49ac669aa96d51c7ed7a",
+  "source_sha256": "159402fb3140f4795bfbd0202d45e0658c479b5432acc6c887a3781b00b8ef74",
+  "executable_sha256": "79b31123c047203489c7cc1e78cb6d64b966948be690f6d59f6e55cbbb54f859",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/provenance.json",
+    "sha256": "fd8b88d96cf53e8826bd884e90188bd5a09b6a7a38378f9c8c80b023e9e87030"
+  },
+  "negative_control": {
+    "status": "ORIGINAL_OWNER_REMOVED_BEFORE_DIRTY_ADMISSION",
+    "command_cpu": [
+      "decor_mesh_integration_test.exe",
+      "--orphan-first-repair-baseline"
+    ],
+    "command_gl": [
+      "decor_mesh_integration_test.exe",
+      "--packed-parked-repair-baseline"
+    ],
+    "logs": {
+      "cpu": {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-baseline/cpu.log",
+        "sha256": "dc628f27c2eada9d140da378444268942510d02ed04dbe10ef1d96ea86225de7"
+      },
+      "gl": {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-baseline/gl.log",
+        "sha256": "875f1d9e0afbe5ec7f02917bd4fd33bcee66d35a68e162345b1b13bb668d7c93"
+      }
+    }
+  },
+  "fixed": {
+    "scope": "Main-tick RemeshAfterApply sweep. It preserves each parked request through admission refusal, keeps the original revision and published predecessor, and erases the request once Dirty can own it or the existing lighting policy settles it.",
+    "requests_attempted_per_tick": 12,
+    "first_mesh_observed_allocation_prefixes": 9,
+    "first_mesh_peak_requested_bytes": 320,
+    "evicted_first_mesh_request_retires": true,
+    "packed_quota_remesh_refusals": 1,
+    "packed_successor": "Real GL predecessor and successor, no additional Dirty ingress, empty pending apply queue at completion, no driver errors.",
+    "fixture": {
+      "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/fixture.log",
+      "sha256": "b246f05366dde43ec2dd7bc2105ab97de85dcf405cff34cd09d739eaaf3d5a4d"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_worker_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/cpu-ctest.log",
+      "sha256": "74e70eab88ee1d04a34eb2a2e9b20b1bef5619e5409da5e253cb8a55db19e6c5"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/gl-ctest.log",
+      "sha256": "3b45d2c82f17db7e174fb108d8f48b6b0553f0bafc6d1f58f5b9d224b0b8074a"
+    }
+  },
+  "native": {
+    "world_source": "World_261",
+    "scope": "Full frontier regression on the new executable.",
+    "components": {
+      "runtime": "PASS",
+      "build_provenance": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "inspection": "PASS",
+      "route_path": "PASS"
+    },
+    "aggregate": "UNTESTED",
+    "runner_exit": 2,
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "position_assignments_after_start": 0,
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/frontier/route.json",
+        "sha256": "53f5d139b4b902b7cd7155b1718ede540e61022084ef3d138f21aa59db7e84bf"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/frontier/smoke-verdict.json",
+        "sha256": "a889697002fdff83447da27992129e175e67be2808dff57484cd1de4907e67db"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "b08b8166365790de107b0ef2cdd8768b5dd296d2b1c9e050b5a10519fbbe3ac1"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/frontier/flight_sim_report.json",
+        "sha256": "ca4006b2191fbb993573ece6fe314f945eb7a81e4e153095a960c9a1862f902c"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "3d02c31a71066b5be217eeb8c7079faab3255281dc782da10f968c28a72a6a65"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-orphan-repair-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "f13b9643da6ac863900b293924064c4ae7c611d68783c07746140885ff2540c1"
+      }
+    ]
+  },
+  "parallel_checkpoint": {
+    "branch": "codex/s6-independent-reference",
+    "underwater_preflight": {
+      "commit": "1997b69672c510f7338228e762036b871c0df5ad",
+      "record": {
+        "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_UNDERWATER_TOP_PREFLIGHT_2026_11_29.json",
+        "sha256": "889f93d37da7d2a94df576f400d2c748345ebe92cc345d74c619a8c0806335ed"
+      },
+      "artifact": {
+        "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r15-primitive-slices/scoped-water-underwater-top-preflight-r15.json",
+        "sha256": "6523eb226ef54737345f605f52de1a2b2f395a2f18add3441e38582790cfab3b"
+      },
+      "offline_tests_passed": 57,
+      "archived_upward_rays": 703,
+      "native_upward_receipts": 0,
+      "native_upward_status": "UNTESTED",
+      "original_above_two_fragment_model": "FAIL"
+    }
+  },
+  "remaining": [
+    "Verify refused Dirty or light-pending admission in the direct dark and enter-gated CPU/packed rejection paths.",
+    "Exercise optional capture-worker admission, delivery, cancellation and eviction in its Release fixture with the production default kept off.",
+    "Compose the E11 ownership and transient envelope and the full E12 process and driver envelope.",
+    "Full S4.02 and S0–S6 acceptance remain open."
+  ]
+}

@@ -1,5 +1,10 @@
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
+#include "Diagnostics/MemoryAccounting/FeaturesRefsRetainedSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
+#include "Diagnostics/MemoryAccounting/WorldGenPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/GenerationQueuedInputSource.h"
 #include "WorldGen/Core/WorldGenContentPinTls.h"
 #include "WorldGen/Sampling/BiomeRegistry.h"
 #include <algorithm>
@@ -8,6 +13,7 @@
 #include <fstream>
 #include <iostream>
 #include <mutex>
+#include <numeric>
 #include <nlohmann/json.hpp>
 
 namespace cutum
@@ -15,9 +21,15 @@ namespace cutum
 
 std::shared_ptr<const ObjectFeatureConfig> UObjectFeatureConfigStorage::Active =
     std::make_shared<ObjectFeatureConfig>();
+ImmutableCatalogInputSource UObjectFeatureConfigStorage::ActiveSource=[] {
+  ImmutableCatalogInputSource source;CaptureInputSource(source,Active,StlSourceStorage{}.bytes);return source;
+}();
+std::mutex UObjectFeatureConfigStorage::ActiveSourceMutex;
 
 namespace
 {
+std::mutex DiagnosticPreparationMutex;
+std::atomic<uint64_t> NextDiagnosticRevision{1};
 
 std::unordered_map<std::string, ObjectFeatureRuleMode> &FeatureTypeMap()
 {
@@ -191,7 +203,7 @@ void ParseDistributionProfile(const nlohmann::json &root,
 }
 
 bool ParseRuleArray(const nlohmann::json &arr,
-                    std::vector<ObjectFeatureRule> &out)
+                    std::vector<ObjectFeatureRule> &out,FeatureRulesInputSource &source)
 {
   if (!arr.is_array())
   {
@@ -206,7 +218,7 @@ bool ParseRuleArray(const nlohmann::json &arr,
     ObjectFeatureRule rule;
     const std::string modeName = item.value("mode", "object");
     const std::optional<ObjectFeatureRuleMode> mode =
-        ObjectFeatureTypeRegistry::Find(modeName);
+        UObjectFeatureTypeRegistry::Find(modeName);
     if (!mode)
     {
       std::cerr << "ObjectFeatureConfig: unknown feature type '" << modeName
@@ -347,13 +359,14 @@ bool ParseRuleArray(const nlohmann::json &arr,
     {
       continue;
     }
+    source.BeforeRule(rule); // Fresh typed children before actual adoption.
     out.push_back(std::move(rule));
   }
   return true;
 }
 
 void ParseCaveFeatureArray(const nlohmann::json &arr,
-                           std::vector<CaveFeatureRule> &out)
+                          std::vector<CaveFeatureRule> &out,FeatureRulesInputSource &source)
 {
   if (!arr.is_array())
   {
@@ -405,6 +418,7 @@ void ParseCaveFeatureArray(const nlohmann::json &arr,
     rule.SeedOffset = item.value("seed_offset", 0U);
     if (!rule.BlockName.empty())
     {
+      source.BeforeCave(rule);
       out.push_back(std::move(rule));
     }
   }
@@ -412,8 +426,8 @@ void ParseCaveFeatureArray(const nlohmann::json &arr,
 
 } // namespace
 
-bool ObjectFeatureTypeRegistry::Register(const std::string &name,
-                                         ObjectFeatureRuleMode mode)
+bool UObjectFeatureTypeRegistry::Register(const std::string &name,
+                                          ObjectFeatureRuleMode mode)
 {
   if (name.empty())
   {
@@ -424,7 +438,7 @@ bool ObjectFeatureTypeRegistry::Register(const std::string &name,
 }
 
 std::optional<ObjectFeatureRuleMode>
-ObjectFeatureTypeRegistry::Find(const std::string &name)
+UObjectFeatureTypeRegistry::Find(const std::string &name)
 {
   std::lock_guard<std::mutex> lock(FeatureTypeMutex());
   const auto it = FeatureTypeMap().find(name);
@@ -433,7 +447,7 @@ ObjectFeatureTypeRegistry::Find(const std::string &name)
              : std::optional<ObjectFeatureRuleMode>{it->second};
 }
 
-bool ObjectFeaturePlacementStrategyRegistry::Register(
+bool UObjectFeaturePlacementStrategyRegistry::Register(
     ObjectFeatureRuleMode mode,
     std::shared_ptr<const IObjectFeaturePlacementStrategy> strategy)
 {
@@ -442,18 +456,20 @@ bool ObjectFeaturePlacementStrategyRegistry::Register(
     return false;
   }
   std::lock_guard<std::mutex> lock(PlacementStrategyMutex());
-  return PlacementStrategies().emplace(mode, std::move(strategy)).second;
+  const bool inserted=PlacementStrategies().emplace(mode, std::move(strategy)).second;
+  if(inserted)AdvanceWorldGenMutableInputRevision();
+  return inserted;
 }
 
 std::shared_ptr<const IObjectFeaturePlacementStrategy>
-ObjectFeaturePlacementStrategyRegistry::Find(ObjectFeatureRuleMode mode)
+UObjectFeaturePlacementStrategyRegistry::Find(ObjectFeatureRuleMode mode)
 {
   std::lock_guard<std::mutex> lock(PlacementStrategyMutex());
   const auto it = PlacementStrategies().find(mode);
   return it == PlacementStrategies().end() ? nullptr : it->second;
 }
 
-bool CaveFeaturePlacementStrategyRegistry::Register(
+bool UCaveFeaturePlacementStrategyRegistry::Register(
     CaveFeatureKind kind,
     std::shared_ptr<const ICaveFeaturePlacementStrategy> strategy)
 {
@@ -462,11 +478,13 @@ bool CaveFeaturePlacementStrategyRegistry::Register(
     return false;
   }
   std::lock_guard<std::mutex> lock(CavePlacementStrategyMutex());
-  return CavePlacementStrategies().emplace(kind, std::move(strategy)).second;
+  const bool inserted=CavePlacementStrategies().emplace(kind, std::move(strategy)).second;
+  if(inserted)AdvanceWorldGenMutableInputRevision();
+  return inserted;
 }
 
 std::shared_ptr<const ICaveFeaturePlacementStrategy>
-CaveFeaturePlacementStrategyRegistry::Find(CaveFeatureKind kind)
+UCaveFeaturePlacementStrategyRegistry::Find(CaveFeatureKind kind)
 {
   std::lock_guard<std::mutex> lock(CavePlacementStrategyMutex());
   const auto it = CavePlacementStrategies().find(kind);
@@ -581,10 +599,104 @@ const char *SubBiomeIdToString(SubBiomeId subBiome)
   }
 }
 
+ObjectFeatureDiagnosticCatalog::ObjectFeatureDiagnosticCatalog(const std::vector<ObjectFeatureRule> &rules)
+    : revision(NextDiagnosticRevision.fetch_add(1,std::memory_order_relaxed)),
+      Totals(rules.size()),WarningAliases(rules.size()),Warned(rules.size())
+{
+  std::vector<size_t> sorted(rules.size());
+  std::iota(sorted.begin(),sorted.end(),0);
+  std::sort(sorted.begin(),sorted.end(),[&](size_t a,size_t b) {return rules[a].ObjectName<rules[b].ObjectName;});
+  for(size_t n=0;n<sorted.size();++n)
+    WarningAliases[sorted[n]]=n && rules[sorted[n]].ObjectName==rules[sorted[n-1]].ObjectName
+        ? WarningAliases[sorted[n-1]] : sorted[n];
+}
+
+void ObjectFeatureDiagnosticCatalog::Accumulate(const ObjectFeatureRuleCounters *cells,size_t count) noexcept
+{
+  std::lock_guard<std::mutex> lock(Mutex);
+  for(size_t n=0;n<std::min(count,Totals.size());++n) Totals[n].Add(cells[n]);
+}
+std::vector<ObjectFeatureRuleCounters> ObjectFeatureDiagnosticCatalog::CopyTotals() const
+{std::lock_guard<std::mutex> lock(Mutex);return Totals;}
+bool ObjectFeatureDiagnosticCatalog::MarkMissing(size_t index)
+{
+  std::lock_guard<std::mutex> lock(Mutex);
+  auto &flag=Warned.at(WarningAliases.at(index));
+  if(flag) return false;
+  flag=1; return true;
+}
+size_t ObjectFeatureDiagnosticCatalog::WarningCount() const
+{std::lock_guard<std::mutex> lock(Mutex);return std::count(Warned.begin(),Warned.end(),uint8_t{1});}
+ObjectFeatureDiagnosticStorage &ObjectFeatureDiagnosticStorage::operator=(const ObjectFeatureDiagnosticStorage &other) noexcept
+{
+  if(this!=&other) std::atomic_store_explicit(&State,std::shared_ptr<ObjectFeatureDiagnosticCatalog>{},std::memory_order_release);
+  return *this;
+}
+std::shared_ptr<ObjectFeatureDiagnosticCatalog> ObjectFeatureDiagnosticStorage::Get(const std::vector<ObjectFeatureRule> &rules) const
+{
+  auto state=std::atomic_load_explicit(&State,std::memory_order_acquire);
+  if(state && state->RuleCount()==rules.size()) return state;
+  std::lock_guard<std::mutex> lock(DiagnosticPreparationMutex);
+  state=std::atomic_load_explicit(&State,std::memory_order_acquire);
+  if(!state || state->RuleCount()!=rules.size()) {
+    state=std::make_shared<ObjectFeatureDiagnosticCatalog>(rules);
+    std::atomic_store_explicit(&State,state,std::memory_order_release);
+  }
+  return state;
+}
+
+std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlohmann::json &root,ImmutableCatalogInputSource *completedSource)
+{
+  if(completedSource)*completedSource={};
+  if (!root.is_object()) return {};
+  FeatureRulesInputSource source;
+  auto next = std::make_shared<ObjectFeatureConfig>();
+  const auto parseRules = [&](const char *name, auto &rules)
+  {
+    const auto member = root.find(name);
+    if (member != root.end())
+    {
+      ParseRuleArray(*member, rules,source);
+    }
+  };
+  parseRules("vegetation", next->Vegetation);
+  parseRules("ground_cover", next->GroundCover);
+  parseRules("decoration", next->Decoration);
+  parseRules("structures", next->Structures);
+  const auto caves = root.find("cave_features");
+  if (caves != root.end())
+  {
+    ParseCaveFeatureArray(*caves, next->CaveFeatures,source);
+  }
+  if (root.contains("spatial_distribution") &&
+      root["spatial_distribution"].is_object())
+  {
+    const nlohmann::json &distribution = root["spatial_distribution"];
+    ParseDistributionProfile(distribution, "vegetation",
+                             next->VegetationDistribution);
+    ParseDistributionProfile(distribution, "ground_cover",
+                             next->GroundCoverDistribution);
+  }
+  if (root.contains("structure_placement") &&
+      root["structure_placement"].is_object())
+  {
+    const auto &sp = root["structure_placement"];
+    next->structureCellSize = std::max(16, sp.value("cell_size", 64));
+    next->structureChancePerCell =
+        std::max(1, sp.value("chance_per_cell", 12));
+    next->structureMinSpacing = std::max(32, sp.value("min_spacing", 128));
+  }
+  (void)next->Diagnostics.Get(next->Decoration);
+  if(completedSource)UObjectFeatureConfigStorage::CaptureInputSource(*completedSource,next,source.Finish(*next)); // Actual feature birth source emission.
+  return next;
+}
+
 bool UObjectFeatureConfigStorage::LoadFromFile(
     const std::filesystem::path &path)
 {
-  auto next = std::make_shared<ObjectFeatureConfig>();
+  const WorldGenBuildLifetime building(WorldGenBuildLifetime::Kind::Features);
+  std::shared_ptr<const ObjectFeatureConfig> next;
+  ImmutableCatalogInputSource nextSource;
   std::ifstream in(path);
   if (!in.is_open())
   {
@@ -593,34 +705,12 @@ bool UObjectFeatureConfigStorage::LoadFromFile(
   }
   try
   {
-    const nlohmann::json root = nlohmann::json::parse(in);
-    ParseRuleArray(root.value("vegetation", nlohmann::json::array()),
-                   next->Vegetation);
-    ParseRuleArray(root.value("ground_cover", nlohmann::json::array()),
-                   next->GroundCover);
-    ParseRuleArray(root.value("decoration", nlohmann::json::array()),
-                   next->Decoration);
-    ParseRuleArray(root.value("structures", nlohmann::json::array()),
-                   next->Structures);
-    ParseCaveFeatureArray(root.value("cave_features", nlohmann::json::array()),
-                          next->CaveFeatures);
-    if (root.contains("spatial_distribution") &&
-        root["spatial_distribution"].is_object())
+    const auto root = ParseAndCloseCatalogFileJson(in,CatalogJsonKind::Features);
+    next = CompileObjectFeatureCatalog(root,&nextSource);
+    if (!next)
     {
-      const nlohmann::json &distribution = root["spatial_distribution"];
-      ParseDistributionProfile(distribution, "vegetation",
-                               next->VegetationDistribution);
-      ParseDistributionProfile(distribution, "ground_cover",
-                               next->GroundCoverDistribution);
-    }
-    if (root.contains("structure_placement") &&
-        root["structure_placement"].is_object())
-    {
-      const auto &sp = root["structure_placement"];
-      next->structureCellSize = std::max(16, sp.value("cell_size", 64));
-      next->structureChancePerCell =
-          std::max(1, sp.value("chance_per_cell", 12));
-      next->structureMinSpacing = std::max(32, sp.value("min_spacing", 128));
+      std::cerr << "ObjectFeatureConfig: expected object in " << path << std::endl;
+      return false;
     }
   }
   catch (const nlohmann::json::exception &e)
@@ -632,19 +722,39 @@ bool UObjectFeatureConfigStorage::LoadFromFile(
   const size_t rule_count = next->Vegetation.size() + next->GroundCover.size() +
                             next->Decoration.size() + next->Structures.size() +
                             next->CaveFeatures.size();
-  std::atomic_store_explicit(
-      &Active, std::shared_ptr<const ObjectFeatureConfig>(std::move(next)),
-      std::memory_order_release);
+  // Path formatting may allocate. Complete it before the no-throw publication
+  // so callers never observe an exception after the active version changed.
   std::cout << "ObjectFeatureConfig: loaded " << rule_count << " rules from "
             << path << std::endl;
+  {
+    std::lock_guard<std::mutex> lock(ActiveSourceMutex);
+    WorldGenPublicationHistory::Publish(Active,ActiveSource,std::move(next),nextSource,
+                                        &WorldGenPublicationHistory::FeatureRows);
+  }
   return true;
 }
+
+void UObjectFeatureConfigStorage::CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const ObjectFeatureConfig> &root,const NameStorageEnvelope &body) noexcept
+{out.Declare(root,ImmutableCatalogInputSource::Kind::Features,body);}
+CatalogInputSourcePublication<ObjectFeatureConfig> UObjectFeatureConfigStorage::GetInputSourceSnapshot()
+{std::lock_guard<std::mutex> lock(ActiveSourceMutex);return {GetSnapshot(),ActiveSource};}
+size_t UObjectFeatureConfigStorage::InputSourcePublicationInlineBytes() noexcept
+{return sizeof(Active)+sizeof(ActiveSource)+sizeof(ActiveSourceMutex);}
 
 std::shared_ptr<const ObjectFeatureConfig>
 UObjectFeatureConfigStorage::GetSnapshot()
 {
   return std::atomic_load_explicit(&Active, std::memory_order_acquire);
 }
+
+std::shared_ptr<const ObjectFeatureConfig> &UObjectFeatureConfigStorage::ThreadReadKeep()
+{thread_local std::shared_ptr<const ObjectFeatureConfig> keep;return keep;}
+
+std::shared_ptr<const ObjectFeatureConfig> UObjectFeatureConfigStorage::GetThreadReadSnapshot()
+{return ThreadReadKeep();}
+
+void UObjectFeatureConfigStorage::ReleaseThreadRead() noexcept
+{ThreadReadKeep().reset();}
 
 const ObjectFeatureConfig &UObjectFeatureConfigStorage::Get()
 {
@@ -655,7 +765,7 @@ const ObjectFeatureConfig &UObjectFeatureConfigStorage::Get()
       return *pin->Features;
     }
   }
-  thread_local std::shared_ptr<const ObjectFeatureConfig> keep;
+  auto &keep=ThreadReadKeep();
   keep = GetSnapshot();
   return *keep;
 }

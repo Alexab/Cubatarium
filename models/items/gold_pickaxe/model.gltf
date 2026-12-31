@@ -1,0 +1,558 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "cubatarium-itemgen-v3"
+  },
+  "buffers": [
+    {
+      "uri": "model.bin",
+      "byteLength": 25248
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 1728
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1728,
+      "byteLength": 1728
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3456,
+      "byteLength": 1152
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 4608,
+      "byteLength": 1008
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5616,
+      "byteLength": 864
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 6480,
+      "byteLength": 864
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 7344,
+      "byteLength": 576
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 7920,
+      "byteLength": 480
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 8400,
+      "byteLength": 3600
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 12000,
+      "byteLength": 3600
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 15600,
+      "byteLength": 2400
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 18000,
+      "byteLength": 1944
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 19944,
+      "byteLength": 312
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 20256,
+      "byteLength": 312
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 20568,
+      "byteLength": 208
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 20776,
+      "byteLength": 168
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 20944,
+      "byteLength": 1344
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 22288,
+      "byteLength": 1344
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 23632,
+      "byteLength": 896
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 24528,
+      "byteLength": 720
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 144,
+      "type": "VEC3",
+      "min": [
+        -0.03807954808936042,
+        -0.21192193723945976,
+        -0.021645569620253165
+      ],
+      "max": [
+        0.007699801253917401,
+        -0.11466034124155292,
+        0.021645569620253165
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 144,
+      "type": "VEC3",
+      "min": [
+        -0.9925461516413221,
+        -0.9925461516413221,
+        -1.0
+      ],
+      "max": [
+        0.9925461516413221,
+        0.9925461516413221,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 144,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 252,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -0.13670886075949365,
+        0.1481012658227848,
+        -0.028481012658227844
+      ],
+      "max": [
+        0.09873417721518987,
+        0.26202531645569616,
+        0.028481012658227844
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5125,
+      "count": 120,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 300,
+      "type": "VEC3",
+      "min": [
+        -0.22025316455696203,
+        -0.23734177215189872,
+        -0.03
+      ],
+      "max": [
+        0.22025316455696203,
+        0.2772151898734177,
+        0.03
+      ]
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 300,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 300,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5125,
+      "count": 486,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 26,
+      "type": "VEC3",
+      "min": [
+        -0.21284810126582276,
+        0.1207898734177215,
+        -0.013291139240506329
+      ],
+      "max": [
+        0.2097873417721519,
+        0.27474683544303796,
+        0.013291139240506329
+      ]
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 26,
+      "type": "VEC3",
+      "min": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "max": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 26,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5125,
+      "count": 42,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 112,
+      "type": "VEC3",
+      "min": [
+        -0.03721518987341771,
+        -0.2772151898734177,
+        -0.022025316455696203
+      ],
+      "max": [
+        0.006835443037974692,
+        0.26202531645569616,
+        0.022025316455696203
+      ]
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5126,
+      "count": 112,
+      "type": "VEC3",
+      "min": [
+        -0.9238027738299297,
+        -1.0,
+        -0.9238027738299297
+      ],
+      "max": [
+        0.9238027738299295,
+        1.0,
+        0.9238027738299295
+      ]
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "count": 112,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5125,
+      "count": 180,
+      "type": "SCALAR"
+    }
+  ],
+  "images": [
+    {
+      "uri": "textures/diffuse.png"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    }
+  ],
+  "materials": [
+    {
+      "name": "binding",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.85
+      }
+    },
+    {
+      "name": "dark",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.5,
+        "roughnessFactor": 0.7
+      }
+    },
+    {
+      "name": "edge",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.8,
+        "roughnessFactor": 0.45
+      }
+    },
+    {
+      "name": "head",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.7,
+        "roughnessFactor": 0.6
+      }
+    },
+    {
+      "name": "wood",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.85
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "gold_pickaxe",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 2,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "POSITION": 12,
+            "NORMAL": 13,
+            "TEXCOORD_0": 14
+          },
+          "indices": 15,
+          "material": 3,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "POSITION": 16,
+            "NORMAL": 17,
+            "TEXCOORD_0": 18
+          },
+          "indices": 19,
+          "material": 4,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "gold_pickaxe",
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "extras": {
+    "authoring_source": "cubatarium-surface-design",
+    "design_version": 3,
+    "presentation": {
+      "carry_euler_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "carry_right_grip": [
+        -0.01518987341772151,
+        -0.1481012658227848,
+        0.0
+      ],
+      "carry_left_grip": [
+        -0.01518987341772151,
+        0.018987341772151892,
+        0.0
+      ],
+      "tp_euler_deg": [
+        -65,
+        90,
+        0
+      ],
+      "right_grip": [
+        -0.01518987341772151,
+        -0.1481012658227848,
+        0.0
+      ],
+      "left_grip": [
+        -0.01518987341772151,
+        -0.1481012658227848,
+        0.0
+      ],
+      "fp_euler_deg": [
+        -26,
+        90,
+        -15
+      ],
+      "fp_scale": 0.67,
+      "fp_hand_offset": [
+        -0.04,
+        0.12,
+        0
+      ],
+      "tp_scale": 1.65,
+      "tp_left_euler_deg": [
+        -65,
+        90,
+        0
+      ]
+    },
+    "visual_bindings": [],
+    "wear_sections": []
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "stage": "R5 instrumented 5+3, bounded diagnostic. Not a replacement for RC2 acceptance samples.",
+  "source": "4c3149d469439ee8612947c7de28c439558352d6",
+  "head": "5a86ef56dd47b1339d52dbea4b33951732ecfb2b",
+  "before": {
+    "path": "src/App/Platform/AppRunner.cpp",
+    "sha256": "6fccff784defbe5a050d9d0cb2a90d771c22e2577447be57a561c0424a2605bd"
+  },
+  "previous": {
+    "path": "docs/streaming/EARLY_RC2_RESULT_2026_12_17.json",
+    "sha256": "098fd7c49ead85e44d9f70363f7aca38cfc9169cc77f883dc75fb1199f21c613"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\rc2-memory-17",
+  "checks": [
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "cycles",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\rc2-memory-17\\cycles",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "1500",
+        "--idle-seconds",
+        "1",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "1710",
+        "--startup-only",
+        "--menu-cycles",
+        "--extend-menu-cycles"
+      ],
+      "timeout_seconds": 1820,
+      "cwd": "."
+    }
+  ],
+  "criteria": "In a single extended repeat determine which selected game allocations trend with menu commit. Compare game process default heap allocation vs committed bytes, chunk metadata, mesh backing, capture storage, light references and GPU measurements at the same holds. Counters may overlap and must not be added. If no single confirmed allocation explains the increase, preserve for backlog. Do not change platform settings. Return to verified RC2 exe and sources.",
+  "restore": [
+    {
+      "path": "bin/Cubatarium.exe",
+      "sha256": "3590e605d8f737eca5d8175b1ec51c726fd5c828b46fba5913d590baf159b1af"
+    },
+    {
+      "path": "build/desktop-msvc/release-provenance.json",
+      "sha256": "175b46d72e8e1f9b26c01a71bb404f9755aaecb8dfe83a0f9dd4c690fcce43db"
+    },
+    {
+      "path": "build/desktop-msvc/generated/Version.h",
+      "sha256": "196abb7c8554c00100f4b0461ef6381d99e7bf56dacb5a2fa3c34c7860dd67be"
+    }
+  ]
+}

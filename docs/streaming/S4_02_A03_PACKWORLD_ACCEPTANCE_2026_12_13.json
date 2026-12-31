@@ -1,0 +1,325 @@
+{
+  "status": "PASS_A03_PACKWORLD",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_PACKWORLD_2026_12_13.json",
+    "sha256": "17913664e3bf9a2e73147cb1c52f6b0efbdae54e728f480c998dcfb71f0f1edf",
+    "bytes": 5458
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-packworld-r1\\verification.json",
+    "sha256": "18933fd5f023dc7f6f382bafbb68690196eb0a177b869ba576cde92f0095d531",
+    "bytes": 15239
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_packworld.py",
+    "sha256": "078fc6c4319854becceb93f762d28a0c2e42a191bbb0487614babefee26379aa",
+    "bytes": 20007
+  },
+  "result": {
+    "forced": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        3974367,
+        520,
+        1,
+        512,
+        96,
+        288,
+        3973847,
+        3974967,
+        0,
+        192,
+        32,
+        512,
+        96,
+        288,
+        3974367,
+        3975487,
+        0,
+        192,
+        32,
+        0,
+        0,
+        1
+      ]
+    ],
+    "forced_status": "UNTESTED",
+    "forced_untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "world_allocations": [
+      10462,
+      5271,
+      5079,
+      112
+    ],
+    "pack_calls": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "allocation_checks": [
+      31962,
+      37233,
+      43640
+    ],
+    "refresh": {
+      "menu": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 37,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 13,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 14,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 10803
+          }
+        ],
+        "stale": true
+      },
+      "in-game": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 43,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 19504
+          },
+          {
+            "build": 45,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 16,
+            "slots": 19504
+          },
+          {
+            "build": 45,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 17,
+            "slots": 19504
+          }
+        ],
+        "stale": true
+      }
+    },
+    "dialogs": {
+      "advanced": true,
+      "calls": 2,
+      "cancel": 2,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "create_callbacks": 99,
+      "create_rejections": 4,
+      "load_callbacks": 3,
+      "passive": true,
+      "rejections": 5,
+      "selection": true,
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "2c2264a46064ed7edd495e07d7ee720d6116618e5f901e72cf37811b86fdf0a6",
+      "bytes": 15468032
+    },
+    "times": {
+      "desktop": 94.89484269999957,
+      "units": 33.510189900000114,
+      "actions": 0.07867620000615716,
+      "repeat": 0.06874180000158958,
+      "members": 0.20957340000313707,
+      "operations": 0.8580368999973871,
+      "dialogs": 0.23104880000755657,
+      "again": 0.22215960000175983,
+      "lease": 71.08921479999844,
+      "reapply": 67.83860080000886
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "e9dec1c378322a3053bd70009b7507eef42e34c388213375a11a95b530b0bcc3",
+      "bytes": 22435840
+    },
+    "source": "3b74877a6736335268aaada2b2f906371b0d77d9acf244d4f7ba4f5256e3d89b",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-packcall-r1\\postcommit-witness.json",
+    "sha256": "a8ccca82ad6106a4472b18114869a9b8f975c24b7c96b726ab101e4f3dab57a1",
+    "bytes": 3549
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-packworld-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_PACKWORLD"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Existing world-owned enabled, primary, secondary, generation owner and catalog fingerprint values are read separately from the retained caller. Forward CLI, settings, legacy vector and loaded fingerprint references. Release temporary comparison and legacy values before Rebuild.",
+    "Two Release allocation checks on the caller representation plus normal native and forced reapply on a copied world. Verify actual world terms and forwarded fingerprint route. No qualification for an entire job from a manifest window. Other caller lifetimes, actions and worker contexts remain open."
+  ],
+  "A03_complete": false
+}

@@ -1,0 +1,204 @@
+{
+  "status": "PASS_OBSERVED_LOADER_CONCURRENCY_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOADER_COUNTS_2026_12_13.json",
+    "sha256": "9cc417e8fb271dfdbb730d40d17cfec231323f8db267051e90cebf7c041f4abc",
+    "bytes": 1854
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\VisualLoaderSource.h",
+      "sha256": "ace300a3e85e8ac2c439c3fb37835c22c7f47aafef8a80b3a52b8ef4e56d2fed",
+      "bytes": 10887
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\DesktopShutdownCheckpoint.h",
+      "sha256": "7d6aa48222297d9a67f7c0ebdd360e059f5fd7f6a9cd2ee0ffc8fe75fa92bc9e",
+      "bytes": 5161
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\VisualLoaderSourceFixture.h",
+      "sha256": "58b976b59deee630165d3e8c23bbd73bdf27affe245cdaf77542d7fa1763ff73",
+      "bytes": 34128
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfCache.cpp",
+      "sha256": "aabc58db2818c43c364492b8bcfba95f4b398198ad8cb09ebe84b290fc3a7da6",
+      "bytes": 4638
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\BoneSkeleton\\CreatureBoneSkeletonCache.cpp",
+      "sha256": "955bb7b0cb65fe38476bb0fbb17b9eaedbf49d11bff0535f85e327dc0d9bd96f",
+      "bytes": 3092
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureRigidModelLoader.cpp",
+      "sha256": "05760126b0d9153c6723d7eb83f0b1acb68c8c905c1c52e9b7382d3926d7f98f",
+      "bytes": 4423
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.cpp",
+      "sha256": "c8626fb5f0691e550dfd797e4035b88263547912f7cc383da5be850903d90092",
+      "bytes": 32986
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-loader-counts-r1\\app-build.log",
+      "sha256": "62fefdc9bb07135f18cc12c3537c02c92769d8adb8fb972008c0115cbd5b921a",
+      "bytes": 18312
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-loader-counts-r1\\trial1.json",
+      "sha256": "f76b09a3259f7dc4e30a8dd91f653ad0f02ba08c8db386f4f5cd9ae249146f96",
+      "bytes": 128869
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-loader-counts-r1\\trial2.json",
+      "sha256": "74eed054f66f77a014b04fdce30c896ed49bc3595300ca11024e1a2e7130ca11",
+      "bytes": 128871
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-loader-counts-r1\\build.log",
+      "sha256": "87287d5cea108cde4a3bacaca825106368430c36ee224f829166f1ac3a5d8453",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-loader-counts-r1\\release-provenance.json",
+      "sha256": "8ca52664287c0325974c8edfcdf66fa0fc5d3c24247c33e19fa9076b84e566b7",
+      "bytes": 364265
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-loader-counts-r1\\native.log",
+      "sha256": "f85b367a8e11701e712eb6e3b65504bbb2ed4e52a01c4ddc080163ff5625af06",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-loader-counts-r1\\native\\smoke-verdict.json",
+      "sha256": "2cc161fcae683c39b0e6b187522d2138e923bf56f02a02fc1fec4636b5896822",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-loader-counts-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "10d2f361034e6dff8e02151562a2294b8919686641e8212fe5d5f8d1e728cf69",
+      "bytes": 1587113
+    }
+  ],
+  "result": {
+    "loaders": {
+      "gltf": {
+        "active": 0,
+        "attempts": 4,
+        "completed": 4,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "item": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "rigid": {
+        "active": 0,
+        "attempts": 6,
+        "completed": 6,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "skeleton": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "order": [
+      "gltf",
+      "skeleton",
+      "rigid",
+      "item"
+    ],
+    "peak": 1
+  },
+  "callers": {
+    "gltf": "CreatureVisualGltf and CreaturePreviewRenderer use CreatureGltfCache. Load releases its mutex for decoding. WornEquipmentDrawer, FpViewmodelRenderer and CreatureQaEquipmentCapture also load directly.",
+    "skeleton": "CreatureVisualBoneSkeleton, FP arms and diagnostic probes use CreatureBoneSkeletonCache. Mutex covers file and build per cache. Loader scope ends before shared mesh build.",
+    "rigid": "CreatureDefinitionStorage resolves model parts via CreatureRigidModelCache. ReadParts occurs outside cache mutex.",
+    "item": "Catalog FindItemSurfaceAsset holds AssetMutex during decode. ItemPreviewRenderer can load directly via LoadItemRenderAsset without AssetMutex."
+  },
+  "controls": [
+    "sum_peaks",
+    "active",
+    "lost_entry",
+    "false_overlap"
+  ],
+  "matching_fixture_runs": 2,
+  "smoke": "UNTESTED",
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS"
+  },
+  "config_restored": true,
+  "scope": "World_261 Release startup only. Loader scopes include unsuccessful attempts. Overlap detected in controlled two-glTF, two-item and mixed glTF/item fixtures. No global maximum, worker limit or claim for other routes.",
+  "next_action": "S4.02 A09 W59-W62 join actual texture atlas publication, live predecessor and rollback against GL owner evidence. Keep W43-W50 admission/concurrency ceiling open for A10, no observed high water substituted. Preserve W63-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

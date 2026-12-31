@@ -1,0 +1,43 @@
+{
+  "status": "PASS_COMMITTED_M06_K01_SOURCE_INVENTORY_ONLY",
+  "path": "S4.02/A05/N14/M06/K01",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M06_FINITE_DOMAIN_CONTRACT_2026_12_12.json",
+    "sha256": "8e5f9caf5afe8fa49e75d7e01a49fdc8460104e76345e6bca16f087cfb5cc813",
+    "bytes": 4966
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k01-source-r1\\verification.json",
+    "sha256": "847cb23da99761baa718c10d30a8410f616c35e9c86b205a4d98d96fe3e967b8",
+    "bytes": 20041
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k01_source_verify.py",
+    "sha256": "713b87ca3b9c64cc4840d3903deaa3897f1acee32692f85e5744797618c00af6",
+    "bytes": 9051
+  },
+  "source_sha256": "0a423a80f561bd6188aeedc9c06355c95168d4712dd5f43ae4c38a123f7ce91b",
+  "mapped_classes": 63,
+  "source_groups": {
+    "coarse": 5,
+    "metadata": 6,
+    "retry": 6,
+    "birth_apis": 11,
+    "semantic_producers": 28,
+    "boundary": 7
+  },
+  "negative_reader_controls": 6,
+  "verified_reference_count": 28,
+  "K01_complete": true,
+  "M06_cases_complete": 1,
+  "M06_cases_total": 8,
+  "M06_complete": false,
+  "N14_cases": "5/8",
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_complete": false,
+  "whole_N_qualified": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k01-source-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 actual coarse producer cardinality source. M05 remains accepted8/8;do not replay its audit/tests. M06 finite original scope registered as8 sequential cases K01-K08. K01 accepted only as actual source/navigation inventory with committed witness:coarse5,metadata6,retry6,birth APIs11,semantic producer kinds28,boundary7=63 mapped classes,6 omission-reader controls;not63 new tests and not a production bound. Current retained source values/creation declarations are not future admission limits. Real history sweep formula uses interest square+current terrain/generation/relight/IO/FIFO/visible counts,32 initial visits and remaining deferred overlap. FIFO96/visible8 and generation active1024/metadata2048 are real declared limits,but all producer paths and shared credits must be proved before using them as complete M06 sources. Zero budget,limit_history=false and interrupted sweep cannot inherit a completed post-sweep bound. Next K02 register finite actual source/case/command/input contract before code:checked clipped interest domain,N09/N12/N13 resident predecessors+admitted ingress,N10 pending generation envelope,actual async relight column admission and N11 IO obligations,bound to same world/frame/owner revision with stale/unknown/overflow rejection and conservative accepted-work retention. Then K03 metadata6/markers4,K04 retry/sample domains,K05 all actual births/flow,K06 signed boundary expansion,K07 pre/post/transient union,K08 actual Release and complete M06 receipt/commit witness. M06 now1/8(K01 source map only),N14 remains5/8 phases1/3,A05 13/32 P2 5/8,35/42 packages,23 cards unchanged. No current census/peak/saturated SIZE_MAX as supported future domain,no new quota or discarded work. N15/N16/P3/P4 still required for full default/global union/admission. M07 final original Release/native and M08 whole N14 follow;all A03-A11/V01-V14/S0-S6 and exits preserved. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast. No OS/disk enumeration,Debug,agents or unsupported global-N/native-matrix/performance/GPU-parity PASS."
+}

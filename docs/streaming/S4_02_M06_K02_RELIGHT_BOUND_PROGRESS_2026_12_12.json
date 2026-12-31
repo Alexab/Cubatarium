@@ -1,0 +1,69 @@
+{
+  "status": "PASS_ACTUAL_RELIGHT_COARSE_PRODUCER_COMPONENT_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Relight/numeric-source",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_BOUND_CONTRACT_2026_12_12.json",
+    "bytes": 3234,
+    "sha256": "7d39f446a90c5ff63bb56e510cf770b2db89ca02f326101b2fdaa10fb1131962"
+  },
+  "fixture_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_BOUND_FIXTURE_ADDENDUM_2026_12_12.json",
+    "bytes": 831,
+    "sha256": "60ca45c2e91219146e647eb896ab50046a5d8456f0f1b5af5406edd1c8b72963"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-relight-bound-r2\\verification.json",
+    "bytes": 24148,
+    "sha256": "67f41808ea0cbf0d9edd71ceee2f93ed42d614984feabdc561b760d89428553d"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_relight_bound_verify.py",
+    "bytes": 14112,
+    "sha256": "80069bf83c650c2006f37a66ea4351e7a065b7ab0191c58d61501687b4c5182b"
+  },
+  "actual_source_control_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_BOUND_CONTROL_2026_12_12.json",
+    "bytes": 1350,
+    "sha256": "45da26b1e054fe928b2f3099613784e98f7a4edf700e29b490841afae95ea263"
+  },
+  "actual_source_control_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-relight-bound-control-r1\\summary.json",
+    "bytes": 3092,
+    "sha256": "365dc9d364b9f067d24a88c4e3d370dfaae5a06e081c7e4d6fa318c2aa83e4cc"
+  },
+  "source_sha256": "1ac056c8e87054583b4e4db063b6af7eb34d1cf0693d970ca3b38604c37b3bd4",
+  "configured_work_limit": 8,
+  "configured_profile_columns_upper": 137,
+  "lowered_work_limit": 0,
+  "actual_preexisting_reserved_slots": 1,
+  "lowered_profile_columns_upper": 130,
+  "source_value_bytes": 128,
+  "new_owner_fields": 0,
+  "new_per_record_fields": 0,
+  "source_reads_per_stable_state": 8,
+  "source_query_allocations": 0,
+  "actual_generic_zero_completed_mode_rejected": true,
+  "actual_zero_World_setter_uses_positive_automatic_capacity": true,
+  "actual_source_omission_expected_FAIL": true,
+  "exact_source_restoration_PASS": true,
+  "frozen_affected_Release_routes": 5,
+  "fresh_world_ID_cases": 5,
+  "fresh_player_light_samples": 8192,
+  "fresh_handoff_refusal_prefixes": 92,
+  "fresh_original_M01_groups": 7,
+  "fresh_original_M03_groups": 6,
+  "final_canonical_Release_current": true,
+  "negative_reader_controls": 8,
+  "verified_references": 89,
+  "production_change": "New borrowed numeric source type and two readonly WorldStreaming methods only. Exact source projection preserves every existing production statement,all fields and all runtime retirement/admission behavior. World ID and retry fixes unchanged from accepted prior receipts. Strict same-call currentness may conservatively expire on worker credit release.",
+  "numeric_scope": "Coarse guarded column keys only. Not all async relight outstanding requests,retry/output bytes,inactive index storage,whole N14,A07 or global N.137 is the tested configured8 profile;formula reads actual work cap/reserved predecessor,not a universal fixed137.",
+  "relight_numeric_component_complete": true,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "native_runs": 0,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain producer source and complete five-source binding. Interest,Generation,IO and now Relight numeric contributions accepted(4/5),not whole K02. New actual world-owned relight source bounds coarse protected column keys by checked max(actual shared work cap,actual preexisting reserved credits)+128 positive completed envelope+one returned result:configured8 gives137;cap lowered0 with1 live retained credit gives130. Live builder completed capacity0 is generic unbounded mode and rejects qualification without deleting accepted results;real World setter0 resolves positive automatic capacity;absent builder retains future positive constructor envelope,not zero. Real queued/completed/returned/overflow/cancel,currentness/expiry/passive0-allocation cases PASS;actual factory omission of retained credits produced expected FAIL and exact source restoration PASS. Current5 ID boundary cases,8192 player light samples,92 handoff refusal prefixes,M01/M03 and final canonical Release PASS. Next BEFORE CODE register finite terrain predecessor+admitted-ingress join from accepted N09/N12/N13,bind actual resident coarse guard and live world/frame/context;do not substitute declarations-so-far,current resident/map count or historical peak for future ingress. Keep unqualified/default profile incomplete until its proper source/admission proof;N15/N16/P3/P4 still required. Then join all5 actual coarse sources with checked arithmetic,currentness,missing/overflow/foreign controls before whole K02 acceptance. K03-K08/M07/M08/full N14 still open;M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. This relight contribution does NOT qualify all retry/sample payload bytes,index backing or A07. Full S0-S6 and exits preserved. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quota or accepted-work deletion. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast."
+}

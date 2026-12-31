@@ -1,0 +1,530 @@
+{
+  "stage": "R5 edit lifecycle, R4 during page replacement",
+  "source": "1c62f0003c34bb9ef5a4547ad472b31a8af05f37",
+  "before": [
+    {
+      "path": "shaders/fshader_greedy.glsl",
+      "sha256": "53c896cefc9090db2d00033901c5d113e6928ce10e3c2f38b12ab84b04bf81d3"
+    },
+    {
+      "path": "src/World/Chunks/ChunkStreamer.cpp",
+      "sha256": "fb7dcf7db92bc193d13137016f1950fd0cf8bfb3922a02c1d0b3761351a94851"
+    },
+    {
+      "path": "src/World/Streaming/WorldStreaming.cpp",
+      "sha256": "8c72e8c60fbeeb74825f42676b42ff194023ec2a57530be1b85d148e07c2d133"
+    },
+    {
+      "path": "src/World/Physics/WorldBlockPhysicsService.cpp",
+      "sha256": "ba322fa376b3bdb6a72867ed78a3bbba0b44abc1cf19927dd6701f9d3646d3a4"
+    },
+    {
+      "path": "src/World/Physics/WorldChunkDirtyService.cpp",
+      "sha256": "451795891534b706b0060ea886440fbcf7394b2c964c06ae75b758fc1ccb10fe"
+    },
+    {
+      "path": "src/World/Core/WorldFluidFacade.cpp",
+      "sha256": "cc06c276a4c80f276dd20d73cf8f8d9009369accd2cf226237382d7ed0595f8b"
+    },
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "e648b4ca71aefa7c16064e4b818b5fe47000a1dc3b45739eed4f7ca8f21d4fb9"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "previous": {
+    "path": "docs/streaming/R4_ENDPOINT_RESULT_2026_12_17.json",
+    "sha256": "cebd484adf031cbc55572a281e4e9f3fe6506677bc8fec15fb35eca627ff9253"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-observe-17",
+  "criteria": {
+    "R4": "Keep ordinary fog, physical medium and opaque cells. Only when the traversed plane is exactly the endpoint of the visible segment, finish at parameter 1. No epsilon, no fog through solids. Observe same 39 inspection views per backend including 13 submerged and real transitions. Count pixels at 32<=x<928, 32<=y<688 excluding central reticle square 619..661 x 339..381 on inspections 13..25. Each vector: sampled pixels, B-R < 6, all channels < 22, R>B. Compare to first run as a diagnostic only, never waive visible artifacts. Reject if angular unfogged faces persist. Verify a positive length inside a solid is still refused.",
+    "R5": "Single-process sequence requires warmup and five menu returns. No substitution by restarting game. Use 5 s quiet menu holds, compare after warmup and all five. Predeclare peak-to-peak of last four menu samples <= max(32 MiB,5% median) process private bytes, <= max(32 MiB,5% median) GPU usage per segment, no persistent positive trend or accumulation of live objects. Ambiguous results remain open. Load same isolated save after each return. One warmup plus five identical 48-block out and back routes. Two seconds in world, five seconds in menu. Keep initial load and normal shutdown. Check counts of resident chunks, light fields, selected GPU buffers and render images.",
+    "trace": "Track actual first edit registrations, column resets, unload ACK and scan. No change to world streaming or persistence behavior. Retain the five cycle requirement.",
+    "R4_moving": "When the physical medium page is still pending and the camera is wet, re-use the desktop surface map only if no intervening dry segment or solid was observed. No fallback on a completed trace, including a dry one. Repeat crossing on CPU and GPU. Check submerged leg following x=-64, inspection 13 and 22, entry and exit. Reject lingering band or new discontinuities."
+  },
+  "queue": [
+    {
+      "name": "tools",
+      "command": [
+        "python",
+        "-B",
+        "tools/test_engine_smoke_run.py"
+      ],
+      "timeout_seconds": 180,
+      "cwd": "."
+    },
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "cycles",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-observe-17\\cycles",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "1000",
+        "--idle-seconds",
+        "1",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "1230",
+        "--startup-only",
+        "--menu-cycles"
+      ],
+      "timeout_seconds": 1330,
+      "cwd": "."
+    },
+    {
+      "name": "entry-build",
+      "command": [
+        "cmake",
+        "--build",
+        "build/desktop-msvc",
+        "--config",
+        "Release",
+        "--target",
+        "decor_mesh_integration_test",
+        "miss_first_mesh_class_test",
+        "--parallel",
+        "8"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 700
+    },
+    {
+      "name": "entry-tests",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "build/desktop-msvc",
+        "-C",
+        "Release",
+        "-R",
+        "^(decor_mesh_integration_test|miss_first_mesh_class_test)$",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--timeout",
+        "180"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 440
+    }
+  ],
+  "order": [
+    0,
+    1,
+    3,
+    4,
+    2,
+    "cpu",
+    "gpu"
+  ],
+  "new_file": "src/World/Diagnostics/FlightColumnEdits.h",
+  "baseline": {
+    "gpu": [
+      {
+        "index": 13,
+        "counts": [
+          585927,
+          335,
+          15,
+          189
+        ]
+      },
+      {
+        "index": 14,
+        "counts": [
+          585927,
+          62,
+          2,
+          59
+        ]
+      },
+      {
+        "index": 15,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 16,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 17,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 18,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 19,
+        "counts": [
+          585927,
+          136,
+          0,
+          136
+        ]
+      },
+      {
+        "index": 20,
+        "counts": [
+          585927,
+          273,
+          0,
+          260
+        ]
+      },
+      {
+        "index": 21,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 22,
+        "counts": [
+          585927,
+          140,
+          2,
+          132
+        ]
+      },
+      {
+        "index": 23,
+        "counts": [
+          585927,
+          72,
+          1,
+          72
+        ]
+      },
+      {
+        "index": 24,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 25,
+        "counts": [
+          585927,
+          282,
+          1,
+          268
+        ]
+      }
+    ],
+    "cpu": [
+      {
+        "index": 13,
+        "counts": [
+          585927,
+          15209,
+          8650,
+          2669
+        ]
+      },
+      {
+        "index": 14,
+        "counts": [
+          585927,
+          3645,
+          994,
+          2511
+        ]
+      },
+      {
+        "index": 15,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 16,
+        "counts": [
+          585927,
+          7090,
+          6597,
+          1127
+        ]
+      },
+      {
+        "index": 17,
+        "counts": [
+          585927,
+          2298,
+          2054,
+          766
+        ]
+      },
+      {
+        "index": 18,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 19,
+        "counts": [
+          585927,
+          33162,
+          15875,
+          12497
+        ]
+      },
+      {
+        "index": 20,
+        "counts": [
+          585927,
+          11040,
+          1261,
+          9569
+        ]
+      },
+      {
+        "index": 21,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 22,
+        "counts": [
+          585927,
+          53253,
+          9814,
+          32280
+        ]
+      },
+      {
+        "index": 23,
+        "counts": [
+          585927,
+          33948,
+          2375,
+          25119
+        ]
+      },
+      {
+        "index": 24,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 25,
+        "counts": [
+          585927,
+          32117,
+          16024,
+          11693
+        ]
+      }
+    ]
+  },
+  "gpu": [
+    "python",
+    "-B",
+    "tools/flight_sim_run.py",
+    "--world",
+    "$fixture",
+    "--require-existing-world",
+    "--fly-stop",
+    "--strict-no-relocation",
+    "--diagnostic-route",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-observe-17\\gpu\\bot-route.json",
+    "--level-forward",
+    "--min-alt-above-sea",
+    "0",
+    "--idle-sec",
+    "3",
+    "--fly-phase-sec",
+    "300",
+    "--stop-phase-sec",
+    "2",
+    "--no-hold-forward",
+    "--normal-shutdown",
+    "--no-metrics",
+    "--process-timeout",
+    "510",
+    "--artifact-root",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-observe-17\\gpu",
+    "--report",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-observe-17\\gpu\\legacy-gates.json"
+  ],
+  "cpu": [
+    "python",
+    "-B",
+    "tools/flight_sim_run.py",
+    "--world",
+    "$fixture",
+    "--require-existing-world",
+    "--fly-stop",
+    "--strict-no-relocation",
+    "--diagnostic-route",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-observe-17\\cpu\\bot-route.json",
+    "--level-forward",
+    "--min-alt-above-sea",
+    "0",
+    "--idle-sec",
+    "3",
+    "--fly-phase-sec",
+    "300",
+    "--stop-phase-sec",
+    "2",
+    "--no-hold-forward",
+    "--normal-shutdown",
+    "--no-metrics",
+    "--process-timeout",
+    "510",
+    "--artifact-root",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-observe-17\\cpu",
+    "--report",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-observe-17\\cpu\\legacy-gates.json"
+  ],
+  "env": {
+    "CUBA_FLIGHT_PERIODIC_RECEIPTS": "1",
+    "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "0.3",
+    "CUBA_FLIGHT_CAPTURE_DELAY_SEC": "0"
+  },
+  "route": {
+    "schema": "diagnostic-flight-route.v1",
+    "relative": false,
+    "movement_mode": "fly",
+    "record_replay": false,
+    "waypoints": [
+      {
+        "position": [
+          21.5,
+          74,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -30,
+          69,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -15,
+            63,
+            51
+          ]
+        ]
+      },
+      {
+        "position": [
+          -52,
+          69,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -52,
+          61,
+          51.2
+        ],
+        "inspect": false
+      },
+      {
+        "position": [
+          -76,
+          60,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -66,
+            52,
+            51
+          ]
+        ]
+      },
+      {
+        "position": [
+          -76,
+          69,
+          51.2
+        ],
+        "inspect": true,
+        "inspection_targets": [
+          [
+            -64,
+            63,
+            51
+          ]
+        ]
+      }
+    ]
+  },
+  "R5": {
+    "path": "docs/streaming/R5_ENTRY_RESULT_2026_12_17.json",
+    "sha256": "486166847d97be9cc108f336ae79bc8378efd9e1ff6daf46c3ae7c555ae614de"
+  }
+}

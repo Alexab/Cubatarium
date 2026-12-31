@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Streaming/FrameStreamingBudget.h"
 
 #include <cstdlib>
@@ -6,16 +7,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -236,9 +228,9 @@ int main()
            "FZ2.1-B4b: VB>50 PL>20 idle bg floor≥3");
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " failures\n";
+    std::cerr << Expect.failures << " failures\n";
     return EXIT_FAILURE;
   }
   std::cout << "frame_streaming_budget_test: OK\n";

@@ -1,0 +1,100 @@
+{
+  "head": "7ce38aea95864cebb15a339dbcf1ade4e36a7132",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-repairs-r1\\postcommit-witness.json",
+    "sha256": "f4eff9ba88fc6e855d8de3793218ecc672fe0024590337121f55429c9a387174",
+    "bytes": 654
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-rebuild-r2",
+  "scope": "J25.IIb whole RebuildDirtyChunksWithStats entry storage and walk envelope for supported live callback/packet domain. Streaming and cross-operation composition remain open.",
+  "cases": [
+    "Pre-call retained queues, Dirty history/pins, residents, workers, sync, retry, GPU and callback growth. Reject stale, negative and overflow. Actual rebuild on real retained CPU and GPU profiles, skip and regular async plus forced sync. Check 12 cells, every observed pass and resident visits.",
+    "Denied synchronous insertion and retry, FIFO peer rotation, zero and positive budgets. Ten held transfers vs eight ticket callbacks in focus with zero ordinary admission. Saturate radius+1 at INT_MAX.",
+    "Repeat 16 previous routes, serial GL and Release.",
+    "R1 passed but first and remesh walks had empty inputs. Add 110 signed resident sections across both lanes, focus and ray priority, run actual async scheduler with positive schedule and visible sync off. Require nonempty prune and asynchronous schedule inputs and observe limits."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1,
+    "recgpu": 0,
+    "reccpu": 1,
+    "repairs": 1,
+    "buildgpu": 0,
+    "buildcpu": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu",
+    "deferred",
+    "recgpu",
+    "reccpu",
+    "repairs",
+    "buildgpu",
+    "buildcpu"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-deferred <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-repairs <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 37 <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_rebuild.py",
+  "previous": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_REBUILD_2026_12_12.json",
+      "sha256": "a809458f7d16dc221c72cb26a7d67a8fd22db837845056c47651ad04b364d7d3",
+      "bytes": 3272
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-rebuild-r1\\verification.json",
+      "sha256": "88d49de6949c65571c78773dcb0c38108ca8120358da85c2d2d3be3e07d125cf",
+      "bytes": 47341
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-rebuild-r1\\buildgpu.json",
+      "sha256": "704308e3c4593711599fb07c8e254e5c1e9b7fcf10505a415cef25653c141acb",
+      "bytes": 4082
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-rebuild-r1\\buildcpu.json",
+      "sha256": "270a51dcf71c3ce838768ce2846229066436ec6aca383b82e12152c34da29db7",
+      "bytes": 4077
+    }
+  ]
+}

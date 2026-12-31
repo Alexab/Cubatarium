@@ -51,6 +51,10 @@ bool PickApproachDirection(IUWorldPerception &perception,
                            const glm::vec3 &bounds_size, CreatureId skip_id,
                            glm::vec3 &out_direction);
 
+/// Past an obstacle: well to one side of `blocked_dir`, or to the other, far
+/// enough round to clear a corner. Random, so a second try differs.
+glm::vec3 SidestepDirection(const glm::vec3 &blocked_dir);
+
 /// Local wall feelers (±30/60°) along desiredDir; returns bent free dir.
 glm::vec3 ApplyWallFeelers(IUWorldPerception &perception,
                            CreatureHabitat habitat,

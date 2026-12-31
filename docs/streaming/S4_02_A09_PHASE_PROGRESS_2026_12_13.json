@@ -1,0 +1,592 @@
+{
+  "status": "PASS_W82_W83_NORMAL_SCOPED_W72_W81_INCOMPLETE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PHASE_2026_12_13.json",
+    "sha256": "7990b40658ada8c1562822894214271c05a78b622ad7e64a0bc2507084ee294c",
+    "bytes": 1576
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_phase.py",
+    "sha256": "e65a4cd9ea034441f6744268eb5ed3ba5e46c3783a46cfb75541bc2cba98bb0e",
+    "bytes": 6629
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\join.json",
+    "sha256": "cfa77c022c7e1be65b462b1bab5301f94991a6d3aa48210660ae762243ba9d0e",
+    "bytes": 20221
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\build.log",
+      "sha256": "771ec552b00fd2439ed03a41890c88bc10d91b0982ba6694cff38ac64e9760c3",
+      "bytes": 16063
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\release-provenance.json",
+      "sha256": "02059dacaed46dfb227d21f33691453d9aab5fb04fabadeddac02906c6f1d456",
+      "bytes": 363128
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\full.outcome.json",
+      "sha256": "c8234fc370cad7a94bf709c79c5d88514e62279460ed2c9802f4809cd5705c81",
+      "bytes": 553
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\flat.outcome.json",
+      "sha256": "474aabc16309e3a8dc5db3d95e05bf91a15d416ba5ff54bc9f23139b03150ef2",
+      "bytes": 579
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\full.log",
+      "sha256": "0fc09d5e6d07339fcd8d10bbd95d3f21ea8ef2df96320d1173b9f983a2d19108",
+      "bytes": 3806
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\flat.log",
+      "sha256": "f0dd03bb363cec2a17251477724073426dd3068ad25ced60e99898d7e08b3523",
+      "bytes": 3275
+    }
+  ],
+  "result": {
+    "profiles": {
+      "full": {
+        "legacy_failures": {
+          "gates": [
+            "dirty_med_le_400",
+            "stream_pressure_red_rate_le_0_30",
+            "wall_ms_med_le_25",
+            "chunks_traveled_ge_3",
+            "cruise_schedule_ok_med_ge_2",
+            "mesh_schedule_retry_after_capture_gt_0",
+            "witness_latch_diet_share_ge_0_70",
+            "policy_headers_have_budget",
+            "wall_ms_fly_le_33",
+            "wall_ms_fly_le_16_6",
+            "scene_ms_le_5",
+            "stream_phase_ms_le_5"
+          ],
+          "gates_stop": []
+        },
+        "flight_exit": 1,
+        "aggregate": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "observation": "PASS",
+          "route": "UNTESTED",
+          "inspection": "UNTESTED",
+          "visual": "UNTESTED",
+          "fixture_opaque_depth": "UNTESTED",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "terrain_save_failure": "PASS",
+          "save_error_ui": "PASS",
+          "normal_shutdown": "PASS",
+          "generation_shutdown": "PASS"
+        },
+        "phases": {
+          "before_window_initialization": {
+            "pid": 19452,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          },
+          "after_window_initialization": {
+            "pid": 19452,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          },
+          "before_owner_release": {
+            "pid": 19452,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          },
+          "after_owner_release": {
+            "pid": 19452,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          },
+          "after_context_destroy": {
+            "pid": 19452,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          }
+        },
+        "change": {
+          "cycles": [
+            {
+              "cycle": 0,
+              "held_at_least_ms": 200,
+              "old_pair_retired": true,
+              "parked_polls": 14,
+              "save_failed": false,
+              "successor_committed": true
+            },
+            {
+              "cycle": 1,
+              "held_at_least_ms": 200,
+              "old_pair_retired": true,
+              "parked_polls": 14,
+              "save_failed": false,
+              "successor_committed": true
+            },
+            {
+              "cycle": 2,
+              "held_at_least_ms": 200,
+              "old_pair_retired": true,
+              "parked_polls": 14,
+              "save_failed": true,
+              "successor_committed": true
+            }
+          ],
+          "schema": "world-generation-replacement.v1",
+          "status": "PASS"
+        },
+        "scheduler": {
+          "cycles": [
+            {
+              "absent_registry": false,
+              "busy_poll_ms": 0.0318,
+              "busy_retries": 64,
+              "cycle": 0,
+              "old_payloads_retired": true,
+              "pause_resume": false,
+              "successor_callbacks": true,
+              "visible_pairs_upper": 1
+            },
+            {
+              "absent_registry": false,
+              "busy_poll_ms": 0.035,
+              "busy_retries": 64,
+              "cycle": 1,
+              "old_payloads_retired": true,
+              "pause_resume": true,
+              "successor_callbacks": true,
+              "visible_pairs_upper": 1
+            },
+            {
+              "absent_registry": true,
+              "busy_poll_ms": 0.0597,
+              "busy_retries": 64,
+              "cycle": 2,
+              "old_payloads_retired": true,
+              "pause_resume": false,
+              "successor_callbacks": true,
+              "visible_pairs_upper": 1
+            }
+          ],
+          "max_visible_pairs": 1,
+          "normal_destruction_joins": true,
+          "schema": "streaming-scheduler-reinit-native.v1",
+          "scope": "Actual isolated UWorld session-resume path and production tick retry hook with gated generation. No process-exit/all-pools/whole-process/S6 verdict.",
+          "status": "PASS"
+        },
+        "stop": {
+          "direct": {
+            "hold_ms": 400,
+            "no_publication": true,
+            "owners_retired": true,
+            "queued_cancelled": true,
+            "retired_after_release": true,
+            "status": "PASS",
+            "valid_worker_cancellation": true,
+            "waiting_ticks": 0
+          },
+          "runner": {
+            "hold_ms": 250,
+            "no_publication": true,
+            "owners_retired": true,
+            "queued_cancelled": true,
+            "retired_after_release": true,
+            "status": "PASS",
+            "valid_worker_cancellation": true,
+            "waiting_ticks": 17
+          },
+          "schema": "normal-generation-shutdown.v1",
+          "status": "PASS"
+        },
+        "hashes": {
+          "route.json": "687eba1dd4cafb2f23a6fa7f29c90476064835e7cb044ac2fc44c8f7f5b29820",
+          "smoke-verdict.json": "a4a29d6a71a35a4e869da3a71034356e63523b89e3b23b870491e9f6ef524742",
+          "generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+          "desktop-normal-shutdown.json": "b58be1cf176247cf562c27c4d3901c9a84b7b5c5474927d690ebc51b28ef61e1",
+          "terrain-save-probe/report.json": "be70a88e6988ed3ddc6967d21a88c203c3acdad5f17b4242074a560261339ef5"
+        }
+      },
+      "flat": {
+        "legacy_failures": {
+          "gates": [
+            "wall_ms_med_le_25",
+            "chunks_traveled_ge_3",
+            "post_load_ring_not_ready_eq_0",
+            "emerge_spike_frac_le_0_05",
+            "cruise_schedule_ok_med_ge_2",
+            "mesh_schedule_retry_after_capture_gt_0",
+            "witness_latch_diet_share_ge_0_70",
+            "policy_headers_have_budget",
+            "wall_ms_fly_le_33",
+            "wall_ms_fly_le_16_6",
+            "scene_ms_le_5",
+            "stream_phase_ms_le_5"
+          ],
+          "gates_stop": []
+        },
+        "flight_exit": 1,
+        "aggregate": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "observation": "PASS",
+          "route": "UNTESTED",
+          "inspection": "UNTESTED",
+          "visual": "UNTESTED",
+          "fixture_opaque_depth": "UNTESTED",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "terrain_save_failure": "PASS",
+          "save_error_ui": "PASS",
+          "normal_shutdown": "PASS",
+          "generation_shutdown": "PASS"
+        },
+        "phases": {
+          "before_window_initialization": {
+            "pid": 21976,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          },
+          "after_window_initialization": {
+            "pid": 21976,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          },
+          "before_owner_release": {
+            "pid": 21976,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          },
+          "after_owner_release": {
+            "pid": 21976,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          },
+          "after_context_destroy": {
+            "pid": 21976,
+            "images": "PASS",
+            "tls": "UNSUPPORTED",
+            "vector": "PARTIAL",
+            "slots": "UNSUPPORTED",
+            "handles": "PASS",
+            "files": "PASS",
+            "crt": "UNSUPPORTED"
+          }
+        },
+        "change": {
+          "cycles": [
+            {
+              "cycle": 0,
+              "held_at_least_ms": 200,
+              "old_pair_retired": true,
+              "parked_polls": 14,
+              "save_failed": false,
+              "successor_committed": true
+            },
+            {
+              "cycle": 1,
+              "held_at_least_ms": 200,
+              "old_pair_retired": true,
+              "parked_polls": 14,
+              "save_failed": false,
+              "successor_committed": true
+            },
+            {
+              "cycle": 2,
+              "held_at_least_ms": 200,
+              "old_pair_retired": true,
+              "parked_polls": 14,
+              "save_failed": true,
+              "successor_committed": true
+            }
+          ],
+          "schema": "world-generation-replacement.v1",
+          "status": "PASS"
+        },
+        "scheduler": {
+          "cycles": [
+            {
+              "absent_registry": false,
+              "busy_poll_ms": 0.0196,
+              "busy_retries": 64,
+              "cycle": 0,
+              "old_payloads_retired": true,
+              "pause_resume": false,
+              "successor_callbacks": true,
+              "visible_pairs_upper": 1
+            },
+            {
+              "absent_registry": false,
+              "busy_poll_ms": 0.0191,
+              "busy_retries": 64,
+              "cycle": 1,
+              "old_payloads_retired": true,
+              "pause_resume": true,
+              "successor_callbacks": true,
+              "visible_pairs_upper": 1
+            },
+            {
+              "absent_registry": true,
+              "busy_poll_ms": 0.0204,
+              "busy_retries": 64,
+              "cycle": 2,
+              "old_payloads_retired": true,
+              "pause_resume": false,
+              "successor_callbacks": true,
+              "visible_pairs_upper": 1
+            }
+          ],
+          "max_visible_pairs": 1,
+          "normal_destruction_joins": true,
+          "schema": "streaming-scheduler-reinit-native.v1",
+          "scope": "Actual isolated UWorld session-resume path and production tick retry hook with gated generation. No process-exit/all-pools/whole-process/S6 verdict.",
+          "status": "PASS"
+        },
+        "stop": {
+          "direct": {
+            "hold_ms": 400,
+            "no_publication": true,
+            "owners_retired": true,
+            "queued_cancelled": true,
+            "retired_after_release": true,
+            "status": "PASS",
+            "valid_worker_cancellation": true,
+            "waiting_ticks": 0
+          },
+          "runner": {
+            "hold_ms": 250,
+            "no_publication": true,
+            "owners_retired": true,
+            "queued_cancelled": true,
+            "retired_after_release": true,
+            "status": "PASS",
+            "valid_worker_cancellation": true,
+            "waiting_ticks": 17
+          },
+          "schema": "normal-generation-shutdown.v1",
+          "status": "PASS"
+        },
+        "hashes": {
+          "route.json": "bffff780c28aa388a2c5425382f74a152bee09c865ddb5c83fddcbf748a823da",
+          "smoke-verdict.json": "89c360387178e3f0908828e63a07cffc866ca679fbea094cf45e672ef149d649",
+          "generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+          "desktop-normal-shutdown.json": "7697c308b549cb2e92331ec12bc77a2d6a95767c2332cea4b1f30c07eb880289",
+          "terrain-save-probe/report.json": "af9342273f2065776a198b605c04eb411118c7778543dfa5170f568196f03b70"
+        }
+      }
+    },
+    "original_links": [
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/0",
+        "original_text": "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_DRIVER"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/1",
+        "original_text": "Transient item or GUI upload and framebuffer candidates and peak overlap",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_ALLOCATOR"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/2",
+        "original_text": "TLS gaps and complete native, process, performance and memory matrix",
+        "proof_domains": [
+          "P_THREAD",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/3",
+        "original_text": "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_KERNEL",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/0",
+        "original_text": "Static vectors replaced between checkpoints and FLS global callback backing",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_ALLOCATOR",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/1",
+        "original_text": "Resources reachable indirectly from slots, index liveness, allocations outside the default heap and independent ownership attribution",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_ALLOCATOR",
+          "P_GL_RESOURCE"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/2",
+        "original_text": "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_DRIVER"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/3",
+        "original_text": "Transient item or GUI upload and framebuffer candidates and peak overlap",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_ALLOCATOR"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/4",
+        "original_text": "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_KERNEL",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/5",
+        "original_text": "Matched full process, memory, performance and native acceptance matrix",
+        "proof_domains": [
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/6",
+        "original_text": "Application versus platform retention, file and search backing, kernel object allocation sizes, and attribution of retained driver resources below WDDM totals",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_KERNEL",
+          "P_DRIVER",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/7",
+        "original_text": "Individual allocations represented by retained WDDM usage and physical reclamation after process exit",
+        "proof_domains": [
+          "P_DRIVER",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/8",
+        "original_text": "Native resource owners without a linked static-UCRT descriptor, transient search and internal filesystem scratch, extra CRT instances and aggregate process bounds",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/9",
+        "original_text": "Individual providers for generic device objects, transient filesystem scratch, kernel resource byte sizes and the aggregate process bounds",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_KERNEL",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      }
+    ],
+    "fast_exit": "historical scoped retained owners only",
+    "W79": "PASS_FIXTURE_ONLY",
+    "W58": "FAIL",
+    "provider_complete": false
+  },
+  "scope": "W82-83 current isolated normal startup checks and historical fast boundary only. Both game exits 0, legacy flight 1, aggregate UNTESTED 2. First reader rejected unlike exit codes, corrected per engine_smoke_run.py. Standard shutdown checkpoints only, no dedicated W81 investigation. No matched totals. W75/W77 unsupported, W76 partial, file CRT unsupported. Linked thread template not verified on desktop.",
+  "next_action": "S4.02 -> A09/A10. All 13 groups visited. Consolidate bounded engine gaps and provider rows against the 14 obligations, including unsupported 19.52 thread layout W55-W57 and W75-W77, W58 retirement FAIL, W80-W81 CRT provider and visual escapes. No W81 enumeration. Move independent V01/V12 criteria forward without waiting on opaque providers. Preserve motion FAIL 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits.",
+  "A09_complete": false
+}

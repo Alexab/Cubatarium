@@ -1,0 +1,138 @@
+{
+  "status": "PASS_ORIGINAL_M07_RELEASE14_BOUNDARY10_NATIVE_DEPENDENCIES",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M07_RELEASE_2026_12_12.json",
+    "sha256": "6a0ee04793bb7d57814edee1315b47852bc3282e834ebf7ac3a7c4a505cd3b05",
+    "bytes": 4289
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m07_release.py",
+    "sha256": "82aacbdbf27ddb50adc0cae404126d92fa1bfa1a2e6b9e28d61073cc265976c1",
+    "bytes": 7116
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\final-verification.json",
+    "sha256": "11a81713339437cc86ad14c028136c52d264d5ee7aaf605a769acaecb4b0cdec",
+    "bytes": 295537
+  },
+  "source_sha256": "de6b43c389378524940fa53c8b3a329711580c579949a94c8ffe1b2a47a7f96b",
+  "original_release": 14,
+  "boundary": 9,
+  "envelope_refusals": 15,
+  "layout": {
+    "compiler": 1952,
+    "fixed_source": 344,
+    "independent_world_coallocation_size": 20088,
+    "iterator_debug_level": 0,
+    "node": 304,
+    "root_coallocated": [
+      20088,
+      2600,
+      1112,
+      5200,
+      32
+    ],
+    "root_objects": [
+      20072,
+      2584,
+      1096,
+      5184,
+      16
+    ],
+    "root_supported": true,
+    "sentinel": 304,
+    "stl_update": 202609,
+    "stl_version": 145,
+    "world_coallocated_expected": 20088,
+    "world_expected": 20072
+  },
+  "affected_release_reuse_K08": 28,
+  "native_dependency_delta": [
+    "src/Render/Mesh/ChunkMeshCache.h",
+    "src/Test/BoundaryProjectionFixture.h",
+    "src/Test/BoundaryRepairEnvelopeFixture.h",
+    "src/Test/BoundaryRepairLifecycleFixture.h",
+    "src/Test/BoundaryRepairPhysicalIngressFixture.h",
+    "src/Test/BoundaryRepairSurvivingLifecycleFixture.h",
+    "src/Test/BoundarySpatialDomainFixture.h",
+    "src/Test/ColumnFlowSourceContextFixture.h",
+    "src/Test/ColumnMetadataUnionFixture.h",
+    "src/Test/WorldOwnedStorageTest.cpp",
+    "src/World/Streaming/BoundaryOwnerDomain.h",
+    "src/World/Streaming/BoundaryProjection.h",
+    "src/World/Streaming/BoundarySpatialDomain.h",
+    "src/World/Streaming/ChunkEmergeCoordinator.h",
+    "src/World/Streaming/ColumnSweepDomain.h",
+    "src/World/Streaming/WorldStreaming.h"
+  ],
+  "historical_files": [
+    "src/Test/ColumnFlowSourceContextFixture.h",
+    "src/World/Streaming/ChunkEmergeCoordinator.h",
+    "src/Render/Mesh/ChunkMeshCache.h",
+    "src/Test/BoundaryRepairPhysicalIngressFixture.h"
+  ],
+  "native_shared": 69,
+  "native_desktop": {
+    "U34-g05-open-sky-consume-full": {
+      "wrapper": "UNTESTED",
+      "components": [
+        "runtime",
+        "startup",
+        "observation",
+        "build_provenance",
+        "normal_shutdown",
+        "generation_shutdown",
+        "column_record_writers"
+      ],
+      "profile": "full",
+      "probe": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\U34-g05-open-sky-consume-full\\run\\record-writer-probe\\report.json",
+        "sha256": "de0d0df33a977d90f15b0c1ceea38b0077746535a6df79e9bb93b59a723d3f41",
+        "bytes": 16113
+      }
+    },
+    "U35-g05-open-sky-consume-flat": {
+      "wrapper": "UNTESTED",
+      "components": [
+        "runtime",
+        "startup",
+        "observation",
+        "build_provenance",
+        "normal_shutdown",
+        "generation_shutdown",
+        "column_record_writers"
+      ],
+      "profile": "flat",
+      "probe": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\U35-g05-open-sky-consume-flat\\run\\record-writer-probe\\report.json",
+        "sha256": "1a0d88d4c669b8e57dfd3433f5865e13a5e581344575ebbf8e626ade073ea55d",
+        "bytes": 16019
+      }
+    },
+    "coordinator-O37": {
+      "wrapper": "UNTESTED",
+      "components": [
+        "runtime",
+        "startup",
+        "observation",
+        "build_provenance",
+        "normal_shutdown",
+        "generation_shutdown",
+        "column_record_writers"
+      ],
+      "profile": "full",
+      "probe": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\native\\run\\record-writer-probe\\report.json",
+        "sha256": "fc3fe6b39206d6ac4bf8b0b23862a98846802ff64bb68c7b3ee12d2c2e486827",
+        "bytes": 3574
+      }
+    }
+  },
+  "current_native_launches": 0,
+  "scope": "K05 production and native wrappers unchanged beyond friend declarations. New domain headers only included by fixtures. All 69 shared and 3 physical scoped K05 rows retained, startup-only whole smoke UNTESTED. Original 937 and 282 M05 refusal positions retained as historical evidence. No global N, matrix or S6 acceptance.",
+  "launch_note": "Default CPU environment null rejected before process creation. Corrected to unset, preserved logs, all 9 reports equal K06 except physical duration within 10s.",
+  "required_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m07-release-r1\\postcommit-witness.json",
+  "M07_complete": true,
+  "N14_complete": false,
+  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M08. Verify committed M07 witness, independently map M01-M08 including expected omissions and exact restoration, then commit N14 and verify witness before N15. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open."
+}

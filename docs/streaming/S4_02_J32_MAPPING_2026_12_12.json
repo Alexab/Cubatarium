@@ -1,0 +1,157 @@
+{
+  "head": "348a592c0a00c7cf7fe78f0d5353ad7a8e9f489c",
+  "original": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "gate": "Actual empty Dirty default12-cell source exactly equals ordinary retained requests;inline object separate"
+    },
+    {
+      "id": "D02",
+      "gate": "Actual first/remesh membership,age and column index allocations match source and preserve exact coordinates/order"
+    },
+    {
+      "id": "D03",
+      "gate": "All priority/screen-ray/deferred priority cells exposed by actual production transitions;no omitted row"
+    },
+    {
+      "id": "D04",
+      "gate": "Lazy unified queue before/after actual materialization;read-only source never creates it"
+    },
+    {
+      "id": "D05",
+      "gate": "Reserve/large alignment/clear-retained backing/copy/move destination source and logical values"
+    },
+    {
+      "id": "D06",
+      "gate": "Actual ReserveCapacity refusal prefixes preserve logical demand,report actual partial backing,retry and retire0"
+    },
+    {
+      "id": "D07",
+      "gate": "Persistent-refusal source metadata allocate0;genuine omitted actual map row keeps values but refuses complete source;exact restore"
+    },
+    {
+      "id": "D08",
+      "gate": "Checked source sum/model/overflow and actual cache owner bridge;no whole N/capacity proof from current bytes"
+    },
+    {
+      "id": "N09",
+      "gate": "Actual resident/decoded AIR/physical slices and residency threshold source"
+    },
+    {
+      "id": "N10",
+      "gate": "Admitted generation requested/active/ready/returned counts and supported maximum output footprint"
+    },
+    {
+      "id": "N11",
+      "gate": "Cold IO result/plan/retry/save-veto cardinality and resident overlap"
+    },
+    {
+      "id": "N12",
+      "gate": "Startup/cooperative/handoff/retarget/preexisting terrain/write domain"
+    },
+    {
+      "id": "N13",
+      "gate": "Direct edits/prefabs/physics/material transitions including no-streaming handoff"
+    },
+    {
+      "id": "N14",
+      "gate": "Record-only light/marker/flow/boundary owners and all actual retention guards"
+    },
+    {
+      "id": "N15",
+      "gate": "Checked complete numeric union N,producer/source omission/unknown/overflow/stale epoch rejects"
+    },
+    {
+      "id": "N16",
+      "gate": "Actual frame/entry/quiesce/world replacement associations and transient overlap;default supported domain must qualify"
+    },
+    {
+      "id": "R17",
+      "gate": "304*(N+1) current record node/sentinel source;no per-record metadata expansion or double charge"
+    },
+    {
+      "id": "R18",
+      "gate": "At capacity retain actual accepted intent;new refusal remains on authoritative current producer without overflow queue"
+    },
+    {
+      "id": "R19",
+      "gate": "Bounded readmission/coalescing and exact current successor without fresh ingress"
+    },
+    {
+      "id": "R20",
+      "gate": "All live retention owner classes protected;unowned/orphan/history bounded under sustained distinct-key births"
+    },
+    {
+      "id": "R21",
+      "gate": "Complete before/after sweep/transient numerical bound,no sample peak or count-fitting"
+    },
+    {
+      "id": "R22",
+      "gate": "Actual stage/intent/retirement/cooldown stores and pressure backing joined once"
+    },
+    {
+      "id": "R23",
+      "gate": "Remove/clear/world retirement/stale generation and same-coordinate replacement"
+    },
+    {
+      "id": "R24",
+      "gate": "Reuse original Q01 refusal/lifecycle receipts at exact dependencies,close all remaining guards"
+    },
+    {
+      "id": "J25",
+      "gate": "Dirty coordinate cardinality and all12-cell capacity histories bounded by supported source domain"
+    },
+    {
+      "id": "J26",
+      "gate": "Actual deferred ring/set and RAA backing/count/transfer joined;256 is not global Dirty cap"
+    },
+    {
+      "id": "J27",
+      "gate": "Pressure/readmission/coalescing/current publication and exact retirement without lost demand"
+    },
+    {
+      "id": "J28",
+      "gate": "Actual cross-owner and world lifecycle/old-new successor controls;all needed Q02 lifecycle receipts reused"
+    },
+    {
+      "id": "J29",
+      "gate": "Fresh affected Release tests,source/body layout and all original memory/lifecycle criteria retained"
+    },
+    {
+      "id": "J30",
+      "gate": "Canonical exact Windows Release/provenance and original consumers"
+    },
+    {
+      "id": "J31",
+      "gate": "Final actual native signed-slice saturation/current successor and retained accepted lease/eviction/reentry controls;original full S6 matrix remains mandatory"
+    },
+    {
+      "id": "J32",
+      "gate": "Independent full32 mapping,receipt,index,ledger,commit and required committed witness;only then A05 card closes"
+    }
+  ],
+  "files": [
+    "ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+    "ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+    "ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+    "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1",
+  "scope": "Only original A05 LIMIT-C1.Q01/Q02, no global admission or S6 verdict",
+  "command": "python -B docs/streaming/readers/j32_mapping.py",
+  "timeout_seconds": 120,
+  "acceptance": [
+    "Pinned pre-J32 plan and original contract. Exact ordered 4x8 unique IDs. For first31 verify receipt hashes, committed blobs and clean ancestral witnesses, case evidence for P1-P4, including numeric N example and 304*(N+1), backing, pressure, lifecycle, Release and native. Recheck J31 unchanged.",
+    "J32 remains conditional until all four tracked documents, receipt and verifier match clean commit, postcommit-witness.json written. Keep 35/42, advance to 3/25 and A06 only on acceptance."
+  ],
+  "outputs": [
+    "verification.json",
+    "postcommit-witness.json",
+    "S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json"
+  ]
+}

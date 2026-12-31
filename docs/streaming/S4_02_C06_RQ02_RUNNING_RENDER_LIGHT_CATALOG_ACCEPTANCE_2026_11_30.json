@@ -1,0 +1,177 @@
+{
+  "schema": "s4.02.c06.running-render-light-catalog-acceptance.v1",
+  "status": "SCOPED_WINDOWS_RELEASE_CPU_PASS",
+  "package": "S4.02",
+  "package_status": "OPEN",
+  "requirement": "LIMIT-C1.Q03_Q05/E11/C06.RQ02 running mixed old-field plus material catalog roots",
+  "prereg": {
+    "path": "build/desktop-msvc/s4-running-render-light-catalog-r1/prereg-r1.json",
+    "size_bytes": 4210,
+    "sha256": "9360e02a62c1107da58f7fc7f0ef068de6e510d15afc2f23e0e0217e444f2b78"
+  },
+  "actual_first_driver": {
+    "path": "build/desktop-msvc/s4-running-render-light-catalog-r1/driver-r1.json",
+    "size_bytes": 10375,
+    "sha256": "39eca7630fbcc167c117e58498b9e31ed4c3d0b0f843774e15f939796c591cc7"
+  },
+  "actual_first_log": {
+    "path": "build/desktop-msvc/s4-running-render-light-catalog-r1/driver-r1.log",
+    "size_bytes": 51,
+    "sha256": "16d1fc4ff98c7ad59a4b6772d4bedfb17a62789e9da9d1e281ef6f62fabbec2b"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-running-render-light-catalog-r1/verification-r1.json",
+    "size_bytes": 10219,
+    "sha256": "2d418db9bc2531d52c65d304681b38b3bdb5d13b6358312524555ff50178dce4"
+  },
+  "build": {
+    "git_commit": "329292535f8d031be7c7f0ec159ab06aa17bbc22",
+    "log": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/focused-build-r1.log",
+      "size_bytes": 17823,
+      "sha256": "fff09d4cda0c41a0fc5273b3ea4f42d25263125def58b90731f2cf65e539f587"
+    },
+    "archived_exe": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/verified-decor-r2.exe",
+      "size_bytes": 9804288,
+      "sha256": "69ed0c537810103bbcc5079ca414e8484ff58e58d4e534677e8739b72b9349ba"
+    },
+    "configuration": "Release",
+    "no_GL_or_native_for_this_check": true
+  },
+  "source_at_commit": {
+    "repository_path": "src/Test/RunningMeshRenderLightCatalogFixture.h",
+    "git_commit": "4db7a6859a4b0ed31d3cf0ee095d65e5437bc01e",
+    "raw_sha256": "182b2a2194ba350bfc7776476358543f97eff2930a612e8a033126d52c13220e"
+  },
+  "derived_rows": {
+    "field_only": {
+      "catalogs": 1,
+      "storage_wrappers": 0,
+      "catalog_handles": 1,
+      "shared_owners": 1,
+      "known_bytes": 4584,
+      "unordered_extra_bytes": 848,
+      "named_payload_backing_bytes": 5432,
+      "requested_source_upper_bytes": 5730
+    },
+    "material_only": {
+      "catalogs": 1,
+      "storage_wrappers": 0,
+      "catalog_handles": 2,
+      "shared_owners": 1,
+      "known_bytes": 4584,
+      "unordered_extra_bytes": 848,
+      "named_payload_backing_bytes": 5432,
+      "requested_source_upper_bytes": 5730
+    },
+    "active_only": {
+      "catalogs": 1,
+      "storage_wrappers": 1,
+      "catalog_handles": 0,
+      "shared_owners": 2,
+      "known_bytes": 4608,
+      "unordered_extra_bytes": 848,
+      "named_payload_backing_bytes": 5456,
+      "requested_source_upper_bytes": 5818
+    },
+    "union": {
+      "catalogs": 3,
+      "storage_wrappers": 1,
+      "catalog_handles": 4,
+      "shared_owners": 4,
+      "known_bytes": 13776,
+      "unordered_extra_bytes": 2544,
+      "named_payload_backing_bytes": 16320,
+      "requested_source_upper_bytes": 17278
+    },
+    "aliases": {
+      "catalogs": 3,
+      "storage_wrappers": 1,
+      "catalog_handles": 6,
+      "shared_owners": 4,
+      "known_bytes": 13776,
+      "unordered_extra_bytes": 2544,
+      "named_payload_backing_bytes": 16320,
+      "requested_source_upper_bytes": 17278
+    },
+    "omitted_field": {
+      "catalogs": 2,
+      "storage_wrappers": 1,
+      "catalog_handles": 2,
+      "shared_owners": 3,
+      "known_bytes": 9192,
+      "unordered_extra_bytes": 1696,
+      "named_payload_backing_bytes": 10888,
+      "requested_source_upper_bytes": 11548
+    },
+    "final_active": {
+      "catalogs": 1,
+      "storage_wrappers": 1,
+      "catalog_handles": 0,
+      "shared_owners": 2,
+      "known_bytes": 4608,
+      "unordered_extra_bytes": 848,
+      "named_payload_backing_bytes": 5456,
+      "requested_source_upper_bytes": 5818
+    }
+  },
+  "evidence_disposition": {
+    "old_RQ01": "Actual queued Baked capture retained field/catalog A and material B. That case established the two captured roots and queued cancellation.",
+    "old_RQ02": "Actual running pre-credit task counted old material and current storage catalogs with render_light_present=false. Its explicit mixed field/material running edge remained open.",
+    "new_RQ02_scope": "Actual one running forced-stock CPU task holds its prior certified render-light A and captured material B simultaneously with storage Active C. Use the optional typed observer on its owning thread. Neither geometry nor a new field is published by this canceled task.",
+    "source_fields": "Catalog A/B/C identity joined across actual owner addresses, source layout, controlled publication characters y/z/a, two sharing flags and 4 typed prior material+field handles. Computed old field [4,5,4] packed15 with positive incarnation/revision belongs to A before replacement.",
+    "independent_named_accounting": "For each catalog compute 128 object + 344 mapped values + 4112 external string + 848 MSVC unordered links/sentinels/buckets = 5432 bytes. Add the 24-byte definition storage wrapper once. Actual A+B+C=16320, B+C=10888, C=5456; alias visits 4→6 preserve unique owners and all named byte terms. Separately apply previously pinned 39-byte request alignment and 64-byte shared-owner allowances to actual source counts; union requested-source upper 17278.",
+    "timing_and_lifetime": "Observed hold < publish < inspect < cancel < release < idle. Before credit the worker held one task allocation (38680 bytes), one work slot and 38400 reserved snapshot bytes. Cancellation zeroed tracked jobs, retained all admission quantities and both catalogs/volume. Idle exactly matched entry credits/task state, retired both old pointees and the old volume while weak visitors were retained, preserved current C and had one late submission-epoch discard, no result/retry debt.",
+    "first_run": "Root reported terminal PASS on the first targeted Windows Release execution. Exact driver marker and receipt PASS verified here. JSON verification read existing evidence; no additional build, CPU/GL test, desktop/native or source changes.",
+    "executable_scope": "Mutable build-tree executable hash captured after same focused build and checked written before the receipt. This is not a separately archived executable path."
+  },
+  "actual_retirement": {
+    "active_alive": true,
+    "field_after_cancel": true,
+    "field_expired": true,
+    "field_held": true,
+    "late_completed": 0,
+    "late_discard_delta": 1,
+    "late_epoch_discard_delta": 1,
+    "material_after_cancel": true,
+    "material_expired": true,
+    "material_held": true,
+    "retry_debt": 0,
+    "volume_after_cancel": true,
+    "volume_expired": true,
+    "weak_visitor_alive": true
+  },
+  "accepted_scope": "The previously named RQ02 mixed running Baked capture: old certified render-light catalog A, captured material/geometry catalog B, and actual definitions Active C coexist at the forced-stock post-geometry/pre-result-credit callback. Real Compute/Record made the prior Computed field; four typed handles are three physical catalogs. The existing typed visitor counts exactly once. The captured result is cancelled and never published.",
+  "negative_controls": "Six alias visits keep the same physical-owner and requested-byte footprint as four visits. Omitting old-field A reduces the named sum from16320 to10888 and cannot satisfy the complete root manifest. Cancellation retains owners and admitted work until the worker exits, then current C alone5456 remains; no late result/retry resurrection and exact credit neutrality.",
+  "accounting_scope": "Supplied typed roots and actual current Windows/MSVC layouts, node/bucket/string backing and conditional requested-source allowances. Union named16320/requested-source upper17278. This is not allocator-physical reclamation, provider-memory attribution, total thread/world multiplicity or process high-water acceptance. Weak pointee/volume expiry does not free all retained weak coallocation shells.",
+  "prior_acceptances_retained": [
+    {
+      "path": "docs/streaming/S4_02_C06_RQ01_QUEUE_OWNERS_CERTIFICATE_2026_11_26.json",
+      "size_bytes": 25252,
+      "sha256": "6dd23b2f11e6df78632811ecde0d7010124dcbb9bc1268776de605981681931c"
+    },
+    {
+      "path": "docs/streaming/S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 23064,
+      "sha256": "e6510445e9acc672b2aaa66e99e4c759f12789e475707cb2595152a4e94e0d0e"
+    }
+  ],
+  "W81_diagnosis": {
+    "path": "build/desktop-msvc/s4-fast-generation-exit/w81-next-action-diagnosis-r1.json",
+    "size_bytes": 17089,
+    "sha256": "472f0848254c933de868ee30d75d82852a28395df73996239f41760089e927fe"
+  },
+  "still_open": [
+    "W81 provider-owned transient storage and applicable provider-specific attribution/bound.",
+    "Full E11/C06 application composition across other queue/caller/escaped and simultaneous cross-world roots.",
+    "E12 selected and generic allocator/weak coallocation overlaps and whole-runtime composition. Pointee and volume weak expiry are separate from physical allocator reclamation.",
+    "Full original memory/performance/high-water/native/backend matrices and S4.02, S0–S6."
+  ],
+  "package_progress": {
+    "completed": 31,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

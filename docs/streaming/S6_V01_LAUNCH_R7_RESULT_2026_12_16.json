@@ -1,0 +1,1119 @@
+{
+  "status": "PASS_RECEIPTS_ONLY_FAR_RGB_AND_IMAGE_DIFFERENCES_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R7_2026_12_16.json",
+    "sha256": "a6b1f7337b1c68d003a6d74d920f9159f3ab4e0f3b80a32215f02438ced00dc5",
+    "bytes": 4031
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_far_receipt.py",
+      "sha256": "73261491f86448d70fd61c42129074571af0ca8579e11ae107e42b3fcdafbbdd",
+      "bytes": 5307
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "sha256": "f267ff38eb53c7bf8267d5761e1fa708094b86e74d2397575aa21236b888c866",
+      "bytes": 95590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowManager.cpp",
+      "sha256": "c209e7dde4e4e4c238140a8e614f94219af26c8e8a30b5825b0d83d29d4f6626",
+      "bytes": 102329
+    }
+  ],
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r7\\pair.json",
+    "sha256": "a5876a147f84cfc1e64a1c12c3e89b72ef28e6b8f67b76d36f9202000e18a487",
+    "bytes": 25218
+  },
+  "results": {
+    "ON": {
+      "frames": 553,
+      "first": [
+        22.0,
+        -37.099998474121094,
+        51.0
+      ],
+      "last": [
+        22.0,
+        -41.35475158691406,
+        51.0
+      ],
+      "delta_y": -4.254751586914061,
+      "aligned": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "candidates": [
+        {
+          "epoch": 0,
+          "exact": [
+            0
+          ],
+          "packet": {
+            "count": 1,
+            "depth": 0.9876993894577026,
+            "epoch": 0,
+            "gl": [
+              3,
+              3,
+              96,
+              24,
+              35863
+            ],
+            "hits": [
+              [
+                1065146846,
+                0,
+                259846,
+                4,
+                268,
+                0,
+                1,
+                0,
+                1099533224,
+                3257794560,
+                1112275552,
+                3257794560,
+                1,
+                1,
+                1280,
+                720,
+                1,
+                0
+              ]
+            ],
+            "probe": 1,
+            "program": 25,
+            "raster": [
+              false,
+              1029,
+              2305,
+              36430,
+              513
+            ],
+            "shader_light": [
+              0
+            ],
+            "triangles": {
+              "0": {
+                "base": 259844,
+                "batch": 0,
+                "chunk": [
+                  1,
+                  -3,
+                  3
+                ],
+                "count": 12,
+                "ebo": 63,
+                "first": 389808,
+                "indices": [
+                  0,
+                  1,
+                  2
+                ],
+                "light": {
+                  "command": [
+                    12,
+                    389808,
+                    259844
+                  ],
+                  "current": true,
+                  "epoch": 0,
+                  "field": [
+                    7,
+                    1
+                  ],
+                  "handle": [
+                    268,
+                    0,
+                    1,
+                    0
+                  ],
+                  "mdi": true,
+                  "program": 25,
+                  "sample": 0,
+                  "valid": true,
+                  "world": 4
+                },
+                "material": 560,
+                "vbo": 62,
+                "vertices": [
+                  [
+                    15.5,
+                    -43.5,
+                    47.5,
+                    4.0,
+                    1.9687496423721313,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    15.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.656250476837158,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    31.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.65625,
+                    -11.44000244140625,
+                    -0.5800056457519531
+                  ]
+                ]
+              }
+            },
+            "x": 1280,
+            "y": 720
+          }
+        },
+        {
+          "epoch": 1,
+          "exact": [
+            0
+          ],
+          "packet": {
+            "count": 1,
+            "depth": 0.9876993894577026,
+            "epoch": 1,
+            "gl": [
+              3,
+              3,
+              96,
+              24,
+              35863
+            ],
+            "hits": [
+              [
+                1065146846,
+                0,
+                360074,
+                4,
+                268,
+                0,
+                1,
+                0,
+                1099533224,
+                3257794560,
+                1112275552,
+                3257794560,
+                1,
+                1,
+                1280,
+                720,
+                1,
+                0
+              ]
+            ],
+            "probe": 2,
+            "program": 25,
+            "raster": [
+              false,
+              1029,
+              2305,
+              36430,
+              513
+            ],
+            "shader_light": [
+              0
+            ],
+            "triangles": {
+              "0": {
+                "base": 360072,
+                "batch": 0,
+                "chunk": [
+                  1,
+                  -3,
+                  3
+                ],
+                "count": 12,
+                "ebo": 63,
+                "first": 540192,
+                "indices": [
+                  0,
+                  1,
+                  2
+                ],
+                "light": {
+                  "command": [
+                    12,
+                    540192,
+                    360072
+                  ],
+                  "current": true,
+                  "epoch": 1,
+                  "field": [
+                    7,
+                    1
+                  ],
+                  "handle": [
+                    268,
+                    0,
+                    1,
+                    0
+                  ],
+                  "mdi": true,
+                  "program": 25,
+                  "sample": 0,
+                  "valid": true,
+                  "world": 4
+                },
+                "material": 560,
+                "vbo": 62,
+                "vertices": [
+                  [
+                    15.5,
+                    -43.5,
+                    47.5,
+                    4.0,
+                    1.9687496423721313,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    15.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.656250476837158,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    31.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.65625,
+                    -11.44000244140625,
+                    -0.5800056457519531
+                  ]
+                ]
+              }
+            },
+            "x": 1280,
+            "y": 720
+          }
+        },
+        {
+          "epoch": 2,
+          "exact": [
+            0
+          ],
+          "packet": {
+            "count": 1,
+            "depth": 0.9876993894577026,
+            "epoch": 2,
+            "gl": [
+              3,
+              3,
+              96,
+              24,
+              35863
+            ],
+            "hits": [
+              [
+                1065146846,
+                0,
+                259846,
+                4,
+                268,
+                0,
+                1,
+                0,
+                1099533224,
+                3257794560,
+                1112275552,
+                3257794560,
+                1,
+                1,
+                1280,
+                720,
+                1,
+                0
+              ]
+            ],
+            "probe": 3,
+            "program": 25,
+            "raster": [
+              false,
+              1029,
+              2305,
+              36430,
+              513
+            ],
+            "shader_light": [
+              0
+            ],
+            "triangles": {
+              "0": {
+                "base": 259844,
+                "batch": 0,
+                "chunk": [
+                  1,
+                  -3,
+                  3
+                ],
+                "count": 12,
+                "ebo": 63,
+                "first": 389808,
+                "indices": [
+                  0,
+                  1,
+                  2
+                ],
+                "light": {
+                  "command": [
+                    12,
+                    389808,
+                    259844
+                  ],
+                  "current": true,
+                  "epoch": 2,
+                  "field": [
+                    7,
+                    1
+                  ],
+                  "handle": [
+                    268,
+                    0,
+                    1,
+                    0
+                  ],
+                  "mdi": true,
+                  "program": 25,
+                  "sample": 0,
+                  "valid": true,
+                  "world": 4
+                },
+                "material": 560,
+                "vbo": 62,
+                "vertices": [
+                  [
+                    15.5,
+                    -43.5,
+                    47.5,
+                    4.0,
+                    1.9687496423721313,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    15.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.656250476837158,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    31.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.65625,
+                    -11.44000244140625,
+                    -0.5800056457519531
+                  ]
+                ]
+              }
+            },
+            "x": 1280,
+            "y": 720
+          }
+        },
+        {
+          "epoch": 3,
+          "exact": [
+            0
+          ],
+          "packet": {
+            "count": 1,
+            "depth": 0.9876993894577026,
+            "epoch": 3,
+            "gl": [
+              3,
+              3,
+              96,
+              24,
+              35863
+            ],
+            "hits": [
+              [
+                1065146846,
+                0,
+                360074,
+                4,
+                268,
+                0,
+                1,
+                0,
+                1099533224,
+                3257794560,
+                1112275552,
+                3257794560,
+                1,
+                1,
+                1280,
+                720,
+                1,
+                0
+              ]
+            ],
+            "probe": 4,
+            "program": 25,
+            "raster": [
+              false,
+              1029,
+              2305,
+              36430,
+              513
+            ],
+            "shader_light": [
+              0
+            ],
+            "triangles": {
+              "0": {
+                "base": 360072,
+                "batch": 0,
+                "chunk": [
+                  1,
+                  -3,
+                  3
+                ],
+                "count": 12,
+                "ebo": 63,
+                "first": 540192,
+                "indices": [
+                  0,
+                  1,
+                  2
+                ],
+                "light": {
+                  "command": [
+                    12,
+                    540192,
+                    360072
+                  ],
+                  "current": true,
+                  "epoch": 3,
+                  "field": [
+                    7,
+                    1
+                  ],
+                  "handle": [
+                    268,
+                    0,
+                    1,
+                    0
+                  ],
+                  "mdi": true,
+                  "program": 25,
+                  "sample": 0,
+                  "valid": true,
+                  "world": 4
+                },
+                "material": 560,
+                "vbo": 62,
+                "vertices": [
+                  [
+                    15.5,
+                    -43.5,
+                    47.5,
+                    4.0,
+                    1.9687496423721313,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    15.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.656250476837158,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    31.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.65625,
+                    -11.44000244140625,
+                    -0.5800056457519531
+                  ]
+                ]
+              }
+            },
+            "x": 1280,
+            "y": 720
+          }
+        }
+      ],
+      "scale": [
+        1.25,
+        1.25
+      ],
+      "modes": [
+        [
+          "gpu_greedy",
+          "mdi_vertex_pool",
+          "gpu_frustum",
+          "gpu_full",
+          13
+        ]
+      ],
+      "rays": [
+        [
+          false,
+          false,
+          553
+        ],
+        [
+          true,
+          true,
+          4
+        ]
+      ],
+      "images": [
+        {
+          "file": "frame_000.png",
+          "sha256": "387a5740ea86145f2dd4b0f4fec9087e9011d0f8fdd56f523ae2b7467d8deef3",
+          "receipt": true,
+          "receipt_hash": "97d24d5916785da441a71ddc0a0285bd2eb5bafe34b6b019683ad08512252562",
+          "frame": 18524,
+          "epoch": 0,
+          "world": 4,
+          "pose": {
+            "position": [
+              22.0,
+              -37.099998474121094,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": -53.130104064941406
+          },
+          "aligned": true
+        },
+        {
+          "file": "frame_001.png",
+          "sha256": "cc5bc099173e61e9a32ce8f624cbde7554ab30a600e10809515e0c238017e40e",
+          "receipt": true,
+          "receipt_hash": "64a32d096d6a18dec45f6180e336b80887e32207b25e2ff04ee5ae090e46f63a",
+          "frame": 18674,
+          "epoch": 150,
+          "world": 4,
+          "pose": {
+            "position": [
+              22.0,
+              -41.35475158691406,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": -53.130104064941406
+          },
+          "aligned": false
+        },
+        {
+          "file": "frame_002.png",
+          "sha256": "52732bbe55641cf8431beda815e4456bd1f081dfafa49a43063af8e696cb727a",
+          "receipt": true,
+          "receipt_hash": "42e62ff574cea133db2776a475dcae7442305893b8b687e23146aecca09d7ab3",
+          "frame": 18946,
+          "epoch": 422,
+          "world": 4,
+          "pose": {
+            "position": [
+              22.0,
+              -41.35475158691406,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": -53.130104064941406
+          },
+          "aligned": false
+        }
+      ],
+      "components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "qhd_window": "PASS",
+        "normal_shutdown": "PASS",
+        "optics": "UNTESTED"
+      },
+      "status": "UNTESTED",
+      "hashes": {
+        "route.json": "9a8d09c28b681e534bf647b0a7b9ab0fab1759a8ab5cb9d065773b679aab303f",
+        "window.jsonl": "ab7d664b079cd536df1c281c35f78f22b2f2fc7bf0fca3dedecb00c1f061c3c6",
+        "smoke-verdict.json": "771193460d19ba2ba8f300772981d28fcf7857fe51fdd55a321d9f7c592d34b7",
+        "flight_sim_report.json": "b21eb7879e215ce4524ef908abe54e3b5fbcb7d13bce0dcdb08bf7e6c933eea3",
+        "perf_20261216-011308_15032.jsonl": "0e68ef5c59f202c1c9ed97caf75ef4275cadf5e5342d2b00ac486d1ecea90835",
+        "opaque-fragments.jsonl": "e38ddf57ea4dae9a5e446fc630a4353bb29314a347981a79289cf266167cc2c2"
+      },
+      "first_camera": {
+        "aspect_ratio": 1.7777777910232544,
+        "far_plane": 512.0,
+        "fov_deg": 90.0,
+        "front": [
+          -0.5999999642372131,
+          -0.800000011920929,
+          -5.245366452300004e-08
+        ],
+        "near_plane": 0.10000000149011612,
+        "position": [
+          22.0,
+          -37.099998474121094,
+          51.0
+        ],
+        "projection": [
+          0.5625,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.000390648841858,
+          -1.0,
+          0.0,
+          0.0,
+          -0.2000390738248825,
+          0.0
+        ],
+        "view": [
+          5.5950547306338194e-08,
+          -0.7999995350837708,
+          0.6000006198883057,
+          0.0,
+          -4.196297709313512e-08,
+          0.6000006198883057,
+          0.7999995350837708,
+          0.0,
+          -1.0,
+          -6.993822410095163e-08,
+          -0.0,
+          0.0,
+          50.999996185302734,
+          39.86001205444336,
+          16.47996711730957,
+          1.0
+        ],
+        "viewport": [
+          0,
+          0,
+          2560,
+          1440
+        ],
+        "world_up": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "first_rays": [
+        {
+          "probe": 1,
+          "origin": [
+            22,
+            -37.1,
+            51
+          ],
+          "direction": [
+            -0.600556,
+            -0.799583,
+            -0.000694487
+          ],
+          "aligned": true,
+          "scene_rgba": [
+            24,
+            80,
+            176,
+            255
+          ],
+          "opaque_rgba": [
+            24,
+            80,
+            176,
+            255
+          ],
+          "fog": {
+            "renderer_pixel_fog_state_valid": 1,
+            "renderer_pixel_fog_enabled": 0,
+            "renderer_pixel_air_fog_enabled": 1,
+            "renderer_pixel_fog_horizontal": 0,
+            "renderer_pixel_underwater_fog_enabled": 1,
+            "renderer_pixel_underwater_fog_submerged": 1,
+            "renderer_pixel_fog_submerged": 1,
+            "renderer_pixel_fog_sy_valid": 1,
+            "renderer_pixel_fog_sy": -30.5,
+            "renderer_pixel_fog_fragment_below": 1,
+            "renderer_pixel_fog_factor": 1,
+            "renderer_pixel_fog_start": 30.6,
+            "renderer_pixel_fog_end": 36,
+            "renderer_pixel_fog_min_blend": 0,
+            "renderer_pixel_fog_density": 1,
+            "renderer_pixel_fog_env_multiplier": 1,
+            "renderer_pixel_fog_color_r": 0.0941177,
+            "renderer_pixel_fog_color_g": 0.313726,
+            "renderer_pixel_fog_color_b": 0.690196,
+            "renderer_pixel_fog_target_color_r": 0.0941176,
+            "renderer_pixel_fog_target_color_g": 0.313726,
+            "renderer_pixel_fog_target_color_b": 0.690196,
+            "renderer_pixel_underwater_fog_start": 0,
+            "renderer_pixel_underwater_fog_end": 8,
+            "renderer_pixel_underwater_fog_min_blend": 0.18
+          },
+          "material": 560,
+          "vertex_material": 560,
+          "depth": 0.987699
+        }
+      ],
+      "center_rgba": [
+        255,
+        255,
+        0,
+        255
+      ],
+      "scene_delta_rgb": [
+        [
+          -111,
+          -60,
+          8
+        ]
+      ]
+    },
+    "OFF": {
+      "frames": 547,
+      "first": [
+        22.0,
+        -37.099998474121094,
+        51.0
+      ],
+      "last": [
+        22.0,
+        -40.781986236572266,
+        51.0
+      ],
+      "delta_y": -3.681986236572264,
+      "aligned": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "candidates": [],
+      "scale": [
+        1.25,
+        1.25
+      ],
+      "modes": [
+        [
+          "gpu_greedy",
+          "mdi_vertex_pool",
+          "gpu_frustum",
+          "gpu_full",
+          13
+        ]
+      ],
+      "rays": [
+        [
+          false,
+          false,
+          546
+        ],
+        [
+          true,
+          true,
+          5
+        ]
+      ],
+      "images": [
+        {
+          "file": "frame_000.png",
+          "sha256": "09726d148655c3b6ce25ab2d8edb6fdac64a64a63fe4c857aa0b36e057558044",
+          "receipt": true,
+          "receipt_hash": "faf049bf7def02f20608063f3f8bc8c870fdd1b27ead4c6b342e26f27b8ef060",
+          "frame": 18374,
+          "epoch": 0,
+          "world": 4,
+          "pose": {
+            "position": [
+              22.0,
+              -37.099998474121094,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": -53.130104064941406
+          },
+          "aligned": true
+        },
+        {
+          "file": "frame_001.png",
+          "sha256": "9c1c6598751b6d39009aa21ff00724750c07b97e86f5dbce1187325d24f865aa",
+          "receipt": true,
+          "receipt_hash": "b574863dbf2932ffcdcc9635a703b9cd3592caa14222945bec9d0a118db528d2",
+          "frame": 18492,
+          "epoch": 118,
+          "world": 4,
+          "pose": {
+            "position": [
+              22.0,
+              -40.781986236572266,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": -53.130104064941406
+          },
+          "aligned": false
+        },
+        {
+          "file": "frame_002.png",
+          "sha256": "55c43c22e8d487b0099c8ca4963beb67e1fbdd90e63e51573eefb07ba4b6e887",
+          "receipt": true,
+          "receipt_hash": "d391508df0b2480ccbc209839bfce5dd0ed22cdf233eb278236afa6451cb30c3",
+          "frame": 18780,
+          "epoch": 406,
+          "world": 4,
+          "pose": {
+            "position": [
+              22.0,
+              -40.781986236572266,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": -53.130104064941406
+          },
+          "aligned": false
+        }
+      ],
+      "components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "qhd_window": "PASS",
+        "normal_shutdown": "PASS",
+        "optics": "UNTESTED"
+      },
+      "status": "UNTESTED",
+      "hashes": {
+        "route.json": "6739e4845ee997f7ee224b3bddb9e94e231a2ed0113d87e9bc180f89e143eaae",
+        "window.jsonl": "06b7a01c0e893d4f4ce0db48823ac0f4b2ab82f36f5b17563287f18cfafac11a",
+        "smoke-verdict.json": "59f5f44ead07634d0372bfbf5a312a420c3162749299bd99b01ab43e8b17a18d",
+        "flight_sim_report.json": "92a9e84e44e121ba3f6414322fc7efe71881fb57fdf249ff8172a9b641811dc7",
+        "perf_20261216-011516_13364.jsonl": "e2d401974641c171bc45578e172ccd410203e5bce7787842b3c9665dfc42cc9a"
+      },
+      "first_camera": {
+        "aspect_ratio": 1.7777777910232544,
+        "far_plane": 512.0,
+        "fov_deg": 90.0,
+        "front": [
+          -0.5999999642372131,
+          -0.800000011920929,
+          -5.245366452300004e-08
+        ],
+        "near_plane": 0.10000000149011612,
+        "position": [
+          22.0,
+          -37.099998474121094,
+          51.0
+        ],
+        "projection": [
+          0.5625,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.000390648841858,
+          -1.0,
+          0.0,
+          0.0,
+          -0.2000390738248825,
+          0.0
+        ],
+        "view": [
+          5.5950547306338194e-08,
+          -0.7999995350837708,
+          0.6000006198883057,
+          0.0,
+          -4.196297709313512e-08,
+          0.6000006198883057,
+          0.7999995350837708,
+          0.0,
+          -1.0,
+          -6.993822410095163e-08,
+          -0.0,
+          0.0,
+          50.999996185302734,
+          39.86001205444336,
+          16.47996711730957,
+          1.0
+        ],
+        "viewport": [
+          0,
+          0,
+          2560,
+          1440
+        ],
+        "world_up": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "first_rays": [
+        {
+          "probe": 1,
+          "origin": [
+            22,
+            -37.1,
+            51
+          ],
+          "direction": [
+            -0.600556,
+            -0.799583,
+            -0.000694487
+          ],
+          "aligned": true,
+          "scene_rgba": [
+            24,
+            80,
+            176,
+            255
+          ],
+          "opaque_rgba": [
+            24,
+            80,
+            176,
+            255
+          ],
+          "fog": {
+            "renderer_pixel_fog_state_valid": 1,
+            "renderer_pixel_fog_enabled": 0,
+            "renderer_pixel_air_fog_enabled": 1,
+            "renderer_pixel_fog_horizontal": 0,
+            "renderer_pixel_underwater_fog_enabled": 1,
+            "renderer_pixel_underwater_fog_submerged": 1,
+            "renderer_pixel_fog_submerged": 1,
+            "renderer_pixel_fog_sy_valid": 1,
+            "renderer_pixel_fog_sy": -30.5,
+            "renderer_pixel_fog_fragment_below": 1,
+            "renderer_pixel_fog_factor": 1,
+            "renderer_pixel_fog_start": 30.6,
+            "renderer_pixel_fog_end": 36,
+            "renderer_pixel_fog_min_blend": 0,
+            "renderer_pixel_fog_density": 1,
+            "renderer_pixel_fog_env_multiplier": 1,
+            "renderer_pixel_fog_color_r": 0.0941177,
+            "renderer_pixel_fog_color_g": 0.313726,
+            "renderer_pixel_fog_color_b": 0.690196,
+            "renderer_pixel_fog_target_color_r": 0.0941176,
+            "renderer_pixel_fog_target_color_g": 0.313726,
+            "renderer_pixel_fog_target_color_b": 0.690196,
+            "renderer_pixel_underwater_fog_start": 0,
+            "renderer_pixel_underwater_fog_end": 8,
+            "renderer_pixel_underwater_fog_min_blend": 0.18
+          },
+          "material": 560,
+          "vertex_material": 560,
+          "depth": 0.987699
+        }
+      ],
+      "center_rgba": [
+        255,
+        255,
+        0,
+        255
+      ],
+      "scene_delta_rgb": [
+        [
+          -111,
+          -60,
+          8
+        ]
+      ]
+    },
+    "comparison": {
+      "same_camera": true,
+      "bounds_top_left": [
+        2413,
+        40,
+        2549,
+        191
+      ],
+      "max_rgba": [
+        226,
+        171,
+        172,
+        64
+      ],
+      "changed_pixels": 912
+    }
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r7\\release-provenance.json",
+      "sha256": "fbc03b9ac48d6154f019e504561b02f6c92b503cb31d24505584ee78954a8b47",
+      "bytes": 365164
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r7\\build.log",
+      "sha256": "dca0d2509a84733e2d1610957890c3ff29c907584c062ab3aecfc5db5f91d05b",
+      "bytes": 16083
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r7\\test0.log",
+      "sha256": "85e51aca30c1bb68345127327da64cf69ed219a8d419f79cc1b413a89e22a8f4",
+      "bytes": 7296
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r7\\test1.log",
+      "sha256": "33450286cc68b7aac2f68da83e7a9a0abbbef3daab87a75114ba21d40a66ef31",
+      "bytes": 481
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r7\\ON.outcome.json",
+      "sha256": "faf8c43b6ee44a555e8e6ad5c89b50f8d0027e7f80a47980e2444972bd800992",
+      "bytes": 590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r7\\OFF.outcome.json",
+      "sha256": "10e7647cac4ec4a3d6282f0b4e948159653b4452dc689fd15ab3639f76ad2418",
+      "bytes": 592
+    }
+  ],
+  "scope": "Release built, smoke tests and 20 CLI boundary paths passed. First analysis iteration included comparison object as phase, corrected offline and reran. Six PNG receipts verified including rejection of altered pose, ID and bytes. Equal first camera, epoch 0 and central stone ray. Scene RGB 24/80/176 vs fixed 135/140/168, actual fog range 30.6..36 vs 4..12. PNG center yellow. 912 pixels differ in top-right region. No attribution or masking. Both aggregates UNTESTED.",
+  "next_action": "S6.05 V01 launch R8. Trace first-frame atmospheric and water fog parameters from R7 effective config through native renderer to shader vs original authored wet far. Keep RGB delta [-111,-60,8], 912 differing pixels, yellow crosshair, R6/R7 drift and exact original ray. No masking, tolerance changes or observer equivalence. Retain R10 and prior failures, real GLES, natural transition, live OFF, V12 and C_MATRIX approvals and all exits."
+}

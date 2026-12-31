@@ -1,0 +1,115 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-invalid-restore-progress.v1",
+  "status": "PASS_SCOPED_ORIGINAL_THREE_INVALID_RESTORES_C04_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "d4c8bda91e1e9d27907dcc4b3a6f3c643c96bc63",
+  "source_sha256": "7fc60b4ba5e1a0fab3ff758a38602768258030ff38f3f61dba23475ab625a6f4",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_INVALID_RESTORE_CONTRACT_2026_12_05.json",
+    "sha256": "2cd630c027b2fc106b2217ec429d837a2c289c0dfec0539e7f1eae6d735c40b1",
+    "size_bytes": 5907
+  },
+  "verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-invalid-restore-execution-r2/invalid-restore-verification.json",
+    "sha256": "8de59ffc07b9572d1b6fd44ce01599adc0853e972bf8b4f278e00e373b0fc5c9",
+    "size_bytes": 19849
+  },
+  "artifacts": {
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-invalid-restore-execution-r2/source-freeze.json",
+      "sha256": "3201d3c56f18d7dce7d0b64995dbe95830d3f0905b7251b6c103b05a603e2f5e",
+      "size_bytes": 338412
+    },
+    "build-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-invalid-restore-execution-r2/build-r1/outcome.json",
+      "sha256": "9e64a644a9083092006818fe721ffb01546e5c140e0c8265f6607a273b749904",
+      "size_bytes": 1322
+    },
+    "invalid-restore-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-invalid-restore-execution-r2/invalid-restore-outcome.json",
+      "sha256": "50b4e6f2a261c2322f1fdb6dce122cdbc468445502e15bf9e6f55853b21a990b",
+      "size_bytes": 1394
+    },
+    "original-four-bridge-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-invalid-restore-execution-r2/original-four-bridge-outcome.json",
+      "sha256": "95a78d39e14913d13eacae7766184fc6ac5e699b765a2f825aeff367d8083cdc",
+      "size_bytes": 1881
+    }
+  },
+  "preserved_compile_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-invalid-restore-execution-r1/build-r1/outcome.json",
+    "sha256": "4ba1e9a7f7e7185cd89cc2df5a1934e3b91e1b6ef7ec803b76dac46b7669305e",
+    "size_bytes": 1044
+  },
+  "original_invalid_restore_controls_pass": 3,
+  "actual_controls": [
+    {
+      "case": "missing",
+      "restored_rejected_cancelled": [
+        0,
+        0,
+        0
+      ],
+      "real_recovery_ticks": 1,
+      "physical_elapsed_ms": 170.2908,
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-invalid-restore-execution-r2\\missing\\outcome.json",
+        "sha256": "db71056211aa1267d2ca41eea05432ecaff92621cf164f0383308cdfaac7ab51",
+        "bytes": 3985
+      }
+    },
+    {
+      "case": "corrupt",
+      "restored_rejected_cancelled": [
+        0,
+        0,
+        0
+      ],
+      "real_recovery_ticks": 1,
+      "physical_elapsed_ms": 145.1636,
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-invalid-restore-execution-r2\\corrupt\\outcome.json",
+        "sha256": "2f3a504c320b0aed0a8a4c4db34ee7a624cde22655e972fecb52caf819ad877c",
+        "bytes": 4295
+      }
+    },
+    {
+      "case": "foreign",
+      "restored_rejected_cancelled": [
+        2,
+        1,
+        0
+      ],
+      "real_recovery_ticks": 1,
+      "physical_elapsed_ms": 228.2516,
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-invalid-restore-execution-r2\\foreign\\outcome.json",
+        "sha256": "577159e7c3efb464dc4c13807c0c80b1cfd7df21e0f1b05343ef7d96fcea5a7e",
+        "bytes": 4604
+      }
+    }
+  ],
+  "original_positive_cases_pass": 4,
+  "original_request_counts": [
+    40,
+    12,
+    36,
+    10
+  ],
+  "production_and_original_shared_bodies_unchanged": true,
+  "new_notification_prefix_executions": 0,
+  "prior_all98_physically_executed": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/refusal-outcome.json",
+    "sha256": "f27b1d9b355abfd1e1ade2e4dc29e9d344b16a807e21f14f8cece1fe07d3b30c",
+    "size_bytes": 32503
+  },
+  "native_C04_cases_executed": 0,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B03_contract_cases": "4/6",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "next_action": "A05.N14.M04.II.B03.C04:original invalid-restores3 now PASS on d4c8bda91 current Release source,with actual missing/corrupt loader rejection,foreign saved geometry content_mismatch (restore2/reject1),no false Full trust,data/predecessor retained,actual FIFO recovery and current3 publication. Original4 positives pass with unchanged40/12/36/10 ordered requests;production and original shared bodies byte-identical to prior accepted IO-ordering source. Prior all98 notification cutoffs remain pinned;this is not a new98 execution. Next original C04 dependency:actual completed-owner finalization allocation refusal and bounded/fair staging,cancel/duplicate/folder-switch/empty optional queue controls;then canonical native4/strict acceptance-reader controls,current final affected9 routes/all83 C02 cutoffs and independent C04 then C06/fullB03 receipt/index/ledger/commit/witness. Keep C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 and real unknown B04/default source. C_MATRIX,V12 numeric prelaunch,A10 final proof remain unresolved. Sequential root,Release only,no audit restart/agents/W81 OS scans/new tolerances or forecast."
+}

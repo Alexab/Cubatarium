@@ -1,0 +1,203 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.async-flat-preview-progress.v1",
+  "status": "PASS_SCOPED_ASYNC_FLAT_NATIVE_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "a0f8398a59f23dba3bdcb19088c280170b880df2",
+  "source_sha256": "6b5c8f7b5e0c862154caf4328793d582dbc1d8ea5dd15be4d9ffab42242c24c6",
+  "accepted_increment": "Preserve actual Flat capture readiness at async FirstMesh scheduling and accept only exact-current Flat first geometry at CPU install without fabricating Full settlement. All earlier epoch/catalog/input/active-source checks remain;existing demand identity and geometry floor remain required,while an absent demand is bound by the established publication path. Original Full computed-light/dark conditions are unchanged. Real Full uncomputed-to-calculated control and actual stale Flat predecessor rejection/current successor pass. All six original physical enclosure cases pass in untraced canonical Full/CPU-Flat application launches at unchanged220-second process timeout. This qualifies the focused startup dependency and physical cases,not full G03/G04/B03 or final one-head/visual/performance scope.",
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/checkpoint-r1/b03-async-flat-preview-acceptance.json",
+  "metrics": {
+    "required_first_mesh_cases": 6,
+    "async_cases": 4,
+    "original_preview_failures": 2,
+    "original_install_failures": 3,
+    "required_first_mesh_original_cutoffs": 6,
+    "dependency_positive_cases": 3,
+    "dependency_original_cutoffs": 12,
+    "affected_release_routes": 9,
+    "original_drop_cap": 6,
+    "original_dependency_progress_cap": 4,
+    "historical_enclosure_cases": 6,
+    "historical_enclosure_cutoffs": 140,
+    "native_cases": 6,
+    "native_components_per_case": 6,
+    "launcher_controls": 27,
+    "fixed_store_source_bytes": 344,
+    "world_bytes": 19744,
+    "world_coallocated_bytes": 19760,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "new_object_fields": 0,
+    "raw_refs_verified": 1186,
+    "historical_enclosure_head": "d740da8716b816dd5309ee4ebf6269525b147281",
+    "historical_enclosure_not_current_full_qualification": true,
+    "agent_count_launched": 0
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/source-freeze.json",
+    "sha256": "f02d0000bfe4bf10df57357e7113f373d57656f5221fb8e385e231000a3f5816",
+    "size_bytes": 339978
+  },
+  "async_units": {
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r5/source-freeze.json",
+      "sha256": "b7a62c0e41bb035de6bb007a1327f68c447d3fb4cd8c3723b3f63e5e832537dc",
+      "size_bytes": 342008
+    },
+    "positive-membership.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r5/positive-membership.json",
+      "sha256": "f6a54c0e48d74719593d6b6e8f94f6d748c256bca2f89d264546e7ca90da48be",
+      "size_bytes": 336843
+    },
+    "affected-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r5/affected-outcome.json",
+      "sha256": "13e39f80aa7d3d77878ac25372aee75302f8c2ee93c7c524ed4f856fa6c8f8d8",
+      "size_bytes": 336968
+    }
+  },
+  "required_first_mesh_units": {
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-required-execution-r1/source-freeze.json",
+      "sha256": "b9dc3853cce1a0c3af47bf08d8d10dc28d35506854ba7a616820c7824f4acf0b",
+      "size_bytes": 336252
+    },
+    "positive-membership.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-required-execution-r1/positive-membership.json",
+      "sha256": "59d08be9749373014548fddb3b5b951e15dd395232b922977f0060477afe121b",
+      "size_bytes": 337699
+    },
+    "refusal-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-required-execution-r1/refusal-outcome.json",
+      "sha256": "3b44997f7b546a787646a58ff640e578acaeecac62e06b339c10b4743c146b09",
+      "size_bytes": 337881
+    }
+  },
+  "dependency_units": {
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-dependency-execution-r1/source-freeze.json",
+      "sha256": "292e6c9f70a85a9aa7728c2146af10f5bfd9b45c040e8d135d102fcd5a5c424a",
+      "size_bytes": 336253
+    },
+    "positive-membership.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-dependency-execution-r1/positive-membership.json",
+      "sha256": "868d1cbf2e1c5a337fdcdc283075e106039d84a9fe6eb4f0723742bfd4de408f",
+      "size_bytes": 336571
+    },
+    "refusal-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-dependency-execution-r1/refusal-outcome.json",
+      "sha256": "f304209aa5fd80680580193fc7bd49b1a251d422bcc49960d6af7b740a4c0a90",
+      "size_bytes": 339516
+    },
+    "affected-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-dependency-execution-r1/affected-outcome.json",
+      "sha256": "d9cfbe124f79a2602cb77c44ff437d1e4432241587be19ad5ad3da4cede67e46",
+      "size_bytes": 338251
+    }
+  },
+  "historical_enclosure_units": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-enclosure-execution-r3/independent-verification.json",
+    "sha256": "799673db35cf90e7c9d1a77338be41de97e9eae0a713828e4186dee4219108ba",
+    "size_bytes": 182659
+  },
+  "contracts": {
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FLAT_PREVIEW_CONTRACT_2026_12_04.json",
+      "sha256": "bdba8ec2492d12e57ec17d8c981c51994773bb7d194852db61d1c6d2e90caa27",
+      "size_bytes": 5209
+    },
+    "protocol": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FIRST_MESH_PROTOCOL_2026_12_04.json",
+      "sha256": "d25dd39a0473782efab7d31fe119c1eca8670e49ddf9b9e488be6b41ed471e8b",
+      "size_bytes": 2864
+    },
+    "install_map": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FLAT_INSTALL_MAP_2026_12_04.json",
+      "sha256": "9998d0e74eb38a8cecea6392b26944e8418d89743f4fe31643d0ed1cfa148be1",
+      "size_bytes": 3892
+    },
+    "install_source": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FLAT_INSTALL_SOURCE_2026_12_04.json",
+      "sha256": "a34e5ea2a02d084cb20b703115e789f9d33e3da7a2660e5b44a66ade7e7619bb",
+      "size_bytes": 2413
+    }
+  },
+  "original_flat_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-required-first-mesh-native-execution-r1/native-focus-flat-r1/outcome.json",
+    "sha256": "be710199ab6625a9f12f75b7482ad920b7a5bb21b0f5904ef37429254495644c",
+    "size_bytes": 675223
+  },
+  "original_flat_preview_loop": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-required-first-mesh-native-execution-r1/flat-preview-observation.json",
+    "sha256": "1b9809b5ed63bfc63f95a41a6cd453a96a68269767bb1e0e69ef72394539ccc5",
+    "size_bytes": 337723
+  },
+  "incomplete_fixture_attempts": {
+    "r2": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r2/flat-cross/outcome.json",
+      "sha256": "2dc6c7b7dd57eb0004f7d32c1e5bbd6891eb34fa1b40cfc01f76b248ae25a59f",
+      "size_bytes": 337105
+    },
+    "r3": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r3/flat-cross/outcome.json",
+      "sha256": "3f6331e28b42cfc5485d19dd87221c173eb2e24c73c1926466d83b8e06fdf39e",
+      "size_bytes": 337103
+    }
+  },
+  "prior_accepted_partial_progress": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-required-first-mesh-native-execution-r1/checkpoint-r1/b03-required-first-mesh-acceptance.json",
+    "sha256": "627d6b5d0c7abff28a407cab2fee6425a32e345dad64c57e8755ab0bd45024a4",
+    "size_bytes": 3480
+  },
+  "canonical_build": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/canonical-build-r1/outcome.json",
+    "sha256": "f608da2f82c6567cd01cb6d81f4d2ae72b0e112ef9f416e9a03ff7a1dd78c263",
+    "size_bytes": 672314
+  },
+  "native_cases": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/native-outcome.json",
+    "sha256": "0faed31962b8eb57ddde6f5a18392ee7c78374aa727f24705a816f9a1d671779",
+    "size_bytes": 337949
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/independent-verification.json",
+    "sha256": "404b63cb72db5a883e0a2be7a078f393f057bd9e87131360be504a1d1403a0fc",
+    "size_bytes": 339969
+  },
+  "independent_reader_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/independent-reader-r1/outcome.json",
+    "sha256": "aa1173d304896889009e200a0df8b5a46f621f7b8ef776ed29ce3a0255de1d0d",
+    "size_bytes": 672045
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "A05_cases": "13/32",
+  "N14_cases": "3/8",
+  "M04_cases": "2/8",
+  "B03_contract_cases": "1/6",
+  "required_first_mesh_qualified": true,
+  "async_flat_first_publication_qualified": true,
+  "full_real_settlement_control": true,
+  "actual_stale_geometry_rejection": true,
+  "focused_native_enclosure_matrix_pass": true,
+  "diagnostic_trace_enabled": false,
+  "original_native_failures_preserved": true,
+  "G03_complete": false,
+  "G04_complete": false,
+  "C03_complete": false,
+  "C04_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "limitations": [
+    "Historical140 enclosure cutoffs remain proof at their original source,not a replacement for final one-head gates.",
+    "Six untraced startup/runtime/normal-close/generation-close/provenance/focused-writer cases pass;unrequested movement/inspection/full visual/performance remain UNTESTED.",
+    "Actual current GL3.3 does not prove GPU430 or complete CPU/GPU/MDI/GLES parity.",
+    "G03 cold/lifecycle,all G04 branches,G05/G06 and original C01/C03-C06 remain required;accepted G01/G02/C02 unchanged."
+  ],
+  "next_action": "A05.N14.M04.II B03:async Flat scheduling/install defect fixed and verified by4 real cases including Full calculation safety and real stale-geometry rejection;current FirstMesh6/6,dependency3/12,9 Release routes and all six untraced canonical Full/CPU-Flat enclosure cases PASS. Original native failures and incomplete fixture attempts preserved;no repeat startup diagnostics without a new actual regression. Continue original G03 cold/lifecycle dispositions using actual producer/queue/owner map;warm W04 and R05/R06 physical/native proofs do not establish all branches. Then original G04 remaining planner/stall/dark/progress,G05 actual GPU/open-sky/dark/progress,G06 all11 inventory/final-head,and C01/C03-C06. Accepted G01/G02/C02 and prior scoped proofs unchanged;B03 1/6,M04 2/8,N14 3/8,A05 13/32,35/42,23 cards and all B04-B08/N14/N15/N16/P3/P4/A-V/S0-S6 retained."
+}

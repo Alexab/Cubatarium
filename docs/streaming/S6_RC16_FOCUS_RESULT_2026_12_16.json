@@ -1,0 +1,470 @@
+{
+  "status": "PASS_FOCUSED_9",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_2026_12_16.json",
+    "sha256": "65249236cf6214db11eff5d1483592c80ac58b27863620d273453605003b4faa",
+    "bytes": 4547
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "5fe1c5633369798fa6f57680742d3be6eb1a5830a9db58654ff52d658c33ecae",
+      "bytes": 665698
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RequiredFirstMeshFixture.h",
+      "sha256": "340e39a8b82c7a3bccf3bea733ab2785ea192cf7863b16e3c60b3b03b5e3e7f1",
+      "bytes": 7680
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\before-build.log",
+      "sha256": "c96a63d6078971cc4b374626dd650cbbd1fdf018488b2a92342a030c733195b1",
+      "bytes": 19927
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\negative-cpu.log",
+      "sha256": "cdad5de20604ad97239d313df5e7a1b9a27cdadbb3da29b4beeca36c9219645d",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\after-build.log",
+      "sha256": "f63e5deea6ee71d6fd8c8e402313b7e31194562c7c9317790b45672f95e6e2d8",
+      "bytes": 14361
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\focus.log",
+      "sha256": "f9f6aec4aac28270bd51bd004ec51efb0b4980e88d48335c0074435c40823ef5",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\beyond-focus.log",
+      "sha256": "629c71865c656bed2254f4f73e50d89595b1b8cbb5f76b043b9f88693c29932d",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\render.log",
+      "sha256": "779f2b15577dcfbea447ec9e757978d5402a2efcac44ca2dd79ebe6ba45080fd",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\horizontal.log",
+      "sha256": "d4300f5f17cac627d829926bc3a7ef017a14823940ce0bdfd7fb4be662bb0960",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\vertical.log",
+      "sha256": "ccaa3506a4658fdd563beb7c65da6d7375f4026191dd4c8291e4a927d0a8b794",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\cross.log",
+      "sha256": "4e596a930b3f4cfdb9dab73730bc4aac06f6c048abb27c93b02d5c570c81c778",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\outside.log",
+      "sha256": "c472baed867179b0b326dee269dd183d44d19ea373e296e1850c15ce2d58049e",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\batch.log",
+      "sha256": "afef54b6ceb89684508c7df0357109438a4747cfa4d8f525f7d551b3fcf556e1",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-focus\\remesh.log",
+      "sha256": "1ed2ffa9bd443e108e5f41ab8adc84e3cdb945fcbb93411a687e803554910965",
+      "bytes": 268
+    }
+  ],
+  "negative": {
+    "B03_complete": false,
+    "after": {
+      "data_preserved": true,
+      "mesh_revisions_unchanged": true,
+      "outside_owners": 0,
+      "predecessor_preserved": true,
+      "required_owners": 0
+    },
+    "attempts": 0,
+    "bad_alloc_propagated": false,
+    "before": {
+      "data_preserved": true,
+      "mesh_revisions_unchanged": true,
+      "outside_owners": 0,
+      "predecessor_preserved": true,
+      "required_owners": 1
+    },
+    "case": "focus",
+    "dropped": 1,
+    "exception": "required FirstMesh survives eye-shell pruning;original outside/remesh retirement remains",
+    "ordinary_refusals": 0,
+    "prefix": -1,
+    "retry": {
+      "data_preserved": true,
+      "mesh_revisions_unchanged": true,
+      "outside_owners": 0,
+      "predecessor_preserved": true,
+      "required_owners": 0
+    },
+    "schema": "required-first-mesh.v1",
+    "stable_flat_startup_qualified": false,
+    "status": "FAIL"
+  },
+  "checks": [
+    {
+      "B03_complete": false,
+      "actual_current_successors": 1,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "case": "focus",
+      "dropped": 0,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    },
+    {
+      "B03_complete": false,
+      "actual_current_successors": 1,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 0
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 1,
+        "predecessor_preserved": true,
+        "required_owners": 0
+      },
+      "case": "beyond-focus",
+      "dropped": 1,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 0
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    },
+    {
+      "B03_complete": false,
+      "actual_current_successors": 1,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "case": "render",
+      "dropped": 0,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    },
+    {
+      "B03_complete": false,
+      "actual_current_successors": 1,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "case": "horizontal",
+      "dropped": 0,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    },
+    {
+      "B03_complete": false,
+      "actual_current_successors": 1,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "case": "vertical",
+      "dropped": 0,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    },
+    {
+      "B03_complete": false,
+      "actual_current_successors": 1,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "case": "cross",
+      "dropped": 0,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    },
+    {
+      "B03_complete": false,
+      "actual_current_successors": 1,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 0
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 1,
+        "predecessor_preserved": true,
+        "required_owners": 0
+      },
+      "case": "outside",
+      "dropped": 1,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 0
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    },
+    {
+      "B03_complete": false,
+      "actual_current_successors": 16,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 2,
+        "predecessor_preserved": true,
+        "required_owners": 8
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 8,
+        "predecessor_preserved": true,
+        "required_owners": 8
+      },
+      "case": "batch",
+      "dropped": 6,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 8
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    },
+    {
+      "B03_complete": false,
+      "actual_current_successors": 1,
+      "after": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 0
+      },
+      "attempts": 0,
+      "bad_alloc_propagated": false,
+      "before": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 1
+      },
+      "case": "remesh",
+      "dropped": 1,
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "ordinary_refusals": 0,
+      "prefix": -1,
+      "retry": {
+        "data_preserved": true,
+        "mesh_revisions_unchanged": true,
+        "outside_owners": 0,
+        "predecessor_preserved": true,
+        "required_owners": 0
+      },
+      "schema": "required-first-mesh.v1",
+      "stable_flat_startup_qualified": false,
+      "status": "PASS_FOCUSED_REQUIRED_FIRST_MESH_REQUIRES_NATIVE_AND_FULL_B03"
+    }
+  ],
+  "scope": "Scoped CPU Flat maintenance, real OpenGL context. Native pending."
+}

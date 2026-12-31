@@ -1,12 +1,17 @@
 #include "Render/Engine/TextRenderer.h"
 
-#include "App/Platform/GameAssets.h"
-#include "App/Platform/IUPlatformPaths.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/GameAssets.h"
+#include "Core/Platform/IUPlatformPaths.h"
+#include "Core/Platform/Log.h"
+#include "Core/Utf8Util.h"
+#include "Render/Engine/RenderImageStorage.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
+#include "Render/Textures/GlTextureOwner.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
+#include <utility>
 
 namespace cutum
 {
@@ -24,7 +29,9 @@ constexpr GLenum kGlyphUploadFormat = GL_RED;
 bool GlyphTexturesUseAlphaChannel = false;
 #endif
 
-bool UploadGlyphBitmap(int bitmapWidth, int bitmapRows, unsigned char *buffer)
+} // namespace
+
+bool UTextRenderer::UploadGlyphBitmap(int bitmapWidth, int bitmapRows, unsigned char *buffer)
 {
   glTexImage2D(GL_TEXTURE_2D, 0, kGlyphInternalFormat, bitmapWidth, bitmapRows, 0,
                kGlyphUploadFormat, GL_UNSIGNED_BYTE, buffer);
@@ -48,6 +55,8 @@ bool UploadGlyphBitmap(int bitmapWidth, int bitmapRows, unsigned char *buffer)
   return false;
 }
 
+namespace
+{
 void ConfigureGlyphTextureParameters()
 {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -79,7 +88,10 @@ bool UTextRenderer::Initialize(int fontSize)
   std::string fontPath = FindAvailableFont();
   if (fontPath.empty())
   {
-    CubatariumLogError("Text", "No available fonts found");
+    if (TextShader)
+      CubatariumLogInfo("Text", "No replacement font found");
+    else
+      CubatariumLogError("Text", "No available fonts found");
     return false;
   }
 
@@ -89,46 +101,86 @@ bool UTextRenderer::Initialize(int fontSize)
 
 bool UTextRenderer::Initialize(const std::string &fontPath, int fontSize)
 {
+  return InitializeWithUpload(fontPath, fontSize, UploadGlyphBitmap);
+}
+
+bool UTextRenderer::InitializeWithUpload(const std::string &fontPath, int fontSize, GlyphUpload upload)
+{
+  UTextRenderer pending;
+  if (!pending.InitializeResources(fontPath, fontSize, upload))
+  {
+    if (!TextShader)
+      CubatariumLogError("Text", "Failed to initialize font: " + fontPath);
+    return false;
+  }
+
+  std::swap(TextShader, pending.TextShader);
+  std::swap(VAO, pending.VAO);
+  std::swap(VBO, pending.VBO);
+  characters.swap(pending.characters);
+  missingGlyphs.clear();
+  CleanupFreeType();
+  LoadedFontPath = fontPath;
+  FontSize = fontSize;
+  FontAscentPx = pending.FontAscentPx;
+  std::swap(textColorLocation, pending.textColorLocation);
+  std::swap(projectionLocation, pending.projectionLocation);
+  std::swap(textSamplerLocation, pending.textSamplerLocation);
+
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  return true;
+}
+
+bool UTextRenderer::InitializeResources(const std::string &fontPath, int fontSize, GlyphUpload upload)
+{
   if (!InitializeFreeType())
   {
-    CubatariumLogError("Text", "Failed to initialize FreeType");
+    CubatariumLogInfo("Text", "Failed to initialize FreeType");
     return false;
   }
 
   if (!CreateShader())
   {
-    CubatariumLogError("Text", "Failed to create text shader");
+    CubatariumLogInfo("Text", "Failed to create text shader");
     return false;
   }
-
-  // Configure OpenGL for text rendering
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
   // Create VAO and VBO for character rendering
+  GLint priorVao{}, priorBuffer{};
+  glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &priorVao);
+  glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &priorBuffer);
   glGenVertexArrays(1, &VAO);
   glGenBuffers(1, &VBO);
+  if (!VAO || !VBO)
+    return false;
   glBindVertexArray(VAO);
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+  constexpr GLint vertexBytes = sizeof(float) * 6 * 4;
+  glBufferData(GL_ARRAY_BUFFER, vertexBytes, nullptr, GL_DYNAMIC_DRAW);
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
-  glBindVertexArray(0);
+  GLint allocated{};
+  glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &allocated);
+  glBindBuffer(GL_ARRAY_BUFFER, static_cast<GLuint>(priorBuffer));
+  glBindVertexArray(static_cast<GLuint>(priorVao));
+  if (allocated != vertexBytes)
+    return false;
 
   // Load characters using FreeType
-  if (!LoadCharacters(fontPath, fontSize))
+  if (!LoadCharacters(fontPath, fontSize, upload))
   {
-    CubatariumLogError("Text", "Failed to load characters from: " + fontPath);
+    CubatariumLogInfo("Text", "Failed to load characters from: " + fontPath);
     return false;
   }
+  CleanupFreeType();
 
   std::cout << "TextRenderer initialized successfully with font: " << fontPath
             << std::endl;
   return true;
 }
 
-bool UTextRenderer::InitializeFreeType()
+bool UTextRenderer::InitializeFreeType() const
 {
   if (ftInitialized)
   {
@@ -147,7 +199,7 @@ bool UTextRenderer::InitializeFreeType()
   return true;
 }
 
-void UTextRenderer::CleanupFreeType()
+void UTextRenderer::CleanupFreeType() const
 {
   if (face)
   {
@@ -176,6 +228,10 @@ void UTextRenderer::Shutdown()
   }
   if (TextShader)
   {
+    GLint current{};
+    glGetIntegerv(GL_CURRENT_PROGRAM, &current);
+    if (static_cast<GLuint>(current) == TextShader)
+      glUseProgram(0);
     glDeleteProgram(TextShader);
     TextShader = 0;
   }
@@ -189,9 +245,24 @@ void UTextRenderer::Shutdown()
     }
   }
   characters.clear();
+  missingGlyphs.clear();
+  LoadedFontPath.clear();
+  FontSize = 0;
+  FontAscentPx = 0.0f;
 
   // Cleanup FreeType
   CleanupFreeType();
+}
+
+void UTextRenderer::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  out.Add(TerrainGpuBufferRole::TextVertices, VBO);
+}
+
+void UTextRenderer::InspectRenderImages(RenderImageCensus &out) const
+{
+  for (const auto &[code, character] : characters)
+    out.Add(RenderImageRole::TextGlyph, GL_TEXTURE_2D, character.textureID);
 }
 
 bool UTextRenderer::CreateShader()
@@ -213,11 +284,11 @@ precision mediump float;
 in vec2 TexCoords;
 out vec4 color;
 uniform sampler2D text;
-uniform vec3 textColor;
+uniform vec4 textColor;
 void main()
 {
     float alpha = texture(text, TexCoords).r;
-    color = vec4(textColor, alpha);
+    color = vec4(textColor.rgb, textColor.a * alpha);
 }
 )";
 #else
@@ -240,32 +311,43 @@ out vec4 color;
 in vec2 TexCoords;
 
 uniform sampler2D text;
-uniform vec3 textColor;
+uniform vec4 textColor;
 
 void main()
 {    
     float alpha = texture(text, TexCoords).r;
-    color = vec4(textColor, alpha);
+    color = vec4(textColor.rgb, textColor.a * alpha);
 }
 )";
 #endif
 
-  GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+  struct PendingShader
+  {
+    GLuint name;
+    ~PendingShader() { if (name) glDeleteShader(name); }
+  };
+  const PendingShader vertex{glCreateShader(GL_VERTEX_SHADER)};
+  const GLuint vertexShader = vertex.name;
+  if (!vertexShader)
+    return false;
   glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
   glCompileShader(vertexShader);
 
   // Vertex shader compilation check
-  GLint success;
-  GLchar infoLog[512];
+  GLint success{};
+  GLchar infoLog[512]{};
   glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
   if (!success)
   {
     glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-    CubatariumLogError("Text", std::string("Vertex shader: ") + infoLog);
+    CubatariumLogInfo("Text", std::string("Vertex shader: ") + infoLog);
     return false;
   }
 
-  GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+  const PendingShader fragment{glCreateShader(GL_FRAGMENT_SHADER)};
+  const GLuint fragmentShader = fragment.name;
+  if (!fragmentShader)
+    return false;
   glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
   glCompileShader(fragmentShader);
 
@@ -274,11 +356,13 @@ void main()
   if (!success)
   {
     glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-    CubatariumLogError("Text", std::string("Fragment shader: ") + infoLog);
+    CubatariumLogInfo("Text", std::string("Fragment shader: ") + infoLog);
     return false;
   }
 
   TextShader = glCreateProgram();
+  if (!TextShader)
+    return false;
   glAttachShader(TextShader, vertexShader);
   glAttachShader(TextShader, fragmentShader);
   glLinkProgram(TextShader);
@@ -288,22 +372,23 @@ void main()
   if (!success)
   {
     glGetProgramInfoLog(TextShader, 512, NULL, infoLog);
-    CubatariumLogError("Text", std::string("Program link: ") + infoLog);
+    CubatariumLogInfo("Text", std::string("Program link: ") + infoLog);
     return false;
   }
 
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
+  glDetachShader(TextShader, vertexShader);
+  glDetachShader(TextShader, fragmentShader);
 
   // Cache uniform locations
   textColorLocation = glGetUniformLocation(TextShader, "textColor");
   projectionLocation = glGetUniformLocation(TextShader, "projection");
   textSamplerLocation = glGetUniformLocation(TextShader, "text");
 
-  return TextShader != 0;
+  return textColorLocation >= 0 && projectionLocation >= 0 && textSamplerLocation >= 0;
 }
 
-bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize)
+bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize,
+                                   GlyphUpload upload, bool russianOnly)
 {
   if (!ftInitialized)
   {
@@ -319,64 +404,73 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize)
     return false;
   }
 
-  // Set font size
-  FT_Set_Pixel_Sizes(face, 0, fontSize);
+  if (fontSize <= 0 || FT_Set_Pixel_Sizes(face, 0, fontSize))
+    return false;
 
-  // Disable byte alignment
-  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  if (!russianOnly && face->size)
+  {
+    const float ascender = static_cast<float>(face->size->metrics.ascender >> 6);
+    FontAscentPx = ascender > 0.0f ? ascender : static_cast<float>(fontSize);
+  }
+
+  const UGlPixelUnpackScope unpack;
+  struct TextureBinding
+  {
+    GLint previous{};
+    TextureBinding() { glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous); }
+    ~TextureBinding() { glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previous)); }
+  } binding;
 
   int texturedGlyphs = 0;
-  bool loggedGlError = false;
+  GLint maxSide{};
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSide);
+  if (maxSide <= 0)
+    return false;
 
-  // Load first 128 ASCII characters
-  for (unsigned char c = 0; c < 128; c++)
+  const char32_t first = russianOnly ? 0x0401 : 0;
+  const char32_t last = russianOnly ? 0x0451 : 127;
+  for (char32_t c = first; c <= last; ++c)
   {
-    // Load character glyph
+    // Russian uses U+0410..U+044F and the two letters with diaeresis.
+    if (russianOnly && c != 0x0401 && c != 0x0451 && (c < 0x0410 || c > 0x044f))
+      continue;
+    if (russianOnly && FT_Get_Char_Index(face, c) == 0)
+      return false;
     if (FT_Load_Char(face, c, FT_LOAD_RENDER))
     {
-      CubatariumLogError("Text",
-                         std::string("Failed to load glyph: ") +
-                             std::to_string(static_cast<unsigned int>(c)));
+      CubatariumLogInfo("Text", std::string("Failed to load glyph: ") +
+                                   std::to_string(static_cast<unsigned int>(c)));
+      if (russianOnly)
+        return false;
       continue;
     }
 
+    if (face->glyph->bitmap.width > static_cast<unsigned>(maxSide) ||
+        face->glyph->bitmap.rows > static_cast<unsigned>(maxSide))
+      return false;
     const auto bitmapWidth = static_cast<int>(face->glyph->bitmap.width);
     const auto bitmapRows = static_cast<int>(face->glyph->bitmap.rows);
 
-    GLuint texture = 0;
+    auto &character = characters.try_emplace(c).first->second;
+    character = {0, glm::ivec2(bitmapWidth, bitmapRows),
+                 glm::ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
+                 static_cast<GLuint>(face->glyph->advance.x)};
+    if (russianOnly && (!bitmapWidth || !bitmapRows))
+      return false;
     if (bitmapWidth > 0 && bitmapRows > 0)
     {
-      glGenTextures(1, &texture);
-      glBindTexture(GL_TEXTURE_2D, texture);
+      glGenTextures(1, &character.textureID);
+      if (!character.textureID)
+        return false;
+      glBindTexture(GL_TEXTURE_2D, character.textureID);
 
-      if (!UploadGlyphBitmap(bitmapWidth, bitmapRows, face->glyph->bitmap.buffer))
-      {
-        if (!loggedGlError)
-        {
-          CubatariumLogError("Text", "glTexImage2D failed for glyph upload");
-          loggedGlError = true;
-        }
-        glDeleteTextures(1, &texture);
-        texture = 0;
-      }
-      else
-      {
-        ConfigureGlyphTextureParameters();
-        ++texturedGlyphs;
-      }
+      // The pending renderer owns every generated texture until publication.
+      if (!upload(bitmapWidth, bitmapRows, face->glyph->bitmap.buffer))
+        return false;
+      ConfigureGlyphTextureParameters();
+      ++texturedGlyphs;
     }
-
-    Character character = {texture,
-                           glm::ivec2(bitmapWidth, bitmapRows),
-                           glm::ivec2(face->glyph->bitmap_left,
-                                      face->glyph->bitmap_top),
-                           static_cast<GLuint>(face->glyph->advance.x)};
-
-    characters.insert(std::pair<char, Character>(c, character));
   }
-
-  // Restore byte alignment
-  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 
   CubatariumLogInfo("Text",
                     "Loaded " + std::to_string(characters.size()) +
@@ -385,15 +479,148 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize)
 
   if (texturedGlyphs == 0)
   {
-    CubatariumLogError("Text", "No textured glyphs loaded from font");
+    CubatariumLogInfo("Text", "No textured glyphs loaded from font");
     return false;
   }
 
   return true;
 }
 
+bool UTextRenderer::EnsureRussianGlyphs()
+{
+  bool allLoaded = true;
+  for (char32_t c = 0x0401; c <= 0x0451; ++c)
+  {
+    if (c != 0x0401 && c != 0x0451 && (c < 0x0410 || c > 0x044f))
+      continue;
+    if (characters.find(c) == characters.end())
+    {
+      allLoaded = false;
+      break;
+    }
+  }
+  if (allLoaded)
+    return true;
+  if (!TextShader || FontSize <= 0)
+    return false;
+
+  // Keep the active ASCII textures alive until every Russian glyph has
+  // uploaded. A failed candidate owns and retires its partial texture set.
+  const std::string fontPath =
+      !LoadedFontPath.empty() ? LoadedFontPath : FindAvailableFont();
+  UTextRenderer pending;
+  if (!pending.InitializeFreeType() ||
+      !pending.LoadCharacters(fontPath, FontSize, UploadGlyphBitmap, true))
+    return false;
+  characters.merge(pending.characters);
+  return true;
+}
+
+bool UTextRenderer::EnsureGlyphLoaded(char32_t code) const
+{
+  if (code < 0x80u || !TextShader || FontSize <= 0)
+    return false;
+  if (characters.find(code) != characters.end())
+    return true;
+  if (missingGlyphs.find(code) != missingGlyphs.end())
+    return false;
+  if (LoadedFontPath.empty())
+    return false;
+
+  if (!ftInitialized && !InitializeFreeType())
+    return false;
+  if (!face)
+  {
+    if (FT_New_Face(ft, LoadedFontPath.c_str(), 0, &face))
+    {
+      face = nullptr;
+      return false;
+    }
+    if (FT_Set_Pixel_Sizes(face, 0, FontSize))
+    {
+      FT_Done_Face(face);
+      face = nullptr;
+      return false;
+    }
+  }
+
+  if (FT_Get_Char_Index(face, code) == 0)
+  {
+    missingGlyphs.insert(code);
+    return false;
+  }
+  if (FT_Load_Char(face, code, FT_LOAD_RENDER))
+  {
+    missingGlyphs.insert(code);
+    return false;
+  }
+
+  GLint maxSide{};
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSide);
+  const auto bitmapWidth = static_cast<int>(face->glyph->bitmap.width);
+  const auto bitmapRows = static_cast<int>(face->glyph->bitmap.rows);
+  if (maxSide <= 0 || bitmapWidth > maxSide || bitmapRows > maxSide)
+  {
+    missingGlyphs.insert(code);
+    return false;
+  }
+
+  Character ch{0, glm::ivec2(bitmapWidth, bitmapRows),
+               glm::ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
+               static_cast<GLuint>(face->glyph->advance.x)};
+
+  if (bitmapWidth > 0 && bitmapRows > 0)
+  {
+    const UGlPixelUnpackScope unpack;
+    GLint previous{};
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
+
+    glGenTextures(1, &ch.textureID);
+    if (!ch.textureID)
+    {
+      glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previous));
+      return false;
+    }
+    glBindTexture(GL_TEXTURE_2D, ch.textureID);
+    if (!UploadGlyphBitmap(bitmapWidth, bitmapRows, face->glyph->bitmap.buffer))
+    {
+      glDeleteTextures(1, &ch.textureID);
+      glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previous));
+      return false;
+    }
+    ConfigureGlyphTextureParameters();
+    glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previous));
+  }
+
+  characters.emplace(code, ch);
+  return true;
+}
+
+const Character *UTextRenderer::NextGlyph(std::string_view &text) const
+{
+  char32_t code = U'?';
+  Utf8::DecodeNext(text, code);
+  auto it = characters.find(code);
+  if (it == characters.end() && code >= 0x80u)
+  {
+    if (EnsureGlyphLoaded(code))
+    {
+      it = characters.find(code);
+    }
+  }
+  if (it == characters.end())
+    it = characters.find('?');
+  return it == characters.end() ? nullptr : &it->second;
+}
+
 void UTextRenderer::RenderText(const std::string &text, float x, float y,
                                float scale, const glm::vec3 &color)
+{
+  RenderText(text, x, y, scale, glm::vec4(color, 1.0f));
+}
+
+void UTextRenderer::RenderText(const std::string &text, float x, float y,
+                               float scale, const glm::vec4 &color)
 {
   if (!TextShader)
   {
@@ -425,7 +652,7 @@ void UTextRenderer::RenderText(const std::string &text, float x, float y,
   }
 
   glUniform1i(textSamplerLocation, 0);
-  glUniform3f(textColorLocation, color.x, color.y, color.z);
+  glUniform4f(textColorLocation, color.x, color.y, color.z, color.w);
   glBindVertexArray(VAO);
 
   // Orthographic projection for 2D text
@@ -434,17 +661,13 @@ void UTextRenderer::RenderText(const std::string &text, float x, float y,
   glUniformMatrix4fv(projectionLocation, 1, GL_FALSE,
                      glm::value_ptr(projection));
 
-  std::string::const_iterator c;
-  for (c = text.begin(); c != text.end(); c++)
+  std::string_view remaining(text);
+  while (!remaining.empty())
   {
-    // Check if character exists in our map
-    if (characters.find(*c) == characters.end())
-    {
-      std::cerr << "Character not found: " << *c << std::endl;
+    const auto *glyph = NextGlyph(remaining);
+    if (!glyph)
       continue;
-    }
-
-    Character ch = characters[*c];
+    const auto &ch = *glyph;
 
     if (ch.textureID == 0)
     {
@@ -484,9 +707,21 @@ void UTextRenderer::RenderText(const std::string &text, float x, float y,
 void UTextRenderer::RenderTextCentered(const std::string &text, float y,
                                        float scale, const glm::vec3 &color)
 {
+  RenderTextCentered(text, y, scale, glm::vec4(color, 1.0f));
+}
+
+void UTextRenderer::RenderTextCentered(const std::string &text, float y,
+                                       float scale, const glm::vec4 &color)
+{
   glm::vec2 textSize = GetTextSize(text, scale);
   float x = (WindowWidth - textSize.x) / 2.0f;
   RenderText(text, x, y, scale, color);
+}
+
+float UTextRenderer::GetFontAscent(float scale) const
+{
+  return (FontAscentPx > 0.0f ? FontAscentPx : static_cast<float>(FontSize)) *
+         scale;
 }
 
 glm::vec2 UTextRenderer::GetTextSize(const std::string &text, float scale)
@@ -494,15 +729,13 @@ glm::vec2 UTextRenderer::GetTextSize(const std::string &text, float scale)
   float width = 0.0f;
   float height = 0.0f;
 
-  std::string::const_iterator c;
-  for (c = text.begin(); c != text.end(); c++)
+  std::string_view remaining(text);
+  while (!remaining.empty())
   {
-    const auto it = characters.find(*c);
-    if (it == characters.end())
-    {
+    const auto *glyph = NextGlyph(remaining);
+    if (!glyph)
       continue;
-    }
-    const Character &ch = it->second;
+    const auto &ch = *glyph;
     width += (ch.advance >> 6) * scale;
     height = std::max(height, static_cast<float>(ch.size.y) * scale);
   }

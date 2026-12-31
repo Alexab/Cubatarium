@@ -1,0 +1,42 @@
+{
+  "schema":"s4.02.b03.c06.remaining-current-contract.v1",
+  "status":"REGISTERED_BEFORE_CURRENT21_POSITIVES_AND_CONDITIONAL18_REFUSALS",
+  "date":"2026-12-05",
+  "baseline_head":"fdc4e38cbca50f20801f200141b92db6f562b5ec",
+  "source_sha256":"8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "parent_contract":"docs/streaming/S4_02_A05_N14_M04_B03_C06_CURRENT_DEPENDENCIES_CONTRACT_2026_12_05.json",
+  "original_membership":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-current-dependencies-execution-r1/unit-membership.json",
+  "cases":{
+    "async":{"ids":"U48..U51","cases":["flat-cross","flat-greedy","full-cross","flat-stale-cross"],"positive_processes":4,"refusal_positions":0,"schema":"async-first-mesh-light.v1"},
+    "required":{"ids":"U52..U57","cases":["horizontal","vertical","cross","outside","batch","remesh"],"positive_processes":6,"original_counts":[1,1,1,1,1,1],"refusal_positions":6,"schema":"required-first-mesh.v1","measurement":"original count-only schema;do not invent request-size arrays"},
+    "retirement":{"ids":"U58..U60","cases":["current","stale","batch"],"positive_processes":3,"original_counts":[1,10,1],"refusal_positions":12,"schema":"mesh-dependency-retirement.v1","measurement":"original count-only schema;do not invent request-size arrays"},
+    "world":{"ids":"U61..U68","cases":["first","relight","seam","promote"],"profiles":["full","flat"],"positive_processes":8,"refusal_positions":0,"schema":"b03-real-world-scoped-relit-ticket.v1"}
+  },
+  "G02_reuse":"Reuse only actual current-source U01-g02-settled-flat positive:source8eab3e46,original0 allocations/empty ordered array,actual Flat noncreation,retained data/predecessor/same-input retry/current consumer. Pin real raw/outcome/EXE/build/source manifests,prove ancestor lineage and complete source identity to current restored Release code. EXE archives may differ after diagnostic/relink;do not assert byte identity across those builds. No new G02 engine process without a real dependency change;its canonical native case remains OPEN.",
+  "phases":{
+    "P":"Freeze original21 IDs/selectors/schemas and counted original18 positions before execution. Run all21 actual current positives. Require original functional gates and exact original counts for the nine counted cases,with no invented size arrays. Stop before faults if a functional or membership gate changes.",
+    "F":"Only after all21 positives pass and counts remain exact,freeze positive membership and execute all18 actual original required/retirement refusal positions. Each must reach a real denial and preserve original data/predecessor/revision/retained required owners/bounded retry/current successor gates.",
+    "R":"Independent current raw/source/lineage/schema/actual-denial verification and explicit G02 reuse. Compose accepted current G03/G04/G05 receipts at exact same source without rerunning them. All68 affected unit positives and1150 original logical obligations must be accounted for as1143 actual current refusals plus exactly7 previously accepted G03 guarded absence obligations. Do not report1150 current refusal processes or remove original IDs. Receipt,index/ledger/remaining plan,commit and committed witness."
+  },
+  "gates":[
+    "Complete source equals8eab3e46 and ordinary restored Release EXE equals accepted G03/G04/G05 archive. Freeze HEAD/source/EXE/driver/contract and exact original membership. No source mutation,fresh build or repeated accepted group audit.",
+    "Async:actual late target has no prior publication or field settlement;real bounded2048-tick/5000ms worker pump publishes baked draw/data. Flat is current without Full settlement;Full remains provisional until actual field calculation and current successor. Real edit rejects escaped stale geometry before publication.",
+    "Required:real FirstMesh/cross/vertical/batch owners survive original radius pruning,original outside/remesh retirement remains bounded6 per pass;data/predecessor/revisions retained,actual current successors. stable_flat_startup_qualified remains false.",
+    "Retirement:actual repeated notification coalesces,only4 current dependency rows retire per pass,batch21 leaves17 after first pass;stale geometry retains executable work or real successor,identical bounded retry drains debt while preserving data and predecessor.",
+    "World:actual first-world executable ticket at same XZ cannot change second-world admission;8 passive reads allocate0,owner ticket/source retained,foreign/own retirement and owner replacement behave correctly,actual current consumer. No fixture-set owner flag.",
+    "All original schemas/statuses/selectors and real queried GL preserved;positive count-only schemas remain count-only. Source/EXE frozen at every phase/case boundary.",
+    "Only the current affected unit dependency stage can complete. All53 current canonical native cases,final C02/source/inventory/C04/C06/B03 aggregate remain OPEN. Full S0-S6 and every stage/card/package obligation retained."
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "async":"world_owned_storage_test.exe --async-first-mesh-light <original case> <fresh raw.json>",
+    "required":"world_owned_storage_test.exe --required-first-mesh <original case> <-1|all original cutoffs> <fresh raw.json>",
+    "retirement":"world_owned_storage_test.exe --mesh-dependency-retirement <original case> <-1|all original cutoffs> <fresh raw.json>",
+    "world":"world_owned_storage_test.exe --relit-world-isolation <original case> <full|flat> <fresh raw.json>",
+    "driver":"python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-remaining-current-r1/run_current.py <prepare|positives|prefixes>",
+    "execution":"Only existing build/desktop-msvc/Release/world_owned_storage_test.exe;CUBATARIUM_FORCE_CPU=1,trace/audit flags cleared for process scope only. GL/native/build serialized,no agents."
+  },
+  "timeout_seconds":{"each_process":1200,"outer_frame":10,"async_pump_ms":5000,"async_ticks":2048},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-remaining-current-r1: immutable source/EXE/original schema/membership registration,21 positives,18 current cutoffs,G02 exact-source reuse,68-case/current1143/original1150 map,independent receipt and committed witness.",
+  "scope_preserved":"Original full S0-S6,68 affected positive IDs,1150 logical refusal obligations,53 native cases preserved. Native/C04/C06/B03/fullB05 open;35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged. Root sequential,Release only,no OS/disk enumeration."
+}

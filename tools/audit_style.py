@@ -2,6 +2,7 @@
 """Audit coding style violations in src/. Exit 1 if any found."""
 
 import re
+from audit.cpp_lex import mask_cpp
 import sys
 from pathlib import Path
 
@@ -16,6 +17,7 @@ LEGACY_CLASS_FILE_PREFIXES = (
 
 SKIP_INCLUDES = {
     "Version.h",
+    "WindowsCrtFileTableProfile.h",
     "ThirdParty/stb_image.h",
     "stb_image.h",
     "egl_context.h",
@@ -23,7 +25,7 @@ SKIP_INCLUDES = {
     "android_soft_keyboard.h",
 }
 
-CLASS_RE = re.compile(r"^class\s+([A-Z][a-z][A-Za-z0-9]*)", re.M)
+CLASS_RE = re.compile(r"^class\s+([A-Z][a-z][A-Za-z0-9]*)\b[^;{}]*\{", re.M)
 MEMBER_RE = re.compile(r"\b[a-z][a-zA-Z0-9]*_\b")
 BARE_INCLUDE_RE = re.compile(r'#include\s+"([^"/\\]+\.h)"')
 STRUCT_FIELD_RE = re.compile(r"^\s+([a-z][a-zA-Z0-9]*)\s*[\[{;]", re.M)
@@ -39,53 +41,21 @@ MAX_FUNCTION_LINES = 300
 FUNC_SIG_RE = re.compile(r"^([A-Za-z_][\w:<>,&*\s]*?[\w:>])\s*\(")
 FUNC_CTRL_RE = re.compile(r"^\s*(if|for|while|switch|catch|return|else)\b")
 GRANDFATHERED_LONG_FUNCTIONS = {
-    "src/World/Streaming/ChunkEmergeCoordinator.cpp::UChunkEmergeCoordinator::TickMeshEmerge": 6345,
-    "src/World/Streaming/WorldStreaming.cpp::UWorldStreaming::RefreshStreamingPressure": 2673,
-    "src/World/Diagnostics/FramePerfMonitor.cpp::UFramePerfMonitor::Shutdown": 2158,
-    "src/World/Streaming/WorldStreaming.cpp::UWorldStreaming::TickAsyncChunkSystems": 2066,
-    "src/World/Core/WorldCooperativeOps.cpp::UWorldCooperativeSession::Tick": 1625,
-    "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::DrainRelightQueues": 1569,
-    "src/World/Diagnostics/FramePerfMonitor.cpp::WriteJsonl": 1458,
-    "src/App/Platform/AppRunner.cpp::RunFlightSim": 1410,
-    "src/World/Core/World.cpp::UWorld::AdmitUnfinishedVisualDemand": 1291,
-    "src/World/Diagnostics/FramePerfMonitor.cpp::Compute": 1182,
-    "src/World/Core/World.cpp::UWorld::DrainAsyncRelightResults": 1051,
+    "src/App/FlightSim/FlightSimRunner.cpp::RunFlightSim": 1990,
     "src/Render/Mesh/ChunkMeshCache.cpp::UChunkMeshCache::ApplyMeshResult": 1030,
-    "src/Commands/WorldCommands.cpp::RegisterWorldCommands": 996,
-    "src/World/Streaming/ChunkEmergeCoordinator.cpp::UChunkEmergeCoordinator::InstallSoftDeferCallbacks": 951,
-    "src/World/Diagnostics/MeshAuditDiagnostics.cpp::UMeshAuditDiagnostics::Run": 930,
-    "src/World/Core/World.cpp::UWorld::CountUnfinishedVisualNear": 907,
-    "src/Render/Engine/GreedyGpuPublication.cpp::UGreedyGpuBackend::ApplyPublicationDelta": 726,
-    "src/World/Core/WorldViewBinding.cpp::UWorld::TickWorldStreamingPhase": 636,
-    "src/World/Core/World.cpp::UWorld::RecoverUnlitFocusMeshes": 618,
-    "src/World/Streaming/MeshWorkAdmission.h::ComputeMeshWorkAdmission": 607,
-    "src/WorldGen/Features/ObjectFeaturePlacer.cpp::TryPlaceProceduralTree": 538,
-    "src/World/Streaming/WorldStreaming.cpp::UWorldStreaming::InitStreamerCallbacks": 498,
+    "src/Diagnostics/MeshAuditDiagnostics.cpp::UMeshAuditDiagnostics::Run": 873,
+    "src/Render/Engine/GreedyGpuPublication.cpp::UGreedyGpuBackend::ApplyPublicationDelta": 520,
     "src/Render/Mesh/ChunkMeshCache.cpp::UChunkMeshCache::RebuildChunk": 468,
-    "src/World/Core/MarkRelitInstall.cpp::UWorld::ExecuteLitApplyPlan": 456,
-    "src/Render/Engine/GeometryEngine.cpp::UGeometryEngine::DrawCubeGeometry": 451,
-    "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::TickAsyncChunkIo": 447,
-    "src/App/Core.cpp::UCore::LoadConfig": 427,
     "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::FinalizeAsyncTerrainColumnLoad": 421,
-    "src/App/Input/InputRouter.cpp::UInputRouter::RouteKey": 411,
-    "src/World/Core/World.cpp::UWorld::CountVisibleBlackFocusMeshes": 407,
-    "src/World/Core/RuntimeTuning.cpp::URuntimeTuning::LoadStreamingTuneFile": 405,
-    "src/WorldGen/Core/PipelineChunkPopulator.cpp::UPipelineChunkPopulator::Populate": 383,
-    "src/App/Platform/AppRunner.cpp::RunAutoloadLastWorld": 380,
-    "src/World/Core/WorldViewBinding.cpp::UWorld::RunLegacyPhysicsFrame": 372,
-    "src/World/Streaming/WorldStreaming.cpp::UWorldStreaming::InitChunkScheduler": 359,
+    "src/Render/Engine/GeometryEngine.cpp::UGeometryEngine::DrawCubeGeometry": 350,
+    "src/World/Core/RuntimeTuning.cpp::URuntimeTuning::LoadStreamingTuneFile": 401,
+    "src/App/FlightSim/FlightSimSmoke.cpp::RunAutoloadLastWorld": 351,
     "src/World/Diagnostics/EnterLitDiagnostics.cpp::UEnterLitDiagnostics::Sample": 337,
-    "src/Gui/Screens/SettingsScreen.cpp::USettingsScreen::Build": 334,
-    "src/main.cpp::main": 334,
-    "src/App/Platform/WindowManager.cpp::UWindowManager::Run": 330,
-    "src/App/WorldOperationRunner.cpp::UWorldOperationRunner::AdvanceEnterGameGpuWarmup": 322,
-    "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::AdmitDeferredFarRelightColumns": 315,
-    "src/World/Core/World.cpp::UWorld::GetColumnRenderableState": 303,
 }
 
 
 def long_function_violations(fp: Path, text: str) -> list[str]:
-    lines = text.split("\n")
+    lines = mask_cpp(text).split("\n")
     n = len(lines)
     issues: list[str] = []
     i = 0
@@ -147,7 +117,7 @@ def struct_field_violations(text: str) -> list[str]:
         "namespace", "class", "struct", "enum", "return", "using", "template",
         "public", "private", "protected", "virtual", "override", "const",
         "static", "inline", "friend", "typedef", "if", "for", "while",
-        "continue", "break", "return",
+        "continue", "break", "return", "else",
     }
     for sm in STRUCT_BLOCK_RE.finditer(text):
         start = sm.end()
@@ -174,6 +144,7 @@ def audit_file(fp: Path) -> list[str]:
     if fp.name == "stb_image.h" or "ThirdParty" in str(fp):
         return []
     text = fp.read_text(encoding="utf-8", errors="ignore")
+    code = mask_cpp(text)
     rel = fp.relative_to(ROOT.parent)
     rel_posix = rel.as_posix()
     issues: list[str] = []
@@ -184,20 +155,20 @@ def audit_file(fp: Path) -> list[str]:
     )
 
     if not skip_class_prefix:
-        for m in CLASS_RE.finditer(text):
+        for m in CLASS_RE.finditer(code):
             name = m.group(1)
             if name.startswith("I") or name.startswith("U"):
                 continue
             issues.append(f"{rel}: class without U/I prefix: {name}")
 
     if fp.suffix == ".h":
-        for m in MEMBER_RE.finditer(text):
+        for m in MEMBER_RE.finditer(code):
             issues.append(f"{rel}: trailing_ member: {m.group(0)}")
 
-        for field in struct_field_violations(text):
+        for field in struct_field_violations(code):
             issues.append(f"{rel}: struct field not PascalCase: {field}")
 
-    for m in BARE_INCLUDE_RE.finditer(text):
+    for m in BARE_INCLUDE_RE.finditer(mask_cpp(text, strings=False)):
         inc = m.group(1).replace("\\", "/")
         if inc not in SKIP_INCLUDES:
             issues.append(f"{rel}: bare include: {inc}")

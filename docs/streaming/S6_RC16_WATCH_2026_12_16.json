@@ -1,0 +1,44 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_OWNER_RESULT_2026_12_16.json",
+    "sha256": "ecbaa4447c33a0008e9e8f287bd83467f65f060e407973c5a836871f3fbbaab3",
+    "bytes": 35952
+  },
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-watch\\motion",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ]
+  ],
+  "logs": [
+    "motion.log"
+  ],
+  "timeout": [
+    630
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-watch",
+  "criteria": "Retain all prior gates. Require stable Release identity, same route, verified inspections, normal retirement. Partition audited physics ticks into disjoint blocks, fluids, light and visual dispatch. Rank total elapsed and per tick distribution. No simulation or budget change. Retain all nonpass and separate instrumentation from performance approval.",
+  "environment": {
+    "CUBATARIUM_PHYSICS_TIMING": "1",
+    "CUBATARIUM_MESH_OWNER_TRACE": "1",
+    "CUBA_TRACE_CHUNK": "-23,0,0",
+    "CUBA_TRACE_CHUNK_LIGHT_PROOF": "1"
+  },
+  "change": "Reuse unchanged Release binary and native gates. Join (-23,0,0) per-frame queue, capture, residency and installed light evidence to unowned retry, scheduling and draw. Diagnostic only, no timing approval."
+}

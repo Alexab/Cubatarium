@@ -10,6 +10,8 @@ namespace cutum
 enum class SimpleFsmMode : uint8_t
 {
   Flee,
+  /// Flee only from whoever hurt the creature.
+  Panic,
   Melee
 };
 

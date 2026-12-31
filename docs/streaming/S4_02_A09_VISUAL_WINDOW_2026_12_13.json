@@ -1,0 +1,146 @@
+{
+  "command": "python -B docs/streaming/readers/a09_visual_window.py",
+  "timeout_seconds": 60,
+  "artifacts": "build\\desktop-msvc\\a09-visual-window-r1",
+  "phases": [
+    "menu",
+    "in-game",
+    "frame-60",
+    "terminal"
+  ],
+  "inputs": {
+    "PROVIDER_WINDOW": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
+    "RIGS": "c2fc59b003e7ed32247d969eeb315105eb0c61d44cfcbc055b4de44197e49467",
+    "ITEM_FRAME": "17199c9edce75c9f09b5c0097da34ee106ded0eb90c2a0626bb28a322869f160",
+    "LAB_LEDGER": "46d967ca0afceb36046cf23e88c01d7ff23b32408805aabb609a663023d1a390",
+    "RESOURCE_JOIN": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+    "GL_IDENTITY": "cd9cc0501725ddb678b34cde08bf055763cf94348c3327fa2efdb151585527b4",
+    "COLD": "e1d0ed0e6cc8ce152434a09340f8fbaa52db34280b9e1d1a74f0c3038345795d",
+    "VISUAL_JOIN": "7c304e6c570d56c0d4c22c0a705db92b558ffc8be35c040deba255bae9974da5",
+    "RIM": "68aa2f055e8247f641298a619ce747f6160d2def3cfc92c8216ec3976494a498",
+    "ACTOR_PRODUCERS": "b444aeddc80f9263f11869f35ca8e6b81138faa87df2a37bc6da00520958ecaa",
+    "EQUIPMENT_METADATA": "9b3a5d6e280ecdd1af8d3e3c22bab763d8ccb9446ab9afa51214f7e86a428cdd",
+    "ACTOR_RELOAD": "b7086ff92ad1976c808c17fa3b0d01196871e7f8f4e6ec96808e0935ffa0510d",
+    "SKIN_UPLOAD": "ad74b7b566d6c2650e9511bb6375737c57a888cd1eedec50b089d922bc5fe38e",
+    "EFFECTS_COMPUTE": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
+    "GEOMETRY_STREAM": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+    "POOL_BUDGET": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
+    "GLYPH_REPLACE": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+    "GL_OWNER_JOIN": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+    "GL_ROLES": "ed6b0e218ba62f47911015f9a1f6d58cc8b652d0d2d90847cd2950dda841bf26",
+    "DYNAMIC_STORES": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
+    "BATCH_MEMBERSHIP": "221006c00fbf006110e32c69564fcffca18cb1be9f9265f6aff71f2fe5966a33"
+  },
+  "rows": {
+    "W38": {
+      "certificate": "S4_02_E12_W38_SHARED_PREVIEW_CERTIFICATE_2026_11_26.json",
+      "sha256": "b1f3857a0d6780976bbffb72d02f0abc861c558d339716f40e29ac8a5ad3a5d2"
+    },
+    "W39": {
+      "certificate": "S4_02_E12_W39_OBJECT_ICON_CERTIFICATE_2026_11_26.json",
+      "sha256": "6b6070bb2f568c13031a1eeda7c7ae6d9be26e5d88f427fb83ecef453b83a96e"
+    },
+    "W40": {
+      "certificate": "S4_02_E12_W40_ICON_SERVICE_CERTIFICATE_2026_11_26.json",
+      "sha256": "32ba276f8feb2dab172f14f8893797fd65d14ff52c7f086b2bcdce0be287fab3"
+    },
+    "W41": {
+      "certificate": "S4_02_E12_W41_ICON_CODECS_CERTIFICATE_2026_11_26.json",
+      "sha256": "43cab53ccbe1e73631b0f6a3e0fd9729316a99020124a4fc2d295b13081ea8b4"
+    },
+    "W42": {
+      "certificate": "S4_02_E12_W42_CREATURE_ITEM_ICONS_CERTIFICATE_2026_11_26.json",
+      "sha256": "7cd31cb975516c36befb4cb79286cae6127a9e641ecb2c9fac3dcd25cc33af73"
+    },
+    "W43": {
+      "certificate": "S4_02_E12_W43_SHARED_VISUAL_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "7034727948b5f4b27778c4bd217b4aa39841a7efddb80e9a5c779cda403d327f"
+    },
+    "W44": {
+      "certificate": "S4_02_E12_W44_SHARED_TEXTURE_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "aaeded1b9017cd36eb0edf2d0d9fcea4d2c662151f8e6f4375735784f677dcd5"
+    },
+    "W45": {
+      "certificate": "S4_02_E12_W45_RIGID_MODELS_CERTIFICATE_2026_11_26.json",
+      "sha256": "f47e388a7ef1706100d1796b6f188faefac73aecef1fbb372fef70ac5d515aa4"
+    },
+    "W46": {
+      "certificate": "S4_02_E12_W46_RETAINED_VISUALS_CERTIFICATE_2026_11_26.json",
+      "sha256": "02e1300fcda36eb5ca6af8759750044fb54295f881ffc63e5b8f73bb83e1cea3"
+    },
+    "W47": {
+      "certificate": "S4_02_E12_W47_VISUAL_LOADER_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "beb4ae18cdaf3b85d3ecb0a09d43fc6799ffff8722fc601aaeea57ce942b5093"
+    },
+    "W48": {
+      "certificate": "S4_02_E12_W48_MODEL_BUILD_STORAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "00ceb6d9a101947142c1106ea046b4e00f8cd7b35b30ac955dea451285951399"
+    },
+    "W49": {
+      "certificate": "S4_02_E12_W49_VISUAL_FILE_BUFFERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "7d2b43b65375052cc3abf760a64bf36938253516a6074f0b6b8345602d34fc2e"
+    },
+    "W50": {
+      "certificate": "S4_02_E12_W50_ITEM_SCENE_TRAVERSAL_CERTIFICATE_2026_11_26.json",
+      "sha256": "09817d563d168fc5c1bbf8a522b0b7e8dce3bcc845dcbfd937b8f8061f21ab9c"
+    },
+    "W59": {
+      "certificate": "S4_02_E12_W59_TERRAIN_GPU_BUFFERS_CERTIFICATE_2026_11_27.json",
+      "sha256": "d6d34367acce1e9abfc4b7e4947d9edef6a22456e4607e5468a2275627ceb968"
+    },
+    "W60": {
+      "certificate": "S4_02_E12_W60_RENDER_IMAGES_CERTIFICATE_2026_11_27.json",
+      "sha256": "e50f190d5e28fa69e486fd5ef06ce7c87ad008cbabae216f5ef0685c06a52628"
+    },
+    "W61": {
+      "certificate": "S4_02_E12_W61_ASSET_TEXTURES_CERTIFICATE_2026_11_27.json",
+      "sha256": "ac369152d9441f0028a303cc4971304026f1450af4a577f5f34f05fbf97e1a69"
+    },
+    "W62": {
+      "certificate": "S4_02_E12_W62_ATLAS_ROLLBACK_CERTIFICATE_2026_11_27.json",
+      "sha256": "d5338aac37045cf06ecfa44f20410f089150615100d1a39c8d6ed398c35d4914"
+    },
+    "W63": {
+      "certificate": "S4_02_E12_W63_GUI_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "4ba26f58b59ba2cddde39a70f249b115b78b389bdf1fd941a4f097e999c55680"
+    },
+    "W64": {
+      "certificate": "S4_02_E12_W64_PREVIEW_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "3f374ca9618d41570aa161111257648e696390dd123a797d867685188e3575b6"
+    },
+    "W65": {
+      "certificate": "S4_02_E12_W65_PREVIEW_READBACK_CERTIFICATE_2026_11_27.json",
+      "sha256": "f4974719c654cfe7814193a618274c7d44807f17b8c0b1b5afdcf84a47d91717"
+    },
+    "W66": {
+      "certificate": "S4_02_E12_W66_ACTOR_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "6958d7bc6ad306876c509ed5060b3fbe90897729983856ba4c7053500fdf3550"
+    },
+    "W67": {
+      "certificate": "S4_02_E12_W67_GEOMETRY_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "e65506b25f7908949b67e93f1db167c293b8151a773c42a1156eaaff34c2dd6d"
+    },
+    "W68": {
+      "certificate": "S4_02_E12_W68_EFFECTS_WINDOW_CAPTURE_GPU_CERTIFICATE_2026_11_27.json",
+      "sha256": "095380c42c7af65f14eb53893a6e7f57da3d43027461591b1b0a86fb7e33aa85"
+    },
+    "W69": {
+      "certificate": "S4_02_E12_W69_COMPUTE_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "d9fe6d4479c0ddf05dbefe8e29ebcc5bdaf964cede4e79d44c8526de8364b1b3"
+    },
+    "W70": {
+      "certificate": "S4_02_E12_W70_FLIGHT_CAPTURE_CPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "c2b469586bb2fe677cde4415fc4d6ad201594d46db7d6278b737bf37f0922979"
+    },
+    "W71": {
+      "certificate": "S4_02_E12_W71_FLIGHT_CAPTURE_OUTPUT_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "c2434921f565e4e64c16de1defa71ea5f1a3811cd7efa02086867545a9a0842a"
+    }
+  },
+  "gates": [
+    "Pin 26 certificates and current receipts, retain provider gates and historical failures",
+    "Use four rig report hashes with one phase per composition. Cross-check actor sources, palette aliases, cache charges, CPU icon groups, texture sharing, observer exclusion. Separate logical graphics.",
+    "Reject phase substitution, duplicate palette, omitted alias, incorrect cache, icon and actor totals, lost texture alias. Preserve incomplete native and GL qualification.",
+    "Classify all live source buffer and image roles by eight shutdown reports, separate observations and pooled aliases. Never treat pooled ownership as standalone. Reject missing role and duplicate namespace charge."
+  ]
+}

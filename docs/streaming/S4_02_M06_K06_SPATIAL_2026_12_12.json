@@ -1,0 +1,29 @@
+{
+  "head": "5883cdabe0f69397cd00476630aaecce502e1b42",
+  "scope": "K06 spatial input components R02 R03 R04. No closure until all seven families, physical owner inputs, retained epochs and removal.",
+  "cases": [
+    "R02 changed input vector: clipped signed XYZ neighbors, XZ projections, independent geometry/light batches, stale light and direct target, overflow",
+    "R03 ordinary and priority seamed slices and fluid, negative flooring, empty, edge and full signed bands",
+    "R04 actual face-debt front and second-level halo, queue rotation including one key repeatedly processed, zero budget and transient overlap"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --boundary-spatial-domain raw.json",
+    "world_owned_storage_test.exe --boundary-repair-envelope envelope.json",
+    "python -B tools/release_build_with_provenance.py",
+    "python -B docs/streaming/readers/n14_m06_k06_spatial.py"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "unit": 300,
+    "reader": 120
+  },
+  "gate": "Independent spatial enumeration and actual seamed visitor, no wrapped neighbors, overflow returns unknown, no output-store census, preserve original envelope and source provenance.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k06-spatial-r1",
+  "m05": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_COMMITTED_ACCEPTANCE_2026_12_12.json",
+    "sha256": "d36b841a1fa1d57580e457e5dae79790457677a1bb2603a6990a4e9f0921f656",
+    "bytes": 5075
+  }
+}

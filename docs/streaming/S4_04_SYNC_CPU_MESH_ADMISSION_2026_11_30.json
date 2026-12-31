@@ -1,0 +1,93 @@
+{
+  "schema": "engine-synchronous-mesh-progress.v1",
+  "status": "PASS_SCOPED_RELEASE_REGRESSION_AND_NATIVE_STARTUP",
+  "scope": "Bounded synchronous FirstMesh/Remesh service under retained deferred prefix; shared global delivery and callback retirement preserved. No adversarial continuous ingress fairness claim.",
+  "source": {
+    "red_test_commit": "72350bdf3",
+    "scheduler_fix_commit": "7e7745ca6",
+    "native_compiled_source": "7e7745ca678580aa929abd88b1ca9eb0b47183c4",
+    "files": [
+      "src/Render/Mesh/ChunkMeshCache.cpp",
+      "src/Render/Mesh/ChunkMeshCache.h",
+      "src/Test/DecorMeshIntegrationTest.cpp",
+      "CMakeLists.txt"
+    ]
+  },
+  "problem": {
+    "native_R1": "One required current-field section(1,5,7) stayed at dirty index37/483, beyond unchanged candidate prefix24, without admitted geometry owner; first game paint not reached within220s.",
+    "causality_limit": "R1 does not identify the exact earlier pending/refusal branch. The source prefix and actual red fixture establish the independent lack of progress.",
+    "test_RED": "Ready first-mesh publication0/remesh1/blocked0; ready work beyond unknown head not serviced."
+  },
+  "change": [
+    "Same existing max(drain,schedule) candidate visit/allocation cap; no new heap owner.",
+    "Snapshot circular windows from both lanes and alternate visited slots. Only visited retained tickets advance the per-lane cursor; deleted tickets let next entry slide into its slot.",
+    "Differentiate coordinate deferral from batch stop. Preserve durable dirty owner; preserve singleton delivery/policy/baked follow-up global stops.",
+    "Reset two finite size_t cursors/turn with existing retirement; stop callback-retired candidate windows using existing MeshDeliveryReset_."
+  ],
+  "validation": {
+    "GREEN": "Ready first mesh publishes1 and remesh2; blocked head remains unfulfilled until actual missing neighbor is installed, then publishes once.",
+    "existing_delivery_refusal_modes": 4,
+    "additional_related_Release_tests": 5,
+    "actual_native_R2": "All required sections ready; first game paint and3 qualified transparent paints observed, normal app/wrapper exit0.",
+    "native_gate": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/native-r2/first-paint-gate-r2.json",
+      "size_bytes": 3287,
+      "sha256": "b1944b2ae46171340bf9946fe80f70aedc546ab75d33bf45c565a929d45d740f"
+    }
+  },
+  "artifacts": {
+    "sync-dirty-red-build.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/sync-dirty-red-build.log",
+      "size_bytes": 5890,
+      "sha256": "a903dd1d62b9e9f8ccabd9d258509b297b917e93f70083527ec40ab1e3bfe465"
+    },
+    "sync-dirty-red-test.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/sync-dirty-red-test.log",
+      "size_bytes": 732,
+      "sha256": "01c3d6b3187be26c1012f62a44960cd7014800ccc96db6adee6ffc2029776e88"
+    },
+    "sync-dirty-green-build.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/sync-dirty-green-build.log",
+      "size_bytes": 3449,
+      "sha256": "6fa7b4738c338f99b93bd7751708d3117871548ff071226cf049d2c36b60cc75"
+    },
+    "sync-dirty-green-test.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/sync-dirty-green-test.log",
+      "size_bytes": 411,
+      "sha256": "12c389b7b546ef6260937203e47a053d043bc62de4a87f3185d1d89d9ac2e373"
+    },
+    "sync-dirty-green-LastTest.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/sync-dirty-green-LastTest.log",
+      "size_bytes": 1006,
+      "sha256": "fab8e5a042f67ffbdd723d7787e279f92f4dc96942c272511e9486c5a222aae5"
+    },
+    "sync-delivery-regression-green.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/sync-delivery-regression-green.log",
+      "size_bytes": 740,
+      "sha256": "32328954e372bbbff929bad7c73ecae7160e5aaf3990a70b10d4cfdb2117d2bc"
+    },
+    "sync-dirty-related-regressions.log": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/sync-dirty-related-regressions.log",
+      "size_bytes": 1025,
+      "sha256": "c301fd7a041d36e4ee14b825d1bfddfea45060305f3132a1c7c589e063d6789d"
+    },
+    "input-diagnosis-r1.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/input-diagnosis-r1.json",
+      "size_bytes": 17167,
+      "sha256": "60b28c6078b7d515faafa6b003d5c881c62829259f5ee4cda1649ceb62ac86c7"
+    },
+    "r2-scheduler-prereg.json": {
+      "path": "build/desktop-msvc/s5-full-transparent-field/r2-scheduler-prereg.json",
+      "size_bytes": 3232,
+      "sha256": "0d3f532f495627a05aa725b70ef2b916141dd3428068acb54ebdc8faf67351ea"
+    }
+  },
+  "storage_limit": "Existing vector<ivec3> and candidate cap retained; two inline size_t cursors plus bool added. Pinned shell sizeof delta not measured; no provider/CRT/GPU/whole-process bound claimed.",
+  "remaining": "Existing W81 E11/C06/E12 provider/whole-runtime boundary and every original full-stage/matrix requirement remain OPEN. Existing package completion count unchanged.",
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

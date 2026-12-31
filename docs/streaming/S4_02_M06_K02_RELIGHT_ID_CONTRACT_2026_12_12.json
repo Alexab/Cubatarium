@@ -1,0 +1,20 @@
+{
+  "status": "REGISTERED_BEFORE_BOUNDARY_FIXTURE_AND_ENGINE_CHANGE",
+  "path": "S4.02/A05/N14/M06/K02/Relight/world-job-ID",
+  "baseline_head": "dc573499e0fbc6e491eade2f43d8b2697a987221",
+  "cases": [
+    "I01: actual world admission at UINT64_MAX must reject unavailable identity even when queue is empty; passive check allocates0",
+    "I02: parked actual builder, real ordinary request followed by serial advanced to MAX-1 and real last representable request MAX; reject further terrain and chunk submissions, preserve both real IDs/column guards without wrap or replacement",
+    "I03: real RelightPlayerEdit at exhausted ID must finish via existing synchronous fallback; compare all8192 sky/block light samples of a real chunk with an independently executed async-disabled Full world,with zero new async requests",
+    "I04: actual refused terrain request cancelled into deferred queue; exhausted ID preserves exact original on real retry drain,without accepting a zero-ID successor",
+    "I05: actual completed result moved into world returned owner; real input edit makes it stale; exhausted ID preserves exact returned result on drain,without replacing it by a wrapped successor"
+  ],
+  "fixture_boundary_rule": "Only advance the real world's serial to the representational boundary through the existing friend fixture. Never inject IDs into requests,indices or builder records; all jobs/results/guards originate from actual production calls.",
+  "engine_change_condition": "Observe actual wrap on original source first. Prevent new asynchronous admission when no nonzero monotonically increasing identity remains;preserve deferred/returned accepted work. Use the existing player synchronous fallback. No new counter,quota,record metadata or accepted request deletion.",
+  "commands": ["LOCAL_ENV.ps1 then Release world_owned_storage_test build", "--column-relight-id-boundary <report>", "--column-relight-retry-handoff <report>", "--column-retention-owner-source <report>", "--column-retry-sample-source <report>", "python -B tools/release_build_with_provenance.py"],
+  "timeouts_seconds": {"build_or_route": 1200, "canonical": 2400, "worker": 10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-relight-id-r1 original; -r2 corrected",
+  "scope": "World-owned relight ID domain only. Standalone builder legacy automatic IDs and broader epoch domains remain their own scope;no whole relight numeric acceptance until producer-source/currentness join. Terrain and full five-source binding remain OPEN. Full S0-S6 retained.",
+  "K02_complete": false,
+  "M06_complete": false
+}

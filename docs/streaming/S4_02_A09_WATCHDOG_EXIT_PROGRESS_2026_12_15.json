@@ -1,0 +1,140 @@
+{
+  "status": "PASS_W55_W57_FRAME_WATCHDOG_SHUTDOWN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WATCHDOG_EXIT_2026_12_15.json",
+    "sha256": "1d0ecc177770013315dfcad3d175dba37516fe36b102db52da9d0f84b7de86bf",
+    "bytes": 2488
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\FrameStageWatchdog.h",
+      "sha256": "bed4975964a4c5a62bf4a44fe343b6454aa57e78169dd8565ae36cac06066d58",
+      "bytes": 6354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\FrameWatchdogExitTest.cpp",
+      "sha256": "7d3963d1d113a1975956a3aecc4a358764dca74976e5fda2c14259ce11736711",
+      "bytes": 2283
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+      "sha256": "8f7be13dd2a78d659ecd67d495ebcddb342f95d1abe6626bea9d4e7c88137cfe",
+      "bytes": 198160
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\before-build.log",
+      "sha256": "20b8debf877ac6643615430d172914e0fbaddcf0dfabf720628119fb33d721be",
+      "bytes": 2799
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\before.log",
+      "sha256": "6bbaaef1d7e6d9412e7fc0995791688157210dacbb686429ed08152533f17394",
+      "bytes": 2617
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\fixed-build.log",
+      "sha256": "b9da49348746231881de048ae46cb3a0c6082862d7f114b10866b10332c50d00",
+      "bytes": 2737
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\fixed.log",
+      "sha256": "5e6f890ca1bea2b489e8f97675c62c5167b2d0a39348ecaa66de4310cc00431c",
+      "bytes": 3293
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\desktop.log",
+      "sha256": "789195b09608e870a5f3d518342ef3d0e30b01087a08409158ca1639bbc628a2",
+      "bytes": 31006
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\release-provenance.json",
+      "sha256": "94aae542977c0b027f0b9c1507e5c1c5cafe8964582ff3c667a8f89cffae93f6",
+      "bytes": 364495
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\native.log",
+      "sha256": "c9f82f3e7804f6b308158b67bf1b54355e451c029b66729259db20f294a3451b",
+      "bytes": 2673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\outcome.json",
+      "sha256": "62c977d970336b4820e06f66b7fcf70040154458df805a908363b65ceb7cc1b0",
+      "bytes": 78
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\watchdog.log",
+      "sha256": "c1465653b53765eab6a9e63531cf30d55b113635dac30bfa075be6bdd3f69f8c",
+      "bytes": 52
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\native\\smoke-verdict.json",
+      "sha256": "ecbb52664c84fc731843e09fea178504f9840af68156cfb6e64ba5cede00f024",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "3e9c1bc53f9c2d91a499033dbbe1665f5199484940b61c66c7e1034105d62509",
+      "bytes": 1615034
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-watchdog-exit-r1\\native\\generation-shutdown.json",
+      "sha256": "27d82ab0a89b7daf440da444129892d05d26ddef0bd30521c1e28682cf8c00c6",
+      "bytes": 581
+    }
+  ],
+  "baseline": "60000 ms wait exceeded 8 s. Auto-added no-argument CTest also failed. Explicit disabled case now uses target name.",
+  "after": {
+    "command": "ctest --test-dir build/desktop-msvc -C Release -R ^frame_watchdog_exit_ --repeat until-fail:2 -V",
+    "rows": [
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "1",
+        "0"
+      ],
+      [
+        "1",
+        "1",
+        "0"
+      ],
+      [
+        "1",
+        "1",
+        "0"
+      ],
+      [
+        "1",
+        "1",
+        "0"
+      ]
+    ],
+    "components": {
+      "runtime": "PASS",
+      "startup": "PASS",
+      "observation": "PASS",
+      "route": "UNTESTED",
+      "inspection": "UNTESTED",
+      "visual": "UNTESTED",
+      "fixture_opaque_depth": "UNTESTED",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS",
+      "generation_shutdown": "PASS"
+    },
+    "aggregate": "UNTESTED"
+  },
+  "scope": "Release tests check registered worker retirement after static destruction. Native startup-only run verifies enabled normal shutdown. Fast exit and full gameplay remain separate.",
+  "next_action": "S4.02 A09 finish engine-only mapping for visual resources, bindings, normal and fast shutdown using watchdog retirement and prior GL receipts. Keep W58 FAIL and platform totals in S6. A10 admission, A11 Release, V01-V14 remain mandatory.",
+  "A09_complete": false
+}

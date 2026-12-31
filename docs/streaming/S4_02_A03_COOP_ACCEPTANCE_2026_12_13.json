@@ -1,0 +1,133 @@
+{
+  "status": "PASS_A03_COOP",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_COOP_R2_2026_12_13.json",
+    "sha256": "4784bfe1b66f3e8a2a0c5118ff624795f8832cb06c0ec5fcf7f85f9cb1b0f449",
+    "bytes": 5996
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\verification.json",
+    "sha256": "83a90066522cee3207819434fb139a6fa27bf4925a9d3fa35d08b4eb212f6521",
+    "bytes": 11670
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_coop.py",
+    "sha256": "cce273b0bed696465cca5f785102896537fe48fc4409edc0b25fbab9ef3ca94b",
+    "bytes": 12457
+  },
+  "result": {
+    "parked": {
+      "cancel_text": 33208,
+      "cancelled_payloads": 0,
+      "completed_catalog_payloads": 0,
+      "completed_results": 8,
+      "content_roots_per_request": 4,
+      "final_text": 0,
+      "queued_requests": 8,
+      "queued_text": 33208,
+      "schema": "catalog-cooperative-dispatch-owners.v1",
+      "scope": "Production dispatch callable and pool,deterministic populator using actual TLS pin;not full procedural pipeline or cooperative scheduling acceptance",
+      "status": "PASS",
+      "unrelated_global_slots_held": 8,
+      "workers": 4
+    },
+    "settings": [
+      {
+        "cancelled": 16604,
+        "end": 0,
+        "held": 24906,
+        "per_request": 4151,
+        "retry": 8302,
+        "stale_rejected": true,
+        "active": 4,
+        "pending": 2,
+        "ready": 2
+      },
+      {
+        "cancelled": 16604,
+        "end": 0,
+        "held": 24906,
+        "per_request": 4151,
+        "retry": 8302,
+        "stale_rejected": true,
+        "active": 4,
+        "pending": 2,
+        "ready": 2
+      }
+    ],
+    "native": {
+      "menu": {
+        "bytes": 0,
+        "holders": 0,
+        "revision": 1,
+        "stable": true,
+        "static_bytes": 112
+      },
+      "in-game": {
+        "bytes": 0,
+        "holders": 0,
+        "revision": 1,
+        "stable": true,
+        "static_bytes": 112
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "sha256": "33bde47affdce1dfa33b0228bde4d24113741f806be79ea9f9ff05325fe9deaf",
+      "bytes": 1919488
+    },
+    "world": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "sha256": "6aed181a7b677c361214666f5f313f220850ac5e830862fb9f808551bfb46c60",
+      "bytes": 18413056
+    },
+    "times": {
+      "desktop": 10.795024499995634,
+      "units": 89.63192669999262,
+      "scheduler": 0.25457489999826066,
+      "queued": 0.013435400003800169,
+      "coop": 0.00864210000145249,
+      "buffer": 0.009538600002997555,
+      "worker": 0.3167544000025373,
+      "worker2": 0.2972585999959847,
+      "handoff": 0.11488619999727234,
+      "lifecycle": 0.11893840000266209,
+      "lease": 71.79420620000747
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "95ef8eb78044e56b3a23f1c78017d852f338b302def1912f53605cf6d60684ea",
+      "bytes": 22365696
+    },
+    "source": "856ec4d081df0006f601bca3385cde04a2806b273cb26c1d894365a281e8deed",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-credit-r1\\postcommit-witness.json",
+    "sha256": "725f838f97b7aace0ef5e929a43d92ecc99f70617b3016bc56a9f8aacba6adbd",
+    "bytes": 3220
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_COOP"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "previous_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r1\\failure.json",
+    "sha256": "5d5a8d5d3f9c4325c367b3b8bd5eb9df6f86bc2b9ba5c0f542759577300d129e",
+    "bytes": 3910
+  },
+  "argument": [
+    "R1 incorrectly assumed eight closures remain live after dispatch. R2 holds eight before dispatch and matches active plus pending at the feature gate. Completed results hold no settings.",
+    "Observe external allocations on cooperative request copy construction. Transfer credit on move and retire after payload destruction, including pending cancellation and ordinary allocation retry. Exclude live scheduling locals from stable samples. Verify current revision and worker cardinality at projection.",
+    "Aggregate bounds each captured text without retaining pointers. Native startup verifies the projection at stable phases. K04 supplies active/retry/cancellation evidence. Other worker contexts, old resource publications, callbacks and admission remain open."
+  ],
+  "A03_complete": false
+}

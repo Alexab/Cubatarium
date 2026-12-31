@@ -1,0 +1,86 @@
+{
+  "status": "PASS_ORDERING_SELECTION_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_WINDOW_2026_12_16.json",
+    "sha256": "f1becf9abb4e06f1e5b03ea4eda9f4cf3b2793e9c8f3a8ab9b85b07f6a0bf307",
+    "bytes": 8380
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_PREFIX_RESULT_2026_12_16.json",
+    "sha256": "7316260209e57d47281166c50c1055b7fc497229becb1da7b3f99f723e64a353",
+    "bytes": 5136
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "b7eb874bdcd889470d74a534842d45ce855ee807c422992faf76c0b27b380bf8",
+      "bytes": 10855
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "8689987e0d413af18f6362e33b2ffb4587254b39f2fd535f60c0b12b04735ee0",
+      "bytes": 36062
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "d97462a6f521fa1571c38955011abd18c5db52bae808bcb88e2752c2f2edf55a",
+      "bytes": 14861
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkDirtyStorageSourceTest.cpp",
+      "sha256": "3de8f5280ef496a0ad8b159c94e470ed5dfb97ca591ad2e647670acfc2b284fc",
+      "bytes": 20414
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\backing.json",
+      "sha256": "ae546f7042e162440e2cca6760cfd9469e89184b195203bbcd928a58a82fa61b",
+      "bytes": 690
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\backing.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\build.log",
+      "sha256": "5181a129db8ad6380bf759b00a711b5f63e8c78171fd21d0be57bd841623322e",
+      "bytes": 4033
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\ctest.log",
+      "sha256": "5fba195f1d10fa1125d5873f1d692698976d189998fed45562823b90508d07d6",
+      "bytes": 902
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\deferred.json",
+      "sha256": "48bb5d7074caf17cdc65aaaf8385d7f418b058fb88ea3698ff3dc7efca18d2e4",
+      "bytes": 2289
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\deferred.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\final.json",
+      "sha256": "429dd2ac78868f2d94a91c54bc378bd2899b231ab8d896ea2bdd01138be988c9",
+      "bytes": 84969
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\final.log",
+      "sha256": "cc4e9b95ab866274b49efa57797bfd8f178d8eb84539d875d2bd7f3ae14acfe5",
+      "bytes": 51
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-window\\owners.log",
+      "sha256": "3e96dd1f95a1d7e38ebd364b4e8a22c0fb69407845c551ef83e32aec0c0ee699",
+      "bytes": 24799
+    }
+  ],
+  "checks": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start  87: mesh_ghost_prune_bound_test\n1/5 Test  #87: mesh_ghost_prune_bound_test .......   Passed    0.09 sec\n    Start  88: mesh_dirty_handoff_test\n2/5 Test  #88: mesh_dirty_handoff_test ...........   Passed    0.09 sec\n    Start 104: stale_mesh_dirty_handoff_test\n3/5 Test #104: stale_mesh_dirty_handoff_test .....   Passed    0.09 sec\n    Start 241: world_mesh_service_test\n4/5 Test #241: world_mesh_service_test ...........   Passed    0.03 sec\n    Start 242: chunk_dirty_storage_source_test\n5/5 Test #242: chunk_dirty_storage_source_test ...   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 5\n\nLabel Time Summary:\nintegration    =   0.27 sec*proc (3 tests)\nmemory         =   0.27 sec*proc (3 tests)\nstreaming      =   0.27 sec*proc (3 tests)\nunit           =   0.05 sec*proc (2 tests)\n\nTotal Test time (real) =   0.35 sec\n",
+  "bound": "One coordinate copy and one age lookup per candidate, min(256,N). New arrivals append behind persistent keys. 256 rounds with ghost checks and lane mutation confirm first consideration by ceil(N/256) for 257 and 4096. Ordinary allocation attempts unchanged during selection. Enlarged node charged by actual value type.",
+  "scope": "Selection primitive only. Runtime wiring, urgency and dispatch proof remain open. No V07 acceptance.",
+  "next_action": "RC V07 D04 R3. Wire ReadOrderingWindow to bounded missing-mesh evaluation and ranking in ChunkMeshCache. Keep urgent, exact relit, approach and age handling. Verify dispatch delay separately, retain legacy view cost and all S0-S6 gates."
+}

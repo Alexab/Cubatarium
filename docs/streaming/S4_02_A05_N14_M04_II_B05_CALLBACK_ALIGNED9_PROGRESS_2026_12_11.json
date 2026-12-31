@@ -1,0 +1,373 @@
+{
+  "status": "MEASURED_ALIGNED9_NOT_PHYSICAL_ACCEPTANCE",
+  "tested_head": "1c652151d7ada3b34a2f25a8b703f326c6235fc5",
+  "rows": [
+    {
+      "index": 9,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": true,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\9\\outcome.json",
+        "sha256": "953669cf22c008150330ec952b194921c53af1d6e9ea5446f47148de4f732474",
+        "bytes": 1270
+      }
+    },
+    {
+      "index": 10,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": true,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\10\\outcome.json",
+        "sha256": "86bda4507dfe09522332c3b131f095f8f772bddc42af46203a20c4b836b772f8",
+        "bytes": 1275
+      }
+    },
+    {
+      "index": 11,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": true,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\11\\outcome.json",
+        "sha256": "3878c009e4a95add3e3a41e931c1055105800e1fbbab6b256fd070344858b1cf",
+        "bytes": 1276
+      }
+    },
+    {
+      "index": 12,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": false,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\12\\outcome.json",
+        "sha256": "56496bd0bc2a8b69d6ec4e3e54d608adfaaa5bb70309c777f15dfc737736a70e",
+        "bytes": 1276
+      }
+    },
+    {
+      "index": 13,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": true,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\13\\outcome.json",
+        "sha256": "4c98df647c51db89f8b8400c5b2392e83e0ec551070bf8252049dfe65a0d6743",
+        "bytes": 1276
+      }
+    },
+    {
+      "index": 20,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": false,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\20\\outcome.json",
+        "sha256": "9665297a77f96a094a8ce7e11d42778787bc03775cf79b546e659ca6d9b82706",
+        "bytes": 1276
+      }
+    },
+    {
+      "index": 21,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": false,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\21\\outcome.json",
+        "sha256": "64108e8157a87411cad3431ef58c179a55d99bbe2453bbc739992687820ba900",
+        "bytes": 1275
+      }
+    },
+    {
+      "index": 28,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": false,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\28\\outcome.json",
+        "sha256": "37bbcc8962f192e936c3de92c2d25067feab5ebc6715f92572646953df061ee4",
+        "bytes": 1276
+      }
+    },
+    {
+      "index": 29,
+      "fixture": {
+        "aligned": true,
+        "focus": [
+          -319,
+          -47,
+          481
+        ],
+        "max_height": -17,
+        "min_height": -64,
+        "sea_level": -40
+      },
+      "prerequisites": {
+        "column_record_present": false,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": false,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\29\\outcome.json",
+        "sha256": "2ed210fda9c0e8f29f3ba9e42405e9ba456a5e3640f5ba00c6de25331bcac70c",
+        "bytes": 1276
+      }
+    }
+  ],
+  "B05_complete": false,
+  "measurement": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-aligned-r1\\measurement.json",
+    "sha256": "f5d2a42c63ca5fd64f593283494a8cba2bae6ea1c85dc968971cfabca14f8745",
+    "bytes": 9451
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_ALIGNED9_CONTRACT_2026_12_11.json",
+    "sha256": "381500ed60215cbcc0534693c2bba3103d8607aa247f4a809d49176bfee646bf",
+    "bytes": 1242
+  },
+  "build": {
+    "configuration": "Release",
+    "exit_code": 0,
+    "terminal_session": 94084,
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "sha256": "6e0a08cdb08ad8612f89441390fbfa269cb93dfd6f00860b585e3048f15a835b",
+      "bytes": 16313856
+    }
+  },
+  "finding": "All nine cases now observe actual MissingMesh(4), census=1 and admitted=1 with original producer semantic checks and accepted voxel/record data preserved. Target remains unpublished and not dirty/inflight/capture/held at this boundary. Admission is not evidence of physical publication. Zero-mask controls also admit their pre-existing missing mesh; admission cannot be attributed solely to face-debt callbacks.",
+  "next_action": "Trace exact admission branch to executable light/flow/mesh owner; record actual pending light, flow intent/ticket and return owner after admission. Then preregister bounded real consumer continuation with actual GL where required. Do not retry callbacks or force readiness, dirty state, generation or publication. Preserve zero-mask controls and original cold baseline.",
+  "physical_publication_consumer_qualified": false,
+  "scope": "Full S0-S6 retained; no package or stage exit closed."
+}

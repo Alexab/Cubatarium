@@ -1,0 +1,341 @@
+{
+  "status": "PASS_A03_VERSIONS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_VERSIONS_2026_12_13.json",
+    "sha256": "510d0d2792581ff6ff1c163f7798b7d53083a9d30b1fac2e07450de2d9dd368a",
+    "bytes": 5094
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-versions-r1\\verification.json",
+    "sha256": "249d055a9dd2343d3c58573bb2f035a24777584770ceae5bce2be6c52c482cd8",
+    "bytes": 15026
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_versions.py",
+    "sha256": "854edea8a4c379f16015e57a6ed5d6855726510f394906884042db47f68ebcb9",
+    "bytes": 7466
+  },
+  "result": {
+    "reports": {
+      "history": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 96,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 680,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false,
+        "versions": {
+          "capacity": 8,
+          "independent_retirement": true,
+          "inline_bytes": 1856,
+          "observer_bytes": 16,
+          "overflow_refused": true,
+          "pairs": 2
+        }
+      },
+      "repeat2": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 96,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 680,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false,
+        "versions": {
+          "capacity": 8,
+          "independent_retirement": true,
+          "inline_bytes": 1856,
+          "observer_bytes": 16,
+          "overflow_refused": true,
+          "pairs": 2
+        }
+      },
+      "features": "PASS_SCOPED_FEATURES_REFS_INPUT_SOURCE_OTHERS_OPEN",
+      "composition": "PASS",
+      "weak": "PASS"
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "sha256": "6057381a64c0e8368554992814373d227bf3940d45a25cc588804089f8247367",
+      "bytes": 3438080
+    },
+    "times": {
+      "desktop": 228.7782470999955,
+      "units": 69.10992400000396,
+      "history": 0.04594149999320507,
+      "repeat2": 0.0415181999997003,
+      "features": 0.0206385999917984,
+      "composition": 0.8702612000051886,
+      "weak": 0.024640100004035048,
+      "lease": 69.31297439998889
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "71af37666ea6209a88cc73c564d503592c10f8ca2bd463cf3265829535efbde4",
+      "bytes": 22302720
+    },
+    "source": "59aa4890736edd8df62c2dce36ae612a7e1f29a1f80292a2b2dafaa9c38664d4",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "phases": {
+      "menu": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 0,
+          "memos": 1,
+          "publication_slots": 10293,
+          "weak_entries": 0,
+          "weak_limit": 1024
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "mesh": {
+          "awaiting": 0,
+          "awaiting_bytes": 0,
+          "awaiting_max": 32,
+          "backend_leases": 0,
+          "cache_leases": 0,
+          "caches": 1,
+          "capture_max": 512,
+          "captures": 0,
+          "extra_proofs": 0,
+          "geometry": 0,
+          "gpu_limit": 268435456,
+          "gpu_minimum": 55256,
+          "light": 0,
+          "memo_inputs": 0,
+          "memo_proofs": 0,
+          "pending": 0,
+          "pending_max": 4858,
+          "proof_revision": 0,
+          "proofs": 0,
+          "published": 0,
+          "references": 0,
+          "result_limit": 134217728,
+          "snapshot_limit": 100663296
+        },
+        "phase": "menu",
+        "resources": 10,
+        "saves": {
+          "persistence": 1,
+          "receipt_limit": 256,
+          "sessions": 0,
+          "slots": 257
+        },
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 80,
+          "extra": 0,
+          "locals": 0,
+          "names": 10,
+          "pins": 40,
+          "readers": 70,
+          "shared": 8,
+          "weak_bytes": 13360,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 9
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 9,
+        "worldgen_history": {
+          "capacity": 8,
+          "inline_bytes": 1856,
+          "matched": true,
+          "observer_bytes": 16,
+          "old_features": 0,
+          "old_packs": 0,
+          "old_refs": 0
+        },
+        "worlds": 1
+      },
+      "in-game": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 1853,
+          "memos": 1,
+          "publication_slots": 18807,
+          "weak_entries": 262,
+          "weak_limit": 4730
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "mesh": {
+          "awaiting": 1,
+          "awaiting_bytes": 23232,
+          "awaiting_max": 32,
+          "backend_leases": 0,
+          "cache_leases": 461,
+          "caches": 1,
+          "capture_max": 512,
+          "captures": 347,
+          "extra_proofs": 0,
+          "geometry": 918,
+          "gpu_limit": 268435456,
+          "gpu_minimum": 55256,
+          "light": 461,
+          "memo_inputs": 1354,
+          "memo_proofs": 696,
+          "pending": 0,
+          "pending_max": 4858,
+          "proof_revision": 5069,
+          "proofs": 1153,
+          "published": 457,
+          "references": 3643,
+          "result_limit": 134217728,
+          "snapshot_limit": 100663296
+        },
+        "phase": "in-game",
+        "resources": 10,
+        "saves": {
+          "persistence": 1,
+          "receipt_limit": 256,
+          "sessions": 1,
+          "slots": 258
+        },
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 164,
+          "extra": 0,
+          "locals": 0,
+          "names": 24,
+          "pins": 96,
+          "readers": 168,
+          "shared": 8,
+          "weak_bytes": 32064,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 23
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 23,
+        "worldgen_history": {
+          "capacity": 8,
+          "inline_bytes": 1856,
+          "matched": true,
+          "observer_bytes": 16,
+          "old_features": 0,
+          "old_packs": 0,
+          "old_refs": 0
+        },
+        "worlds": 1
+      }
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\postcommit-witness.json",
+    "sha256": "fbd12f9cf2a9a38e88c64fbea471463f9e113c1bd215f5368043ab8192d5952d",
+    "bytes": 3378
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-versions-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_VERSIONS"
+  },
+  "next_action": "S4.02 -> A03 P01. Join actual queue/callback and construction snapshots against observed source identities including shared feature/ref components. Charge metadata and weak controls, refresh before admission and reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Desktop main owns the publication scope through shutdown. Independent feature and reference rotations resolve actual held pairs by weak identity under source locks. Pack history joins the same owner-boundary sample. Eight entries per type are observation storage only. Lost history rejects samples without preventing gameplay reload.",
+    "Flight verifies current snapshots in menu and in game. Unit checks cover older and mixed pairs. No full coverage of detached diagnostic children, escaped construction or callbacks, no full history or joint owner row claim. Metadata footprint measured, budget integration pending."
+  ],
+  "A03_complete": false
+}

@@ -10,8 +10,8 @@
     "sort_order": 17,
     "natural_spawnable": true,
     "spawn_weight": 1.2,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 3,
+    "spawn_group_max": 5,
     "spawn_biomes": [
       "plains",
       "forest",
@@ -48,9 +48,19 @@
     "jump_height": 1.0,
     "walk_speed": 1.5
   },
+  "ecology": {
+    "wariness": 3.0,
+    "group_max": 8,
+    "diet": [
+      "grass",
+      "berries"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 1.5,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },
@@ -223,7 +233,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         1.0,
         0.95,
@@ -236,7 +246,7 @@
     "texture": "diffuse",
     "texture_size": [
       64,
-      32
+      64
     ],
     "animation_profile": "chicken"
   },
@@ -257,5 +267,11 @@
     "intelligence": 3,
     "luck": 6,
     "perception": 10
-  }
+  },
+  "drops": [
+    {
+      "id": "raw_meat",
+      "count": 1
+    }
+  ]
 }

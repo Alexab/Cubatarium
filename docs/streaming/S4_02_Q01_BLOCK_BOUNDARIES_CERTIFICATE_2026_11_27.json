@@ -1,0 +1,120 @@
+{
+  "schema": "cubatarium.s4.02.q01.block_boundaries.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q01_L2_BLOCK_BOUNDARIES_PASS_Q01_L2_OPEN",
+  "scope": "Displaced falling work at zero falling quota is retained and crosses from section Y=-2 to Y=-3 on pass two after service resumes. Both modified sections are tracked for persistence. The actual streamer refuses one unload while the boundary owner's pending-save marker is set. Material work anchored across a cold X face runs beyond the falling radius while that marker stays set. The cold section remains unloaded. Clearing the marker allows normal unload and an independent read finds the saved material result.",
+  "queue_storage": "Falling-only retry is classified separately from the combined block update in each current section record. Both masks have 5832 bits, or 11664 bits total before container representation overhead. One existing cursor walks the pending cells. The active and deferred jobs still share the configured block event budget and both falling gates.",
+  "negative_control": {
+    "base_release_exe_sha256": "5d05e43b59bbea3bd4e791c207b39e1ff98a2c9445a7a9553eba41302fba52a4",
+    "falling": {
+      "both_sections_dirty": false,
+      "held_at_zero": false,
+      "lower_cy": -3,
+      "passes_after_resume": 0,
+      "upper_cy": -2
+    },
+    "material_gate": {
+      "save_vetoes": 1,
+      "owner_retained": true,
+      "reacted_while_vetoed": false
+    },
+    "boundary_save_setup": "The initial boundary column used allocated test slices, so full terrain-save validation also refused its later unload. The positive run normally decodes all four stored slices for the unload and cold-read acceptance. The baseline establishes the falling omission and the material omission while the owner remains resident under the pending-save marker."
+  },
+  "remaining": "Compose the active and deferred block allocation, startup warmup producers, relight, record-only, disk index and registry limits. Check broader boundary ownership and retained work under sustained multi-section travel with the original workload matrix. The marker exercises the actual unload decision under controlled pending save state. After the marker clears, the production synchronous save and cold read execute. Original plan remains at 23 of 42 packages.",
+  "release_tests": [
+    "block_update_queue_purge_test",
+    "block_update_queue_order_test",
+    "physics_budget_guard_test",
+    "deterministic_replay_test",
+    "falling_blocks_stability_test",
+    "material_reaction_rules_test",
+    "fluid_queue_drain_integration_test",
+    "negative_height_storage_test",
+    "decor_mesh_integration_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "displaced_falling_boundary": {
+        "both_sections_dirty": true,
+        "held_at_zero": true,
+        "lower_cy": -3,
+        "passes_after_resume": 2,
+        "upper_cy": -2
+      },
+      "displaced_boundary_save_veto": {
+        "cold_cx": -7,
+        "owner_cx": -8,
+        "owner_retained": true,
+        "reacted_while_vetoed": true,
+        "save_vetoes": 1,
+        "saved_reaction": true,
+        "unloaded": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "5d75ff0c82127bb34a1ffbb2b7de10c7fad8a7d905c1a101863c279dbe1c0bfc",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "4e2878015fc64101d3f7edc5d8db16d6d046ced9",
+    "exe_sha256": "761ad07bc043b027cda79ff877756e2497ed818daae29f59cd5a032eb585c5ff"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q01-block-boundaries-before-provenance.json": "1303e30cd54cbbea133f943b922c8b8f527c0e4007b067bc377bbbcc58d8b3b0",
+    "build/desktop-msvc/s4-q01-block-boundaries-before-flat/route.json": "e9290cfb6eb71f95f385ef540bd6a6ff6526eb604279d5a529f754a88a0035d0",
+    "build/desktop-msvc/s4-q01-block-boundaries-before-flat/terrain-save-probe/report.json": "4d6bd4b48af9deee28d6fdd7e3787ab69d8564f36338f33f75f2b83cd93027c2",
+    "build/desktop-msvc/s4-q01-block-boundaries-before-build.log": "64d3daa5a7483f917eb6e0a3c650e161e800d92683f444a2992d58d1e9a53a08",
+    "build/desktop-msvc/s4-q01-block-boundaries-before-flat.log": "fa25ca011b1455656fc0634964fa4f73fd470e6e89ac7dcdb2ddfdb70fafb6ed",
+    "build/desktop-msvc/s4-q01-block-boundaries-provenance.json": "63970a3d3abc61826a22fc90e1e7414f8d35485e074775f1ed2ebfb371b5f8c0",
+    "build/desktop-msvc/s4-q01-block-boundaries-release.log": "c92a1826ed6f1fed95c1093c4a0ea0faadfa9ed66d774662255319e0f3e21bbe",
+    "build/desktop-msvc/s4-q01-block-boundaries-test-build.log": "3efe1748707ca2372d4e4f26ea8cbbdff937d81e466cd9c6961462548867106e",
+    "build/desktop-msvc/s4-q01-block-boundaries-ctest.log": "94a2f750af3b0ad6ffc9677ad78c793d51450ec0bea02eb854c1d801f876c554",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat/route.json": "51ee9d4652210aaa9f38126d79cf1e6eebdd6838328f577bbbc8750ce96546f0",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat/smoke-verdict.json": "3701ed3effb7a2596add5f1a9b409e5c74afbbe2d4ae881d93076790f78bff42",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat/flight_sim_report.json": "dc301025f4bca8e6d27ec7a6cdbe3de950d76b28415c9549077d3628d460b371",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat/desktop-normal-shutdown.json": "e81ff704fc75a5a576d0d95711e26da5f8690442561b730d8ce19c6463dab99d",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat/legacy-gates.json": "9b55e8ba6348f3e976a764871226e8dee2b2fb70cff9d2316a649dc55e3f001e",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat.log": "e6fd603cf82393085aa5073e54513e16f09891f8d5a3e33df0251fb6e3ec34a7",
+    "build/desktop-msvc/s4-q01-block-boundaries-flat/terrain-save-probe/report.json": "fd73bbed67e102e466c862551ecd491d4b41486ed434ce9313a14e55ad5591d1",
+    "build/desktop-msvc/s4-q01-block-boundaries-full/route.json": "d1ac1412d90351d7b4c189b7779c52629ccb5315fcbbf8761a32a3b99bb5ca0e",
+    "build/desktop-msvc/s4-q01-block-boundaries-full/smoke-verdict.json": "aec64fcbc3f46eebbb1d52697c1d8cafa65f44df37a75eb402c5de09ca6ed7fa",
+    "build/desktop-msvc/s4-q01-block-boundaries-full/flight_sim_report.json": "40325df359971c6bc340eefbad6be397b8d3512d67054ca315241d58a3de97a6",
+    "build/desktop-msvc/s4-q01-block-boundaries-full/desktop-normal-shutdown.json": "1cc9c3c45ef649219eba3456a2011fee7a0d10477213b78b6469c17031b058c6",
+    "build/desktop-msvc/s4-q01-block-boundaries-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-block-boundaries-full/legacy-gates.json": "fc3552da23b08d5be3104904789485b96d9b07b69fd420068cf19db448b6817b",
+    "build/desktop-msvc/s4-q01-block-boundaries-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-block-boundaries-full.log": "64260e1131842011f9f3049ea7b4043f5245ac108eb04fa9076cf69f031701ac"
+  }
+}

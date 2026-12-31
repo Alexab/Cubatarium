@@ -1,0 +1,211 @@
+{
+  "status": "PASS_CURRENT_LEGACY_UNIT6_ACTUAL140_ORIGINAL140_PLUS4_NEW_NATIVE_OPEN",
+  "diagnostic_variants": 4,
+  "ordinary_focus_positives": 1,
+  "current_focus_actual_refusals": 24,
+  "legacy_current_unit_cases": 6,
+  "legacy_current_actual_refusals": 140,
+  "legacy_original_logical_obligations": 140,
+  "legacy_mapped_original_actual_positions": 136,
+  "legacy_original_guarded_absence_obligations": 4,
+  "legacy_additional_actual_current_sites": 4,
+  "legacy_unit_dependency_complete": true,
+  "current_native_complete": false,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "original_flat_slot_mapping": [
+    {
+      "original_flat": 0,
+      "current_flat": 0,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 1,
+      "current_flat": 1,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 2,
+      "current_flat": 2,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 3,
+      "current_flat": 3,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 4,
+      "current_flat": 4,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 5,
+      "current_flat": 5,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 6,
+      "current_flat": 6,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 7,
+      "current_flat": 7,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 8,
+      "current_flat": 8,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 9,
+      "current_flat": 9,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 10,
+      "current_flat": 10,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 11,
+      "current_flat": 11,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 12,
+      "current_flat": 12,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 13,
+      "current_flat": 13,
+      "disposition": "SAME_ACTUAL_ORDERED_PRODUCTION_SITE"
+    },
+    {
+      "original_flat": 14,
+      "bytes": 12,
+      "current_flat": "GUARDED_NO_REDUNDANT_CENTRAL_REQUEST",
+      "same_reachable_current_legacy_full_refusal": 16,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_UNNEEDED_REMESH"
+    },
+    {
+      "original_flat": 15,
+      "bytes": 32,
+      "current_flat": "GUARDED_NO_REDUNDANT_CENTRAL_REQUEST",
+      "same_reachable_current_legacy_full_refusal": 17,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_UNNEEDED_REMESH"
+    },
+    {
+      "original_flat": 16,
+      "bytes": 40,
+      "current_flat": "GUARDED_NO_REDUNDANT_CENTRAL_REQUEST",
+      "same_reachable_current_legacy_full_refusal": 18,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_UNNEEDED_REMESH"
+    },
+    {
+      "original_flat": 17,
+      "current_flat": 16,
+      "bytes": 32,
+      "disposition": "SAME_COLUMN_INITIALIZATION_TRANSFERRED_TO_REQUIRED_LOWER"
+    },
+    {
+      "original_flat": 18,
+      "bytes": 32,
+      "current_flat": "GUARDED_NO_REDUNDANT_CENTRAL_REQUEST",
+      "same_reachable_current_legacy_full_refusal": 20,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_UNNEEDED_REMESH"
+    },
+    {
+      "original_flat": 19,
+      "current_flat": 14,
+      "bytes": 32,
+      "disposition": "SAME_ACTUAL_REQUIRED_OR_ENVIRONMENT_SITE"
+    },
+    {
+      "original_flat": 20,
+      "current_flat": 15,
+      "bytes": 40,
+      "disposition": "SAME_ACTUAL_REQUIRED_OR_ENVIRONMENT_SITE"
+    },
+    {
+      "original_flat": 21,
+      "current_flat": 17,
+      "bytes": 40,
+      "disposition": "SAME_ACTUAL_REQUIRED_OR_ENVIRONMENT_SITE"
+    },
+    {
+      "original_flat": 22,
+      "current_flat": 22,
+      "bytes": 32,
+      "disposition": "SAME_ACTUAL_REQUIRED_OR_ENVIRONMENT_SITE"
+    },
+    {
+      "original_flat": 23,
+      "current_flat": 23,
+      "bytes": 80,
+      "disposition": "SAME_ACTUAL_REQUIRED_OR_ENVIRONMENT_SITE"
+    }
+  ],
+  "additional_actual_current_sites": [
+    {
+      "current_flat": 18,
+      "bytes": 24,
+      "site": "UChunkDirtySet::MarkDirtyPriority(",
+      "offset": 173,
+      "owner": "ACTUAL_REQUIRED_UPPER_FIRSTMESH"
+    },
+    {
+      "current_flat": 19,
+      "bytes": 32,
+      "site": "UChunkDirtySet::MarkDirtyPriority(",
+      "offset": 206,
+      "owner": "ACTUAL_REQUIRED_UPPER_FIRSTMESH"
+    },
+    {
+      "current_flat": 20,
+      "bytes": 40,
+      "site": "UChunkDirtySet::MarkDirtyPriority(",
+      "offset": 245,
+      "owner": "ACTUAL_REQUIRED_UPPER_FIRSTMESH"
+    },
+    {
+      "current_flat": 21,
+      "bytes": 40,
+      "site": "UChunkMeshRevisionRegistry::Bump(",
+      "offset": 56,
+      "owner": "ACTUAL_REQUIRED_UPPER_FIRSTMESH"
+    }
+  ],
+  "accepted_unchanged116": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-legacy-enclosure-current-r1\\checkpoint-r1\\legacy-acceptance.json",
+    "sha256": "28cd5a284879cab21ecc7357c7c17d86b78568d56afead044110f244bb621c4f",
+    "bytes": 1154
+  },
+  "unchanged116_reexecuted": false,
+  "accounting": "Current legacy actual140=116 unchanged+24 current focus. Original legacy140=136 mapped reachable+4 guarded original absences. Additional current4 upper sites are included in actual140,not substituted for old IDs. Cohort68 remains separate and unchanged.",
+  "schema": "s4.02.b03.c06.legacy-focus-current-progress.v1",
+  "date": "2026-12-05",
+  "tested_head": "7ffe64282b1e283de7dba989f44878ff71fbad50",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1\\independent-verification.json",
+    "sha256": "94471b6930f901b247b57c0bd81197f90c41a515e01fa56a50e3491e4251dd3d",
+    "bytes": 54205
+  },
+  "scope_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_LEGACY_FOCUS_PREFIX_CONTRACT_2026_12_05.json",
+    "sha256": "d8ff9fbe4b8bb687808fdc3601c6f6ebcf0905d5d106adc8f9217a86fb892fd5",
+    "bytes": 6310
+  },
+  "scope": "Original older enclosure6 current unit dependency only. Legacy actual140=136 reachable original+4 additional current sites;original140=136 reachable+4 guarded. Cohort68 remains separate and unchanged. All original IDs retained. Canonical native53/full C03/C04/C06/B03 remain OPEN. Temporary source restored byte-for-byte;no permanent code change.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1/checkpoint-r1/legacy-focus-acceptance.json",
+  "next_action": "A05.N14.M04.II.B03.C06: Original older enclosure6 current unit dependency now qualified at exact restored8eab3e46. Accepted unchanged5/116 real cutoffs reused;legacy focus/flat current ordinary positive+all24 actual cutoffs PASS. Four real current/old-sync-only Full/Flat controls preserve exact respective arrays and actual data/predecessor/source/retry/current consumer,reentrant0,fixed static stack buffers. MAP/site/per-slice proof shows old central hash3/work1 remints unneeded priority Remesh plus lower FirstMesh;correct work1/publication1 skips central and admits both missing lower/upper FirstMesh owners. Explicit original24 map retains20 reachable positions and4 guarded original central-request absences,with identical actual profile-independent owner/rollback sites denied at accepted current legacy Full16/17/18/20. ColumnCounts initialization transfers to lower FirstMesh. Four additional actual current positions18-21 are required upper FirstMesh queue growth24/membership32/age40/revision40;never substitute them for old IDs or infer mapping from equal counts. Current legacy actual140=116+24;original legacy140=136 mapped reachable+4 guarded;additional current4 sites are included in actual140. All original IDs and histories retained. Exact original header/renderer bytes/whole source restored,normal Release unit rebuilt,canonical unchanged;no permanent engine/test code change. Accepted cohort68 remains unchanged as scoped:1143 actual+7 guarded=1150 original logical obligations. Combined current unit cohorts comprise74 original positives,1283 actual current refusals,1290 original logical obligations (1279 reachable original+11 guarded) and4 additional current sites. No native/C03/C04/C06/B03/G06/fullB05 aggregate acceptance from unit cohorts. Next finite step:freeze canonical native53 original membership,47 settled/focus/planner/GPU selectors plus6 focus/relit-dark/relit-bright Full/Flat. Use unchanged canonical Release EXE/source/provenance,all six original required components,actual requested/active profile and queried GL,real retained owner/current consumer,strict-no-relocation and exact75-file/config restoration. Compare invariant setup and within-report joins,not process-specific identities/timings. Do not rerun accepted unit cohorts/G01 physical/native4/strict160/legacy1803/371 without actual dependency change. Then final8 C02/all83,current9 routes/source omission+restore and exact41-physical/11-logical inventory/source/owner map at frozen final code,independent full C04/C06/B03 receipt,index/ledger/plan,commit/witness. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+}

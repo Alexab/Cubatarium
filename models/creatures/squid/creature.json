@@ -38,11 +38,15 @@
   "habitat": "aquatic",
   "locomotion_archetype": "aquatic",
   "locomotion": {
+    "neutral_buoyancy": true,
     "can_fly": false,
     "can_crouch": false,
     "can_jump": false,
     "jump_height": 1.0,
     "walk_speed": 2.8
+  },
+  "ecology": {
+    "group_max": 6
   },
   "behavior": "wander",
   "behavior_params": {
@@ -137,7 +141,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.7058823529411765,
         0.3137254901960784,
@@ -149,9 +153,9 @@
     "geometry_file": "geometry.geo.json",
     "texture": "diffuse",
     "texture_size": [
-      64,
-      32
+      128,
+      128
     ],
-    "animation_profile": "aquatic"
+    "animation_profile": "squid"
   }
 }

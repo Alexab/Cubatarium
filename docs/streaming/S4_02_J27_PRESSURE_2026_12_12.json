@@ -1,0 +1,45 @@
+{
+  "head": "7bc9a0f37bb0ea9f7f918b357686d138828695a8",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\postcommit-witness.json",
+    "sha256": "587183cbaba573d941a3b6c6726ce65c8b90ec0a1c61dc84931ffb8765a3d5b0",
+    "bytes": 655
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j27-pressure-r1",
+  "scope": "J27 Q02 pressure, coalescing, bounded readmission and current publication. Preserve Q02-R1/C1/C2 historical scoped receipts and all other A/V and exits.",
+  "cases": [
+    "Full original decor integration target in Release including old below/at/above capacity, 4 removals, same-frame 5, RAA 4, cancellation/overflow and admission debt 3. Preserve explicit retirement of 255 middle requests in original edge test.",
+    "Additional 257 real Flat remesh predecessors with changed inputs. Six coalesced refused tail transfers. Focus returns 64, admit former tail plus 63 original requests into wrapped ring with one Dirty held. Verify exclusive coverage every turn. Drain by actual focus changes bounded by quarter rule, one current publication per changed key under single remesh quota. No fresh MarkDirty or retirement in this variant. Verify exact original revisions, completed jobs, no residual demand.",
+    "Record failures and validate previous acceptance hashes and current output independently. No claim on dispatched GPU or final native."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target decor_mesh_integration_test --parallel 8",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^decor_mesh_integration_test$ --no-tests=error --timeout 300 -V"
+  ],
+  "steps": [
+    "build",
+    "decor"
+  ],
+  "timeout_seconds": [
+    1800,
+    330
+  ],
+  "parents": {
+    "Q02-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-acceptance-20261121.json",
+      "sha256": "403ff9a0bdc3820d2b24b7ad5aafc6e2022cbdf5a152aab9c51bca99dd7ab0c6",
+      "bytes": 1596
+    },
+    "Q02-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-admission-owner-debt-acceptance-20261121.json",
+      "sha256": "3eb68615f2138d6100e803a7cf9b532da3a07ad45d217d2ca6cc7ffecb5523f9",
+      "bytes": 2947
+    },
+    "Q02-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-retry-raa-acceptance-20261121.json",
+      "sha256": "732f99543d899923b9d20e44a4100223e36ddabd5a00118814e2f17c2866eebe",
+      "bytes": 2352
+    }
+  },
+  "reader": "python -B docs/streaming/readers/j27_pressure.py"
+}

@@ -1,0 +1,40 @@
+{
+  "status": "REGISTERED_BEFORE_I07_LAYOUT_FIXTURE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I07",
+  "cases": [
+    {
+      "id": "B01",
+      "gate": "Fresh Release sizeof actual credit/loadjob/result/buffer and all fixed base owners;compare accepted I04 before/after."
+    },
+    {
+      "id": "B02",
+      "gate": "Measure all borrowed source value types including new async TerrainSliceWriteSource and its domain,read/ingress/scope;keep value extents distinct from optimized stack frames."
+    },
+    {
+      "id": "B03",
+      "gate": "Reuse exact I04 passive source/query allocation0 and stable strong counts plus original source query routes;I07 test-only measurement change."
+    },
+    {
+      "id": "B04",
+      "gate": "All new inline growth priced per actual owner:readring256*104,commoncredit514*8,queuedread256*16,buffer8each;actual inspector uses sizeof and actual allocation identity. No total-process bound claim."
+    },
+    {
+      "id": "B05",
+      "gate": "Existing node handle preparation4*24 automatic value extents per geometry/AIR;ownership40;no extra heap/TLS classification owner or per-column field. Current canonical Release/provenance."
+    }
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test --terrain-creator-io-delivery-layout <artifact>/layout/raw.json",
+    "python -B tools/release_build_with_provenance.py",
+    "python -B docs/streaming/readers/n14_m06_k02_creator_c05_i07_verify.py"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "canonical": 2400
+  },
+  "artifacts": "fresh n14-m06-k02-creator-c05-i07-r1",
+  "scope": "I07 only;I08,C06-C08,numeric terrain/full5source and all S0-S6 remain mandatory."
+}

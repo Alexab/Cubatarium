@@ -1,0 +1,45 @@
+{
+  "head": "9e4dec6b1da3967c593aae4bf7dc89f52d532c70",
+  "scope": "K05.3 only. Preserve M07 final original Release/native suite.",
+  "cases": [
+    "K05.1 reservations and refusal controls",
+    "K05.2 all 28 typed and 11 direct cells, changing predecessor",
+    "M04 partial flow, direct and marker continuity, layout 240/304 and fixed world costs",
+    "native Full/Flat open sky and O37 GL43 using existing B05 readers, verify affected dependencies separately"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "python -B docs/streaming/readers/n14_m06_k05_native.py",
+    "python -B docs/streaming/readers/n14_m06_k05_aggregate.py"
+  ],
+  "timeout_seconds": {
+    "native_each": 360,
+    "aggregate": 180
+  },
+  "artifacts": [
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\native",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\verification.json",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-aggregate-r1\\postcommit-witness.json"
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-reconcile-r1\\verification.json",
+      "sha256": "9afd4bfecf1bf11a3d8ba7c2bb7558ae90c26168aabac594bcf724320d6aa522",
+      "bytes": 155572
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-reconcile-r1\\postcommit-witness.json",
+      "sha256": "4094e70982a63ee3d8deeda97549ea7f216e72f70255014ab865f0dd536e614e",
+      "bytes": 177
+    }
+  ],
+  "native_current": [
+    "U34-g05-open-sky-consume-full",
+    "U35-g05-open-sky-consume-flat"
+  ],
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "original_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "o37": "coordinator-O37",
+  "gate": "Original mandatory components, matching frozen source and Release provenance, exact restoration, no outstanding affected producer gaps. Keep wrapper verdicts distinct."
+}

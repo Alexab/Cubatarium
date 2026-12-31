@@ -1,0 +1,20 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W63_GUI_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+    "sha256": "4ba26f58b59ba2cddde39a70f249b115b78b389bdf1fd941a4f097e999c55680",
+    "bytes": 25135
+  },
+  "cases": "Bundled font 16 to 32. Inject failure on 33rd nonempty glyph via upload function. Verify old set, temporary cleanup, repeat complete replacement observing both sets. Preserve W63 controls.",
+  "gate": "Old program and glyphs survive refusal. No partial publication. Successful candidate equals published bytes, old retired. Real GL maximum dimension checked before casts. Both Release runs PASS.",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-glyph-replace-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-glyph-replace-r1/repeat.json"
+  ],
+  "timeout_seconds": [
+    600,
+    120,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-glyph-replace-r1/{build,first,repeat}.log and first/repeat.json"
+}

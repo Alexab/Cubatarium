@@ -14,7 +14,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <unordered_map>
+#include <array>
 
 namespace cutum
 {
@@ -56,13 +56,20 @@ public:
 
   void GenerateColumn(int worldX, int worldZ) override;
   int SurfaceYAt(int worldX, int worldZ) const override;
+  PipelineStorageSnapshot InspectRetainedStorage(bool ordinary_heap_factory_known) const noexcept override;
+  static PipelineStorageLayout GetRetainedStorageLayout() noexcept;
+  PipelineStorageSnapshot InspectRetainedStorageForWorld(bool ordinary_heap_factory_known,const class UWorld *owner) const noexcept;
 
   ColumnSampleContext BuildColumnSample(int world_x, int world_z) const;
   int LakeCenterSurfaceYAt(int world_x, int world_z) const;
+  size_t GetLakeMemoEntryCount() const {return LakeMemoEntryCount;}
+  size_t GetLakeMemoInlineBytes() const {return sizeof(LakeCenterSurfaceYCache);}
+  size_t GetCoarseMemoStorageBytes() const {return ChunkCoarseCache ? ChunkCoarseCache->GetStorageBytes() : 0;}
   BiomeId BiomeAt3D(int world_x, int world_y, int world_z,
                     int surface_y) const;
   BiomeKey BiomeKeyAt3D(int world_x, int world_y, int world_z,
                         int surface_y) const;
+  BiomeKeyRef BiomeKeyRefAt3D(int world_x,int world_y,int world_z,int surface_y) const;
   ColumnLayerRule BuildTerrainRuleFromSample(
       int world_x, int world_z, const ColumnSampleContext &sample) const;
 
@@ -77,6 +84,11 @@ public:
     return AquiferSampler.has_value() ? &*AquiferSampler : nullptr;
   }
   WorldGenContext &GetContext() { return Ctx; }
+  const WorldGenContext &GetContext() const { return Ctx; }
+  size_t GetRetainedSampleSeedTextCapacityBytes() const
+  { return SampleBuilder ? SampleBuilder->GetRetainedSeedTextCapacityBytes() : 0; }
+  size_t GetRetainedSampleSettingsTextCapacityBytes() const
+  { return SampleBuilder ? SampleBuilder->GetRetainedSettingsTextCapacityBytes() : 0; }
 
   /// Install chunk-local CoarseSurfaceY memo for blend/coast lookups.
   void BeginChunkCoarseCache(int base_x, int base_z, int pad);
@@ -88,6 +100,9 @@ public:
   }
 
 private:
+  struct DirectCoarseCallback {const UComposableWorldGenerator *owner;int operator()(int x,int z)const;};
+  struct SampleCoarseCallback {const UComposableWorldGenerator *owner;int operator()(int x,int z)const;};
+  struct CachedCoarseCallback {UCoarseHeightCache *cache;CoarseHeightCallback direct;int operator()(int x,int z)const;};
   int SampleSurfaceY(int worldX, int worldZ) const;
   int SampleCoarseSurfaceY(int worldX, int worldZ) const;
   int ComputeCoarseSurfaceY(int worldX, int worldZ) const;
@@ -106,7 +121,9 @@ private:
   std::unique_ptr<IWorldGenBiomeSource> BiomeSource;
   std::optional<UColumnSampleBuilder> SampleBuilder;
   mutable std::optional<UCoarseHeightCache> ChunkCoarseCache;
-  mutable std::unordered_map<uint64_t, int> LakeCenterSurfaceYCache;
+  struct LakeMemoEntry { uint64_t key{0}; int value{0}; };
+  mutable std::array<LakeMemoEntry,256> LakeCenterSurfaceYCache{};
+  mutable size_t LakeMemoEntryCount{0};
   CoarseHeightCallback DirectCoarseHeightFn;
 };
 

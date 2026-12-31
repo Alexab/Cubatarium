@@ -1,0 +1,395 @@
+{
+  "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_2026_12_13.json",
+    "sha256": "35d34a7a93f66f62a59aac2d95790270cd5c6a2820b4a1b2da4aab76fc0dc211",
+    "bytes": 43508
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\verification.json",
+    "sha256": "5feafd8f67d2efa9d0ffe69b6da7237181d37b82d8506931b06f32007bd1cdf9",
+    "bytes": 13212
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a08_mapping.py",
+    "sha256": "b604f6da37735498c458b4d7639528f6e92147e31d40f1b62d6441b50de23655",
+    "bytes": 6749
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A08_MAPPING"
+  },
+  "criteria": [
+    "Requested/Active/Ready/pool имеет конечный профиль output footprint, включая cross-column writes.",
+    "Seed/seal/face-repair pending storage ограничен ingress/residency, dedupe/retirement и admission; drain budget не выдан за memory cap.",
+    "Составной saturation→resume и world retirement покрывает четыре семейства; принятые отдельные lifecycle случаи не повторяются без изменившейся зависимости."
+  ],
+  "case_ids": [
+    "LIMIT-C1.Q09",
+    "LIMIT-C1.Q11_Q12"
+  ],
+  "mapping": [
+    {
+      "id": "Q09-R1",
+      "records": [
+        {
+          "id": "Q09-R1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+            "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+            "bytes": 5447
+          },
+          "scoped_status": "PASS"
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q09-C1",
+      "records": [
+        {
+          "id": "Q09-C1.STALE_READY",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-generation-stale-ready-acceptance-20261121.json",
+            "sha256": "c0f44c5f3ea80b38029c0589a6776bbd7f86c5407fc1a79c675547ba7745160c",
+            "bytes": 2572
+          },
+          "scoped_status": "SCOPED_PASS_Q09_C1_OPEN"
+        },
+        {
+          "id": "Q09-C1.CANCEL_RESET",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-generation-cancel-acceptance-20261121.json",
+            "sha256": "5a0c52e086b87fc6bb2d4af298d4e3568fdabb2d4c6116e28039055c638c0c74",
+            "bytes": 2911
+          },
+          "scoped_status": "SCOPED_PASS_Q09_C1_OPEN"
+        },
+        {
+          "id": "Q09-C1.OUTSIDE",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-generation-outside-acceptance-20261121.json",
+            "sha256": "4370810d8c8268357485dcf97b529261279e5afb81a9a441bdf6172d482ed9f7",
+            "bytes": 1797
+          },
+          "scoped_status": "SCOPED_PASS_Q09_C1_OPEN"
+        },
+        {
+          "id": "Q09-C1.ADMISSION",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-generation-admission-acceptance-20261121.json",
+            "sha256": "a68bdfdce375572e7ba5f50ef73e7c1392abe767671bd95db5bbedcd63d90ab3",
+            "bytes": 2989
+          },
+          "scoped_status": "SCOPED_PASS_Q09_C1_CLOSED_PACKAGE_OPEN"
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q11-C1",
+      "records": [
+        {
+          "id": "Q11-C1.RETENTION",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-seed-seal-lifetime-acceptance-20261121.json",
+            "sha256": "506f5591948076b11f1ea3560ae479e201f4806a6d648342e6b9d0fdc7033b2e",
+            "bytes": 1906
+          },
+          "scoped_status": "SCOPED_PASS_Q11_C1_OPEN"
+        },
+        {
+          "id": "Q11-C1.PRODUCER_DEDUPE",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-seal-sync-acceptance-20261121.json",
+            "sha256": "c1df69845afbb2aeee94905266fe92fff71a316f735236d20daf26c29ee82eec",
+            "bytes": 2106
+          },
+          "scoped_status": "SCOPED_PASS_Q11_C1_OPEN"
+        },
+        {
+          "id": "Q11-C1.DRAIN",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-seed-seal-drain-acceptance-20261121.json",
+            "sha256": "d4d6b2380448b13a751b13fc4e47cbacc26f221b09f7f64e431cc68daf8a7adf",
+            "bytes": 1726
+          },
+          "scoped_status": "SCOPED_PASS_Q11_C1_OPEN"
+        },
+        {
+          "id": "Q11-C1.ABANDONMENT",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-seed-seal-replacement-acceptance-20261121.json",
+            "sha256": "16b9b310fafc1de9e84c8e63b72e95756c5817a98519b3b21495fdbe04077552",
+            "bytes": 1906
+          },
+          "scoped_status": "SCOPED_PASS_Q11_C1_CLOSED_PACKAGE_OPEN"
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q12-R1",
+      "records": [
+        {
+          "id": "Q12-R1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-section-owner-acceptance-20261120.json",
+            "sha256": "fc537871cee76472da960a88bcbac47e644fda64963d12f990df493bac731117",
+            "bytes": 7329
+          },
+          "scoped_status": "COMPLETE"
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q12-C1",
+      "records": [
+        {
+          "id": "Q12-C1.PEER_REPAIR",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-face-peer-acceptance-20261121.json",
+            "sha256": "50e8188ceb9a58e565f976715012833f84684fd09ed7d4845486dbd75fcccb19",
+            "bytes": 2461
+          },
+          "scoped_status": "PASS"
+        },
+        {
+          "id": "Q12-C1.OVERLAY_REPAIR",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-face-overlay-acceptance-20261121.json",
+            "sha256": "c70e93a6cb3843925763a8058f304a01de278f9a5ca9802fbfa8cac6356cff4c",
+            "bytes": 1963
+          },
+          "scoped_status": "PASS"
+        },
+        {
+          "id": "Q12-C1.RETIRE_RESET",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-face-replacement-acceptance-20261121.json",
+            "sha256": "eb6f8caf4d85232b17b62cf816925d4bc0757463ed44d106b0e5d53b842bbb4a",
+            "bytes": 3179
+          },
+          "scoped_status": "PASS"
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "LIMIT-C1.Q09",
+      "requirement": "Generation Requested/Active/Ready/pool producer envelope and retirement; legacy pool submission not assumed numerically bounded.",
+      "sources": [
+        "q09_generation",
+        "joint_pressure"
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "LIMIT-C1.Q11_Q12",
+      "requirement": "Seed/seal and face-repair pending storage versus actual ingress/residency, duplicates/retirement/cap admission; existing drain budgets are not memory limits.",
+      "sources": [
+        "q11_seal",
+        "q12_face",
+        "native_release",
+        "joint_pressure",
+        "queue_storage",
+        "queue_ingress",
+        "queue_profile"
+      ],
+      "verdict": "PASS"
+    }
+  ],
+  "parents": {
+    "A07": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+        "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+        "bytes": 18958
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+        "sha256": "2eddca2be9ca58f1cae312bdf54d54b4a10ca205a709d608775b967f4fa0b1b9",
+        "bytes": 2496
+      },
+      "head": "96bcd98097d258a95c109a2046908627b9db5f77"
+    },
+    "q09_generation": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q09_GENERATION_ACCEPTANCE_2026_12_13.json",
+        "sha256": "7751214075cd2a5bb4a7bad6460cebbb9a35c533469e9ad1e747948553d7aba9",
+        "bytes": 24107
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\postcommit-witness.json",
+        "sha256": "d0ce3b0cbe3b99b5db3451fde5fc42a93b4ad4a1698b293f5191159393a068cb",
+        "bytes": 2966
+      },
+      "head": "d89741980c2731c6c162be6f12504aa30a9fd52d"
+    },
+    "q11_seal": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q11_SEAL_ACCEPTANCE_2026_12_13.json",
+        "sha256": "27b1757998a23cec9ff9833c5d8b364b2e236146e8eaf3223bb0b5d2d8e0a0e0",
+        "bytes": 3502
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
+        "sha256": "7b67d2a0754215799c0e388ca1cb8640bcb8cc1bc0193cacbc216a4fe8ca16b5",
+        "bytes": 3488
+      },
+      "head": "444a0d7518889aff3287b3306204c97e1b00efd6"
+    },
+    "q12_face": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q12_FACE_ACCEPTANCE_2026_12_13.json",
+        "sha256": "7e648d1474c2527cc98a9f1a8365aedc26038db43ca3a5656bdcd00cc4ac5244",
+        "bytes": 7178
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\postcommit-witness.json",
+        "sha256": "764b89080fafb652ffa8914d1a5cded2b9066fb29d63263ea61dd968d0c00f2e",
+        "bytes": 3302
+      },
+      "head": "7a31c790a1973d52834462000ef9e46a74dfdada"
+    },
+    "native_release": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_NATIVE_ACCEPTANCE_2026_12_13.json",
+        "sha256": "3aa34f371b43ba8a9e4b249e594532fe501e1ccbc812125559eb84c4acc292e5",
+        "bytes": 3063
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+        "sha256": "eba71ff54e9958462d8ebef453685a822dfc05a0557e20b3e290c4aab41c32ae",
+        "bytes": 2386
+      },
+      "head": "07cbc05ec03f15469bc90c6039e04a323751e8f1"
+    },
+    "joint_pressure": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_ACCEPTANCE_2026_12_13.json",
+        "sha256": "7c55debc88a82d3fbb71cf900db705c6a15e89d3e994ac3a7d0e843f93c1ae8d",
+        "bytes": 6625
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+        "sha256": "06ac11d21b95dc69e9ede91ddef00b9b014aaecb712fd052f0948aab147366f4",
+        "bytes": 2881
+      },
+      "head": "f4f263772f8c3eb5163998c6874da32ba553f328"
+    },
+    "queue_storage": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_STORAGE_ACCEPTANCE_2026_12_13.json",
+        "sha256": "bbfef1341d8785ff0a86ecdf975497e425cbcd0a9662cb50973d33be5318d0d2",
+        "bytes": 5659
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\postcommit-witness.json",
+        "sha256": "707fa938ebabf88d13c7a1e3605270a29b3ba2a46509653d2b092e72e80cbc16",
+        "bytes": 3930
+      },
+      "head": "39d83c07356b9c14981686e2605e125f8076f8a7"
+    },
+    "queue_ingress": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_INGRESS_ACCEPTANCE_2026_12_13.json",
+        "sha256": "535fc1c36cec0bfbc02e3d0e595c4a20da6cee64f19c004de9389db0269b55cd",
+        "bytes": 2307
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\postcommit-witness.json",
+        "sha256": "efb846ded40a94826c541d56950220b04f56566343495cdaa95746bd6257d744",
+        "bytes": 3288
+      },
+      "head": "3e9ab896b8771d8bdc0bfb33b6ed36672c88276d"
+    },
+    "queue_profile": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_PROFILE_ACCEPTANCE_2026_12_13.json",
+        "sha256": "ebdc3d80dec2bceb5a12e66d84c55a3392778c18c0f696397ba70aacf9749866",
+        "bytes": 4040
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
+        "sha256": "5a3201d62757d54803c65cf7ef3070887fd5934005e7dff11a3d78d35cddc412",
+        "bytes": 3507
+      },
+      "head": "d4e77d44f39fe21bab59b7599905258f873b87df"
+    }
+  },
+  "result": {
+    "requests": 1024,
+    "ready": 8,
+    "pool_workers": 4,
+    "buffer_limit": 134217728,
+    "physical_extent": {
+      "columns": 3,
+      "contained": true,
+      "source": {
+        "bounds": [
+          -3,
+          2,
+          -1,
+          2
+        ],
+        "columns_upper": 24,
+        "declared": true,
+        "overflow": false,
+        "supported": true,
+        "violated": false
+      }
+    },
+    "joint": {
+      "active": 1024,
+      "face_after": 1,
+      "installed": true,
+      "paused": true,
+      "queued": 1023,
+      "queued_after": 1024,
+      "readmitted": true,
+      "ready": 1,
+      "refused": true,
+      "resumed": true,
+      "retired": true,
+      "seed_after": 3,
+      "shore_after": 3
+    },
+    "profile": {
+      "accepted": 41,
+      "face_limit": 1404,
+      "refused_then_resumed": 33,
+      "retained": 305525,
+      "retired": 8,
+      "small": 8,
+      "transient": 338332
+    },
+    "storage_profiles": 15,
+    "ingress": {
+      "disk": {
+        "primary": 1403,
+        "seed_after": 1,
+        "seed_before": 0,
+        "seed_limit": 1412,
+        "shore_after": 1
+      },
+      "faces": 3,
+      "signed_seed_limit": 606,
+      "status": "PASS"
+    },
+    "native_untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "next_action": "S4.02 -> A03. Bind C06 to all 18 actual owner rows including admission, lifetime, returned, escaped and construction owners. Reuse accepted A01 A02 A05 A06 A07 A08 evidence. Then A04. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "Q09 retains a physical credit for each submitted result through worker, ready and install. The eight slots and 128 MiB buffer quota are separate from request metadata, settings, controls and pool. The cross-column extent depends on each actual generator input. No universal footprint is inferred from sample writes.",
+    "Q11 seed keys use signed sections. Shores share XZ and allow intra upgrades. The pre-admission terrain domain covers resident and admitted columns, scheduler homes, four adjacent shores and a 3x3 seal mutation neighborhood per shore. Q12 callback targets use XYZ even after eviction. The storage profile accounts for carried list, hash, deque and transient backing. Reuse requires that each fresh source fits before transfer. Missing inputs or excess refuse qualification. Drain rate is not a storage limit.",
+    "World replacement and pressure use real generation, fluid seed, shore, and face owners. Initial assembly failures and controls are retained. Profile tests constrain qualification only. No new gameplay limit. A03 real owner composition, A04 default integration, A09-A11 aggregation and S6 remain open. Five omitted smoke groups are not passed."
+  ]
+}

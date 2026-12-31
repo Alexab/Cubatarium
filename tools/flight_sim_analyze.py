@@ -199,6 +199,95 @@ def detect_longest_stop_segment(periods: list[dict], min_len: int = 5) -> list[d
     return detect_stop_segment(periods, min_len=max(3, min_len // 2))
 
 
+_REPAIR_PRESSURE = "near_mesh_repair_pressure"
+_PRESSURE_SEMANTICS = (
+    "near-focus repair pressure proxy. It includes drawable meshes awaiting "
+    "updates. Streaming hysteresis can retain a previous positive briefly "
+    "after the probe clears. This is not direct framebuffer-pixel evidence."
+)
+_MESH_GAP_SEMANTICS = (
+    "missing mesh for a resident nonempty section within two horizontal "
+    "chunks of the focus, or a missing-underfeet request. This geometry "
+    "check is not direct framebuffer-pixel evidence."
+)
+
+
+def visual_hole_semantics(rows: list[dict], key: str | None) -> str:
+    schemas = {_REPAIR_PRESSURE in row for row in rows if key and key in row}
+    if not schemas:
+        return "No visual hole measurements were emitted."
+    if len(schemas) == 2:
+        return (
+            "The log contains mixed schemas. Periods with near_mesh_repair_pressure "
+            f"measure a {_MESH_GAP_SEMANTICS} Other periods use the {_PRESSURE_SEMANTICS}"
+        )
+    return _MESH_GAP_SEMANTICS if schemas == {True} else _PRESSURE_SEMANTICS
+
+
+def repair_pressure_metrics(rows: list[dict], prefix: str = "") -> dict:
+    # Older periods did not measure the two signals independently. Do not
+    # count absent pressure samples as either negative or positive.
+    flags = [
+        float(row[_REPAIR_PRESSURE]) > 0
+        for row in rows
+        if row.get(_REPAIR_PRESSURE) is not None
+    ]
+    positive = sum(flags)
+    name = prefix + _REPAIR_PRESSURE
+    return {
+        f"{name}_samples": len(flags),
+        f"{name}_positive_n": positive if flags else None,
+        f"{name}_rate": positive / len(flags) if flags else None,
+    }
+
+
+def mesh_radius_metrics(rows: list[dict], prefix: str = "") -> dict:
+    """Keep held repair witnesses separate from simultaneous column counts."""
+    witnesses = ("focus_missing_mesh_rd", "focus_missing_mesh_rd_plus_one",
+                 "focus_missing_mesh_unknown")
+    counts = ("focus_visual_missing_mesh_rd_n", "focus_visual_missing_mesh_rd_plus_one_n",
+              "unfinished_visual_rd_n", "unfinished_visual_rd_plus_one_n")
+    probes, census = [], []
+    consecutive = dict.fromkeys(witnesses, 0)
+    longest = consecutive.copy()
+    rejected = 0
+    for row in rows:
+        flags = tuple(row.get(k) for k in witnesses)
+        valid_probe = (all(v in (0, 1) for v in flags)
+                       and row.get("focus_missing_mesh") in (0, 1)
+                       and sum(flags) == row["focus_missing_mesh"])
+        if valid_probe:
+            probes.append(row)
+        for key in witnesses:
+            consecutive[key] = consecutive[key] + 1 if valid_probe and row[key] else 0
+            longest[key] = max(longest[key], consecutive[key])
+        if "mesh_radius_census_valid" not in row:
+            continue
+        values = tuple(row.get(k) for k in counts)
+        if (row["mesh_radius_census_valid"] == 1
+                and all(type(v) is int and v >= 0 for v in values)
+                and sum(values[:2]) == row.get("focus_visual_missing_mesh_n")
+                and sum(values[2:]) == row.get("unfinished_visual")
+                and values[0] <= values[2] and values[1] <= values[3]):
+            census.append(row)
+        else:
+            rejected += 1
+    metrics = {
+        prefix + "mesh_radius_witness_samples": len(probes),
+        prefix + "mesh_radius_census_samples": len(census),
+        prefix + "mesh_radius_census_invalid_n": rejected,
+    }
+    for key in witnesses:
+        metrics[prefix + key + "_rate"] = (
+            sum(row[key] for row in probes) / len(probes) if probes else None)
+        metrics[prefix + key + "_max_run_periods"] = longest[key] if probes else None
+    for key in counts:
+        metrics[prefix + key + "_max"] = max((row[key] for row in census), default=None)
+        metrics[prefix + key + "_rate"] = (
+            sum(row[key] > 0 for row in census) / len(census) if census else None)
+    return metrics
+
+
 def analyze(
     path: Path,
     warmup_sec: float = 5.0,
@@ -229,8 +318,7 @@ def analyze(
         if any("unfinished_visual" in r for r in steady)
         else None
     )
-    # Keep readiness debt separate from the mesh-coverage proxy. The latter
-    # is still not direct evidence that a framebuffer pixel is blank.
+    # Keep readiness debt separate from the near-mesh measurement.
     readiness_key = (
         "unfinished_visual"
         if unfinished_key
@@ -256,13 +344,10 @@ def analyze(
             else None
         )
     )
-    visual_hole_signal_semantics = (
-        "near-focus missing-mesh pressure proxy; the current miss probe can "
-        "return clear while a prior positive is retained briefly by the "
-        "streaming hysteresis; not direct framebuffer-pixel evidence"
-        if visual_hole_key is not None
-        else "not emitted; visual holes are unmeasured in this perf schema"
-    )
+    visual_hole_signal_semantics = visual_hole_semantics(steady, visual_hole_key)
+    pressure_metrics = repair_pressure_metrics(steady)
+    if readiness_key == visual_hole_key and any(_REPAIR_PRESSURE in r for r in steady):
+        readiness_signal_semantics = visual_hole_signal_semantics
     visual_hole_flags = [
         1.0 if float(r.get(visual_hole_key) or 0) > 0 else 0.0
         for r in steady
@@ -588,13 +673,18 @@ def analyze(
     holes_rate = readiness_debt_rate
     red_rate = (sum(1 for p in pressure if p >= 2) / len(pressure)) if pressure else 1.0
 
+    # Round trips end at the starting column. Keep displacement separate
+    # from the maximum distance actually reached along the sampled route.
     focus_pts = [
-        (int(r.get("focus_cx") or 0), int(r.get("focus_cz") or 0)) for r in steady
+        (int(r["focus_cx"]), int(r["focus_cz"])) for r in steady
+        if r.get("focus_cx") is not None and r.get("focus_cz") is not None
     ]
-    chunks_traveled = 0
+    chunks_traveled = chunks_displacement = 0
     if focus_pts:
-        c0, c1 = focus_pts[0], focus_pts[-1]
-        chunks_traveled = max(abs(c1[0] - c0[0]), abs(c1[1] - c0[1]))
+        x0, z0 = focus_pts[0]
+        distances = [max(abs(x - x0), abs(z - z0)) for x, z in focus_pts]
+        chunks_traveled = max(distances)
+        chunks_displacement = distances[-1]
 
     stuck_async_holes = 0
     run = 0
@@ -711,6 +801,19 @@ def analyze(
         else:
             miss_stuck_run = 0
     miss_stuck_max_run_sec = miss_stuck_max * 2.0
+    # The older run includes changes of witness as the focus moves. Track
+    # a single identified section separately, without treating holds as proof.
+    same_section_run = same_section_max = 0
+    last_section = None
+    for sample in steady:
+        section = tuple(sample.get(k) for k in ("miss_cx", "miss_cy", "miss_cz"))
+        if (not sample.get("focus_missing_mesh") or sample.get("focus_missing_mesh_unknown")
+                or None in section):
+            same_section_run, last_section = 0, None
+            continue
+        same_section_run = same_section_run + 1 if section == last_section else 1
+        same_section_max = max(same_section_max, same_section_run)
+        last_section = section
     miss_end = 0.0
     if periods:
         miss_end = float(periods[-1].get(miss_key) or 0)
@@ -726,25 +829,32 @@ def analyze(
         if nh > 0 and miss <= 0:
             nh_no_miss_n += 1
     nh_no_miss_rate = (nh_no_miss_n / len(steady)) if steady else 0.0
-    opaque_idle_churn_max = 0.0
-    i = 0
-    while i < len(periods):
-        j = i + 1
-        while (
-            j < len(periods)
-            and int(periods[j].get("focus_cx") or 0)
-            == int(periods[i].get("focus_cx") or 0)
-            and int(periods[j].get("focus_cz") or 0)
-            == int(periods[i].get("focus_cz") or 0)
-        ):
-            j += 1
-        if j - i >= 2:
-            ops = [float(r.get("opaque_cmd_on") or 0) for r in periods[i:j]]
-            if ops:
-                opaque_idle_churn_max = max(
-                    opaque_idle_churn_max, max(ops) - min(ops)
-                )
-        i = j if j > i else i + 1
+    # A yaw sweep or an inspection turn in one column is not an idle view.
+    # Preserve the old same-column statistic even when pose data is available.
+    def idle_churn(require_pose: bool) -> tuple[float, int]:
+        last_key = None
+        pairs = 0
+        low = high = churn = 0.0
+        for sample in periods:
+            pose = sample.get("view_pose") if require_pose else None
+            if (require_pose and not isinstance(pose, list)) or sample.get("opaque_cmd_on") is None:
+                last_key = None
+                continue
+            key = (sample.get("focus_cx"), sample.get("focus_cz"), pose)
+            count = float(sample["opaque_cmd_on"])
+            if last_key != key:
+                low = high = count
+            else:
+                pairs += 1
+                low, high = min(low, count), max(high, count)
+                churn = max(churn, high - low)
+            last_key = key
+        return churn, pairs
+
+    opaque_same_column_churn_max, _ = idle_churn(False)
+    opaque_idle_churn_max, idle_pairs = idle_churn(True)
+    if not idle_pairs:
+        opaque_idle_churn_max = opaque_same_column_churn_max
 
     dirty_high_run = 0
     run = 0
@@ -2212,6 +2322,11 @@ def analyze(
         "readiness_debt_signal_semantics": readiness_signal_semantics,
         "visual_hole_key": visual_hole_key,
         "visual_hole_signal_semantics": visual_hole_signal_semantics,
+        "near_mesh_repair_pressure_signal_semantics": (
+            _PRESSURE_SEMANTICS
+            if pressure_metrics["near_mesh_repair_pressure_samples"]
+            else "not emitted separately in these steady periods"
+        ),
         "legacy_metric_semantics": {
             "holes_rate": "alias of readiness_debt_rate; deprecated name",
             "effective_holes_rate": "alias of readiness_debt_rate; deprecated name",
@@ -2236,7 +2351,8 @@ def analyze(
                 "composite unresolved-state rate is at most 0.05"
             ),
             "post_stop_visual_holes_zero": (
-                "near-focus mesh-coverage proxy is zero with sufficient samples"
+                "The signal must be zero with sufficient sample coverage. "
+                + visual_hole_semantics(stop_tail, visual_hole_key)
             ),
         },
         "unfinished_key": unfinished_key,
@@ -2244,6 +2360,12 @@ def analyze(
             "holes_rate": holes_rate,
             "readiness_debt_rate": readiness_debt_rate,
             "visual_holes_rate": visual_holes_rate,
+            "visual_holes_samples": len(visual_hole_flags),
+            "visual_holes_positive_n": (
+                int(sum(visual_hole_flags)) if visual_hole_flags else None
+            ),
+            **pressure_metrics,
+            **mesh_radius_metrics(steady),
             "visual_holes_fresh_clear_probe_n": (
                 visual_holes_fresh_clear_probe_n
             ),
@@ -2449,6 +2571,11 @@ def analyze(
             "opaque_idle_churn_max": opaque_idle_churn_max,
             "nh_no_miss_rate": nh_no_miss_rate,
             "chunks_traveled": chunks_traveled,
+            "chunks_displacement": chunks_displacement,
+            "opaque_same_column_churn_max": opaque_same_column_churn_max,
+            "opaque_idle_pose_available": idle_pairs > 0,
+            "opaque_idle_pose_pairs": idle_pairs,
+            "miss_same_section_max_run_periods": same_section_max,
             "focus_start": focus_pts[0] if focus_pts else None,
             "focus_end": focus_pts[-1] if focus_pts else None,
             "gates_pass_count": gates_pass_count,
@@ -2470,6 +2597,14 @@ def analyze(
             **post_stop_focus_visual_class_metrics,
             "post_stop_mesh_missing_max": post_stop_mesh_missing_max,
             "post_stop_visual_holes_rate": post_stop_visual_holes_rate,
+            "post_stop_visual_holes_samples": len(post_stop_visual_hole_flags),
+            "post_stop_visual_holes_positive_n": (
+                int(sum(post_stop_visual_hole_flags))
+                if post_stop_visual_hole_flags
+                else None
+            ),
+            **repair_pressure_metrics(stop_tail, "post_stop_"),
+            **mesh_radius_metrics(stop_tail, "post_stop_"),
             "post_stop_visual_holes_sample_coverage": (
                 post_stop_visual_hole_coverage
             ),

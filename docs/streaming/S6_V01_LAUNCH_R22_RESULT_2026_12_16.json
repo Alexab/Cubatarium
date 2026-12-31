@@ -1,0 +1,712 @@
+{
+  "status": "PASS_FRESH_RETURN_AND_CAMERA_FAIL_DRAW_38_MISSING_DEPTH_36_RGB",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R22_2026_12_16.json",
+    "sha256": "d9d5a50b5eb312ff3732737a63677d0893305a51805eac2ddeaf9747add53123",
+    "bytes": 8421
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_saved_light.py",
+      "sha256": "1fa251e9ede05ac46e7ace8e70adc2968e249117aa7bd919fa9a9ff1d034e9f2",
+      "bytes": 199
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_unload_fields.py",
+      "sha256": "36e7863ac41ea1963bbe47f037a0b853d5df91e855ba36eff734f8e40a215b84",
+      "bytes": 2874
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\SectionLightField.h",
+      "sha256": "aa7771928b00f18948f055e52b919296ada7f2d39e382dc52e197207bb788364",
+      "bytes": 6210
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\Chunk.cpp",
+      "sha256": "eb80ae0d3c39d91a559feb7aa93afaff27b171e79b45f90c3d2097fb7d3f18bf",
+      "bytes": 7992
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkManager.cpp",
+      "sha256": "0b28cbf720177e31f41ab1e261605d2d3a4a45b4277f7f71f53f7669f6a529a5",
+      "bytes": 21792
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\NegativeHeightStorageTest.cpp",
+      "sha256": "6076de9ad4ef63a252c008645751a1e8f3539fd35d2c2d5cdf38c17f8c47e597",
+      "bytes": 104579
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_camera_reference.py",
+      "sha256": "9d4586079872acab08433fe056edb5675fab3d68ad118babd06603ab777c43ab",
+      "bytes": 12476
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_draw_reference.py",
+      "sha256": "427efab6eb16a924f49f5d2ff5b6f30a1f75602e36c8653ac88efb3ee30206b9",
+      "bytes": 9786
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_hole_draw_reference.py",
+      "sha256": "f173afe7f8b159c9a6b3ad18ec87a1d9953412e0a8da02e1758a41a9800c9000",
+      "bytes": 8720
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\test_engine_source_camera_reference.py",
+      "sha256": "c1858e1f1cf9c48d08935b633d51636832dd3347100e4d772813362f36774694",
+      "bytes": 6578
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\test0.log",
+      "sha256": "c70c6d18aecebcc725fc47664513ae93e28f00ac794f57bcbca7663063a23400",
+      "bytes": 24431
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\test1.log",
+      "sha256": "b7cbcc46e372de2d3dba61461374d0816f24abaee2e8e613cdbbee46937bbcd4",
+      "bytes": 1630
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\test2.log",
+      "sha256": "1cd0d93d67442113ce446649a0a69c64a9024c5f1e107de7575045e05ba14e42",
+      "bytes": 770
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\py0.log",
+      "sha256": "8227b396b0bbd5e5180f0284974ca1c72724b877d5a36738316cdc41acad0ccb",
+      "bytes": 2864
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\py1.log",
+      "sha256": "5591160bcc18a000ba5edd0cea2cfe2c8d62a121c60b771e92d7a19ac2b2ed45",
+      "bytes": 2158
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\py2.log",
+      "sha256": "961154a359d29c1b392c342ca6967cb843e303f5192f0cd66b4e950f0f3d988a",
+      "bytes": 1423
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\py3.log",
+      "sha256": "d2fdd8148164481724610da28935dad016daed48316510aa3da444a705956d34",
+      "bytes": 1819
+    }
+  ],
+  "run": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\run.log",
+    "sha256": "d3dc32cd41b6b9e461659be9e16c50e33fa85446e5701ec3e4e97f28086d048e",
+    "bytes": 4909
+  },
+  "smoke_exit": 2,
+  "replay": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\analysis.json",
+    "sha256": "a9fcc3f41c15d25bc35db7c26cb496d8b991a8d4374bf452b58faabb995d56bc",
+    "bytes": 15126
+  },
+  "results": {
+    "status": "UNTESTED",
+    "components": {
+      "runtime": "PASS",
+      "route": "PASS",
+      "startup": "PASS",
+      "visual": "UNTESTED",
+      "inspection": "PASS",
+      "route_path": "PASS",
+      "world_actions": "PASS",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS"
+    },
+    "lifecycle": {
+      "schema": "engine-round-trip-evidence.v1",
+      "status": "PASS",
+      "reason": "motor_return_with_fresh_disk_cohort",
+      "scope": "observed motor excursion, return and initial resident-section retirement/fresh disk reload; no pixel/light/performance acceptance",
+      "column": [
+        1,
+        3
+      ],
+      "sections": [
+        {
+          "coord": [
+            1,
+            -4,
+            3
+          ],
+          "retired_incarnation": 2,
+          "returned_incarnation": 4484
+        },
+        {
+          "coord": [
+            1,
+            -1,
+            3
+          ],
+          "retired_incarnation": 3,
+          "returned_incarnation": 4488
+        },
+        {
+          "coord": [
+            1,
+            0,
+            3
+          ],
+          "retired_incarnation": 4,
+          "returned_incarnation": 4489
+        },
+        {
+          "coord": [
+            1,
+            1,
+            3
+          ],
+          "retired_incarnation": 5,
+          "returned_incarnation": 4490
+        },
+        {
+          "coord": [
+            1,
+            2,
+            3
+          ],
+          "retired_incarnation": 6,
+          "returned_incarnation": 4491
+        },
+        {
+          "coord": [
+            1,
+            3,
+            3
+          ],
+          "retired_incarnation": 1,
+          "returned_incarnation": 4483
+        },
+        {
+          "coord": [
+            1,
+            4,
+            3
+          ],
+          "retired_incarnation": 7,
+          "returned_incarnation": 4492
+        }
+      ],
+      "maximum_excursion_blocks": 303.858,
+      "disk_demand_id": 27752,
+      "far_tick_ms": 376443886,
+      "return_tick_ms": 376664350
+    },
+    "incarnations": [
+      2,
+      4484
+    ],
+    "batches": [
+      "13810",
+      "14014"
+    ],
+    "trace_summary": "[ChunkResidencySummary] buffered=1 reserved=81 published=81 dropped=0 unpublished=0 complete=1",
+    "original": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_155577fd9b054afb933ea18c186ba61f\\chunks\\1_-4_3.cchunk",
+      "sha256": "6f482521c359fc6015fe908c4dc7dcde32a40992ade3cd7c0a5f4f314a8547d4",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 376
+    },
+    "final": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_eef875dfdd42450e91f10e89feb7d3b0\\chunks\\1_-4_3.cchunk",
+      "sha256": "be3d30ea0127e4eba6443c79fdd2fb462ad8126704645cbd193299ff92729e8e",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 0
+    },
+    "camera": {
+      "schema": "engine-source-camera-reference.v1",
+      "status": "PASS",
+      "reason": "frame_bound_declared_source_transport",
+      "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance",
+      "action_frame": 740,
+      "counts": {
+        "before_samples": 740,
+        "before_ready": 740,
+        "before_source_effect_samples": 740,
+        "unordered_action_frame": 1,
+        "after_samples": 2584,
+        "after_ready": 2584,
+        "after_source_effect_samples": 778
+      },
+      "faults": 0,
+      "expected_paints": 3325,
+      "world_epoch": 4,
+      "observed_paints": 3325,
+      "transitions": [
+        {
+          "cell": [
+            22,
+            -45,
+            51
+          ],
+          "before": [
+            11
+          ],
+          "after": [
+            9
+          ]
+        }
+      ],
+      "examples": [],
+      "missing_coverage": []
+    },
+    "draw": {
+      "schema": "engine-source-hole-draw-reference.v1",
+      "status": "FAIL",
+      "reason": "frame_bound_source_hole_transport",
+      "scope": "One verified glowstone-to-AIR action: declared-voxel light transport, ordinary floor and five new hole faces, same-frame GPU binding and independently witnessed constant opaque normal-color RGB; no roof/wall/whole-screen/wet/transparency/backend/latency acceptance",
+      "action_frame": 740,
+      "world_epoch": 4,
+      "counts": {
+        "before": {
+          "rows": 1460,
+          "field_checked": 704,
+          "field_faults": 0,
+          "field_unjoined": 0,
+          "missing_bound": 0,
+          "source_effect": 243,
+          "rgb_checked": 676,
+          "rgb_faults": 0,
+          "unwitnessed": 0,
+          "geometry_faults": 0
+        },
+        "after": {
+          "rows": 22760,
+          "field_checked": 5951,
+          "field_faults": 0,
+          "field_unjoined": 0,
+          "missing_bound": 38,
+          "source_effect": 185,
+          "rgb_checked": 4957,
+          "rgb_faults": 36,
+          "unwitnessed": 0,
+          "geometry_faults": 38
+        }
+      },
+      "unordered_action_rows": 0,
+      "field_hole_faces": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rgb_hole_faces": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "draw_sources": {
+        "before": {
+          "1": 704
+        },
+        "after": {
+          "1": 5951
+        }
+      },
+      "missing_coverage": [
+        "after_requested_bound_fields"
+      ],
+      "examples": [
+        {
+          "frame": 1501,
+          "solid": [
+            -289,
+            -49,
+            48
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.326920356486063,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1501,
+          "solid": [
+            -289,
+            -49,
+            54
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.319622964867175,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1458,
+          "solid": [
+            -273,
+            -49,
+            48
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.326920356486063,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1458,
+          "solid": [
+            -273,
+            -49,
+            54
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.319622964867175,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1416,
+          "solid": [
+            -257,
+            -49,
+            48
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.326920356486063,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1416,
+          "solid": [
+            -257,
+            -49,
+            54
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.319622964867175,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1375,
+          "solid": [
+            -241,
+            -49,
+            48
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.326920356486063,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1375,
+          "solid": [
+            -241,
+            -49,
+            54
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.319622964867175,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1293,
+          "solid": [
+            -209,
+            -49,
+            48
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.326920356486063,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1293,
+          "solid": [
+            -209,
+            -49,
+            54
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.319622964867175,
+          "actual_depth": -1,
+          "expected_packed": 160,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1215,
+          "solid": [
+            -178,
+            -49,
+            48
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.326920356486063,
+          "actual_depth": -1,
+          "expected_packed": 144,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        },
+        {
+          "frame": 1215,
+          "solid": [
+            -178,
+            -49,
+            54
+          ],
+          "face": 4,
+          "hole": false,
+          "expected_depth": 31.319622964867175,
+          "actual_depth": -1,
+          "expected_packed": 144,
+          "actual_packed": null,
+          "geometry_ok": false,
+          "field_fault": false,
+          "rgb_fault": true
+        }
+      ]
+    },
+    "diagnostic_only": {
+      "counts": {
+        "before": 740,
+        "before_changed_region": 740,
+        "unordered": 1,
+        "after": 2584,
+        "after_changed_region": 778
+      },
+      "examples": [],
+      "frame_range": [
+        0,
+        3324
+      ],
+      "frames": 3325,
+      "reported": 3325,
+      "world_epochs": [
+        4
+      ]
+    },
+    "hashes": {
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-034714.15764": "c5a20608563e032e42b1b2053f628c5b242463aadb6213b5b744cda18f29950b",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-035236.15764": "f1dc07a60735c9d0fe8600988e9a94cf3913b491fc51f13c374fa35a57ae6bd5",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-035613.15764": "94a13bd316bcf7bbd0c51ba3b43b2a8e75b6b14de7bf0d3d4c7e02bf39db78aa",
+      "bot-route.json": "173f583d1d6136dbe7d812851c9ed6a0d349342e42497423fd8fb75de3feb970",
+      "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+      "config.unpacked-meshing.json": "f97076f2078d1f94756c4c60bf2b5d8839253b533ac0bfff67964579e46cecde",
+      "desktop-normal-shutdown.json": "c5108025a7759ae785927ec068a2b52b3073b5148e8cf80e15157e35e6b55b7a",
+      "evidence-report.json": "98ca71c29618dabf418b961577d3979e012c5ae6270cf1b4388de5d9a0bc5c13",
+      "flight_sim_report.json": "4ae790577f58b66b0b27a7e8efb037d1d777473e107029e33b122ec5c1caa888",
+      "legacy-gates.json": "0168958da21dda4723349f3186610770ecb46a1eb5fc506fff128562dab58bf6",
+      "mesh-publication-diagnostics.json": "9645c93d8b18d275ab26d5b77cbec74a048ae948a413e582c05ee6301b0c38b8",
+      "movement_diagnostics.json": "c490490c78a5ae1f8ac66a7bc8664f247c2864bdb0454e59fef0e830508f20f6",
+      "ordered-route-path-evidence.json": "15672f7f34a1199e2fa293e39b0bdfc85923dcd065d1c9a20102d4010b251f6f",
+      "round-trip-evidence.json": "1e0bb699ce417d221fb444a08c367b40cf1601066f79f18a27a7ea07453b0b82",
+      "route.json": "120f0bb714037e8f7cc8d48d041c80ce618ff90499ee3871bddfc26ed33a8d3a",
+      "smoke-verdict.json": "c41fc8e0f93ffb30da93be14e1bc9ea70baca9e1245daf45e8433080448a175f",
+      "source-observation-scene.json": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+      "world-actions-evidence.json": "4cd1e3a64f9bd729f15adaa80790b826b9d40e104e7b2c96d4a53bee5b904365",
+      "world-actions.json": "41708ff83bec1086584e132208c434f50239a5a303485e483bc0ecb6630a98ae",
+      "round-trip-residency.log": "dbaf1b4e8918821d8ef581821f1c40ba6805844cd0fb5a221492c494b678f5c2"
+    },
+    "far_tick": 376443886,
+    "jobs": {
+      "13810": {
+        "start": 376303479,
+        "ack": 376303668,
+        "ok": true,
+        "write_ms": 189,
+        "decision": "unload_stamp_changed",
+        "tick": 376308431,
+        "wait_ms": 4763,
+        "stamp_at_ack": [
+          {
+            "y": 4,
+            "fields": [
+              "light"
+            ]
+          }
+        ],
+        "path": "attempt_hint",
+        "stamp_at_revisit": [
+          {
+            "y": 4,
+            "fields": [
+              "light"
+            ]
+          }
+        ]
+      },
+      "14014": {
+        "start": 376308432,
+        "ack": 376308459,
+        "ok": true,
+        "write_ms": 27,
+        "decision": "disk_save_committed",
+        "tick": 376312794,
+        "wait_ms": 4335,
+        "path": "attempt_hint"
+      }
+    },
+    "events": [
+      {
+        "name": "remove",
+        "tick": 376312794,
+        "relative_to_far_ms": -131092,
+        "value": "2"
+      },
+      {
+        "name": "disk_column_queued",
+        "tick": 376604007,
+        "relative_to_far_ms": 160121,
+        "value": "27752"
+      },
+      {
+        "name": "disk_column_complete",
+        "tick": 376626805,
+        "relative_to_far_ms": 182919,
+        "value": "27752"
+      }
+    ],
+    "trace": "dbaf1b4e8918821d8ef581821f1c40ba6805844cd0fb5a221492c494b678f5c2",
+    "poses": "54837dad1d862dd4ec2be9064c90c082235612a1e7e7cfebbeb1fc1bf641d409",
+    "hints": [
+      {
+        "event": "attempt_cursor",
+        "tick": 376303478,
+        "depth_or_index": 10
+      },
+      {
+        "event": "hint_push",
+        "tick": 376303668,
+        "depth_or_index": 9
+      },
+      {
+        "event": "hint_pop",
+        "tick": 376308431,
+        "depth_or_index": 10
+      },
+      {
+        "event": "attempt_hint",
+        "tick": 376308431,
+        "depth_or_index": 10
+      },
+      {
+        "event": "hint_push",
+        "tick": 376308459,
+        "depth_or_index": 10
+      },
+      {
+        "event": "hint_pop",
+        "tick": 376312794,
+        "depth_or_index": 16
+      },
+      {
+        "event": "attempt_hint",
+        "tick": 376312794,
+        "depth_or_index": 16
+      }
+    ],
+    "endpoint_planes_only": {
+      "4": {
+        "hashes": [
+          "08c818c0e13d970a23f90ff6973663d01bd9b7c78c9e1920ae403ef4b1bde544",
+          "b2cec472f8365d507ef0ba4b648b2dc739d7cf902dfc1fc698aaab3c33d02a4e"
+        ],
+        "prefix_equal": true,
+        "different_light_bytes": 0,
+        "weather_equal": false
+      }
+    }
+  },
+  "r21": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\r21-replay.json",
+    "sha256": "6f36f6b3bbf560720f970b7cd20e4ec19fb327b9abb5f45e236b4965f018b3b1",
+    "bytes": 21476
+  },
+  "geometry": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\r21-geometry.json",
+      "sha256": "100b9038bbcc51add66daa64536d64698b631be1d272b9b9ab9c9358ef4ac73d",
+      "bytes": 28446
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\r22-geometry.json",
+      "sha256": "670b7fe7fe6ebee5a25b2e82711382ac2f66383430029babee1262e8e183af96",
+      "bytes": 10404
+    }
+  ],
+  "scope": "Strict 600s route and material PASS. Both successful queue revisits used the R20 bounded hint path, second retired the column. Retain scheduler, no isolated speed claim. Geometry misses in 18 R22 frames all ordinary floor X -289..-49, depth -1, no bound field. 36 positive-light rays. R21 replay camera PASS, 104 geometry and 93 RGB faults. No aggregate acceptance."
+}

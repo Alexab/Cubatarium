@@ -1,0 +1,348 @@
+{
+  "status": "PASS_SEVEN_GL_ROLE_EXTENTS_AND_POOL_ALIAS_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_ROLES_2026_12_13.json",
+    "sha256": "d1a3c08353c4922ee8d603058861b8f9dc01e5c805ccae10d11a7b06422cf98f",
+    "bytes": 2826
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_gl_roles.py",
+    "sha256": "9d90eaea21ee05a802d34166c962ed485a7d1800c23defc41252304a0f20b235",
+    "bytes": 3085
+  },
+  "command": "python -B docs/streaming/readers/a09_gl_roles.py build\\desktop-msvc\\a09-gl-roles-r1",
+  "timeout_seconds": 90,
+  "result": {
+    "observed": {
+      "creature_icon": 16384,
+      "skin_icon": 4,
+      "item_icon": 16384,
+      "object_icon": 16384,
+      "weather_depth": 256,
+      "greedy_batch": {
+        "shared_pool": {
+          "logical_bytes": 67108864,
+          "objects": 2
+        },
+        "separate_objects": 0,
+        "scope": "Two pooled batches only. No standalone batch witnessed."
+      },
+      "greedy_compute": 39712,
+      "item_lab_color": 1048576
+    },
+    "startup": {
+      "summary": {
+        "pid": 22100,
+        "world": "EngineSmoke_bf3ebf01b2654c349856b489ebf2270a",
+        "phases": {
+          "before_window_initialization": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 77824,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "after_window_initialization": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 106496,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "before_owner_release": {
+            "active": 25,
+            "reserved": 26214400,
+            "committed_within_reserved": 1380352,
+            "guard_within_committed": 307200,
+            "template_within_loader": 882200,
+            "by_role": {
+              "audio": 1,
+              "job_pool": 23,
+              "main": 1
+            }
+          },
+          "after_owner_release": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 557056,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "after_context_destroy": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 557056,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          }
+        },
+        "incomplete": {},
+        "smoke": "UNTESTED",
+        "controls_rejected": 20
+      },
+      "changes": {
+        "after_window_initialization": {},
+        "before_owner_release": {
+          "audio": {
+            "entered": 1,
+            "retired": 0,
+            "borrowed": 0
+          },
+          "frame_capture": {
+            "entered": 1,
+            "retired": 1,
+            "borrowed": 0
+          },
+          "job_pool": {
+            "entered": 23,
+            "retired": 0,
+            "borrowed": 0
+          }
+        },
+        "after_owner_release": {
+          "audio": {
+            "entered": 0,
+            "retired": 1,
+            "borrowed": 0
+          },
+          "job_pool": {
+            "entered": 0,
+            "retired": 23,
+            "borrowed": 0
+          }
+        },
+        "after_context_destroy": {}
+      },
+      "controls": [
+        "peak bytes",
+        "slots",
+        "retirement"
+      ],
+      "pool": {
+        "before_window_initialization": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 1,
+          "stable": true,
+          "workers": 0
+        },
+        "after_window_initialization": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 1,
+          "stable": true,
+          "workers": 0
+        },
+        "before_owner_release": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 8,
+          "stable": true,
+          "workers": 23
+        },
+        "after_owner_release": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 15,
+          "stable": true,
+          "workers": 0
+        },
+        "after_context_destroy": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 15,
+          "stable": true,
+          "workers": 0
+        }
+      },
+      "reservation_peak": {
+        "owners": {
+          "audio": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "fluid_summary": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "frame_capture": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "frame_watchdog": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "job_pool": {
+            "active": 23,
+            "reserved_bytes": 24117248
+          },
+          "main": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "profiler": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "profiler_timer": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "sky_field": {
+            "active": 0,
+            "reserved_bytes": 0
+          }
+        },
+        "reserved_bytes": 27262976,
+        "revision": 26
+      },
+      "scope": "Peak registered reservation only. Pool slots sampled at checkpoints only. No commit peak, provider storage or cross-run maximum inferred."
+    },
+    "scope": "Independent positive role samples, including fallback creature, borrowed skin and one Item Lab panel. No simultaneous sum, standalone batch, global bound or WDDM verdict."
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RenderImageRoleCheck.h",
+      "sha256": "b4dbfd3cd34d01dea59b7e915ed2abc76c2812eb73325327d5254217dcd6a520",
+      "bytes": 628
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureItemIconStorageFixture.h",
+      "sha256": "c121238395580b0f679fdd436bab757f41d927aca1664ba76b3d9f15a5e17c05",
+      "bytes": 26726
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ObjectIconStorageFixture.h",
+      "sha256": "3883ece65c67a5205106b7ad36d13e95d6ae97b550712507bd211e9fb5caa1aa",
+      "bytes": 11339
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\EffectsGpuStorageFixture.h",
+      "sha256": "9502dd6bb131ae9800c847e98b3e0ce824a9efa2ded482b99dee19a3d977adc3",
+      "bytes": 12926
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewGpuQa.h",
+      "sha256": "9d38c5b9d976e7b9c49bcca2e993cfb1fda3429a150cd8a84b5b47f5fabc2e00",
+      "bytes": 8234
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "cab3c9956626473a49254b1163d5bed36e08f91f0ad9db010fb76faf987521f9",
+      "bytes": 851396
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GpuLegacyFaceStorageFixture.h",
+      "sha256": "f03098d74f5567f24a1937afaa0f82abbd46896cf6616d7fb48054141f1bab36",
+      "bytes": 23445
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GreedyGpuPublication.cpp",
+      "sha256": "77065f63a5971fca0a24f0ee5f90bf48bc35ae7c426b376fd7fd2aa0b4434277",
+      "bytes": 39193
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\test-build.log",
+      "sha256": "705b22cade5162046919b0522ce88aa5ea0b861101903238301169397d3361ff",
+      "bytes": 17003
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\unit.log",
+      "sha256": "e4503f56a3663218160a0751d47980f978d2063fc5c1b808401a64f585a584e9",
+      "bytes": 347
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\build.log",
+      "sha256": "b582dea40392bad7a65a76102a6892d1f8b0ae381178221d65c4f652c6fd53c8",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\release-provenance.json",
+      "sha256": "71c741332c343e4b8c8a53199d1e80477ca2ea32dce5c06ba207fa02dcfaf922",
+      "bytes": 363916
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\first.json",
+      "sha256": "9383a08a8e5acec6d70c4f903560bf0763af41172b138b370f8d28b99654e7fd",
+      "bytes": 119845
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\repeat.json",
+      "sha256": "808f7d91d3c177d9b27d540255ec719a35b91a1c5951501c68398a487f6b53b1",
+      "bytes": 119845
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\first.log",
+      "sha256": "ceb1181e4d9424e431f92548c80b8aea47f237ab14d0ecf526058a742c2b6766",
+      "bytes": 83151
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\repeat.log",
+      "sha256": "869514d52a77904019613bb361860efe2cde08c798db99540a03acd0b7b82520",
+      "bytes": 83157
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\terrain.json",
+      "sha256": "4a17b0b97f370de867d4fa068f660f22548200c0a6c1646f9c5fb53d417e6591",
+      "bytes": 8664
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\terrain.log",
+      "sha256": "4c626b22330d94c5705d4a97d6d84d2eb14bb08b017ad5f71701d26b647b2276",
+      "bytes": 843
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\greedy.log",
+      "sha256": "ec88934a3e58d835325a60efaccbb31f0687eab193f819d6d62e21d795855019",
+      "bytes": 519
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\lab.json",
+      "sha256": "11e95438ce999be269805f45aaa52d6511404e725946d96c1c29abe5f647d248",
+      "bytes": 12167
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\native.log",
+      "sha256": "d41379ba2e3b359a9d9e1d8442de94d40716c85ce02e80ce9ee09e8d8378916b",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\native\\route.json",
+      "sha256": "404126c051fd7ee3ddf68c314e8408612f21bee0d1b674a463c6f7753eb9f530",
+      "bytes": 382977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\native\\flight_sim_report.json",
+      "sha256": "e527c39d8dcd159f6640a7da1c6baa239bb24c711929d0aa4776aa8a2c0a9a02",
+      "bytes": 690204
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\native\\smoke-verdict.json",
+      "sha256": "0011f1ffd63da478833e8cda10786a578c5e699a8eb7ccdc84f09546db1f8cd4",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-roles-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "2236f4d55346e80e0c3270ef51cb27cb48df4e65850f018c8054e308362fd22c",
+      "bytes": 1587331
+    }
+  ],
+  "next_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

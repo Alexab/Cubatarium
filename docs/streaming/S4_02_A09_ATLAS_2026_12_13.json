@@ -1,0 +1,42 @@
+{
+  "base": "ac771678a",
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "texture_publication_driver_test",
+      "--parallel",
+      "8"
+    ],
+    "peak": [
+      "build\\desktop-msvc\\Release\\texture_publication_driver_test.exe",
+      "--gpu-peak",
+      "build\\desktop-msvc\\a09-atlas-r1\\peak.json"
+    ],
+    "late": [
+      "build\\desktop-msvc\\Release\\texture_publication_driver_test.exe",
+      "--late-in-place",
+      "build\\desktop-msvc\\a09-atlas-r1\\late.json"
+    ],
+    "ordinary": [
+      "build\\desktop-msvc\\Release\\texture_publication_driver_test.exe",
+      "build\\desktop-msvc\\a09-atlas-r1\\ordinary.json"
+    ]
+  },
+  "timeout_seconds": [
+    1800,
+    120,
+    120,
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-atlas-r1",
+  "gates": [
+    "W61 actual upload peak and cleanup, W62 late failures with predecessor intact and complete ordinary refusal and retry suite.",
+    "W59-60 reuse exact GL receipts. W63-71 verify 2 generations reports by digest and original fixture controls including file open and codec refusal, image and receipt integrity.",
+    "Preserve W58 FAIL, A10 provider, all native scenarios and open residuals."
+  ]
+}

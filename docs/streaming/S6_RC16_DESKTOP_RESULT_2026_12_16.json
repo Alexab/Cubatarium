@@ -1,0 +1,148 @@
+{
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_DESKTOP_2026_12_16.json",
+    "sha256": "148ba4a1ecacfffee4c46c4477b68ef2447f9837e2f4f408c321a4c36e0a007c",
+    "bytes": 743
+  },
+  "desktop": "PASS",
+  "smoke_exit": 2,
+  "verdict": {
+    "schema": "engine-startup-smoke-verdict.v1",
+    "status": "UNTESTED",
+    "components": {
+      "runtime": {
+        "status": "PASS",
+        "reason": "native_process",
+        "exit_code": 0
+      },
+      "startup": {
+        "status": "PASS",
+        "reason": "first_world_paint_required_ring_census",
+        "evidence": {
+          "certified_no_surface_sections": 470,
+          "columns": 81,
+          "domain": "configured-render-ring.v1",
+          "expected_columns": 81,
+          "expected_sections": 1944,
+          "focus": [
+            1,
+            4,
+            3
+          ],
+          "known_air_sections": 1203,
+          "light_unready_sections": 0,
+          "max_y": 319,
+          "min_y": -64,
+          "missing_data_columns": 0,
+          "phase": "first_world_paint",
+          "publication_unready_sections": 0,
+          "radius": 4,
+          "ready": true,
+          "render_distance_chunks": 4,
+          "render_pass_complete": true,
+          "resident_air_sections": 0,
+          "schema": "required-presentation-witness.v2",
+          "sections": 1944,
+          "surface_sections": 741,
+          "unknown_sections": 0,
+          "world_epoch": 4
+        },
+        "scope": "configured render-distance ring publication/input readiness; no pixel or physical-light oracle"
+      },
+      "observation": {
+        "status": "PASS",
+        "reason": "stationary_native_observation",
+        "samples": 40,
+        "maximum_drift_blocks": 0.0
+      },
+      "route": {
+        "status": "UNTESTED",
+        "reason": "not_requested_in_startup_only_scope"
+      },
+      "inspection": {
+        "status": "UNTESTED",
+        "reason": "not_requested_in_startup_only_scope"
+      },
+      "visual": {
+        "status": "UNTESTED",
+        "reason": "not_requested_in_startup_only_scope"
+      },
+      "fixture_opaque_depth": {
+        "status": "UNTESTED",
+        "reason": "not_requested_in_startup_only_scope"
+      },
+      "build_provenance": {
+        "status": "PASS",
+        "reason": "source_and_executable_match_build",
+        "record_sha256": "5b0abf21b293c25f3a3d8ee0491f8513c304ee3ef66a70a68f470fe4926e7a22",
+        "scope": "Declared source inputs and executable identity; not dependency/compiler parity"
+      },
+      "performance": {
+        "status": "UNTESTED",
+        "reason": "no_approved_performance_baseline",
+        "observations": "legacy-gates.json",
+        "scope": "Legacy proxy metrics retained; no matched workload/hardware baseline acceptance"
+      }
+    },
+    "scope": "startup publication/input readiness only; no frontier, pixel or physical-light acceptance",
+    "runner_exit_code": 1,
+    "inspection_evidence": {
+      "verified": 0,
+      "requested": 0,
+      "reason": "inspection_views_joined_to_png",
+      "join_strength": "request_readback_frame_pose_png"
+    },
+    "required_components": [
+      "build_provenance",
+      "inspection",
+      "performance",
+      "route",
+      "runtime",
+      "startup",
+      "visual"
+    ],
+    "publication_diagnostics": {
+      "artifact": "mesh-publication-diagnostics.json",
+      "scope": "diagnostics only; does not alter acceptance"
+    }
+  },
+  "runner_pass": false,
+  "scope": "Startup, stationary observation, executable provenance and process PASS only. Retain runner nonpass and aggregate UNTESTED. No release approval.",
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-desktop\\build.log",
+      "sha256": "bc35bc9c7439e53ca67b474ee56eaf9b6070d66167abc67d507b8f8ef1427ef3",
+      "bytes": 16062
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-desktop\\startup.log",
+      "sha256": "c9bd9f8f15eb00d97e1b856b476dd213001455a24d8d79fd516a49d725c6ecfe",
+      "bytes": 2423
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-desktop\\startup\\runner.log",
+      "sha256": "7659f7bc6bbf3a66d672916b8471d431cf766f7c2f74b33f80d64ad875b00bc3",
+      "bytes": 22670
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-desktop\\startup\\flight_sim_report.json",
+      "sha256": "6825cae64eaeaf2be66d14341aad39e7577b3ca21bfd5d9866e182a0d0a041ed",
+      "bytes": 2315
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-desktop\\startup\\smoke-verdict.json",
+      "sha256": "1071b5022e26767befe9c6c5a29e116fa886b08401ef724ecdfcd00d6754a82e",
+      "bytes": 3092
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\release-provenance.json",
+      "sha256": "5b0abf21b293c25f3a3d8ee0491f8513c304ee3ef66a70a68f470fe4926e7a22",
+      "bytes": 365610
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "d75b00609f31db137ae3f555a54d2fa1bcaec218f9f37ac57ce39c8d58cad7ea",
+      "bytes": 22699520
+    }
+  ]
+}

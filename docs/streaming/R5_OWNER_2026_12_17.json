@@ -1,0 +1,73 @@
+{
+  "source": "8029917a8fbceca633ca6879b77a9bf533329eb1",
+  "scenario": "R5 terrain edits near section boundaries on the negative X axis and lighting updates. Keep the earlier edits. No obligations to save mesh-only neighbors. Remove diagnostic trace.",
+  "criteria": "Release build and 3 named tests pass. R5 full cycle acceptance reserved for candidate.",
+  "inputs": [
+    {
+      "path": "src/World/Mesh/WorldMeshService.cpp",
+      "sha256": "ce47550429c59091e1407e8a335cba64d8f4891653945575dbb13c1210b7fc90"
+    },
+    {
+      "path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "sha256": "d65bcb0b41aee29765da398cb3c22bf2946d901f485693231c1af2123e7d6e2b"
+    },
+    {
+      "path": "src/World/Chunks/ChunkStreamer.cpp",
+      "sha256": "fb7dcf7db92bc193d13137016f1950fd0cf8bfb3922a02c1d0b3761351a94851"
+    },
+    {
+      "path": "src/World/Streaming/WorldStreaming.cpp",
+      "sha256": "8c72e8c60fbeeb74825f42676b42ff194023ec2a57530be1b85d148e07c2d133"
+    },
+    {
+      "path": "src/World/Physics/WorldBlockPhysicsService.cpp",
+      "sha256": "ba322fa376b3bdb6a72867ed78a3bbba0b44abc1cf19927dd6701f9d3646d3a4"
+    },
+    {
+      "path": "src/World/Physics/WorldChunkDirtyService.cpp",
+      "sha256": "451795891534b706b0060ea886440fbcf7394b2c964c06ae75b758fc1ccb10fe"
+    },
+    {
+      "path": "src/World/Core/WorldFluidFacade.cpp",
+      "sha256": "cc06c276a4c80f276dd20d73cf8f8d9009369accd2cf226237382d7ed0595f8b"
+    },
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "e648b4ca71aefa7c16064e4b818b5fe47000a1dc3b45739eed4f7ca8f21d4fb9"
+    }
+  ],
+  "removed": "src\\World\\Diagnostics\\FlightColumnEdits.h",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-owner-17",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "decor_mesh_integration_test",
+      "edit_mesh_remesh_policy_test",
+      "miss_first_mesh_class_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(decor_mesh_integration_test|edit_mesh_remesh_policy_test|miss_first_mesh_class_test)$",
+      "--output-on-failure",
+      "--timeout",
+      "180",
+      "--no-tests=error"
+    ]
+  ],
+  "timeout_seconds": [
+    600,
+    600
+  ]
+}

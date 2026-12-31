@@ -1,0 +1,62 @@
+{
+  "head": "39d83c07356b9c14981686e2605e125f8076f8a7",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\postcommit-witness.json",
+    "sha256": "707fa938ebabf88d13c7a1e3605270a29b3ba2a46509653d2b092e72e80cbc16",
+    "bytes": 3930
+  },
+  "scope": "A08 pre-admission projections for admitted terrain, disk restore, carried work and each direct face publication. Single owner intervals only.",
+  "cases": [
+    "Reject missing terrain declaration, stale frame, foreign world, invalid vertical range and checked arithmetic overflow. Same-call admitted primary union plus generation requests, four adjacent shores per primary, 3x3 seal mutation snapshot and all signed vertical slices. Include previously queued shores when fill changes.",
+    "Publish real streamer domain and load a signed XZ disk column with enabled physics. Observe real pending section and current primary bound before installation. Check carried shore and late intra upgrade. Allocation-free queries.",
+    "Direct mesh face publication from installed coordinator callbacks. Reject missing binding, charge debt, overlay and boundary by target including repeated masks and distinct Y. Ensure exact pending keys and retained state fit. Fresh repeat and regression of storage profiles."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "ingress": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-ingress",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\ingress.json"
+    ],
+    "storage": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\storage.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-ingress",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\repeat.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "ingress": 180,
+    "storage": 180,
+    "repeat": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "ingress.json",
+    "storage.json",
+    "repeat.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_ingress.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen Windows Release, all owner checks and negative controls pass, fresh reports agree, no global process conclusion."
+}

@@ -1,12 +1,16 @@
+#include "Audio/ItemAudio.h"
 #include "World/Interaction/BlockBreakService.h"
+#include "Game/Survival/SurvivalSystems.h"
 
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Game/Economy/ResourceEconomy.h"
+#include "Game/ModePolicy.h"
 #include "Game/WorldGameMode.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ToolCapabilities.h"
 #include "World/Core/World.h"
+#include "World/Items/WorldItemSystem.h"
 #include "World/Math/BlockTypes.h"
 
 namespace cutum
@@ -15,6 +19,9 @@ namespace cutum
 void UBlockBreakService::Start(glm::ivec3 blockPos, float pendingWearDelta,
                                std::string pendingToolId)
 {
+  SourceOwner = 0;
+  SourceInstance = 0;
+  SourceSlot = 0;
   DigSessionState session;
   session.Start(blockPos);
   session.pendingWearDelta = pendingWearDelta;
@@ -51,56 +58,90 @@ bool UBlockBreakService::Complete(UWorld &world)
   const std::string tool_id = Session->pendingToolId;
   Session.reset();
 
-  world.GetPhysicsTelemetryMutable().BreakCompleteN++;
-
   const BlockId removedId = world.GetBlockWorld().GetBlock(pos);
-  const std::string blockTypeName =
-      (removedId != BLOCK_AIR)
-          ? world.GetBlockRegistry().GetTypeNameById(removedId)
-          : std::string{};
-
-  if (wear_delta > 0.f && !tool_id.empty())
+  if (removedId == BLOCK_AIR)
+    return false;
+  const auto blockTypeName =
+      world.GetBlockRegistry().GetTypeNameById(removedId);
+  auto *actor = world.GetControlledCreature();
+  if (SourceOwner && (!actor || actor->GetId() != SourceOwner))
+    return false;
+  bool toolBroke = false;
+  std::optional<UCreatureInventory> trial;
+  if (actor)
   {
-    if (UItemDefinitionStorage *items = world.GetItemDefinitionStorage())
+    auto &inv = actor->GetInventory();
+    const auto *active = inv.GetActiveEntryRef();
+    if (SourceOwner &&
+        (inv.GetActiveBarIndex() * 10 + inv.GetActiveSlotIndex() !=
+             SourceSlot ||
+         (active ? active->instanceId : 0) != SourceInstance))
+      return false;
+    trial = inv;
+    if (wear_delta > 0 && !tool_id.empty())
     {
-      if (UCreature *creature = world.GetControlledCreature())
+      auto *entry = trial->GetActiveEntryRef();
+      auto *items = world.GetItemDefinitionStorage();
+      auto *def = items ? items->Get(tool_id) : nullptr;
+      if (!entry || entry->Id != tool_id || entry->broken || !def)
+        return false;
+      toolBroke = BreaksOnWear(*entry, [&] {
+        ApplyItemWear(
+            *entry, *def, wear_delta,
+            IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty()));
+      });
+    }
+  }
+  bool harvestAllowed = true;
+  if (world.GetGameMode() == WorldGameMode::Survival)
+  {
+    if (const auto *bdefs = world.GetBlockRegistry().GetDefinitions())
+    {
+      if (const BlockDefinition *bdef = bdefs->GetById(removedId))
       {
-        const bool wear_enabled =
-            IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty());
-        auto &bars = creature->GetInventory().GetHotbarsMutable();
-        const size_t bar = creature->GetInventory().GetActiveBarIndex();
-        const size_t slot = creature->GetInventory().GetActiveSlotIndex();
-        if (bar < bars.size() && slot < bars[bar].slots.size())
+        const ItemDefinition *usedTool = nullptr;
+        if (auto *items = world.GetItemDefinitionStorage();
+            items && !tool_id.empty())
         {
-          auto &entry = bars[bar].slots[slot].entry;
-          if (!bars[bar].slots[slot].empty &&
-              entry.kind == InventoryEntryKind::Item && entry.Id == tool_id)
-          {
-            if (const ItemDefinition *def = items->Get(tool_id))
-            {
-              if (ApplyItemWear(entry, *def, wear_delta, wear_enabled))
-              {
-                bars[bar].slots[slot].empty = true;
-                bars[bar].slots[slot].entry = InventoryEntryRef{};
-              }
-            }
-          }
+          usedTool = items->Get(tool_id);
         }
+        const CreatureAttributes attrs =
+            actor ? actor->GetAttributes() : CreatureAttributes{};
+        const DigParams check =
+            ResolveDigParams(usedTool, *bdef, attrs, world.GetGameMode());
+        harvestAllowed = check.HarvestAllowed;
       }
     }
   }
-
-  if (!blockTypeName.empty())
+  const bool drops = !blockTypeName.empty() && harvestAllowed &&
+                     ModePolicy::DropsBlocksOnBreak(world.GetGameMode());
+  if (drops && !world.GetItemSystem().ReserveDrops(3))
+    return false;
+  world.GetPhysicsTelemetryMutable().BreakCompleteN++;
+  const auto material = world.ResolveAudioMaterialAt(pos);
+  if (!world.DelBlockAt(pos))
   {
-    if (UCreature *creature = world.GetControlledCreature())
-    {
-      ResourceEconomyService::GrantBlockDrop(world.GetGameMode(),
-                                             creature->GetInventory(),
-                                             blockTypeName,
-                                             /*count=*/1);
-    }
+    world.GetPhysicsTelemetryMutable().BreakCompleteN--;
+    return false;
   }
-  return world.DelBlockAt(pos);
+  if (actor && trial)
+  {
+    actor->GetInventory() = std::move(*trial);
+    if (toolBroke)
+      PostBreakAudio(*actor, tool_id);
+  }
+  UAudioEvent audio;
+  audio.Kind = AudioEventKind::DigComplete;
+  audio.X = pos.x + .5f;
+  audio.Y = pos.y + .5f;
+  audio.Z = pos.z + .5f;
+  audio.MaterialId = material;
+  if (actor)
+    audio.EntityId = static_cast<std::uint32_t>(actor->GetId());
+  UAudioApi::Post(audio);
+  if (drops)
+    USurvivalSystems::Instance().BlockDrops(world, pos, blockTypeName);
+  return true;
 }
 
 float UBlockBreakService::GetProgress() const

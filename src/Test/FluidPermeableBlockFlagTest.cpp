@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinition.h"
 #include "World/Physics/FluidPermeabilityUtil.h"
 
@@ -20,14 +21,7 @@ nlohmann::json MakeBlockJson(const nlohmann::json &physics,
       {"textures", {"a", "a", "a", "a", "a", "a"}}};
 }
 
-void Expect(bool condition, const char *message)
-{
-  if (!condition)
-  {
-    std::cerr << kTestName << ": " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{kTestName};
 
 } // namespace
 

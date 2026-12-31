@@ -1,0 +1,20 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W66_ACTOR_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+    "sha256": "6958d7bc6ad306876c509ed5060b3fbe90897729983856ba4c7053500fdf3550",
+    "bytes": 60771
+  },
+  "cases": "Skeletal and skinned keys, repeat hits, capture real GL candidate sizes before refused skinned mapping, retry, new content, DestroyAll and reload",
+  "gate": "Exact stores, failure deletes candidate and preserves prior, hits reuse VAOs, distinct keys coexist until reset, no stale names, two equal runs. No global limit claim.",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-actor-cache-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-actor-cache-r1/repeat.json"
+  ],
+  "timeout_seconds": [
+    600,
+    120,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-cache-r1/{build,first,repeat}.log and first/repeat.json"
+}

@@ -1,0 +1,149 @@
+{
+  "status": "PASS_SCOPED_ACTOR_QUEUE_INLINE_AND_PREVIEW_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_INLINE_2026_12_13.json",
+    "sha256": "cf7660c7ca545019d96cc21e0dd3f1c19ed4e18e74416f6a7673a84ac8ff60c7",
+    "bytes": 1425
+  },
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SORT_PROGRESS_2026_12_13.json",
+      "sha256": "4d963da16f63b3a7a98ab936b838ab917c632472b4500a407ee65ec0b2a996f4",
+      "bytes": 6400
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_GROWTH_PROGRESS_2026_12_13.json",
+      "sha256": "62c9eab023de97b9d86d2adbcefaf9da60dec6b95bdb2e0e3e3d4f222d881423",
+      "bytes": 5009
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SOURCES_PROGRESS_2026_12_13.json",
+      "sha256": "68c61f7be1b76245f18abe831f6f8d9bf1128b01d8bb03aca9d4eebc7441f456",
+      "bytes": 6669
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_PRODUCERS_PROGRESS_2026_12_13.json",
+      "sha256": "b444aeddc80f9263f11869f35ca8e6b81138faa87df2a37bc6da00520958ecaa",
+      "bytes": 4351
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_PALETTE_PROGRESS_2026_12_13.json",
+      "sha256": "f647a40f1430882e85204d8fd980d4db21b8e4f8dc544986c63434f1ee55440b",
+      "bytes": 3760
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_RELOAD_PROGRESS_2026_12_13.json",
+      "sha256": "b7086ff92ad1976c808c17fa3b0d01196871e7f8f4e6ec96808e0935ffa0510d",
+      "bytes": 5631
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\0.log",
+      "sha256": "ac4201904e069b8b695ea124307689b8731b7c164f66bdd7394db39c922cc033",
+      "bytes": 28845
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\1.log",
+      "sha256": "73c5d2e6963e570da26ea655cab1e8b5c750bec650f5c13e2b381f4a872bd8f3",
+      "bytes": 4581
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\2.log",
+      "sha256": "93015b3a7fd5c9a5e30ca36929a227c0c1adb71665636431800f4d9640b8c494",
+      "bytes": 133
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\preview-preview-sky0.rgba8",
+      "sha256": "8365b159fb0ecc9c19be61c293bde058fc7cf657880f9334d23524f0ee263310",
+      "bytes": 16384
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\preview-preview-sky1.rgba8",
+      "sha256": "8365b159fb0ecc9c19be61c293bde058fc7cf657880f9334d23524f0ee263310",
+      "bytes": 16384
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\preview-world-sky0.rgba8",
+      "sha256": "962a27114c3666c0f7f42b819c007382720afc21e574678f78603a5f3dfd4525",
+      "bytes": 16384
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\preview-world-sky1.rgba8",
+      "sha256": "018e27b0d8faf8389a210104328bad8b07060c2216f69759d19243ecb6824877",
+      "bytes": 16384
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\preview.json",
+      "sha256": "07c95515f73fb0c981aa4a386cb7c891c703b826f08b0645129874ba49d706a3",
+      "bytes": 13353
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-inline-r1\\root.json",
+      "sha256": "7c6ba760151fc940794fa827a57eb8370e871f96b64603d94346023bd941bd52",
+      "bytes": 1970
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RootStorageSourceTest.cpp",
+      "sha256": "d33b7de55ec6c2f332540b18d523826dc128f0bfd600b2d12ffc3cd237f05135",
+      "bytes": 11040
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreaturePreviewLightIsolationDriverFixture.h",
+      "sha256": "06f5817880a20fabd2c4c5e3c7b03091b5188ab97dcd5d590407aabe15f2306e",
+      "bytes": 16295
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.h",
+      "sha256": "3959698a02065bee316b3636589fc24f149922e50f1148eadf77a095c53592fe",
+      "bytes": 19899
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\CreatureDrawPass.h",
+      "sha256": "908b4ffca4a5f00d971b703bfc623cc50606d824ad91b72c77fb3c8654a8c3c7",
+      "bytes": 5739
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\CreatureDrawPass.cpp",
+      "sha256": "43a47d2e3e2fb9f87b5d1e4f10780e9a107333ff16a6f1e10b5d86b3776ecc3a",
+      "bytes": 97129
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\CreaturePreviewRenderer.cpp",
+      "sha256": "043afa2c7825161fdacd5ddab0f829de686280a9bdc49a74934c98ef723a3bb1",
+      "bytes": 41386
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemLabSceneRenderer.cpp",
+      "sha256": "5ae3e3f196e042181775fb5f82fd1b9f832fb0286be5e9def3fef3f000a17872",
+      "bytes": 15019
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\RootStorageSource.cpp",
+      "sha256": "18d7af4d9c4409b6ab89dcac448137fb6800aceaae1703daf2ed2b3ab172b259",
+      "bytes": 921
+    }
+  ],
+  "geometry": {
+    "backing": 9111,
+    "capacity": 42,
+    "geometry_inline": 5304,
+    "pass_inline": 960,
+    "queue_inline": 120,
+    "root_request": 5320,
+    "source_inline": 96
+  },
+  "preview": {
+    "backing": 216,
+    "inline": 120,
+    "pose_released": true,
+    "submissions": 1
+  },
+  "changed_world_rgb": 152,
+  "preview_equal": true,
+  "scope": "MSVC Release geometry allocation includes pass and queue, not additive. Separate retained backing measured after 37 requests and Clear. Additional rat preview observes a local queue and pose release after return. Source only: non-glTF bounds queue ends before main submission, both inline objects coexist, ItemLab uses separate local queue. No stack commitment, global peak, GUI upload or native frame closure.",
+  "next_action": "S4.02 A09 W59-W71 reconcile transient item and GUI upload with detached owners and old/current framebuffer replacement. Reuse scoped item_stage, item_generation, preview_join and lab_pair evidence. Actor queue checkpoint complete within scope. Preserve native global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

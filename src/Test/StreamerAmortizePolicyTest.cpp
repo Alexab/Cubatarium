@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Physics/PhysicsTelemetry.h"
 #include "World/Streaming/StreamerAmortizePolicy.h"
 
@@ -6,16 +7,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -70,9 +62,9 @@ int main()
   Expect(pt.StreamerUnloadMs >= 0.0 && pt.StreamerKeepShellMs >= 0.0,
          "telem fields present");
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " test(s) failed\n";
+    std::cerr << Expect.failures << " test(s) failed\n";
     return 1;
   }
   std::cout << "StreamerAmortizePolicyTest: PASS\n";

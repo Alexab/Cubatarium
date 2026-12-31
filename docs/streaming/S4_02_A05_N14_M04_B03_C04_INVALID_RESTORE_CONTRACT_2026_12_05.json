@@ -1,0 +1,44 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-invalid-restore-contract.v1",
+  "status": "REGISTERED_BEFORE_CONTROL_IMPLEMENTATION_NOT_ACCEPTED",
+  "base_head": "0c2445c5e9939632482099a96e47883eebaffd05",
+  "parent_contract": "docs/streaming/S4_02_A05_N14_M04_B03_C04_IO_ORDERING_CONTRACT_2026_12_05.json",
+  "scope": "The original three invalid-restores controls. Preserve original four positives, all98 notification refusal positions, strict trust and ordinary recovery. No engine behavior change or new friendship is proposed.",
+  "source_map": "Actual finalized Full calculation -> actual binary column save and ACK plus complete metadata -> mutate only a fresh owned optional receipt artifact -> retire actual resident central3 sections -> public RequestAsyncTerrainColumnLoad/Tick -> actual decoder/restore validator -> strict Full trust decision -> actual target relight FIFO -> ordinary synchronous DrainTerrainColumnRelights consumer -> current field/publication.",
+  "cases": [
+    {
+      "id": "missing",
+      "input": "Remove only light/0_0.json after the new fixture's actual save ACK. Keep all3 exact binary frames and complete metadata unchanged.",
+      "expected": "Actual loader has no optional receipt; no restore and no trusted Full completion. Current full-column coverage remains false, DiskLightTrustedN delta0, sticky false, target relight obligation retained."
+    },
+    {
+      "id": "corrupt",
+      "input": "Change only checksum of the middle receipt in light/0_0.json; retain original JSON row payload, all3 binary frames and complete metadata. Archive exact pre/post bytes.",
+      "expected": "Actual column SAX reader invalidates the optional receipt document on the incorrect checksum, so no restore and no trusted Full completion. Do not expect partial decode: FinishRow invalidates the whole optional document. Same recovery/data/predecessor gates as missing."
+    },
+    {
+      "id": "foreign",
+      "input": "Independently configure, compute, finalize and save the real open-roof Full enclosure in a second fresh owned folder. Transplant exactly its valid middle receipt into the closed-roof fixture's receipt document. Both use the same coordinates/profile/catalog; their actual geometry content differs. Keep the target's binary frames and complete metadata unchanged.",
+      "expected": "Actual decoder accepts the valid saved receipt, runtime RestoreSectionLight rejects its real content mismatch. Exactly2 target sections restore and1 content_mismatch is logged. Whole-column coverage remains false; no trusted Full completion; ordinary target recovery retains work."
+    }
+  ],
+  "common_gates": [
+    "Actual source complete metadata,3 acknowledged binary frames and3 persisted receipt rows before mutation; foreign donor independently complete and acknowledged.",
+    "Exact fixed paths only, no world/disk census and no existing user world. Mutations never touch the3 target binary frames or complete metadata. Archive original receipt/metadata/frames and mutated optional document beside the report.",
+    "After public load: new incarnation, original data and immutable rendered predecessor retained; no pending disk owner; current Full coverage false; DiskLightTrustedN unchanged; sticky false; actual target relight FIFO owner present. Saved legacy light and metadata cannot authorize trust.",
+    "Invoke ordinary public DrainTerrainColumnRelights with synchronous Full recovery and original finite deadline, then publish the actual current3 slices and retire work through the existing consumer. Do not call test ComputeEnclosure for recovery, fabricate receipts/results or set readiness/sticky fields.",
+    "Read actual process logs to establish restore/rejection counts and source=disk complete/disk_light1. Test parsing of fixture JSON only constructs and archives inputs; it is not the source of the runtime verdict.",
+    "Original shared setup/operation/consumer and all production source stay byte-identical to base. All4 original positives on the new executable must pass with unchanged40/12/36/10 ordered notification membership; preserve the already accepted all98 exact-source proof until final C04 source reconciliation."
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "control": "world_owned_storage_test.exe --relit-invalid-restore <missing|corrupt|foreign> <fresh-report>",
+    "positive": "world_owned_storage_test.exe --relit-trusted-sticky <standard|consume> <full|flat> -1 <fresh-report>",
+    "required_control_environment": ["CUBATARIUM_FORCE_CPU=1", "CUBA_WORLD_COLUMN_SOURCE_TRACE=1", "CUBATARIUM_LOG_DIR=<fresh-own-log-folder>"]
+  },
+  "timeouts_seconds": {"build":1200,"each_process":1200,"original_physical_completion":10,"actual_IO_wait":5},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-invalid-restore-execution-r1: source freeze, actual Release build and archived executable,3 raw/outcome/log folders, original4 positive membership bridge, independent exact-artifact verification. Every new source attempt uses a new directory; previous artifacts and FAIL remain.",
+  "acceptance_scope": "This can satisfy only the original invalid-restores gate. Finalization refusal/staging/fairness/cancel/duplicate/folder-switch, native4/strict controls, final affected9+83, independent C04/C06/fullB03 remain OPEN. No package/card/case acceptance counter changes until its original full receipt.",
+  "full_scope": "35/42 packages;23 cards;A05 13/32;N14 3/8;M04 2/8;B03 C01/C02/C03/C05 accepted4/6. Preserve every original S0-S6 requirement, B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT and all A/V cards. Root sequential, Release only, no agents, no new tolerances, no audit restart, no unsupported forecast."
+}

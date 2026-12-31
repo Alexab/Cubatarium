@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 """Audit (and optionally fix) creature collision boxes against their visible model.
 
-The visible glTF model is the reference: `bounds.rest` in creature.json must
-cover the skinned mesh in its bind pose and in the idle / walk / fly clips.
+Check the skinned mesh in its bind pose and in the idle / walk / fly clips.
+Reviewed limb excursions require an exact match of body, pose, axis, clip
+and extremal joints. The folded body must still fit the original tolerance.
 
   python tools/creature_bounds_audit.py                 # report all glTF creatures
   python tools/creature_bounds_audit.py --check         # exit 1 on mismatch (CI)
@@ -19,6 +20,7 @@ import json
 import os
 import struct
 import sys
+from typing import NamedTuple
 
 import numpy as np
 
@@ -31,6 +33,56 @@ MIN_BOX = np.array([0.3, 0.15, 0.3])
 COMPONENT = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2),
              5125: ("I", 4), 5126: ("f", 4)}
 TYPE_COUNT = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+
+
+class PoseReview(NamedTuple):
+    rest: tuple
+    bind: tuple
+    peak: tuple
+    excursions: dict
+
+
+# In blocks, rounded to one millionth. A foot in mid-stride or the tip of a
+# flapping wing is not a permanent obstacle. Verify the actual joints driving
+# each excursion; a changed torso, changed axis, or different clip must fail.
+STRIDE = {"z": ("walk", "foot_left", "foot_right")}
+TRAILING_FOOT = {"z": ("walk", "head", "foot_left")}
+REVIEWS = {
+    "dirt_monster": PoseReview((.8, 1.72, .42), (.8125, 1.75, .4375),
+                               (.819958, 1.75, .912353), STRIDE),
+    "dungeon_master": PoseReview((1.65, 2.67, .95), (1.6875, 2.6875, 1.0125),
+                                 (1.696851, 2.6875, 1.191164), TRAILING_FOOT),
+    "golem": PoseReview((1.49, 2.45, 1.08), (1.625, 2.4375, 1.03125),
+                        (1.637532, 2.4375, 1.397644), TRAILING_FOOT),
+    "land_guard": PoseReview((1.65, 2.67, .95), (1.6875, 2.6875, 1.0125),
+                             (1.704398, 2.6875, 1.192465), TRAILING_FOOT),
+    "oerkki": PoseReview((.8, 1.9, .33), (.8125, 1.875, .34375),
+                         (.836686, 1.875, .926986),
+                         {"z": ("walk", "claw_right1", "foot_right")}),
+    "orc": PoseReview((2.47, 3.05, .88), (1.875, 2.75, .875),
+                      (2.123258, 2.805626, 1.637631), STRIDE),
+    # The owl pitches forward in flight, extending from head to tail.
+    "owl": PoseReview((.54, 1.2, .54), (.475, 1.1875, .564062),
+                      (1.789076, 1.241946, .965586),
+                      {"x": ("fly", "wing_lower_left", "wing_lower_right"),
+                       "z": ("fly", "head", "tail")}),
+    "penguin": PoseReview((.4, .7, .71), (.398438, .703125, .515625),
+                          (.899452, .764474, .880572),
+                          {"x": ("fly", "wing_left", "wing_right")}),
+    "puffin": PoseReview((.3, .74, .95), (.225, .6, .7875),
+                         (1.003833, .69375, .954957),
+                         {"x": ("fly", "wing_primary_left", "wing_primary_right")}),
+    "sand_monster": PoseReview((.59, 1.86, .39), (.59375, 1.875, .375),
+                               (.606317, 1.875, .948185), STRIDE),
+    "stone_monster": PoseReview((.8, 1.72, .42), (.8125, 1.75, .4375),
+                                (.819958, 1.75, .912353), STRIDE),
+    "wasp": PoseReview((.53, .98, 1.05), (.595, 1.009375, .85),
+                       (1.045705, 1.024644, .87734),
+                       {"x": ("idle", "forewing_tip_left", "forewing_tip_right")}),
+    "whale": PoseReview((5., 3.31, 11.), (5.75, 3.375, 11.),
+                        (7.313547, 3.422136, 11.00666),
+                        {"x": ("walk", "flipper_tip_left", "flipper_tip_right")}),
+}
 
 
 def read_accessor(g, buf, index):
@@ -85,8 +137,10 @@ def sample_channel(times, values, t, path):
 
 
 def load_model(folder):
-    g = json.load(open(os.path.join(folder, "model.gltf"), encoding="utf-8"))
-    buf = open(os.path.join(folder, "model.bin"), "rb").read()
+    with open(os.path.join(folder, "model.gltf"), encoding="utf-8") as source:
+        g = json.load(source)
+    with open(os.path.join(folder, "model.bin"), "rb") as source:
+        buf = source.read()
     return g, buf
 
 
@@ -126,15 +180,17 @@ def world_matrices(g, overrides):
     return [world(i) for i in range(len(nodes))]
 
 
-def posed_extents(g, buf):
-    """Yield (min, max) of the skinned mesh for bind pose and each sampled pose."""
+def posed_meshes(g, buf):
+    """Yield each skinned mesh and the dominant joint of each vertex."""
     pos, jnt, wgt = mesh_vertices(g, buf)
     hom = np.hstack([pos, np.ones((len(pos), 1))])
     if not g.get("skins"):
-        yield pos.min(axis=0), pos.max(axis=0)
+        yield "bind", pos, None
         return
     skin = g["skins"][0]
     joints = skin["joints"]
+    owners = jnt[np.arange(len(pos)), wgt.argmax(axis=1)]
+    names = np.array([g["nodes"][index].get("name", "") for index in joints])[owners]
     ibm = read_accessor(g, buf, skin["inverseBindMatrices"]).reshape(-1, 4, 4)
     ibm = np.transpose(ibm, (0, 2, 1))  # column-major -> row-major
 
@@ -150,8 +206,7 @@ def posed_extents(g, buf):
             out += w[:, None] * np.einsum("nij,nj->ni", m, hom)[:, :3]
         return out
 
-    bind = skinned({})
-    yield bind.min(axis=0), bind.max(axis=0)
+    yield "bind", skinned({}), names
     for anim in g.get("animations", []):
         if anim.get("name") not in POSE_CLIPS:
             continue
@@ -170,23 +225,31 @@ def posed_extents(g, buf):
                 key = {"translation": "t", "rotation": "r", "scale": "s"}.get(path)
                 if key:
                     overrides.setdefault(node, {})[key] = sample_channel(times, vals, t, path)
-            pose = skinned(overrides)
-            yield pose.min(axis=0), pose.max(axis=0)
+            yield anim["name"], skinned(overrides), names
+
+
+def measure_model(folder, scale):
+    g, buf = load_model(folder)
+    bind_min_y = None
+    drivers = {}
+    peak = np.zeros(3)
+    for clip, pose, owners in posed_meshes(g, buf):
+        lo, hi = pose.min(axis=0), pose.max(axis=0)
+        if bind_min_y is None:
+            bind_min_y = lo[1]
+            bind = (hi - lo) * scale
+        span = hi - lo
+        span[1] = hi[1] - bind_min_y
+        for i in (0, 2):
+            if owners is not None and span[i] > peak[i]:
+                drivers["xyz"[i]] = (clip, owners[pose[:, i].argmin()],
+                                     owners[pose[:, i].argmax()])
+        peak = np.maximum(peak, span)
+    return bind, peak * scale, drivers
 
 
 def model_box(folder, scale):
-    g, buf = load_model(folder)
-    bind_min_y = None
-    width = depth = 0.0
-    top = -1e9
-    for lo, hi in posed_extents(g, buf):
-        if bind_min_y is None:
-            bind_min_y = lo[1]
-        width = max(width, hi[0] - lo[0])
-        depth = max(depth, hi[2] - lo[2])
-        top = max(top, hi[1])
-    height = top - bind_min_y
-    return np.array([width, height, depth]) * scale
+    return measure_model(folder, scale)[1]
 
 
 def audit(only=None):
@@ -198,16 +261,32 @@ def audit(only=None):
             continue
         if not os.path.exists(os.path.join(folder, "model.gltf")):
             continue
-        data = json.load(open(path, encoding="utf-8"))
+        with open(path, encoding="utf-8") as source:
+            data = json.load(source)
         gltf = (data.get("visual", {}).get("gltf") or {})
         scale = gltf.get("model_scale", 1.0)
-        box = np.maximum(model_box(folder, scale), MIN_BOX)
-        rows.append((name, path, data, box))
+        rows.append((name, path, data, measure_model(folder, scale)))
     return rows
 
 
 def ratio(new, old):
     return new / old if old > 1e-6 else 99.0
+
+
+def reviewed(name, old, measured, axes, tolerance):
+    review = REVIEWS.get(name)
+    if not review or set(review.excursions) != axes:
+        return False
+    bind, peak, drivers = measured
+    if (tuple(old) != review.rest or tuple(bind.round(6)) != review.bind or
+            tuple(peak.round(6)) != review.peak):
+        return False
+    for axis, expected in review.excursions.items():
+        i = "xyz".index(axis)
+        if (drivers.get(axis) != expected or peak[i] <= old[i] or
+                abs(ratio(max(bind[i], MIN_BOX[i]), old[i]) - 1) > tolerance):
+            return False
+    return True
 
 
 def main():
@@ -221,17 +300,24 @@ def main():
 
     bad = 0
     print(f"{'name':16} {'box (w,h,d)':22} {'model (w,h,d)':22} ratio(w,h,d)")
-    for name, path, data, box in audit(only):
+    for name, path, data, measured in audit(only):
+        box = np.maximum(measured[1], MIN_BOX)
         old = np.array(data["bounds"]["rest"], dtype=np.float64)
         r = np.array([ratio(box[i], old[i]) for i in range(3)])
-        mismatch = bool(np.any(np.abs(r - 1.0) > args.tolerance))
+        axes = {a for a, delta in zip("xyz", np.abs(r - 1.0)) if delta > args.tolerance}
+        mismatch = bool(axes)
         flag = "  <-- MISMATCH" if mismatch else ""
+        if mismatch and reviewed(name, old, measured, axes, args.tolerance):
+            mismatch = False
+            flag = "  reviewed " + ", ".join(
+                f"{a} {clip} {low}/{high}"
+                for a, (clip, low, high) in REVIEWS[name].excursions.items())
         print(f"{name:16} {str(old.round(2).tolist()):22} {str(box.round(2).tolist()):22} "
               f"{r.round(2).tolist()}{flag}")
         if not mismatch:
             continue
         bad += 1
-        if args.apply:
+        if args.apply and name not in REVIEWS:
             apply_bounds(path, data, box, old)
     if args.check and bad:
         print(f"{bad} creature(s) have bounds that do not match the visible model")

@@ -1,0 +1,74 @@
+{
+  "status": "REGISTERED_BEFORE_J03_CODE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C06/J03",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 151906,
+      "sha256": "4a42778f8b1a1d0054e26f70cf828b80eedfa6c08e8d87b906eb479f289aae22"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-registration-r1\\preimages\\src\\World\\Chunks\\ChunkBuffer.h",
+      "bytes": 9488,
+      "sha256": "eb1371abcbf891f9974c54b78f24ca0d51f39d0b2b9bd48d495b2657a1174040"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-registration-r1\\preimages\\src\\World\\Chunks\\ChunkBuffer.cpp",
+      "bytes": 17655,
+      "sha256": "033bdf09921f45bda06b68c26b0a4ee503d816b4092131b41865c01496cca61a"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-registration-r1\\preimages\\src\\World\\Chunks\\GenerationColumnSourcePublication.h",
+      "bytes": 7634,
+      "sha256": "13494910f35aaae5686793da4c148b3e8f5b3da696de5d24e32321b6f5c39032"
+    }
+  ],
+  "cases": [
+    {
+      "id": "W01",
+      "gate": "Actual owned worker output Cooperative before cold allocation,8 passive source reads allocate0,scope ends before progress."
+    },
+    {
+      "id": "W02",
+      "gate": "Actual deep copy keeps accepted N12 physical family semantics but is not original install payload;publicly mutated original family cannot qualify. Actual data retained."
+    },
+    {
+      "id": "W03",
+      "gate": "Actual other-operation/world lease substitution or missing result lease rejects supported context without rejecting legacy data."
+    },
+    {
+      "id": "W04",
+      "gate": "Actual stale token/discarded cancellation branch creates no context and no data;all original work retires appropriately."
+    },
+    {
+      "id": "W05",
+      "gate": "Actual ready output retained over same-world focus retarget still binds original owned physical payload."
+    },
+    {
+      "id": "W06",
+      "gate": "Actual first/second allocation refusal preserves J01 exact physical outputs;known scope retires and same outputs retry."
+    },
+    {
+      "id": "W07",
+      "gate": "Measure observer/Storage/lease/source/session/base sizes;reuse padding only if real Release sizeof equal;new borrowed local values priced;original worker/direct/J01 and C04 affected routes."
+    },
+    {
+      "id": "W08",
+      "gate": "Independent join all7 runtime groups+source controls,current canonical Release/provenance,receipt/index/ledger/plan/commit/witness;J03 only."
+    }
+  ],
+  "design": "Private buffer check requires exact retained lease/observer/root/ticket/published source/private worldgen coordinate. A non-owning original-output bit in existing observer padding is set only by actual dispatch binding;deep copies clear only this bit while retaining accepted physical family and mutation invalidation semantics. Current session Input and Worker source/world/clock must qualify;scope only around actual ApplyTo. No new heap/TLS owner,quota or dropped data.",
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test --terrain-creator-cooperative-worker <fresh-artifact>/raw.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "worker": 15,
+    "canonical": 2400
+  },
+  "scope": "J03 only;J04-J08,C07/C08,full S0-S6 remain mandatory. No accepted audit restart."
+}

@@ -1,0 +1,125 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R26_2026_12_16.json",
+    "sha256": "df6b0e4cbbed82a74ffad9256b5195361575021535c15b1ec0e5bb1016fda52d",
+    "bytes": 10061
+  },
+  "healthy": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\analysis.json",
+    "sha256": "dbc7e7700ca6cb1f260a73ba59e5316d400fa8ec2743c631007b9597ff99f972",
+    "bytes": 16498
+  },
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+    "sha256": "97dd6c743ed3e2a0505c6c7e10968a6fc63b205a3f090d353f0bf265e8acaf04",
+    "bytes": 32933
+  },
+  "original_exe": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+    "sha256": "cb865d322ce6698720091c9fbc8afc7f55a8c36e9d6507800c414ad736cb3e1d",
+    "bytes": 22653440
+  },
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "build_timeout": 2400,
+  "runs": {
+    "one-fault": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\one-fault",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "600",
+      "--round-trip",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--force-cpu-backends",
+      "--sprint",
+      "--no-packed-meshing",
+      "--observe-bound-light",
+      "--source-observation-scene",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+    ],
+    "exact-restored": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27\\exact-restored",
+      "--world-actions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+      "--normal-shutdown",
+      "--exact-action-save",
+      "--process-timeout",
+      "600",
+      "--round-trip",
+      "--fly-seconds",
+      "600.0",
+      "--stop-seconds",
+      "20",
+      "--idle-seconds",
+      "5",
+      "--render-distance",
+      "3",
+      "--minimum-chunks",
+      "16",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--force-cpu-backends",
+      "--sprint",
+      "--no-packed-meshing",
+      "--observe-bound-light",
+      "--source-observation-scene",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+    ]
+  },
+  "timeout_seconds": 600,
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_stale_source.py"
+  ],
+  "reader_timeout": 240,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r27",
+  "criteria": [
+    "R26 healthy replay. Temporary CPU snapshot emission 15 only for AIR at (22,-49,51) in compute band. No change to material, camera, shaders, controls or oracle. Restore exact bytes in finally, rebuild and rerun.",
+    "All three require successful lifecycle, fresh material reload, source and config identity, no geometry faults or missing coverage. Healthy and restored camera and draw PASS. Fault must have correct pre-removal light, post-only stale camera at original source contribution, field and RGB failures with complete coverage. Preserve unrelated failures separately. No aggregate visual or performance acceptance."
+  ],
+  "exercise": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_stale_source.py",
+    "--exercise"
+  ],
+  "driver": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_stale_source.py",
+    "sha256": "a27869d94545e2c4c5724aa5da261475d74eafe7d81bb16d5be139b485176585",
+    "bytes": 3053
+  }
+}

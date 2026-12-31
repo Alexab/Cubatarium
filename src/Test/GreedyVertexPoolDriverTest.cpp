@@ -1,39 +1,17 @@
 #include "Render/Engine/GreedyVertexPool.h"
-#include "Render/GlIncludes.h"
-#include <GLFW/glfw3.h>
+#include "Gpu/GlIncludes.h"
+#include "Test/Support/HeadlessGlContext.h"
 #include <iostream>
 
 // Real driver smoke/oracle. No world, save, runtime config or visible window.
 // This complements, not replaces, the deterministic delayed-fence fixture.
 int RunGreedyPoolDriverTest()
 {
-  if (!glfwInit())
+  cutum::test::UScopedHeadlessGlContext gl;
+  if (!gl.Init({4, 3, false, false, 64, 64, -1, -1, "GPU allocator test"}))
   {
-    std::cout << "SKIP: GLFW unavailable\n";
+    std::cout << "SKIP: GLFW/GL 4.3 unavailable\n";
     return 77;
-  }
-  glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-  auto *window =
-      glfwCreateWindow(64, 64, "GPU allocator test", nullptr, nullptr);
-  if (!window)
-  {
-    glfwTerminate();
-    std::cout << "SKIP: GL 4.3 unavailable\n";
-    return 77;
-  }
-  glfwMakeContextCurrent(window);
-  glewExperimental = GL_TRUE;
-  if (glewInit() != GLEW_OK)
-  {
-    glfwDestroyWindow(window);
-    glfwTerminate();
-    return 77;
-  }
-  while (glGetError() != GL_NO_ERROR)
-  {
   }
   std::cout << "GPU: " << glGetString(GL_RENDERER) << '\n';
   const char *vs = "#version 430 core\nlayout(location=0) in vec3 p; void "
@@ -134,12 +112,41 @@ int RunGreedyPoolDriverTest()
       ++failures;
   }
   pool.Destroy();
+
+  // Tiny real buffers exercise incremental water uploads, including a cap
+  // where 1.5x would fail but the requested fourth triangle still fits.
+  batch.Transparent = true;
+  const auto unit = batch.vertices.size() * sizeof(cutum::GreedyMeshVertex) +
+                    batch.indices.size() * sizeof(uint32_t);
+  for (const bool capped : {false, true})
+  {
+    cutum::UGreedyVertexPool water;
+    water.SetMaxCapacityBytes(capped ? 4 * unit : 0);
+    for (int n = 0; n < 4; ++n)
+      if (!water.Allocate(batch).vertexCount) ++failures;
+    const auto cap = water.CapacityBytes();
+    if (capped ? cap != 4 * unit : cap <= 4 * unit) ++failures;
+    const auto vbo = water.VertexBuffer();
+    const auto ebo = water.IndexBuffer();
+    if (capped && (water.Allocate(batch).vertexCount || water.VertexBuffer() != vbo ||
+                   water.IndexBuffer() != ebo)) ++failures;
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(cutum::GreedyMeshVertex), nullptr);
+    glClearColor(0, 0, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, nullptr);
+    unsigned char color[4]{};
+    glReadPixels(32, 32, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color);
+    if (color[0] < 240 || color[1] > 10 || color[2] > 10 || glGetError() != GL_NO_ERROR)
+      ++failures;
+    water.Destroy();
+  }
   glDeleteVertexArrays(1, &vao);
   glDeleteProgram(program);
   glDeleteShader(vertex);
   glDeleteShader(fragment);
-  glfwDestroyWindow(window);
-  glfwTerminate();
+  gl.Reset();
   std::cout << "driver image/GL failures: " << failures << '\n';
   return failures ? 1 : 0;
 }

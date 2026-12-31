@@ -1,0 +1,1124 @@
+{
+  "status": "PASS_REGISTERED_DESKTOP_TEMPLATE_SCOPE_W55_W57_INCOMPLETE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DESKTOP_THREAD_2026_12_13.json",
+    "sha256": "a327f0cbb9f19906c33a4c9e93fbcd1ce92bdd418e6f7c764b9945f0ce9fd1ff",
+    "bytes": 3365
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_desktop_thread.py",
+    "sha256": "f16fc1c1948215d5d189e2a6c6ba6914c6349b8ddb0761734fcb2dad75008efd",
+    "bytes": 4530
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\join.json",
+    "sha256": "7562e1e4d779a24a1880e5d0d0d35e611d6f29faefbe62c53ab90ae9e03878a5",
+    "bytes": 31706
+  },
+  "result": {
+    "phases": {
+      "stock": {
+        "menu": {
+          "width": 35288,
+          "payload": 388168,
+          "registered": 11,
+          "owners": {
+            "audio": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "fluid_summary": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_capture": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "job_pool": {
+              "active": 9,
+              "borrowed": 0,
+              "committed_bytes": 180224,
+              "entered": 9,
+              "guard_bytes": 110592,
+              "peak_active": 9,
+              "peak_reserved_bytes": 9437184,
+              "reserved_bytes": 9437184,
+              "retired": 0,
+              "sampled": 9
+            },
+            "main": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 282624,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "profiler": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            }
+          },
+          "per_owner": {
+            "audio": 35288,
+            "fluid_summary": 0,
+            "frame_capture": 0,
+            "frame_watchdog": 0,
+            "job_pool": 317592,
+            "main": 35288,
+            "profiler": 0,
+            "profiler_timer": 0,
+            "sky_field": 0
+          },
+          "outside": 15,
+          "providers": {
+            "crt_locale_storage": "UNSUPPORTED",
+            "linked_crt_thread_storage": "UNSUPPORTED",
+            "windows_executable_tls_heap": "UNSUPPORTED"
+          },
+          "sha256": "b65c87358b39d4313353440e7d4e10d8ce64280e4358932f4136dedb9b750f61"
+        },
+        "in-game": {
+          "width": 35288,
+          "payload": 917488,
+          "registered": 26,
+          "owners": {
+            "audio": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "fluid_summary": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_capture": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 16384,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "job_pool": {
+              "active": 23,
+              "borrowed": 0,
+              "committed_bytes": 802816,
+              "entered": 23,
+              "guard_bytes": 282624,
+              "peak_active": 23,
+              "peak_reserved_bytes": 24117248,
+              "reserved_bytes": 24117248,
+              "retired": 0,
+              "sampled": 23
+            },
+            "main": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 524288,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "profiler": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            }
+          },
+          "per_owner": {
+            "audio": 35288,
+            "fluid_summary": 0,
+            "frame_capture": 35288,
+            "frame_watchdog": 0,
+            "job_pool": 811624,
+            "main": 35288,
+            "profiler": 0,
+            "profiler_timer": 0,
+            "sky_field": 0
+          },
+          "outside": 13,
+          "providers": {
+            "crt_locale_storage": "UNSUPPORTED",
+            "linked_crt_thread_storage": "UNSUPPORTED",
+            "windows_executable_tls_heap": "UNSUPPORTED"
+          },
+          "sha256": "cc472dc73172f0e71caf42a7d44694d37395bf3ae2d58f0889a5770936902d3e"
+        },
+        "frame-60": {
+          "width": 35288,
+          "payload": 917488,
+          "registered": 26,
+          "owners": {
+            "audio": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "fluid_summary": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_capture": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "job_pool": {
+              "active": 23,
+              "borrowed": 0,
+              "committed_bytes": 802816,
+              "entered": 23,
+              "guard_bytes": 282624,
+              "peak_active": 23,
+              "peak_reserved_bytes": 24117248,
+              "reserved_bytes": 24117248,
+              "retired": 0,
+              "sampled": 23
+            },
+            "main": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 544768,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "profiler": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            }
+          },
+          "per_owner": {
+            "audio": 35288,
+            "fluid_summary": 0,
+            "frame_capture": 35288,
+            "frame_watchdog": 0,
+            "job_pool": 811624,
+            "main": 35288,
+            "profiler": 0,
+            "profiler_timer": 0,
+            "sky_field": 0
+          },
+          "outside": 10,
+          "providers": {
+            "crt_locale_storage": "UNSUPPORTED",
+            "linked_crt_thread_storage": "UNSUPPORTED",
+            "windows_executable_tls_heap": "UNSUPPORTED"
+          },
+          "sha256": "53b4222f48e35b8ffc15b3e5ac4720cb1867388de17fc2ba52d2acf60f3e70a8"
+        },
+        "terminal": {
+          "width": 35288,
+          "payload": 917488,
+          "registered": 26,
+          "owners": {
+            "audio": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "fluid_summary": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_capture": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 24576,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "job_pool": {
+              "active": 23,
+              "borrowed": 0,
+              "committed_bytes": 827392,
+              "entered": 23,
+              "guard_bytes": 282624,
+              "peak_active": 23,
+              "peak_reserved_bytes": 24117248,
+              "reserved_bytes": 24117248,
+              "retired": 0,
+              "sampled": 23
+            },
+            "main": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 544768,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "profiler": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            }
+          },
+          "per_owner": {
+            "audio": 35288,
+            "fluid_summary": 0,
+            "frame_capture": 35288,
+            "frame_watchdog": 0,
+            "job_pool": 811624,
+            "main": 35288,
+            "profiler": 0,
+            "profiler_timer": 0,
+            "sky_field": 0
+          },
+          "outside": 4,
+          "providers": {
+            "crt_locale_storage": "UNSUPPORTED",
+            "linked_crt_thread_storage": "UNSUPPORTED",
+            "windows_executable_tls_heap": "UNSUPPORTED"
+          },
+          "sha256": "882f3f35142ffc21310972c6ec6753cf9a2181d2a8b865740264a1a68f0e3a61"
+        }
+      },
+      "cpu": {
+        "menu": {
+          "width": 35288,
+          "payload": 388168,
+          "registered": 11,
+          "owners": {
+            "audio": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "fluid_summary": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_capture": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "job_pool": {
+              "active": 9,
+              "borrowed": 0,
+              "committed_bytes": 172032,
+              "entered": 9,
+              "guard_bytes": 110592,
+              "peak_active": 9,
+              "peak_reserved_bytes": 9437184,
+              "reserved_bytes": 9437184,
+              "retired": 0,
+              "sampled": 9
+            },
+            "main": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 282624,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "profiler": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            }
+          },
+          "per_owner": {
+            "audio": 35288,
+            "fluid_summary": 0,
+            "frame_capture": 0,
+            "frame_watchdog": 0,
+            "job_pool": 317592,
+            "main": 35288,
+            "profiler": 0,
+            "profiler_timer": 0,
+            "sky_field": 0
+          },
+          "outside": 15,
+          "providers": {
+            "crt_locale_storage": "UNSUPPORTED",
+            "linked_crt_thread_storage": "UNSUPPORTED",
+            "windows_executable_tls_heap": "UNSUPPORTED"
+          },
+          "sha256": "b29ec41190dc2cf0815f2b5a45e24664ff54eab2774aebf4e02c220926c6ff0d"
+        },
+        "in-game": {
+          "width": 35288,
+          "payload": 917488,
+          "registered": 26,
+          "owners": {
+            "audio": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "fluid_summary": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_capture": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "job_pool": {
+              "active": 23,
+              "borrowed": 0,
+              "committed_bytes": 811008,
+              "entered": 23,
+              "guard_bytes": 282624,
+              "peak_active": 23,
+              "peak_reserved_bytes": 24117248,
+              "reserved_bytes": 24117248,
+              "retired": 0,
+              "sampled": 23
+            },
+            "main": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 528384,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "profiler": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            }
+          },
+          "per_owner": {
+            "audio": 35288,
+            "fluid_summary": 0,
+            "frame_capture": 35288,
+            "frame_watchdog": 0,
+            "job_pool": 811624,
+            "main": 35288,
+            "profiler": 0,
+            "profiler_timer": 0,
+            "sky_field": 0
+          },
+          "outside": 9,
+          "providers": {
+            "crt_locale_storage": "UNSUPPORTED",
+            "linked_crt_thread_storage": "UNSUPPORTED",
+            "windows_executable_tls_heap": "UNSUPPORTED"
+          },
+          "sha256": "2794cab3ba601b4f3b1a424465d84d2a458f3de20bb037a4f7566ef3a56bf6ad"
+        },
+        "frame-60": {
+          "width": 35288,
+          "payload": 917488,
+          "registered": 26,
+          "owners": {
+            "audio": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "fluid_summary": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_capture": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "job_pool": {
+              "active": 23,
+              "borrowed": 0,
+              "committed_bytes": 811008,
+              "entered": 23,
+              "guard_bytes": 282624,
+              "peak_active": 23,
+              "peak_reserved_bytes": 24117248,
+              "reserved_bytes": 24117248,
+              "retired": 0,
+              "sampled": 23
+            },
+            "main": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 544768,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "profiler": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            }
+          },
+          "per_owner": {
+            "audio": 35288,
+            "fluid_summary": 0,
+            "frame_capture": 35288,
+            "frame_watchdog": 0,
+            "job_pool": 811624,
+            "main": 35288,
+            "profiler": 0,
+            "profiler_timer": 0,
+            "sky_field": 0
+          },
+          "outside": 9,
+          "providers": {
+            "crt_locale_storage": "UNSUPPORTED",
+            "linked_crt_thread_storage": "UNSUPPORTED",
+            "windows_executable_tls_heap": "UNSUPPORTED"
+          },
+          "sha256": "ef1ecca4a5d50c31c0ced03b3ee52dbdf2a9935684ea4df69f6234643473a29b"
+        },
+        "terminal": {
+          "width": 35288,
+          "payload": 917488,
+          "registered": 26,
+          "owners": {
+            "audio": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 20480,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "fluid_summary": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "frame_capture": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 24576,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "job_pool": {
+              "active": 23,
+              "borrowed": 0,
+              "committed_bytes": 835584,
+              "entered": 23,
+              "guard_bytes": 282624,
+              "peak_active": 23,
+              "peak_reserved_bytes": 24117248,
+              "reserved_bytes": 24117248,
+              "retired": 0,
+              "sampled": 23
+            },
+            "main": {
+              "active": 1,
+              "borrowed": 0,
+              "committed_bytes": 544768,
+              "entered": 1,
+              "guard_bytes": 12288,
+              "peak_active": 1,
+              "peak_reserved_bytes": 1048576,
+              "reserved_bytes": 1048576,
+              "retired": 0,
+              "sampled": 1
+            },
+            "profiler": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "borrowed": 0,
+              "committed_bytes": 0,
+              "entered": 0,
+              "guard_bytes": 0,
+              "peak_active": 0,
+              "peak_reserved_bytes": 0,
+              "reserved_bytes": 0,
+              "retired": 0,
+              "sampled": 0
+            }
+          },
+          "per_owner": {
+            "audio": 35288,
+            "fluid_summary": 0,
+            "frame_capture": 35288,
+            "frame_watchdog": 0,
+            "job_pool": 811624,
+            "main": 35288,
+            "profiler": 0,
+            "profiler_timer": 0,
+            "sky_field": 0
+          },
+          "outside": 4,
+          "providers": {
+            "crt_locale_storage": "UNSUPPORTED",
+            "linked_crt_thread_storage": "UNSUPPORTED",
+            "windows_executable_tls_heap": "UNSUPPORTED"
+          },
+          "sha256": "2f386c8fda951978db5200c589367ee6798366e40a1bb76e438a4cb9b0f9a25d"
+        }
+      }
+    },
+    "exe": "135d745c7a05f5fe6bf7c5c7325c2e9b5181ae7ca934c78562ef891b9e528afe",
+    "negative_controls": 24,
+    "whole_runtime_complete": false,
+    "add_to_loader_backing": false
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\release-provenance.json",
+      "sha256": "45f6c77aac61109372093c7cc4289b197afd08ecf52be16cdbe765b76cfa443d",
+      "bytes": 363583
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\stock.outcome.json",
+      "sha256": "87c5df26336c411f1748edd704660c1d0ca83c41be3b3b23306aaa487a96b9f1",
+      "bytes": 700
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\cpu.outcome.json",
+      "sha256": "6576c464e30cb85af806ce3f895f6d8b5de49e82a6e571208d7b1a002662bce1",
+      "bytes": 749
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\stock\\smoke-verdict.json",
+      "sha256": "43f5e76db59973840a91f1bb6afe0008cf747c717909af49e37e0987739ac217",
+      "bytes": 8103
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\cpu\\smoke-verdict.json",
+      "sha256": "7d5ce25e90fb19788680f69e7273a04ba52f30bec8718f785c14eebd3473ead8",
+      "bytes": 8062
+    }
+  ],
+  "scope": "P_THREAD registered desktop main, audio, pool and frame encoder only. No byte inference for other threads. No observations of active fluid_summary, sky_field, frame_watchdog, profiler, profiler_timer. Linked payload nested inside loader backing. Smoke exits 2, visual/performance UNTESTED. No S4.02 or V01 acceptance.",
+  "next_action": "S4.02 A09 reconcile remaining worker families, detached visual temporary owners and phase overlaps against A10. Preserve unsupported 19.52 CRT and W58 FAIL. No W81. S6.05 V01 separately retain 60 opposing faces, 3 handles, overflow, center, motion and geometry gaps; V12 numerical review and all stage exits remain open.",
+  "A09_complete": false
+}

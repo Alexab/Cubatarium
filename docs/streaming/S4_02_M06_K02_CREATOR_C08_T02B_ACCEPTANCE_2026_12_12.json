@@ -1,0 +1,225 @@
+{
+  "status": "PASS_C08_T02B_PREWRITE_NUMERIC_CORE_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02/b",
+  "source_sha256": "2c0a3db6e0d3f804ce7fda991e98734b8e0eccf722b3d83a721b25249c8ea44a",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_T02B_PREWRITE_BOUND_CONTRACT_2026_12_12.json",
+    "bytes": 7690,
+    "sha256": "a3990dc52e713f02ac58f36b35cc132ff9eb49b6cfc2bd0495d031e242624adf"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-r1\\verification.json",
+    "bytes": 15049,
+    "sha256": "3c2fbbec6f52ed2810c8d04b10e7be433a579ff944ef5cacfb9c7ffe7ce7abfb"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-r1\\unit-build.outcome.json",
+    "bytes": 279,
+    "sha256": "661de02cf14f7c26a6256d7b6f64ca7fb63b82f1c7d7017c94942c4f976fc28c"
+  },
+  "cases": [
+    {
+      "detail": {
+        "actual_installed_columns": 2,
+        "input_distinct_columns": 2,
+        "passive_queries": 16,
+        "preallocation_witnesses": 2,
+        "query_allocations": 0
+      },
+      "id": "B01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_refusals": 8,
+        "actual_retry_columns": 3,
+        "legacy_attempt_increment": 9,
+        "numeric_bound_each_attempt": 3,
+        "recovery_allocations": 0
+      },
+      "id": "B02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_columns": 8,
+        "child_input": 3,
+        "numeric_union": 8,
+        "parent_input": 2,
+        "predecessor": 3
+      },
+      "id": "B03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "unknown_sticky_until_actual_clear": true,
+        "unmeasured_active_rejected": true,
+        "unscoped_data_preserved": true,
+        "vertical_scope_restores_bound": 8
+      },
+      "id": "B04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "legacy_qualitative_source_preserved": true,
+        "new_admission_quota": false,
+        "rejected_before_allocation": true,
+        "valid_data_installed": 8
+      },
+      "id": "B05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_clear_retires_old_scope": true,
+        "new_epoch_columns": 1,
+        "revision_epoch_depth_exhaustion_rejected": true
+      },
+      "id": "B06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "forged_foreign_expired_rejected": true,
+        "maximum_not_supported_saturation": true,
+        "missing_not_zero": true,
+        "root_and_nested_overflow_rejected": true
+      },
+      "id": "B07",
+      "passed": true
+    },
+    {
+      "detail": {
+        "fixed_layout_measured": true,
+        "no_new_heap_queue_quota_or_record_fields": true,
+        "production_producer_bindings_complete": false
+      },
+      "id": "B08",
+      "passed": true
+    }
+  ],
+  "layout_repricing": {
+    "state": {
+      "before": 40,
+      "after": 48,
+      "delta": 8
+    },
+    "manager": {
+      "before": 1056,
+      "after": 1064,
+      "delta": 8
+    },
+    "block_world": {
+      "before": 1608,
+      "after": 1616,
+      "delta": 8
+    },
+    "world_including_embedded_manager": {
+      "before": 19744,
+      "after": 19752,
+      "delta": 8
+    },
+    "legacy_source": {
+      "before": 72,
+      "after": 72
+    },
+    "producer_scope": {
+      "before": 24,
+      "after": 24
+    },
+    "new_borrowed_numeric_source": 80,
+    "record_payload": 240,
+    "streamer": 1632,
+    "accounting": "WorldOwnedStorage.cpp reads sizeof(UWorld) and sizeof(UBlockWorld),so current owned fixed-price source follows actual ABI. Charge one net8-byte addition per physical manager;embedded manager/block world/world deltas describe the same storage,not three additive charges. New numeric source is a borrowed value extent,not an owner or stack peak. Historical receipts retain their original source-bound measurements."
+  },
+  "proof_scope": "Actual manager common factory prewrite numeric core,including nested/disjoint inputs,real allocation refusal,legacy unknown-data conservation,clear/exhaustion/currentness. Explicit test producer inputs prove the core model only;they are not production public/scheduler/IO/cooperative input bindings.",
+  "source_projections": {
+    "legacy_TerrainCreationSource_exact_unchanged": true,
+    "ChunkManager_cpp_data_and_lifecycle_unchanged_except_O1_count_argument": true,
+    "four_existing_fixtures_only_fixed_layout_expectation_changed": true
+  },
+  "release_checks": {
+    "numeric": {
+      "command": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-admitted-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-r1\\numeric.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22905349999928148
+    },
+    "public": {
+      "command": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-context",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-r1\\public.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22756899999512825
+    },
+    "generation": {
+      "command": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-generation-context",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-r1\\generation.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3414252000002307
+    },
+    "sync-io": {
+      "command": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-io-sync",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-r1\\sync-io.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.24799750000238419
+    },
+    "async-io": {
+      "command": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-io-async",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-r1\\async-io.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30588859999988927
+    },
+    "physics": {
+      "command": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-physics-closure",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-r1\\physics.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.27691480000066804
+    },
+    "desktop": {
+      "command": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "exit_code": 0,
+      "seconds": 20.89614960000472
+    }
+  },
+  "production_source_api": {
+    "new_numeric_snapshot": "ReadTerrainAdmittedColumnSource / IsTerrainAdmittedColumnSourceCurrent",
+    "new_quantified_entry": "private BeginTerrainProducerInput(kind,optional admitted columns),captures actual resident predecessor before producer call",
+    "existing_entries": "All twelve production one-argument context entries remain to be bound;numeric source intentionally rejects unmeasured active intervals and sticky cold unknowns.",
+    "maximum_scalar": "UINT64_MAX is rejection sentinel;exact sentinel or overflow never qualifies as saturation.",
+    "data_behavior": "No extra admission quota or dropped valid data;underdeclared/unknown input affects numeric qualification only."
+  },
+  "T02b_complete": true,
+  "T02_complete": false,
+  "T03_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08: T02b prewrite numeric core is accepted at frozen Release;next bind checked actual input footprint at all twelve existing producer entries using new two-argument BeginTerrainProducerInput. Register finite12-row producer->input->footprint->owner/currentness table before edits;public edit,stored sync generation/load,scheduler,asyncIO,cooperative direct/worker/legacy/spatial/Save repair must use their real accepted input,not test annotations. Preserve exact retained predecessor and nested outstanding-parent conservation;unknown/raw input stays numerically unqualified without data loss. T02 actual queued-plan/retained-output expression and T03 bindings remain OPEN;then T04-T06 full real lifecycle/controls,T07 complete five-source same-world/frame/clock/context join,T08 C08 acceptance. Keep C01-C07,T02a,core receipt and all K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/S0-S6 exits;no audit restart."
+}

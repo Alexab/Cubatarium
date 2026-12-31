@@ -1,25 +1,20 @@
 #include "Gui/Screens/WorldResourcePacksScreen.h"
-#include "Gui/Core/GuiMetrics.h"
 #include "Gui/Core/GuiContext.h"
+#include "Gui/Core/GuiMetrics.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Interfaces/IUGuiMenuHost.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiDialogFrame.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
-#include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiWindow.h"
 #include "Gui/Widgets/ResourcePackPickerForm.h"
+#include "Gui/Widgets/ThrowSettingsForm.h"
 #include "Gui/Widgets/WorldViewSettingsForm.h"
 #include <algorithm>
 
 namespace cutum
 {
-
-namespace
-{
-
-} // namespace
 
 UWorldResourcePacksScreen::UWorldResourcePacksScreen(
     IUGuiMenuHost *host, std::function<void()> onClose)
@@ -35,6 +30,15 @@ void UWorldResourcePacksScreen::OnApply()
   {
     return;
   }
+  if (!PackForm->HasValidSelection())
+  {
+    SyncApplyButtonState();
+    if (DialogFrame)
+    {
+      DialogFrame->SetActivePage(1);
+    }
+    return;
+  }
   ResourcePackSelection selection = PackForm->ReadSelection();
   if (selection.Primary.empty())
   {
@@ -47,6 +51,10 @@ void UWorldResourcePacksScreen::OnApply()
   const WorldViewSettings view =
       ViewForm ? ViewForm->ReadSettings() : WorldViewSettings{};
   if (!Host->ApplyWorldSettings(selection, view))
+  {
+    return;
+  }
+  if (ThrowForm && !Host->ApplyThrowSettings(ThrowForm->ReadSettings()))
   {
     return;
   }
@@ -67,67 +75,89 @@ void UWorldResourcePacksScreen::Build(UGuiContext &ctx)
   }
 
   const GuiTheme &theme = ctx.GetTheme();
+  const UiLanguage lang = ctx.GetLanguage();
   auto backdrop = std::make_unique<UGuiPanel>(&theme);
   backdrop->SetBounds({0, 0, ViewportW, ViewportH});
 
-  const int winW =
-      std::min(theme.DialogResourcePacksWidth, ViewportW - theme.DialogMargin);
+  const int winW = std::min(theme.DialogResourcePacksWidth,
+                            std::max(1, ViewportW - theme.DialogMargin));
   const int winH = std::min(theme.DialogResourcePacksHeight,
-                              ViewportH - theme.DialogMargin);
-  auto window = std::make_unique<UGuiWindow>(&theme, "World settings");
+                            std::max(1, ViewportH - theme.DialogMargin));
+  auto window = std::make_unique<UGuiWindow>(&theme, Tr("World settings"));
   Window = window.get();
   window->SetBounds(
       {(ViewportW - winW) / 2, (ViewportH - winH) / 2, winW, winH});
 
   auto frame = std::make_unique<UGuiDialogFrame>(&theme);
   DialogFrame = frame.get();
+  frame->SetScrollbarMode(GuiScrollbarMode::Auto);
+  frame->CreateTabBar({Tr("View & Rules"), Tr("Resource packs")},
+                      [this](int /*tab*/)
+                      {
+                        if (Context)
+                        {
+                          Context->ClearFocusIfHidden();
+                        }
+                      });
 
-  auto scroll = std::make_unique<UGuiScrollView>(&theme);
-  BodyScroll = scroll.get();
-  scroll->SetAfterScrollLayout(
-      [this](UGuiScrollView &sv) { LayoutBody(sv); });
-
-  auto body = std::make_unique<UGuiPanel>(&theme);
-  body->SetDrawBackground(false);
-  BodyPanel = body.get();
-
-  auto warn = std::make_unique<UGuiLabel>(
-      &theme,
-      "View / Projection is at the top. Changing packs may alter block textures.");
-  WarningLabel = warn.get();
-  body->AddChild(std::move(warn));
-
-  ViewForm = std::make_unique<UWorldViewSettingsForm>(&theme);
+  // ---- Tab 0: View & Gameplay rules ------------------------------------
+  UGuiPanel &viewRulesPage = frame->AddScrollPage();
+  ViewForm = std::make_unique<UWorldViewSettingsForm>(&theme, lang);
   ViewForm->SetSettings(Host ? Host->GetCurrentWorldViewSettings()
                              : WorldViewSettings{});
   ViewForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
-  ViewForm->BuildInto(*body);
+  ViewForm->BuildInto(viewRulesPage);
 
-  PackForm = std::make_unique<UResourcePackPickerForm>(&theme);
+  ThrowForm = std::make_unique<UThrowSettingsForm>(
+      &theme, Host ? Host->GetCurrentThrowSettings() : ThrowSettings{}, lang);
+  ThrowForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
+  ThrowForm->BuildInto(viewRulesPage);
+
+  // ---- Tab 1: Resource packs -------------------------------------------
+  UGuiPanel &packsPage = frame->AddScrollPage();
+  auto warn = std::make_unique<UGuiLabel>(
+      &theme, Tr("Changing packs may alter block textures."));
+  warn->SetUseSecondaryColor(true);
+  WarningLabel = warn.get();
+  packsPage.AddChild(std::move(warn));
+
+  PackForm = std::make_unique<UResourcePackPickerForm>(&theme, lang);
   PackForm->SetPacks(Host ? Host->ListInstalledResourcePacks()
                           : std::vector<InstalledPackInfo>{});
   PackForm->SetSelection(Host ? Host->GetCurrentWorldResourcePackSelection()
                               : ResourcePackSelection{});
   PackForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
-  PackForm->BuildInto(*body);
+  PackForm->BuildInto(packsPage);
 
-  scroll->Content().AddChild(std::move(body));
-  frame->SetFixedBody(std::move(scroll));
+  frame->SetScrollPageLayout(
+      0, [this](const GuiRect &area) { return MeasureViewRulesHeight(area); },
+      [this](const GuiRect &area) { LayoutViewRules(area); });
+  frame->SetScrollPageLayout(
+      1, [this](const GuiRect &area) { return MeasurePacksHeight(area); },
+      [this](const GuiRect &area) { LayoutPacks(area); });
 
-  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Apply"))
-      .SetOnClick([this]() { OnApply(); });
-  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Cancel"))
-      .SetOnClick([this]() {
-        if (OnClose)
-        {
-          OnClose();
-        }
-      });
+  auto applyBtn = std::make_unique<UGuiButton>(&theme, Tr("Apply"));
+  ApplyBtn = applyBtn.get();
+  applyBtn->SetOnClick([this]() { OnApply(); });
+  frame->AddFooterButton(std::move(applyBtn));
+
+  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, Tr("Cancel")))
+      .SetOnClick(
+          [this]()
+          {
+            if (OnClose)
+            {
+              OnClose();
+            }
+          });
 
   window->AddChild(std::move(frame));
   backdrop->AddChild(std::move(window));
   Root = std::move(backdrop);
+
+  SyncApplyButtonState();
   Relayout();
+  DialogFrame->SetActivePage(0);
 }
 
 void UWorldResourcePacksScreen::OnViewportChanged(int width, int height)
@@ -142,18 +172,34 @@ void UWorldResourcePacksScreen::OnViewportChanged(int width, int height)
   Relayout();
 }
 
+void UWorldResourcePacksScreen::RelayoutOnMetricsChange()
+{
+  UGuiScreenBase::RelayoutOnMetricsChange();
+  Relayout();
+}
+
 void UWorldResourcePacksScreen::Update(double /*dt*/)
 {
-  if (NeedsBodyRelayout && BodyScroll)
+  if (NeedsBodyRelayout && DialogFrame)
   {
     NeedsBodyRelayout = false;
-    BodyScroll->LayoutContent(0, 0);
+    SyncApplyButtonState();
+    DialogFrame->RelayoutActivePage();
   }
 }
 
 void UWorldResourcePacksScreen::RequestBodyRelayout()
 {
   NeedsBodyRelayout = true;
+  SyncApplyButtonState();
+}
+
+void UWorldResourcePacksScreen::SyncApplyButtonState()
+{
+  if (ApplyBtn && PackForm)
+  {
+    ApplyBtn->SetEnabled(PackForm->HasValidSelection());
+  }
 }
 
 void UWorldResourcePacksScreen::Relayout()
@@ -167,31 +213,59 @@ void UWorldResourcePacksScreen::Relayout()
   {
     return;
   }
-  const int winW =
-      std::min(theme->DialogResourcePacksWidth, ViewportW - theme->DialogMargin);
+  if (Root)
+  {
+    Root->SetBounds({0, 0, ViewportW, ViewportH});
+  }
+  const int winW = std::min(theme->DialogResourcePacksWidth,
+                            std::max(1, ViewportW - theme->DialogMargin));
   const int winH = std::min(theme->DialogResourcePacksHeight,
-                              ViewportH - theme->DialogMargin);
+                            std::max(1, ViewportH - theme->DialogMargin));
   Window->SetBounds(
       {(ViewportW - winW) / 2, (ViewportH - winH) / 2, winW, winH});
   DialogFrame->SetBounds(Window->GetClientArea());
   DialogFrame->LayoutFrame();
-  if (BodyScroll)
-  {
-    BodyScroll->SetScrollY(0);
-    BodyScroll->LayoutContent(0, 0);
-  }
 }
 
-int UWorldResourcePacksScreen::MeasureBodyHeight(int width) const
+int UWorldResourcePacksScreen::MeasureViewRulesHeight(const GuiRect &area) const
 {
-  const GuiTheme *theme = GetMetrics().Theme;
-  const int warn_h = theme ? Scaled(48) : 48;
   const int gap = Scaled(12);
-  int h = warn_h + gap;
-  const GuiRect area{0, 0, width, 100000};
+  int h = 0;
   if (ViewForm)
   {
     h += ViewForm->MeasureHeight(area) + gap;
+  }
+  if (ThrowForm)
+  {
+    h += ThrowForm->MeasureHeight();
+  }
+  return h;
+}
+
+void UWorldResourcePacksScreen::LayoutViewRules(const GuiRect &area) const
+{
+  const int gap = Scaled(12);
+  int y = area.Y;
+  if (ViewForm)
+  {
+    const int viewH = ViewForm->MeasureHeight(area);
+    ViewForm->Layout({area.X, y, area.W, viewH});
+    y += viewH + gap;
+  }
+  if (ThrowForm)
+  {
+    const int th = ThrowForm->MeasureHeight();
+    ThrowForm->Layout({area.X, y, area.W, th});
+  }
+}
+
+int UWorldResourcePacksScreen::MeasurePacksHeight(const GuiRect &area) const
+{
+  const int gap = Scaled(10);
+  int h = 0;
+  if (WarningLabel)
+  {
+    h += WarningLabel->GetPreferredHeight() + gap;
   }
   if (PackForm)
   {
@@ -200,41 +274,19 @@ int UWorldResourcePacksScreen::MeasureBodyHeight(int width) const
   return h;
 }
 
-void UWorldResourcePacksScreen::LayoutBody(UGuiScrollView &scroll) const
+void UWorldResourcePacksScreen::LayoutPacks(const GuiRect &area) const
 {
-  if (!BodyPanel)
-  {
-    return;
-  }
-  const GuiRect vp = scroll.GetBounds();
-  const int scrollY = scroll.GetScrollY();
-  const GuiTheme *theme = GetMetrics().Theme;
-  const int content_pad = theme ? theme->ContentPad : 8;
-  const GuiRect layoutArea{vp.X + content_pad, vp.Y + content_pad - scrollY,
-                           std::max(0, vp.W - 2 * content_pad),
-                           std::max(0, vp.H - 2 * content_pad)};
-  const int contentH = MeasureBodyHeight(layoutArea.W);
-  const int pageH = std::max(vp.H, contentH + 2 * content_pad);
-  BodyPanel->SetBounds({vp.X, vp.Y - scrollY, vp.W, pageH});
-
-  const int warn_h = theme ? Scaled(48) : 48;
-  const int gap = Scaled(12);
-  int y = layoutArea.Y;
+  const int gap = Scaled(10);
+  int y = area.Y;
   if (WarningLabel)
   {
-    WarningLabel->SetBounds({layoutArea.X, y, layoutArea.W, warn_h});
-    y += warn_h + gap;
-  }
-  if (ViewForm)
-  {
-    const int viewH = ViewForm->MeasureHeight(layoutArea);
-    ViewForm->Layout({layoutArea.X, y, layoutArea.W, viewH});
-    y += viewH + gap;
+    const int warnH = WarningLabel->GetPreferredHeight();
+    WarningLabel->SetBounds({area.X, y, area.W, warnH});
+    y += warnH + gap;
   }
   if (PackForm)
   {
-    PackForm->Layout(
-        {layoutArea.X, y, layoutArea.W, PackForm->MeasureHeight(layoutArea)});
+    PackForm->Layout({area.X, y, area.W, PackForm->MeasureHeight(area)});
   }
 }
 

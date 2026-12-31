@@ -4,6 +4,7 @@
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Math/BlockTypes.h"
+#include <algorithm>
 
 namespace cutum
 {
@@ -17,8 +18,7 @@ FindCatalogDefinition(const BlockDefinitionCatalog *catalog, BlockId id)
   {
     return nullptr;
   }
-  const auto it = catalog->ById.find(id);
-  return it == catalog->ById.end() ? nullptr : &it->second;
+  return catalog->FindFast(id);
 }
 
 inline bool CatalogIsTransparent(const BlockDefinitionCatalog *catalog,
@@ -28,6 +28,17 @@ inline bool CatalogIsTransparent(const BlockDefinitionCatalog *catalog,
   {
     return true;
   }
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.Flags.size())
+    {
+      return (catalog->FastFlags.Flags[id] & kBlockFlagTransparent) != 0;
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      return false;
+    }
+  }
   if (const BlockDefinition *def = FindCatalogDefinition(catalog, id))
   {
     return def->Render.Transparent;
@@ -35,9 +46,25 @@ inline bool CatalogIsTransparent(const BlockDefinitionCatalog *catalog,
   return false;
 }
 
-inline BlockRenderStyle CatalogGetRenderStyle(const BlockDefinitionCatalog *catalog,
-                                              BlockId id)
+inline bool CatalogIsOpaque(const BlockDefinitionCatalog *catalog, BlockId id)
 {
+  return !CatalogIsTransparent(catalog, id);
+}
+
+inline BlockRenderStyle CatalogGetRenderStyle(
+    const BlockDefinitionCatalog *catalog, BlockId id)
+{
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.RenderStyle.size())
+    {
+      return static_cast<BlockRenderStyle>(catalog->FastFlags.RenderStyle[id]);
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      return BlockRenderStyle::UCube;
+    }
+  }
   if (const BlockDefinition *def = FindCatalogDefinition(catalog, id))
   {
     return def->Render.Style;
@@ -48,18 +75,123 @@ inline BlockRenderStyle CatalogGetRenderStyle(const BlockDefinitionCatalog *cata
 inline int CatalogGetLightEmission(const BlockDefinitionCatalog *catalog,
                                    BlockId id)
 {
+  if (id == BLOCK_AIR)
+  {
+    return 0;
+  }
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.Emission.size())
+    {
+      return static_cast<int>(catalog->FastFlags.Emission[id]);
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      return 0;
+    }
+  }
   if (const BlockDefinition *def = FindCatalogDefinition(catalog, id))
   {
-    return def->Lighting.Emission;
+    return std::clamp(def->Lighting.Emission, 0, 15);
   }
   return 0;
 }
 
 inline bool CatalogIsLiquid(const BlockDefinitionCatalog *catalog, BlockId id)
 {
+  if (id == BLOCK_AIR)
+  {
+    return false;
+  }
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.Flags.size())
+    {
+      return (catalog->FastFlags.Flags[id] & kBlockFlagLiquid) != 0;
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      return false;
+    }
+  }
   if (const BlockDefinition *def = FindCatalogDefinition(catalog, id))
   {
     return def->Physics.IsLiquid;
+  }
+  return false;
+}
+
+inline bool CatalogIsFloodable(const BlockDefinitionCatalog *catalog,
+                               BlockId id)
+{
+  if (id == BLOCK_AIR)
+  {
+    return false;
+  }
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.Flags.size())
+    {
+      return (catalog->FastFlags.Flags[id] & kBlockFlagFloodable) != 0;
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      return false;
+    }
+  }
+  if (const BlockDefinition *def = FindCatalogDefinition(catalog, id))
+  {
+    return def->Physics.Floodable;
+  }
+  return false;
+}
+
+inline bool CatalogIsFallingBlock(const BlockDefinitionCatalog *catalog,
+                                  BlockId id)
+{
+  if (id == BLOCK_AIR)
+  {
+    return false;
+  }
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.Flags.size())
+    {
+      return (catalog->FastFlags.Flags[id] & kBlockFlagFalling) != 0;
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      return false;
+    }
+  }
+  if (const BlockDefinition *def = FindCatalogDefinition(catalog, id))
+  {
+    return def->Physics.Falling;
+  }
+  return false;
+}
+
+inline bool CatalogIsFlammable(const BlockDefinitionCatalog *catalog,
+                               BlockId id)
+{
+  if (id == BLOCK_AIR)
+  {
+    return false;
+  }
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.Flags.size())
+    {
+      return (catalog->FastFlags.Flags[id] & kBlockFlagFlammable) != 0;
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      return false;
+    }
+  }
+  if (const BlockDefinition *def = FindCatalogDefinition(catalog, id))
+  {
+    return def->Physics.Flammable;
   }
   return false;
 }
@@ -70,6 +202,18 @@ inline bool CatalogBlocksMovement(const BlockDefinitionCatalog *catalog,
   if (id == BLOCK_AIR)
   {
     return false;
+  }
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.Flags.size())
+    {
+      return (catalog->FastFlags.Flags[id] & kBlockFlagBlocksMovement) != 0;
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      // Unknown id: treat as solid (same fail-closed default as opaque mesh).
+      return true;
+    }
   }
   if (const BlockDefinition *def = FindCatalogDefinition(catalog, id))
   {
@@ -85,6 +229,17 @@ inline bool CatalogIsFluidPermeable(const BlockDefinitionCatalog *catalog,
   if (id == BLOCK_AIR)
   {
     return false;
+  }
+  if (catalog && catalog->FastTablesBuilt)
+  {
+    if (id < catalog->FastFlags.Flags.size())
+    {
+      return (catalog->FastFlags.Flags[id] & kBlockFlagFluidPermeable) != 0;
+    }
+    if (!catalog->HasOverflowIds)
+    {
+      return false;
+    }
   }
   const BlockDefinition *def = FindCatalogDefinition(catalog, id);
   if (!def || def->Physics.IsLiquid)

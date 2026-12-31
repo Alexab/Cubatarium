@@ -1,0 +1,120 @@
+cubatarium_add_test(NAME fluid_tuning_defaults_test
+    SOURCES
+        src/Test/FluidTuningDefaultsTest.cpp
+    LIBRARIES cubatarium_world_data glm::glm)
+
+cubatarium_add_test(NAME fluid_block_resolver_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Physics/FluidSpreadSystem.cpp
+        src/Test/FluidBlockResolverTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME fluid_flood_service_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Physics/FluidSpreadSystem.cpp
+        src/Test/FluidFloodServiceTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME fluid_tick_governor_test
+    SOURCES
+        src/Test/FluidTickGovernorTest.cpp)
+add_test(NAME fluid_tick_governor_test COMMAND $<TARGET_FILE:fluid_tick_governor_test>)
+set_tests_properties(fluid_tick_governor_test PROPERTIES LABELS "unit;fluids")
+
+cubatarium_add_test(NAME fluid_fill_policy_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Physics/FluidSpreadSystem.cpp
+        src/Test/FluidFillPolicyTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+# Stage 5.4: fluid writes vs terrain residency and section retirement.
+cubatarium_add_test(NAME fluid_terrain_guard_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Physics/FluidSpreadSystem.cpp
+        src/Test/FluidTerrainGuardTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME fluid_kind_resolver_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Physics/FluidSpreadSystem.cpp
+        src/Test/FluidKindResolverTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME fluid_kind_preset_test
+    SOURCES
+        ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
+        src/Test/FluidKindPresetTest.cpp
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME object_placement_mode_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/Core/Platform/Log.cpp
+        src/World/Objects/ObjectLibrary.cpp
+        src/Test/ObjectPlacementModeTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
+
+cubatarium_add_test(NAME fluid_permeable_decor_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Physics/FluidSpreadSystem.cpp
+        src/Test/FluidPermeableDecorTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME fluid_permeable_block_flag_test
+    SOURCES
+        src/Test/FluidPermeableBlockFlagTest.cpp
+    LIBRARIES cubatarium_content nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME fluid_gameplay_fixes_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
+        src/Render/Mesh/GreedyMesher.cpp
+        src/World/Physics/FluidSpreadSystem.cpp
+        src/Test/FluidGameplayFixesTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME leaf_break_cascade_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/Test/LeafBreakCascadeTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME leaf_break_cascade_test
+    COMMAND $<TARGET_FILE:leaf_break_cascade_test>)
+set_tests_properties(leaf_break_cascade_test PROPERTIES LABELS "unit;blocks")
+
+set(WORLDGEN_FLUID_CHUNK_TEST_SOURCES
+    ${PHYSICS_MATERIAL_UNIT_SOURCES}
+    src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
+    src/Render/Mesh/GreedyMesher.cpp
+    src/Render/Textures/TextureBase.cpp
+    src/ResourcePacks/ResourcePack.cpp
+    src/Core/Memory/StbiImageCodec.cpp
+    src/World/Objects/ObjectLibrary.cpp
+    src/World/Physics/FluidSpreadSystem.cpp
+    src/Core/Platform/Log.cpp)
+
+cubatarium_add_test(NAME fluid_worldgen_chunk_test
+    SOURCES
+        ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
+        src/Test/FluidWorldGenChunkTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
+if(WIN32)
+  target_link_libraries(fluid_worldgen_chunk_test dbghelp)
+endif()

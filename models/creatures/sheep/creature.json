@@ -10,8 +10,8 @@
     "sort_order": 10,
     "natural_spawnable": true,
     "spawn_weight": 1.2,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 3,
+    "spawn_group_max": 5,
     "spawn_biomes": [
       "plains",
       "forest",
@@ -48,9 +48,19 @@
     "jump_height": 1.0,
     "walk_speed": 2.0
   },
+  "ecology": {
+    "wariness": 5.0,
+    "group_max": 8,
+    "diet": [
+      "grass",
+      "flowers"
+    ]
+  },
   "behavior": "flee",
   "behavior_params": {
     "move_speed": 2.0,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "flee_radius": 8.0,
     "flee_speed_multiplier": 1.3,
     "safe_distance": 14.0
@@ -252,7 +262,7 @@
       }
     ],
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.95,
         0.95,
@@ -264,8 +274,8 @@
     "geometry_file": "geometry.geo.json",
     "texture": "diffuse",
     "texture_size": [
-      64,
-      32
+      128,
+      128
     ],
     "animation_profile": "quadruped"
   },
@@ -286,5 +296,15 @@
     "intelligence": 3,
     "luck": 6,
     "perception": 8
-  }
+  },
+  "drops": [
+    {
+      "id": "raw_meat",
+      "count": 1
+    },
+    {
+      "id": "leather",
+      "count": 1
+    }
+  ]
 }

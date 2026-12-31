@@ -1,0 +1,1222 @@
+{
+  "status": "PASS_QHD_WINDOW_AND_POSES_ONLY_REFERENCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R2_2026_12_16.json",
+    "sha256": "7e085662e4b7a3a64cd7d795f98a08c9607f0a426dda43137c93518d9dbe1f60",
+    "bytes": 1342
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_qhd.py",
+    "sha256": "d55e04d2e675764e39317f5662755adba565b90d498dcfa29f71774f50534c84",
+    "bytes": 3108
+  },
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r2\\qhd.json",
+    "sha256": "43a2bc24169d057c0081db97b2767c5b386bc2447144743de814f4f14ec2ff06",
+    "bytes": 36914
+  },
+  "results": {
+    "qhd2560x1440-desktop-gpu-full-mdi": {
+      "pose": {
+        "case": "qhd2560x1440-desktop-gpu-full-mdi",
+        "prepared": "f0227df28c0e40613cbf045c23ec025ee84cb6d76a6c1023a56fe49c8c4b001e",
+        "config": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "frames": {
+          "status": "PASS",
+          "frames": 1341,
+          "first_rendered": {
+            "angles": [
+              -43.75,
+              -8.25
+            ],
+            "camera": {
+              "aspect_ratio": 1.7777777910232544,
+              "far_plane": 512.0,
+              "fov_deg": 90.0,
+              "front": [
+                0.7148885130882263,
+                -0.14349262416362762,
+                -0.6843568682670593
+              ],
+              "near_plane": 0.10000000149011612,
+              "position": [
+                21.53299331665039,
+                68.583251953125,
+                51.19837188720703
+              ],
+              "projection": [
+                0.5625,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                -1.000390648841858,
+                -1.0,
+                0.0,
+                0.0,
+                -0.2000390738248825,
+                0.0
+              ],
+              "view": [
+                0.6915134787559509,
+                0.10365471243858337,
+                -0.7148880362510681,
+                0.0,
+                -7.450580596923828e-08,
+                0.9896513223648071,
+                0.14349374175071716,
+                0.0,
+                0.7223636507987976,
+                -0.09922780096530914,
+                0.6843571066856384,
+                0.0,
+                -51.87419128417969,
+                -65.02519989013672,
+                -29.485559463500977,
+                1.0
+              ],
+              "viewport": [
+                0,
+                0,
+                2560,
+                1440
+              ],
+              "world_up": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            },
+            "client": [
+              2560,
+              1440
+            ],
+            "eye": [
+              21.53299331665039,
+              68.583251953125,
+              51.19837188720703
+            ],
+            "frame": 22775,
+            "framebuffer": [
+              2560,
+              1440
+            ],
+            "mesh": {
+              "abort": 0,
+              "completed": 6,
+              "consumed": 6,
+              "critical": false,
+              "critical_ms": 0.0,
+              "deferred": false,
+              "drain": 14,
+              "drained": 0,
+              "exceeded": false,
+              "first": 0,
+              "headroom": 6,
+              "limited": false,
+              "post": 14,
+              "pressure": 0,
+              "prior_zero": false,
+              "progress": false,
+              "remesh": 1,
+              "schedule": 6,
+              "waiting": 0
+            },
+            "scale": [
+              1.25,
+              1.25
+            ],
+            "streaming_frame_epoch": 0,
+            "target": 0,
+            "viewport": [
+              0,
+              0,
+              2560,
+              1440
+            ],
+            "world_epoch": 4
+          },
+          "sha256": "fdcca2220fef90cab4559093a904b102451f06cc79348a097878ac16536a2f27",
+          "scope": "Post-render target only. Route and reference acceptance separate."
+        },
+        "first_tick": {
+          "capture_ready": true,
+          "grounded": true,
+          "pitch": -8.25,
+          "position": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "time": 5.0048457,
+          "walking_ready": true,
+          "yaw": -43.75
+        },
+        "backend": [
+          "gpu_greedy",
+          "mdi_vertex_pool",
+          "gpu_frustum"
+        ],
+        "lighting_labels": {
+          "gpu_full": 64
+        },
+        "lighting_execution": "INCOMPLETE",
+        "controls": 4,
+        "smoke": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "route": "PASS",
+          "startup": "PASS",
+          "visual": "UNTESTED",
+          "inspection": "PASS",
+          "route_path": "PASS",
+          "controller_replay": "PASS",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "qhd_window": "PASS",
+          "normal_shutdown": "PASS"
+        },
+        "path": {
+          "schema": "engine-route-path-evidence.v1",
+          "status": "PASS",
+          "reason": "ordered_route_path_observed",
+          "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+          "waypoints": [
+            {
+              "waypoint": 0,
+              "time": 6.09184,
+              "position": [
+                21.533,
+                74.0187,
+                51.1984
+              ]
+            },
+            {
+              "waypoint": 1,
+              "time": 99.2053,
+              "position": [
+                -154.087,
+                74.3187,
+                51.1984
+              ]
+            }
+          ],
+          "samples": 228,
+          "excursion_blocks": 175.62,
+          "cave_containment": false
+        },
+        "hashes": {
+          "route.json": "69e6eaf383e00587f52608e97299f52fcea9f254c5bdafe0f6a4c5eb20e6e922",
+          "bot-route.json": "2efcdd5b512de895c2bada293741b433f2df6592483084f1e51129973200e194",
+          "flight_sim_report.json": "569ee1cdae04b6352276c3bea07046d6e1954ec11404d361df81b45025c227f7",
+          "smoke-verdict.json": "a134b4d486c08ede5d1a9c7f5846c7c5881c53b86632d21aed3323a17aeb416c",
+          "controller-replay-evidence.json": "33b63705f368fdfd02e77441181ef6ca830ae3b63205c6068a036a8baf5b7d39",
+          "legacy-gates.json": "397753e0016f8e3f1375c8d159e00f057bf11a5e8a674a3a9a9050635a6870f9",
+          "diagnostic_bot.jsonl": "3342755711f40264684a8dfd649bee12fee3ec231a4852fc5a79cb9b48b7583a"
+        },
+        "replay": {
+          "schema": "engine-controller-replay-evidence.v1",
+          "status": "PASS",
+          "reason": "recorded_controller_decisions_reproduced",
+          "scope": "deterministic controller decisions from recorded observations/probes; not deterministic world simulation",
+          "replayed_ticks": 1255,
+          "transcript_sha256": "57539fe8de90d985d3d7e68290f2d28e3fa3b1467ccd1af0708857af2c2220f5",
+          "verifier_sha256": "be601b2ecf179f9ce4a35802713f76d814c52a45476cf93305fa24af08b06d4c"
+        },
+        "perf_sha256": "8852763cbcc996e84a3ac17d43b06a5d9cbb8e1f39f4671ce38ed3d9c5afc2ca"
+      },
+      "inspection": {
+        "views": [
+          {
+            "id": 0,
+            "frame": 22889,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              -43.75,
+              -45
+            ],
+            "png_sha256": "75d2a0111a9ce7dc3b03c77a353df2eaa361688ce9fbf8bc4ba6570b9447f22a",
+            "receipt_sha256": "a7890ba6a3351e8538152a503ed42bfe6346a4108ca9a26554ae3bbbf516741c"
+          },
+          {
+            "id": 1,
+            "frame": 22907,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              -43.75,
+              0
+            ],
+            "png_sha256": "7e8788f620e5df15527017366029b2057d032497dc16069c171b879ac2d966dc",
+            "receipt_sha256": "12b7504c8762c8b5285a98ceb31ba97bc0e538b4acd4427417faef318c2fad7b"
+          },
+          {
+            "id": 2,
+            "frame": 22927,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              -43.75,
+              45
+            ],
+            "png_sha256": "d1cd23d1906c2a57e33b291773cf6ed28df08cb5993e631282aa21dedeb32288",
+            "receipt_sha256": "69e03a268215435f5e501b95dcca61c9636e57695ca4c851d650843a7bf7b200"
+          },
+          {
+            "id": 3,
+            "frame": 22960,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              46.25,
+              -45
+            ],
+            "png_sha256": "064d66fe347d4f56839d56c50eda1211ed32dfb3e3ad8497a7a84643c1ed2ce1",
+            "receipt_sha256": "86112745014f91e6493e119e9cb7aca9b7d21cb7d2ccdeca9996457f14c2ae3d"
+          },
+          {
+            "id": 4,
+            "frame": 22977,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              46.25,
+              0
+            ],
+            "png_sha256": "4630583f3bb368af23149a287cfd4e69553367dc2acc76379db1242cc0bed85d",
+            "receipt_sha256": "52f6ac266d1507a98ae22732328c14215274a9a537ec888118a010811cfd4bc5"
+          },
+          {
+            "id": 5,
+            "frame": 22991,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              46.25,
+              45
+            ],
+            "png_sha256": "d4924146fdba22cf4e6124ca2236f911537b00d7ed5a9dc375586bf9eb56b914",
+            "receipt_sha256": "ca53a0da0dbf40e1b18d58189cac733c41439f94e6b3d4a97cca6dd5f76ad1f6"
+          },
+          {
+            "id": 6,
+            "frame": 23016,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              136.25,
+              -45
+            ],
+            "png_sha256": "57f78c07478561f96181797b7e45c1325f6dbeb35ce91484be74838db2d48a90",
+            "receipt_sha256": "0db2cfad2fee925418dac1842f17439adac038077e9181e7a4cff1154d50ed58"
+          },
+          {
+            "id": 7,
+            "frame": 23036,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              136.25,
+              0
+            ],
+            "png_sha256": "a5ba7eeab2c1ab997dd8c112384155cc2220970564a8dc4925ab6d3ced23bed1",
+            "receipt_sha256": "ef8f210eacf4dd96e1dd6101303f9d0a7243c5d43f0921f010a4b5d6f1251965"
+          },
+          {
+            "id": 8,
+            "frame": 23055,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              136.25,
+              45
+            ],
+            "png_sha256": "4c37d3b8a1f1ad7e5b77f60063ae4da48219bcb00bb266d39c99fcc94977ec58",
+            "receipt_sha256": "acc2bdadc24e3a02d94ffbbc2d376da76ae0de349439ecaf1ad0c92c5f19124f"
+          },
+          {
+            "id": 9,
+            "frame": 23090,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              226.25,
+              -45
+            ],
+            "png_sha256": "da29e9953cc1b76ff0b4962d42e7f125e571fdc83fff0ff02dded9c624a58ac3",
+            "receipt_sha256": "374eeff8a0f400b696e46220648ddd5d4bfacc13f34886f308e0777a09607806"
+          },
+          {
+            "id": 10,
+            "frame": 23110,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              226.25,
+              0
+            ],
+            "png_sha256": "ddea5c390c15e041d1541a2c0aca7f48219369629aa29d38906a1a9214c0a861",
+            "receipt_sha256": "bfa8b4cd0e5561045a9760c96c9d21a12cf96d4a8feb82b71c7053f125244d06"
+          },
+          {
+            "id": 11,
+            "frame": 23131,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              226.25,
+              45
+            ],
+            "png_sha256": "6a8668fe752ec618a617a48eaf344f474c2cdcc271fbd1fdaecd475601ee991b",
+            "receipt_sha256": "06f7d11cd658fdb4ded431c1c92d7cf82cb111a60ffa6401184c714ad4110fda"
+          },
+          {
+            "id": 12,
+            "frame": 23635,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              180,
+              -45
+            ],
+            "png_sha256": "6a6668931759740e2982c4a39f3350ad562510085f0db292efd30e0afe08acb8",
+            "receipt_sha256": "67e18a63fa3e1e9b15e4e5202aa84a5c447743a7caf31dcc84f8783a7b4c22ba"
+          },
+          {
+            "id": 13,
+            "frame": 23645,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              180,
+              0
+            ],
+            "png_sha256": "276373488a7a46ef21d2a052f6100b997feb916978cea9ffe87d1fe1b108a522",
+            "receipt_sha256": "8bc38502b8fe5ead63a5be5595a771d9d5037aa5e221be0dc151321f05b4af68"
+          },
+          {
+            "id": 14,
+            "frame": 23655,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              180,
+              45
+            ],
+            "png_sha256": "4ad4acd810db12fdde6a7bbfd8e9e9ba5f4b3b4c3a2837fc2084267d92c1c494",
+            "receipt_sha256": "0af33127b82595177ac992ec6176fa59a3692cea1c19caa58a25199df2f29987"
+          },
+          {
+            "id": 15,
+            "frame": 23676,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              270,
+              -45
+            ],
+            "png_sha256": "f28dc436970a60bfa92d8630197a7968c8cdd6163bd8e3bd1b16511913d0ed14",
+            "receipt_sha256": "f8df52b5ae8c4cb4675ff5bfc9a7d02488963be186f5b8f41f1daeb7bac613b8"
+          },
+          {
+            "id": 16,
+            "frame": 23688,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              270,
+              0
+            ],
+            "png_sha256": "dbc52eb914b8bd38f5c9dbc45baabe16961ffce4ced6178328bd5be98e36234f",
+            "receipt_sha256": "430a14975b7f83de49f72d638bda5cec80f27f8fd9a958844f754902041dd13d"
+          },
+          {
+            "id": 17,
+            "frame": 23703,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              270,
+              45
+            ],
+            "png_sha256": "24e9af9c4de177aee7a70b8f4a184731284d7c8e7e29eb6e0f8d31ba80f97ff2",
+            "receipt_sha256": "77d5a03561c211af5b5148397214cb0e8289e2608df4fff4701c66ce1a2b5272"
+          },
+          {
+            "id": 18,
+            "frame": 23724,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              360,
+              -45
+            ],
+            "png_sha256": "c0640a573bb679b0d39d138d2ec8234a577aade5c3ec1f9297d4ea9cc0cf1524",
+            "receipt_sha256": "9f6d868bc2bfcfc7b0d1a5f85452c4fe1fd249158af1da4e684d50903ca2c72f"
+          },
+          {
+            "id": 19,
+            "frame": 23735,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              360,
+              0
+            ],
+            "png_sha256": "e8ace8935bd5a7a2506e11a9f7c3730d077e5e8bb51ae4985b748b19eff45f70",
+            "receipt_sha256": "7e039edf5076c18d97800473d1e673ec158daba6cd06658c4ccc1428b58c1471"
+          },
+          {
+            "id": 20,
+            "frame": 23749,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              360,
+              45
+            ],
+            "png_sha256": "90440c2d8fb4aa3aa7e9e39ad1402c89729b2da2f1c43dde335670d366129037",
+            "receipt_sha256": "63c05c6808c9d6618b51c5091e4a1c9ef8e1994a623c56d5e0a760a4f622bbf7"
+          },
+          {
+            "id": 21,
+            "frame": 23771,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              450,
+              -45
+            ],
+            "png_sha256": "46bb20a230e8f690cb6de2bb165bb35e8be2fbc9e52281cb7af1aa7b03a0d876",
+            "receipt_sha256": "3b4a957e8ba14d0db8a4aaa38c09b2be8f8c2f7afb5f308fa0f9f8f79cc985de"
+          },
+          {
+            "id": 22,
+            "frame": 23781,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              450,
+              0
+            ],
+            "png_sha256": "5a5b4d6587c554123b75626d6af12753054d5f42299e5f6114e17ba7b5aa8513",
+            "receipt_sha256": "4089700fdb3d8570e18f5c89adf9861aad489ced2d6ec433ba225a3da1e51598"
+          },
+          {
+            "id": 23,
+            "frame": 23794,
+            "eye": [
+              -154.0871124267578,
+              74.31869506835938,
+              51.19837188720703
+            ],
+            "angles": [
+              450,
+              45
+            ],
+            "png_sha256": "7aa67bf23a273b8ec4937440ed05db56774587cf21feb236bc8f3d38dea337d7",
+            "receipt_sha256": "f55dfa7a16c22e2c74f90cf70d8533cd5df9ff9a4baa17b494d38f44f5b98b02"
+          }
+        ],
+        "window_sha256": "fdcca2220fef90cab4559093a904b102451f06cc79348a097878ac16536a2f27"
+      },
+      "visual": {
+        "status": "UNTESTED",
+        "reason": "missing_visual_reference",
+        "samples": 4984,
+        "captures": 55,
+        "attributed_samples": 0,
+        "faults": 0
+      },
+      "diagnostic_environment": {
+        "CUBA_QHD_RAY_LIGHT": "1",
+        "CUBA_QHD_FRAGMENT_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\stock-fragment.jsonl",
+        "CUBA_QHD_OWNER_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\stock-owner.jsonl"
+      },
+      "scale": [
+        1.25,
+        1.25
+      ],
+      "frames": 1341,
+      "reference_manifest_sha256": null,
+      "execution_ready": false
+    },
+    "qhd2560x1440-desktop-cpu-full-direct": {
+      "pose": {
+        "case": "qhd2560x1440-desktop-cpu-full-direct",
+        "prepared": "f0227df28c0e40613cbf045c23ec025ee84cb6d76a6c1023a56fe49c8c4b001e",
+        "config": "9d6ab0812cc6f02773c35cec792b3d29b138312a9705a99dde4fd24ec00f7f38",
+        "frames": {
+          "status": "PASS",
+          "frames": 1155,
+          "first_rendered": {
+            "angles": [
+              -43.75,
+              -8.25
+            ],
+            "camera": {
+              "aspect_ratio": 1.7777777910232544,
+              "far_plane": 512.0,
+              "fov_deg": 90.0,
+              "front": [
+                0.7148885130882263,
+                -0.14349262416362762,
+                -0.6843568682670593
+              ],
+              "near_plane": 0.10000000149011612,
+              "position": [
+                21.53299331665039,
+                68.583251953125,
+                51.19837188720703
+              ],
+              "projection": [
+                0.5625,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                -1.000390648841858,
+                -1.0,
+                0.0,
+                0.0,
+                -0.2000390738248825,
+                0.0
+              ],
+              "view": [
+                0.6915134787559509,
+                0.10365471243858337,
+                -0.7148880362510681,
+                0.0,
+                -7.450580596923828e-08,
+                0.9896513223648071,
+                0.14349374175071716,
+                0.0,
+                0.7223636507987976,
+                -0.09922780096530914,
+                0.6843571066856384,
+                0.0,
+                -51.87419128417969,
+                -65.02519989013672,
+                -29.485559463500977,
+                1.0
+              ],
+              "viewport": [
+                0,
+                0,
+                2560,
+                1440
+              ],
+              "world_up": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            },
+            "client": [
+              2560,
+              1440
+            ],
+            "eye": [
+              21.53299331665039,
+              68.583251953125,
+              51.19837188720703
+            ],
+            "frame": 25224,
+            "framebuffer": [
+              2560,
+              1440
+            ],
+            "mesh": {
+              "abort": 0,
+              "completed": 0,
+              "consumed": 0,
+              "critical": false,
+              "critical_ms": 0.0,
+              "deferred": false,
+              "drain": 24,
+              "drained": 0,
+              "exceeded": false,
+              "first": 7,
+              "headroom": 16,
+              "limited": false,
+              "post": 24,
+              "pressure": 0,
+              "prior_zero": false,
+              "progress": false,
+              "remesh": 0,
+              "schedule": 16,
+              "waiting": 0
+            },
+            "scale": [
+              1.25,
+              1.25
+            ],
+            "streaming_frame_epoch": 0,
+            "target": 0,
+            "viewport": [
+              0,
+              0,
+              2560,
+              1440
+            ],
+            "world_epoch": 4
+          },
+          "sha256": "99d6a97479c156d887fab2a29ca2e8274766978db0afe919b97357940825bc43",
+          "scope": "Post-render target only. Route and reference acceptance separate."
+        },
+        "first_tick": {
+          "capture_ready": true,
+          "grounded": true,
+          "pitch": -8.25,
+          "position": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "time": 5.0195041,
+          "walking_ready": true,
+          "yaw": -43.75
+        },
+        "backend": [
+          "cpu_greedy",
+          "cpu_staging",
+          "cpu_frustum"
+        ],
+        "lighting_labels": {
+          "full": 67
+        },
+        "lighting_execution": "INCOMPLETE",
+        "controls": 4,
+        "smoke": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "route": "PASS",
+          "startup": "PASS",
+          "visual": "UNTESTED",
+          "inspection": "PASS",
+          "route_path": "PASS",
+          "controller_replay": "PASS",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "qhd_window": "PASS",
+          "normal_shutdown": "PASS"
+        },
+        "path": {
+          "schema": "engine-route-path-evidence.v1",
+          "status": "PASS",
+          "reason": "ordered_route_path_observed",
+          "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+          "waypoints": [
+            {
+              "waypoint": 0,
+              "time": 6.40095,
+              "position": [
+                21.533,
+                74.0187,
+                51.1984
+              ]
+            },
+            {
+              "waypoint": 1,
+              "time": 106.896,
+              "position": [
+                -154.152,
+                74.4187,
+                51.1984
+              ]
+            }
+          ],
+          "samples": 235,
+          "excursion_blocks": 175.685,
+          "cave_containment": false
+        },
+        "hashes": {
+          "route.json": "7db16cce17f8583273e1712637b2d91fe6e96f88f2ceb64611be6523feb46680",
+          "bot-route.json": "2efcdd5b512de895c2bada293741b433f2df6592483084f1e51129973200e194",
+          "flight_sim_report.json": "16ade3caa5fb15b265dc0c941884f0c86e8a3ceeecbde3163cb1f563b5cd9cae",
+          "smoke-verdict.json": "e1a566f2a12c846c413483544ff02336c8a1d712f05f1d9c4033539504428e1c",
+          "controller-replay-evidence.json": "b675331b6afcba0fc30acc69dbdc7f4918ee4baec4cb9e86823f4d8be87692c4",
+          "legacy-gates.json": "b21a7019fdbd02291e3c58e92aa5a475bc98fea878f1c0d7492f6ec0c056939d",
+          "diagnostic_bot.jsonl": "122a34088b7ed7063a861ff1b41705acbdc232634e5c75575dd645b6679b54b5"
+        },
+        "replay": {
+          "schema": "engine-controller-replay-evidence.v1",
+          "status": "PASS",
+          "reason": "recorded_controller_decisions_reproduced",
+          "scope": "deterministic controller decisions from recorded observations/probes; not deterministic world simulation",
+          "replayed_ticks": 1084,
+          "transcript_sha256": "8dbf1b7535245930318513f4244dc16d151f7ef8c76b787a24f21ae5c01aef56",
+          "verifier_sha256": "be601b2ecf179f9ce4a35802713f76d814c52a45476cf93305fa24af08b06d4c"
+        },
+        "perf_sha256": "044cb578a417213503751515a1772eed0dae8706cffce695bf79c0a6cfdd48f9"
+      },
+      "inspection": {
+        "views": [
+          {
+            "id": 0,
+            "frame": 25321,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              -43.75,
+              -45
+            ],
+            "png_sha256": "43b683bc9a53dd401b4bfe59ff944ee19672cd26c5915e8e471a15a1ac4091c0",
+            "receipt_sha256": "6b97421c6bf09a49d8a712a16fb9f299835e9f09a1c52addd59be76f75a59936"
+          },
+          {
+            "id": 1,
+            "frame": 25333,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              -43.75,
+              0
+            ],
+            "png_sha256": "866f950dcdc4d98f4e15328ade04e6a0288686aa208f35fe49f8115d8c09f96b",
+            "receipt_sha256": "d95cb4c8a4e89c5c9cff52b4ae44642174e2aaf57adc42be3fe6b26732f9a4a0"
+          },
+          {
+            "id": 2,
+            "frame": 25345,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              -43.75,
+              45
+            ],
+            "png_sha256": "a1c547d5d3af91a8a72893615f064c88425e82ef49983aad13892f910e358640",
+            "receipt_sha256": "017737145dae4d40fd845ef725425c115fd4bf547115924f3773bf9861383cd8"
+          },
+          {
+            "id": 3,
+            "frame": 25366,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              46.25,
+              -45
+            ],
+            "png_sha256": "ca78611af01629d10e512652ff85c4d24529eb8a2003aef857fa103c81ca4f80",
+            "receipt_sha256": "592b9ee9c4d3718a725233e089c4918764c8c8f13eecdbf959c22730773e42d9"
+          },
+          {
+            "id": 4,
+            "frame": 25374,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              46.25,
+              0
+            ],
+            "png_sha256": "96f691514a501721e493d1d5eebcc66d481f90ca53bcd6d9bc2774b5c676786a",
+            "receipt_sha256": "beb48f35b15985c374520268533335bdffad9d997a8997825675b87b248da735"
+          },
+          {
+            "id": 5,
+            "frame": 25382,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              46.25,
+              45
+            ],
+            "png_sha256": "d6c9fc603fa87cb067f85912c95ea38afddd5ccc7f944d85032765050cad8791",
+            "receipt_sha256": "429caa264aad3a35b3cce5472c8510f4491e65d8fc540077e3f727c3f2d014c2"
+          },
+          {
+            "id": 6,
+            "frame": 25395,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              136.25,
+              -45
+            ],
+            "png_sha256": "c06f6517c048bdb015b2a7480825546a86c80dadfec9fc5cef317cf7a71be2ce",
+            "receipt_sha256": "f96a194f54a8fa1aeb94270d297b208d83f9fab092f2fa8eecfe2bd02a6ef1cb"
+          },
+          {
+            "id": 7,
+            "frame": 25406,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              136.25,
+              0
+            ],
+            "png_sha256": "06553cb28a735ed31e869f89289d41dc7bf3235cc02fc6f8c10f4ce4794975fc",
+            "receipt_sha256": "7ee628ac431d2f4f09451a3a2467aed6a4afed844bc42771022e71c052df6810"
+          },
+          {
+            "id": 8,
+            "frame": 25416,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              136.25,
+              45
+            ],
+            "png_sha256": "8856a0940da0d80e9d771671a6566bd4693bc2a502b81a5412db6c159cf5d85a",
+            "receipt_sha256": "28479fb491a197184b9a0b28d0aa31b1a84d057c86338344160fadf3aae0f1da"
+          },
+          {
+            "id": 9,
+            "frame": 25439,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              226.25,
+              -45
+            ],
+            "png_sha256": "140d9ce24f60eef9e53f68c69f9450d091255390986cf8314b148296f69629e2",
+            "receipt_sha256": "cacb8d4ffd3066f91e16bf706d4cdc6c9c972cb5a8499b0fccb41a90f1dd9b64"
+          },
+          {
+            "id": 10,
+            "frame": 25453,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              226.25,
+              0
+            ],
+            "png_sha256": "71f5dea96d80291d0d3dc0cd79ad0efa3f7cf9e99d61cd84e76fa28b520f660c",
+            "receipt_sha256": "fa5b0b9733b44a6ff508c06cbeb8ecd67cd21124733f84c5d015c6fc06477006"
+          },
+          {
+            "id": 11,
+            "frame": 25465,
+            "eye": [
+              21.53299331665039,
+              74.0186996459961,
+              51.19837188720703
+            ],
+            "angles": [
+              226.25,
+              45
+            ],
+            "png_sha256": "eb373bd90c540c74e08f799985efbfad6d794159651bec2dcd3204a67d030206",
+            "receipt_sha256": "407ddc322351b59398982ba3e18de6bd6e21697499858dcae7aa39531cbfad66"
+          },
+          {
+            "id": 12,
+            "frame": 25949,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              180,
+              -45
+            ],
+            "png_sha256": "34134b93747bd17f01ae441951fbc74363cadef01c452363acefcc4aaaf07039",
+            "receipt_sha256": "ca42aa865e0cbd7728a9d4f4d7d0b231f48ccc467316657195b78b7ae35a21db"
+          },
+          {
+            "id": 13,
+            "frame": 25959,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              180,
+              0
+            ],
+            "png_sha256": "888bcb2c2dfc69316e6473148050266f25fa6962e4cbbec9c8d5d9de78a23758",
+            "receipt_sha256": "e982f6730c5107f0220b963a141ed9dac5743775afa923c92ba867d28375c2c2"
+          },
+          {
+            "id": 14,
+            "frame": 25972,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              180,
+              45
+            ],
+            "png_sha256": "81261112313ad7d859b57aa6874eb051c91cc7292c910b902b3f3b5effc3ba0f",
+            "receipt_sha256": "b2ee5200c9319aa1cc5a9b1c5c72d4e2a3eaf7bacec060b4e19d5f75ba25ba3d"
+          },
+          {
+            "id": 15,
+            "frame": 25991,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              270,
+              -45
+            ],
+            "png_sha256": "823a273b128a96447d90b135498bb82aae6afd491095d981442c3cc28918f6e2",
+            "receipt_sha256": "0ffb6a2f631ed9792bce03313aa2d718ca344183cd97d84e794392d5dbd350ba"
+          },
+          {
+            "id": 16,
+            "frame": 26002,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              270,
+              0
+            ],
+            "png_sha256": "2c8d1fcc88e13ca156c49b3d5e1a9d7ef7b3a7bc524b647bb0109875fafb5e9b",
+            "receipt_sha256": "1d24fa712aee68cc6b9a1c83a76a71dc467bec47cf967df0806a8e756ac16521"
+          },
+          {
+            "id": 17,
+            "frame": 26014,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              270,
+              45
+            ],
+            "png_sha256": "4e69170234738d2b687ce0824fbafe296b9465110afdd0d5b7cace0a752999de",
+            "receipt_sha256": "0b53b988ce37a4cbcbf0f906362446d3a6bbdd7ad8e825ef5143620bcc4e3cab"
+          },
+          {
+            "id": 18,
+            "frame": 26035,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              360,
+              -45
+            ],
+            "png_sha256": "5ceae8428046cb2dbb94c59a723567cb9a4a8192471804107306b59fd7a1ce10",
+            "receipt_sha256": "c154956e5e0630698e011cdfb62ddd1d87b8207052ac3f20cccb0b4c884ea612"
+          },
+          {
+            "id": 19,
+            "frame": 26045,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              360,
+              0
+            ],
+            "png_sha256": "fc76fa68118dcedd49ca14362425b9cb3ae90d10a7e05271a20e02ad2ccdf3a7",
+            "receipt_sha256": "1fc127d66018402c1b1b8839424de816b10215c359fc6739b45e513b87f2b799"
+          },
+          {
+            "id": 20,
+            "frame": 26058,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              360,
+              45
+            ],
+            "png_sha256": "b4de652c9b6c87fb2e6aa9499fd9f8163c955d88ac095870bf609cd3ad744cf2",
+            "receipt_sha256": "b849e32eb9c73b9a04722ce06b2b5b90f71043c44a314588dd92b79a6bde91e5"
+          },
+          {
+            "id": 21,
+            "frame": 26078,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              450,
+              -45
+            ],
+            "png_sha256": "bc0b0f5c487ddab95b42507218a23a5fac99c4c4cc9be6e1b51c1851330df27e",
+            "receipt_sha256": "79f801b6ebbadb5253f3c6dc1a04f0dd716714c44aa19f63b1e8df9939d6bd38"
+          },
+          {
+            "id": 22,
+            "frame": 26088,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              450,
+              0
+            ],
+            "png_sha256": "3271577925e5cecccfc3bed5862032a583b8d2a9144656918527265b9a42b6e3",
+            "receipt_sha256": "7f7f41878f62de1dc8f877c674c07a7626761b59c0e308d6869fe407e2dd7a21"
+          },
+          {
+            "id": 23,
+            "frame": 26101,
+            "eye": [
+              -154.15208435058594,
+              74.41869354248047,
+              51.19837188720703
+            ],
+            "angles": [
+              450,
+              45
+            ],
+            "png_sha256": "5afaa70671302fe648eae1cf81e21a5da6606550d27b0743d6e19baa31f51761",
+            "receipt_sha256": "2487f1ce788b46798fed7e5f632bb5c4c9457c0ccb8e541f937d1df84c27b7f2"
+          }
+        ],
+        "window_sha256": "99d6a97479c156d887fab2a29ca2e8274766978db0afe919b97357940825bc43"
+      },
+      "visual": {
+        "status": "UNTESTED",
+        "reason": "missing_visual_reference",
+        "samples": 4664,
+        "captures": 53,
+        "attributed_samples": 0,
+        "faults": 0
+      },
+      "diagnostic_environment": {
+        "CUBA_QHD_RAY_LIGHT": "1",
+        "CUBA_QHD_FRAGMENT_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\cpu-fragment.jsonl",
+        "CUBA_QHD_OWNER_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\cpu-owner.jsonl"
+      },
+      "scale": [
+        1.25,
+        1.25
+      ],
+      "frames": 1155,
+      "reference_manifest_sha256": null,
+      "execution_ready": false
+    }
+  },
+  "scope": "Offline R9 only, commands match R1 except output root. Fixed initial relative/absolute artifact comparison by resolving root. Verified 1341 GPU and 1155 CPU post-render frames at 2560x1440 client/framebuffer/viewport, target 0, content scale 1.25, 24 PNG/frame/pose joins each. Rejected wrong client, framebuffer, viewport and invalid or changed scale. Internal pass resolution, independent references, lighting execution, performance and final native acceptance remain open. No new launch.",
+  "next_action": "S6.05 V01 launch R3. Map six authored optics scenes across three backends to tracked producer, ON/OFF source, independent reference and pose requirements. Retain original wet far and actual GLES. QHD full references missing. Preserve 36 unbound rows, 50/84 proposal, four performance positions and all launch gates. C_MATRIX not approved. Retain R10 geometry and bounded capture rechecks, prior failures including W58, W75-77 and motion. V12 C_PROVIDER approval before measurements. All exits open."
+}

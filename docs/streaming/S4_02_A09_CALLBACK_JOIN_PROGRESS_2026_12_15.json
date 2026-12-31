@@ -1,0 +1,31 @@
+{
+  "status": "PASS_GUI_AND_WORLD_CALLBACK_RECONCILIATION",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CALLBACK_JOIN_2026_12_15.json",
+    "sha256": "4438717b2f87737a3b62d336ffa3226e9023aaa2383f0dc58be93def028fc119",
+    "bytes": 1482
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_callback_join.py",
+    "sha256": "04c753be62bd40782c1c3827f9b5eed6f4e9b4ad93a3cbf8c593f59ad1d339c2",
+    "bytes": 3200
+  },
+  "result": {
+    "reports": 4,
+    "sections": 23,
+    "history_path_bytes": [
+      224,
+      224,
+      160,
+      160
+    ],
+    "callbacks": {
+      "menu": 0,
+      "in-game": 832
+    },
+    "controls": 4
+  },
+  "scope": "Four historical Release reports compared offline. Console path backing removed from requested and peak fields only. Callback aliases counted once. No new native or aggregate verdict.",
+  "next_action": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
+  "A09_complete": false
+}

@@ -1,0 +1,166 @@
+{
+  "status": "PASS_C06_J04_L02_AUTOMATIC_LEGACY_RETRY_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C06/J04/L02",
+  "baseline_head": "042bbeb4cb6530a54f904e1c6f0e886701212b1e",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J04_LEGACY_RETRY_CONTRACT_2026_12_12.json",
+    "bytes": 1784,
+    "sha256": "3a7928870dbd591549a2d036fe6745e443e6aa300c94503e2fc5d10eec6abd0b"
+  },
+  "parent_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J04_DISK_CONTRACT_2026_12_12.json",
+    "bytes": 3497,
+    "sha256": "e207da3fe312ef37a94f44f3b7e22a006141e0aa2e1f0a2e15a2117f38f64c99"
+  },
+  "noalloc_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J04_LEGACY_NOALLOC_ADDENDUM_2026_12_12.json",
+    "bytes": 1280,
+    "sha256": "a119635401fa832b722bff175d11525ceee04d935508934ecc83aafe6b1e4270"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-legacy-r2\\verification.json",
+    "bytes": 14539,
+    "sha256": "10b9b3700abaf141d10279f3995d58155732b5be9c3adfca22cbf9e57cb8cd64"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c06_j04_legacy_verify.py",
+    "bytes": 6598,
+    "sha256": "007745330d770882e51bfe6194873b21d942d15a1452901dd6dfcfb103784c07"
+  },
+  "source_sha256": "c56539d3190866e7532098d412986b3aa04ea1f9aff6467b2b0ca1a2095f47e3",
+  "verified_references": 44,
+  "reader_mutations_rejected": 24,
+  "baseline": {
+    "C06_complete": false,
+    "actual_allocation_refusal": true,
+    "actual_data_after": 0,
+    "candidate_index_after": 0,
+    "candidate_paths_after": 0,
+    "current_file_preserved": false,
+    "files_read_after": 0,
+    "status": "OBSERVED_LEGACY_FILE_INPUT_SKIPPED"
+  },
+  "actual_cases": [
+    {
+      "C06_complete": false,
+      "actual_allocation_refusal": true,
+      "actual_data_after": 0,
+      "candidate_index_after": 0,
+      "candidate_paths_after": 1,
+      "current_file_preserved": true,
+      "earlier_data_preserved": true,
+      "failure_at": 1,
+      "files_read_after": 0,
+      "format": "binary",
+      "ordinary_recovery_allocations": 0,
+      "same_file_retry": true,
+      "status": "PASS_LEGACY_FILE_INPUT_RETAINED"
+    },
+    {
+      "C06_complete": false,
+      "actual_allocation_refusal": true,
+      "actual_data_after": 0,
+      "candidate_index_after": 1,
+      "candidate_paths_after": 2,
+      "current_file_preserved": true,
+      "earlier_data_preserved": true,
+      "failure_at": 2,
+      "files_read_after": 1,
+      "format": "binary",
+      "ordinary_recovery_allocations": 0,
+      "same_file_retry": true,
+      "status": "PASS_LEGACY_FILE_INPUT_RETAINED"
+    },
+    {
+      "C06_complete": false,
+      "actual_allocation_refusal": true,
+      "actual_data_after": 0,
+      "candidate_index_after": 0,
+      "candidate_paths_after": 1,
+      "current_file_preserved": true,
+      "earlier_data_preserved": true,
+      "failure_at": 1,
+      "files_read_after": 0,
+      "format": "json",
+      "ordinary_recovery_allocations": 0,
+      "same_file_retry": true,
+      "status": "PASS_LEGACY_FILE_INPUT_RETAINED"
+    },
+    {
+      "C06_complete": false,
+      "actual_allocation_refusal": true,
+      "actual_data_after": 0,
+      "candidate_index_after": 1,
+      "candidate_paths_after": 2,
+      "current_file_preserved": true,
+      "earlier_data_preserved": true,
+      "failure_at": 2,
+      "files_read_after": 1,
+      "format": "json",
+      "ordinary_recovery_allocations": 0,
+      "same_file_retry": true,
+      "status": "PASS_LEGACY_FILE_INPUT_RETAINED"
+    }
+  ],
+  "invalid_filename_policy_preserved": true,
+  "original_production_projection_restored": true,
+  "new_fixed_fields": 0,
+  "new_heap_TLS_owners": 0,
+  "new_queues": 0,
+  "new_quotas": 0,
+  "production_change": "Actual legacy bad_alloc bypasses generic malformed-file catch;cooperative consumer keeps same current file/cursor and immediately returns without allocating a progress string. Next normal tick retries automatically. Original invalid filename behavior and all other production bodies remain unchanged.",
+  "fresh_Release_routes": [
+    {
+      "id": "legacy",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-legacy-r2\\legacy\\raw.json",
+        "bytes": 2041,
+        "sha256": "b6acad36dda8478e5f34bf05d39581bd2e1fc28caee91e4a8c23884de30ce1ae"
+      },
+      "status": "PASS_COOPERATIVE_LEGACY_FILE_AUTOMATIC_RETRY_ONLY"
+    },
+    {
+      "id": "original-input",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-legacy-r2\\original-input\\raw.json",
+        "bytes": 1004,
+        "sha256": "07ff24ca06ed0e5cdb46c423fc8dc4b9da64a11f7b728b40d455b5702c79a36a"
+      },
+      "status": "PASS_SCOPED_N12_I_K02_INPUT_PREDECESSOR_SOURCE"
+    },
+    {
+      "id": "original-io",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-legacy-r2\\original-io\\raw.json",
+        "bytes": 9374,
+        "sha256": "68c646c4b30e761f23e7fd888f209f78d6e2962c41be51d7473d85a60e1755f7"
+      },
+      "status": "PASS_SCOPED_N11_II_I06_INSTALL_OWNERSHIP"
+    }
+  ],
+  "historical_attempts": [
+    {
+      "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-legacy-r1",
+      "status": "NARROW_RETRY_PASS_BEFORE_ALLOCATION_FREE_RETURN_REVIEW",
+      "note": "Not accepted;strengthened return skips allocating original progress message and actual refuse-all observer proves0 recovery allocations."
+    }
+  ],
+  "canonical_Release_current": true,
+  "J04_cases_complete": 1,
+  "J04_cases_total": 8,
+  "J04_complete": false,
+  "C06_cases_complete": 3,
+  "C06_cases_total": 8,
+  "C06_complete": false,
+  "context_phases_complete": 5,
+  "context_phases_total": 8,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J04: L02 actual legacy automatic retry accepted(binary/JSON first/second file,earlier data,allocation-free return);do not re-debug. Continue L01 exact retained legacy candidate context,L03/L04 sealed spatial source/refusal,L05 unresolved-save recovery with actual one-column ingress/read-source/profile binding,L06 controls,L07 pricing/affected Release,L08 join. Async C05 reused exactly. Then J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

@@ -1,0 +1,307 @@
+version: 3
+id: wood_bow
+atlas_size: 256
+texels_per_metre: 230
+triangle_budget: 1800
+presentation:
+  carry_euler_deg: [0.0, 0.0, 0.0]
+  carry_right_grip: [0.0, 0.0, 0.0]
+  carry_left_grip: [0.0, 0.28, 0.08]
+  tp_euler_deg:
+  - -65
+  - 0
+  - 0
+  right_grip:
+  - 0
+  - 0
+  - 0
+  left_grip:
+  - 0
+  - 0
+  - 0
+  fp_euler_deg:
+  - -26
+  - 28
+  - -12
+  fp_scale: 0.9
+  fp_hand_offset:
+  - -0.12
+  - 0.45
+  - -0.12
+  icon_euler_deg:
+  - 0
+  - 90
+  - 0
+  support_grip_node: pull
+  fp_aim_euler_deg:
+  - 0
+  - 0
+  - -8
+  tp_aim_euler_deg:
+  - 0
+  - 0
+  - 0
+materials:
+  wood:
+    color:
+    - 109
+    - 69
+    - 37
+    pattern: wood
+  binding:
+    color:
+    - 82
+    - 53
+    - 35
+    pattern: leather
+    seam: true
+  head:
+    color:
+    - 142
+    - 158
+    - 165
+    pattern: forged
+    metallic: 0.7
+    roughness: 0.6
+  edge:
+    color:
+    - 193
+    - 177
+    - 136
+    pattern: fiber
+  dark:
+    color:
+    - 63
+    - 74
+    - 80
+    pattern: plain
+    metallic: 0.5
+    roughness: 0.7
+parts:
+- name: grip
+  material: binding
+  shape: bevel_box
+  size:
+  - 0.055
+  - 0.18
+  - 0.045
+  bevel: 0.010799999999999999
+  offset:
+  - 0
+  - 0
+  - 0
+  rotation:
+  - 0
+  - 90
+  - 0
+- name: string_upper
+  material: edge
+  shape: bevel_box
+  size:
+  - 0.007
+  - 0.455411901
+  - 0.007
+  bevel: 0.00126
+  offset:
+  - 0
+  - 0.225
+  - 0.009999999999999998
+  rotation:
+  - -8.84181456
+  - 0
+  - 0
+  node: string_upper
+  fit_reference: false
+- name: string_lower
+  material: edge
+  shape: bevel_box
+  size:
+  - 0.007
+  - 0.455411901
+  - 0.007
+  bevel: 0.00126
+  offset:
+  - 0
+  - -0.225
+  - 0.009999999999999998
+  rotation:
+  - 8.84181456
+  - 0
+  - 0
+  node: string_lower
+  fit_reference: false
+- name: upper_limb_stave0
+  material: wood
+  shape: extrude
+  contour:
+  - - -0.015
+    - 0.07
+  - - 0.025
+    - 0.07
+  - - 0.12
+    - 0.28
+  - - 0.085
+    - 0.28
+  depth: 0.04
+  offset:
+  - 0
+  - 0
+  - 0
+  rotation:
+  - 0
+  - 90
+  - 0
+  node: upper_limb
+- name: upper_limb_stave1
+  material: wood
+  shape: extrude
+  contour:
+  - - 0.025
+    - 0.45
+  - - 0.085
+    - 0.28
+  - - 0.12
+    - 0.28
+  - - 0.045
+    - 0.45
+  depth: 0.04
+  offset:
+  - 0
+  - 0
+  - 0
+  rotation:
+  - 0
+  - 90
+  - 0
+  node: upper_limb
+- name: lower_limb_stave0
+  material: wood
+  shape: extrude
+  contour:
+  - - -0.015
+    - -0.07
+  - - 0.085
+    - -0.28
+  - - 0.12
+    - -0.28
+  - - 0.025
+    - -0.07
+  depth: 0.04
+  offset:
+  - 0
+  - 0
+  - 0
+  rotation:
+  - 0
+  - 90
+  - 0
+  node: lower_limb
+- name: lower_limb_stave1
+  material: wood
+  shape: extrude
+  contour:
+  - - 0.025
+    - -0.45
+  - - 0.045
+    - -0.45
+  - - 0.12
+    - -0.28
+  - - 0.085
+    - -0.28
+  depth: 0.04
+  offset:
+  - 0
+  - 0
+  - 0
+  rotation:
+  - 0
+  - 90
+  - 0
+  node: lower_limb
+nodes:
+  upper_limb:
+    pivot:
+    - 0
+    - 0.07
+    - 0
+  lower_limb:
+    pivot:
+    - 0
+    - -0.07
+    - 0
+  pull:
+    pivot:
+    - 0
+    - 0
+    - 0.045
+  string_upper:
+    pivot:
+    - 0
+    - 0.225
+    - 0.009999999999999998
+  string_lower:
+    pivot:
+    - 0
+    - -0.225
+    - 0.009999999999999998
+  nocked_arrow:
+    parent: pull
+    pivot:
+    - 0
+    - 0
+    - 0.045
+visual_bindings:
+- node: upper_limb
+  channel: bow_charge
+  rotation_to:
+  - 12
+  - 0
+  - 0
+- node: lower_limb
+  channel: bow_charge
+  rotation_to:
+  - -12
+  - 0
+  - 0
+- node: pull
+  channel: bow_charge
+  translation_to:
+  - 0
+  - 0
+  - 0.23000000000000004
+- node: string_upper
+  span:
+    start_node: upper_limb
+    start_point:
+    - 0
+    - 0.38
+    - -0.025
+    end_node: pull
+    end_point:
+    - 0
+    - 0
+    - 0
+- node: string_lower
+  span:
+    start_node: pull
+    start_point:
+    - 0
+    - 0
+    - 0
+    end_node: lower_limb
+    end_point:
+    - 0
+    - -0.38
+    - -0.025
+- node: nocked_arrow
+  channel: bow_loaded
+  visible_above: 0.001
+components:
+- name: loaded_arrow
+  item: arrow
+  parent: nocked_arrow
+  source_anchor: nock
+  rotation_deg:
+  - -90
+  - 0
+  - 0

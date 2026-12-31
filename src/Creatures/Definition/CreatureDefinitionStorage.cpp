@@ -1,5 +1,6 @@
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Core/Json/JsonVec.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Core/Sort/CatalogSortUtil.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
@@ -7,11 +8,13 @@
 #include "Creatures/Stats/CreatureStatsJson.h"
 #include "Creatures/Visual/CreatureRigidModelLoader.h"
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <glm/glm.hpp>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <stdexcept>
 
 namespace cutum
 {
@@ -28,16 +31,28 @@ CreatureAnimationClipDef ReadClipDef(const nlohmann::json &clipJson)
   // intentionally ignored: clips always play whole-file (audit V14).
   clip.loop = clipJson.value("loop", clip.loop);
   clip.speed = clipJson.value("speed", clip.speed);
+  clip.groundDistancePerCycle=clipJson.value("ground_distance_per_cycle",0.f);
+  if(!std::isfinite(clip.groundDistancePerCycle) || clip.groundDistancePerCycle<0.f ||
+     (clip.groundDistancePerCycle>0.f && !clip.loop))
+    throw std::runtime_error("ground_distance_per_cycle requires a finite nonnegative distance and a looped clip");
   return clip;
 }
 
 } // namespace
+
+void UCreatureDefinitionStorage::InspectVisualAssets(VisualAssetCensus &census, VisualAssetOwner owner) const
+{
+  const std::shared_lock lock(DefinitionsMutex);
+  for (const auto &entry : Definitions)
+    census.Add(entry.second.visual.RigidParts, owner);
+}
 
 void UCreatureDefinitionStorage::Load(const std::string &folder)
 {
   {
     std::unique_lock lock(DefinitionsMutex);
     Definitions.clear();
+      Revision.fetch_add(1, std::memory_order_relaxed);
   }
   if (!std::filesystem::exists(folder))
   {
@@ -77,6 +92,17 @@ void UCreatureDefinitionStorage::LoadOverlay(const std::string &folder)
     {
       ++overlayCount;
     }
+    const auto textures=entry.path()/"textures";
+    if(std::filesystem::is_regular_file(textures/"diffuse.png")) {
+      const bool newAtlases=std::filesystem::is_regular_file(textures/"appearance_male_chestnut.png") ||
+          std::filesystem::is_regular_file(textures/"appearance_female_chestnut.png");
+      std::unique_lock lock(DefinitionsMutex);
+      const auto found=Definitions.find(entry.path().filename().string());
+      if(found!=Definitions.end() && found->first=="human") {
+        found->second.visual.humanAppearanceEnabled=newAtlases;
+        Revision.fetch_add(1,std::memory_order_relaxed);
+      }
+    }
   }
   if (overlayCount > 0)
   {
@@ -91,6 +117,7 @@ namespace
 void ParseVisualSpec(const nlohmann::json &vis, CreatureDefinition &def,
                       const std::string &path)
 {
+  def.visual.sourceDirectory=std::filesystem::absolute(path).parent_path().lexically_normal().string();
   def.visual.backend = vis.value("backend", def.visual.backend);
   def.visual.fallbackBackend = vis.value("fallback_backend", "");
   const CreatureVisualBackend parsedBackend =
@@ -139,7 +166,10 @@ void ParseVisualSpec(const nlohmann::json &vis, CreatureDefinition &def,
       {
         if (clipJson.is_object())
         {
-          def.visual.Animation.clips[clipId] = ReadClipDef(clipJson);
+          auto clip=ReadClipDef(clipJson);
+          if(clip.groundDistancePerCycle>0.f && parsedBackend!=CreatureVisualBackend::GltfSkeleton)
+            throw std::runtime_error("ground_distance_per_cycle currently requires gltf_skeleton");
+          def.visual.Animation.clips[clipId] = clip;
         }
       }
     }
@@ -240,12 +270,10 @@ void ParseVisualSpec(const nlohmann::json &vis, CreatureDefinition &def,
   {
     const std::string speciesDir =
         std::filesystem::path(path).parent_path().string();
-    std::vector<CreatureVisualPartDef> rigidParts;
-    if (CreatureRigidModelCache::Instance().LoadParts(
-            speciesDir, def.visual.rigidModelPath, rigidParts))
-    {
-      def.visual.Parts = std::move(rigidParts);
-    }
+    def.visual.RigidParts = CreatureRigidModelCache::Instance().LoadParts(
+        speciesDir, def.visual.rigidModelPath);
+    if (def.visual.RigidParts)
+      CreatureRigidModelParts{}.swap(def.visual.Parts);
   }
   if (vis.contains("geometry") || vis.contains("geometry_file") ||
       vis.contains("animation_profile"))
@@ -354,6 +382,46 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
         data.value("locomotion_archetype", "terrestrial_biped"));
     def.habitat = ParseCreatureHabitat(data.value("habitat", "terrestrial"));
     def.behavior.Id = data.value("behavior", def.behavior.Id);
+    // A sitting bird always took off when the player came near.
+    def.ecology.wariness = def.habitat == CreatureHabitat::Aerial ? 6.f : 0.f;
+    if (data.contains("ecology") && data["ecology"].is_object())
+    {
+      const auto &eco = data["ecology"];
+      def.ecology.outOfHabitatSec =
+          std::max(0.f, eco.value("out_of_habitat_sec", 0.f));
+      def.ecology.fireproof = eco.value("fireproof", false);
+      const std::string motion = eco.value("land_motion", "flop");
+      def.ecology.landMotion = motion == "walk"    ? CreatureLandMotion::Walk
+                               : motion == "still" ? CreatureLandMotion::Still
+                                                   : CreatureLandMotion::Flop;
+      def.ecology.altitudeMin =
+          std::max(0.5f, eco.value("altitude_min", def.ecology.altitudeMin));
+      def.ecology.altitudeMax = std::max(
+          def.ecology.altitudeMin,
+          eco.value("altitude_max", def.ecology.altitudeMax));
+      def.ecology.perches = eco.value("perches", def.ecology.perches);
+      def.ecology.groupMax = std::max(1, eco.value("group_max", 1));
+      def.ecology.wariness =
+          std::max(0.f, eco.value("wariness", def.ecology.wariness));
+      def.ecology.tameable = eco.value("tameable", false);
+      def.ecology.guards = eco.value("guards", false);
+      const std::string temper = eco.value("temper", "timid");
+      def.ecology.temper = temper == "bold" ? CreatureTemper::Bold
+                           : temper == "fights_back"
+                               ? CreatureTemper::FightsBack
+                               : CreatureTemper::Timid;
+      CreatureDiet diet;
+      diet.plants = eco.value("diet", std::vector<std::string>{});
+      diet.prey = eco.value("prey", std::vector<std::string>{});
+      diet.hungerSec = std::max(
+          60.f, eco.value("hunger_sec", diet.prey.empty() ? 600.f : 960.f));
+      diet.huntSpeed =
+          std::clamp(eco.value("hunt_speed", diet.huntSpeed), 0.5f, 3.f);
+      if (!diet.plants.empty() || !diet.prey.empty())
+      {
+        def.ecology.diet = std::make_shared<const CreatureDiet>(std::move(diet));
+      }
+    }
     if (data.contains("behavior_params") && data["behavior_params"].is_object())
     {
       const auto &bp = data["behavior_params"];
@@ -362,6 +430,10 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
           bp.value("wander_interval_min", def.behavior.wanderIntervalMin);
       def.behavior.wanderIntervalMax =
           bp.value("wander_interval_max", def.behavior.wanderIntervalMax);
+      def.behavior.wanderPauseMin =
+          bp.value("wander_pause_min", def.behavior.wanderPauseMin);
+      def.behavior.wanderPauseMax =
+          bp.value("wander_pause_max", def.behavior.wanderPauseMax);
       def.behavior.fleeRadius =
           bp.value("flee_radius", def.behavior.fleeRadius);
       def.behavior.fleeSpeedMultiplier =
@@ -440,6 +512,7 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
       const auto &loc = data["locomotion"];
       def.locomotion.canFly = loc.value("can_fly", true);
       def.locomotion.canCrouch = loc.value("can_crouch", true);
+      def.locomotion.neutralBuoyancy = loc.value("neutral_buoyancy", false);
       def.locomotion.canJump = loc.value("can_jump", true);
       def.locomotion.canSprint = loc.value("can_sprint", true);
       def.locomotion.jumpHeightBlocks =
@@ -478,6 +551,23 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
     if (data.contains("visual") && data["visual"].is_object())
     {
       ParseVisualSpec(data["visual"], def, path);
+    }
+    if (data.contains("drops") && data["drops"].is_array())
+    {
+      for (const auto &entry : data["drops"])
+      {
+        if (!entry.is_object())
+        {
+          continue;
+        }
+        CreatureDropEntry drop;
+        drop.itemId = entry.value("id", entry.value("item", ""));
+        drop.count = std::max(1, entry.value("count", 1));
+        if (!drop.itemId.empty())
+        {
+          def.drops.push_back(std::move(drop));
+        }
+      }
     }
     std::unique_lock lock(DefinitionsMutex);
     Definitions[def.Id] = std::move(def);

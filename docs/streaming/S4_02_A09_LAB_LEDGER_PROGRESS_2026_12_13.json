@@ -1,0 +1,278 @@
+{
+  "status": "PASS_SCOPED_LAB_PHASE_LEDGER_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_LEDGER_2026_12_13.json",
+    "sha256": "6cc0dafd8c161e9685e210885656c10e4e8bc21bc4408b36feb324c0939c5acb",
+    "bytes": 2633
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_lab_ledger.py",
+    "sha256": "2279784f1b0d78292db7dfcdb16de72d609008e65da756692ac2812d5b4a86dc",
+    "bytes": 7517
+  },
+  "table": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_LEDGER_2026_12_13.md",
+    "sha256": "74191757caf9b87cb4c993dcaa2bd1717d8e8dbd3f59252bd5787be618f90b53",
+    "bytes": 2625
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-ledger-r1\\ledger.json",
+    "sha256": "2ff05a6a3ef9ff562ab00e772e1fbe0236669ff969d1ac916e9ab5b1a39addd4",
+    "bytes": 5969
+  },
+  "result": {
+    "release_fixture": {
+      "cpu_requests": {
+        "controlled_decode": {
+          "combined_peak": 142011,
+          "retained": 17463,
+          "retired": true,
+          "returned": 52389,
+          "single_peak": 62274
+        },
+        "model_owners": {
+          "combined": 33966,
+          "controls": 960,
+          "gameplay": 16983,
+          "inspection": 16983,
+          "retired": true
+        },
+        "staging": {
+          "index_request": 2352,
+          "indices": 2352,
+          "offsets": 32,
+          "order_verified": true,
+          "refusal_retries": 3,
+          "verified_peak": 11079,
+          "vertex_request": 11047,
+          "vertices": 11008
+        }
+      },
+      "logical_gl": {
+        "gui_buffers": {
+          "initial": 12480,
+          "small": 240,
+          "grown": 14592,
+          "after_gui_shutdown": 96,
+          "retired": 0
+        },
+        "glyph_change": 47192,
+        "targets": {
+          "refused_resize": 487424,
+          "successful_resize": 1863680,
+          "temporary_color": 2883584,
+          "creature_rejected": 573440,
+          "creature_retry": 573440
+        },
+        "lab": {
+          "logical_peak": 8286208,
+          "transferred_bytes": 1048576,
+          "unpack_bytes": 4
+        },
+        "vertex_store": 11008,
+        "index_store": 2352
+      }
+    },
+    "native_publication": {
+      "invalidations": 4,
+      "passed": true,
+      "refused_panel_empty": true,
+      "rejections": 1,
+      "retired_pairs": 3,
+      "rows": [
+        {
+          "buffer_bytes": 7392,
+          "detached_payload": 6920,
+          "id": "bucket",
+          "models": 1,
+          "output_bytes": 1048576,
+          "outputs": 1,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 2097152,
+          "outputs": 2,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 9216,
+          "detached_payload": 9552,
+          "id": "iron_pickaxe",
+          "models": 1,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 29904,
+          "detached_payload": 34398,
+          "id": "iron_pickaxe",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 29904,
+          "detached_payload": 34398,
+          "id": "iron_pickaxe",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 29904,
+          "detached_payload": 34398,
+          "id": "iron_pickaxe",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 7392,
+          "detached_payload": 6920,
+          "id": "waterskin",
+          "models": 1,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 26080,
+          "detached_payload": 29446,
+          "id": "waterskin",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 26080,
+          "detached_payload": 29446,
+          "id": "waterskin",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 26080,
+          "detached_payload": 29446,
+          "id": "waterskin",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 7392,
+          "detached_payload": 6920,
+          "id": "bucket",
+          "models": 1,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 2097152,
+          "outputs": 2,
+          "panel": 1
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 2097152,
+          "outputs": 2,
+          "panel": 0
+        },
+        {
+          "buffer_bytes": 20752,
+          "detached_payload": 23903,
+          "id": "bucket",
+          "models": 2,
+          "output_bytes": 3145728,
+          "outputs": 3,
+          "panel": 1
+        }
+      ]
+    },
+    "rejected": [
+      "stage overlap",
+      "owners",
+      "extent",
+      "glyph",
+      "publication",
+      "retirement"
+    ],
+    "scope": "Separate fixture phases and native rows. No aggregate peak or physical driver verdict."
+  },
+  "scope": "Offline reconciliation of existing Release fixtures and World_261 samples only.",
+  "next_action": "S4.02 A09 reconcile W38-W50 and W59-W71 scoped receipts against provider window, identify remaining simultaneous owner bounds for A10. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

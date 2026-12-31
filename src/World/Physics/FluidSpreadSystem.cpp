@@ -97,10 +97,31 @@ bool UFluidSpreadSystem::ShouldReplaceBlockWithFluid(
                                                        pos);
 }
 
+FluidSpreadPhase UFluidSpreadSystem::PhaseForSource(glm::ivec3 block_pos,
+                                                    glm::ivec3 focus_chunk,
+                                                    int immediate_radius)
+{
+  const auto section = UChunkManager::WorldToChunk(block_pos);
+  const int radius = std::max(2, immediate_radius);
+  return std::abs(section.x - focus_chunk.x) <= radius &&
+                 std::abs(section.z - focus_chunk.z) <= radius
+             ? FluidSpreadPhase::Cell
+             : FluidSpreadPhase::Column;
+}
+
 bool UFluidSpreadSystem::ShouldProcessFluidTick(uint64_t physics_tick,
                                                 glm::ivec3 block_pos,
-                                                int spread_period)
+                                                int spread_period,
+                                                FluidSpreadPhase schedule)
 {
+  // Use one viscosity phase for all sources of the same kind in a distant
+  // column. Do not add a second modulo gate: periods sharing a factor could
+  // otherwise leave a cell waiting forever.
+  if (schedule == FluidSpreadPhase::Column)
+  {
+    block_pos = UChunkManager::WorldToChunk(block_pos);
+    block_pos.y = 0;
+  }
   const int period = std::max(1, spread_period);
   const uint32_t x = static_cast<uint32_t>(block_pos.x);
   const uint32_t y = static_cast<uint32_t>(block_pos.y);
@@ -175,6 +196,9 @@ bool UFluidSpreadSystem::HasSpreadTargetForTick(
     {
       const int spread_period = SpreadPeriodForCell(blockWorld, definitions,
                                                     block_pos);
+      // Speculative wakes must remain staggered. A column-wide admission
+      // phase lets every neighbor wake the whole column again on its turn.
+      // Only already queued work shares the distant column's execution phase.
       return ShouldProcessFluidTick(physics_tick, block_pos, spread_period);
     }
   }
@@ -231,11 +255,12 @@ FluidSpreadStats
 UFluidSpreadSystem::TickBlock(UBlockWorld &blockWorld,
                               const UBlockDefinitionStorage &definitions,
                               uint64_t physics_tick, glm::ivec3 block_pos,
-                              int sea_level, int min_world_y)
+                              int sea_level, int min_world_y,
+                              FluidSpreadPhase phase)
 {
   return UFluidTransformSim::TickBlock(blockWorld, definitions, physics_tick,
                                        block_pos, sea_level, ShadowMode,
-                                       min_world_y);
+                                       min_world_y, phase);
 }
 
 BlockId UFluidSpreadSystem::ResolveWaterBlockId(

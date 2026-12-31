@@ -2,45 +2,86 @@ name: Windows release smoke
 
 on:
   push:
-    branches: [main, master, thread_chunks, 'cursor_audit_impl*', 'cursor_audit2_impl*', 'codex/**', 'perf/**', 'feature/**']
+    branches: [main, master, develop, thread_chunks, 'cursor_audit_impl*', 'cursor_audit2_impl*', 'codex/**', 'perf/**', 'feature/**']
     paths:
       - "CMakeLists.txt"
+      - "cmake/**"
       - ".github/workflows/windows-release-smoke.yml"
       - "vcpkg.json"
       - "src/**"
+      - "shaders/**"
+      - "config.json.example"
+      - "packaging/windows/installer/stage.py"
       - "scripts/build/**"
       - "scripts/doctor-windows.ps1"
       - "resource_packs/**"
       - "tools/**"
       - "content/**"
+      - "models/**"
   pull_request:
-    branches: [main, master, thread_chunks]
+    branches: [main, master, develop, thread_chunks]
     paths:
       - "CMakeLists.txt"
+      - "cmake/**"
       - ".github/workflows/windows-release-smoke.yml"
       - "vcpkg.json"
       - "src/**"
+      - "shaders/**"
+      - "config.json.example"
+      - "packaging/windows/installer/stage.py"
       - "scripts/build/**"
       - "scripts/doctor-windows.ps1"
       - "resource_packs/**"
       - "tools/**"
       - "content/**"
+      - "models/**"
   workflow_dispatch:
     inputs:
+      native_items_qa:
+        description: Run inventory ownership native QA (requires an OpenGL desktop)
+        type: boolean
+        default: false
+      native_item_performance_qa:
+        description: Run paired item performance gates (requires an OpenGL desktop)
+        type: boolean
+        default: false
       full_test:
         description: Run all reference seeds with determinism check
         type: boolean
         default: false
+
+# Superseded runs on feature refs and pull requests are cancelled. main and
+# develop get one group per run, so no run there is cancelled while in progress
+# or dropped while queued behind another run.
+concurrency:
+  group: windows-release-smoke-${{ github.event_name }}-${{ github.ref }}${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
 
 jobs:
   windows-desktop:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          lfs: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
 
       - name: Block id assignment check
         shell: pwsh
         run: ./tools/assign_pack_block_ids.ps1 -Check
+
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Bootstrap vcpkg
         shell: pwsh
@@ -57,7 +98,11 @@ jobs:
 
       - name: Build Release
         shell: pwsh
-        run: cmake --build build/desktop-msvc --config Release --parallel 4
+        run: |
+          cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build/desktop-msvc --config Release --parallel 8
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify static exe dependencies
         shell: pwsh
@@ -75,9 +120,20 @@ jobs:
         shell: pwsh
         run: python tools/audit/check_include_rules.py
 
+      - name: Release CTest suite without GPU
+        shell: pwsh
+        run: ctest --test-dir build/desktop-msvc -C Release -LE '^gpu$' --no-tests=error --output-on-failure --timeout 900
+
       - name: clang-format (changed src files)
         shell: pwsh
-        run: python tools/audit_clang_format.py
+        run: |
+          if (-not (Get-Command clang-format -ErrorAction SilentlyContinue)) {
+            $formatterPath = Join-Path $env:ProgramFiles 'LLVM/bin/clang-format.exe'
+            if (-not (Test-Path -LiteralPath $formatterPath)) { throw 'clang-format is required for this gate' }
+            $env:PATH = (Split-Path $formatterPath) + ';' + $env:PATH
+          }
+          python tools/audit_clang_format.py --base 'HEAD^'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Creature catalog audit
         shell: pwsh
@@ -87,36 +143,199 @@ jobs:
         shell: pwsh
         run: python tools/audit_creature_backends.py
 
-      - name: C++ unit test (chunk load priority)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/chunk_load_priority_test.exe
-
-      - name: C++ unit test (creature activity steering)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/creature_activity_steering_test.exe
-
-      - name: C++ unit test (wander interval)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/wander_interval_test.exe
-
-      - name: C++ unit test (creature skinned draw)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/creature_skinned_draw_test.exe
-
-      - name: C++ unit test (navigation pathfinder)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/navigation_pathfinder_test.exe
-
-      - name: C++ unit test (world mesh service)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/world_mesh_service_test.exe
-
-      # CPU streaming label only. PASS here does NOT claim GPU/GL acceptance —
-      # greedy_vertex_pool_lifetime_test is mock CPU; real driver is gpu label below.
-      - name: Streaming / mesh policy CTest suite
+      - name: Item definition and visual gates
         shell: pwsh
         run: |
-          $tests = @(
+          python -m pip install -r requirements-assetgen.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_publication.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_design_publication.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_artifact_contract.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_manual.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_qa_audio_config.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_item_hand_alignment.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_cpp_audits.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/validate_item_defs.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/audit_item_visuals.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_survival_chains.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_raster.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_mesh.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_surface_uv.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_design.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_workshop.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_supplies.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_itemgen_armor.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test_item_design_probes.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/itemgen.py audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/research/throw_prototype.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build/desktop-msvc -C Release -L items --no-tests=error --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build/desktop-msvc -C Release -R '^inventory_icon_fingerprint_test$' --no-tests=error --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Native inventory ownership acceptance
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          python tools/run_items_acceptance.py --skip-build --extended --world OwnershipCIQA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Native staged item presentations
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          python tools/run_item_design_probes.py --skip-build --presentation-only --world OwnershipCIQA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Native Item Lab display matrix
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          foreach ($qaWidth in @(1280, 1920)) {
+            foreach ($qaScale in @(1, 1.5, 2)) {
+              python tools/run_item_lab_qa.py --skip-build --world OwnershipCIQA --width $qaWidth --scale $qaScale
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
+
+      - name: Native active wielded item resources in third person
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --perspective back
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --perspective front --body female
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/audit_native_item_world_draws.py --report bin/item_world_visual/day-1280-100-back/native.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/audit_native_item_world_draws.py --report bin/item_world_visual/day-1280-100-front-female/native.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Native held-item directions and palm contacts
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          python tools/audit_item_hand_alignment.py --swing-frames bin/items_acceptance/native.json.presentations.json.frames --output bin/items_acceptance/swing-alignment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($qaHand in @('right', 'left')) {
+            foreach ($qaView in @('first', 'back')) {
+              python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --hand $qaHand --perspective $qaView --label hand-alignment
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $qaCase = 'day-1280-100'
+              if ($qaView -eq 'back') { $qaCase += '-back' }
+              if ($qaHand -eq 'left') { $qaCase += '-left' }
+              $qaCase += '-hand-alignment'
+              python tools/audit_item_hand_alignment.py --report "bin/item_world_visual/$qaCase/native.json" --output "bin/item_world_visual/$qaCase/alignment.json"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
+
+          foreach ($qaHand in @('right', 'left')) {
+            python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --hand $qaHand --perspective front --body female --label hand-alignment
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $qaCase = 'day-1280-100-front-female'
+            if ($qaHand -eq 'left') { $qaCase += '-left' }
+            $qaCase += '-hand-alignment'
+            python tools/audit_item_hand_alignment.py --report "bin/item_world_visual/$qaCase/native.json" --output "bin/item_world_visual/$qaCase/alignment.json"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Native manual item source and packaged comparison
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          python tools/research/run_item_manual_qa.py --skip-build --world OwnershipCIQA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Native world item lighting captures
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          foreach ($qaLight in @('day', 'night', 'interior', 'interior-lit')) {
+            python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --light $qaLight
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Native food drink and bow input
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          foreach ($qaMode in @('creative', 'survival')) {
+            python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --interaction use --mode $qaMode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --interaction utility --mode $qaMode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Native finite item carry and throw input
+        if: github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        shell: pwsh
+        run: |
+          foreach ($qaMode in @('creative', 'survival')) {
+            python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --interaction throw --mode $qaMode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --subject block --mode $qaMode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python tools/run_item_world_visual_qa.py --skip-build --world OwnershipCIQA --subject creature --mode $qaMode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Paired native item performance gates
+        if: github.event_name == 'workflow_dispatch' && inputs.native_item_performance_qa
+        shell: pwsh
+        run: |
+          $qaStartedUtc = [DateTime]::UtcNow
+          python tools/run_item_performance.py --skip-build --repeats 3 --measure-seconds 30
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $qaSummaryPath = 'bin/items_performance/summary.json'
+          if (-not (Test-Path -LiteralPath $qaSummaryPath)) { throw 'Missing item performance report' }
+          if ((Get-Item -LiteralPath $qaSummaryPath).LastWriteTimeUtc -lt $qaStartedUtc) { throw 'Stale item performance report' }
+          $qaSummary = Get-Content -LiteralPath $qaSummaryPath -Raw | ConvertFrom-Json
+          if (-not $qaSummary.passed -or -not $qaSummary.sources_unchanged -or $qaSummary.requested_measure_sec -ne 30) { throw 'Incomplete item performance acceptance' }
+
+      - name: Upload item performance evidence
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.native_item_performance_qa
+        uses: actions/upload-artifact@v4
+        with:
+          name: item-performance-native-evidence
+          path: bin/items_performance/
+
+      - name: Upload native inventory evidence
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.native_items_qa
+        uses: actions/upload-artifact@v4
+        with:
+          name: inventory-ownership-native-evidence
+          path: |
+            bin/items_acceptance/
+            bin/item_world_visual/
+            bin/item_lab_diagnostics/
+
+      # Verify required non-GPU C++ unit/streaming/physics/fluid/worldgen tests
+      # are built and registered in CTest (already executed above by `ctest -LE '^gpu$'`).
+      - name: Verify required CTest registrations
+        shell: pwsh
+        run: |
+          $required_streaming = @(
             "job_admission_lifetime_test",
             "chunk_input_stamp_test",
             "greedy_vertex_pool_production_test",
@@ -125,7 +344,6 @@ jobs:
             "streaming_render_ready_invariants_test",
             "miss_first_mesh_class_test",
             "mesh_gpu_store_mdi_test",
-            # CPU mock lifetime only — does NOT prove A01 GPU correctness (needs GL fixture).
             "greedy_vertex_pool_lifetime_test",
             "capture_token_validation_test",
             "decor_mesh_integration_test",
@@ -136,20 +354,71 @@ jobs:
             "frame_streaming_budget_test",
             "idle_recovery_policy_test"
           )
-          $registry = ctest --test-dir build/desktop-msvc -C Release -L streaming --show-only=json-v1
+          $required_non_gpu = @(
+            "chunk_load_priority_test",
+            "creature_activity_steering_test",
+            "wander_interval_test",
+            "creature_skinned_draw_test",
+            "navigation_pathfinder_test",
+            "world_mesh_service_test",
+            "commands_console_test",
+            "deterministic_replay_test",
+            "physics_budget_guard_test",
+            "liquid_queue_backpressure_test",
+            "collision_readiness_gate_test",
+            "movement_chunk_boundary_test",
+            "falling_blocks_stability_test",
+            "block_update_queue_order_test",
+            "voxel_dda_traversal_test",
+            "chunk_rebuild_queue_test",
+            "physics_profile_parse_test",
+            "block_update_queue_purge_test",
+            "liquid_queue_priority_test",
+            "physics_integration_test",
+            "physics_profile_hash_test",
+            "collision_broadphase_subchunk_test",
+            "material_reaction_rules_test",
+            "movement_integration_test",
+            "fluid_sim_mesh_integration_test",
+            "fluid_worldgen_seal_test",
+            "fluid_permeable_decor_test",
+            "fluid_permeable_block_flag_test",
+            "fluid_kind_preset_test",
+            "worldgen_vegetation_placement_test",
+            "worldgen_fluid_vegetation_pipeline_test",
+            "worldgen_hills_vegetation_gate_test",
+            "worldgen_scatter_test",
+            "fluid_surface_map_logic_test",
+            "underwater_waterline_test",
+            "fluid_tuning_defaults_test",
+            "fluid_block_resolver_test",
+            "fluid_flood_service_test",
+            "fluid_fill_policy_test",
+            "fluid_kind_resolver_test",
+            "object_placement_mode_test",
+            "worldgen_cave_depth_test"
+          )
+          $streaming_json = ctest --test-dir build/desktop-msvc -C Release -L streaming --show-only=json-v1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $registered = ($registry | ConvertFrom-Json).tests.name
+          $registered_streaming = ($streaming_json | ConvertFrom-Json).tests.name
+          $all_json = ctest --test-dir build/desktop-msvc -C Release -LE '^gpu$' --show-only=json-v1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $registered_all = ($all_json | ConvertFrom-Json).tests.name
           $missing = @()
-          foreach ($t in $tests) {
-            $exe = "./build/desktop-msvc/Release/$t.exe"
-            if (-not (Test-Path $exe) -or $t -notin $registered) { $missing += $t }
+          foreach ($t in $required_streaming) {
+            if (-not (Test-Path "./build/desktop-msvc/Release/$t.exe") -or $t -notin $registered_streaming) {
+              $missing += $t
+            }
+          }
+          foreach ($t in $required_non_gpu) {
+            if (-not (Test-Path "./build/desktop-msvc/Release/$t.exe") -or $t -notin $registered_all) {
+              $missing += $t
+            }
           }
           if ($missing.Count -gt 0) {
-            Write-Error "Expected streaming tests missing: $($missing -join ', ')"
+            Write-Error "Expected non-GPU tests missing: $($missing -join ', ')"
             exit 1
           }
-          ctest --test-dir build/desktop-msvc -C Release -L streaming --no-tests=error --output-on-failure
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # Hosted Windows runners need not expose GL 4.3. SKIP (exit 0) on the gpu
       # step below is not PASS — it explicitly declines GPU acceptance.
@@ -181,155 +450,6 @@ jobs:
       - name: Phase57 scorecard fail-closed unit test
         shell: pwsh
         run: python tools/test_AnalyzePhase57Scorecard.py
-
-      - name: C++ unit test (physics deterministic replay)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/deterministic_replay_test.exe
-
-      - name: C++ unit test (physics budget guard)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/physics_budget_guard_test.exe
-
-      - name: C++ unit test (liquid queue backpressure)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/liquid_queue_backpressure_test.exe
-
-      - name: C++ unit test (collision readiness gate)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/collision_readiness_gate_test.exe
-
-      - name: C++ unit test (movement chunk boundary)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/movement_chunk_boundary_test.exe
-
-      - name: C++ unit test (falling blocks stability)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/falling_blocks_stability_test.exe
-
-      - name: C++ unit test (block update queue order)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/block_update_queue_order_test.exe
-
-      - name: C++ unit test (voxel dda traversal)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/voxel_dda_traversal_test.exe
-
-      - name: C++ unit test (chunk rebuild queue)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/chunk_rebuild_queue_test.exe
-
-      - name: C++ unit test (physics profile parse)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/physics_profile_parse_test.exe
-
-      - name: C++ unit test (block update queue purge)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/block_update_queue_purge_test.exe
-
-      - name: C++ unit test (liquid queue priority)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/liquid_queue_priority_test.exe
-
-      - name: C++ unit test (physics integration)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/physics_integration_test.exe
-
-      - name: C++ unit test (physics profile hash)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/physics_profile_hash_test.exe
-
-      - name: C++ unit test (collision broadphase subchunk)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/collision_broadphase_subchunk_test.exe
-
-      - name: C++ unit test (material reaction rules)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/material_reaction_rules_test.exe
-
-      - name: C++ unit test (movement integration)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/movement_integration_test.exe
-
-      - name: C++ unit test (fluid sim mesh integration)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_sim_mesh_integration_test.exe
-
-      - name: C++ unit test (decor mesh integration)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/decor_mesh_integration_test.exe
-
-      - name: C++ unit test (fluid worldgen seal)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_worldgen_seal_test.exe
-
-      - name: C++ unit test (fluid permeable decor)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_permeable_decor_test.exe
-
-      - name: C++ unit test (fluid permeable block flag)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_permeable_block_flag_test.exe
-
-      - name: C++ unit test (fluid kind preset)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_kind_preset_test.exe
-
-      - name: C++ unit test (worldgen vegetation placement)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_vegetation_placement_test.exe
-
-      - name: C++ unit test (worldgen fluid vegetation pipeline)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_fluid_vegetation_pipeline_test.exe
-
-      - name: C++ unit test (worldgen hills vegetation gate)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_hills_vegetation_gate_test.exe
-
-      - name: C++ unit test (worldgen scatter placement)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_scatter_test.exe
-
-      - name: C++ unit test (fluid surface map logic)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_surface_map_logic_test.exe
-
-      - name: C++ unit test (underwater waterline)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/underwater_waterline_test.exe
-
-      - name: C++ unit test (fluid tuning defaults)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_tuning_defaults_test.exe
-
-      - name: C++ unit test (fluid block resolver)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_block_resolver_test.exe
-
-      - name: C++ unit test (fluid flood service)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_flood_service_test.exe
-
-      - name: C++ unit test (fluid fill policy)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_fill_policy_test.exe
-
-      - name: C++ unit test (fluid kind resolver)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_kind_resolver_test.exe
-
-      - name: C++ unit test (object placement mode)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/object_placement_mode_test.exe
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: C++ unit test (worldgen cave depth)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_cave_depth_test.exe
 
       - name: Worldgen integration test
         shell: pwsh

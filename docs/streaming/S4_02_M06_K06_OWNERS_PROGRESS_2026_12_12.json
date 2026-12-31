@@ -1,0 +1,38 @@
+{
+  "status": "PASS_K06_BOUNDARY_OWNER_INPUTS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_OWNERS_2026_12_12.json",
+    "sha256": "ba9f7cf97ddc33da62e42ae56cb9394fa8db7a4076e0cc63d8617dc9b8275230",
+    "bytes": 1820
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k06-owners-r1\\verification.json",
+    "sha256": "6076dfd9be507b976262bce9472ad1fc58e0228d99d7164d3f3fb1d3b3303402",
+    "bytes": 24098
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k06_owners.py",
+    "sha256": "8f0a8f017082b090ed5e7afef63c4af8c5afa8394781e087e1aee320082a29d1",
+    "bytes": 6723
+  },
+  "source_sha256": "75944187f90c60a2a7c52d37bc0dcb5815ca9ee7ab2fc97dd760c288edeece2b",
+  "plan": {
+    "columns": 1,
+    "dirty": 1,
+    "kick": 0,
+    "overlap": 4,
+    "raa": 0,
+    "sections": 1
+  },
+  "profiles": [
+    "approach",
+    "approach-missing",
+    "sea",
+    "sea-outside",
+    "approach-default"
+  ],
+  "scope": "Individual projections for one plan, one face drain, approach scan and callback pair. Retention measured on exact predecessor containers. Real replacement, missing peer, ordinary publication and independent predecessor controls. No cross-generation sum or final seven-family acceptance, gameplay limit or desktop flight claim.",
+  "K06_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Combine R01-R07 source bounds for overlapping old/current queue and demand generations with checked addition and rejection of missing/currentness mismatches. Include target-light revision, simultaneous plan/peer/light/geometry, peer removal/restoration, callbacks and world replacement. Keep K07-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "stone_hoe",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "stone",
+      "count": 2
+    },
+    {
+      "id": "stick",
+      "count": 2
+    }
+  ],
+  "output": {
+    "id": "stone_hoe",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Tools",
+  "seconds": 0
+}

@@ -1,4 +1,5 @@
 #pragma once
+// BUDGET_MS: 0.01  // mode selection only, excludes unloading and saves
 // Stop hang SoT 210431: unload / keep-shell amortize modes under FrameDeadline.
 
 namespace cutum

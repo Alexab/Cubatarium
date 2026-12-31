@@ -3,7 +3,7 @@
 namespace cutum
 {
 
-std::array<TransparentPassDesc, 4> GetGreedyTransparentPasses()
+std::array<TransparentPassDesc, 3> GetGreedyTransparentPasses()
 {
   return {{
       {TransparentPassId::ShellDepth, "ShellDepth", GL_LESS, true, false,
@@ -12,8 +12,6 @@ std::array<TransparentPassDesc, 4> GetGreedyTransparentPasses()
        GL_EQUAL, 1, false, GreedyShaderMode::TransparentColor},
       {TransparentPassId::ShellSurface, "ShellSurface", GL_LEQUAL, false, true,
        GL_EQUAL, 1, false, GreedyShaderMode::TransparentColor},
-      {TransparentPassId::FuzzyEdges, "FuzzyEdges", GL_LESS, false, true,
-       GL_NOTEQUAL, 1, false, GreedyShaderMode::FuzzyOnly},
   }};
 }
 

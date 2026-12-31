@@ -13,10 +13,38 @@
       "feet"
     ],
     "armor_groups": {
-      "fleshy": 90
+      "fleshy": 80
     }
   },
   "visual": {
-    "wield_scale": 1.0
-  }
+    "wield_scale": 1.0,
+    "fit_axis": "longest",
+    "wield_euler_deg": [
+      -25,
+      0,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 1.8199999999999998,
+    "size": [
+      0.34,
+      0.165,
+      0.25
+    ],
+    "hardness": 1
+  },
+  "use": {},
+  "throw_category": "equipment"
 }

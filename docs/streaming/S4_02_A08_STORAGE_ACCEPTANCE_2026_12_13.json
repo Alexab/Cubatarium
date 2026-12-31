@@ -1,0 +1,192 @@
+{
+  "status": "PASS_A08_STORAGE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_STORAGE_2026_12_13.json",
+    "sha256": "eed8b8d181c800ada881906df48985472464520fe186f3c1c4ea375888f40f2e",
+    "bytes": 3176
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\verification.json",
+    "sha256": "1c0f5c1997ddf6876620482a1e2df91c4361d737e1758b5e37ff5e62cb35709f",
+    "bytes": 7614
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a08_storage.py",
+    "sha256": "065e87c0be0b5cde77d1eb5f0dd70d20bb421cbd38de3a842ba751e09882fb20",
+    "bytes": 3043
+  },
+  "result": {
+    "rows": [
+      {
+        "after": 0,
+        "carried": 1360,
+        "columns": 0,
+        "face_slots": 16,
+        "live": 0,
+        "peak": 0,
+        "retained": 1360,
+        "transient": 1488
+      },
+      {
+        "after": 76,
+        "carried": 1360,
+        "columns": 1,
+        "face_slots": 16,
+        "live": 408,
+        "peak": 408,
+        "retained": 1616,
+        "transient": 1744
+      },
+      {
+        "after": 1172,
+        "carried": 2256,
+        "columns": 7,
+        "face_slots": 16,
+        "live": 3112,
+        "peak": 3112,
+        "retained": 4048,
+        "transient": 5072
+      },
+      {
+        "after": 1248,
+        "carried": 2256,
+        "columns": 8,
+        "face_slots": 16,
+        "live": 3520,
+        "peak": 3520,
+        "retained": 4304,
+        "transient": 5328
+      },
+      {
+        "after": 4332,
+        "carried": 9424,
+        "columns": 9,
+        "face_slots": 128,
+        "live": 6872,
+        "peak": 6872,
+        "retained": 11728,
+        "transient": 12752
+      },
+      {
+        "after": 12571,
+        "carried": 16631,
+        "columns": 63,
+        "face_slots": 128,
+        "live": 29967,
+        "peak": 29967,
+        "retained": 32759,
+        "transient": 40990
+      },
+      {
+        "after": 13095,
+        "carried": 16631,
+        "columns": 64,
+        "face_slots": 128,
+        "live": 31271,
+        "peak": 31271,
+        "retained": 33015,
+        "transient": 41246
+      },
+      {
+        "after": 34728,
+        "carried": 74170,
+        "columns": 65,
+        "face_slots": 1024,
+        "live": 53172,
+        "peak": 54196,
+        "retained": 90810,
+        "transient": 99041
+      },
+      {
+        "after": 38032,
+        "carried": 74170,
+        "columns": 255,
+        "face_slots": 1024,
+        "live": 108420,
+        "peak": 108420,
+        "retained": 139450,
+        "transient": 147681
+      },
+      {
+        "after": 40131,
+        "carried": 74170,
+        "columns": 256,
+        "face_slots": 1024,
+        "live": 112874,
+        "peak": 112874,
+        "retained": 139706,
+        "transient": 147937
+      },
+      {
+        "after": 48335,
+        "carried": 82362,
+        "columns": 257,
+        "face_slots": 1024,
+        "live": 121346,
+        "peak": 121346,
+        "retained": 148154,
+        "transient": 164577
+      },
+      {
+        "after": 51383,
+        "carried": 82362,
+        "columns": 511,
+        "face_slots": 1024,
+        "live": 192466,
+        "peak": 192466,
+        "retained": 213178,
+        "transient": 229601
+      },
+      {
+        "after": 55491,
+        "carried": 82362,
+        "columns": 512,
+        "face_slots": 1024,
+        "live": 200938,
+        "peak": 200938,
+        "retained": 213434,
+        "transient": 229857
+      },
+      {
+        "after": 96463,
+        "carried": 164282,
+        "columns": 513,
+        "face_slots": 2048,
+        "live": 242178,
+        "peak": 250409,
+        "retained": 295610,
+        "transient": 328417
+      },
+      {
+        "after": 192719,
+        "carried": 328122,
+        "columns": 1025,
+        "face_slots": 4096,
+        "live": 483842,
+        "peak": 500265,
+        "retained": 590522,
+        "transient": 656097
+      }
+    ],
+    "repeat_identical": true,
+    "unchanged_controls": [
+      "Q11_SEAL",
+      "Q12_FACE"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+    "sha256": "06ac11d21b95dc69e9ede91ddef00b9b014aaecb712fd052f0948aab147366f4",
+    "bytes": 2881
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A08_STORAGE"
+  },
+  "next_action": "S4.02 -> A08. Bind storage projections to actual admitted terrain, disk and mesh publication sources with checked ingress and residency. Join Q09 Q11 Q12 and joint receipts before A03. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "On the pinned MSVC profile each physical face or shore admission inserts membership before deque push. Hash erase and clear preserve buckets. Each retained map is bounded by twice the corresponding bucket capacity including push failure and a requeued front. A fully rotated map can have all blocks allocated.",
+    "Count sentinels, proxies and alignment. The four hash tables, two deques and seed list have one transient overlap on the owner thread. Reproject from carried storage for each interval. Existing inline owners are charged separately. This establishes conditional allocator bounds only. Actual future source binding remains open."
+  ],
+  "A08_complete": false
+}

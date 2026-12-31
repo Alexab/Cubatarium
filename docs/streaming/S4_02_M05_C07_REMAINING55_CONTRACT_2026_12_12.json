@@ -1,0 +1,25 @@
+{
+  "status": "REGISTERED_BEFORE_CURRENT_SHARED_FUNCTION_POSITIVES55",
+  "path": "S4.02/A05/N14/M05/C07",
+  "baseline_head": "8e993fce5",
+  "membership": "Exactly55 PENDING rows of S4_02_M05_C07_COORDINATOR15_DISPOSITIONS_2026_12_12.json: g02(1),g03(4),g04(10),g05(other30),legacy-enclosure6,trusted4. No new logical scenarios.",
+  "decision": "Affected shared production paths receive55 finite positive GL executions,not55 desktop/world reloads and not a refusal/native audit replay. Current canonical app3 already proves actual initialization/profiles,GL3.3 extensions and GL4.3 special O37. Old72 native receipts preserve original EXEs/source;logical native reuse requires exact shared function/selector/profile/source and current GL joins.",
+  "affected_family_sources": {
+    "g02": "WorldMeshService settled repair dirty/coordinator handoff;changed checked seamed coordinate visitors",
+    "g03": "FocusRepairLifecycleCases cold/remove/reload and real focus notification;changed WorldMeshService dirty visitors and boundary ownership",
+    "g04": "RelitPlannerCases actual MarkRelitInstall snapshot/terminal/planner paths;changed checked preflight,offsets,bands,distances",
+    "g05": "RelitGpuRepairCases actual standard/consume MarkRelitInstall and current CPU/GPU queue owners;changed common MarkRelitInstall helpers. Already current desktop U34/U35 excluded.",
+    "legacy-enclosure": "Actual focus and relit dark/bright enclosure sources;changed WorldMeshService/MarkRelitInstall coordinate visitors",
+    "trusted": "Actual own temporary persisted light input/sticky retention,standard/consume MarkRelitInstall,current successor;changed common checked visitors and lifecycle source dependencies"
+  },
+  "routes": ["--column-record-native-writer <settled/focus/relit-dark/relit-bright> <profile> -1 <report>","--focus-repair-lifecycle <cold/lifecycle> <profile> -1 <report>","--relit-planner <kind> <profile> -1 <report>","--relit-gpu-repair <kind> <standard/consume> <profile> -1 <report>","--relit-trusted-sticky <standard/consume> <profile> -1 <report>"],
+  "gates": "Exact membership/profile/selector,current frozen source and Release EXE;existing real shared Configure/Operation/Inspect/Consume/Finish,normal repeated/equivalent input,actual data/predecessor/accepted owner/current successor. Explicit actual GL same version/renderer/forced CPU selection as corresponding native branch. Full g05 actual GPU token/live draw and retired pending work;Flat honest noncreating fallback. Passive source reads allocate0/preserve strong owners where original route requires. Existing native-only extra observations need separate source proof;do not synthesize native raw from unit output.",
+  "preserved_limits": "Original shared physical deadlines (G05 8s,other original10s/finite worker/IO deadlines),same scopes and backends. Trusted IO only under fresh case-owned artifact path. No config/source world mutation or global disk enumeration. Current extra passive checks are observational and must remain allocation-free.",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c07_remaining55_run.py;independent original-native/shared-source join",
+  "timeouts_seconds": {"each_process":1200},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c07-remaining55-r1",
+  "C07_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

@@ -1,0 +1,60 @@
+{
+  "head": "ef8c1072de225ae25d8565abc3f15d839c62240c",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-edits-r1\\postcommit-witness.json",
+    "sha256": "58c8c789d4513a129a916040fcd2014a98b027140dc7fe00c83b8cf633c54cc4",
+    "bytes": 648
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-motion-r1",
+  "scope": "J25.IIb movement, radius, retained Dirty predecessor and keep-dirty replacement. Rebuild and full reconciliation open.",
+  "cases": [
+    "Exact signed distances through CPU, GPU and cache cancellation, queue trim, forward and vertical ordering. Radius counts at INT endpoints, negative, zero and INT_MAX. Bound lookups by occupied columns or query area. Retain original queue tests.",
+    "Before keep-dirty cancellation capture all eight producer counts. Charge original plus replacement, including growth. On real queued GPU and completed CPU owners check protected focus, refusal under allocation failure, unprotected focus reentry and preserved unrelated pin. Check all 12 cells, count overflow. Explicit retirement.",
+    "Repeat nine J25 edit and dependency routes plus motion CPU/GPU and world mesh service tests, serial Release GL."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_motion.py"
+}

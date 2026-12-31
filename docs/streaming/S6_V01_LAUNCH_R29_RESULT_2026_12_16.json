@@ -1,0 +1,567 @@
+{
+  "status": "R29B_EXPECTED_FRAME_FAIL_ISOLATED_RESTORED_TIMEOUT_TWICE_INCOMPLETE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R29B_2026_12_16.json",
+    "sha256": "0b81512639b1789afff7c66fc66946a8921fd68ee3b4800bc38316b88858056f",
+    "bytes": 5064
+  },
+  "retry": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R29B_RETRY_2026_12_16.json",
+    "sha256": "ebcc9b78aa568da93868a8fccf276afb8acef4f0f5a5e589b0a494e6300fe510",
+    "bytes": 2094
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_frame_binding_repeat.py",
+      "sha256": "a7ef4cb44a4f65d21442f5c77a682e94d3cf7213d17a4c24003a46f7d3bd46de",
+      "bytes": 4714
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_frame_evidence.py",
+      "sha256": "ab7ffd48343e3a83866579aeba685fa2e912031f68e677826fdb5a053dade9ae",
+      "bytes": 5178
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R29_2026_12_16.json",
+      "sha256": "9376ab6b952c0d5fd7123ea6c0f63160c249169e0e4d65bcd95d01f7b038f673",
+      "bytes": 4634
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R29B_RETRY_2026_12_16.json",
+      "sha256": "ebcc9b78aa568da93868a8fccf276afb8acef4f0f5a5e589b0a494e6300fe510",
+      "bytes": 2094
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_frame_binding.py",
+      "sha256": "6f5faa404c9b8023469aa6550238f63007a2bdab5466d573867c234290c53f5d",
+      "bytes": 4565
+    }
+  ],
+  "judge": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_frame_evidence.py"
+  ],
+  "timeout_seconds": 240,
+  "comparison": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\comparison.json",
+    "sha256": "f5cf24153de0ae20e772beac499062be8278ea6dab06372ce711173e2fa6d3b4",
+    "bytes": 5374
+  },
+  "results": {
+    "healthy": {
+      "markers": [],
+      "original_draw": "PASS",
+      "camera": "PASS",
+      "faults": 0,
+      "draw": {
+        "schema": "engine-source-hole-draw-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_source_hole_transport",
+        "scope": "One verified glowstone-to-AIR action: declared-voxel light transport, ordinary floor and five new hole faces, same-frame GPU binding and independently witnessed constant opaque normal-color RGB; no roof/wall/whole-screen/wet/transparency/backend/latency acceptance",
+        "action_frame": 968,
+        "world_epoch": 4,
+        "counts": {
+          "before": {
+            "rows": 1780,
+            "field_checked": 780,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 235,
+            "rgb_checked": 753,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          },
+          "after": {
+            "rows": 12520,
+            "field_checked": 3756,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 178,
+            "rgb_checked": 3226,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          }
+        },
+        "unordered_action_rows": 0,
+        "field_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "rgb_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "draw_sources": {
+          "before": {
+            "1": 780
+          },
+          "after": {
+            "1": 3756
+          }
+        },
+        "missing_coverage": [],
+        "examples": []
+      },
+      "perf": "7b1b459a42e373646c2703f1d7dd4a9c2b3d9093d1fb91d268248ae24a4b1a4c",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      }
+    },
+    "one-fault": {
+      "markers": [
+        {
+          "current": 3359,
+          "donor": 3239,
+          "packed": 112,
+          "field": {
+            "schema": "bound-section-light-pixel.v1",
+            "requested": true,
+            "captured": true,
+            "valid": true,
+            "cpu_matches": true,
+            "packed": 112,
+            "program": 25,
+            "atlas_texture": 124,
+            "table_texture": 302,
+            "handle": [
+              432,
+              3,
+              1,
+              0
+            ],
+            "frame_epoch": 3239,
+            "world_epoch": 4,
+            "field_incarnation": 24273,
+            "field_revision": 1,
+            "geometry_incarnation": 4740,
+            "geometry_content": 4096,
+            "draw_table": false,
+            "draw_table_buffer": 0,
+            "draw_table_row": 0,
+            "indirect_buffer": 0,
+            "indirect_command": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "geometry_command": [
+              12,
+              9522,
+              6272
+            ]
+          }
+        }
+      ],
+      "original_draw": "FAIL",
+      "camera": "PASS",
+      "faults": 0,
+      "draw": {
+        "schema": "engine-source-hole-draw-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_source_hole_transport",
+        "scope": "One verified glowstone-to-AIR action: declared-voxel light transport, ordinary floor and five new hole faces, same-frame GPU binding and independently witnessed constant opaque normal-color RGB; no roof/wall/whole-screen/wet/transparency/backend/latency acceptance",
+        "action_frame": 749,
+        "world_epoch": 4,
+        "counts": {
+          "before": {
+            "rows": 1460,
+            "field_checked": 711,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 229,
+            "rgb_checked": 674,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          },
+          "after": {
+            "rows": 13320,
+            "field_checked": 4150,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 135,
+            "rgb_checked": 3649,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          }
+        },
+        "unordered_action_rows": 0,
+        "field_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "rgb_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "draw_sources": {
+          "before": {
+            "1": 711
+          },
+          "after": {
+            "1": 4150
+          }
+        },
+        "missing_coverage": [],
+        "examples": []
+      },
+      "perf": "19d1a8643999e8df340ed6ece4dc90b0f28c5c8f0d0b5f0d6ad3eaa6f805b2a5",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      }
+    }
+  },
+  "runs": {
+    "build\\desktop-msvc\\s6-v01-launch-r29\\one-fault": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\one-fault.log",
+        "sha256": "b1cdd78cd464f7ab91fb073c38107640cdc5fa08e42364d9117a25b7c3bda1e6",
+        "bytes": 4909
+      },
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\one-fault\\runner.log",
+        "sha256": "fb98b6d896fef52c955579dc6604918684a2a603bf16a10d9a7478e4ddc1fe33",
+        "bytes": 22881
+      },
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\one-fault\\diagnostic_bot.jsonl",
+        "sha256": "f72dedac20b36155eca9360c1914bfb8f01a989ce1d3c4eba41808ce07f33ebc",
+        "bytes": 400888
+      },
+      "last": {
+        "schema": "diagnostic-bot-trace.v1",
+        "time": 508.39,
+        "steady_tick_ms": 383275584,
+        "position": [
+          21.6919,
+          -44.8298,
+          51
+        ],
+        "state": "complete",
+        "waypoints_visited": 3,
+        "forward": 0,
+        "up": 0,
+        "down": 0,
+        "flying": 1,
+        "mount_support_id": 0,
+        "external_position_assignments": 2,
+        "rider_carry_position_assignments": 0,
+        "grounded": false,
+        "feet_anchored": false,
+        "walking_ready": false,
+        "yaw": 634.404,
+        "pitch": -42.4539,
+        "eye_in_fluid": false,
+        "eye_fluid_id": 0,
+        "capture_ready": 1,
+        "capture_request": 0,
+        "capture_id": 0,
+        "plan_expansions": 0,
+        "reason": ""
+      },
+      "tail": "2.668571 16852 Log.cpp:632] [WorldColumnSource] source=procedural outcome=shutdown_snapshot reason=world_shutdown requested_n=0 generating_n=0 ready_n=0 committed_n=0 scheduler_queue_n=0 worker_pending_n=0 worker_active_n=0 completed_ready_n=0\r\n"
+    },
+    "build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored.log",
+        "sha256": "e3a35f5809c2fa974f1c65a88d4d10c49e8eb2bea47a24136b9e3942662d5e5c",
+        "bytes": 4909
+      },
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored\\runner.log",
+        "sha256": "126cbbdfab79e7cd6318e1a5ff263bcbf6efc797cbe3891bc0c3b740bdc5a05a",
+        "bytes": 22888
+      },
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored\\diagnostic_bot.jsonl",
+        "sha256": "a341cc951c942e80f3a42adcc05508f5245e7b6f4babb4a785d4437e0595ce14",
+        "bytes": 393103
+      },
+      "last": {
+        "schema": "diagnostic-bot-trace.v1",
+        "time": 494.133,
+        "steady_tick_ms": 383916392,
+        "position": [
+          21.6611,
+          -44.6309,
+          51
+        ],
+        "state": "complete",
+        "waypoints_visited": 3,
+        "forward": 0,
+        "up": 0,
+        "down": 0,
+        "flying": 1,
+        "mount_support_id": 0,
+        "external_position_assignments": 2,
+        "rider_carry_position_assignments": 0,
+        "grounded": false,
+        "feet_anchored": false,
+        "walking_ready": false,
+        "yaw": 634.842,
+        "pitch": -43.945,
+        "eye_in_fluid": false,
+        "eye_fluid_id": 0,
+        "capture_ready": 1,
+        "capture_request": 0,
+        "capture_id": 0,
+        "plan_expansions": 0,
+        "reason": ""
+      },
+      "tail": "3.414370 19176 Log.cpp:632] [WorldColumnSource] source=procedural outcome=shutdown_snapshot reason=world_shutdown requested_n=0 generating_n=0 ready_n=0 committed_n=0 scheduler_queue_n=0 worker_pending_n=0 worker_active_n=0 completed_ready_n=0\r\n"
+    },
+    "build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault.log",
+        "sha256": "8be83acfc3f2e8aa0782cd74ba57ca1e7c26a881c521af51a968ff59a5d663f4",
+        "bytes": 4908
+      },
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault\\runner.log",
+        "sha256": "540da424df46e1ba981c9f15d87d57f4cafeaad0fdff0b22510443878485b436",
+        "bytes": 22876
+      },
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault\\diagnostic_bot.jsonl",
+        "sha256": "6bc0b40cf5b31889a0f05d8857bc119be8ef1417201e1df97d83985eea6b1c86",
+        "bytes": 391934
+      },
+      "last": {
+        "schema": "diagnostic-bot-trace.v1",
+        "time": 498.301,
+        "steady_tick_ms": 384607468,
+        "position": [
+          21.8641,
+          -44.7797,
+          51
+        ],
+        "state": "complete",
+        "waypoints_visited": 3,
+        "forward": 0,
+        "up": 0,
+        "down": 0,
+        "flying": 1,
+        "mount_support_id": 0,
+        "external_position_assignments": 2,
+        "rider_carry_position_assignments": 0,
+        "grounded": false,
+        "feet_anchored": false,
+        "walking_ready": false,
+        "yaw": 631.946,
+        "pitch": -42.9089,
+        "eye_in_fluid": false,
+        "eye_fluid_id": 0,
+        "capture_ready": 1,
+        "capture_request": 0,
+        "capture_id": 0,
+        "plan_expansions": 0,
+        "reason": ""
+      },
+      "tail": "4.570508 12268 Log.cpp:632] [WorldColumnSource] source=procedural outcome=shutdown_snapshot reason=world_shutdown requested_n=0 generating_n=0 ready_n=0 committed_n=0 scheduler_queue_n=0 worker_pending_n=0 worker_active_n=0 completed_ready_n=0\r\n"
+    },
+    "build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored.log",
+        "sha256": "086562a4649a5b6a9b4ad9218f51be4b97b0c3b2fe5327330095755dabcbaef7",
+        "bytes": 3251
+      },
+      "components": {
+        "runtime": "FAIL",
+        "route": "UNTESTED",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "route_path": "FAIL",
+        "world_actions": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "FAIL",
+        "inspection": "UNTESTED"
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored\\runner.log",
+        "sha256": "2f591e81e33bf43a3d49be5bb2aa9ffe6be3a2e25206338b315a3fa90adc745a",
+        "bytes": 22959
+      },
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored\\diagnostic_bot.jsonl",
+        "sha256": "77780ee8fd2f59af982dd918cd4b73469fa4874794c348c1b47d31488747ab21",
+        "bytes": 409566
+      },
+      "last": {
+        "schema": "diagnostic-bot-trace.v1",
+        "time": 520.419,
+        "steady_tick_ms": 385274961,
+        "position": [
+          21.713,
+          -44.8574,
+          51
+        ],
+        "state": "complete",
+        "waypoints_visited": 3,
+        "forward": 0,
+        "up": 0,
+        "down": 0,
+        "flying": 1,
+        "mount_support_id": 0,
+        "external_position_assignments": 2,
+        "rider_carry_position_assignments": 0,
+        "grounded": false,
+        "feet_anchored": false,
+        "walking_ready": false,
+        "yaw": 634.104,
+        "pitch": -42.2497,
+        "eye_in_fluid": false,
+        "eye_fluid_id": 0,
+        "capture_ready": 1,
+        "capture_request": 0,
+        "capture_id": 0,
+        "plan_expansions": 0,
+        "reason": ""
+      },
+      "tail": "I20261216 06:19:48.086849  9416 Log.cpp:632] [RelightAudit] sync_geometry event=reuse requested=72 include_sky=1 include_block=1\r\nI20261216 06:19:48.086866  9416 Log.cpp:632] [RelightAudit] sync_edit event=select input_positions=3 column_scans=1"
+    },
+    "build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry.log",
+        "sha256": "086562a4649a5b6a9b4ad9218f51be4b97b0c3b2fe5327330095755dabcbaef7",
+        "bytes": 3251
+      },
+      "components": {
+        "runtime": "FAIL",
+        "route": "UNTESTED",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "route_path": "FAIL",
+        "world_actions": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "FAIL",
+        "inspection": "UNTESTED"
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry\\runner.log",
+        "sha256": "44592ed34696218aa99ddca6f557c0ff458d17052718ee9b4d5218295af08c08",
+        "bytes": 23045
+      },
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry\\diagnostic_bot.jsonl",
+        "sha256": "250c0257cfaa37c9902c546ad858d806e5e1b97889b0099ae6e437803c1cc495",
+        "bytes": 407738
+      },
+      "last": {
+        "schema": "diagnostic-bot-trace.v1",
+        "time": 519.212,
+        "steady_tick_ms": 385924543,
+        "position": [
+          21.7203,
+          -44.5996,
+          51
+        ],
+        "state": "complete",
+        "waypoints_visited": 3,
+        "forward": 0,
+        "up": 0,
+        "down": 0,
+        "flying": 1,
+        "mount_support_id": 0,
+        "external_position_assignments": 2,
+        "rider_carry_position_assignments": 0,
+        "grounded": false,
+        "feet_anchored": false,
+        "walking_ready": false,
+        "yaw": 633.999,
+        "pitch": -44.208,
+        "eye_in_fluid": false,
+        "eye_fluid_id": 0,
+        "capture_ready": 1,
+        "capture_request": 0,
+        "capture_id": 0,
+        "plan_expansions": 0,
+        "reason": ""
+      },
+      "tail": "try event=reuse requested=42 include_sky=1 include_block=1\r\nI20261216 06:30:38.155546 11888 Log.cpp:632] [RelightAudit] sync_edit event=select input_positions=15 column_scans=1 targets=48\r\nI20261216 06:30:38.155635 11888 Log.cpp:632] [RelightAud"
+    }
+  },
+  "restored_source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+    "sha256": "e608d814964637ecc051736b495281fcdf2b37e8d4ba82f8c951a394dab5480a",
+    "bytes": 468895
+  },
+  "scope": "Initial R29 frame 719 donor pixel 192 vs 839 sample 208, incomplete. R29B same prior GPU capture and identical packed sample, one binding rejected. Only offline frame correction passed draw, not native restoration. Source restored exactly. Both subsequent restored runs killed at 600s after bot completion without final reports. Last buffered sync_edit is not causal proof. No aggregate acceptance."
+}

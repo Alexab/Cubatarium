@@ -1,0 +1,12 @@
+{
+  "schema":"s4.02.a05.n10-iii.returned-controls-include-map.v1",
+  "status":"REGISTERED_BEFORE_THIRD_FIX_NOT_ACCEPTED",
+  "baseline_head":"3e3a5949258981b20cba45003f0b784732f473c3",
+  "map":"Scheduler real counted job/guard -> shared AllocatorReturnedControlsFixture -> (1) CatalogWorkerRetirementTest CLI --returned-controls with existing ordinary-new observer, (2) AppRunner -> TerrainSaveFailureProbe without any replacement ordinary-new observer. Both consumers require exact source/counting-resource/retirement lifecycle. Independent ordinary-new observation belongs only to separate CLI test,never app/TLS instrumentation.",
+  "failed_changes_preserved":["R2 metadata-control build:explicit template lambda requires C++20 but project C++17;exact positive source restored","R3 both genuine controls PASS and restore,but full build app_platform FAIL:shared fixture directly referenced CLI-only allocation_probe"],
+  "finite_fix":"Pass optional begin/end function-pointer callbacks from CLI to shared fixture. Shared fixture always measures real counted factory bytes from its actual resource and matches source widths;when CLI callbacks supplied additionally require one ordinary-new request with exactly same bytes per factory. Native caller keeps existing default lifecycle route and does not claim ordinary observer evidence. No global,allocator override,production owner or TLS field added. Preserve all original lifetime/alias/refusal/history/packet checks and current40+80=120 exact equality.",
+  "cases":["C++17 build of BOTH catalog-worker target and actual app_platform object dependency","fresh producer/metadata negatives and exact restores","full original26 positive routes;T06 requires injected ordinary observer ran twice,40/80 bytes,120 covered,same final0/weak histories","full8 independent map and committed witness"],
+  "commands":"Same registered Release15-target build and26 routes after LOCAL_ENV;build/test timeout1200s each;serial and frozen source",
+  "artifacts":"Append-only a05-n10-iii-full-acceptance-execution-r4;preserve R1/R2/R3 outcomes and compile logs. No accepted whole-stage source replay or new tolerance.",
+  "scope":"N10 OPEN6/8,A05 9/32 until complete final acceptance;all S0-S6 retained;root sequential,no agents"
+}

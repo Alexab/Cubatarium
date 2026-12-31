@@ -10,8 +10,8 @@
     "sort_order": 23,
     "natural_spawnable": true,
     "spawn_weight": 1.0,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 4,
+    "spawn_group_max": 6,
     "spawn_biomes": [
       "tundra",
       "snowy_slopes",
@@ -48,9 +48,19 @@
     "jump_height": 1.0,
     "walk_speed": 2.0
   },
+  "ecology": {
+    "wariness": 2.0,
+    "group_max": 10,
+    "prey": [
+      "trout"
+    ],
+    "hunt_speed": 1.8
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.0,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },
@@ -59,7 +69,7 @@
     "texture_layout": "rigid_crop",
     "default_texture": "body",
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         0.11764705882352941,
         0.11764705882352941,
@@ -70,12 +80,10 @@
     "gltf": {
       "model": "model.gltf",
       "textures": [
-        "body",
-        "face",
-        "leg"
+        "body"
       ],
-      "model_scale": 1.0,
-      "model_yaw_offset_deg": 0
+      "model_scale": 0.75,
+      "model_yaw_offset_deg": 180
     },
     "animation": {
       "walk_cycle_hz": 2.0,
@@ -84,19 +92,20 @@
           "start": 1,
           "end": 20,
           "loop": true,
-          "speed": 1.0
+          "speed": 1
         },
         "walk": {
           "start": 25,
           "end": 45,
           "loop": true,
-          "speed": 1.0
+          "speed": 1,
+          "ground_distance_per_cycle": 0.48
         },
         "fly": {
           "start": 75,
           "end": 95,
           "loop": true,
-          "speed": 1.0
+          "speed": 1
         }
       },
       "state_map": {

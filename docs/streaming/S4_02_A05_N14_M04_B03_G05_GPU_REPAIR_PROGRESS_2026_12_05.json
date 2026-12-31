@@ -1,0 +1,149 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.g05.gpu-repair-progress.v1",
+  "status": "PASS_G05_GPU_REPAIR_REQUIRES_COMMITTED_WITNESS_C04_B03_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "d0a38c731287f9c662731e0ab0d7f49f62e4c56c",
+  "source_sha256": "9dc8d0ff9b8169433d4d7ff476b576d7e80cbc7b23921c6705e2a63171882c0f",
+  "accepted_increment": "Original R02 stall/PreferKick and R03 OpenSky equal-revision dark repair/R04 actual Dirty progress,with real ready GPU queue/current resident publication and actual Flat no-work counterpart. Same shared cases in allocation-prefix executable and canonical app,with actual Execute/Consume path and source/data/field/predecessor/owner/consumer proof. Same-call reservation handoff and exception rollback preserve automatic retry;no new record/world fields,synthetic queue IDs or thresholds.",
+  "metrics": {
+    "original_unit_cases": 32,
+    "original_refusal_positions": 777,
+    "native_cases": 32,
+    "native_components_per_case": 6,
+    "current_unit_bridge_cases": 32,
+    "affected_release_routes": 9,
+    "prelaunch_controls": 52,
+    "protected_refs_verified": 5654,
+    "launcher_controls": [
+      {
+        "suite": "legacy-launcher-controls-r1",
+        "total": 63
+      },
+      {
+        "suite": "gpu-launcher-controls-r1",
+        "total": 1740
+      }
+    ],
+    "total_launcher_controls": 1803
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/source-freeze.json",
+    "sha256": "6e27a6a7b0f9099d6fdfaa905567c02b9719d15f75247528e7fa614c1d2125ab",
+    "size_bytes": 342788
+  },
+  "unit_dependency_proof": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/unit-dependency-proof.json",
+    "sha256": "4ffbd4f0fb4fd9e6631c3983989595924686651bae1fd4948a0d36d07fd28483",
+    "size_bytes": 903
+  },
+  "accepted_unit": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_UNIT_PROGRESS_2026_12_05.json",
+    "sha256": "ca7ff8dedc203fb4aea8cea55cdf422bf46c3c6afd71af3cc4791656f3abfaab",
+    "size_bytes": 6469
+  },
+  "accepted_handoff": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_HANDOFF_PROGRESS_2026_12_05.json",
+    "sha256": "8e1c917fbc11ee1d51986b87dd84f18bcea472d55dc1515693c800172cc0115b",
+    "size_bytes": 4820
+  },
+  "accepted_G04": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G04_PLANNER_PROGRESS_2026_12_05.json",
+    "sha256": "82183b2cab50fb41e9e180cb99951f3ace9aca1f12066ae3f15c8dea974364b1",
+    "size_bytes": 10196
+  },
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_FULL_QUALIFICATION_CONTRACT_2026_12_05.json",
+    "sha256": "9b5259d5f7c4345495c6235a88fa3a28505eab442caf3f2c392d35bf77dde9f8",
+    "size_bytes": 7649
+  },
+  "native_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_NATIVE32_CONTRACT_2026_12_05.json",
+    "sha256": "af45044e2b2eb90ff940a1dfdd2a2c954cac7ea8456e374e84c9e98d8ce080eb",
+    "size_bytes": 6045
+  },
+  "canonical_build": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/canonical-build-r1/outcome.json",
+    "sha256": "9e57edf48ff96025a4b5fdd0fd71c610f245f6fb39dcfa910e74ee91eb1d9e70",
+    "size_bytes": 674083
+  },
+  "native_outcome": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/native-outcome.json",
+    "sha256": "2552e00977b45e5e74c08b751d74f0ae207450373462acc43899b9030b8789a6",
+    "size_bytes": 13145
+  },
+  "current_unit_bridge": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/unit-bridge-r1/bridge-outcome.json",
+    "sha256": "a52c05086de5f6e39ac91a8810a01aff31211b9162d42a62090ffc984a9e0285",
+    "size_bytes": 14453
+  },
+  "legacy_launcher_controls": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/legacy-launcher-controls-r1/outcome.json",
+    "sha256": "80da7a3dce50c7aba510db71acb9e9aea1ab3e0396b05aaccffe7b27c459875e",
+    "size_bytes": 33654
+  },
+  "gpu_launcher_controls": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/gpu-launcher-controls-r1/outcome.json",
+    "sha256": "167b95c546898b61b435572c198ec06020fd508c4573d4e33f401ba8f370d8db",
+    "size_bytes": 1025307
+  },
+  "prelaunch_controls": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/prelaunch-validation.json",
+    "sha256": "c9e78b2feb5fb8ca0d0e51b54b816a7c6cc1bf69920453397ed568af4ab8eedb",
+    "size_bytes": 6565
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/independent-verification.json",
+    "sha256": "d88cd2c9f4d7d533e0041de0be9cd525f30a3b88c9aa98a0ec42726c85d09938",
+    "size_bytes": 1760235
+  },
+  "historical_prelaunch_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r1/native-gpu-queued-standard-full-r1/outcome.json",
+    "sha256": "4a8517ad599ddd94d738a463e4b8526bf248a313fa6260cdbec6950a398c744d",
+    "size_bytes": 3234
+  },
+  "historical_failure_disposition": "r1 wrapper rejected the new selector before game launch;internal allowlist corrected at d0a38c731,actual52 argument controls and all32 canonical native cases pass. Historical FAIL preserved,not relabelled as a native engine failure.",
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/checkpoint-r1/g05-gpu-repair-acceptance.json",
+  "completed_native_writer_cases": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05"
+  ],
+  "remaining_native_writer_cases": [
+    "G06"
+  ],
+  "completed_B03_contract_cases": [
+    "C02",
+    "C03"
+  ],
+  "remaining_B03_contract_cases": [
+    "C01",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "G05_complete": true,
+  "C04_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "A05_cases": "13/32",
+  "N14_cases": "3/8",
+  "M04_cases": "2/8",
+  "B03_contract_cases": "2/6",
+  "limitations": [
+    "G05 qualification is finite actual producer/queue/owner/install/consumer proof;it is not full B03,M04,N14,A05 or S0-S6 acceptance.",
+    "Canonical native cases establish the shared physical fixture in the actual app/GL context;full active-world scenarios/visual references/backend parity/performance remain in the original A/V plan.",
+    "Overall native UNTESTED for unrequested components does not grant their qualification;all six required components passed and no unexpected FAIL remains.",
+    "Accepted original777 unit proof is source-bound and retained only with exact preserved dependencies plus current32 allocation-profile bridge.",
+    "No full audit restart,agents,W81/OS scan,Debug,new tolerances or completion forecast."
+  ],
+  "next_action": "A05.N14.M04.II B03:G05 accepted only with committed full witness:original32 actual Full/Flat x Standard/Consume queue/stall/kick/OpenSky/repeat/live/SLA cases,all777 unchanged original refusal positions,real retry/data/owner/predecessor/current GPU-or-Flat consumers;native32 all six original required components and exact bounded75-file/config restoration;current32 request-profile bridge and nine affected Release routes;actual prelaunch52,original legacy63 and strict GPU launcher controls. Unit production/shared/compiler/shader dependencies byte-identical across the native-only adapter. Genuine handoff and cutoff29 reservation failures preserved;normal and exception paths corrected without new world/record fields or thresholds. Next G06:register exact current5 World+6 MarkRelit owner/input/dominance graph and retain full28 runtime+12 gated inventory;reconcile R03 same-key dominance from sole production Execute caller;qualify C01/C04/C05/C06 including genuine source omission/foreign/missing/stale/passive/ABI-boundary controls,83 original C02 cutoffs and current final-head nine routes. Reuse accepted G01-G05 native/source evidence only where exact dependencies remain unchanged. Then independent B03 receipt/index/ledger/commit/witness;B03 may advance only when all original C01-C06 pass. B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN."
+}

@@ -1,0 +1,91 @@
+{
+  "status": "PASS_PREVIEW_JOIN_SCOPED_VISUAL_HOLDERS_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PREVIEW_JOIN_2026_12_13.json",
+    "sha256": "cd423775adb5ab72bedf94622a79b7621271a23d43d4ee0bde2cef59f3d4fc90",
+    "bytes": 1289
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\PreviewGpuStorageFixture.h",
+      "sha256": "30d4787812ac53eb6b00030ab80000c1b72bf8b49746823e99d9b79e93555430",
+      "bytes": 12616
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\VisualAssetCensus.h",
+      "sha256": "d866659838115cf299b3eea0e7eea26dd18dacd577ef74bb4af597a4a31bde9c",
+      "bytes": 9985
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemPreviewRenderer.cpp",
+      "sha256": "86489c028abaed01d1888f04b49e59da7b06f13e2c1c3b54827fe69b2b53da97",
+      "bytes": 31675
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.cpp",
+      "sha256": "3f9fee94a9bba0f5d45ef053b45485a8fc6c23946c3766598c6c4b55f13648e9",
+      "bytes": 32237
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\first.json",
+      "sha256": "809bf2c5fd772c1e8215dd61f27c5cbe54703df07a541068ce3d9a9606a8d37a",
+      "bytes": 119549
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\repeat.json",
+      "sha256": "771f58490f058a15da8323a92989819b2c7c5ce3ce9e9e00e6dff55bd11796e2",
+      "bytes": 119550
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\first.log",
+      "sha256": "628036934fa34e27a442f68c8721826bd747f6d8093013a48910b18ae860b170",
+      "bytes": 82983
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\repeat.log",
+      "sha256": "ed25d46490082956a0eb7a1b43baa6e794c61e92a15dc33618d8f46813c1443f",
+      "bytes": 82991
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\test-build.log",
+      "sha256": "fe02e6d93c8c91175bc79612a54271df0f8cd6a15acfeabb8f6afcb29aa6d750",
+      "bytes": 16537
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\unit.log",
+      "sha256": "49964924ee0a1427f77240e76e1ebc2c93e298497c058cbb838c1fef90a82573",
+      "bytes": 347
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\build.log",
+      "sha256": "24179bd7d9591e01b2ed620db81671ee4f0c8627bb654f54bea4a8dc126ce77f",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\release-provenance.json",
+      "sha256": "7b1fcb7b5babe0cd0e4f62f0b5e90c894ea55219972536eba3588e312ab9f9f9",
+      "bytes": 363806
+    }
+  ],
+  "result": [
+    {
+      "combined": 33966,
+      "controls": 960,
+      "gameplay": 16983,
+      "inspection": 16983,
+      "retired": true
+    },
+    {
+      "combined": 33966,
+      "controls": 960,
+      "gameplay": 16983,
+      "inspection": 16983,
+      "retired": true
+    }
+  ],
+  "scope": "One authored bucket path through simultaneous gameplay and inspection owners. Requested CPU storage only. No global limit or driver backing claim.",
+  "next_action": "S4.02 A09 P_ENGINE quantify temporary allocations during visual model decoding alongside retained payloads. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "A09_complete": false
+}

@@ -1,0 +1,71 @@
+{
+  "status": "VERIFIED_ACTUAL_NATIVE_O37_GL33_CONTEXT_REJECTED_NOT_GPU_PASS",
+  "tested_source_head": "1720ee989ee4445229e074e8a3b70bea1aeefe8d",
+  "refs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O37\\outcome.json",
+      "sha256": "9096299e9137703cdefd6d0fbbd6516f8fee57a535ff4d721cc3289893f9637f",
+      "bytes": 2945
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\run_native_O37.py",
+      "sha256": "8d51bb37b70c7dd5556c394345d4f327e30078977b21fdfc47932c910557b222",
+      "bytes": 4190
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O37\\run\\record-writer-probe\\report.json",
+      "sha256": "28fbfeb92ab44a3a5decfb24b0c7b32ad839f9bd0a7ff25d0985b3755a2fdf60",
+      "bytes": 667
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O37\\run\\route.json",
+      "sha256": "9bd25ee6ccade9cca9f1be90e02e7250d2201f8ead0a077bd3633ac3a95cf971",
+      "bytes": 361850
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O37\\run\\smoke-verdict.json",
+      "sha256": "1389615e99076de4a97c175c7a7da34c13cf2ad150e5c408fe97b4bbb65104ff",
+      "bytes": 3735
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O37\\restoration.json",
+      "sha256": "67768ac54cdf3238e1d9955018ddd432b0f2801a60631ae9fd4b4770316bca6a",
+      "bytes": 144
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\canonical-build\\outcome.json",
+      "sha256": "915b70393d73590d47d07e2d77f8a356ba15e1beaf2e01ec8a6c8d6dd37c18f0",
+      "bytes": 1482
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O37\\stdout.log",
+      "sha256": "53c184401e9a54e7a2df27a47ed57030dc2f933791863ffe8589eb85ec2f8625",
+      "bytes": 2940
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O37\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "actual_gl": {
+    "compute": true,
+    "force_cpu": false,
+    "glsl": "4.60",
+    "major": 3,
+    "max_compute_invocations": 0,
+    "max_ssbo_bindings": 0,
+    "minor": 3,
+    "probed": true,
+    "query_error": 0,
+    "renderer": "AMD Radeon (TM) Graphics",
+    "ssbo": true,
+    "version": "3.3.0 Core Profile Context 26.12.1.261116"
+  },
+  "native_successful_cases_so_far": 5,
+  "original_positions_with_individual_pass_evidence": 572,
+  "remaining_original_positions": 245,
+  "B05_complete": false,
+  "full_S0_S6_scope_preserved": true,
+  "next_action": "Actual app requests GL3.3 in WindowManager.cpp;registered O37 needs queried4.3. Add explicit QA-only4.3 context request/routing for coordinator-O37 with strict actual limits,leave normal/Flat3.3 behavior unchanged,build canonical Release and retry with fresh artifacts. Never infer numeric4.3 from extension flags. Preserve actual runtime/shutdown failure and restoration evidence."
+}

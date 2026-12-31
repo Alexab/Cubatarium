@@ -1,0 +1,294 @@
+{
+  "status": "REGISTERED_BEFORE_C04_CURRENT_BASELINE_EXECUTION",
+  "path": "S4.02/A05/N14/M05/C04",
+  "baseline_head": "b5bed85f425e4ad86a0d429452b0082c6b27cb09",
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+    "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
+    "bytes": 5855
+  },
+  "C03_acceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C03_COMMITTED_ACCEPTANCE_2026_12_11.json",
+    "sha256": "9027df778bbe73db2d80f86ef43824f6b4314f4a62d94f53cbf8d0f8e4aa83e7",
+    "bytes": 3813
+  },
+  "prior_M04_acceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_COMMITTED_ACCEPTANCE_2026_12_11.json",
+    "sha256": "53c246088a09f9d77e0b7462072fcc42a9d9cda6c53ba305e310b07b455e1f2e",
+    "bytes": 3670
+  },
+  "prior_B05_acceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_WRITERS_ACCEPTANCE_2026_12_11.json",
+    "sha256": "221164bcfc397a48e4f457cd78c3e402792d0bd4dfa0ee6fc50c3e2955eb93c2",
+    "bytes": 6281
+  },
+  "scope": "First current C04 physical callback/queue batch,not full C04. Reuse latest exact frozen C03 world_owned_storage_test and canonical executable/provenance;no source changes/build required. Actual hidden GL context with queried caps,real in-memory worlds and normal mesh/debt consumers. No disk world/config mutation or native bot matrix acceptance.",
+  "existing_binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\tested-world_owned_storage_test.exe",
+    "sha256": "66905d7ba30ddfd82c0b7410d559d4ee03160b31c9e43aafac3d0b8d9eb635a0",
+    "bytes": 16570368
+  },
+  "existing_registration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\registration.json",
+    "sha256": "95c2b3d8c8d7c0957549fec04055287a5ae2819cb3678576622015f1a12dc3d5",
+    "bytes": 343920
+  },
+  "existing_canonical_provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\release-provenance.json",
+    "sha256": "d7cd13ba14dabcc26ee9e47e738db33408e127cc8f651e50b6ea085a74af9713",
+    "bytes": 343733
+  },
+  "rows": [
+    {
+      "id": "O39",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "38",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O39\\raw.json",
+        "sha256": "d07c7895946f416cc1bfd4815ccb7e41008fe5a9d34130b4eb1cb8cc8b4f1e2d",
+        "bytes": 3188
+      }
+    },
+    {
+      "id": "O40",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "39",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O40\\raw.json",
+        "sha256": "2f893607088810b3e7af1a98472cef1178fd035c34a5a2eeb89f97a26713f0be",
+        "bytes": 13888
+      }
+    },
+    {
+      "id": "O41",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "40",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O41\\raw.json",
+        "sha256": "13de2519cfce77fc17903f61e2f11bc4d23118dc46a2bb744ed4f35b8f49a0be",
+        "bytes": 13892
+      }
+    },
+    {
+      "id": "O42",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "41",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O42\\raw.json",
+        "sha256": "59cb475f1687627279f812dd1490051d72a8e3ad2b09fca4c16ed743fbf46301",
+        "bytes": 13889
+      }
+    },
+    {
+      "id": "O43",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "42",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O43\\raw.json",
+        "sha256": "de237628a49e567528e96568930638199387351806d17b3726414b30e13cda75",
+        "bytes": 13928
+      }
+    },
+    {
+      "id": "O44",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "43",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O44\\raw.json",
+        "sha256": "a918f3f3ae5b68694f5cbd5408260bba726879983e62d53c1dec9bb831671a57",
+        "bytes": 13927
+      }
+    },
+    {
+      "id": "O45",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "44",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O45\\raw.json",
+        "sha256": "f0e059f7a97241d138160df0b433c4db435fba5252b62adc49d3fb434092f650",
+        "bytes": 13921
+      }
+    },
+    {
+      "id": "O46",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "45",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O46\\raw.json",
+        "sha256": "01337dbfe6b1677f6532d25b3bd77493bfcc7e7ba21132c0d36a61e4e7a297a6",
+        "bytes": 13146
+      }
+    },
+    {
+      "id": "O47",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "46",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O47\\raw.json",
+        "sha256": "dc98316250ac37bc5b2e0bcdfa7b913ebfcd466c2e2b3cd4e44ca8802ebb82c9",
+        "bytes": 13184
+      }
+    },
+    {
+      "id": "O48",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "47",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O48\\raw.json",
+        "sha256": "9a46bd832d7ab304c6572a1fbc7ff700f3a01aa7e0eab7e8634d959772e796dd",
+        "bytes": 14261
+      }
+    },
+    {
+      "id": "O49",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O49\\raw.json",
+        "sha256": "584617ac01958d0bc5b2d961aa6677e45f38e114c224364ddedb71e9cef1b6c7",
+        "bytes": 14268
+      }
+    },
+    {
+      "id": "O50",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "49",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O50\\raw.json",
+        "sha256": "60ea2bfbd0157894616b7bddd62e29c9167f160bb39c4fd6d615f064ecb6b485",
+        "bytes": 13933
+      }
+    },
+    {
+      "id": "O51",
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "50",
+        "-1"
+      ],
+      "prior_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\O51\\raw.json",
+        "sha256": "39cc24bdc75814ec78d867ef59b4db0bfe0a2817fedfec3288cad90f073c6eb8",
+        "bytes": 13929
+      }
+    },
+    {
+      "id": "dependency-current-positive",
+      "selector": "--mesh-dependency-retirement",
+      "arguments": [
+        "current",
+        "-1"
+      ]
+    },
+    {
+      "id": "dependency-current-refusal0",
+      "selector": "--mesh-dependency-retirement",
+      "arguments": [
+        "current",
+        "0"
+      ]
+    },
+    {
+      "id": "dependency-stale-positive",
+      "selector": "--mesh-dependency-retirement",
+      "arguments": [
+        "stale",
+        "-1"
+      ]
+    },
+    {
+      "id": "dependency-stale-refusal0",
+      "selector": "--mesh-dependency-retirement",
+      "arguments": [
+        "stale",
+        "0"
+      ]
+    },
+    {
+      "id": "dependency-batch-positive",
+      "selector": "--mesh-dependency-retirement",
+      "arguments": [
+        "batch",
+        "-1"
+      ]
+    },
+    {
+      "id": "dependency-batch-refusal0",
+      "selector": "--mesh-dependency-retirement",
+      "arguments": [
+        "batch",
+        "0"
+      ]
+    },
+    {
+      "id": "face-debt-consumer-refusal0",
+      "selector": "--column-coordinator-repair-consumer-refusal-control",
+      "arguments": [],
+      "gl_operands_expected": false,
+      "scope": "Queue/refusal/normal-consumer proof only. Existing route does not emit GL operands;backend qualification remains INCOMPLETE for this row,never inferred from other processes."
+    }
+  ],
+  "gates": [
+    "All20 exact subprocesses exit0 without timeout and raw PASS;19 emitting routes require actual GL probe/renderer/version. The consumer-refusal-only route has explicit GL operands INCOMPLETE and cannot qualify a backend.",
+    "Original ten-second coverage/consumer bounds,physical data/predecessor/accepted-record preservation,current physical successor or exact original rejection semantics",
+    "All13 current coverage ordinary allocation arrays compared to accepted positive arrays;classify differences without rewriting historical receipts or claiming refusal reuse yet",
+    "Dependency batch keeps original4-row retirement budget/backlog17 then bounded retry;stale path reaches actual current successor;all first-refusal controls reach real refusal and recover",
+    "Independent verifier and negative controls;receipt/index/ledger/plan/commit witness. Approach repair execution and full original refusal dependency map remain OPEN"
+  ],
+  "remaining_C04": [
+    "Actual approach-overlay TickMeshEmerge ingress and coalescing ordinary pressure/refusal/retry",
+    "Exact REUSE/REVALIDATE_AFFECTED map for all mandatory M04 cutoff/consumer dependencies and changed coalescing request positions",
+    "Remaining actual queue/partial admission/control/source/current-successor joins",
+    "Full C04 independent aggregate and committed acceptance"
+  ],
+  "timeouts_seconds": {
+    "each_process": 1200,
+    "coverage_physical": 10,
+    "reader": 1200
+  },
+  "environment": {
+    "CUBATARIUM_FORCE_CPU": "1"
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-current-baseline-r1",
+  "new_builds": 0,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

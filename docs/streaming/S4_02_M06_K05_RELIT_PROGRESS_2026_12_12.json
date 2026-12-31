@@ -1,0 +1,322 @@
+{
+  "status": "PASS_K05_2_PLAN_AND_RELIT_BATCH",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_RELIT_2026_12_12.json",
+    "sha256": "e4ee3e66bc677560d8c0a4ad81825c623ac09830f88a158f6010c347f75ce6d0",
+    "bytes": 9136
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-relit-r1\\verification-r2.json",
+    "sha256": "733a7f10d5be32938d62541138a5d4f25c8248d48fe5c1c311587a4de5112b0b",
+    "bytes": 97392
+  },
+  "source_sha256": "e8284ee1562e0e9623f855fb3925a44aae8576ecf324a673b268405e8423554b",
+  "first_attempts": "First GL run without original CPU override passed five Full and failed five Flat setup checks because GPU meshing forces Full. Reran original CPU G04 configuration on real GL. Reader r1 failed serializing report path, r2 uses drain data.",
+  "first_reader": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-relit-r1\\reader-r1.py",
+    "sha256": "e77d12d5916fa1981dfafb1d6bd3d2944279e71d836c5c5f7bcc38b5c507f5d5",
+    "bytes": 17984
+  },
+  "partial": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-relit-r1\\verification.json",
+    "sha256": "42605270405da3a3cb7f066d637a6c64ed55c45e64702ed509e14ca922f46d07",
+    "bytes": 85855
+  },
+  "actual": {
+    "allocations": 0,
+    "bytes": 2432,
+    "calls": 63,
+    "dirty": 8,
+    "keys": 7,
+    "passed": true,
+    "plan_calls": 6,
+    "snapshots": 4
+  },
+  "planner_gl": [
+    {
+      "profile": "full",
+      "case": "current",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "full",
+      "case": "stale",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "full",
+      "case": "owned",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "full",
+      "case": "pending",
+      "domain": {
+        "bytes": 1216,
+        "calls": 19,
+        "keys": 2,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "full",
+      "case": "partial",
+      "domain": {
+        "bytes": 608,
+        "calls": 3,
+        "keys": 1,
+        "live_bytes": 304,
+        "snapshots": 0
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "current",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "stale",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "owned",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "pending",
+      "domain": {
+        "bytes": 912,
+        "calls": 19,
+        "keys": 2,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "partial",
+      "domain": {
+        "bytes": 608,
+        "calls": 3,
+        "keys": 1,
+        "live_bytes": 304,
+        "snapshots": 0
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    }
+  ],
+  "heights": [
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": -33,
+      "min_y": -48,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 3
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": -1,
+      "min_y": -16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 3
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": 15,
+      "min_y": -16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 6
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": 47,
+      "min_y": 16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 6
+    }
+  ],
+  "drain": {
+    "allocations": 0,
+    "corner": 4,
+    "passed": true,
+    "rows": [
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -2147483648
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -1
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": 0
+      },
+      {
+        "calls": 542,
+        "probes": 4,
+        "requested": 1
+      },
+      {
+        "calls": 552,
+        "probes": 8,
+        "requested": 2
+      },
+      {
+        "calls": 562,
+        "probes": 12,
+        "requested": 3
+      },
+      {
+        "calls": 572,
+        "probes": 16,
+        "requested": 4
+      },
+      {
+        "calls": 596,
+        "probes": 16,
+        "requested": 2147483647
+      }
+    ],
+    "sync_nodes": 3
+  },
+  "pressure": {
+    "all4_transferred": true,
+    "default_capacity": 1024,
+    "first_generation": 1026,
+    "partial_only_transferred_kinds_cleared": true,
+    "predecessor_nodes": 1026,
+    "remaining_generation": 1028,
+    "replay_upper": 256
+  },
+  "layout": {
+    "active_and_stale_query_requests": 0,
+    "empty_and_stale_query_requests": 0,
+    "fixed_store_source_bytes": 344,
+    "new_heap_owners": 0,
+    "new_per_record_fields": 0,
+    "prior_world_bytes": 19728,
+    "prior_world_coallocated_bytes": 19744,
+    "queries_per_state": 8,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "world_bytes": 20072,
+    "world_coallocated_bytes": 20088
+  },
+  "cutoffs": 121,
+  "validation": "Ten CPU meshing real GL relit planner runs covering Full and Flat, four height-range admissions, 23 world routes including all 19 flow cases and 8 world scenarios, 40 flow and 81 world isolated refusal indices, four lifecycle modes, scheduler and async lifecycle CTest and canonical desktop. Predecessor slots, capacity pressure, actual partial intent handoff and stage truth checked.",
+  "bounds": "Plan applies to one XZ. Each matching snapshot can contribute to both dirty lists. One primary terminal per band, at most one first mesh per primary or seam, orphan primary can transition twice. Repeated inputs are charged conservatively. Unsupported primary or slice invalidates entire notification before mutation.",
+  "limits": "Refresh before every invocation. Counts of notifications across phases, further persistence callbacks, coordinator and retained unions remain open. No flight run here. Final K05 dependency and native review pending.",
+  "K05_2_complete": false,
+  "K05_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Plan and relit per-operation bounds checked including nested first mesh and emerge. Next bind coordinator soft-held, commit, face debt, publication and neighbor inputs, then join actual invocation counts and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open."
+}

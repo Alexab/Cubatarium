@@ -1,0 +1,529 @@
+{
+  "schema": "s4.02.a02.gpu-publication-input-source.v1",
+  "status": "PASS_SCOPED_GPU_PUBLICATION_FULL36_WITH_CANONICAL_AND_COMPATIBILITY",
+  "date": "2026-12-04",
+  "source_commit": "2d207375a3a11374561a542a64ff4524d9a75f76",
+  "source_sha256": "c52f897e89c5b45c42e600924443f4b7048803abf8c5709ebf16fa34a509f933",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 12589,
+    "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
+  },
+  "acceptance_precondition": "This receipt qualifies only when required postcommit full36 witness exists and confirms committed receipt/plan/index/ledger,current source/canonical identity and every original case PASS. Before witness,the independent result is35ready/G36pending;receipt alone cannot establish acceptance.",
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/checkpoint-r1/full36-acceptance.json",
+    "schema": "gpu-publication-full36-acceptance.v1",
+    "status": "PASS_FULL36_COMMITTED_GPU_PUBLICATION_WITH_CANONICAL_AND_COMPATIBILITY"
+  },
+  "accepted_increment": "All original G01-G36 per-typed-input GpuPublication family. Actual own metadata producers and current base/immutable definition dependencies;weak version/control/alias/unfed/expiry/default factory guards;ordinary/decoder/lateGL/UI rollback,retry,retirement and original full pixels;fresh CPU29/full originalGL,canonical Release/provenance and2original consumers. Full live owner population/default admission remains A03/A04/E12.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_8_OF_9_WITH_REQUIRED_COMMITTED_WITNESS",
+  "family_mask": 255,
+  "GpuPublication_family_qualified": true,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 3,
+  "phase_steps_total": 3,
+  "full36case_invocation_executed": true,
+  "cases_total": 36,
+  "cases_complete": 36,
+  "cases": [
+    {
+      "id": "G01",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G02",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G03",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G04",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G05",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G06",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G07",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G08",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G09",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G10",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G11",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G12",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G13",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G14",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G15",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G16",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G17",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G18",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G19",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G20",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G21",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G22",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G23",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G24",
+      "status": "PASS",
+      "phase": "GP1",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gp1-full-r1/raw.json",
+        "size_bytes": 5596,
+        "sha256": "502563a9803ec4ceabd36934e175730cd165711cf1513e3af1615be4dfb55be6"
+      }
+    },
+    {
+      "id": "G25",
+      "status": "PASS",
+      "phase": "GP2",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/typed-r1/raw.json",
+        "size_bytes": 2730,
+        "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7"
+      }
+    },
+    {
+      "id": "G26",
+      "status": "PASS",
+      "phase": "GP2",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/typed-r1/raw.json",
+        "size_bytes": 2730,
+        "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7"
+      }
+    },
+    {
+      "id": "G27",
+      "status": "PASS",
+      "phase": "GP2",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/typed-r1/raw.json",
+        "size_bytes": 2730,
+        "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7"
+      }
+    },
+    {
+      "id": "G28",
+      "status": "PASS",
+      "phase": "GP2",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/typed-r1/raw.json",
+        "size_bytes": 2730,
+        "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7"
+      }
+    },
+    {
+      "id": "G29",
+      "status": "PASS",
+      "phase": "GP2",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/typed-r1/raw.json",
+        "size_bytes": 2730,
+        "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7"
+      }
+    },
+    {
+      "id": "G30",
+      "status": "PASS",
+      "phase": "GP2",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/eight-r1/raw.json",
+        "size_bytes": 409,
+        "sha256": "6e314d693c12a612c2a5dadfe219d4a31786c6b4a3d88c2c238029e738c75788"
+      }
+    },
+    {
+      "id": "G31",
+      "status": "PASS",
+      "phase": "GP2",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/typed-r1/raw.json",
+        "size_bytes": 2730,
+        "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7"
+      }
+    },
+    {
+      "id": "G32",
+      "status": "PASS",
+      "phase": "GP3",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/cpu-outcome.json",
+        "size_bytes": 328915,
+        "sha256": "ff0c0dbb39351de65a559840a94da2933d1003a57872df135de1e1ae6b53e7be"
+      }
+    },
+    {
+      "id": "G33",
+      "status": "PASS",
+      "phase": "GP3",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gl-outcome.json",
+        "size_bytes": 329397,
+        "sha256": "9be5e7e004f81c6094c11d97b03bab6b63faa80188441a230c0b3f4de2b4937d"
+      }
+    },
+    {
+      "id": "G34",
+      "status": "PASS",
+      "phase": "GP3",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/canonical-release/outcome.json",
+        "size_bytes": 657992,
+        "sha256": "b3e70af7500263943b742beed25f36e027635561b0c0d884ec7ecb7d76c9484c"
+      }
+    },
+    {
+      "id": "G35",
+      "status": "PASS",
+      "phase": "GP3",
+      "evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/consumers-outcome.json",
+        "size_bytes": 329664,
+        "sha256": "b440447f40e24463ab1d3fedd191a7a9e5930ed66246ac3f59100160bb008707"
+      }
+    },
+    {
+      "id": "G36",
+      "status": "PASS",
+      "phase": "GP3",
+      "evidence": {
+        "required_path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/checkpoint-r1/full36-acceptance.json",
+        "schema": "gpu-publication-full36-acceptance.v1",
+        "required_status": "PASS_FULL36_COMMITTED_GPU_PUBLICATION_WITH_CANONICAL_AND_COMPATIBILITY"
+      }
+    }
+  ],
+  "remaining_original_cases": [],
+  "prior_GP1_GP2_receipts": {
+    "S4_02_A02_GPU_PUBLICATION_GP1_SOURCE_2026_12_04.json": {
+      "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_SOURCE_2026_12_04.json",
+      "size_bytes": 16204,
+      "sha256": "f1fb8aa4f4444498e3db0b58d49e53204d6c7f1ea950e5d4f9784dc05531b800"
+    },
+    "S4_02_A02_GPU_PUBLICATION_GP2_SOURCE_2026_12_04.json": {
+      "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP2_SOURCE_2026_12_04.json",
+      "size_bytes": 10123,
+      "sha256": "543b94e12f2e11ae98de9446ba5e00bc9c09603085f2517e4bab6f11769debe9"
+    }
+  },
+  "acceptance": {
+    "fresh_G01_G24": "PASS all24 actual producer/metadata/copy/move/install/remove/clear/refusal/rollback/retry/retirement/full pixel gates",
+    "fresh_G25_G31": "PASS all7 weak typed transitive source/control/version/definition lineage/no-source/lifetime/missingRuntimeText/0request gates",
+    "actual_eight_missing_one_guard": "Actual8 mask255/511 still unsupported0 without RuntimeText despite supplied maxima;shared CPU/GPU base overlap rejected.",
+    "genuine_controls_reused": {
+      "GP1": {
+        "verification": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-focused-execution-r2/independent-verification.json",
+          "size_bytes": 20622,
+          "sha256": "0b5a2f6328c7116e94d4bf412c710f43bf7d0284294319666d61cfb076df1915"
+        },
+        "source_site": "src/Render/Textures/TextureCube.cpp",
+        "unchanged": true
+      },
+      "GP2": {
+        "verification": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1/independent-verification.json",
+          "size_bytes": 11758,
+          "sha256": "eae1614f6611959b75a522d930613bd41e8e8f781024e79d1c0739468798f69d"
+        },
+        "source_site": "src/WorldGen/Core/CatalogInputFamilySource.h",
+        "unchanged": true
+      }
+    },
+    "original_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "original_GL_prefixes": 627,
+    "canonical": "PASS_CURRENT_SOURCE_EXE_AND_EXACT_RELEASE_COMMAND",
+    "original_consumers": "PASS_async_io_storage_and_catalog_owner_composition",
+    "original_CPU_GL_oracles_and_observation_hooks": "UNCHANGED",
+    "source_owner_scope": "Pinned default MSVC per-selected-input source;root factory separate;current base and definition-wrapper factories once;immutable catalog factory already in declaration;no graph census/peak in production reader. Arbitrary external control/deleter/allocator backing,complete18owner/domain/default admission/backend leases/GPU driver accounting remain A03/A04/E12/S6. No GL allocation byte claim.",
+    "metadata": "Own source private actual producers;weak typed profile136/frame1240;metadata capture/current/add/alias/binder0requests;checked overflow refuses.",
+    "criteria": "Original36 scope,byte/pixel/refusal/retirement/parity/timeout thresholds retained."
+  },
+  "artifacts": {
+    "preregistration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/preregistration.json",
+      "size_bytes": 2254,
+      "sha256": "9f6d27ca2004fd4aa1bb763be4166839a5a18cfdefdad86a06f162c76655ba05"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/source-freeze.json",
+      "size_bytes": 329456,
+      "sha256": "e26d4c533f17ccdff57cc8a7d00063f5dc0b0a12f61dcbe010473b3cb299c2c4"
+    },
+    "run_full.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/run_full.py",
+      "size_bytes": 1593,
+      "sha256": "6eda776b7778f385b00c1ac33eb9cd63e153883eec032ee5729545e382f5e5e2"
+    },
+    "cpu-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/cpu-outcome.json",
+      "size_bytes": 328915,
+      "sha256": "ff0c0dbb39351de65a559840a94da2933d1003a57872df135de1e1ae6b53e7be"
+    },
+    "gl-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/gl-outcome.json",
+      "size_bytes": 329397,
+      "sha256": "9be5e7e004f81c6094c11d97b03bab6b63faa80188441a230c0b3f4de2b4937d"
+    },
+    "canonical-release/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/canonical-release/outcome.json",
+      "size_bytes": 657992,
+      "sha256": "b3e70af7500263943b742beed25f36e027635561b0c0d884ec7ecb7d76c9484c"
+    },
+    "consumers-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/consumers-outcome.json",
+      "size_bytes": 329664,
+      "sha256": "b440447f40e24463ab1d3fedd191a7a9e5930ed66246ac3f59100160bb008707"
+    },
+    "independent_reader.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/independent_reader.py",
+      "size_bytes": 7775,
+      "sha256": "1304b425d56887b230f52fa0c120b3b30e840ade97188c0a3d8730b0029f7964"
+    },
+    "independent-verification.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/independent-verification.json",
+      "size_bytes": 30137,
+      "sha256": "94fc791148ef9cd1a3a875b79d5b6c46028f10b37c4ed4c2697749882013ac6c"
+    }
+  },
+  "protected_ref_count": 63,
+  "canonical": {
+    "record": {
+      "path": "build/desktop-msvc/release-provenance.json",
+      "size_bytes": 331514,
+      "sha256": "3f360a7412c62ec5ede2c205371b56cf2048d729e5be683468519306a8ec346a"
+    },
+    "exe": {
+      "path": "bin/Cubatarium.exe",
+      "size_bytes": 21209600,
+      "sha256": "4a7f5d4bc6b03c475f688155111352183aaa996914c94afb4c68147abf79d64e"
+    }
+  },
+  "metrics": {
+    "scope": "Measured final GP3 family acceptance only;GP1/GP2 accepted separately",
+    "coding_active_seconds": null,
+    "full_original_cases": 36,
+    "runtime_source_cases": 35,
+    "commit_witness_case": 1,
+    "original_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "original_GL_prefixes": 627,
+    "consumer_cases": 2,
+    "failed_engine_hypotheses": 0,
+    "build_seconds": 146.79536379990168,
+    "verification_seconds": 9.105395199730992,
+    "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
+  },
+  "scope_preserved": "A02 remains open for RuntimeText. Full A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and all other A/V/S0-S6 requirements and stage exits unchanged. No native game/performance run or audit restart.",
+  "next_action": "A02 RuntimeText:register finite actual producer/current owner/source contract,implement and qualify final ninth family. Then continue remaining cards in authoritative plan. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion remain OPEN before forecast.",
+  "agent_policy": "Sequential root work;no agents launched"
+}

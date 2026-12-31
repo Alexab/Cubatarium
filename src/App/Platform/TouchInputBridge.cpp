@@ -99,6 +99,36 @@ void UTouchInputBridge::Reset()
   PendingPlaceTap = false;
   CameraBaselinePending = false;
   BlockInputCancelPending = false;
+  BreakPointer = -1;
+}
+
+void UTouchInputBridge::CancelGestures()
+{
+  Reset();
+  BlockInputCancelPending = true;
+}
+
+void UTouchInputBridge::CancelBreakPointer()
+{
+  if (BreakPointer >= 0)
+    Pointers[BreakPointer].TapCandidate = false;
+  BreakPointer = -1;
+  const int left = static_cast<int>(MouseButton::Left);
+  MouseButtons[left] = PrevMouseButtons[left] = false;
+  MouseJustPressed[left] = MouseJustReleased[left] = false;
+  BlockInputCancelPending = true;
+}
+
+float UTouchInputBridge::BreakHoldProgress(
+    std::chrono::steady_clock::time_point now) const
+{
+  if (BreakPointer < 0 || IsMovementBlockingBreak())
+    return 0.f;
+  const float seconds =
+      std::chrono::duration<float>(now - Pointers[BreakPointer].DownTime).count();
+  return BreakHoldMinSeconds > 0.f
+             ? std::clamp(seconds / BreakHoldMinSeconds, 0.f, 1.f)
+             : 1.f;
 }
 
 bool UTouchInputBridge::ConsumeBlockInputCancel()
@@ -131,7 +161,7 @@ void UTouchInputBridge::SetJoystickActive(bool Active)
 {
   if (Active && !JoystickActive)
   {
-    BlockInputCancelPending = true;
+    CancelBreakPointer();
   }
   JoystickActive = Active;
 }
@@ -186,6 +216,8 @@ bool UTouchInputBridge::ConsumePendingPlaceTap(glm::vec2 &outPos)
 
 void UTouchInputBridge::QueuePlaceTap(float x, float y)
 {
+  if (BreakPointer >= 0)
+    return;
   PendingPlaceTap = true;
   PendingPlacePos = {x, y};
 }
@@ -195,6 +227,8 @@ void UTouchInputBridge::OnTouchDown(int PointerId, float x, float y,
 {
   const int Id = NormalizePointerId(PointerId);
   PointerState &pointer = Pointers[Id];
+  if (Id == BreakPointer)
+    CancelBreakPointer();
   pointer = PointerState{};
   pointer.Active = true;
   pointer.GamePointer = gameInput;
@@ -216,6 +250,9 @@ void UTouchInputBridge::OnTouchDown(int PointerId, float x, float y,
     return;
   }
 
+  if (BreakPointer >= 0 || IsMovementBlockingBreak())
+    return;
+  BreakPointer = Id;
   pointer.TapCandidate = true;
   MouseButtons[static_cast<int>(MouseButton::Left)] = true;
   MouseJustPressed[static_cast<int>(MouseButton::Left)] = true;
@@ -235,19 +272,14 @@ void UTouchInputBridge::OnTouchMove(int PointerId, float x, float y,
   const glm::vec2 pos{x, y};
   const float dragDistance = glm::length(pos - pointer.StartPos);
 
-  if (!pointer.LookDrag)
+  if (BreakPointer == Id && dragDistance >= PlaceTapSlopPx())
+    CancelBreakPointer();
+
+  if (pointer.LookZoneTouch && !pointer.LookDrag &&
+      dragDistance > LookDragThresholdPx())
   {
-    const bool lookGesture =
-        pointer.LookZoneTouch ||
-        (pointer.TapCandidate && IsInLookZone(pointer.StartPos.x));
-    if (lookGesture && dragDistance > LookDragThresholdPx())
-    {
-      pointer.LookDrag = true;
-      pointer.TapCandidate = false;
-      MouseButtons[static_cast<int>(MouseButton::Left)] = false;
-      BlockInputCancelPending = true;
-      QueueCameraBaseline(x, y);
-    }
+    pointer.LookDrag = true;
+    QueueCameraBaseline(x, y);
   }
 
   if (allowLook && pointer.LookDrag)
@@ -267,32 +299,33 @@ void UTouchInputBridge::OnTouchUp(int PointerId, float x, float y,
   PointerState &pointer = Pointers[Id];
   MousePosition = {x, y};
 
-  if (!cancelled && pointer.Active && pointer.GamePointer &&
-      !pointer.LookDrag &&
-      !IsBlockedGameInput(pointer.StartPos.x, pointer.StartPos.y))
+  const bool owner = Id == BreakPointer;
+  const bool valid = !cancelled && pointer.Active && pointer.GamePointer &&
+                     !pointer.LookDrag && !IsBlockedGameInput(x, y) &&
+                     glm::length(glm::vec2(x, y) - pointer.StartPos) < PlaceTapSlopPx();
+  const float seconds = std::chrono::duration<float>(
+      std::chrono::steady_clock::now() - pointer.DownTime).count();
+  if (owner)
   {
-    const glm::vec2 pos{x, y};
-    const float dragDistance = glm::length(pos - pointer.StartPos);
-    const float holdSeconds =
-        std::chrono::duration<float>(std::chrono::steady_clock::now() -
-                                     pointer.DownTime)
-            .count();
-    const bool tapLike = pointer.TapCandidate || pointer.LookZoneTouch;
-
-    if (tapLike && dragDistance < PlaceTapSlopPx() &&
-        holdSeconds < BreakHoldMinSeconds)
+    if (!valid || seconds < BreakHoldMinSeconds)
     {
-      PendingPlaceTap = true;
-      PendingPlacePos = pos;
+      // A quick tap can arrive entirely between frames. Never replay its
+      // press/release as a second block action after OnQuickTap.
+      CancelBreakPointer();
+      if (valid && IsPlaceTap(seconds))
+        QueuePlaceTap(x, y);
     }
-    else if (pointer.TapCandidate)
+    else
     {
-      MouseJustReleased[static_cast<int>(MouseButton::Left)] = true;
+      BreakPointer = -1;
+      const int left = static_cast<int>(MouseButton::Left);
+      MouseButtons[left] = false;
+      MouseJustReleased[left] = true;
     }
   }
+  else if (BreakPointer < 0 && pointer.LookZoneTouch && valid && IsPlaceTap(seconds))
+    QueuePlaceTap(x, y);
 
-  MouseButtons[static_cast<int>(MouseButton::Left)] = false;
-  MouseButtons[static_cast<int>(MouseButton::Right)] = false;
   pointer = PointerState{};
 }
 

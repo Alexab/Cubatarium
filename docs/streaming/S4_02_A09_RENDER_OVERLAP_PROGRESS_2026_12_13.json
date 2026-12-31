@@ -1,0 +1,119 @@
+{
+  "status": "PASS_SELECTED_DRAW_COMPUTE_OVERLAP_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RENDER_OVERLAP_2026_12_13.json",
+    "sha256": "86a732d86d833c870725d5f8753baada9c6468e7960af56c6fac6afaf261d325",
+    "bytes": 2319
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ComputeGpuStorageFixture.h",
+      "sha256": "cb2564e87d508a8ecb8a75ef35f60f1449a5f13292702e267815029e7bb41675",
+      "bytes": 17253
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GeometryGpuStorageFixture.h",
+      "sha256": "32535b6ab803569f47d608b91ddbe7070291a206855f2153da11aa9661286d95",
+      "bytes": 14671
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\EffectsGpuStorageFixture.h",
+      "sha256": "fcb2a80d6cef9a5d874745f6f2ad89a05ab6e6a4defdc64e568eacc781156efa",
+      "bytes": 14064
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "fdf3c7139292095c5039a1da331861c664f05602178919ed3e57101846369aed",
+      "bytes": 7414
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-render-overlap-r1\\app-build.log",
+      "sha256": "8026d17fd0ebcf23afd018cba4b3c614a0d18fd867ff1cccfaf757da44c80fd3",
+      "bytes": 16348
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-render-overlap-r1\\trial1.json",
+      "sha256": "166a7703782c9a737cdf35afa89f18c82f6832f44e37c323c436bd080fb57bc0",
+      "bytes": 129026
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-render-overlap-r1\\trial2.json",
+      "sha256": "d5915ac0709a9c5b13833b4bae613b26a211545035798f539e32cd94000f9a3d",
+      "bytes": 129028
+    }
+  ],
+  "result": {
+    "geometry": 1832,
+    "effects": 13872,
+    "compute": 133888,
+    "transport": 384,
+    "window": {
+      "after_draw_release": 133888,
+      "at_dispatch": 149976,
+      "before_refusal": 149784,
+      "retained": 149592
+    }
+  },
+  "matching_runs": 2,
+  "native": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\native\\desktop-normal-shutdown.json",
+    "sha256": "392831f26a02ec7c5b189a1b9a25fb624c38fb4d7bf7eb6da1f9574448a24b89",
+    "bytes": 1604788
+  },
+  "native_result": {
+    "observed": {
+      "geometry_crosshair_vertices": {
+        "logical_bytes": 64,
+        "objects": 1
+      },
+      "geometry_cube_indices": {
+        "logical_bytes": 144,
+        "objects": 1
+      },
+      "geometry_cube_instances": {
+        "logical_bytes": 0,
+        "objects": 1
+      },
+      "geometry_cube_vertices": {
+        "logical_bytes": 480,
+        "objects": 1
+      },
+      "geometry_outline_indices": {
+        "logical_bytes": 96,
+        "objects": 1
+      },
+      "geometry_outline_vertices": {
+        "logical_bytes": 96,
+        "objects": 1
+      },
+      "geometry_preview_indices": {
+        "logical_bytes": 144,
+        "objects": 1
+      },
+      "geometry_preview_vertices": {
+        "logical_bytes": 480,
+        "objects": 1
+      },
+      "influence_lines": {
+        "logical_bytes": 1536,
+        "objects": 1
+      },
+      "sky_gradient": {
+        "logical_bytes": 80,
+        "objects": 1
+      }
+    },
+    "retired": 10,
+    "total": 3120,
+    "dynamic": {
+      "active": 0,
+      "retained_cpu_payload": 0,
+      "allocated_gl_bytes": 0
+    }
+  },
+  "scope": "Controlled single-context GL. Empty draw after real cube and face submissions, grown debris, three persistent compute owners, third upload refusal and dispatch. Pending third store contributes a GL name but zero bytes. Prior W261 shutdown verified separately. No global maximum, physical memory, GLES or performance claim.",
+  "next_action": "S4.02 A09 W70-W71 reconcile active encoder, queued captures, pack buffers, output receipts and transient requests through drain and refusal. Then consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W69 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Physics/FluidSpreadSystem.h"
@@ -10,14 +11,7 @@
 #include <unordered_map>
 #include <vector>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "liquid_flow_scenarios_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"liquid_flow_scenarios_test"};
 
 static std::shared_ptr<cutum::UBlockDefinitionStorage> MakeDefinitions()
 {

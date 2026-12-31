@@ -1,0 +1,20 @@
+{
+  "base": "1ada84504",
+  "input": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-light-r2\\join.json",
+    "sha256": "0a2d1dd9a80c278c25a7489ca4b52979a473fcb0948da9a1d4b132d11b57422a",
+    "bytes": 8575
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_LIGHT_R2_2026_12_13.json",
+    "sha256": "3c3fcbb92844e6e6d73fbb0b2d8045ca5dacd4521a227cd31f9d3d36ec14111d",
+    "bytes": 3763
+  },
+  "command": "python -B docs/streaming/readers/v01_inspection.py",
+  "timeout_seconds": 180,
+  "artifacts": "build\\desktop-msvc\\s6-light-r2\\inspection-join.json",
+  "gates": [
+    "48 unique indexed PNGs, validated receipt and bot requests, exact rendered QHD frame and independently prescribed yaw/pitch grid at both waypoints",
+    "Reject wrong frame, eye, yaw, pitch and dimensions. Require exact camera match for cross-route pixel pairs, report unmatched without promoting visual acceptance."
+  ]
+}

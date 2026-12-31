@@ -1,0 +1,210 @@
+{
+  "status": "PASS_A10_PREVIEW_LIMITS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PREVIEW_LIMITS_2026_12_15.json",
+    "sha256": "db96f061a43273c254e62eaba7bf52a9771d2130d9a29d23d34df2b708be58c1",
+    "bytes": 4183
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\PreviewRenderResources.h",
+      "sha256": "e8c67f6058d08af0bf676fd862b00503cbabe7bed9fac1de60e8016cd16f7fbc",
+      "bytes": 7378
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewStorageWindow.h",
+      "sha256": "e55fd73a346ee6fb8fcaea8947cb8fe9821ec452bdb13899b348a68def663eff",
+      "bytes": 4483
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureItemIconStorageFixture.h",
+      "sha256": "81fb43b8f968be18fd8ea1a8cf205da975ebd250d94c12771288d9beb0f0e9e5",
+      "bytes": 33247
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemLabSceneRenderer.cpp",
+      "sha256": "a975bb57f150744a86b297d11fdb70ebc668bb8b9382d7928db8c5a07cfe1f6a",
+      "bytes": 13971
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemPreviewRenderer.cpp",
+      "sha256": "86489c028abaed01d1888f04b49e59da7b06f13e2c1c3b54827fe69b2b53da97",
+      "bytes": 31675
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ContentPreviewRenderer.cpp",
+      "sha256": "4f7512c7b2d76f72cc9d0d3526c170c7cb7d955377bb4626f854b262ef9bee38",
+      "bytes": 15051
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\CreaturePreviewRenderer.cpp",
+      "sha256": "043afa2c7825161fdacd5ddab0f829de686280a9bdc49a74934c98ef723a3bb1",
+      "bytes": 41386
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\ObjectIconCache.cpp",
+      "sha256": "c36e1b87b42fcb3659e13261ae7d2a224d27b4ab42fe429c81e850e79cc85c23",
+      "bytes": 13966
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\0.log",
+      "sha256": "2535093cbc2dbe3d480cbd49b06b9b4358f80701804164889db2cbdd8f19ff1e",
+      "bytes": 18514
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\1.log",
+      "sha256": "512b7607ebebec2a282d2b9be328fd1e77da1434b4223727e4030d2d425d459b",
+      "bytes": 93855
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\2.log",
+      "sha256": "00deeacf55a7808b6262bb86a7f3dfd99a12eace7bb63f0fbd5fb32e7d7497f4",
+      "bytes": 93852
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\trial1.json",
+      "sha256": "c2d3ac43296e39b54fa3a485095741184e1c73843b3782cd74574050d0b3f5a1",
+      "bytes": 136127
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\trial2.json",
+      "sha256": "f6d5edd8cc1416a92e7b44776a558e6b58f37890a6be873a65b5d7a5ba0bdff1",
+      "bytes": 136125
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\desktop.log",
+      "sha256": "59dc9cb0a3d5310344641242b5dd91d6de651f8d6d4dfc3a50f2007440f3a408",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\release-provenance.json",
+      "sha256": "1345c5ee43ea97fbf7a885b6385f69cd44f9528899f97d2a46d3d1493a0162ae",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\native.log",
+      "sha256": "c200a81585a20b0a45ff42b598419904c99ff555af48bc29962b632439b5e969",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\outcome.json",
+      "sha256": "f8ffe684176aff3fb16cabb507b9788b4bc5c6611aace6b375285733250f2e08",
+      "bytes": 227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\native\\smoke-verdict.json",
+      "sha256": "968936c8a651f143a4ffafb335edfcfd118d2e0828f233c3d85ace0f4271f7c0",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "e75bb4d1667a56772058d4dce4f0dd869306e86216ce85637b552ddb4695c3f6",
+      "bytes": 1602454
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\lab.json",
+      "sha256": "c9806a24de3f367bb1a5679c2b8e89644562bf7d46126bfccb069c988171a92e",
+      "bytes": 19593
+    }
+  ],
+  "result": {
+    "actors": {
+      "buffer_bytes": 121200,
+      "buffers": 75,
+      "image_bytes": 0,
+      "images": 0,
+      "references": 75,
+      "retired": 0
+    },
+    "aliases": {
+      "buffer_bytes": 2281376,
+      "buffers": 117,
+      "image_bytes": 6401440,
+      "images": 144,
+      "references": 315,
+      "retired": 0
+    },
+    "application": {
+      "buffer_bytes": 184224,
+      "buffers": 115,
+      "image_bytes": 6401440,
+      "images": 144,
+      "references": 286,
+      "retired": 0
+    },
+    "cancelled": {
+      "buffer_bytes": 184224,
+      "buffers": 115,
+      "image_bytes": 6401440,
+      "images": 144,
+      "references": 315,
+      "retired": 2
+    },
+    "closed": {
+      "buffer_bytes": 145168,
+      "buffers": 94,
+      "image_bytes": 2469280,
+      "images": 140,
+      "references": 315,
+      "retired": 27
+    },
+    "gui": {
+      "buffer_bytes": 240,
+      "buffers": 3,
+      "image_bytes": 0,
+      "images": 0,
+      "references": 4,
+      "retired": 0
+    },
+    "lab": {
+      "buffer_bytes": 39056,
+      "buffers": 21,
+      "image_bytes": 3932160,
+      "images": 4,
+      "references": 25,
+      "retired": 0
+    },
+    "pack": {
+      "buffer_bytes": 2097152,
+      "buffers": 2,
+      "image_bytes": 0,
+      "images": 0,
+      "references": 2,
+      "retired": 0
+    },
+    "passed": true,
+    "queued": {
+      "buffer_bytes": 2281376,
+      "buffers": 117,
+      "image_bytes": 6401440,
+      "images": 144,
+      "references": 288,
+      "retired": 0
+    },
+    "single_context": true
+  },
+  "target": {
+    "extent_refusals": 5,
+    "logical_peak": 8286208,
+    "transferred_bytes": 1048576,
+    "unpack_bytes": 4
+  },
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS"
+  },
+  "aggregate": "UNTESTED",
+  "scope": "Desktop World_261 Item Lab. One verified current context across samples. Each fixed renderer target retains one RGBA/D24 pair up to 512 square, object icons 64, one additional candidate during swap. Studio first-person 1280x720 plus 512 square result. Transferred colors tracked separately. Count once per context, namespace and name. Logical attachment bytes only. No driver, global process or GLES verdict.",
+  "next_action": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "A10_complete": false
+}

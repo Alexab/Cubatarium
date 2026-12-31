@@ -1,0 +1,17 @@
+{
+  "status": "REGISTERED_BEFORE_CALLBACK_UNFINISHED_CONTINUATION",
+  "baseline_head": "a712c7ea550901d6579fe4a0b929dcc0d1609433",
+  "cases": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    20,
+    21,
+    28,
+    29
+  ],
+  "method": "After actual debt consumer snapshot,CountUnfinishedVisualNear at explicit fixture target radius0 then AdmitUnfinishedVisualDemand budget1. Observe target Dirty/inflight/capture/held and census/admit counts. No focus/player relocation,new peer,data,revision,generation or readiness writes. Observation only;no physical publication qualification.",
+  "B05_complete": false
+}

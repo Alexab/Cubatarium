@@ -1,0 +1,143 @@
+{
+  "status": "PASS_ORIGINAL_K02_FIVE_COARSE_PRODUCER_BOUNDS",
+  "path": "S4.02/A05/N14/M06/K02",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-acceptance-r1\\verification.json",
+    "bytes": 43822,
+    "sha256": "5a8e28fe5e41d1022a66ef260579813367b0b4659b76ad3a6f8133728879db4d"
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_ACCEPTANCE_CONTRACT_2026_12_12.json",
+    "bytes": 1807,
+    "sha256": "886b2e34d7dc2b74f6a3a8c8dbfb9c615ede86ec3e123a2d3fc0ff8fe57e2f73"
+  },
+  "original_gate": {
+    "id": "K02",
+    "gate": "Actual coarse-owner cardinality source:checked signed interest square/intersection;resident terrain N09/N12/N13 predecessors and admitted ingress;generation N10 caps/output;real async relight admission/window;IO N11 obligations. All inputs tied to same world/frame/source revision and actual guards;missing/stale/expired/overflow reject qualification and retain work. No saturation to a supported SIZE_MAX."
+  },
+  "source_sha256": "6357d3658f1edf1a1df93a95729601f010e1254437e7bbb3402e528fd086a260",
+  "components": {
+    "Interest": "Exact signed/clipped actual focus/radius domain;187615 comparisons,655 domains and overflow controls.",
+    "Terrain": "C08 all8 gates:actual predecessor/admitted R+H+E+G+Qs+Qc before cold writes and retained physical outputs.",
+    "Generation": "Actual configured scheduler state_capacity,not fixed2048 or active-request count;IsPending subset,cap decrease preserves work.",
+    "Relight": "Checked max(shared work cap,retained predecessor credits)+positive completed envelope128+one returned result;generic lossless mode unknown.",
+    "IO": "Checked actual read plan_limit+save batch_limit+save marker_limit;544 in tested profile;actual3 indexed guard owners."
+  },
+  "join": "Current actual guard invocation binds all5 to same world/service/manager/clock/frame/input and streaming revisions,column/focus/radius;checked sum,missing/stale/foreign/expired/overflow reject;all actual guard bits and real sweep witnessed.",
+  "exact_dependency_projections": [
+    {
+      "component": "Interest",
+      "file": "src/World/Streaming/ColumnInterestDomain.h",
+      "signatures": [
+        "entire file"
+      ]
+    },
+    {
+      "component": "Interest",
+      "file": "src/World/Streaming/ColumnRetentionOwnerSource.h",
+      "signatures": [
+        "entire file"
+      ]
+    },
+    {
+      "component": "GenerationIO",
+      "file": "src/World/Chunks/ChunkLoadScheduler.h",
+      "signatures": [
+        "bool CountsComplete() const",
+        "std::optional<size_t> PendingColumnsUpper() const noexcept"
+      ]
+    },
+    {
+      "component": "GenerationIO",
+      "file": "src/World/Chunks/ChunkLoadScheduler.cpp",
+      "signatures": [
+        "bool UChunkLoadScheduler::IsPending("
+      ]
+    },
+    {
+      "component": "GenerationIO",
+      "file": "src/World/Persistence/TerrainIoInstallSource.h",
+      "signatures": [
+        "entire file"
+      ]
+    },
+    {
+      "component": "GenerationIO",
+      "file": "src/World/Persistence/WorldPersistence.cpp",
+      "signatures": [
+        "bool UWorldPersistence::HasTerrainColumnIoOwner(",
+        "TerrainIoInstallSource UWorldPersistence::ReadTerrainIoInstallSource(",
+        "bool UWorldPersistence::IsTerrainIoInstallSourceCurrent("
+      ]
+    },
+    {
+      "component": "Relight",
+      "file": "src/World/Streaming/ColumnRelightProducerSource.h",
+      "signatures": [
+        "entire file"
+      ]
+    },
+    {
+      "component": "Relight",
+      "file": "src/World/Streaming/WorldStreaming.cpp",
+      "signatures": [
+        "ColumnRelightProducerSource UWorldStreaming::ReadColumnRelightProducerSource(",
+        "bool UWorldStreaming::IsColumnRelightProducerSourceCurrent("
+      ]
+    },
+    {
+      "component": "Relight",
+      "file": "src/World/Core/World.cpp",
+      "signatures": [
+        "bool UWorld::IsAsyncRelightColumnInFlight(",
+        "void UWorld::ReleaseInactiveAsyncRelightColumn("
+      ]
+    }
+  ],
+  "selected_receipt_commits": {
+    "Interest": "89d65d5aa3e041f1a2a7daf77ed59add452c765e",
+    "GenerationIO": "eaf49fac4bc44b41b7bbc875c078977ec83feff7",
+    "Relight": "f1a59c44e4c8f8d22003df24b217305cd64d35de",
+    "Terrain": "ce1bbebbbdd3f4f7966e62397b295d3cce63df56",
+    "Join": "0b48454d719895f67d868acfa6fe18d51ab6c78a"
+  },
+  "release_routes": [
+    "five",
+    "interest",
+    "indexed",
+    "relight",
+    "retention",
+    "union",
+    "protocol",
+    "candidate",
+    "config",
+    "runtime-text",
+    "typed-text",
+    "text",
+    "grid",
+    "lifecycle",
+    "direct",
+    "input-source",
+    "publication",
+    "input",
+    "generation",
+    "coop-direct",
+    "coop-worker",
+    "worker",
+    "handoff",
+    "core"
+  ],
+  "independent_refs": 153,
+  "numeric_components_complete": 5,
+  "numeric_components_total": 5,
+  "K02_complete": true,
+  "M06_cases_complete": 2,
+  "M06_cases_total": 8,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "whole_N_qualified": false,
+  "full_S0_S6_complete": false,
+  "scope_limit": "Only coarse protected column keys. Metadata/marker6+4,retry/sample payloads,birth/flow,boundary and phase/global unions remain K03-K07/N15/N16. This does not close A07 or default-owner/global admission proof.",
+  "reuse": "Source frozen at accepted T07 Release;component runtime outputs rechecked using original component reader functions. Nine exact source projections link current producer guards and ceilings to accepted commits. No production change or new build/native run for documentation acceptance."
+}

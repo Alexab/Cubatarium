@@ -11,6 +11,9 @@
 *.iobj*
 *.opendb
 *.zip
+# Pinned gate worlds are tracked through LFS (see .gitattributes).
+!/tests/fixtures/worlds/*.zip
+!/packaging/audio/sounds.zip
 *.pdb
 *.ilk
 *_u.spv
@@ -35,6 +38,11 @@
 /bin/fonts/
 /bin/cache/
 /bin/objects/
+
+# Runtime audio and the music production workspace stay local.
+# Release recordings are pinned under packaging/audio/.
+/bin/audio/
+/music-dev/
 /bin/bin/worlds/
 /bin/config.json
 /bin/icon.png
@@ -72,8 +80,7 @@
 # Nested mistaken runtime copy (bin synced under bin/)
 /bin/bin/
 
-# Autofly / analyze local dumps. Already-tracked goldens stay tracked;
-# promote a new checkpoint with: git add -f bin/iter_reports/<path>
+# Flight diagnostics are local artifacts. Historical baselines are in fb6bffde5.
 /bin/iter_reports/
 
 # Desktop CMake build trees
@@ -117,6 +124,7 @@ platforms/android/gradle/gradle-daemon-jvm.properties
 resource_packs/minecraft_legacy_16/
 resource_packs/_build_staging_*/
 .placeholder_cache/
+.resource_census_cache_test/
 
 # Upstream CC0 pack extracts (manual download; do not commit zips/extracts)
 third_party/asset_cache/
@@ -169,8 +177,9 @@ tools/debug_uv_overlays/
 /bin/_v*_commit*.bat
 /bin/tmp_commit_*.bat
 
-# Local editor plans and dated investigation notes, not project source docs.
-/.cursor/plans/
+# Local editor settings, plans and dated investigation notes.
+/.cursor/
+.idea/
 /.zcode/
 /docs/streaming/A40_*.md
 
@@ -190,3 +199,68 @@ tools/debug_uv_overlays/
 /models/blocks/
 /textures/
 *.log
+
+# Historical binaries can be recovered with the instructions in BUILD_INSTRUCTIONS.md.
+# Store new evidence outside the checkout or through Git LFS.
+/docs/research/**/*.png
+/docs/research/**/*.gif
+/docs/research/**/*.bin
+/docs/research/**/*.gz
+/docs/research/**/*.zip
+
+# Archived creature research runs and intermediate exports.
+/docs/research/creature-aquatic-aerial-pilots-v2/
+/docs/research/creature-aquatic-fish-v2/
+/docs/research/creature-arboreal-v2/
+/docs/research/creature-bone-aquatic-v2/
+/docs/research/creature-bone-coats-v2/
+/docs/research/creature-bone-humanoids-v2/
+/docs/research/creature-bone-small-v2/
+/docs/research/creature-bone-spider-v2/
+/docs/research/creature-bone-tortoise-v2/
+/docs/research/creature-crystal-lava-v2/
+/docs/research/creature-crystal-v2/
+/docs/research/creature-elemental-bipeds-v2/
+/docs/research/creature-fidelity-pilots-v2/
+/docs/research/creature-forward-birds-v2/
+/docs/research/creature-gltf-birds-v2/
+/docs/research/creature-gltf-medium-v2/
+/docs/research/creature-gltf-side-uv-v2/
+/docs/research/creature-gltf-small-v2/
+/docs/research/creature-guardians-v2/
+/docs/research/creature-hermitcrab-stress-v2/
+/docs/research/creature-humanoid-pilots-v2/
+/docs/research/creature-large-aquatic-v2/
+/docs/research/creature-marine-invertebrates-v2/
+/docs/research/creature-marine-mammals-v2/
+/docs/research/creature-monster-baseline-v2/
+/docs/research/creature-puffin-wasp-v2/
+/docs/research/creature-r6-v2/
+/docs/research/creature-review-2026-11-10/
+/docs/research/creature-timebox-2026-11-12/
+/docs/research/creature-warriors-v2/
+
+# Local Windows installer diagnostic output.
+/packaging/windows/installer/stall_log.txt
+
+# Item/inventory native QA scratch.
+/bin/items_acceptance/
+/bin/items_checkout/
+/bin/items_performance/
+/bin/item_surface_fp/
+/bin/items_carry_final/
+/bin/ownership_completion/
+/bin/ownership_visual/
+/bin/items_completion_captures*/
+
+/bin/item_lab_exports/
+/bin/item_lab_diagnostics/
+/bin/item_lab_art/
+
+/bin/item_world_visual/
+
+/bin/items_decode_once_qa/
+/bin/items_readback_budget_qa/
+
+/bin/item_hand_acceptance/
+/bin/.engine-smoke.lock

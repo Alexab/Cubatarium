@@ -1,43 +1,27 @@
 #include "Gui/Screens/CharacterSheetScreen.h"
+#include "Core/Utf8Util.h"
+#include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiContext.h"
+#include "Gui/Core/GuiKeyCodes.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Interfaces/IUCharacterStatsViewModel.h"
+#include "Gui/Interfaces/IUGuiIconSource.h"
+#include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiPreviewViewport.h"
+#include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiSlot.h"
+#include "Gui/Widgets/GuiTabBar.h"
+#include "Gui/Widgets/GuiTextInput.h"
 #include "Gui/Widgets/GuiWindow.h"
-#include "Gui/Preview/CreaturePreviewRenderer.h"
-#include "Creatures/Visual/WornEquipmentDrawer.h"
-#include "Gui/Interfaces/IUHotbarViewModel.h"
-#include "Gui/Interfaces/IUGuiIconSource.h"
-#include "Game/GameSession.h"
-#include "Game/Inventory/SlotInteraction.h"
+#include "Render/Textures/GlTextureOwner.h"
 #include <algorithm>
-#include <cmath>
+#include <array>
 #include <cstdio>
-#include <sstream>
-
-#include "Render/GlIncludes.h"
 
 namespace cutum
 {
-
-namespace
-{
-
-constexpr int kSheetW = 560;
-constexpr int kSheetH = 500;
-constexpr int kLineH = 20;
-constexpr int kSlotSize = 48;
-constexpr int kSlotGap = 6;
-
-bool PointInBounds(int x, int y, const GuiRect &b)
-{
-  return x >= b.X && y >= b.Y && x < b.X + b.W && y < b.Y + b.H;
-}
-
-} // namespace
 
 UCharacterSheetScreen::UCharacterSheetScreen(
     IUCharacterStatsViewModel *stats, UCreaturePreviewRenderer *creaturePreview,
@@ -65,590 +49,544 @@ std::string UCharacterSheetScreen::FormatBar(const char *name, float cur,
 
 void UCharacterSheetScreen::SetVisible(bool visible)
 {
+  if (!visible && Widgets.Search)
+    Widgets.Search->SetFocused(false);
+  if (!visible && Stats)
+    Stats->CancelDrag();
+  if (visible != Visible)
+    EditingAppearance = Section == 3;
   Visible = visible;
   if (Root)
-  {
     Root->SetVisible(visible);
-  }
-  if (!Visible)
-  {
-    // UX U4: keep the preview texture across opens - it was deleted and
-    // re-rendered (full creature visual construction) on every open.
-  }
-  else if (Visible && Built)
-  {
+  if (Visible)
     RefreshLabels();
-  }
 }
 
+GuiRect UCharacterSheetScreen::GetMainSlotBounds() const
+{
+  return Widgets.ToolSlots[0] ? Widgets.ToolSlots[0]->GetBounds() : GuiRect{};
+}
+GuiRect UCharacterSheetScreen::GetDropButtonBounds() const
+{
+  return Widgets.DropButton ? Widgets.DropButton->GetBounds() : GuiRect{};
+}
+GuiRect UCharacterSheetScreen::GetDeleteButtonBounds() const
+{
+  return Widgets.DeleteButton ? Widgets.DeleteButton->GetBounds() : GuiRect{};
+}
 void UCharacterSheetScreen::Toggle() { SetVisible(!Visible); }
 
-void UCharacterSheetScreen::Build(UGuiContext &ctx)
+bool UCharacterSheetScreen::IsSearchFocused() const
 {
-  const GuiTheme &theme = ctx.GetTheme();
-  int w = ctx.GetRenderer().GetWindowWidth();
-  int h = ctx.GetRenderer().GetWindowHeight();
-  if (w > 0)
-  {
-    ViewportW = w;
-  }
-  if (h > 0)
-  {
-    ViewportH = h;
-  }
-
-  auto root = std::make_unique<UGuiPanel>(&theme);
-  root->SetDrawBackground(false);
-  root->SetBounds({0, 0, ViewportW, ViewportH});
-
-  auto window = std::make_unique<UGuiWindow>(&theme, "Character");
-  Window = window.get();
-
-  auto body = std::make_unique<UGuiPanel>(&theme);
-  body->SetDrawBackground(false);
-
-  auto meta = std::make_unique<UGuiLabel>(&theme, "");
-  TitleMeta = meta.get();
-  body->AddChild(std::move(meta));
-
-  auto mode = std::make_unique<UGuiLabel>(&theme, "");
-  ModeLabel = mode.get();
-  ModeLabel->SetUseSecondaryColor(true);
-  body->AddChild(std::move(mode));
-
+  return Widgets.Search && Widgets.Search->IsFocused();
+}
+bool UCharacterSheetScreen::RouteTextKey(const GuiKeyEvent &e)
+{
+  return IsSearchFocused() ? Widgets.Search->OnKey(e) : false;
+}
+bool UCharacterSheetScreen::RouteTextChar(const GuiCharEvent &e)
+{
+  return IsSearchFocused() ? Widgets.Search->OnChar(e) : false;
+}
+void UCharacterSheetScreen::BuildEquipmentPanel(PageWidgets &page, UGuiPanel &body,
+                                                const GuiTheme &theme)
+{
   // Paper-doll panel (preview + equipment).
   {
     auto doll = std::make_unique<UGuiPanel>(&theme);
-    DollPanel = doll.get();
-    DollPanel->SetDrawBackground(true);
+    doll->ReserveChildren(2 + page.ArmorSlots.size() + page.ToolSlots.size());
+    page.DollPanel = doll.get();
+    page.DollPanel->SetDrawBackground(true);
 
     auto eqHead = std::make_unique<UGuiLabel>(&theme, "Equipment");
-    EquipmentHeader = eqHead.get();
-    DollPanel->AddChild(std::move(eqHead));
+    page.EquipmentHeader = eqHead.get();
+    page.DollPanel->AddChild(std::move(eqHead));
 
     auto preview = std::make_unique<UGuiPreviewViewport>(&theme);
-    PreviewViewport = preview.get();
-    PreviewViewport->SetOnRotationChanged(
-        [this](float /*yaw*/, float /*pitch*/) { RenderCharacterPreview(); });
-    DollPanel->AddChild(std::move(preview));
+    page.PreviewViewport = preview.get();
+    page.PreviewViewport->SetOnRotationChanged([this](float, float)
+    {
+      if (Stats)
+        try { RenderCharacterPreview(Stats->GetCharacterLookSnapshot()); }
+        catch (const std::bad_alloc &) { /* Retry on the next refresh. */ }
+    });
+    page.DollPanel->AddChild(std::move(preview));
 
-    ArmorSlots.clear();
-    ToolSlots.clear();
-    const char *armorNames[6] = {"Head", "Chest", "Arms",
-                                 "Hands", "Legs", "Feet"};
-    for (int i = 0; i < 6; ++i)
+    const char *armorNames[4] = {"Head", "Chest", "Legs", "Feet"};
+    for (int i = 0; i < 4; ++i)
     {
       auto slot = std::make_unique<UGuiSlot>(&theme);
-      slot->SetLabel(armorNames[i]);
+      slot->SetLabel(Utf8::FirstCodepoint(Tr(armorNames[i])));
       slot->SetIconTexture(0);
       const size_t armorIndex = static_cast<size_t>(i);
       SlotAddress address;
       address.surface = SlotSurface::CharacterArmor;
       address.slot = armorIndex;
-      slot->SetOnBeginDrag([this, address, armorIndex]() {
-        auto *session = dynamic_cast<UGameSession *>(Stats);
-        if (!session)
-        {
-          return;
-        }
-        const InventoryEntryRef entry = session->GetArmorEntryRef(armorIndex);
-        if (!entry.empty)
-        {
-          session->BeginDragFromSlot(address, entry);
-        }
-      });
-      ArmorSlots.push_back(slot.get());
-      DollPanel->AddChild(std::move(slot));
+      slot->SetOnBeginDrag(
+          [this, address, armorIndex]()
+          {
+            if (!Stats)
+            {
+              return;
+            }
+            const InventoryEntryRef entry = Stats->GetArmorEntryRef(armorIndex);
+            if (!entry.empty)
+            {
+              Stats->BeginDragFromSlot(address, entry);
+            }
+          });
+      slot->SetOnClick(
+          [this, address, armorIndex]()
+          {
+            if (!Stats)
+            {
+              return;
+            }
+            const InventoryEntryRef entry = Stats->GetArmorEntryRef(armorIndex);
+            if (entry.empty)
+            {
+              return;
+            }
+            Stats->BeginDragFromSlot(address, entry);
+          });
+      slot->SetOnActivate(
+          [this, address, armorIndex](const GuiMouseEvent &event)
+          {
+            if (!Stats)
+              return;
+            const auto entry = Stats->GetArmorEntryRef(armorIndex);
+            if (entry.empty)
+              return;
+            Stats->BeginDragFromSlot(address, entry);
+            if (event.Mods & GuiKey::ModShift)
+            {
+              SlotAddress bag;
+              bag.surface = SlotSurface::BackpackReturn;
+              Stats->DropOnSlot(bag);
+            }
+            RefreshLabels();
+          });
+      page.ArmorSlots[i] = slot.get();
+      page.DollPanel->AddChild(std::move(slot));
     }
     for (int i = 0; i < 2; ++i)
     {
       auto slot = std::make_unique<UGuiSlot>(&theme);
-      slot->SetLabel(i == 0 ? "Main (=hotbar)" : "Offhand");
+      slot->SetLabel(i == 0 ? "RH" : "LH");
       slot->SetIconTexture(0);
       if (i == 0)
       {
-        slot->SetOnBeginDrag([this]() {
-          auto *session = dynamic_cast<UGameSession *>(Stats);
-          if (!session)
-          {
-            return;
-          }
-          SlotAddress address;
-          address.surface = SlotSurface::Hotbar;
-          address.bar = 0;
-          address.slot = session->GetSelectedSlot(0);
-          const InventoryEntryRef entry =
-              session->GetHotbarEntryRef(address.bar, address.slot);
-          if (!entry.empty)
-          {
-            session->BeginDragFromSlot(address, entry);
-          }
-        });
-        slot->SetOnClick([this]() {
-          auto *session = dynamic_cast<UGameSession *>(Stats);
-          if (!session)
-          {
-            return;
-          }
-          const size_t slot = session->GetSelectedSlot(0);
-          session->ApplyPendingAssignment(0, slot);
-        });
+        slot->SetOnBeginDrag(
+            [this]()
+            {
+              if (!Stats)
+              {
+                return;
+              }
+              SlotAddress address;
+              address.surface = SlotSurface::Hotbar;
+              address.bar = Stats->GetActiveHotbarRow();
+              address.slot = Stats->GetSelectedSlot(address.bar);
+              const InventoryEntryRef entry =
+                  Stats->GetHotbarEntryRef(address.bar, address.slot);
+              if (!entry.empty)
+              {
+                Stats->BeginDragFromSlot(address, entry);
+              }
+            });
+        slot->SetOnClick(
+            [this]()
+            {
+              if (!Stats)
+              {
+                return;
+              }
+              SlotAddress address;
+              address.surface = SlotSurface::Hotbar;
+              address.bar = Stats->GetActiveHotbarRow();
+              address.slot = Stats->GetSelectedSlot(address.bar);
+              const InventoryEntryRef entry =
+                  Stats->GetHotbarEntryRef(address.bar, address.slot);
+              if (!entry.empty)
+              {
+                Stats->InventoryClick(address.bar * 10 + address.slot, false,
+                                      false, false);
+                return;
+              }
+              Stats->ApplyPendingAssignment(address.bar, address.slot);
+            });
+        slot->SetOnActivate(
+            [this](const GuiMouseEvent &event)
+            {
+              if (!Stats)
+                return;
+              const auto row = Stats->GetActiveHotbarRow();
+              const auto index = row * 10 + Stats->GetSelectedSlot(row);
+              Stats->InventoryClick(index,
+                                    event.Button == GuiMouseButton::Right,
+                                    (event.Mods & GuiKey::ModShift) != 0,
+                                    event.ClickCount == 2 &&
+                                        event.Button == GuiMouseButton::Left);
+              RefreshLabels();
+            });
       }
       else
       {
         SlotAddress address;
         address.surface = SlotSurface::CharacterOffhand;
-        slot->SetOnBeginDrag([this, address]() {
-          auto *session = dynamic_cast<UGameSession *>(Stats);
-          if (!session)
-          {
-            return;
-          }
-          const InventoryEntryRef entry = session->GetOffhandEntryRef();
-          if (!entry.empty)
-          {
-            session->BeginDragFromSlot(address, entry);
-          }
-        });
+        slot->SetOnBeginDrag(
+            [this, address]()
+            {
+              if (!Stats)
+              {
+                return;
+              }
+              const InventoryEntryRef entry = Stats->GetOffhandEntryRef();
+              if (!entry.empty)
+              {
+                Stats->BeginDragFromSlot(address, entry);
+              }
+            });
+        slot->SetOnClick(
+            [this, address]()
+            {
+              if (!Stats)
+              {
+                return;
+              }
+              const InventoryEntryRef entry = Stats->GetOffhandEntryRef();
+              if (entry.empty)
+              {
+                return;
+              }
+              Stats->BeginDragFromSlot(address, entry);
+            });
       }
-      ToolSlots.push_back(slot.get());
-      DollPanel->AddChild(std::move(slot));
+      if (i == 1)
+        slot->SetOnActivate(
+            [this](const GuiMouseEvent &event)
+            {
+              if (!Stats)
+                return;
+              const auto entry = Stats->GetOffhandEntryRef();
+              if (entry.empty)
+                return;
+              SlotAddress source;
+              source.surface = SlotSurface::CharacterOffhand;
+              Stats->BeginDragFromSlot(source, entry);
+              if (event.Mods & GuiKey::ModShift)
+              {
+                SlotAddress bag;
+                bag.surface = SlotSurface::BackpackReturn;
+                Stats->DropOnSlot(bag);
+              }
+              RefreshLabels();
+            });
+      page.ToolSlots[i] = slot.get();
+      page.DollPanel->AddChild(std::move(slot));
     }
 
-    body->AddChild(std::move(doll));
+    body.AddChild(std::move(doll));
+  }
+}
+
+void UCharacterSheetScreen::Build(UGuiContext &ctx)
+{
+  const GuiTheme &theme = ctx.GetTheme();
+  const int rendererW = ctx.GetRenderer().GetWindowWidth();
+  const int rendererH = ctx.GetRenderer().GetWindowHeight();
+  const int width = Root || rendererW <= 0 ? ViewportW : rendererW;
+  const int height = Root || rendererH <= 0 ? ViewportH : rendererH;
+  PageWidgets page;
+
+  auto root = std::make_unique<UGuiPanel>(&theme);
+  root->SetDrawBackground(false);
+  root->SetVisible(Visible);
+  root->ReserveChildren(2);
+
+  auto window = std::make_unique<UGuiWindow>(&theme, "Player");
+  window->ReserveChildren(1);
+  page.Window = window.get();
+
+  auto body = std::make_unique<UGuiPanel>(&theme);
+  page.BodyPanel = body.get();
+  body->SetDrawBackground(false);
+  body->ReserveChildren(14);
+
+  auto meta = std::make_unique<UGuiLabel>(&theme, "");
+  page.TitleMeta = meta.get();
+  body->AddChild(std::move(meta));
+
+  auto mode = std::make_unique<UGuiLabel>(&theme, "");
+  page.ModeLabel = mode.get();
+  page.ModeLabel->SetUseSecondaryColor(true);
+  body->AddChild(std::move(mode));
+
+  auto tabs = std::make_unique<UGuiTabBar>(&theme);
+  page.Sections = tabs.get();
+  page.Sections->SetTabs(
+      {"Backpack", "Equipment", "Status", "Appearance", "Catalog"});
+  page.Sections->SetActiveTab(Section);
+  page.Sections->SetOnTabChanged(
+      [this](int section)
+      {
+        if (section == 4)
+        {
+          if (Stats)
+            Stats->OpenPlayerWindow(4);
+        }
+        else
+          SetSection(section);
+      });
+  body->AddChild(std::move(tabs));
+  auto search = std::make_unique<UGuiTextInput>(&theme);
+  page.Search = search.get();
+  page.Search->SetClipboard(ctx.GetClipboard());
+  page.Search->SetOnEdited([this] { RefreshLabels(); });
+  body->AddChild(std::move(search));
+  auto sort = std::make_unique<UGuiButton>(&theme, "Sort");
+  page.SortButton = sort.get();
+  page.SortButton->SetOnClick(
+      [this]
+      {
+        if (RecoveryMode)
+        {
+          const auto size = Stats->GetCharacterRecoveryCount();
+          RecoveryOffset = RecoveryOffset + 40 < size ? RecoveryOffset + 40 : 0;
+        }
+        else if (Stats)
+          Stats->SortInventory();
+        RefreshLabels();
+      });
+  body->AddChild(std::move(sort));
+  auto drop = std::make_unique<UGuiButton>(&theme, "Drop");
+  page.DropButton = drop.get();
+  page.DropButton->SetOnClick(
+      [this]
+      {
+        if (Stats)
+          Stats->DiscardInventory();
+        RefreshLabels();
+      });
+  body->AddChild(std::move(drop));
+  auto remove = std::make_unique<UGuiButton>(&theme, "Clear template");
+  page.DeleteButton = remove.get();
+  remove->SetOnClick(
+      [this]
+      {
+        if (Stats)
+          Stats->DeleteCreativeAssignment();
+        RefreshLabels();
+      });
+  body->AddChild(std::move(remove));
+  auto recovery = std::make_unique<UGuiButton>(&theme, "Recover");
+  page.RecoveryButton = recovery.get();
+  page.RecoveryButton->SetOnClick(
+      [this]
+      {
+        RecoveryMode = !RecoveryMode;
+        RecoveryOffset = 0;
+        if (Stats)
+          Stats->CancelDrag();
+        RefreshLabels();
+      });
+  body->AddChild(std::move(recovery));
+  auto hint = std::make_unique<UGuiLabel>(
+      &theme, "Click: move | Right: split/place 1 | Shift: quick | Ctrl: pin");
+  page.InventoryHint = hint.get();
+  body->AddChild(std::move(hint));
+  auto toggle = std::make_unique<UGuiButton>(&theme, "Appearance");
+  page.AppearanceToggle = toggle.get();
+  toggle->SetOnClick([this] { SetSection(EditingAppearance ? 1 : 3); });
+  body->AddChild(std::move(toggle));
+  auto customization = std::make_unique<UGuiPanel>(&theme);
+  customization->ReserveChildren(page.AppearanceButtons.size());
+  page.AppearancePanel = customization.get();
+  for (int row = 0; row < 6; ++row)
+  {
+    auto button = std::make_unique<UGuiButton>(&theme, "");
+    page.AppearanceButtons[row] = button.get();
+    button->SetOnClick(
+        [this, row]
+        {
+          auto cycle = [](auto options, std::string &value)
+          {
+            size_t i = 0;
+            while (i < options.size() && value != options[i])
+              ++i;
+            value = options[(i + 1) % options.size()];
+          };
+          if (row == 0)
+            cycle(HumanAppearance::Bodies, DraftAppearance.bodyVariant);
+          if (row == 1)
+          {
+            const std::array<const char *, 3> outfits{"", "human_adventurer",
+                                                      "human_guard"};
+            cycle(outfits, DraftSkin);
+          }
+          if (row == 2)
+            cycle(HumanAppearance::Hairstyles, DraftAppearance.hairstyleId);
+          if (row == 3)
+            cycle(HumanAppearance::Colors, DraftAppearance.hairColorId);
+          if (row == 4 && Stats &&
+              !Stats->ApplyHumanAppearance(DraftAppearance, DraftSkin))
+            return;
+          if (row >= 4)
+          {
+            DraftInitialized = false;
+            SetSection(1);
+            return;
+          }
+          RefreshLabels();
+        });
+    customization->AddChild(std::move(button));
+  }
+  body->AddChild(std::move(customization));
+
+  BuildEquipmentPanel(page, *body, theme);
+
+  {
+    auto bag = std::make_unique<UGuiPanel>(&theme);
+    bag->ReserveChildren(page.BagSlots.size());
+    page.BagPanel = bag.get();
+    page.BagPanel->SetDrawBackground(true);
+    for (size_t i = 0; i < 40; ++i)
+    {
+      auto slot = std::make_unique<UGuiSlot>(&theme);
+      slot->SetOnBeginDrag(
+          [this, i]
+          {
+            if (RecoveryMode)
+              return;
+            if (Stats)
+              Stats->InventoryClick(i, false, false, false);
+          });
+      slot->SetOnActivate(
+          [this, i](const GuiMouseEvent &event)
+          {
+            if (!Stats)
+              return;
+            if (RecoveryMode)
+            {
+              Stats->RecoverInventory(RecoveryOffset + i);
+              RefreshLabels();
+              return;
+            }
+            if (event.Mods & GuiKey::ModControl)
+            {
+              Stats->ToggleInventorySlotPinned(i);
+            }
+            else
+              Stats->InventoryClick(i, event.Button == GuiMouseButton::Right,
+                                    (event.Mods & GuiKey::ModShift) != 0,
+                                    event.ClickCount == 2 &&
+                                        event.Button == GuiMouseButton::Left);
+            RefreshLabels();
+          });
+      page.BagSlots[i] = slot.get();
+      page.BagPanel->AddChild(std::move(slot));
+    }
+    body->AddChild(std::move(bag));
   }
 
   // Stats panel (vitals + attributes).
   {
-    auto stats = std::make_unique<UGuiPanel>(&theme);
-    StatsPanel = stats.get();
-    StatsPanel->SetDrawBackground(true);
+    auto scroll = std::make_unique<UGuiScrollView>(&theme);
+    page.StatsScroll = scroll.get();
+    auto *stats = &scroll->Content();
+    page.StatsPanel = stats;
+    page.StatsPanel->SetDrawBackground(true);
+    page.StatsPanel->ReserveChildren(FixedStatusRows);
 
     auto vitHead = std::make_unique<UGuiLabel>(&theme, "Vitals");
-    VitalsHeader = vitHead.get();
-    StatsPanel->AddChild(std::move(vitHead));
+    page.VitalsHeader = vitHead.get();
+    page.StatsPanel->AddChild(std::move(vitHead));
 
-    VitalLabels.clear();
     for (int i = 0; i < 7; ++i)
     {
       auto lab = std::make_unique<UGuiLabel>(&theme, "");
-      VitalLabels.push_back(lab.get());
-      StatsPanel->AddChild(std::move(lab));
+      page.VitalLabels[i] = lab.get();
+      page.StatsPanel->AddChild(std::move(lab));
     }
 
     auto attrHead = std::make_unique<UGuiLabel>(&theme, "Attributes");
-    AttrsHeader = attrHead.get();
-    StatsPanel->AddChild(std::move(attrHead));
+    page.AttrsHeader = attrHead.get();
+    page.StatsPanel->AddChild(std::move(attrHead));
 
-    AttrLabels.clear();
     for (int i = 0; i < 7; ++i)
     {
       auto lab = std::make_unique<UGuiLabel>(&theme, "");
-      AttrLabels.push_back(lab.get());
-      StatsPanel->AddChild(std::move(lab));
+      page.AttrLabels[i] = lab.get();
+      page.StatsPanel->AddChild(std::move(lab));
     }
 
-    body->AddChild(std::move(stats));
+    body->AddChild(std::move(scroll));
   }
 
   window->AddChild(std::move(body));
   root->AddChild(std::move(window));
+  auto tooltip = std::make_unique<UGuiLabel>(&theme, "");
+  page.Tooltip = tooltip.get();
+  tooltip->SetVisible(false);
+  tooltip->SetZOrder(1000);
+  root->AddChild(std::move(tooltip));
+  if (Root)
+  {
+    page.Search->SetText(Widgets.Search->GetText());
+    page.TitleMeta->SetText(Widgets.TitleMeta->GetText());
+    page.ModeLabel->SetText(Widgets.ModeLabel->GetText());
+    for (size_t i = 0; i < page.VitalLabels.size(); ++i)
+      page.VitalLabels[i]->SetText(Widgets.VitalLabels[i]->GetText());
+    for (size_t i = 0; i < page.AttrLabels.size(); ++i)
+      page.AttrLabels[i]->SetText(Widgets.AttrLabels[i]->GetText());
+    page.PreviewViewport->SetAngles(Widgets.PreviewViewport->GetYaw(),
+                                    Widgets.PreviewViewport->GetPitch());
+    const auto &rows = Widgets.StatsPanel->GetChildren();
+    page.StatsPanel->ReserveChildren(rows.size());
+    for (size_t i = FixedStatusRows; i < rows.size(); ++i)
+      page.StatsPanel->AddChild(std::make_unique<UGuiLabel>(
+          &theme, static_cast<const UGuiLabel &>(*rows[i]).GetText()));
+  }
+  page.Sections->SetTabEnabled(4, Stats && Stats->GetWorldGameMode() == WorldGameMode::Creative);
+  page.PreviewViewport->SetPreviewTexture(PreviewTexture);
+  Relayout(page, *root, width, height);
+  if (Root)
+    page.StatsScroll->SetScrollY(Widgets.StatsScroll->GetScrollY());
+
+  Widgets = page;
   Root = std::move(root);
-  Built = true;
+  ViewportW = width;
+  ViewportH = height;
+}
+
+void UCharacterSheetScreen::SetSection(int section)
+{
+  Section = std::clamp(section, 0, 3);
+  EditingAppearance = Section == 3;
+  if (Widgets.Sections && Widgets.Sections->GetActiveTab() != Section)
+    Widgets.Sections->SetActiveTab(Section);
+  if (Widgets.Search)
+    Widgets.Search->SetFocused(false);
+  if (Stats)
+    Stats->CancelDrag();
   Relayout();
   RefreshLabels();
-  SetVisible(false);
 }
-
-void UCharacterSheetScreen::Relayout()
+bool UCharacterSheetScreen::IsEditingText() const
 {
-  if (!Root || !Window)
-  {
-    return;
-  }
-  Root->SetBounds({0, 0, ViewportW, ViewportH});
-
-  const int sheetW = std::min(kSheetW, std::max(320, ViewportW - 16));
-  const int sheetH = std::min(kSheetH, std::max(360, ViewportH - 16));
-  const int x = std::max(8, (ViewportW - sheetW) / 2);
-  const int y = std::max(8, (ViewportH - sheetH) / 2);
-  Window->SetBounds({x, y, sheetW, sheetH});
-  const GuiRect client = Window->GetClientArea();
-
-  int cy = client.Y + 4;
-  if (TitleMeta)
-  {
-    TitleMeta->SetBounds({client.X + 8, cy, client.W - 16, kLineH});
-    cy += kLineH;
-  }
-  if (ModeLabel)
-  {
-    ModeLabel->SetBounds({client.X + 8, cy, client.W - 16, kLineH});
-    cy += kLineH + 6;
-  }
-
-  // Two columns under identity: doll (left ~58%) + stats (right ~40%).
-  const int gap = 8;
-  const int contentH = client.Y + client.H - cy - 8;
-  const int dollW = std::max(220, (client.W * 58) / 100);
-  const int statsW = std::max(160, client.W - dollW - gap - 16);
-  const int dollX = client.X + 8;
-  const int statsX = dollX + dollW + gap;
-
-  if (DollPanel)
-  {
-    DollPanel->SetBounds({dollX, cy, dollW, contentH});
-  }
-  if (StatsPanel)
-  {
-    StatsPanel->SetBounds({statsX, cy, statsW, contentH});
-  }
-
-  // --- Paper-doll interior ---
-  //        [Head]
-  // [Chest][PREVIEW][Arms]
-  // [Legs]          [Hands]
-  //   [Tool1][Feet][Tool2]
-  const int pad = 8;
-  const int headerH = kLineH;
-  if (EquipmentHeader)
-  {
-    EquipmentHeader->SetBounds({dollX + pad, cy + pad, dollW - pad * 2, headerH});
-  }
-
-  const int slotColW = kSlotSize + kSlotGap;
-  const int previewSide = std::min(
-      180, std::max(110, dollW - pad * 2 - slotColW * 2 - 8));
-  const int headerBottom = cy + pad + headerH;
-  // Reserve a full slot row above the preview for Head (centered).
-  const int previewTop = headerBottom + 4 + kSlotSize + kSlotGap;
-  const int previewX = dollX + (dollW - previewSide) / 2;
-  if (PreviewViewport)
-  {
-    PreviewViewport->SetBounds(
-        {previewX, previewTop, previewSide, previewSide});
-  }
-
-  const int leftSlotX = previewX - slotColW - 4;
-  const int rightSlotX = previewX + previewSide + 4;
-  const int midY = previewTop + previewSide / 2 - kSlotSize / 2;
-
-  auto placeArmor = [&](int index, int sx, int sy) {
-    if (index >= 0 && index < static_cast<int>(ArmorSlots.size()) &&
-        ArmorSlots[index])
-    {
-      ArmorSlots[index]->SetBounds({sx, sy, kSlotSize, kSlotSize});
-    }
-  };
-
-  const int headX = previewX + (previewSide - kSlotSize) / 2;
-  const int headY = previewTop - kSlotSize - kSlotGap;
-  placeArmor(0, headX, headY);                                   // Head
-  placeArmor(1, leftSlotX, midY - kSlotSize / 2 - 4);             // Chest
-  placeArmor(4, leftSlotX, midY + kSlotSize / 2 + 4);             // Legs
-  placeArmor(2, rightSlotX, midY - kSlotSize / 2 - 4);            // Arms
-  placeArmor(3, rightSlotX, midY + kSlotSize / 2 + 4);            // Hands
-
-  const int bottomY = previewTop + previewSide + kSlotGap;
-  const int feetX = previewX + (previewSide - kSlotSize) / 2;
-  placeArmor(5, feetX, bottomY);                                 // Feet
-
-  if (ToolSlots.size() >= 1 && ToolSlots[0])
-  {
-    ToolSlots[0]->SetBounds(
-        {feetX - (kSlotSize + kSlotGap), bottomY, kSlotSize, kSlotSize});
-  }
-  if (ToolSlots.size() >= 2 && ToolSlots[1])
-  {
-    ToolSlots[1]->SetBounds(
-        {feetX + (kSlotSize + kSlotGap), bottomY, kSlotSize, kSlotSize});
-  }
-
-  // --- Stats interior ---
-  int sy = cy + pad;
-  if (VitalsHeader)
-  {
-    VitalsHeader->SetBounds({statsX + pad, sy, statsW - pad * 2, headerH});
-    sy += headerH + 4;
-  }
-  for (UGuiLabel *lab : VitalLabels)
-  {
-    if (!lab)
-    {
-      continue;
-    }
-    lab->SetBounds({statsX + pad, sy, statsW - pad * 2, kLineH});
-    sy += kLineH;
-  }
-  sy += 10;
-  if (AttrsHeader)
-  {
-    AttrsHeader->SetBounds({statsX + pad, sy, statsW - pad * 2, headerH});
-    sy += headerH + 4;
-  }
-  for (UGuiLabel *lab : AttrLabels)
-  {
-    if (!lab)
-    {
-      continue;
-    }
-    lab->SetBounds({statsX + pad, sy, statsW - pad * 2, kLineH});
-    sy += kLineH;
-  }
-}
-
-bool UCharacterSheetScreen::PickArmorSlot(int x, int y, size_t &outSlot) const
-{
-  for (size_t i = 0; i < ArmorSlots.size(); ++i)
-  {
-    if (ArmorSlots[i] && PointInBounds(x, y, ArmorSlots[i]->GetBounds()))
-    {
-      outSlot = i;
-      return true;
-    }
-  }
-  return false;
-}
-
-bool UCharacterSheetScreen::PickMainSlot(int x, int y) const
-{
-  if (ToolSlots.empty() || !ToolSlots[0])
-  {
-    return false;
-  }
-  return PointInBounds(x, y, ToolSlots[0]->GetBounds());
-}
-
-bool UCharacterSheetScreen::PickOffhandSlot(int x, int y) const
-{
-  if (ToolSlots.size() < 2 || !ToolSlots[1])
-  {
-    return false;
-  }
-  return PointInBounds(x, y, ToolSlots[1]->GetBounds());
-}
-
-void UCharacterSheetScreen::RefreshLabels()
-{
-  if (!Stats || !Built)
-  {
-    return;
-  }
-  const CharacterStatsSnapshot snap = Stats->GetCharacterStatsSnapshot();
-  if (TitleMeta)
-  {
-    std::ostringstream oss;
-    oss << (snap.valid ? snap.displayName : "(none)");
-    if (snap.valid && !snap.skinId.empty())
-    {
-      oss << " [" << snap.skinId << "]";
-    }
-    if (snap.valid)
-    {
-      oss << " (" << snap.typeId << ")";
-    }
-    TitleMeta->SetText(oss.str());
-  }
-  if (ModeLabel)
-  {
-    if (snap.gameMode == WorldGameMode::Creative)
-    {
-      ModeLabel->SetText("Mode: Creative (vitals frozen)");
-    }
-    else
-    {
-      char buf[96];
-      std::snprintf(buf, sizeof(buf), "Mode: Survival / %s",
-                    WorldDifficultyToString(snap.difficulty));
-      ModeLabel->SetText(buf);
-    }
-  }
-  if (VitalLabels.size() >= 7 && snap.valid)
-  {
-    const auto &v = snap.vitals;
-    VitalLabels[0]->SetText(FormatBar("Health", v.health, v.maxHealth));
-    VitalLabels[1]->SetText(FormatBar("Satiety", v.satiety, v.maxSatiety));
-    VitalLabels[2]->SetText(FormatBar("Thirst", v.thirst, v.maxThirst));
-    VitalLabels[3]->SetText(FormatBar("Fatigue", v.fatigue, v.maxFatigue));
-    VitalLabels[4]->SetText(FormatBar("Breath", v.breath, v.maxBreath));
-    char wounds[64];
-    std::snprintf(wounds, sizeof(wounds), "Fatal wounds: %d / %d",
-                  v.fatalWounds, v.maxFatalWounds);
-    VitalLabels[5]->SetText(wounds);
-    char armor[48];
-    std::snprintf(armor, sizeof(armor), "Armor: %.0f", v.armor);
-    VitalLabels[6]->SetText(armor);
-  }
-  if (AttrLabels.size() >= 7 && snap.valid)
-  {
-    const auto &a = snap.attributes;
-    auto setAttr = [](UGuiLabel *lab, const char *name, int value) {
-      char buf[48];
-      std::snprintf(buf, sizeof(buf), "%s: %d", name, value);
-      lab->SetText(buf);
-    };
-    setAttr(AttrLabels[0], "Strength", a.strength);
-    setAttr(AttrLabels[1], "Agility", a.agility);
-    setAttr(AttrLabels[2], "Endurance", a.endurance);
-    setAttr(AttrLabels[3], "Accuracy", a.accuracy);
-    setAttr(AttrLabels[4], "Intelligence", a.intelligence);
-    setAttr(AttrLabels[5], "Luck", a.luck);
-    setAttr(AttrLabels[6], "Perception", a.perception);
-  }
-
-  if (Icons)
-  {
-    for (int i = 0; i < 6 && i < static_cast<int>(ArmorSlots.size()); ++i)
-    {
-      const auto &s = snap.equippedArmor[i];
-      if (ArmorSlots[i] && !s.itemId.empty())
-      {
-        ArmorSlots[i]->SetIconTexture(Icons->GetItemIconTexture(s.itemId));
-        ArmorSlots[i]->SetWearProgress(s.wear);
-        ArmorSlots[i]->SetBroken(s.broken);
-        ArmorSlots[i]->SetDimmed(false);
-      }
-      else if (ArmorSlots[i])
-      {
-        ArmorSlots[i]->SetIconTexture(0);
-        ArmorSlots[i]->SetWearProgress(0.f);
-        ArmorSlots[i]->SetBroken(false);
-        ArmorSlots[i]->SetDimmed(false);
-      }
-    }
-
-    for (int i = 0; i < 2 && i < static_cast<int>(ToolSlots.size()); ++i)
-    {
-      const auto &s = snap.equippedTools[i];
-      if (ToolSlots[i] && !s.itemId.empty())
-      {
-        const GLuint tex =
-            s.isBlock ? Icons->GetBlockIconTexture(s.itemId)
-                      : Icons->GetItemIconTexture(s.itemId);
-        ToolSlots[i]->SetIconTexture(tex);
-        ToolSlots[i]->SetWearProgress(s.wear);
-        ToolSlots[i]->SetBroken(s.broken);
-        ToolSlots[i]->SetDimmed(false);
-      }
-      else if (ToolSlots[i])
-      {
-        ToolSlots[i]->SetIconTexture(0);
-        ToolSlots[i]->SetWearProgress(0.f);
-        ToolSlots[i]->SetBroken(false);
-        ToolSlots[i]->SetDimmed(false);
-      }
-    }
-  }
-
-  PreviewValid = snap.valid && !snap.typeId.empty();
-  PreviewTypeId = snap.typeId;
-  PreviewSkinId = snap.skinId;
-  RenderCharacterPreview();
-}
-
-void UCharacterSheetScreen::RenderCharacterPreview()
-{
-  if (!PreviewViewport)
-  {
-    return;
-  }
-  if (!CreaturePreview || !PreviewValid)
-  {
-    if (PreviewTexture != 0)
-    {
-      glDeleteTextures(1, &PreviewTexture);
-      PreviewTexture = 0;
-    }
-    PreviewViewport->SetPreviewTexture(0);
-    return;
-  }
-
-  const GuiRect b = PreviewViewport->GetBounds();
-  const int size = std::max(64, std::min(b.W, b.H));
-  if (size <= 0 || PreviewTypeId.empty())
-  {
-    if (PreviewTexture != 0)
-    {
-      glDeleteTextures(1, &PreviewTexture);
-      PreviewTexture = 0;
-    }
-    PreviewViewport->SetPreviewTexture(0);
-    return;
-  }
-
-  std::array<WornArmorPreviewSlot, 6> armorSlots{};
-  std::string armorKey;
-  std::string mainId;
-  std::string offId;
-  std::string wieldKey;
-  if (Stats)
-  {
-    const CharacterStatsSnapshot snap = Stats->GetCharacterStatsSnapshot();
-    for (size_t i = 0; i < 6; ++i)
-    {
-      const auto &s = snap.equippedArmor[i];
-      if (!s.itemId.empty() && !s.broken)
-      {
-        armorSlots[i].ItemId = s.itemId;
-      }
-      armorKey += s.itemId;
-      armorKey.push_back('|');
-      armorKey += s.broken ? '1' : '0';
-      armorKey.push_back(';');
-    }
-    const auto &main = snap.equippedTools[0];
-    const auto &off = snap.equippedTools[1];
-    if (!main.itemId.empty() && !main.broken && !main.isBlock)
-    {
-      mainId = main.itemId;
-    }
-    if (!off.itemId.empty() && !off.broken && !off.isBlock)
-    {
-      offId = off.itemId;
-    }
-    wieldKey = mainId + "|" + offId;
-  }
-
-  const float yaw = PreviewViewport->GetYaw();
-  const float pitch = PreviewViewport->GetPitch();
-  const bool sameCache =
-      PreviewTexture != 0 && size == LastPreviewSize &&
-      PreviewTypeId == LastCachedTypeId && PreviewSkinId == LastCachedSkinId &&
-      armorKey == LastCachedArmorKey && wieldKey == LastCachedWieldKey &&
-      std::abs(yaw - LastPreviewYaw) < 0.01f &&
-      std::abs(pitch - LastPreviewPitch) < 0.01f;
-  if (sameCache)
-  {
-    return;
-  }
-
-  const GLuint tex = CreaturePreview->RenderToUniqueTexture(
-      PreviewTypeId, PreviewSkinId, size, yaw, pitch, 0.f, false, &armorSlots,
-      mainId.empty() ? nullptr : &mainId, offId.empty() ? nullptr : &offId);
-  if (tex == 0)
-  {
-    return;
-  }
-
-  if (PreviewTexture != 0)
-  {
-    glDeleteTextures(1, &PreviewTexture);
-  }
-  PreviewTexture = tex;
-  PreviewViewport->SetPreviewTexture(PreviewTexture);
-  LastPreviewYaw = yaw;
-  LastPreviewPitch = pitch;
-  LastPreviewSize = size;
-  LastCachedTypeId = PreviewTypeId;
-  LastCachedSkinId = PreviewSkinId;
-  LastCachedArmorKey = armorKey;
-  LastCachedWieldKey = wieldKey;
+  return Widgets.Search && Widgets.Search->IsFocused();
 }
 
 void UCharacterSheetScreen::Update(double /*dt*/)
 {
   if (Visible)
   {
+    try
+    {
+      if (Icons && Icons->PendingItemIcons())
+        Icons->WarmupItemIcons(3);
+    }
+    catch (const std::bad_alloc &) { /* The icon queue retains the current request. */ }
     RefreshLabels();
   }
 }
@@ -659,4 +597,29 @@ void UCharacterSheetScreen::OnViewportChanged(int width, int height)
   Relayout();
 }
 
+std::string UCharacterSheetScreen::GetSectionStateKey() const
+{
+  return (Widgets.Search ? Widgets.Search->GetText() : "") + "|" +
+         std::to_string(RecoveryMode) + "|" + std::to_string(RecoveryOffset) +
+         "|" + std::to_string(Widgets.StatsScroll->GetScrollY()) + "|" +
+         DraftAppearance.Key() + "|" + DraftSkin + "|" +
+         std::to_string(Widgets.PreviewViewport->GetYaw()) + "|" +
+         std::to_string(Widgets.PreviewViewport->GetPitch());
+}
+GuiRect UCharacterSheetScreen::GetSearchBounds() const
+{
+  return Widgets.Search->GetBounds();
+}
+GuiRect UCharacterSheetScreen::GetRecoveryButtonBounds() const
+{
+  return Widgets.RecoveryButton->GetBounds();
+}
+GuiRect UCharacterSheetScreen::GetBackpackSlotBounds(size_t index) const
+{
+  return Root && index < Widgets.BagSlots.size() ? Widgets.BagSlots[index]->GetBounds() : GuiRect{};
+}
+GLuint UCharacterSheetScreen::GetBackpackIconTexture(size_t index) const
+{
+  return Root && index < Widgets.BagSlots.size() ? Widgets.BagSlots[index]->GetIconTexture() : 0;
+}
 } // namespace cutum

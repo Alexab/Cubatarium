@@ -1,0 +1,350 @@
+{
+  "schema": "s4.02.a05.n14-m04.writer-inventory.v1",
+  "status": "FROZEN_BEFORE_INSTRUMENTATION_NOT_PRODUCTION_UPPER_BOUND",
+  "head": "9d6939825367875cef97dae11e002edde61f1d1f",
+  "source_sha256": "3060ab294b94f59a22140de0323d7a3f2bb77294e7cf10dce88c29d6fc4ac6d8",
+  "store_entry_apis": [
+    "GetOrCreate",
+    "NoteFlowIntent",
+    "SetFlowJobStage",
+    "SetEmerge",
+    "SetDesired",
+    "SetVisual",
+    "NotePublishProgress",
+    "NotePreferKickStall",
+    "NoteFaceDebt",
+    "ApplyFaceDebtMask",
+    "ClearFaceDebt"
+  ],
+  "files": {
+    "src/App/Platform/TerrainSaveFailureProbe.h": {
+      "sha256": "cfeb0c5685835a7b18da7246851f5dcb9769ab67f672c15b51bbebb85b69a9fd",
+      "size_bytes": 582769,
+      "aliases": [
+        "after_memory",
+        "before_memory",
+        "empty_records",
+        "live_records",
+        "moving_records",
+        "readmitted_record",
+        "record",
+        "record_count",
+        "records",
+        "records_before_absent",
+        "retained"
+      ]
+    },
+    "src/World/Core/MarkRelitInstall.cpp": {
+      "sha256": "14b1b9ab1476e2e4702a3f92bd0505795c6138b72beeb719a2a0add4fda84b7f",
+      "size_bytes": 54095,
+      "aliases": []
+    },
+    "src/World/Core/World.cpp": {
+      "sha256": "e8800b5e47d2431dff42d28dd27681560cc7887050304945b63a079fcdf514f8",
+      "size_bytes": 669040,
+      "aliases": [
+        "ColumnRecords"
+      ]
+    },
+    "src/World/Streaming/ChunkEmergeCoordinator.cpp": {
+      "sha256": "3884b35c78aa4296fcfec74ebb8feb6bc5ee636c99752a8f66ba0a3c61e254fb",
+      "size_bytes": 338363,
+      "aliases": []
+    },
+    "src/World/Streaming/ColumnFlowExecutor.cpp": {
+      "sha256": "dbeba00bd02d78f66975d1229b77b86672c0172986931c30080658771f58a94a",
+      "size_bytes": 60462,
+      "aliases": [
+        "intent",
+        "rec",
+        "record",
+        "records"
+      ]
+    }
+  },
+  "callsites": [
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 3617,
+      "api": "GetOrCreate",
+      "text": "const auto &record=world.GetColumnRecords().GetOrCreate({0,0});",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 3657,
+      "api": "GetOrCreate",
+      "text": "const auto &record=world.GetColumnRecords().GetOrCreate({0,0});",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 5418,
+      "api": "NoteFlowIntent",
+      "text": "flow.GetColumnRecords().NoteFlowIntent(retired_intent,cache.GetCaptureStore().WorldEpoch());",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 6786,
+      "api": "NoteFlowIntent",
+      "text": "if(n%2==0) records.NoteFlowIntent(item,epoch);",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 6920,
+      "api": "GetOrCreate",
+      "text": "auto &fresh=records.GetOrCreate({1000,0});",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 7435,
+      "api": "GetOrCreate",
+      "text": "{\"pending_light\",world.GetColumnRecords().GetOrCreate({0,0}).pending_light},",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 7437,
+      "api": "GetOrCreate",
+      "text": "require(world.GetColumnRecords().GetOrCreate({0,0}).pending_light &&",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 7443,
+      "api": "GetOrCreate",
+      "text": "require(!world.GetColumnRecords().GetOrCreate({0,0}).pending_light &&",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 7542,
+      "api": "GetOrCreate",
+      "text": "world.GetColumnRecords().GetOrCreate({0,0}).visual_obligation=",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 7764,
+      "api": "GetOrCreate",
+      "text": "{\"record_gpu\",world.GetColumnRecords().GetOrCreate({0,0}).published.gpu_handle}};",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 7766,
+      "api": "GetOrCreate",
+      "text": "world.GetColumnRecords().GetOrCreate({0,0}).published.gpu_handle==retained_gpu &&",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "line": 7775,
+      "api": "GetOrCreate",
+      "text": "world.GetColumnRecords().GetOrCreate({0,0}).published.gpu_handle==0 &&",
+      "category": "gated_native_probe"
+    },
+    {
+      "path": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 115,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &col_rec = GetColumnRecords().GetOrCreate(column);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 125,
+      "api": "NotePreferKickStall",
+      "text": "GetColumnRecords().NotePreferKickStall(column);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 233,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &orec = GetColumnRecords().GetOrCreate(col_xz);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 518,
+      "api": "NotePublishProgress",
+      "text": "GetColumnRecords().NotePublishProgress(column);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 769,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &rec = GetColumnRecords().GetOrCreate(key);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/MarkRelitInstall.cpp",
+      "line": 849,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &rec = GetColumnRecords().GetOrCreate(key);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/World.cpp",
+      "line": 2749,
+      "api": "GetOrCreate",
+      "text": "auto &record = ColumnRecords.GetOrCreate(key);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/World.cpp",
+      "line": 3219,
+      "api": "SetEmerge",
+      "text": "ColumnRecords.SetEmerge(glm::ivec2(ground.x, ground.z), state);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/World.cpp",
+      "line": 3226,
+      "api": "GetOrCreate",
+      "text": "ColumnRecords.GetOrCreate(glm::ivec2(ground.x, ground.z)).inflight_job = 0;",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/World.cpp",
+      "line": 6430,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &orec = ColumnRecords.GetOrCreate(glm::ivec2(cx, cz));",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Core/World.cpp",
+      "line": 7797,
+      "api": "GetOrCreate",
+      "text": "GetColumnRecords().GetOrCreate(glm::ivec2(chunk_coord.x, chunk_coord.z));",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 142,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 6951,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(col);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 6961,
+      "api": "ClearFaceDebt",
+      "text": "world_ref.GetColumnRecords().ClearFaceDebt(col);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 7039,
+      "api": "NoteFaceDebt",
+      "text": "world_ref.GetColumnRecords().NoteFaceDebt(col);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 7258,
+      "api": "ApplyFaceDebtMask",
+      "text": "world_ref.GetColumnRecords().ApplyFaceDebtMask(col, mask);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 7312,
+      "api": "NotePublishProgress",
+      "text": "world_ref.GetColumnRecords().NotePublishProgress(col);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 7313,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &rec = world_ref.GetColumnRecords().GetOrCreate(col);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 7337,
+      "api": "ClearFaceDebt",
+      "text": "world_ref.GetColumnRecords().ClearFaceDebt(",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "line": 7511,
+      "api": "NoteFaceDebt",
+      "text": "world_ref.GetColumnRecords().NoteFaceDebt(glm::ivec2(n.x, n.z),",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 119,
+      "api": "SetFlowJobStage",
+      "text": "records.SetFlowJobStage(column, ColumnJobStage::Absent);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 180,
+      "api": "SetFlowJobStage",
+      "text": "world.GetColumnRecords().SetFlowJobStage(column, stage);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 257,
+      "api": "GetOrCreate",
+      "text": "ColumnRecord &rec = world.GetColumnRecords().GetOrCreate(column);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 389,
+      "api": "NoteFlowIntent",
+      "text": "world.GetColumnRecords().NoteFlowIntent(item, epoch);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 400,
+      "api": "NoteFlowIntent",
+      "text": "auto &intent = world.GetColumnRecords().NoteFlowIntent(item, epoch);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 501,
+      "api": "NoteFlowIntent",
+      "text": "intent = &decide_world_->GetColumnRecords().NoteFlowIntent(item, epoch);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 644,
+      "api": "GetOrCreate",
+      "text": "auto &rec = world.GetColumnRecords().GetOrCreate(work.column);",
+      "category": "runtime"
+    },
+    {
+      "path": "src/World/Streaming/ColumnFlowExecutor.cpp",
+      "line": 993,
+      "api": "SetDesired",
+      "text": "world.GetColumnRecords().SetDesired(focus, desired);",
+      "category": "runtime"
+    }
+  ],
+  "runtime_callsites": 28,
+  "probe_callsites": 12,
+  "rule": "Inventory discovers actual source callsites and aliases;it is navigation/coverage evidence,never a substitute for the real before-insertion producer source. Pure ColumnRecordCoordinator projection does not allocate."
+}

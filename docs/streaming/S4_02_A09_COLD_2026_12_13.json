@@ -1,0 +1,20 @@
+{
+  "base": "c6564a9cc",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+  "test": "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-cold/{case}.json",
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120
+  ],
+  "gates": [
+    "Before aliases, sample ordinary new peak and retained delta on real item, glTF, skeleton, rigid and local status load. Reconcile retained bytes, retirement and existing refusals.",
+    "Two status JSON files including a multiwindow value. Bound parser requests before each data window. Check per-allocation against current file baseline and prospective bound, preserve builtins, malformed handling and retry.",
+    "Two Release runs with zero selected final allocations. No extrapolation to global cold peaks."
+  ]
+}

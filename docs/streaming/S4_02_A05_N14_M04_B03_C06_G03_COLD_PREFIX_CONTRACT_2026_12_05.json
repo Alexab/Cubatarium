@@ -1,0 +1,45 @@
+{
+  "schema": "s4.02.b03.c06.g03-cold-current-prefix-contract.v1",
+  "status": "REGISTERED_BEFORE_CURRENT_PREFIXES_FULL_C06_OPEN",
+  "date": "2026-12-05",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "prerequisite": "Four diagnostic variants at current and old-sync-only production source pass exact original functional oracles and exact respective arrays. Source and canonical EXE restored byte-for-byte;ordinary Release unit rebuilt. Actual stack/site proof and per-slice state show original Flat redundant central Remesh admission,not lost required work.",
+  "diagnostic": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r2/execution-outcome.json",
+  "cases": [
+    {"id": "G03_CURRENT_COLD_FULL", "profile": "full", "positive": 1, "actual_cutoffs": "0..31", "actual_positions": 32, "original_obligations": 32},
+    {"id": "G03_CURRENT_COLD_FLAT", "profile": "flat", "positive": 1, "actual_cutoffs": "0..19", "actual_positions": 20, "original_obligations": 24}
+  ],
+  "original_flat_slot_disposition": {
+    "indices_are_zero_based": true,
+    "unchanged": "original0..13 -> current Flat0..13",
+    "explicit_mapping": [
+      {"original": 14, "bytes": 12, "site": "UChunkDirtySet::MarkDirty+0xf7 RemeshQ insertion", "current_flat": "MUST_NOT_REQUEST_FOR_ALREADY_PUBLISHED_CENTRAL_SLICE", "same_actual_owner_site_current_full": 17},
+      {"original": 15, "bytes": 32, "site": "UChunkDirtySet::MarkDirty+0x12e RemeshSet node", "current_flat": "MUST_NOT_REQUEST_FOR_ALREADY_PUBLISHED_CENTRAL_SLICE", "same_actual_owner_site_current_full": 18},
+      {"original": 16, "bytes": 40, "site": "UChunkDirtySet::MarkDirty+0x1ab EnqueueFrameByCoord node", "current_flat": "MUST_NOT_REQUEST_FOR_ALREADY_PUBLISHED_CENTRAL_SLICE", "same_actual_owner_site_current_full": 19},
+      {"original": 17, "bytes": 32, "site": "ColumnCounts(0,0) first owner", "current_flat": 16, "reason": "Shared column count initialization transfers from redundant central Remesh to required upper FirstMesh;both are the same real column key and the same NoteColumnAdd operation."},
+      {"original": 18, "bytes": 32, "site": "UChunkDirtySet::PrioritizeRemesh+0xac PriorityRemeshSet node", "current_flat": "MUST_NOT_REQUEST_FOR_ALREADY_PUBLISHED_CENTRAL_SLICE", "same_actual_owner_site_current_full": 21},
+      {"original": 19, "bytes": 32, "site": "Required upper FirstMeshSet node", "current_flat": 14},
+      {"original": 20, "bytes": 40, "site": "Required upper enqueue-frame node", "current_flat": 15},
+      {"original": 21, "bytes": 40, "site": "Required upper mesh revision node", "current_flat": 17},
+      {"original": 22, "bytes": 32, "site": "Original environment flag string", "current_flat": 18},
+      {"original": 23, "bytes": 80, "site": "Original environment flag entry vector", "current_flat": 19}
+    ],
+    "rule": "Keep all original24 Flat obligation IDs and old raw/prefix evidence. The4 redundant requests are explicit guarded absence obligations at current Flat,with the same reachable allocation/rollback sites covered by current Full17/18/19/21. These owner operations contain no lighting-profile branch. Do not execute Flat cutoffs20..23 and pretend a refusal occurred. Do not claim56 current refusal processes:52 actual current cutoffs plus4 named no-request obligations. No implicit renumbering or overall1150->1146 substitution;remaining original family dispositions are still OPEN. Independent receipt must distinguish measured current calls,source equivalence and absence evidence."
+  },
+  "gates": [
+    "Independent re-read of real diagnostic raw/Release MAP resolves all original24 Flat positions to exact actual sites and before/after queue/revision states. Current Flat central registry/published1/1 and Dirty=false;old-only central registry1/published3 becomes real priority Remesh registry2. Required upper FirstMesh remains owned in both.",
+    "Restored ordinary Release positives Full32/Flat20 retain exact observed arrays and original physical prerequisites;no diagnostic fields/callback enabled.",
+    "All52 actual current refusal positions reach at least one denial,retain original data/immutable predecessor,complete same-input retry/equivalent/passive reads and actual current consumer. Source/EXE frozen for the whole phase.",
+    "Original Full32 remains unchanged and current Full17/18/19/21 really deny the same4 allocation sites. Original Flat20-position current coverage and4 guarded no-request obligations are separately named;full G03 lifecycle/native and C04/C06/B03 remain OPEN.",
+    "Keep historical U03 FAIL and failed diagnostic r1. Receipt->evidence index/ledger/remaining plan->commit->committed witness;no parent counters advanced."
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "positive_and_cutoff": "build/desktop-msvc/Release/world_owned_storage_test.exe --focus-repair-lifecycle cold <full|flat> <-1|registered cutoff> <fresh raw.json>; CUBATARIUM_FORCE_CPU=1; original trace/audit flags cleared only for process scope",
+    "driver": "python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r2/run_current_prefixes.py",
+    "build_reuse": "Exact restored source8eab3e46 and restored-build world_owned_storage_test archive;no additional build required."
+  },
+  "timeouts_seconds": {"each_process": 1200, "physical_completion": 10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r2/current-cold-prefixes: pre-run source/EXE/driver/contract registration,2 ordinary positive reports,52 actual cutoff outcomes,per-slot mapping,independent receipt and committed witness.",
+  "scope_preserved": "All original S0-S6,68 affected positives,1150 original logical refusal obligations,53 native cases and all historical evidence retained. No full G03/C04/C06/B03 acceptance from this focused step.35/42 packages,23 cards,A05 13/32,B03 4/6 unchanged;no new engine code change. Root sequential,Release only,no OS/disk enumeration."
+}

@@ -1,0 +1,37 @@
+{
+  "status": "PASS_SCOPED_M05_EXACT_KEY_SOURCE_REFUSAL_AND_STORAGE_DEPENDENCY_BRIDGE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+    "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
+    "bytes": 5855
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-coalescing-r2\\independent-verification.json",
+    "sha256": "3ad023681faac71ef11c5b385c3a217548ebf1fa12b2d14fb044ca459c3c345c",
+    "bytes": 9063
+  },
+  "source_sha256": "826c4388bbb9f5bb21c645a6c34ae2e55cb7dd49b86e63c44ddf4cbf1c2e7503",
+  "implementation_commit": "4bd07092a",
+  "fixture_correction_commit": "eb1645675",
+  "production_ingresses_changed": 3,
+  "legacy_alias_counterexamples": 4,
+  "actual_distinct_coordinates": 14,
+  "original_refusal_positions": 15,
+  "affected_release_routes": 3,
+  "reader_negative_controls": 4,
+  "coordinator_inline_bytes": 696,
+  "key_payload_bytes": 12,
+  "incremental_membership_live_bytes": 1472,
+  "constructor_storage_included": false,
+  "current_record_node_sentinel_bytes": 304,
+  "current_record_payload_bytes": 240,
+  "current_fixed_record_source_bytes": 344,
+  "C03_exact_key_component_complete": true,
+  "C03_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-coalescing-r2\\committed-progress-witness.json",
+  "next_action": "N14.M05 finite contract registered. Exact XYZ seam coalescing fixed at all3 production ingresses; source-bound4 legacy aliases, actual14 coordinates, all15 original new-owner allocation cutoffs/retry, BeginFrame clear, common and B06 lifecycle Release bridges PASS at826c4388. First compile FAIL retained;coverage fixture now queries exact f.target. Next C01 full boundary owner/transform map and C02 checked numeric envelope; complete C03 actual full owner pricing/ingress dependencies then C04 physical queue/recovery and C05 lifecycle9/C06 controls. C07 current canonical/native dependencies not yet qualified after this change; do not relabel old native results current. C08 aggregate only after all8. M04 remains accepted8/8;N14 4/8 phases1/3;A05 13/32;35/42 packages,23 cards. Preserve M06-M08/N15/N16/P3/P4/A-V/full S0-S6 scope/exits;no full audit restart, OS/disk enumeration, Debug or new agents."
+}

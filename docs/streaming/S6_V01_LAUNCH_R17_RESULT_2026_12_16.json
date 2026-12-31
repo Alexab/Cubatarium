@@ -1,0 +1,548 @@
+{
+  "status": "PASS_CPU_DIRECT_HIDDEN_FACE_DEPTH_ONLY_AGGREGATE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R17_2026_12_16.json",
+    "sha256": "4de039183ca0bc00b22dbbb5014ce21f556a7f1137356be1c125ada4997d0077",
+    "bytes": 4049
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_cpu_hidden.py",
+      "sha256": "b92c19283f5c77faa388d006503bbccd350500ae1bd553598a57331daa67b0f4",
+      "bytes": 4194
+    }
+  ],
+  "joined": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r17\\joined.json",
+    "sha256": "8fded3631cd4a6eb0388af775f73f4c9c6805ce088c12117a3cf8698c506b6d3",
+    "bytes": 38163
+  },
+  "results": {
+    "status": "PASS",
+    "common_frames": [
+      [
+        29,
+        30
+      ],
+      [
+        59,
+        60
+      ],
+      [
+        89,
+        90
+      ],
+      [
+        119,
+        120
+      ],
+      [
+        149,
+        150
+      ],
+      [
+        179,
+        180
+      ],
+      [
+        209,
+        210
+      ],
+      [
+        239,
+        240
+      ],
+      [
+        269,
+        270
+      ],
+      [
+        299,
+        300
+      ],
+      [
+        329,
+        330
+      ],
+      [
+        359,
+        360
+      ],
+      [
+        389,
+        390
+      ],
+      [
+        419,
+        420
+      ],
+      [
+        449,
+        450
+      ],
+      [
+        479,
+        480
+      ],
+      [
+        509,
+        510
+      ],
+      [
+        539,
+        540
+      ],
+      [
+        569,
+        570
+      ],
+      [
+        599,
+        600
+      ],
+      [
+        629,
+        630
+      ],
+      [
+        659,
+        660
+      ],
+      [
+        689,
+        690
+      ],
+      [
+        719,
+        720
+      ],
+      [
+        749,
+        750
+      ],
+      [
+        779,
+        780
+      ]
+    ],
+    "inputs": {
+      "native": {
+        "section": "chunks/1_-4_3.json",
+        "section_sha256": "4ad6f6766d59d4c579f64c7c7334c013b4d813f9f27423644c8fbd0539adbd96",
+        "block_id": 560,
+        "normalized_world_data_sha256": "14935cb02dbf2092db60849ee6598166abc3181c2513b4f466f866167b3a976f",
+        "starting_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ]
+      },
+      "release_provenance_sha256": "67461f2e6bdf0fa9106b68e85d480aa783780548d90325a6ebd783de2c61cabf",
+      "route": {
+        "exe_sha256": "3ba49dcfd70a505c47b985bdca9286cb1f094e543a6750a90f93b8a7bb4e1e42",
+        "git_sha": "1160200de235b19c044dda5674471f028852b1c4",
+        "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "config_sha256": "f97076f2078d1f94756c4c60bf2b5d8839253b533ac0bfff67964579e46cecde",
+        "bot_route_sha256": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8"
+      },
+      "pack": {
+        "texture_overrides.json": "54711f0ec728caf934e5e78d54b78960a4cc76b1eb5ec8ddd8bd1524a7746486",
+        "blocks/glowstone.json": "350d6ec673157c99177d05ad76d8e5843337412680900dcba5600a7efae49b82",
+        "blocks/stone.json": "cd81e28f048e1bc5bf5a1772f58210e3e33c53b3545fb0cebd94dcb389b728ba",
+        "textures/blocks/reference_glowstone.png": "7ea3d24917422a0149f65d9c94f4ecb0068f676841e70c3dbc2bf51a27d7147b",
+        "textures/blocks/reference_stone.png": "c184aceead724efaff4756559847f865ed162df97d6371cf88de753829a38519"
+      }
+    },
+    "phases": {
+      "baseline": 29,
+      "omission": 26,
+      "restored": 29
+    },
+    "shaders": {
+      "baseline": {
+        "phase": "baseline",
+        "source": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "installed": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "before_rollback": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "restored": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "tracked_after": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+      },
+      "omission": {
+        "phase": "omission",
+        "source": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "installed": "f3ffbc1fee478855a5b2adfbb3433cfae2444f0733a0dbf7c7260dc26c3e4e7c",
+        "before_rollback": "f3ffbc1fee478855a5b2adfbb3433cfae2444f0733a0dbf7c7260dc26c3e4e7c",
+        "restored": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "tracked_after": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+      },
+      "restored": {
+        "phase": "restored",
+        "source": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "installed": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "before_rollback": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "restored": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+        "tracked_after": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+      }
+    },
+    "production_depth": {
+      "baseline": {
+        "status": "PASS",
+        "reason": "analytic_near_cave_opaque_depth",
+        "checked": 3354,
+        "faults": 0,
+        "frame_epochs": 26,
+        "skipped_unscoped_or_occluded": 806,
+        "examples": [],
+        "fault_attribution": {
+          "schema": "engine-depth-fault-attribution.v1",
+          "section_count": 0,
+          "sections": [],
+          "scope": "analytic solid-side sections with optional same-hit engine metadata; reported settlement is not a current physical proof; metadata never changes the depth verdict"
+        },
+        "scope": "opaque cave surfaces within 32 blocks; no light, transparent or full-screen acceptance"
+      },
+      "omission": {
+        "status": "FAIL",
+        "reason": "analytic_near_cave_opaque_depth",
+        "checked": 3354,
+        "faults": 104,
+        "frame_epochs": 26,
+        "skipped_unscoped_or_occluded": 806,
+        "examples": [
+          {
+            "frame_epoch": 29,
+            "origin": [
+              22,
+              -46.88,
+              51
+            ],
+            "direction": [
+              -0.738203,
+              -0.644903,
+              -0.19788
+            ],
+            "expected": 2.5120056814745744,
+            "framebuffer_distance": 27.3219
+          },
+          {
+            "frame_epoch": 29,
+            "origin": [
+              22,
+              -46.88,
+              51
+            ],
+            "direction": [
+              -0.75136,
+              -0.656397,
+              -0.0678311
+            ],
+            "expected": 2.4680185924067257,
+            "framebuffer_distance": 26.8435
+          },
+          {
+            "frame_epoch": 29,
+            "origin": [
+              22,
+              -46.88,
+              51
+            ],
+            "direction": [
+              -0.751465,
+              -0.656488,
+              0.0657532
+            ],
+            "expected": 2.4676764845663555,
+            "framebuffer_distance": 26.8397
+          },
+          {
+            "frame_epoch": 29,
+            "origin": [
+              22,
+              -46.88,
+              51
+            ],
+            "direction": [
+              -0.738502,
+              -0.645163,
+              0.195908
+            ],
+            "expected": 2.5109933458676292,
+            "framebuffer_distance": 27.3108
+          },
+          {
+            "frame_epoch": 59,
+            "origin": [
+              22,
+              -46.88,
+              51
+            ],
+            "direction": [
+              -0.738203,
+              -0.644903,
+              -0.19788
+            ],
+            "expected": 2.5120056814745744,
+            "framebuffer_distance": 27.3219
+          },
+          {
+            "frame_epoch": 59,
+            "origin": [
+              22,
+              -46.88,
+              51
+            ],
+            "direction": [
+              -0.75136,
+              -0.656397,
+              -0.0678311
+            ],
+            "expected": 2.4680185924067257,
+            "framebuffer_distance": 26.8435
+          },
+          {
+            "frame_epoch": 59,
+            "origin": [
+              22,
+              -46.88,
+              51
+            ],
+            "direction": [
+              -0.751465,
+              -0.656488,
+              0.0657532
+            ],
+            "expected": 2.4676764845663555,
+            "framebuffer_distance": 26.8397
+          },
+          {
+            "frame_epoch": 59,
+            "origin": [
+              22,
+              -46.88,
+              51
+            ],
+            "direction": [
+              -0.738502,
+              -0.645163,
+              0.195908
+            ],
+            "expected": 2.5109933458676292,
+            "framebuffer_distance": 27.3108
+          }
+        ],
+        "fault_attribution": {
+          "schema": "engine-depth-fault-attribution.v1",
+          "section_count": 1,
+          "sections": [
+            {
+              "coord": [
+                1,
+                -4,
+                3
+              ],
+              "faults": 104,
+              "voxel_matches_reference": 104,
+              "no_published_geometry": 0,
+              "queued_without_published_geometry": 0,
+              "reported_settled_revision": 104,
+              "maximum_dirty_age": 0,
+              "work_owner_flag_counts": {
+                "0": 104
+              },
+              "frame_epochs": 26,
+              "first_frame_epoch": 29,
+              "last_frame_epoch": 779
+            }
+          ],
+          "scope": "analytic solid-side sections with optional same-hit engine metadata; reported settlement is not a current physical proof; metadata never changes the depth verdict"
+        },
+        "scope": "opaque cave surfaces within 32 blocks; no light, transparent or full-screen acceptance"
+      },
+      "restored": {
+        "status": "PASS",
+        "reason": "analytic_near_cave_opaque_depth",
+        "checked": 3354,
+        "faults": 0,
+        "frame_epochs": 26,
+        "skipped_unscoped_or_occluded": 806,
+        "examples": [],
+        "fault_attribution": {
+          "schema": "engine-depth-fault-attribution.v1",
+          "section_count": 0,
+          "sections": [],
+          "scope": "analytic solid-side sections with optional same-hit engine metadata; reported settlement is not a current physical proof; metadata never changes the depth verdict"
+        },
+        "scope": "opaque cave surfaces within 32 blocks; no light, transparent or full-screen acceptance"
+      }
+    },
+    "observed": {
+      "baseline": {
+        "direct": 52,
+        "backend": [
+          "mesher=cpu_greedy store=cpu_staging cull=cpu_frustum"
+        ],
+        "legacy": false,
+        "run": {
+          "phase": "baseline",
+          "seconds": 121.2784497999819,
+          "aggregate": "UNTESTED",
+          "components": {
+            "runtime": "PASS",
+            "startup": "PASS",
+            "observation": "PASS",
+            "route": "UNTESTED",
+            "inspection": "UNTESTED",
+            "visual": "UNTESTED",
+            "fixture_opaque_depth": "UNTESTED",
+            "build_provenance": "PASS",
+            "performance": "UNTESTED",
+            "normal_shutdown": "PASS"
+          },
+          "restored": true
+        },
+        "hashes": {
+          "route.json": "11bb21956d5ce77adee03bdec02addb8c187083e43ab6ba61f42c26eb1f105b6",
+          "fixture.json": "32a724672df6fa648f6536c7941acf74535443c151ca79e12ffb9e038c4c1e15",
+          "flight_sim_report.json": "17c97519692209002ad710d1856c3029cec81d62f7cbe0f37beabf33fce94f77",
+          "hidden-face-shader.json": "8259c677a1752b96a4ac463b6d929ebaff48f7c322eb1676b8fda3c7fafb8268",
+          "smoke-verdict.json": "514fed8b6f263a298f665d4339cfc89cf16267972644d3680c0dda67cb5ef1e3",
+          "legacy-gates.json": "54ca95170f8781a88b0ad2658236b4b64069948bc12ec2ddeae07e7ab9c56137",
+          "logs\\perf_20261216-021113_16044.jsonl": "eb063cb99e748e8ca20b6a1120dd75662f96c7f5f8ce748b89f0ddaca05dd98a",
+          "joined-opaque-depth.jsonl": "e650256bace3d5bbec462e3b6405c894ea89aba3758ca911ea990346871e8592",
+          "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-021112.16044": "5872be2005dc16c8225a22ff0a1f0228aeed425ea1a27cc089cef7cf411ed3af"
+        }
+      },
+      "omission": {
+        "direct": 26,
+        "backend": [
+          "mesher=cpu_greedy store=cpu_staging cull=cpu_frustum"
+        ],
+        "legacy": false,
+        "run": {
+          "phase": "omission",
+          "seconds": 122.27899190003518,
+          "aggregate": "UNTESTED",
+          "components": {
+            "runtime": "PASS",
+            "startup": "PASS",
+            "observation": "PASS",
+            "route": "UNTESTED",
+            "inspection": "UNTESTED",
+            "visual": "UNTESTED",
+            "fixture_opaque_depth": "UNTESTED",
+            "build_provenance": "PASS",
+            "performance": "UNTESTED",
+            "normal_shutdown": "PASS"
+          },
+          "restored": true
+        },
+        "hashes": {
+          "route.json": "895a51427a89325a69770af42d6bbc3f1c95cefb5d48fd5b34364b3e592dc253",
+          "fixture.json": "cd9d560a811fb1e9f32a26077a8a5acb0ff52375752f015e309ed39b9bcbffa2",
+          "flight_sim_report.json": "bd8492f070fa11c5bc1bc1991c1475de34e4b8b1683df9fd11ee4cec1bae260a",
+          "hidden-face-shader.json": "4d6ceb95219d4e5beb77c807119406be2cd4f5277260d04db54a4c6d46dd5d70",
+          "smoke-verdict.json": "514fed8b6f263a298f665d4339cfc89cf16267972644d3680c0dda67cb5ef1e3",
+          "legacy-gates.json": "ab4eb703cbdeed180e4a67fad9bc9c865e088d5ad221577f032c7913f99a9001",
+          "logs\\perf_20261216-021316_17616.jsonl": "49ce1b6558c2bd9ab4f7745b3bb251b006918fc58bd02c20c1e3b1feda1b5aea",
+          "joined-opaque-depth.jsonl": "73e8ee63c7e39aa8cd2060c32d6f889ee74ef655469c6c4b99401ab522b9a627",
+          "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-021315.17616": "52495c342f0ea54f634cb4ebd570e19cc28066040019d6348d3a8a2d979e0a0c"
+        }
+      },
+      "restored": {
+        "direct": 52,
+        "backend": [
+          "mesher=cpu_greedy store=cpu_staging cull=cpu_frustum"
+        ],
+        "legacy": false,
+        "run": {
+          "phase": "restored",
+          "seconds": 122.19202650000807,
+          "aggregate": "UNTESTED",
+          "components": {
+            "runtime": "PASS",
+            "startup": "PASS",
+            "observation": "PASS",
+            "route": "UNTESTED",
+            "inspection": "UNTESTED",
+            "visual": "UNTESTED",
+            "fixture_opaque_depth": "UNTESTED",
+            "build_provenance": "PASS",
+            "performance": "UNTESTED",
+            "normal_shutdown": "PASS"
+          },
+          "restored": true
+        },
+        "hashes": {
+          "route.json": "ace8568fc8d30ffd31b32af6585908fdfcf1902115ff8ab984edb40b7841f75a",
+          "fixture.json": "97fd8f2dc87f84126179840fd27bb32f39e6710568417297384c4be6128632a7",
+          "flight_sim_report.json": "cd3a5f23b64cda04be121d22dc9bb9acab4b72f517f8ef2a6e07a8379d9573dc",
+          "hidden-face-shader.json": "43c46fae7467318ccc884a66cd5437a6c663cf919d2bdb5363a296e5dd670ea4",
+          "smoke-verdict.json": "514fed8b6f263a298f665d4339cfc89cf16267972644d3680c0dda67cb5ef1e3",
+          "legacy-gates.json": "b403fb418189d7d363a70437795c3cb2bd6220cc3077929d0da14f30cb45c962",
+          "logs\\perf_20261216-021519_14620.jsonl": "bf5dc2784f0f19b21cb7d93f4ac7ac30c9a044b0b718fad55517b9b192e4313b",
+          "joined-opaque-depth.jsonl": "95670ebbe0f52df70a1b0be76350f3e869bd24ecd977ed813af75d11baaa46dd",
+          "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-021518.14620": "5d2203776dc118412cab55991e3ec120ad817c745a4de763c4dc58b097b87778"
+        }
+      }
+    },
+    "examples": [
+      {
+        "epoch": 29,
+        "probe_id": 30,
+        "pixel": [
+          608,
+          45
+        ],
+        "cell": [
+          20,
+          -49,
+          51
+        ],
+        "expected_distance": 2.4676764845663555,
+        "depth_by_phase": [
+          [
+            2.46768,
+            0.946258
+          ],
+          [
+            26.8397,
+            0.995236
+          ],
+          [
+            2.46768,
+            0.946258
+          ]
+        ]
+      },
+      {
+        "epoch": 29,
+        "probe_id": 30,
+        "pixel": [
+          800,
+          45
+        ],
+        "cell": [
+          20,
+          -49,
+          50
+        ],
+        "expected_distance": 2.5974192555347435,
+        "depth_by_phase": [
+          [
+            2.59741,
+            0.946258
+          ],
+          [
+            2.59741,
+            0.946258
+          ],
+          [
+            2.59741,
+            0.946258
+          ]
+        ]
+      }
+    ]
+  },
+  "scope": "CPU direct stationary target and neighbor. All three raw aggregate smoke verdicts UNTESTED, legacy pass false. Joined depth PASS, targeted FAIL, PASS. No complete image, performance or stage acceptance."
+}

@@ -1,0 +1,98 @@
+{
+  "head": "5d1b0dd7e858c29e7590d319e9fd65890573e5ee",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-versions-r1\\postcommit-witness.json",
+    "sha256": "c636f86f1578dbab807355671fa78b4235288f3766449a01e6dc71ae40da7a33",
+    "bytes": 4398
+  },
+  "scope": "A03 P01 real cooperative dispatch closures, observed retained version bounds. No whole history or row verdict.",
+  "cases": [
+    "At a stable boundary join pack and independent feature and reference maxima from live producer records. No extra owner charge for already counted jobs, no new strong retention. Missing interval and overflow reject. Typed nine regression including old callback.",
+    "Park a production cooperative worker, submit independent snapshot pairs across reloads including duplicate, mixed and cancelled work. Confirm counts, maximum payload and exact source resolution under actual TLS pin. Idle and cancelled releases must drop all old versions while completed results remain. Repeat twice.",
+    "Prior composition, pack, weak and cooperative controls."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "worldgen_scatter_block_resolve_test",
+      "catalog_worker_retirement_test",
+      "--parallel",
+      "8"
+    ],
+    "history": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\history.json"
+    ],
+    "repeat2": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\repeat2.json"
+    ],
+    "composition": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--catalog-owner-composition",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\composition.json"
+    ],
+    "pack": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pack-registry-input-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\pack.json"
+    ],
+    "weak": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pipeline-weak-shells",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\weak.json"
+    ],
+    "queued1": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\queued1.json"
+    ],
+    "queued2": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\queued2.json"
+    ],
+    "cooperative": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--cooperative-owners",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\cooperative.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "history": 240,
+    "repeat2": 240,
+    "composition": 240,
+    "pack": 240,
+    "weak": 240,
+    "queued1": 240,
+    "queued2": 240,
+    "cooperative": 240
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "history.json",
+    "repeat2.json",
+    "composition.json",
+    "queued1.json",
+    "queued2.json",
+    "cooperative.json",
+    "pack.json",
+    "weak.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a03_queued.py",
+  "reader_timeout": 120,
+  "acceptance": "Unchanged sources, exit zero per command, all requested controls pass including old R23-R25, two successful independent runs. No new asset quota."
+}

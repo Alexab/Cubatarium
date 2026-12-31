@@ -1,0 +1,18 @@
+{
+  "status": "REGISTERED_BEFORE_K03_7_K03_8_FINAL_ACCEPTANCE",
+  "path": "S4.02/A05/N14/M06/K03",
+  "head": "43a8ecce2f88547468bc7199592705103cba0601",
+  "scope": "Original M06 K03 metadata6/marker4 producer bound only;all8 local cases must map to exact accepted source/runtime evidence. No global N,N14,A05,A07/native/performance/stage acceptance.",
+  "cases": {
+    "F01": "Rehash5 selected accepted receipts/verification roots and confirm ancestor commits;preserve their historical scoped verdicts and failures.",
+    "F02": "Original K03 gate plus all8 execution cases mapped to concrete final production source and test outputs,not parent flags. Source map30 actual writers,shared96/visible8 and N11 read/save/veto provenance;actual all6 guards and marker15.",
+    "F03": "Current source equals final frozen13-route Release/provenance;all positive and expected rejection/lifecycle/control gates PASS,actual cached D/M post publication and zero/partial/throw controls. Reuse unchanged exact accepted dependencies,no full audit/native replay.",
+    "F04": "Final memory pricing1136 persistence(cumulative+32),marker owner112,node/sentinel96,record240/node304 and stack144,borrowed3344;no extra physical-credit/FIFO/marker-shell accounting. Finite future input per actual writer,not history/census/drain-budget cap.",
+    "F05": "Receipt->four authority documents->commit->postcommit witness;close K03 all8 only,M06 becomes3/8. Keep K04-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6/stage exits."
+  },
+  "command": "python -B docs/streaming/readers/n14_m06_k03_acceptance_verify.py --output <fresh>/verification.json",
+  "timeout_seconds": 1200,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-final-acceptance-r1",
+  "K03_complete": false,
+  "full_S0_S6_complete": false
+}

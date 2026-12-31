@@ -12,7 +12,8 @@ namespace
 std::atomic<uint8_t> g_cutover_stage{
     static_cast<uint8_t>(ColumnCutoverStage::EvictionOwner)};
 std::atomic<uint64_t> g_shadow_mismatch_n{0};
-std::atomic<int> g_shadow_stage_disagree_focus_n{0};
+// No ring comparison has run. Zero is reserved for an observed agreement.
+std::atomic<int> g_shadow_stage_disagree_focus_n{-1};
 
 uint64_t NowMs()
 {
@@ -94,6 +95,8 @@ ColumnJobStage UColumnRecordCoordinator::SyncFromWorldTruth(
     ColumnRecord &rec, const ColumnWorldTruth &truth)
 {
   rec.resident = truth.has_chunk;
+  rec.current_light = truth.has_chunk && truth.lit_ready;
+  rec.current_publication = truth.has_chunk && truth.render_ready;
   if (!truth.has_chunk)
   {
     rec.published = {};
@@ -157,8 +160,9 @@ ColumnJobStage UColumnRecordCoordinator::DeriveJobStageFromRecord(
   {
     return ColumnJobStage::Absent;
   }
-  if (ColumnHasActivePending(rec) &&
-      rec.pending.stage != ColumnJobStage::Absent &&
+  // A world scan observes real queue/worker owners even when the compatibility
+  // ticket domain has no token for them. Do not fabricate one to expose stage.
+  if (rec.pending.stage != ColumnJobStage::Absent &&
       rec.pending.stage != ColumnJobStage::RenderReady)
   {
     return rec.pending.stage;
@@ -167,9 +171,13 @@ ColumnJobStage UColumnRecordCoordinator::DeriveJobStageFromRecord(
   {
     return ColumnJobStage::PendingLight;
   }
-  if (ColumnHasPublishedRender(rec))
+  if (rec.current_publication)
   {
     return ColumnJobStage::RenderReady;
+  }
+  if (rec.current_light)
+  {
+    return ColumnJobStage::LitReady;
   }
   return ColumnJobStage::Gen;
 }

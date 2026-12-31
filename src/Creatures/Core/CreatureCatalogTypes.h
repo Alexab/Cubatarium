@@ -4,8 +4,8 @@
 #include <cstdint>
 #include <algorithm>
 #include <glm/glm.hpp>
+#include <memory>
 #include <string>
-#include <vector>
 #include <unordered_map>
 #include <vector>
 
@@ -124,12 +124,77 @@ struct CreatureBehaviorParams
   float moveSpeed{2.f};
   float wanderIntervalMin{2.f};
   float wanderIntervalMax{4.f};
+  /// Seconds of standing between two wander legs; zero keeps moving.
+  float wanderPauseMin{0.f};
+  float wanderPauseMax{0.f};
   float fleeRadius{8.f};
   float fleeSpeedMultiplier{1.2f};
   float safeDistance{12.f};
   float aggroRadius{10.f};
   float attackRange{2.f};
   float attackCooldown{1.5f};
+};
+
+/// What an aquatic creature does on dry land.
+enum class CreatureLandMotion : uint8_t
+{
+  Flop,
+  Still,
+  Walk
+};
+
+/// What a creature does about an attacker.
+enum class CreatureTemper : uint8_t
+{
+  /// Runs.
+  Timid,
+  /// Fights it, and so does its pack.
+  FightsBack,
+  /// Also goes for the player when starving, if it has the advantage: a pack
+  /// on land, any swimmer in the water.
+  Bold
+};
+
+/// What a species lives on. Species without it never get hungry.
+struct CreatureDiet
+{
+  /// Plant kinds of content/creature_food.json.
+  std::vector<std::string> plants;
+  /// Species it hunts; then it takes meat from the hand too.
+  std::vector<std::string> prey;
+  /// Seconds from full to empty; it looks for food at half.
+  float hungerSec{600.f};
+  /// Speed while hunting, in walking speeds.
+  float huntSpeed{1.25f};
+
+  bool Hunts(const std::string &species) const
+  {
+    return std::find(prey.begin(), prey.end(), species) != prey.end();
+  }
+};
+
+/// The `ecology` block of creature.json; the loader fills habitat defaults.
+struct CreatureEcologyParams
+{
+  /// Shared and never changed: brains copy these parameters on every tick.
+  std::shared_ptr<const CreatureDiet> diet;
+  CreatureTemper temper{CreatureTemper::Timid};
+  /// Seconds a creature lasts outside its element; 0: the habitat's default.
+  float outOfHabitatSec{0.f};
+  bool fireproof{false};
+  CreatureLandMotion landMotion{CreatureLandMotion::Flop};
+  /// Flyers: band above the ground, and whether they sit down to rest.
+  float altitudeMin{4.f};
+  float altitudeMax{14.f};
+  bool perches{true};
+  /// Largest herd, school, flock or pack; 1: lives alone.
+  int groupMax{1};
+  /// Blocks at which it runs from a stranger who walks; 0: does not care.
+  float wariness{0.f};
+  /// Fed by hand long enough it becomes the player's pet.
+  bool tameable{false};
+  /// As a pet it goes for whoever hurts its owner.
+  bool guards{false};
 };
 
 inline bool HasCreatureTag(const std::vector<std::string> &tags,
@@ -200,10 +265,16 @@ struct CreatureVisualPartDef
   std::string LimbAxis{"x"};
 };
 
+using CreatureRigidModelParts = std::vector<CreatureVisualPartDef>;
+
 struct CreatureAnimationClipDef
 {
   bool loop{true};
   float speed{1.f};
+  // Opt-in glTF grounded gait: world blocks travelled over the entire file
+  // loop, including every stride in a multi-rate upper-body macroloop.
+  // Zero retains legacy speed/reference/minimum-rate playback.
+  float groundDistancePerCycle{0.f};
 };
 
 struct CreatureAnimationParams
@@ -253,6 +324,10 @@ struct CreatureSpriteSpec
 
 struct CreatureVisualSpec
 {
+  // Runtime overlay metadata; legacy atlas packs use their original geometry/UVs.
+  bool humanAppearanceEnabled{true};
+  /// Runtime locator of the definition's folder; never serialized into assets.
+  std::string sourceDirectory;
   std::string backend{"rigid_voxels"};
   std::string fallbackBackend;
   std::string textureLayout{"rigid_crop"};
@@ -269,7 +344,13 @@ struct CreatureVisualSpec
   CreatureGltfSpec gltf;
   /// Relative path under species dir (e.g. rigid_model.json).
   std::string rigidModelPath;
-  std::vector<CreatureVisualPartDef> Parts;
+  CreatureRigidModelParts Parts;
+  std::shared_ptr<const CreatureRigidModelParts> RigidParts;
+
+  const CreatureRigidModelParts &GetParts() const
+  {
+    return RigidParts ? *RigidParts : Parts;
+  }
 };
 
 struct ResolvedCreaturePart
@@ -278,6 +359,9 @@ struct ResolvedCreaturePart
   glm::vec3 offsetBlocks{0.f};
   glm::vec3 sizeBlocks{0.6f, 1.8f, 0.6f};
   std::string textureAssetKey;
+  // Original material key also defines the UV layout and remains a fallback
+  // when an optional mapped skin file is absent.
+  std::string baseTextureAssetKey;
   glm::vec3 PivotBlocks{0.f};
   bool HasPivot{false};
   std::string LimbKind;
@@ -286,6 +370,13 @@ struct ResolvedCreaturePart
 
 struct ResolvedCreatureAppearance
 {
+  // Validated against the species by ResolveCreatureAppearance. Backends
+  // must not bypass ownership or the player's effective selection.
+  std::string effectiveSkinId;
+  std::string geometryFileOverride;
+  std::string appearanceKey;
+  bool hideHair{false};
+  std::unordered_map<std::string, std::string> skinTextureOverrides;
   glm::vec4 wireframeColor{1.f, 1.f, 1.f, 1.f};
   std::string visualBackend{"rigid_voxels"};
   std::string textureLayout{"rigid_crop"};

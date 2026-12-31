@@ -17,6 +17,9 @@ enum class CreatureSpawnSource : uint8_t
   DebugCommand,
   Qa,
   LegacySave,
+  /// Tamed, fed by hand or born to such parents: stays when the player leaves
+  /// and takes no room from wild animals.
+  Kept,
 };
 
 inline bool CountsTowardNaturalPopulationLimit(CreatureSpawnSource source)
@@ -40,6 +43,8 @@ inline const char *CreatureSpawnSourceToString(CreatureSpawnSource source)
     return "debug_command";
   case CreatureSpawnSource::Qa:
     return "qa";
+  case CreatureSpawnSource::Kept:
+    return "kept";
   case CreatureSpawnSource::LegacySave:
   default:
     return "legacy_save";
@@ -60,6 +65,10 @@ CreatureSpawnSourceFromString(const std::string &source)
   if (source == "debug_command")
   {
     return CreatureSpawnSource::DebugCommand;
+  }
+  if (source == "kept")
+  {
+    return CreatureSpawnSource::Kept;
   }
   if (source == "qa")
   {

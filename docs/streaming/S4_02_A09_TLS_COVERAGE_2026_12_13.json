@@ -1,0 +1,38 @@
+{
+  "base": "583d60477",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_CURRENT_PROGRESS_2026_12_13.json",
+    "sha256": "b98bbf9bcabdb8f1f523d3ab2c80d524beae5473209d2a26ed34de27dacba540",
+    "bytes": 11761
+  },
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W75_WINDOWS_MODULE_TLS_CERTIFICATE_2026_11_27.json",
+      "sha256": "e7cff2597cc7a68c976c0ea1156d0cf6a5bcbc6e1f5b86c532bbcf2229159e4d",
+      "bytes": 58598
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W76_WINDOWS_TLS_VECTOR_HISTORY_CERTIFICATE_2026_11_27.json",
+      "sha256": "bc410609dab817953af970e2ad2098337f287c2a2a96d5bf0e7d2ae0c34477f0",
+      "bytes": 29365
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W77_WINDOWS_SLOT_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "7297c8b977b0d9dd17c24a4162bb4ee50ace8fdc100d38bb615c1b1c98e5e9d2",
+      "bytes": 47590
+    }
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-tls-coverage-r1",
+  "command": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1\n$b=\"build/desktop-msvc/a09-tls-coverage-r1\"\ncmake --build build/desktop-msvc --config Release --target async_io_storage_test --parallel 8 *> \"$b/test-build.log\"\nGet-Content \"$b/test-build.log\" -Tail 4\nif($LASTEXITCODE){exit 1}\n@'\nimport subprocess,pathlib\nb=pathlib.Path(\"build/desktop-msvc/a09-tls-coverage-r1\")\nfor case in (\"first\",\"repeat\"):\n with (b/(case+\".log\")).open('xb') as f:\n  x=subprocess.run([\"build/desktop-msvc/Release/async_io_storage_test.exe\",\"--tls-coverage\",str(b/(case+\".json\"))],stdout=f,stderr=subprocess.STDOUT,timeout=120)\n print(case,x.returncode,flush=True)\n if x.returncode:raise SystemExit(1)\n'@ | python -B -\nif($LASTEXITCODE){exit 1}\npython -B tools/release_build_with_provenance.py *> \"$b/build.log\"\nGet-Content \"$b/build.log\" -Tail 4\nif($LASTEXITCODE){exit 1}\n$env:CUBA_REGISTERED_STACK_CHECKPOINTS=\"1\"\npython -B tools/engine_smoke_run.py --world World_261 --artifacts \"$b/native\" --startup-only --normal-shutdown --fly-seconds 8 --idle-seconds 3 --stop-seconds 5 --process-timeout 300 *> \"$b/native.log\"\n$rc=$LASTEXITCODE\nWrite-Output \"native exit $rc\"\nexit $rc",
+  "timeout_seconds": [
+    1800,
+    120,
+    120,
+    1800,
+    300
+  ],
+  "gates": [
+    "No new provider probes. W76 unavailable when W75 unsupported. Require explicit missing observations, partial, valid measured zero, retained bytes, unconfirmed and limit controls. Keep W75-77 opaque until supported.",
+    "Isolated W261 startup with five phases, checked W55-57, process, provenance, shutdown. Preserve aggregate UNTESTED. Verify 3 x 2 x 5 historical phase records separately, no across-run totals."
+  ]
+}

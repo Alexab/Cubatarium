@@ -1,0 +1,198 @@
+{
+  "status": "PINNED_C02_REMAINING_SOURCE_GAPS_NOT_ACCEPTANCE",
+  "path": "S4.02/A05/N14/M05/C02",
+  "source_sha256": "7df9806158e6e837c23a608d28e9e870425afd4da9664627693900cc17b3e8ff",
+  "scope": "Targeted closure of existing R01-R07 source families. Previous69 candidates were only navigation across two producer files;no new full audit and no production bound asserted.",
+  "remaining_groups": [
+    {
+      "id": "NG01",
+      "family": "R02",
+      "status": "OPEN_EXACT_SOURCE_REPAIR_REQUIRED",
+      "finding": "Dependency-drain ordering subtracts signed coordinates before abs in3 axes;enqueue budget multiplies before clamping. Extreme input qualification is absent;no observed gameplay failure claimed.",
+      "anchors": [
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+            "sha256": "6282c91c5e67e51486fbed2d5060c2846b8a2a1c267b8e8f386b005e3cbc01f1",
+            "bytes": 675548
+          },
+          "text": "std::max(std::abs(coord.x - MeshFocusGroundChunk.x)",
+          "lines": [
+            412,
+            1213,
+            3513,
+            3591,
+            5415,
+            5575,
+            5611,
+            5629,
+            5736,
+            13773,
+            13995,
+            14174,
+            15064
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+            "sha256": "6282c91c5e67e51486fbed2d5060c2846b8a2a1c267b8e8f386b005e3cbc01f1",
+            "bytes": 675548
+          },
+          "text": "MeshFocusValid ? std::abs(coord.y - MeshFocusGroundChunk.y)",
+          "lines": [
+            5419,
+            5633,
+            13777
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+            "sha256": "6282c91c5e67e51486fbed2d5060c2846b8a2a1c267b8e8f386b005e3cbc01f1",
+            "bytes": 675548
+          },
+          "text": "std::clamp(std::max(1, max_schedule_per_frame) * 2, 4, 16)",
+          "lines": [
+            5430
+          ]
+        }
+      ],
+      "exit": "Widen all ordering distances and tuple fields;clamp budget before multiplication. Ordinary order/threshold unchanged. Independent endpoint/order/budget reference and affected current Release proof."
+    },
+    {
+      "id": "NG02",
+      "family": "R05",
+      "status": "OPEN_DOMAIN_PROOF_OR_CHECKED_SOURCE_REQUIRED",
+      "finding": "Integer focus itself is block-derived and bounded,but radius has no checked upper envelope at this ingress. Getter addition,diameter/square,focus-coordinate additions and prefetch reserve require a joined domain. Camera conversion was fixed separately;do not invent an accepted render-distance cap.",
+      "anchors": [
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.h",
+            "sha256": "8c95af1b97c94e1012227a527c9e2391f04ef7d8a707801d79127d01d6abc69c",
+            "bytes": 102491
+          },
+          "text": "return std::max(1, EffectiveRenderDistance) + 1;",
+          "lines": [
+            1122
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+            "sha256": "bce474cda81b4637cdfa11a65fdcd59e32f483e95db6894c0403e784dcab417b",
+            "bytes": 673002
+          },
+          "text": "EffectiveRenderDistance = distance;",
+          "lines": [
+            11350
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+            "sha256": "23b0bb5578182d87c48766454c18e56637aa52b569e13fa7ceff043c41a6a5bd",
+            "bytes": 348839
+          },
+          "text": "const int diam = 2 * heal_r + 1;",
+          "lines": [
+            1232
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+            "sha256": "23b0bb5578182d87c48766454c18e56637aa52b569e13fa7ceff043c41a6a5bd",
+            "bytes": 348839
+          },
+          "text": "const int cells = std::max(1, diam * diam);",
+          "lines": [
+            1233
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+            "sha256": "23b0bb5578182d87c48766454c18e56637aa52b569e13fa7ceff043c41a6a5bd",
+            "bytes": 348839
+          },
+          "text": "static_cast<size_t>((focus_radius + 1) * (focus_radius + 1))",
+          "lines": [
+            6591
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+            "sha256": "23b0bb5578182d87c48766454c18e56637aa52b569e13fa7ceff043c41a6a5bd",
+            "bytes": 348839
+          },
+          "text": "const glm::ivec3 coord(focus_ground_horiz.x + dx, cy,",
+          "lines": [
+            1291
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+            "sha256": "23b0bb5578182d87c48766454c18e56637aa52b569e13fa7ceff043c41a6a5bd",
+            "bytes": 348839
+          },
+          "text": "const glm::ivec3 peer(focus_g.x + dx, cy, focus_g.z + dz);",
+          "lines": [
+            1499
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+            "sha256": "23b0bb5578182d87c48766454c18e56637aa52b569e13fa7ceff043c41a6a5bd",
+            "bytes": 348839
+          },
+          "text": "const glm::ivec3 coord(focus_ground.x + dx, cy,",
+          "lines": [
+            3979
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+            "sha256": "23b0bb5578182d87c48766454c18e56637aa52b569e13fa7ceff043c41a6a5bd",
+            "bytes": 348839
+          },
+          "text": "const glm::ivec3 cand(focus_ground_horiz.x + dx, cy,",
+          "lines": [
+            4579
+          ]
+        },
+        {
+          "source": {
+            "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+            "sha256": "23b0bb5578182d87c48766454c18e56637aa52b569e13fa7ceff043c41a6a5bd",
+            "bytes": 348839
+          },
+          "text": "const int cx = focus_ground_horiz.x + dx;",
+          "lines": [
+            6608
+          ]
+        }
+      ],
+      "exit": "Derive supported source domains or check wide operations before use. Unsupported remains explicit/pending;do not silently reduce requested radius or introduce an arbitrary memory quota. Preserve ordinary scan/admission/fairness;finite endpoint/control proof."
+    },
+    {
+      "id": "NG03",
+      "family": "R01-R07",
+      "status": "WAITING_NG01_NG02",
+      "finding": "Combined C02 arithmetic/source-identity acceptance not yet issued.",
+      "exit": "Join accepted exact XYZ key,wide distance/source-protocol,neighbor,sea,block-origin,removal and numeric-ingress receipts with all7 original source families. Source-bounded cy/face/halo loops need explicit proofs. No assumption that69 navigation candidates or one Release test proves full scope. C03-C08 remain separate mandatory cases."
+    }
+  ],
+  "M05_cases_complete": 1,
+  "N14_cases_complete": 4,
+  "A05_cases_complete": 13,
+  "packages_complete": 35,
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

@@ -92,7 +92,15 @@ bool IsHostileEngagementTarget(const UWorld &world, CreatureId selfId,
                                CreatureId candidateId)
 {
   const UCreature *other = EngageableOther(world, selfId, candidateId);
-  return other && IsHostileSpecies(world, other->GetTypeId());
+  if (!other)
+  {
+    return false;
+  }
+  // An animal becomes an enemy by biting the player, not by its species.
+  const UCreature *player = world.GetPlayerCreature();
+  return IsHostileSpecies(world, other->GetTypeId()) ||
+         (player && player->GetDamageMemorySec() > 0.f &&
+          player->GetLastAttackerId() == candidateId);
 }
 
 } // namespace cutum

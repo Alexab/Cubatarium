@@ -1,0 +1,162 @@
+{
+  "status": "FAIL_INITIAL_COHORT_NOT_EVICTED_NO_STALE_CONTROL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R18_2026_12_16.json",
+    "sha256": "02bd0404bdcfb0f5fb9545a05ddb3ade7e28035ff1b6a887ad874ffccbdd9c5b",
+    "bytes": 2917
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_removal.py",
+      "sha256": "a015a747444d909313aa194b0f3c018be2db24a88b3c252d9ff62d02f413e889",
+      "bytes": 4883
+    }
+  ],
+  "run": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\run.log",
+    "sha256": "70bc67c125de16f24d404670eb13b5e39f563a0dbc0ab80bd800b6e6a3eb7929",
+    "bytes": 3837
+  },
+  "smoke_exit": 1,
+  "replay": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\analysis.json",
+    "sha256": "65fba1d984c2a968ee88d44891d7cd1e487d373d28332ca2dafa9c0664b43141",
+    "bytes": 5077
+  },
+  "results": {
+    "status": "FAIL",
+    "components": {
+      "runtime": "PASS",
+      "route": "FAIL",
+      "startup": "PASS",
+      "visual": "UNTESTED",
+      "inspection": "PASS",
+      "route_path": "PASS",
+      "world_actions": "UNTESTED",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS"
+    },
+    "lifecycle": {
+      "schema": "engine-round-trip-evidence.v1",
+      "status": "FAIL",
+      "reason": "initial_cohort_not_evicted",
+      "scope": "observed motor excursion, return and initial resident-section retirement/fresh disk reload; no pixel/light/performance acceptance",
+      "coord": [
+        1,
+        -4,
+        3
+      ]
+    },
+    "incarnations": [
+      2,
+      2
+    ],
+    "batches": [
+      "10668",
+      "10936",
+      "11382",
+      "11924",
+      "12518",
+      "13125",
+      "13872",
+      "15037",
+      "16078",
+      "20517",
+      "21573",
+      "22759",
+      "24156",
+      "25242"
+    ],
+    "trace_summary": "[ChunkResidencySummary] buffered=1 reserved=33 published=33 dropped=0 unpublished=0 complete=1",
+    "original": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_155577fd9b054afb933ea18c186ba61f\\chunks\\1_-4_3.cchunk",
+      "sha256": "6f482521c359fc6015fe908c4dc7dcde32a40992ade3cd7c0a5f4f314a8547d4",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 376
+    },
+    "final": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_ad4270cfe96a4c5890c671b29076fe21\\chunks\\1_-4_3.cchunk",
+      "sha256": "02b7c62bfacfed15111e0b7386980418efe36a5c4d3116aa07c60983b3e2560e",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 0
+    },
+    "camera": {
+      "schema": "engine-source-camera-reference.v1",
+      "status": "UNTESTED",
+      "reason": "missing_verified_material_action",
+      "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance"
+    },
+    "draw": {
+      "schema": "engine-source-draw-reference.v1",
+      "status": "UNTESTED",
+      "reason": "missing_verified_source_camera_contract",
+      "camera": {
+        "schema": "engine-source-camera-reference.v1",
+        "status": "UNTESTED",
+        "reason": "missing_verified_material_action",
+        "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance"
+      }
+    },
+    "diagnostic_only": {
+      "counts": {
+        "before": 626,
+        "before_changed_region": 626,
+        "unordered": 1,
+        "after": 2509,
+        "after_changed_region": 525
+      },
+      "examples": [],
+      "frame_range": [
+        0,
+        3135
+      ],
+      "frames": 3136,
+      "reported": 3136,
+      "world_epochs": [
+        4
+      ]
+    },
+    "hashes": {
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-021904.22376": "a304c88a6245958f4c2d8a0be9a8b30fa127c55d93339b5eaeeb16801356af55",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-022355.22376": "aaf058a7baee43e917e474d5d966a9d2b37a12fa043ff6b614482b98a44a92da",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-022747.22376": "4ad90f6244bb259ee1bdd49f7380ecc28e7a276d3999f7e50b5b6f782b9d77ad",
+      "bot-route.json": "6569e6c9f59e01dc4300071976cdaccd08d13db34cfa618dfeb678a421f2a292",
+      "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+      "config.unpacked-meshing.json": "f97076f2078d1f94756c4c60bf2b5d8839253b533ac0bfff67964579e46cecde",
+      "desktop-normal-shutdown.json": "9a826bdb4f2f58acf6e88bf45f42e22ec84b79f98471a02ef27c8d28692392fe",
+      "evidence-report.json": "57ab234bc45c3847179e2e8acb8ea9e23eb855b46b4ed8e44b998aa066ec2545",
+      "flight_sim_report.json": "f9d39774e766f7acb7806ce1f3df1633361c94a97ac772a6a957af51f37a64bf",
+      "legacy-gates.json": "6aeb840a04a5c8e52e07ac29ac386f7f3cd805845c1f2a7cc8f7e998b9c21ccc",
+      "mesh-publication-diagnostics.json": "46457f28a03c31e50a938cfe0ce17ec5c7d43d2afd5ff2e9b3f7b55a90490274",
+      "movement_diagnostics.json": "978e0b842aba7ab4951fe143f2089e91f296d941bf05799eb967e26dfb5074fc",
+      "ordered-route-path-evidence.json": "f617ef87e4ae57b9996fb6fe291bef4705a967ab20f166f88bd66eebf34badf3",
+      "round-trip-evidence.json": "e30ab430ceccf976ddba51f7a840e05904d6b77623e4f0c74a7dd57da2bb5b14",
+      "route.json": "9c1dd3fe98805e6431e6e35db872f250f3f0490278df7c016432facdf4cac44b",
+      "smoke-verdict.json": "6feabb5e77f8fc9bf656479aa66ee7702db2c1fe3c602ba5f55a5259c76ae58e",
+      "source-observation-scene.json": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+      "world-actions-evidence.json": "2fa52fa8a3c4fb12bcf5155302103e2bab662eee7b07036bacedfee1b6319fab",
+      "world-actions.json": "dbf077971f2adb669e7d323e65467009d3725cf220ae25070b76d0b3a9810493",
+      "round-trip-residency.log": "e8b0d74eb03556ec5b35da1bfff3fab1c613cb5431cc322793ac431b78babe55"
+    }
+  },
+  "scope": "Observed AIR on disk but no fresh return. Camera diagnostics include frame zero and exclude unordered mutation. No acceptance or stale injection."
+}

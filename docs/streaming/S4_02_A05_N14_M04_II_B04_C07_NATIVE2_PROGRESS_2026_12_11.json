@@ -1,0 +1,44 @@
+{
+  "actual_native_processes": 2,
+  "required_component_passes": 12,
+  "profiles": [
+    "full",
+    "flat"
+  ],
+  "canonical_current_source_verified": true,
+  "exact_config_and_world_restored": true,
+  "active_flow_dispatch_observed_both_profiles": true,
+  "original57_ids_preserved": 57,
+  "remaining57_dependency_dispositions_complete": false,
+  "B04_C07_complete": false,
+  "B04_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b04-c07-native2-progress.v1",
+  "status": "PASS_CURRENT_NATIVE2_PHYSICAL_AND_RESTORATION_DEPENDENCIES_OPEN",
+  "date": "2026-12-11",
+  "tested_head": "e84c7d2c7339170feaf792ada2b754bf669af1c2",
+  "source_sha256": "7bb1dd471c696c36e41755964ef97d9faa4e62a5a2442ca79609947158442234",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-c07-native-r1\\independent-verification.json",
+    "sha256": "53d6328b73bafa84d40b9475af9dab21faf54f5d8dfeeab929cdd5091d90581f",
+    "bytes": 14974
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-c07-native-r1\\source-freeze.json",
+    "sha256": "898ee3d0092ec867e1de105e8a5718165fe074798c366782aa9f0dc0b8504278",
+    "bytes": 348917
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_C07_NATIVE_DEPENDENCIES_2026_12_11.json",
+    "sha256": "3910afc466e30a463b7cbb0deca914145a1a33bec1cc6853396963d52dd1e185",
+    "bytes": 6316
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c07-native-r1/checkpoint-native2-r1/b04-c07-native2.json",
+  "verified_reference_count": 38,
+  "scope": "Actual current canonical Full/Flat GPU open-sky consume launches only:12 requested component passes,real queried GL,strict physical consumer,positive active Flow dispatch telemetry,exact config/75-file world restoration. Remaining original57 dependency dispositions and full C07/C08/B04 remain OPEN. Historical original57 reports retain source identities. No parent/card/package acceptance.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B04:C07 current canonical native2 subset accepted only with committed witness. Actual original GPU open-sky consume Full and Flat launches PASS,current complete source/EXE/provenance,real queried GL,12 requested component passes and strict original physical consumer. Captured current per-frame telemetry proves positive actual global Flow probe and dispatch in both profiles;this is separate from physical fixture success. Exact original config and explicit bounded75-file source restored after each run. Historical original57 membership and source identities preserved,not relabeled current. NEXT D04 finish exact source/call-path dispositions of accepted B03 physical/unit/native dependencies;changed or unproven rendering branches require actual native evidence. No blanket reuse or full accepted audit restart. Then original C08 independent C01-C08/F01-F08 plus real F05 pre-dequeue preparation,owner/allocator/queue/consumer/control/restoration receipt,index/ledger/plan,commit/witness;only then M04 becomes4/8. C07/C08/full B04 OPEN,M04 3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,no weakened thresholds."
+}

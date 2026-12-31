@@ -1,0 +1,120 @@
+{
+  "schema": "cubatarium.s4.02.q08.column_owners.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_COLUMN_IDENTITY_AND_OWNER_RETIREMENT_PASS_Q08_LIMITS_OPEN",
+  "scope": "The FIFO canonicalizes world-block XZ coordinates to the column origin. Two addresses for signed column (-2,-3) share one admission key and one queued signed band [-48,31]. Promotion, observation and cancellation resolve a third address to the same key. The Full CPU relight consumer installs both sampled edges of the merged band. The retry timestamp lives inline on the outstanding light range. Cancellation or scheduling reset clears it while retaining incomplete coverage, then actual full-band completion retires the range. World replacement clears outstanding ranges and their repair scan records.",
+  "allocation": "For a fixed set of distinct XZ column addresses, aliases contribute at most one key and one band to the shared FIFO per XZ identity. The last-finalize timestamp has no separate container and costs one optional epoch per pending light range. Distinct deferred XZ owners, record-only producers and retained backing still need separate bounds.",
+  "negative_control": {
+    "base_release_exe_sha256": "017f5e71276f9c66464ebce3c43cf7008679cee8380cfaf5fcff8401911e6556",
+    "result": {
+      "alias_count": 2,
+      "exact_union": false,
+      "history_after_cancel": 1,
+      "history_after_completion": 1,
+      "history_after_replace": 1,
+      "installed": true,
+      "pending_retired": false,
+      "promoted": false,
+      "remaining_after_cancel": 1,
+      "world_replaced": true
+    },
+    "scope": "The control installs both sampled edge sections even with the three intermediate slices absent. It observes strict pending coverage and the previous separate history after cancellation and replacement. The final fixture additionally loads the intermediate sections for the full completion check."
+  },
+  "remaining": "Compose the distinct live FIFO and deferred relight domains with record-only owners, startup warmup, disk index and registry. Retain the original movement, visual and memory workload matrix. Full scope remains open at 23 of 42 packages.",
+  "release_tests": [
+    "relight_install_planner_test",
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "relight_result_install_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "demanded_air_lifetime_test",
+    "section_skylight_frontier_test",
+    "decor_mesh_integration_test",
+    "negative_height_storage_test",
+    "section_light_field_ownership_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "relight_column_owner_bounds": {
+        "alias_count": 1,
+        "cancel_preserved_debt": true,
+        "completed": true,
+        "exact_union": true,
+        "installed": true,
+        "marker_owned": true,
+        "promoted": true,
+        "remaining_after_cancel": 0,
+        "reset_preserved_debt": true,
+        "world_retired": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "5bd9f5071ca93a008b262162df92393335ca8340b50b113c0f2a6dd5d7539213",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "4a5ae7bf5d61ea727387a916d7a8a469e36fcb8a",
+    "exe_sha256": "852a24936010101d4f0085abe5856c78e207c9e415c526a703474e93d25be0de"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-column-owners-before-provenance.json": "31240b31f5c0b689beb0092e38fdad8c09c8b7b4a9a5026bda502d5075e619d3",
+    "build/desktop-msvc/s4-q08-column-owners-before-flat/route.json": "e498bc8b4f4e176539e62baff61341b45bb82872b224b600f1d1c00bd1e27743",
+    "build/desktop-msvc/s4-q08-column-owners-before-flat/terrain-save-probe/report.json": "c7918856077c1c8178f449f04252165930beccbf4f5b346c0971893b470e3adc",
+    "build/desktop-msvc/s4-q08-column-owners-before-build.log": "8cb3bc2e80061b8ce36e4c86d76bf36a8dae6c53a699fd045bfe1b36bcef3505",
+    "build/desktop-msvc/s4-q08-column-owners-before-flat.log": "6e2111a362c67b1d5fe1c528d1aecd3a95a0565b50cba39e5289523c59425cb2",
+    "build/desktop-msvc/s4-q08-column-owners-provenance.json": "5accf1f567f525e41ddf5e70f26dd697b9c125b87bc552c617452dae8522d998",
+    "build/desktop-msvc/s4-q08-column-owners-release.log": "5805d1065263e84d7fd22f81fff839641e3daefd4d3afe91ff70df804cbd118f",
+    "build/desktop-msvc/s4-q08-column-owners-test-build.log": "144e3ca012874ce2b541ac0cf6ed7acafb3ffd3a614742aea61bcb3076c347a8",
+    "build/desktop-msvc/s4-q08-column-owners-ctest.log": "5423527e828236f31f09c9f1e710813e0b9376bbe429b20d937ba644f19564bf",
+    "build/desktop-msvc/s4-q08-column-owners-flat/route.json": "eca31e7f7a56b15918b00ca2302b8bba10db1b5f5269dc938ad8a7960e3877a4",
+    "build/desktop-msvc/s4-q08-column-owners-flat/smoke-verdict.json": "03c8942e92726d88af7aead8d129f12276e893514248564354d8f37946ff4343",
+    "build/desktop-msvc/s4-q08-column-owners-flat/flight_sim_report.json": "38d6b8e9a675d45935f85ab26b61a813c4231e1a245344587f81d10df6301031",
+    "build/desktop-msvc/s4-q08-column-owners-flat/desktop-normal-shutdown.json": "f6677cca4f074adbb1600ef629ec192fceb8ce8cccd222c24f05641c25402067",
+    "build/desktop-msvc/s4-q08-column-owners-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-column-owners-flat/legacy-gates.json": "4089688ad1ac25b6576aa96bcd6847fc22a9cc38513a68de183fc183afa87728",
+    "build/desktop-msvc/s4-q08-column-owners-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-column-owners-flat.log": "37cd96d22b33d2afabd1505f0095db012a1639119f3f7e6170022ae8aa1d4287",
+    "build/desktop-msvc/s4-q08-column-owners-flat/terrain-save-probe/report.json": "0bb661fead11131cd44a8e08a5f4ab12bb5d2e6a3da9aa5b767b8fa350b45803",
+    "build/desktop-msvc/s4-q08-column-owners-full/route.json": "42d130668535b2362b08975dd0abab5a99479f5f9990181e38e3604cb39e0e2e",
+    "build/desktop-msvc/s4-q08-column-owners-full/smoke-verdict.json": "fa4fac0fdc64a60959e48f1d38ae76fd8329ed06af0f7a0500df84d6c9a630e5",
+    "build/desktop-msvc/s4-q08-column-owners-full/flight_sim_report.json": "d075bbee28c02e2a7d2765f48d93169ca1b8f040895897c20b70190c57e88f28",
+    "build/desktop-msvc/s4-q08-column-owners-full/desktop-normal-shutdown.json": "d987074b02183c038f88ab9a352c97b394336be05ebcec68949567aa7682ac1e",
+    "build/desktop-msvc/s4-q08-column-owners-full/generation-shutdown.json": "4f07ea290b16e0cf3d2928ad9e5d5db1245535331db8439a56f1df544ebd2f60",
+    "build/desktop-msvc/s4-q08-column-owners-full/legacy-gates.json": "e8a05cf850b045e22c9c7c8446e25398aafd40f581fb492110d5b3ecf93dd478",
+    "build/desktop-msvc/s4-q08-column-owners-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-column-owners-full.log": "6822cdeee1b56a94de8a3f4688d67421506fc31b242f24b9404e667a847c4154"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "base": "51e44818f",
+  "headers": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\algorithm",
+      "sha256": "413212405b19ee1868472fba5492eb4e8f8708ea01b3e9972cc9ea1cd3c17100",
+      "bytes": 577377
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\xmemory",
+      "sha256": "e35ef7c550113f2c529a9df7fca9cb6e1d90d9f9c1cb9c2967d15aa54fc509c7",
+      "bytes": 115040
+    }
+  ],
+  "build": "cmake --build build/desktop-msvc --config Release --target creature_draw_queue_test --parallel 8",
+  "build_timeout": 900,
+  "test": "ctest --test-dir build/desktop-msvc -C Release -R ^creature_draw_queue_test$ --no-tests=error --output-on-failure --timeout 120 -V",
+  "test_timeout": 180,
+  "artifacts": "build\\desktop-msvc\\a09-actor-sort-r1",
+  "cases": [
+    0,
+    1,
+    23,
+    32,
+    33,
+    36,
+    37,
+    64,
+    65,
+    257,
+    4096
+  ],
+  "modes": [
+    "normal",
+    "half",
+    "refuse"
+  ],
+  "gates": [
+    "Production queue sorting. Ordinary new peak and max request bounded by ceil(size/2) request slots above MSVC insertion and stack cutoffs, zero live after sort. Verify exact first request, halving fallback, total refusal.",
+    "Stable texture and kind ordering, no loss, shared palette remains alive until clear. Same capacity. Negative control one byte below actual peak. No provider/stack/general queue maximum claim.",
+    "R2 add 36 and 37 exact stack cutoff, expose current queue scratch upper in dynamic mesh diagnostics. Release desktop compile. No native run claimed."
+  ],
+  "desktop": "python -B tools/release_build_with_provenance.py",
+  "desktop_timeout": 1800,
+  "initial": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sort-r1\\build.log",
+      "sha256": "ed409ddb5bf8eef0b55cb6f28fc2e199f6fcb76c935df9f1a3ef4acdbff3e928",
+      "bytes": 331
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sort-r1\\test.log",
+      "sha256": "94ec15871657ddc39caef30508c598821d6b4eb0a4a35509107a584cec59eff5",
+      "bytes": 2536
+    }
+  ]
+}

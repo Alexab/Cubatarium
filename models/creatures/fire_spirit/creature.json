@@ -46,6 +46,12 @@
     "jump_height": 1.0,
     "walk_speed": 2.5
   },
+  "ecology": {
+    "fireproof": true,
+    "altitude_min": 1,
+    "altitude_max": 4,
+    "perches": false
+  },
   "behavior": "melee_attack",
   "behavior_params": {
     "move_speed": 2.5,
@@ -60,7 +66,7 @@
     "texture_layout": "rigid_crop",
     "default_texture": "body",
     "icon": {
-      "mode": "species_texture",
+      "mode": "parts_preview",
       "color": [
         1.0,
         0.47058823529411764,

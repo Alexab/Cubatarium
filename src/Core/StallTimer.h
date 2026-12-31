@@ -30,17 +30,17 @@ inline bool StallTraceAll()
 /// Scoped main-thread stall probe: reports when the scope took longer than
 /// `threshold_ms` (always with CUBA_STALL_TRACE=1). Cheap enough to leave in
 /// startup / world-operation paths as a regression guard.
-class ScopedStallTimer
+class UScopedStallTimer
 {
 public:
-  explicit ScopedStallTimer(const char *label, double threshold_ms = 50.0)
+  explicit UScopedStallTimer(const char *label, double threshold_ms = 50.0)
       : Label(label), ThresholdMs(threshold_ms),
         Begin(std::chrono::steady_clock::now())
   {
   }
-  ScopedStallTimer(const ScopedStallTimer &) = delete;
-  ScopedStallTimer &operator=(const ScopedStallTimer &) = delete;
-  ~ScopedStallTimer()
+  UScopedStallTimer(const UScopedStallTimer &) = delete;
+  UScopedStallTimer &operator=(const UScopedStallTimer &) = delete;
+  ~UScopedStallTimer()
   {
     const double ms = std::chrono::duration<double, std::milli>(
                           std::chrono::steady_clock::now() - Begin)
@@ -57,12 +57,12 @@ private:
   std::chrono::steady_clock::time_point Begin;
 };
 
-/// Sequential stage marker: reports the time since the previous mark, i.e. the
-/// stage that just finished. Use for linear startup / prepare sequences.
+/// Sequential stage marker per calling thread: reports time since that
+/// thread's previous mark. Use for linear startup / prepare sequences.
 inline void StallStageMark(const char *finished_stage,
                            double threshold_ms = 50.0)
 {
-  static std::chrono::steady_clock::time_point last =
+  static thread_local std::chrono::steady_clock::time_point last =
       std::chrono::steady_clock::now();
   const auto now = std::chrono::steady_clock::now();
   const double ms =

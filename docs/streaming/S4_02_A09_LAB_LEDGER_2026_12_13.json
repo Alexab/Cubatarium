@@ -1,0 +1,52 @@
+{
+  "base": "dcac48e8c",
+  "inputs": {
+    "ITEM_STAGE": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_PROGRESS_2026_12_13.json",
+      "sha256": "a68f3b372e1ab5afcd710c81ba8023083703f32e4dc8f6f4312fd55f0c559f37",
+      "bytes": 4022
+    },
+    "ITEM_GENERATION": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_GENERATION_PROGRESS_2026_12_13.json",
+      "sha256": "e31b5d02c1980e833c485e6376a3fb2a3a60337db975b92b1d41e9435c43c83e",
+      "bytes": 3949
+    },
+    "PREVIEW_JOIN": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PREVIEW_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "fc26741c2bfe53da2fe1d37089383349ae61b8f2d4082981b3c80cbafe6ab286",
+      "bytes": 3652
+    },
+    "ITEM_VIEW": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_VIEW_PROGRESS_2026_12_13.json",
+      "sha256": "6a32bd8192e86be68355ebf4bd68b64eef1cb163058cc9ad35a2409b0910a5b5",
+      "bytes": 3671
+    },
+    "ITEM_OVERLAP": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "761128f77f6d976a4fba689c0d7ade528a650b82155121fb02ce0e07c9b84c30",
+      "bytes": 3546
+    },
+    "LAB_PAIR": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_PAIR_PROGRESS_2026_12_13.json",
+      "sha256": "319f975813d1aafd06c70e647a97cda7340bebb358ff71b8b38d339a60b12468",
+      "bytes": 6454
+    },
+    "LAB_TARGET": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_TARGET_PROGRESS_2026_12_13.json",
+      "sha256": "29c6d063bf2a24cb9a05a3615b58e7b532f59d800c472d5b3e98f9197e946937",
+      "bytes": 7938
+    },
+    "LAB_OUTPUT": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_OUTPUT_PROGRESS_2026_12_13.json",
+      "sha256": "96b18eaba7c8eee460edd5c7134ade8c954a3057dddd629d56acbf49e1d95d1e",
+      "bytes": 8039
+    }
+  },
+  "command": "python -B docs/streaming/readers/a09_lab_ledger.py",
+  "timeout": 120,
+  "artifacts": "build\\desktop-msvc\\a09-lab-ledger-r1",
+  "gates": [
+    "Pin eight receipts and their Release GL first/repeat and native evidence. Check decode overlap, alias controls, staging lifetimes, GUI buffers, glyph change, target replacement, transferred output and 20 native panel transitions.",
+    "Reject simultaneous staging sum, lost owner, wrong attachment, stale glyph, stale panel, absent retirement. Distinguish logical GL from requested CPU. No total across separate phases, provider claims or native global maximum."
+  ]
+}

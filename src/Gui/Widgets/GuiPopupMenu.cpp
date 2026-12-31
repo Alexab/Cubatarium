@@ -32,8 +32,16 @@ int UGuiPopupMenu::MenuWidth(int viewportW) const
   int maxW = 80;
   for (const auto &item : Items)
   {
-    const int w = Theme->Padding * 2 + static_cast<int>(item.label.size()) *
-                                           (Theme->FontSizeBody / 2 + 4);
+    int glyphs = 0;
+    for (unsigned char c : item.label)
+    {
+      if ((c & 0xc0) != 0x80)
+      {
+        ++glyphs;
+      }
+    }
+    const int w =
+        Theme->Padding * 2 + glyphs * (Theme->FontSizeBody / 2 + 4);
     maxW = std::max(maxW, w);
   }
   return std::min(maxW, viewportW - 8);
@@ -134,7 +142,7 @@ bool UGuiPopupMenu::OnMouseDown(const GuiMouseEvent &event)
   return true;
 }
 
-void UGuiPopupMenu::Draw(UGuiRenderer &renderer)
+void UGuiPopupMenu::Draw(IUGuiRenderer &renderer)
 {
   if (!Open || !Visible || !Theme)
   {

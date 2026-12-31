@@ -1,0 +1,39 @@
+{
+  "status": "PASS_J25_COOPERATIVE_PASS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_COOPERATIVE_2026_12_12.json",
+    "sha256": "5d706c21f2d27d0f5bdb81b1da2dc70e3dd77f84aa5e25410dc42d082f4601f3",
+    "bytes": 1747
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-cooperative-r1\\verification.json",
+    "sha256": "d9a571b515bbe7fdbf71a0bbf5f58bcb93f38d3b9360d28d8bf94ef0c1d78890",
+    "bytes": 3331
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_cooperative.py",
+    "sha256": "039233c0e1897c082216298960b2ec9e3dea284e8e416f7f497f34da53352302",
+    "bytes": 3002
+  },
+  "cooperative": {
+    "bound": 293940,
+    "coordinates": 83,
+    "frames": 128,
+    "outside_rejected": true,
+    "patch": 80,
+    "requests": 27650,
+    "retained": 252703,
+    "revision_rejected": true
+  },
+  "assumptions": [
+    "One stable physical map and creation patch. Initial resident walk plus repeated overlapping terrain requests. New terrain revision, world, settings or unrelated producers require a new interval. Sea band arithmetic widened and clipped at signed block endpoints.",
+    "The fixture drives the shared service path and cache. It does not execute a native warmup, qualify unrelated streaming passes or close J25."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-cooperative-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_COOPERATIVE"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining live streaming, delivery, relight and external ingress intervals including absent and successor targets. Preserve signed terrain and cooperative patch bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}

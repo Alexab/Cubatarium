@@ -1,22 +1,32 @@
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Test/TestSupport.h"
+#include "Gpu/RenderBackendCaps.h"
+#include "Gpu/DesktopCompute.h"
 #include "Render/Backend/RenderBackendFactory.h"
 
 #include <cstdlib>
 #include <iostream>
+#include <string>
 
 namespace
 {
 
-int gFails = 0;
+cutum::test::Expectations Expect;
 
-void Expect(bool cond, const char *msg)
+struct CpuOverrideScope
 {
-  if (!cond)
+  bool present{std::getenv("CUBATARIUM_FORCE_CPU") != nullptr};
+  std::string previous{present ? std::getenv("CUBATARIUM_FORCE_CPU") : ""};
+  static void Set(const char *value)
   {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
+#if defined(_WIN32)
+    _putenv_s("CUBATARIUM_FORCE_CPU", value ? value : "");
+#else
+    if (value) setenv("CUBATARIUM_FORCE_CPU", value, 1);
+    else unsetenv("CUBATARIUM_FORCE_CPU");
+#endif
   }
-}
+  ~CpuOverrideScope() { Set(present ? previous.c_str() : nullptr); }
+};
 
 } // namespace
 
@@ -29,6 +39,48 @@ int main()
   using cutum::RenderBackendSelection;
   using cutum::RenderPlatformKind;
   using cutum::URenderBackendFactory;
+
+  {
+    Expect(!cutum::SupportsDesktopCompute(3, 3) &&
+               !cutum::SupportsDesktopCompute(4, 2) &&
+               cutum::SupportsDesktopCompute(4, 3) &&
+               cutum::SupportsDesktopCompute(4, 6),
+           "desktop compute requires the GLSL 430 context");
+    RenderBackendCaps caps;
+    caps.HasCompute = caps.HasSsbo = caps.HasMultiDrawIndirect = true;
+    Expect(cutum::CanUseDesktopPacked(caps), "normal desktop packed path");
+    caps.ForceCpuBackends = true;
+    const auto selected = URenderBackendFactory::Select(caps);
+    Expect(!cutum::CanUseDesktopPacked(caps) &&
+               selected.Mesher == MesherBackendKind::CpuGreedy &&
+               selected.Cull == CullBackendKind::CpuFrustum &&
+               selected.Store == MeshStoreBackendKind::CpuStaging,
+           "CPU fallback also prevents packed-only mesh publication");
+    caps.ForceCpuBackends = false;
+    caps.HasCompute = false;
+    Expect(!cutum::CanUseDesktopPacked(caps),
+           "SSBO support alone cannot enable packed extraction");
+  }
+
+  {
+    CpuOverrideScope restore;
+    const auto hardware_defaults=cutum::DetectRenderBackendCaps();
+    CpuOverrideScope::Set("1");
+    const auto forced=cutum::DetectRenderBackendCaps();
+    const auto selected=URenderBackendFactory::Select(forced);
+    Expect(forced.ForceCpuBackends && forced.HasCompute==hardware_defaults.HasCompute &&
+               forced.HasSsbo==hardware_defaults.HasSsbo,
+           "CPU override selects policy without inventing missing hardware capabilities");
+    Expect(selected.Mesher==MesherBackendKind::CpuGreedy &&
+               selected.Store==MeshStoreBackendKind::CpuStaging && selected.Cull==CullBackendKind::CpuFrustum,
+           "documented CPU environment override reaches all backend selections");
+    for(const char *value : {"0", "1invalid", ""})
+    {
+      CpuOverrideScope::Set(value);
+      Expect(!cutum::DetectRenderBackendCaps().ForceCpuBackends,
+             "only explicit CPU override value 1 enables the policy");
+    }
+  }
 
   {
     RenderBackendCaps caps;
@@ -144,9 +196,9 @@ int main()
     Expect(!PreferGpuLightingSeed(caps), "no ssbo → cpu seed");
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "render_backend_factory_test: " << gFails << " failures\n";
+    std::cerr << "render_backend_factory_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "render_backend_factory_test: ok\n";

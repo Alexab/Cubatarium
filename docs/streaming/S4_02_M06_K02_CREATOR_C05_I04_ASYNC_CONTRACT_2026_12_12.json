@@ -1,0 +1,66 @@
+{
+  "status": "REGISTERED_BEFORE_I04_LAYOUT_AND_BINDING_CODE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I04",
+  "baseline_head": "caf5a32ff10b37821ff2fca1b6f2448487d57c6a",
+  "finding": "Physical read credit proves admission,not that a decoded buffer and public result fields are the exact delivered input. Current result has no private publication identity. Generic read/storage traces are sampled diagnostics and cannot serve as complete delivery proof.",
+  "design_before_code": [
+    "Measure actual Release credit,load job,result shell,buffer storage sizes BEFORE production binding metadata.",
+    "Private persistence-only RequestTerrainLoad authorizes a request from actual owning storage/folder;public generic RequestLoad remains data-compatible but does not obtain closed producer authorization.",
+    "Private delivery signature in existing AsyncChunkLoadResult records authorized persistence,storage identity,registry,coord/token/demand/cancellation and original credit identity. Publication binds actual decoded storage to original credit identity. No classification from class name or posthoc census.",
+    "Existing credit gains a unique nonzero identity;existing buffer storage gains a private read identity that copies do not inherit and real moves preserve. This distinguishes in-place replacement/ABA from actual input. No new heap allocation/control block/queue or ColumnRecord/world fields;all size increases explicitly charged.",
+    "Actual current demand/cancellation/current token,validated decoded target or revalidated absence,same-world ingress,current admission/storage/registry and private delivery signature are required before Io scope;otherwise preserve actual legacy install under Unsupported context.",
+    "Only ApplyTerrainSliceLoad is scoped. Scope ends before unrelated mesh/finalize work. Missing/stale/cancelled/foreign/overflow0 sources reject qualification without clearing accepted input."
+  ],
+  "cases": [
+    {
+      "id": "A01",
+      "gate": "Actual binary/JSON owned async geometry;private delivery query8 under refusal0 allocates0,preserves ownership;Io before cold geometry creation."
+    },
+    {
+      "id": "A02",
+      "gate": "Actual decoded AIR;Io before real AIR allocation,complete private frame retained."
+    },
+    {
+      "id": "A03",
+      "gate": "Actual revalidated known absence;Io before AIR allocation,not full decoded/profile completion."
+    },
+    {
+      "id": "A04",
+      "gate": "Real copied/replaced decoded storage at same buffer object and swapped foreign credit cannot gain Io context;actual valid data preserved under Unsupported."
+    },
+    {
+      "id": "A05",
+      "gate": "Actual public/generic same-IO read with matching public demand/cancel/token does not acquire private persistence authorization. Unknown input not relabelled;data retained."
+    },
+    {
+      "id": "A06",
+      "gate": "Actual cancellation/stale token/parked capacity and foreign world/ingress cases preserve existing behavior and do not mint supported context."
+    },
+    {
+      "id": "A07",
+      "gate": "Actual geometry allocation refusal and ordinary retry;input IDs/credits retained,scope retires;accepted I01/I02 controls and fresh originals pass."
+    },
+    {
+      "id": "A08",
+      "gate": "Actual before/after ABI/backing pricing,all8 mapping and expected controls,current canonical Release/provenance,receipt/index/ledger/plan/commit/witness. Not whole C05 or terrain numeric acceptance."
+    }
+  ],
+  "first_commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test --terrain-creator-io-delivery-layout <artifact>/layout.json"
+  ],
+  "later_commands": [
+    "new --terrain-creator-io-async <artifact>/async.json",
+    "all affected current I01-I03/N11/C04/public/N13 routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "worker_wait": 10,
+    "canonical_build": 2400
+  },
+  "first_artifact": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c05-i04-layout-r1",
+  "scope": "I04 only;I05-I08,C06-C08,numeric terrain/full5-source binding/full S0-S6 retained. Growing existing delivery metadata must be measured and integrated;no new quota or discarded work. No full audit restart."
+}

@@ -1,0 +1,100 @@
+{
+  "status": "REGISTERED_BEFORE_K03_PRODUCTION_CHANGES",
+  "path": "S4.02/A05/N14/M06/K03",
+  "head": "885e0d21bada2f456054f7833e58fee85be2874c",
+  "original_contract": "S4_02_N14_M06_FINITE_DOMAIN_CONTRACT_2026_12_12.json#K03",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.h",
+      "bytes": 26275,
+      "sha256": "9c98501494dc7cc5bb3b1c827d59382d222597b06688bd50704a94bdb9814017"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "bytes": 316031,
+      "sha256": "e52600e71943da2a7fd7a17b984ec118f6a6cadad6d0af0348ad81d919ed79dc"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-registration-r1\\preimages\\src\\World\\Persistence\\ColumnMetadataOwnerSource.h",
+      "bytes": 2037,
+      "sha256": "d3be017832a83f345ebad9207f675a7b58b539ce6f50adb1f43b95f6ddaafbd7"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-registration-r1\\preimages\\src\\World\\Persistence\\TerrainRelightMarkers.h",
+      "bytes": 5149,
+      "sha256": "e63ad04b0fe1008d8484566091411d148774f09cdb26a190f3ac8aedfe096848"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 404173,
+      "sha256": "a1d5969c8a7e8ad04dce2ba68f0b52ef3c24a69d570614b801d47629589d66f7"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-registration-r1\\preimages\\src\\Test\\CooperativeTerrainLifecycleSourceFixture.h",
+      "bytes": 20745,
+      "sha256": "4e5bee360453b048721daedff979d59c608b963f90cf0f5fdbd0d0bf1a4a73f2"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 54384,
+      "sha256": "73e5c1690df31e268d2b5623b6455839986c3460c90114a53450d9f799e5f5ff"
+    }
+  ],
+  "cases": [
+    {
+      "id": "K03.1",
+      "gate": "Pin actual metadata6 guards and marker4 writers,queue/transfer/retirement methods. Source map only;M02 classification remains accepted."
+    },
+    {
+      "id": "K03.2",
+      "gate": "Actual96 shared FIFO across ordinary/priority/pin/visible/dequeue/requeue paths and8 visible reservations;publish borrowed source/read/currentness. No deferred/marker-total claim. Actual full/overflow/coalescing/priority/promotion/transfer,8 query alloc0,stale/foreign/expired/forged rejection,exact old production projection;price fixed borrowed source."
+    },
+    {
+      "id": "K03.3",
+      "gate": "Same-world/current N11 read/save/veto credit ceilings joined once with queue domain;shared owners charged once. Missing or unauthenticated source remains unknown without work loss."
+    },
+    {
+      "id": "K03.4",
+      "gate": "Deferred pre-sweep predecessor+admitted-input expression and successful bounded-history post-sweep certificate. Zero budget,partial/throw/limit_history=false cannot assume a completed sweep. No historical peaks/admissions-so-far as future source."
+    },
+    {
+      "id": "K03.5",
+      "gate": "Four real marker kinds and actual shared-column storage;predecessor+admitted marker births and deferred/FIFO/visible protection overlap;bound column shell once,up to4 distinct marker entries per qualified column. Missing/source overflow/last-owner controls."
+    },
+    {
+      "id": "K03.6",
+      "gate": "Complete checked metadata6/marker4 phase-dependent union tied to real coarse K02 snapshot,actual sweep context,revision and transfer interval;retain originals,not a diagnostic posthoc census."
+    },
+    {
+      "id": "K03.7",
+      "gate": "Affected frozen Windows Release actual lifecycle/admission/control routes and canonical Release;reuse unchanged accepted evidence exactly. No unrelated native replay."
+    },
+    {
+      "id": "K03.8",
+      "gate": "Independent original K03 full-gate mapping,receipt,index/ledger/plan,commit,postcommit witness. M06 advances only after all8;K04-K08/all parents and S0-S6 retained."
+    }
+  ],
+  "current_case": "K03.2",
+  "command": "LOCAL_ENV.ps1;cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8;--column-metadata-queue-bound <fresh>/queue.json;--column-metadata-owner-source <fresh>/metadata.json;--column-retention-owner-source <fresh>/retention.json;--column-five-source-bound <fresh>/five.json;python -B tools/release_build_with_provenance.py",
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "unit_route": 1200,
+    "canonical": 2400
+  },
+  "known_source_findings": {
+    "guards": [
+      "Read plans",
+      "Save batches",
+      "authenticated storage save veto",
+      "DeferredFarRelightColumns",
+      "PendingTerrainColumnRelightKeys",
+      "DeferredVisibleDrawGateRelightYBands"
+    ],
+    "markers": "Shared map entry has4 presence bits and one retirement link;marker-only is not an independent work owner.",
+    "fifo_admission": "EnqueueTerrainColumnRelightImpl cap96 applies both deques;priority/pin transfers preserve keys;visible promotion evicts before admission;inflight requeue retains original key. No cap applies solely to the ordinary deque.",
+    "deferred": "DeferFarRelightColumn has no hard size cap;denial/replacement/expiry/load dirty origins preserve bands and age. Requires real predecessor/admission/phase proof."
+  },
+  "K03_complete": false,
+  "M06_complete": false,
+  "full_S0_S6_complete": false
+}

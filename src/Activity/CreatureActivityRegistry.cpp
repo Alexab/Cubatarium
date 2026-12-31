@@ -11,8 +11,11 @@ namespace cutum
 
 void RegisterDefaultCreatureActivityAgents(UCreatureActivityDirector &director)
 {
-  director.RegisterAgent(std::make_unique<UWanderActivityAgent>());
-  director.RegisterAgent(std::make_unique<UFleeActivityAgent>());
+  // Peaceful roamers run from whoever hurt them; shy ones also from the player.
+  director.RegisterAgent(
+      std::make_unique<UFleeActivityAgent>("wander", SimpleFsmMode::Panic));
+  director.RegisterAgent(
+      std::make_unique<UFleeActivityAgent>("flee", SimpleFsmMode::Flee));
   director.RegisterAgent(std::make_unique<UMeleeAttackActivityAgent>());
   director.RegisterAgent(std::make_unique<UBotPlayerActivityAgent>());
 }

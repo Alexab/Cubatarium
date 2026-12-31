@@ -1,0 +1,43 @@
+{
+  "status": "PASS_CUBE_RETAINED_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CUBE_2026_12_13.json",
+    "sha256": "011dc0b859e5ae094c9c8da96bcb163d87c7d0bf77deb63b16c7632b7a35c0d2",
+    "bytes": 889
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-cube\\first\\report.json",
+      "sha256": "19fe9eca2a9eb96645cc31413d5b22a0e32590662fa747f9a8b3089c3d80568f",
+      "bytes": 22673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-cube\\repeat\\report.json",
+      "sha256": "b67bb6ebd406c4aa4f7ab2a0bde64b30b0fc2fdd68242efd5fad61aca14c27eb",
+      "bytes": 22674
+    }
+  ],
+  "driver": "AMD Radeon (TM) Graphics",
+  "samples": {
+    "cleared": {
+      "control": 104,
+      "owners": 1,
+      "payload": 792,
+      "queued": 0
+    },
+    "cold": {
+      "control": 0,
+      "owners": 0,
+      "payload": 0,
+      "queued": 0
+    },
+    "queued": {
+      "control": 104,
+      "owners": 1,
+      "payload": 792,
+      "queued": 2
+    }
+  },
+  "scope": "One retained fallback cube and two draw aliases on Windows Release. GPU storage and renderer scratch remain separate.",
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}

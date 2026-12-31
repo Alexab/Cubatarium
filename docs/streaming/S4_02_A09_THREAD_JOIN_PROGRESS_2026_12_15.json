@@ -1,0 +1,169 @@
+{
+  "status": "PASS_REGISTERED_THREADS_AND_WORKER_LIFETIMES",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_JOIN_2026_12_15.json",
+    "sha256": "c2efb5f6ed7a42c6bf4cc6e9fb79dfefc259b9f1466fccda21fac783d6f4aa42",
+    "bytes": 5941
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_thread_join.py",
+    "sha256": "3471e5c94c5fe9a81d561519915f9921ab4ba6f66657f114db269c51124f6485",
+    "bytes": 4597
+  },
+  "result": {
+    "seats": {
+      "menu": [
+        10,
+        12,
+        10
+      ],
+      "in-game": [
+        24,
+        26,
+        24
+      ]
+    },
+    "workers": 4,
+    "modes": 3,
+    "tests": 19,
+    "variants": 12,
+    "negative_controls": 2
+  },
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+      "bytes": 25914
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+      "bytes": 20923
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_BOUND_ACCEPTANCE_2026_12_13.json",
+      "sha256": "ca801bc2319c2a73187dfd08bd6eb3d0a56ae0af8ab0d5face13a5d3c98a7ca1",
+      "bytes": 9286
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STORAGE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e4ca3ed150cc13eecf900fe80c926ce16d89004463d99b02bb8a20873771abfd",
+      "bytes": 6527
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ALLOCATOR_ACCEPTANCE_2026_12_13.json",
+      "sha256": "993199505bd33f255b359b5f9705444f99de34af7e2a0ce63d14276919073201",
+      "bytes": 9371
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOG_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e46ce1b68b2c580c34daa8f3164acbd8fe23d8140ec5a77847ef516c4bfef687",
+      "bytes": 7690
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\allocator-owner.json",
+      "sha256": "89f1df80f64566cfbc4e6057011a13a80a120b81724068f9e321162c64d03478",
+      "bytes": 2623
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\control-refusal.json",
+      "sha256": "a28ff87ff3bcac8a26876fdcef3bd0e3fd13fc2851ebd2a41310cca3e479c214",
+      "bytes": 1458
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\engine-tls.json",
+      "sha256": "9bcb437082620be4f7a4b97d1625d894ae7f360cdb566236bccd229da8002242",
+      "bytes": 1314
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\fixed-banner.json",
+      "sha256": "aff23abb7c73ec5f9d38539a75f3c2f61936dee924ba7b428dbf22ee571733a4",
+      "bytes": 343
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\fixed-directory.json",
+      "sha256": "c5f4d2c6a0ae0ba4e090aa6b202fc1996e222ed1fa41f68143ca8fe1517236a8",
+      "bytes": 341
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\generation-buffer-ownership.json",
+      "sha256": "c2182afb1b02fcd978845db1efaa70c3f779ee27b48a55ae834815fb74bf18b0",
+      "bytes": 395
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\generation-scheduler-source.json",
+      "sha256": "4032f6dd4b5e6c19e31bee3635235c71ba59ca5a66224649a1f410b7e228e1ea",
+      "bytes": 23892
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\glog-resources.json",
+      "sha256": "50014cc38d7483dd427888c03815bfb468c72800278f693405df88bc8127868b",
+      "bytes": 8218
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\glog-source.json",
+      "sha256": "62f83dcacf9834461b9b2ebebe4787149ae260d9e7900c92dd1b6267dcc51e05",
+      "bytes": 2499
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\logger.json",
+      "sha256": "a5700763575c94730d0792e274ffc213d80b49235bd5dfb752adeb472f961320",
+      "bytes": 10377
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\name-storage.json",
+      "sha256": "b5d488dcd8f3a194bc2bb2a2379e9147cd475772c9df6fec63a351899c02c6a9",
+      "bytes": 2438
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\owner-census.json",
+      "sha256": "c0fb72c7d390d4df0a2623a063d2d4d823de83f98aabba4de1ae06436bd60cbb",
+      "bytes": 941
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\owner-graph.json",
+      "sha256": "424796fb43561028d91fe5954bc232c746d9d18b7b82acdb9eac3e3e42afa033",
+      "bytes": 1300
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\pipeline-storage.json",
+      "sha256": "0ff742d95e298de03cc761b46231bbc4442987ee65eafd212dc296ef49001232",
+      "bytes": 13788
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\producer-retirement.json",
+      "sha256": "1656e47fffeba36e9962bf728a5deb09a32f9338dd631898b25580a21381958e",
+      "bytes": 2167
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\resident-generation-progress.json",
+      "sha256": "109b2fde039fb09aa775c678e7bed4e6ebffe6b809d9ebff6035a33a8b1aa80e",
+      "bytes": 556
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\returned-controls.json",
+      "sha256": "57a4d834add41d0cd9e01c200e0f9aa540b02a9b26a12660cadb2fde6944c43b",
+      "bytes": 5546
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\worker-storage.json",
+      "sha256": "d437e0597c079b66c0067102f6fe54314d554cd08a9f128a35be0def1c21a68b",
+      "bytes": 10325
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\worker-threads.json",
+      "sha256": "5c6504885c592324cc3303e25646606ca392c447c3773a1056f97793d1cd6b78",
+      "bytes": 6868
+    }
+  ],
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-thread-join-r1\\build.log",
+    "sha256": "4629c1fc8d89d4ad41619b36330fd063312d39a005852a39cf0062803a666f4e",
+    "bytes": 8520
+  },
+  "scope": "Release standalone tests on current checkout. Menu and game seat counts from prior registered epochs only. A03 bootstrap and A04 preflight agree. Worker fixture uses four participants plus caller. No process cap, fresh native run or platform verdict.",
+  "next_action": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
+  "A09_complete": false
+}

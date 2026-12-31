@@ -1,0 +1,60 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_GRASS_RESULT_2026_12_16.json",
+    "sha256": "33e6c82a54172c5aadf8d21beea5b78390b9a78c967f8fd17121b08b96a780e4",
+    "bytes": 78151
+  },
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\motion1",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "motion1.log"
+  ],
+  "timeout": [
+    1800,
+    630
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch",
+  "criteria": "Retain all prior gates. Require stable Release identity, same route, verified inspections, normal retirement. Partition audited physics ticks into disjoint blocks, fluids, light and visual dispatch. Rank total elapsed and per tick distribution. No simulation or budget change. Retain all nonpass and separate instrumentation from performance approval.",
+  "environment": {
+    "CUBATARIUM_PHYSICS_TIMING": "1",
+    "CUBATARIUM_MESH_OWNER_TRACE": "1"
+  },
+  "change": "One diagnostic flight. Record first 65536 fluid mutations, ID and packed state, downward distinction, neighbor states, tick, geometry. Require repeated same coordinate and alternating states with no other neighbor change before suspecting unstable rules. Keep movement and pending failures, no perf acceptance. Restore code after capture.",
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Physics\\WorldBlockPhysicsService.cpp",
+    "sha256": "3f4ce42cd19dd111e613ebf24a69b3f6ef588a5cdf208651fd306565942d9fdd",
+    "bytes": 16733
+  },
+  "instrumented": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Physics\\WorldBlockPhysicsService.cpp",
+    "sha256": "e2f7093e8acfa7567f70f61b130d5c6a08723eb5f3ff20a2a002dd3169105828",
+    "bytes": 17656
+  },
+  "patch": "diff --git a/src/World/Physics/WorldBlockPhysicsService.cpp b/src/World/Physics/WorldBlockPhysicsService.cpp\nindex 1c186acf5..6f54d98a2 100644\n--- a/src/World/Physics/WorldBlockPhysicsService.cpp\n+++ b/src/World/Physics/WorldBlockPhysicsService.cpp\n@@ -364,6 +364,13 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)\n     }\n     const auto &chunks = world.GetBlockWorld().GetChunkManager();\n     const auto before_geometry = chunks.GetGeometryInputRevision();\n+    const auto &bw = world.GetBlockWorld();\n+    const auto cell_text = [&](glm::ivec3 cell)\n+    {\n+      return std::to_string(bw.GetBlock(cell)) + \"/\" +\n+          std::to_string(PackFluidCellState(bw.GetFluidState(cell)));\n+    };\n+    const auto before_flow = cell_text(pos);\n     const FluidSpreadStats stats = FluidSystem.Tick(world, pos);\n     const bool changed = chunks.GetGeometryInputRevision() != before_geometry;\n     world.AccumulateFluidStats(stats);\n@@ -373,6 +380,18 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)\n     }\n     for (const FluidSpreadChange &change : stats.Changes)\n     {\n+      static unsigned emitted = 0;\n+      if (emitted < 65536)\n+      {\n+        ++emitted;\n+        std::string sample = \"tick=\" + std::to_string(world.GetPhysicsTickCounter()) +\n+            \" xyz=\" + std::to_string(pos.x) + \",\" + std::to_string(pos.y) + \",\" +\n+            std::to_string(pos.z) + \" before=\" + before_flow + \" after=\" + cell_text(pos) +\n+            \" down=\" + std::to_string(pos != change.NeighborPos) +\n+            \" geometry=\" + std::to_string(changed) + \" neighbors=\";\n+        for (auto off : kNeighborOffsets) sample += cell_text(pos + off) + \",\";\n+        CubatariumLogInfo(\"FluidChangeSample\", sample);\n+      }\n       const bool immediate = world.IsWithinLiquidUpdateRadius(change.BlockPos);\n       note_edit(change.BlockPos, immediate, /*relight=*/true, changed);\n       if (change.NeighborPos != change.BlockPos)\n"
+}

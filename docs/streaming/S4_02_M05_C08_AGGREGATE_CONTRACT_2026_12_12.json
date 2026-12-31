@@ -1,0 +1,222 @@
+{
+  "status": "REGISTERED_BEFORE_C08_AGGREGATE_READER",
+  "path": "S4.02/A05/N14/M05/C08",
+  "baseline_head": "921e5ef9e69ad971401a156d6dd0186fc0567986",
+  "parent": "S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+  "scope": "Independent full original C01-C08 mapping;accepted components reused,not rebuilt or reexecuted. Source-map findings are reconciled,not reopened as a new audit. No future/default/global N or whole native/performance acceptance.",
+  "component_receipts": [
+    {
+      "id": "C01",
+      "receipt": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C01_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "proof": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-source-map-r1\\source-map.json",
+        "sha256": "5baad129df0a05667eb9a98ed18e0a546954a84c20287a28928826ccb8f4fb30",
+        "bytes": 54189
+      }
+    },
+    {
+      "id": "C02",
+      "receipt": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "proof": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c02-closure-r2\\independent-verification.json",
+        "sha256": "2becde2f57e802739416890f8cb54447943041ea1bff3fd3ca72b19cd59d5c48",
+        "bytes": 166450
+      }
+    },
+    {
+      "id": "C03",
+      "receipt": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C03_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "proof": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\independent-verification.json",
+        "sha256": "20644a7ea836889c43ff6a229e8e33c12d27f07b1be82b4f443255af85d89236",
+        "bytes": 163418
+      }
+    },
+    {
+      "id": "C04",
+      "receipt": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_COMMITTED_ACCEPTANCE_2026_12_12.json",
+      "proof": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-aggregate-r2\\verification.json",
+        "sha256": "a247024a1132adc78772ff5c34e23986c03ee2c4d5f8f570d1f1b7939af82678",
+        "bytes": 1770474
+      }
+    },
+    {
+      "id": "C05",
+      "receipt": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C05_COMMITTED_ACCEPTANCE_2026_12_12.json",
+      "proof": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-aggregate-r1\\verification.json",
+        "sha256": "035a74690da85a48fec748b4ca92b273236220fe98e0c2b81e127cc67d8b14c5",
+        "bytes": 66038
+      }
+    },
+    {
+      "id": "C06",
+      "receipt": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C06_COMMITTED_ACCEPTANCE_2026_12_12.json",
+      "proof": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c06-source-controls-r1\\verification.json",
+        "sha256": "55db57b80af8866792d2718d525b2670172703f67552b7d0f8f00245122aca41",
+        "bytes": 28857
+      }
+    },
+    {
+      "id": "C07",
+      "receipt": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C07_COMMITTED_ACCEPTANCE_2026_12_12.json",
+      "proof": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-remaining55-r1\\verification.json",
+        "sha256": "d6eb32b915b8ab1a0b8f7a7845ed9c4c40d86cd26a0ad4b75ae67f619a46201d",
+        "bytes": 438062
+      }
+    }
+  ],
+  "approved_historical_source_versions": [
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\MarkRelitInstall.cpp",
+        "sha256": "802b4b3fa830dcb0c0c0f7cb0cac69e72caa2b90daccafe851c2dedcf2529f4b",
+        "bytes": 57078
+      },
+      "relative": "src/World/Core/MarkRelitInstall.cpp",
+      "component_owners": [
+        "C01"
+      ],
+      "commit": "ae0aea15aa85f00d2b09ba836d022351788ded1f",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+        "sha256": "1d61f09712c61698ba80fbdeca487d0909f8b1cad0047606d912db57c452d2d7",
+        "bytes": 675536
+      },
+      "relative": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "component_owners": [
+        "C01"
+      ],
+      "commit": "ae0aea15aa85f00d2b09ba836d022351788ded1f",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.cpp",
+        "sha256": "1fdeb2362ba6d5edefd6d96f0cceeae9b6450cdbd32a30fef9daa28c600e48f2",
+        "bytes": 56865
+      },
+      "relative": "src/World/Mesh/WorldMeshService.cpp",
+      "component_owners": [
+        "C01"
+      ],
+      "commit": "ae0aea15aa85f00d2b09ba836d022351788ded1f",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+        "sha256": "e182353f5f98f760802aec02f936dcb2acdecf95dc3f262d52ce932bcb38b756",
+        "bytes": 345130
+      },
+      "relative": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "component_owners": [
+        "C01"
+      ],
+      "commit": "ae0aea15aa85f00d2b09ba836d022351788ded1f",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+        "sha256": "eee3faf06605dbdd0fed0a13de4a4edba4d9c4497ce960673511a0e7ee18f7f3",
+        "bytes": 349000
+      },
+      "relative": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "component_owners": [
+        "C02"
+      ],
+      "commit": "3c1dc134675154377792a862186a1cd1388be6f6",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+        "sha256": "aec4ab46f5c6920f1941a4b0fc241139d432f871be3e25dfdda7cc8500d549cb",
+        "bytes": 674548
+      },
+      "relative": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "component_owners": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "commit": "3c1dc134675154377792a862186a1cd1388be6f6",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.h",
+        "sha256": "4e23e6312e6f9691e8d2199fedeb832b418c9766f9cd1c72a90b14d8fbb0158c",
+        "bytes": 7486
+      },
+      "relative": "src/World/Streaming/ChunkEmergeCoordinator.h",
+      "component_owners": [
+        "C02"
+      ],
+      "commit": "ae0aea15aa85f00d2b09ba836d022351788ded1f",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+        "sha256": "5e976c4b518975a73f273bf10103bcdf10e350bd0a647ced8b9e5190c5cb208a",
+        "bytes": 348955
+      },
+      "relative": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "component_owners": [
+        "C03"
+      ],
+      "commit": "b5bed85f425e4ad86a0d429452b0082c6b27cb09",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldOwnedStorageTest.cpp",
+        "sha256": "7f1de02e9a613e88f3489a8f40d0ae8aaa4e0e313c3c4e8f223a165e74238684",
+        "bytes": 38353
+      },
+      "relative": "src/Test/WorldOwnedStorageTest.cpp",
+      "component_owners": [
+        "C03"
+      ],
+      "commit": "b5bed85f425e4ad86a0d429452b0082c6b27cb09",
+      "encoding": "WORKTREE_CRLF"
+    },
+    {
+      "original": {
+        "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldOwnedStorageTest.cpp",
+        "sha256": "474c7b15b6c8c71d552d81534263b619a26de80574dfc40873b3644ef842d066",
+        "bytes": 38813
+      },
+      "relative": "src/Test/WorldOwnedStorageTest.cpp",
+      "component_owners": [
+        "C04"
+      ],
+      "commit": "8eb9fe3ee8ab8eb00f0a14687cc06ac7d3cc4045",
+      "encoding": "WORKTREE_CRLF"
+    }
+  ],
+  "gates": [
+    "Exact C01-C07 committed receipt/proof/witness hashes and complete original C08 gate mapping;historical false preacceptance flags preserved.",
+    "Verify all component proof references. Only these10 historical source versions may differ from live files;reconstruct exact hash+length from pinned Git commit and archive fresh preimages. Every other mismatch rejects. Never change old artifacts.",
+    "Join C01 R01-R07 and F01-F03 to C02 numeric coverage/no remaining gaps,C03 exact keys/full owner costs,C04 all original937+new282 refusal/current successor receipts,C05 nine lifecycle classes22 actual cases,C06 actual omission/context/passive/restoration,C07 frozen actual/shared72 dispositions.",
+    "Current C05/C06/C07 whole source snapshot equals current;C02 numeric helpers unchanged and later coordinator shared-mutator/approach face/cache epoch-reset mutations accepted by exact C03-C05 dependency proofs. Test-only CLI additions cannot masquerade as changed production.",
+    "Actual supported node/sentinel304,record240,fixed source344,coordinator696/constructor984/heap1680 remain explicit. Typed source failure/unsupported/overflow is not global supported zero.",
+    "All8 original cases and all3 initial findings have property-specific evidence;missing family/case/control/native row/source join/required committed witness rejects. Keep original expected FAILs/setup/reader failures and exact restoration evidence.",
+    "After independent PASS receipt->index/ledger/plan->commit->committed witness only:M05 8/8,N14 5/8,A05 13/32,35/42 packages,23 open cards;M06/M07/M08 and all other original S0-S6 remain OPEN."
+  ],
+  "command": "python -B docs/streaming/readers/n14_m05_c08_aggregate_verify.py",
+  "timeout_seconds": 1200,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c08-aggregate-r1",
+  "C08_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.01  // prep_softdefer_policy_ms med (fly-heavy 233454)
 
 #include <algorithm>
@@ -18,6 +19,9 @@ struct SoftDeferFramePolicy
   bool have_nearest_missing{false};
   glm::ivec3 nearest_missing_hole{0};
   bool missing_visible_mesh{false};
+  /// Scheduling hint sampled outside callbacks. Aggregate readiness itself
+  /// queries soft-defer, so querying it from the callback would recurse.
+  bool underfeet_exit_blocked{false};
   int pending_focus_count{0};
   int unlit_near_count{0};
 };
@@ -31,7 +35,7 @@ inline int SoftDeferEmptyRimCellsPerFrame(int heal_r, int diam)
 }
 
 /// True when this horizontal cell should be probed this frame.
-inline bool SoftDeferEmptyShouldProbeCell(int horiz, int near_r, int idx,
+inline bool SoftDeferEmptyShouldProbeCell(int64_t horiz, int near_r, int idx,
                                           int cells, int scan_offset,
                                           int rim_budget)
 {

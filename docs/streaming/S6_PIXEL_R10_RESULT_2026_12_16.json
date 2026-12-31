@@ -1,0 +1,384 @@
+{
+  "status": "PASS_OFFLINE_JOIN_ONLY_GEOMETRY_AND_CAPTURE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R10_2026_12_16.json",
+    "sha256": "774d95df71756218f511caf2db8e616842bfd57134eec98c5d4dece0c9f6aa16",
+    "bytes": 2439
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_reconcile.py",
+    "sha256": "f3e7f09b2fc3a3d0f983eb0d1f4e886a12d6a361916f030c3f0a4e612f71b076",
+    "bytes": 4863
+  },
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r10\\reconcile.json",
+    "sha256": "14e9588c0421893c6e05dd007d3f68f2a294e7c210f3c630237ec24f33764c93",
+    "bytes": 6960
+  },
+  "results": {
+    "stock": {
+      "counts": [
+        [
+          "missing_capture",
+          "match",
+          true,
+          true,
+          157
+        ],
+        [
+          "current_draw",
+          "match",
+          false,
+          true,
+          1355
+        ],
+        [
+          "missing_capture",
+          "match",
+          true,
+          false,
+          14
+        ],
+        [
+          "current_draw",
+          "match",
+          true,
+          true,
+          19
+        ],
+        [
+          "missing_capture",
+          "missing_binding",
+          true,
+          true,
+          1
+        ]
+      ],
+      "controls": [
+        "field_revision",
+        "frame",
+        "geometry_content"
+      ],
+      "gaps": [
+        {
+          "case": {
+            "key": [
+              240,
+              239,
+              704,
+              1170
+            ],
+            "chunk": [
+              0,
+              4,
+              6
+            ],
+            "winner": [
+              0,
+              4,
+              6
+            ],
+            "material": 2461,
+            "batch": 8,
+            "command": [
+              186,
+              612906,
+              407668
+            ],
+            "world": 4,
+            "incarnation": 321,
+            "content": 4263,
+            "geometry": 0,
+            "field": 3,
+            "bound_field": 0,
+            "shader": 14,
+            "light": "missing_binding",
+            "verdict": "missing_capture",
+            "stages": 143
+          },
+          "cap": true,
+          "other_batches": [
+            5
+          ],
+          "same_command": 0
+        }
+      ],
+      "geometry": []
+    },
+    "cpu": {
+      "counts": [
+        [
+          "current_draw",
+          "match",
+          false,
+          true,
+          1059
+        ],
+        [
+          "missing_capture",
+          "match",
+          true,
+          true,
+          123
+        ],
+        [
+          "geometry_content",
+          "match",
+          false,
+          true,
+          3
+        ],
+        [
+          "missing_capture",
+          "match",
+          true,
+          false,
+          7
+        ],
+        [
+          "current_draw",
+          "match",
+          true,
+          true,
+          32
+        ],
+        [
+          "current_draw",
+          "match",
+          true,
+          false,
+          5
+        ]
+      ],
+      "controls": [
+        "field_revision",
+        "frame",
+        "geometry_content"
+      ],
+      "gaps": [],
+      "geometry": [
+        {
+          "case": {
+            "key": [
+              780,
+              779,
+              2496,
+              450
+            ],
+            "chunk": [
+              -3,
+              3,
+              -1
+            ],
+            "winner": [
+              -3,
+              3,
+              -1
+            ],
+            "material": 378,
+            "batch": 2,
+            "command": [
+              648,
+              316980,
+              210936
+            ],
+            "world": 4,
+            "incarnation": 453,
+            "content": 7450,
+            "geometry": 7445,
+            "field": 3,
+            "bound_field": 3,
+            "shader": 2,
+            "light": "match",
+            "verdict": "geometry_content",
+            "stages": 127
+          },
+          "earlier": {
+            "key": [
+              324,
+              323,
+              2496,
+              270
+            ],
+            "chunk": [
+              -3,
+              3,
+              -1
+            ],
+            "winner": [
+              -3,
+              3,
+              -1
+            ],
+            "material": 378,
+            "batch": 2,
+            "command": [
+              648,
+              316980,
+              210936
+            ],
+            "world": 4,
+            "incarnation": 453,
+            "content": 7445,
+            "geometry": 7445,
+            "field": 3,
+            "bound_field": 3,
+            "shader": 3,
+            "light": "match",
+            "verdict": "current_draw",
+            "stages": 127
+          },
+          "later": null
+        },
+        {
+          "case": {
+            "key": [
+              780,
+              779,
+              2368,
+              450
+            ],
+            "chunk": [
+              -4,
+              3,
+              -2
+            ],
+            "winner": [
+              -4,
+              3,
+              -2
+            ],
+            "material": 378,
+            "batch": 2,
+            "command": [
+              72,
+              474744,
+              315916
+            ],
+            "world": 4,
+            "incarnation": 741,
+            "content": 8187,
+            "geometry": 8176,
+            "field": 4,
+            "bound_field": 4,
+            "shader": 1,
+            "light": "match",
+            "verdict": "geometry_content",
+            "stages": 127
+          },
+          "earlier": {
+            "key": [
+              364,
+              363,
+              2496,
+              270
+            ],
+            "chunk": [
+              -4,
+              3,
+              -2
+            ],
+            "winner": [
+              -4,
+              3,
+              -2
+            ],
+            "material": 427,
+            "batch": 0,
+            "command": [
+              228,
+              474516,
+              315792
+            ],
+            "world": 4,
+            "incarnation": 741,
+            "content": 8176,
+            "geometry": 8176,
+            "field": 4,
+            "bound_field": 4,
+            "shader": 0,
+            "light": "match",
+            "verdict": "current_draw",
+            "stages": 127
+          },
+          "later": null
+        },
+        {
+          "case": {
+            "key": [
+              780,
+              779,
+              2240,
+              450
+            ],
+            "chunk": [
+              -4,
+              2,
+              -2
+            ],
+            "winner": [
+              -4,
+              2,
+              -2
+            ],
+            "material": 378,
+            "batch": 0,
+            "command": [
+              234,
+              474816,
+              315964
+            ],
+            "world": 4,
+            "incarnation": 742,
+            "content": 4145,
+            "geometry": 4138,
+            "field": 4,
+            "bound_field": 4,
+            "shader": 0,
+            "light": "match",
+            "verdict": "geometry_content",
+            "stages": 15
+          },
+          "earlier": {
+            "key": [
+              360,
+              359,
+              2496,
+              270
+            ],
+            "chunk": [
+              -4,
+              2,
+              -2
+            ],
+            "winner": [
+              -4,
+              2,
+              -2
+            ],
+            "material": 378,
+            "batch": 0,
+            "command": [
+              234,
+              474816,
+              315964
+            ],
+            "world": 4,
+            "incarnation": 742,
+            "content": 4138,
+            "geometry": 4138,
+            "field": 4,
+            "bound_field": 4,
+            "shader": 0,
+            "light": "match",
+            "verdict": "current_draw",
+            "stages": 15
+          },
+          "later": null
+        }
+      ]
+    }
+  },
+  "scope": "Offline only. Count columns CPU verdict, shader comparison, CPU issues present, same chunk, samples. All 2775 tags joined. One absent witness on capped frame with another batch in same chunk, no same command. Three older geometry stamps at CPU epoch 779, material 378, equal field revisions, no subsequent matching observations. Preserve 302 CPU gaps and 56 conflicts. Neither cause nor recovery proven. No new native or matrix acceptance.",
+  "next_action": "S6.05 V01. Bind 50/84 candidate rows to tracked commands, references and 2k evidence starting with saved profiles and actual launch adapters. Keep C_MATRIX unapproved. Retain R10 as mandatory input for native verification: bounded per-command capture disposition, repeat after chunk publication with current geometry and required field, no substitution. Preserve R2/R5-R9 gaps, W58, W75-77, motion failures and V12 C_PROVIDER approval before measurements. All exits open."
+}

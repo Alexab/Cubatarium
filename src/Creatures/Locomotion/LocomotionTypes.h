@@ -83,15 +83,18 @@ struct CreatureLocomotionCapabilities
   bool canCrouch{true};
   bool canJump{true};
   bool canSprint{true};
+  /// Holds its depth in water and steers up and down like a flyer in the air.
+  /// Without it a body sinks and walks on the bottom (crabs, land animals).
+  bool neutralBuoyancy{false};
   /// Feet rise in blocks at Jump apex (used with shared gravity to derive Jump
   /// speed).
   float jumpHeightBlocks{1.25f};
-  float walkSpeed{3.0f};
+  float walkSpeed{4.3f};
   float flySpeed{3.0f};
   /// Multipliers relative to walk_speed (physics, not animation).
   float sprintSpeedMultiplier{1.3f};
   float crouchSpeedMultiplier{0.3f};
-  float flySpeedMultiplier{2.0f};
+  float flySpeedMultiplier{2.5f};
 };
 
 } // namespace cutum

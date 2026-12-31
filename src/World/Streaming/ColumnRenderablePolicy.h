@@ -1,4 +1,6 @@
 #pragma once
+#include "World/Math/ChunkRepairEnvelope.h"
+#include <cstdint>
 // BUDGET_MS: 0.0  // perf-root P4: measure via Tracy; kill-switch required for new heuristics
 
 #include "World/Streaming/ColumnFlowScheduler.h"
@@ -40,7 +42,7 @@ struct ColumnSoTDecision
 /// Era32 I-L1: fully-dark drawable inside LitDrawable ring is not draw_ok.
 inline ColumnSoTDecision ClassifyStickyStaleDarkSoT(
     bool has_mesh_or_gpu, bool sticky, bool stale_dark_with_mesh,
-    int horiz_from_focus, bool has_real_repair_ticket = false,
+    int64_t horiz_from_focus, bool has_real_repair_ticket = false,
     bool fully_dark_drawable = false,
     int lit_ring = kVisualStageLitDrawableHoriz)
 {
@@ -73,7 +75,7 @@ inline ColumnSoTDecision ClassifyStickyStaleDarkSoT(
 /// LitDrawable ring behind relight, but let the single nearest missing hole
 /// use that preview so a queued light calculation cannot leave the leading
 /// visible chunk empty.
-inline bool AllowUnlitFirstMesh(bool has_mesh, int horiz_from_focus,
+inline bool AllowUnlitFirstMesh(bool has_mesh, int64_t horiz_from_focus,
                                 bool is_nearest_missing, bool in_focus,
                                 int near_r = kVisualStageLitDrawableHoriz)
 {
@@ -86,24 +88,26 @@ inline bool AllowUnlitFirstMesh(bool has_mesh, int horiz_from_focus,
 
 /// Void-edge / VisibleBlack debt: Relight-first (mesh dark + light field 0).
 /// No RemeshSeam — remesh alone cannot invent light (manual 190350 / Era32 P1).
+template <typename Queue>
 inline void EnqueueVoidDarkRelightTickets(
-    UColumnFlowScheduler &scheduler, glm::ivec2 focus,
+    Queue &scheduler, glm::ivec2 focus,
     const std::vector<glm::ivec2> &void_dark_cols)
 {
   auto near_dist = [&](glm::ivec2 col) {
-    return std::max(std::abs(col.x - focus.x), std::abs(col.y - focus.y));
+    return ChunkRepairHorizontalDistance(col, focus);
   };
   for (const glm::ivec2 &col : void_dark_cols)
   {
-    const int d = near_dist(col);
+    const auto d = near_dist(col);
     const int prio_boost = d <= 2 ? 25 : 0;
     scheduler.Enqueue(col, ColumnWorkKind::RelightThenMesh, 50 + prio_boost);
   }
 }
 
 /// VisibleBlack Hide⇒Ticket: RelightThenMesh (+ Promote) — same as void.
+template <typename Queue>
 inline void EnqueueVisibleBlackRepairTickets(
-    UColumnFlowScheduler &scheduler, glm::ivec2 focus,
+    Queue &scheduler, glm::ivec2 focus,
     const std::vector<glm::ivec2> &cols)
 {
   EnqueueVoidDarkRelightTickets(scheduler, focus, cols);
@@ -111,13 +115,14 @@ inline void EnqueueVisibleBlackRepairTickets(
 
 /// Enqueue FirstMesh / RelightThenMesh for sticky + stale-dark columns
 /// (ColPipe P1: no RemeshSeam proxy spam; void-class uses EnqueueVoidDark*).
+template <typename Queue>
 inline void EnqueueStickyStaleRepairTickets(
-    UColumnFlowScheduler &scheduler, glm::ivec2 focus,
+    Queue &scheduler, glm::ivec2 focus,
     const std::vector<glm::ivec2> &sticky_cols,
     const std::vector<glm::ivec2> &stale_dark_cols)
 {
   auto near_dist = [&](glm::ivec2 col) {
-    return std::max(std::abs(col.x - focus.x), std::abs(col.y - focus.y));
+    return ChunkRepairHorizontalDistance(col, focus);
   };
   for (const glm::ivec2 &col : sticky_cols)
   {
@@ -125,7 +130,7 @@ inline void EnqueueStickyStaleRepairTickets(
   }
   for (const glm::ivec2 &stale_col : stale_dark_cols)
   {
-    const int d = near_dist(stale_col);
+    const auto d = near_dist(stale_col);
     const int prio_boost = d <= 2 ? 20 : 0;
     scheduler.Enqueue(stale_col, ColumnWorkKind::RelightThenMesh,
                       28 + prio_boost);

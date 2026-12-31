@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.0  // perf-root P4: measure via Tracy; kill-switch required for new heuristics
 
 #include <algorithm>
@@ -63,7 +64,7 @@ inline void ApplyUnderfeetReservationFloors(int &mesh_drain, int &mesh_schedule,
 
 /// Leftover phase cap (~1.5 ms after stream overrun) must not starve nh≤1 apply.
 inline bool ShouldProtectNearEmergeFromPhaseClamp(bool missing_underfeet,
-                                                  int miss_horiz,
+                                                  int64_t miss_horiz,
                                                   bool underfeet_has_mesh)
 {
   return missing_underfeet || !underfeet_has_mesh || miss_horiz <= 1;

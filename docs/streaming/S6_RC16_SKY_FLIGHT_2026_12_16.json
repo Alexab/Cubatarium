@@ -1,0 +1,48 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_PHYSICS_RESULT_2026_12_16.json",
+    "sha256": "c68f2ed31b987d1ecba8a0989b18ecc7899b782403afd018d088db47a8b2f274",
+    "bytes": 30921
+  },
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-sky-flight\\motion",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "motion.log"
+  ],
+  "timeout": [
+    1800,
+    630
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-sky-flight",
+  "criteria": "Retain all prior gates. Require stable Release identity, same route, verified inspections, normal retirement. Partition audited physics ticks into disjoint blocks, fluids, light and visual dispatch. Rank total elapsed and per tick distribution. No simulation or budget change. Retain all nonpass and separate instrumentation from performance approval.",
+  "environment": {
+    "CUBATARIUM_PHYSICS_TIMING": "1"
+  },
+  "change": "09b20b6c4 + f8c044f84 + direct seed rows, preserve all original analyzer gates and 16 chunks/24 frames/normal shutdown. Compare per-work and route outcomes, not V13 parity."
+}

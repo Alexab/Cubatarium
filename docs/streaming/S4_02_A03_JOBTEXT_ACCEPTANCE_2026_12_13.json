@@ -1,0 +1,690 @@
+{
+  "status": "PASS_A03_JOBTEXT",
+  "reader_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\reader-r1-failure.json",
+    "sha256": "143375bea97b7c22780dc7a13a7567a354606038393d6300bd7c43038a6085e3",
+    "bytes": 25969
+  },
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r1\\failure.json",
+    "sha256": "55d1d91709c2c3f98c542dc6e8ea088912f2a3dc9639e2acbbea37a60d1b5e11",
+    "bytes": 1748
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_JOBTEXT_R2_2026_12_13.json",
+    "sha256": "2014e3420ade12f7b534aaaffff46dc64d7c7f3b9db6e2bc6db36c39bfa1eb5a",
+    "bytes": 7566
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\verification.json",
+    "sha256": "47fa6ce6ef164283d630c19f74b23c099e6886bc17e18cecfc728d2ef5a4ec37",
+    "bytes": 26830
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_jobtext.py",
+    "sha256": "2a7578d5eee8411c5ebffe382ba9d4a26b6ebc50d629bce8ae0d1b2795562ec3",
+    "bytes": 25825
+  },
+  "result": {
+    "scheduler": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\scheduler.json",
+      "sha256": "4032f6dd4b5e6c19e31bee3635235c71ba59ca5a66224649a1f410b7e228e1ea",
+      "bytes": 23892
+    },
+    "scheduler_text": [
+      0,
+      8302,
+      8302,
+      0,
+      8302
+    ],
+    "parallel_text": [
+      2,
+      7,
+      416
+    ],
+    "progress_draws": {
+      "roots": [
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "forced": [
+        [
+          2,
+          2,
+          80,
+          80,
+          1,
+          32,
+          1,
+          5
+        ],
+        [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "whole_test": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\whole.json",
+      "sha256": "d351b70830e00f7f5adbcace0f8a79c4d466cb2ec6dc4bb1c9f2d87842e85aeb",
+      "bytes": 51185
+    },
+    "joins": {
+      "roots": [
+        [
+          1,
+          1,
+          255,
+          3040788458,
+          3040788458,
+          672,
+          416,
+          168,
+          1296,
+          1,
+          792,
+          0,
+          3040791634
+        ]
+      ],
+      "forced": [
+        [
+          1,
+          1,
+          255,
+          3040788458,
+          3040788458,
+          672,
+          416,
+          168,
+          1296,
+          1,
+          792,
+          0,
+          3040791714
+        ],
+        [
+          1,
+          1,
+          255,
+          3041462054,
+          3041462054,
+          1120,
+          618010,
+          995256,
+          19157376,
+          1,
+          1584,
+          832,
+          3061240976
+        ]
+      ]
+    },
+    "entries": {
+      "roots": [
+        [
+          1,
+          0,
+          1,
+          7,
+          1,
+          1,
+          10608,
+          0,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          257,
+          0,
+          3128,
+          232,
+          1256,
+          416,
+          1192,
+          0,
+          168,
+          1296,
+          32,
+          8,
+          1,
+          1,
+          2,
+          792,
+          792,
+          7,
+          1,
+          1,
+          2,
+          3,
+          0,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1,
+          39,
+          10,
+          1,
+          10870,
+          832,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          176,
+          0,
+          0,
+          0,
+          96,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          258,
+          0,
+          25788,
+          72560,
+          3973327,
+          618010,
+          114552,
+          0,
+          995256,
+          19157376,
+          32,
+          8,
+          1,
+          0,
+          3,
+          16740616,
+          1584,
+          15,
+          1,
+          1,
+          2,
+          12,
+          0,
+          3,
+          3
+        ]
+      ],
+      "forced": [
+        [
+          1,
+          0,
+          1,
+          7,
+          1,
+          1,
+          10608,
+          0,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          257,
+          0,
+          3128,
+          232,
+          1256,
+          416,
+          1192,
+          0,
+          168,
+          1296,
+          32,
+          8,
+          1,
+          1,
+          2,
+          792,
+          792,
+          7,
+          1,
+          1,
+          2,
+          3,
+          0,
+          1,
+          1
+        ],
+        [
+          3,
+          0,
+          1,
+          39,
+          10,
+          1,
+          10870,
+          832,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          176,
+          0,
+          0,
+          0,
+          96,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          258,
+          0,
+          25788,
+          72560,
+          3973327,
+          618010,
+          114552,
+          0,
+          995256,
+          19157376,
+          32,
+          8,
+          1,
+          0,
+          3,
+          16740616,
+          1584,
+          15,
+          1,
+          1,
+          2,
+          12,
+          0,
+          3,
+          3
+        ]
+      ]
+    },
+    "worker_text": 18807,
+    "checks": {
+      "text": [
+        "active settings text budget PASS",
+        "final_bytes=0"
+      ],
+      "cache": [
+        "weak_catalog_payloads_retired=1 constructor_refusal_retry=1 final_credits=0"
+      ],
+      "scratch": [
+        "refresh_name_refused=1 retained_text=0 credits=1",
+        "deep_terrain_quota_refused=1",
+        "population scratch success/quota/recovery/cancel PASS"
+      ],
+      "factory": [
+        "actual_population_no_publication=1 unpinned_load_fallback=1 final=0"
+      ],
+      "move": [
+        "factory context transfer PASS"
+      ]
+    },
+    "forced": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        3974367,
+        520,
+        1,
+        512,
+        96,
+        288,
+        3973847,
+        3974967,
+        0,
+        192,
+        32,
+        512,
+        96,
+        288,
+        3974367,
+        3975487,
+        0,
+        192,
+        32,
+        0,
+        0,
+        1
+      ]
+    ],
+    "forced_status": "UNTESTED",
+    "forced_untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "world_allocations": [
+      10462,
+      5271,
+      5079,
+      112
+    ],
+    "pack_calls": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "allocation_checks": [
+      31962,
+      37233,
+      43640
+    ],
+    "refresh": {
+      "menu": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 37,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 13,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 14,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 10803
+          }
+        ],
+        "stale": true
+      },
+      "in-game": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 43,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 19504
+          },
+          {
+            "build": 45,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 16,
+            "slots": 19504
+          },
+          {
+            "build": 45,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 17,
+            "slots": 19504
+          }
+        ],
+        "stale": true
+      }
+    },
+    "dialogs": {
+      "advanced": true,
+      "calls": 2,
+      "cancel": 2,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "create_callbacks": 99,
+      "create_rejections": 4,
+      "load_callbacks": 3,
+      "passive": true,
+      "rejections": 5,
+      "selection": true,
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "926c511a4ff082f2d3debed70e6a9ff345ccdbe15014cfd3dfc5f2b6bda659b0",
+      "bytes": 15488000
+    },
+    "times": {
+      "desktop": 9.882713500002865,
+      "units": 94.52816620000522,
+      "actions": 0.08735739999974612,
+      "repeat": 0.07132200000341982,
+      "members": 0.22071900000446476,
+      "operations": 0.7428598999977112,
+      "dialogs": 0.2177566000027582,
+      "again": 0.22013789998891298,
+      "text": 0.023702599995885976,
+      "cache": 0.14492079999763519,
+      "scratch": 0.11374150001211092,
+      "factory": 0.06683890000567771,
+      "move": 0.029896599997300655,
+      "whole": 0.1192150999995647,
+      "scheduler": 0.26184120000107214,
+      "lease": 62.467251699999906,
+      "reapply": 64.13525009999285
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "9e76acf1424f78f9e69f4eb0000f0faeae97be8eb6ed75399ed498d2fca3ff52",
+      "bytes": 22455808
+    },
+    "source": "0cb95094de12b1d28f5a36dd16122b0a499ce087a8bc8e1240e8b0568835c4c6",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-startupdraw-r1\\postcommit-witness.json",
+    "sha256": "97e735a8df2525c242be7324f494993e90329982349672d647f174de3bf24e50",
+    "bytes": 3992
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_JOBTEXT"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile action aliases, external roots and owner construction lifetimes with member rows. Scheduler snapshot and job context text now feed the runtime family with revision checks. Window events and platform charges remain outside catalog payload. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
+  "argument": [
+    "Global current generation text reservation sources cover scheduler snapshot plus request copies, and temporary lexical leases at their actual constructors. The source maximum includes each category without summing a mirrored scheduler budget or adding the fixed objects.",
+    "Fresh-copy bounds include pinned Release alignment. Per-thread excess and revision mismatch reject the snapshot. No new generation quota. Current text only. Full historical owner proof, action aliases and constructor lifetimes remain open."
+  ],
+  "A03_complete": false
+}

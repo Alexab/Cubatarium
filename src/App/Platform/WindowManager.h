@@ -2,16 +2,21 @@
 #define WINDOWMANAGER_H
 
 #define GLFW_INCLUDE_NONE
+#include "App/FrameLoopCoordinator.h"
+#include "App/Platform/FlightCaptureReceipt.h"
 #include "App/Platform/InputManager.h"
+#include "App/Platform/WindowFlightDiagnostics.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Engine/TextRenderer.h"
-#include "Render/GlIncludes.h"
 #include <GLFW/glfw3.h>
 #include <chrono>
+#include <filesystem>
 #include <functional>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>
+#include <optional>
 #include <unordered_map>
 
 namespace cutum
@@ -23,8 +28,12 @@ class UGeometryEngine;
 class UViewEngine;
 class UInputManager;
 class UApplication;
+class UDesktopPlatformWindow;
 class UBlockInputController;
-class UFlightCaptureService;
+struct FlightCaptureGpuCheckpoint;
+struct FlightCaptureCpuStorage;
+struct DesktopShutdownCheckpoint;
+struct PngAllocationObserver;
 
 class UWindowManager
 {
@@ -34,26 +43,42 @@ public:
 
   bool Initialize(int width = 1280, int height = 720,
                   const char *title = "Cubatarium", bool visible = true);
-  void Run();
+  void Run(FlightCaptureGpuCheckpoint *captureCheckpoint = nullptr);
+  void InspectFlightCaptureGpuBuffers(class TerrainGpuBufferCensus &out) const;
   void SetStopPredicate(std::function<bool()> predicate);
   /// Synthetic held keys for headless autopilot (OR'd with real keyboard).
   void SetAutopilotKey(KeyCode key, bool held);
   void ClearAutopilotKeys();
+  /// Main render thread: nonblocking readback pump and bounded admission.
+  bool IsDiagnosticCaptureReady();
+  /// Queue a pose capture for the next rendered frame.
+  bool RequestDiagnosticCapture(unsigned id)
+  {
+    return FlightDiagnostics.RequestDiagnosticCapture(id);
+  }
+  unsigned GetDiagnosticCapturesQueued() const
+  {
+    return FlightDiagnostics.GetDiagnosticCapturesQueued();
+  }
   /// Flight-sim / harness: skip budgeted autosave (avoids multi-second hitch).
-  void SetAutosaveEnabled(bool enabled) { AutosaveEnabled = enabled; }
-  void Shutdown();
+  void SetAutosaveEnabled(bool enabled)
+  {
+    FrameLoop.SetAutosaveEnabled(enabled);
+  }
+  UAutosaveController &GetAutosaveController()
+  {
+    return FrameLoop.GetAutosave();
+  }
+  const UAutosaveController &GetAutosaveController() const
+  {
+    return FrameLoop.GetAutosave();
+  }
+  void Shutdown(DesktopShutdownCheckpoint *checkpoint = nullptr);
 
-  /// Initializes the window manager with the specified parameters.
-  /// \param Core The core instance.
-  /// \param World The world instance.
-  /// \param Geometries The geometry engine instance.
-  /// \param Views The view engine instance.
   void SetInstances(std::shared_ptr<UCore> core, std::shared_ptr<UWorld> world,
                     std::shared_ptr<UGeometryEngine> geometries,
                     std::shared_ptr<UViewEngine> views);
-
   void SetApplication(std::shared_ptr<UApplication> application);
-
   void SetTextRenderer(std::shared_ptr<UTextRenderer> text_renderer);
 
   void SetWindowSize(int width, int height);
@@ -65,9 +90,9 @@ public:
 
   GLFWwindow *GetWindow() const { return Window; }
 
-  /// Сброс ПКМ-обзора (например при Esc → меню).
+  /// Reset RMB camera baseline (e.g. on Esc -> menu).
   void ResetGameplayMouseCapture();
-  /// Сброс LMB/RMB place-break state after projection change.
+  /// Reset LMB/RMB place-break state after projection change.
   void CancelGameplayPointerInteraction();
 
   void SetSkyColor(float r, float g, float b, float a = 1.0f);
@@ -80,21 +105,12 @@ public:
   void ApplyPresentSettings();
 
 private:
-  static void FramebufferSizeCallback(GLFWwindow *window, int width,
-                                      int height);
-  static void KeyCallback(GLFWwindow *window, int key, int scancode, int Action,
-                          int Mods);
-  static void MouseButtonCallback(GLFWwindow *window, int Button, int Action,
-                                  int Mods);
-  static void CursorPosCallback(GLFWwindow *window, double xpos, double ypos);
-  static void ScrollCallback(GLFWwindow *window, double Xoffset,
-                             double Yoffset);
+  FrameLoopContext MakeFrameLoopContext() const;
   static void ErrorCallback(int error, const char *description);
   static void WindowCloseCallback(GLFWwindow *window);
 
   void ProcessInput();
   void Render();
-  void Update();
   void SetupCallbacks();
   void InitializeOpenGL();
 
@@ -102,9 +118,6 @@ private:
   void HandleMouseButtonEvent(MouseButton Button, bool Pressed, glm::vec2 pos);
   void HandleMouseMoveEvent(glm::vec2 pos, glm::vec2 delta);
   void HandleWindowResizeEvent(int width, int height);
-
-  void RenderUI();
-  void RenderHelpText();
 
 private: // Instances of core systems
   std::shared_ptr<UCore> Core;
@@ -116,34 +129,35 @@ private: // Instances of core systems
   std::shared_ptr<UApplication> Application;
 
   std::unique_ptr<UBlockInputController> BlockInput;
-  std::unique_ptr<UFlightCaptureService> FlightCapture;
+  UFrameLoopCoordinator FrameLoop;
+  UWindowFlightDiagnostics FlightDiagnostics;
+
+  friend struct WindowCaptureGpuStorageProbe;
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
+
+  void SetFlightCaptureMemoryProbe(PngAllocationObserver observer);
+  FlightCaptureCpuStorage InspectFlightCaptureCpuStorage() const;
+  bool QueueFlightCapture(
+      const std::filesystem::path &path, uint32_t index, float cameraX,
+      float cameraY, GLenum source,
+      std::optional<FlightCaptureReceipt> receipt = std::nullopt);
+  void StopFlightCapture(FlightCaptureGpuCheckpoint *checkpoint = nullptr);
 
 private: // Window and rendering state
   GLFWwindow *Window;
 
   int WindowWidth;
   int WindowHeight;
+  float ContentScaleX{1.0f};
+  float ContentScaleY{1.0f};
+  bool UiMetricsDirty{true};
 
   bool IsRunning;
   bool IsInitialized;
 
   std::chrono::high_resolution_clock::time_point LastFrameTime;
-  std::chrono::steady_clock::time_point LastAutosaveTime;
-  /// Dig/place Immediate must not collide with cooperative save (manual
-  /// 215711).
-  static constexpr double KAutosaveIntervalSec = 180.0;
-  static constexpr double KEditHotStickySec = 1.5;
-  /// Budgeted cooperative autosave (avoids multi-second hitch in Update).
-  bool AutosaveEnabled{true};
-  bool AutosaveRequested{false};
-  bool AutosaveInProgress{false};
-  bool SeenInGameForAutosave{false};
-  std::chrono::steady_clock::time_point EditHotUntil{};
   double DeltaTime;
-
-  bool IsEditHotForAutosave() const;
-  void RefreshEditHotSticky();
-  void TickBudgetedAutosave();
 
   glm::vec4 SkyColor;
   bool UseGradientSky;

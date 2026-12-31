@@ -1,0 +1,424 @@
+{
+  "schema": "s5.04.legacy-fp-field-native-acceptance.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_NATIVE_RELEASE_PASS",
+  "package_status": "OPEN",
+  "scope": "Actual gameplay right-hand first-person legacy raw_meat field lighting in two independently launched QA rooms, one with a world torch and one with no source of block or sky light at the eye.",
+  "release": {
+    "git_sha": "e05a48bef8da20ae4dc5af769c20c1a3a584aa61",
+    "source_snapshot_sha256": "d20ae3854bf0a7c23dfa40b27608583a853b416e4198cdd56087a99c92d44809",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "provenance": "build/desktop-msvc/s4-packed-async-range/desktop-release-provenance-r2.json",
+    "provenance_sha256": "16d6874de505e0195895c70b860fe087a4aa88da5521c9febde596034b00c90b",
+    "retained_executable": "build/desktop-msvc/s4-packed-async-range/verified-Cubatarium-r2.exe",
+    "exe_sha256": "c1ebf02de4e91b2a3b143fb99e529df719319cc3ac0b0bb8fbacb169f896a3b6",
+    "manifest_note": "The inner flight manifests identify Release and leave Git SHA unknown. The canonical receipt and retained executable establish the source and binary identity.",
+    "source_sha256": {
+      "src/App/Application.cpp": "2b5a80ae9845392f7cce13f58d2337f7c7d14f378e7bc1223251ff7ff2307bad",
+      "src/Test/Native/ItemWorldVisualQa.h": "9ef5a6ed0893a7fba4d1e0c7920c3be67ad0d7ec50c10045a80bdff18af1bbeb",
+      "src/Items/FpViewmodelRenderer.cpp": "b2d2aa19a32aa8f7802ee475cfd44d5858aa74a5e7797656b0b26d048174de0d",
+      "src/Items/ItemPresentationMath.h": "b21dbfce97b67ced4d720fe664ed7e1177a6f768fde310071a4c3a655c014c52",
+      "src/Render/Engine/EnvironmentLight.h": "81f3507186d1f368438285aa5071fb455ef2185b513ba0f04111f4c54e029705",
+      "src/World/Core/BlockWorld.cpp": "bb0bc6f4e74c20520bf1a5457b6e097b0fa64a9c7034f166be8ed4edbad3342d",
+      "src/World/Core/World.cpp": "81cd66d3bce11db0af35369f2807d97d9507420e0579a69b768dc6416e200a17",
+      "shaders/fshader_fp_legacy_item.glsl": "0b10ae37bda5439d7e69c7a61c102e5137f09454939648162a3ece72489b9733",
+      "tools/engine_legacy_fp_reference.py": "e6a7f05a5a15d0ce7350f572d5d9a3863deb2aa96bad9ef5a0dd09f75368e2f3",
+      "tools/test_engine_legacy_fp_reference.py": "cc8df7069b17c691f16c3ddd965d952ec53fa5d15c936cd057f26bf1ac21bbf5"
+    }
+  },
+  "standalone_release_gl": {
+    "certificate": "docs/streaming/S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+    "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30",
+    "status": "SCOPED_RELEASE_GL_PASS"
+  },
+  "adapter_and_oracle": {
+    "native_route": "UApplication::DrawPlayerFpViewmodel uses the controlled human's real equipped item and opts into the legacy world shader. The optional observer audits the issued draws and queries the actual program uniform.",
+    "capture": "Audit and PNG share the same RenderFrame. Requested pin_actor=false uses ordinary positions. Both frames contain three right-hand primitives with the preregistered mesh hashes and 36 indices each.",
+    "field": "The read-only eye sample is certified computed physical light with an incarnation and revision in each process. The checker validates the exact eye cell and packed channels before evaluating the curve from raw environment inputs.",
+    "pixels": "The offline checker decodes the hashed source triangles and projects them with the reported MVP. It selects three spread interior pixel centers before reading the capture PNG. Piecewise sRGB from the fixed atlas and independent field gain supplies expected RGBA with tolerance 2 per channel. All six points matched exactly.",
+    "cases": [
+      {
+        "room": "interior-lit",
+        "world": "LegacyFpLit_1df4bdaf58QA",
+        "path": "build/desktop-msvc/s5-legacy-fp/native-right-lit",
+        "staged_world_sha256": "4c97f0ee7d1e8b7f2dcbd8a096327e760b058ee2c8a97b2172982390ec35a571",
+        "frame": {
+          "capture_and_audit_sequence": 491,
+          "streaming_frame_epoch": 491,
+          "actor_id": 1,
+          "positions_at_start_and_capture": {
+            "body_origin": [
+              0.0,
+              3.5,
+              0.0
+            ],
+            "camera_position": [
+              0.0,
+              5.119999885559082,
+              0.0
+            ],
+            "eye_position": [
+              0.0,
+              5.119999885559082,
+              0.0
+            ]
+          },
+          "resolution": [
+            1280,
+            720
+          ],
+          "real_draw_checks": 7
+        },
+        "light_sample": {
+          "block_light": 12,
+          "cell": [
+            0,
+            5,
+            0
+          ],
+          "field_incarnation": 84,
+          "field_revision": 4,
+          "packed": 192,
+          "physical": true,
+          "ready": true,
+          "sky": 0,
+          "state": 2
+        },
+        "gains": {
+          "reference": 0.0673211744448954,
+          "cpu": 0.06732118874788284,
+          "actual_uniforms": [
+            0.06732118874788284,
+            0.06732118874788284,
+            0.06732118874788284
+          ]
+        },
+        "actual_draws": [
+          {
+            "mesh_hash": 4618448647543012608,
+            "indices": 36,
+            "program": 114,
+            "texture": 307,
+            "uniform_location": 2
+          },
+          {
+            "mesh_hash": 16234585054856158208,
+            "indices": 36,
+            "program": 114,
+            "texture": 307,
+            "uniform_location": 2
+          },
+          {
+            "mesh_hash": 7878815335846496960,
+            "indices": 36,
+            "program": 114,
+            "texture": 307,
+            "uniform_location": 2
+          }
+        ],
+        "rgba": [
+          53,
+          32,
+          11,
+          255
+        ],
+        "pixel_probes": [
+          {
+            "pixel_gl": [
+              775,
+              130
+            ],
+            "pixel_png": [
+              775,
+              589
+            ],
+            "actual_rgba": [
+              53,
+              32,
+              11,
+              255
+            ],
+            "match": true
+          },
+          {
+            "pixel_gl": [
+              1145,
+              0
+            ],
+            "pixel_png": [
+              1145,
+              719
+            ],
+            "actual_rgba": [
+              53,
+              32,
+              11,
+              255
+            ],
+            "match": true
+          },
+          {
+            "pixel_gl": [
+              991,
+              154
+            ],
+            "pixel_png": [
+              991,
+              565
+            ],
+            "actual_rgba": [
+              53,
+              32,
+              11,
+              255
+            ],
+            "match": true
+          }
+        ],
+        "flight": {
+          "exit_code": 0,
+          "strict_no_relocation": true,
+          "teleport_cruise": false,
+          "relocations_after_start": 0,
+          "rider_carry_assignments": 0,
+          "native_shutdown": "PASS"
+        },
+        "artifact_sha256": {
+          "fixture.json": "7ee56235887c2ae3c81915806a9cca269d56bd5f643b20d197ee8e229ad79249",
+          "request.json": "1ec94a29af2a5414543d61eadcc08d6ccfb7429037dbc18d8359c51dc70c994e",
+          "runtime-installation.json": "fda7fece384b22b4511ec58744510974a426f61cd1b7b546acbeeb8ba1ae576b",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "native.json": "23899a1be9341dfaa9f46d1d7b46b59efa17f882c80825d39b50256986359bad",
+          "raw_meat.png": "eff62bb15f1580a94870576174b79de3eb9659e0dcf31323764a2988a6b347a2",
+          "reference.json": "655a61479343278208b2981f2eaa1d3fee5fb3216a79d895c14eb4d55f866a25",
+          "flight-run.log": "5cd7193d2cfc405360a9dabde081df38d6b02ae5df4ee0b6a55b74483af1e3bd",
+          "flight-artifacts/flight_sim_report.json": "99343dd6eeb29f10c1a419ca6f6334f559374644ca57553c851a219ad849affc",
+          "flight-artifacts/desktop-normal-shutdown.json": "a1c7d1730420d80a6a7e19da82dd5909532da1cfd8b66cef55432506ca3310ab"
+        }
+      },
+      {
+        "room": "interior",
+        "world": "LegacyFpDark_27090139e3QA",
+        "path": "build/desktop-msvc/s5-legacy-fp/native-right-dark",
+        "staged_world_sha256": "a36b92c14aff83a4a105314e4532622a01d33cb595f53a9a68b8faa8b48c4d72",
+        "frame": {
+          "capture_and_audit_sequence": 719,
+          "streaming_frame_epoch": 719,
+          "actor_id": 1,
+          "positions_at_start_and_capture": {
+            "body_origin": [
+              0.0,
+              3.5,
+              0.0
+            ],
+            "camera_position": [
+              0.0,
+              5.119999885559082,
+              0.0
+            ],
+            "eye_position": [
+              0.0,
+              5.119999885559082,
+              0.0
+            ]
+          },
+          "resolution": [
+            1280,
+            720
+          ],
+          "real_draw_checks": 7
+        },
+        "light_sample": {
+          "block_light": 0,
+          "cell": [
+            0,
+            5,
+            0
+          ],
+          "field_incarnation": 84,
+          "field_revision": 4,
+          "packed": 0,
+          "physical": true,
+          "ready": true,
+          "sky": 0,
+          "state": 2
+        },
+        "gains": {
+          "reference": 0.005338186062623828,
+          "cpu": 0.005338185001164675,
+          "actual_uniforms": [
+            0.005338185001164675,
+            0.005338185001164675,
+            0.005338185001164675
+          ]
+        },
+        "actual_draws": [
+          {
+            "mesh_hash": 4618448647543012608,
+            "indices": 36,
+            "program": 112,
+            "texture": 307,
+            "uniform_location": 2
+          },
+          {
+            "mesh_hash": 16234585054856158208,
+            "indices": 36,
+            "program": 112,
+            "texture": 307,
+            "uniform_location": 2
+          },
+          {
+            "mesh_hash": 7878815335846496960,
+            "indices": 36,
+            "program": 112,
+            "texture": 307,
+            "uniform_location": 2
+          }
+        ],
+        "rgba": [
+          9,
+          4,
+          1,
+          255
+        ],
+        "pixel_probes": [
+          {
+            "pixel_gl": [
+              957,
+              92
+            ],
+            "pixel_png": [
+              957,
+              627
+            ],
+            "actual_rgba": [
+              9,
+              4,
+              1,
+              255
+            ],
+            "match": true
+          },
+          {
+            "pixel_gl": [
+              669,
+              140
+            ],
+            "pixel_png": [
+              669,
+              579
+            ],
+            "actual_rgba": [
+              9,
+              4,
+              1,
+              255
+            ],
+            "match": true
+          },
+          {
+            "pixel_gl": [
+              1145,
+              0
+            ],
+            "pixel_png": [
+              1145,
+              719
+            ],
+            "actual_rgba": [
+              9,
+              4,
+              1,
+              255
+            ],
+            "match": true
+          }
+        ],
+        "flight": {
+          "exit_code": 0,
+          "strict_no_relocation": true,
+          "teleport_cruise": false,
+          "relocations_after_start": 0,
+          "rider_carry_assignments": 0,
+          "native_shutdown": "PASS"
+        },
+        "artifact_sha256": {
+          "fixture.json": "be1da713382bc4aaf6ebdaa1da35c70e420ba8a1bd72c1c5e1f73653a629253e",
+          "request.json": "39dff15c9f0a98f48e13096a6810e6ce6ba9b53431df19a78818548f7bd9f881",
+          "runtime-installation.json": "c3e0c70291a61a4e58bb0f95072a89ee4be79a608c3c3983da3e65789d60bfd4",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "native.json": "ff3a41f362e0e76c735f344262a66461625ef294e89ede445aebabcd93d794f6",
+          "raw_meat.png": "7287c4f0e923bdb6f543b3214138d181c885eec7b7d5374d866356bbe68f62df",
+          "reference.json": "72a0f506f701d9c8c9410531deeef478d5bfb0fedf10417662e94fa1d5823dc1",
+          "flight-run.log": "b32d1691c397430cb0ada34836c6058ef6f5b0520e819df6c08d6c5a14e81496",
+          "flight-artifacts/flight_sim_report.json": "43552f53dc3adf879fb7cc0d8473f1ce79385755e3759db97ec559caf40df1dc",
+          "flight-artifacts/desktop-normal-shutdown.json": "a0e4d15996a9889b45220a99341b05b034a962e18bb2d37b98b3620025c4096a"
+        }
+      }
+    ]
+  },
+  "fixture_isolation": {
+    "origin_model": "models/items/raw_meat/_itemgen_reference",
+    "source_world": "bin/worlds/ItemVisualPerfQA",
+    "source_world_fingerprint_unchanged": "085150dcedd8c3ee274917aa98cfd44e2b2d16968fcee23002731b5e9892abb2",
+    "item_only_secondary_pack": "engine_qa_legacy_fp_1df4bdaf58",
+    "pack_manifest_sha256": "0fd119abc1d825c0bbf64a1da6eba07f74dba2a87fd7b5aef11c181a6359019d",
+    "overlay_item_definition_sha256": "1c1eceb7416770741359e27e06a5ccbf5bf7a0f333d80f434c663f8002bb29c5",
+    "selected_packs": {
+      "primary": [
+        "cubatarium_worldgen_cc0"
+      ],
+      "worldgen_owner": "cubatarium_worldgen_cc0",
+      "secondary": [
+        "engine_qa_legacy_fp_1df4bdaf58"
+      ]
+    },
+    "asset_base": "build/desktop-msvc/s5-legacy-fp/native-right-lit/fixture-assets",
+    "asset_sha256": {
+      "model.gltf": "4d456562861c1c46162560374f16e804d09be88e4a7891ce4de431feb18b791c",
+      "model.bin": "9720a6eb3d6345d148560a587b1d6a2a6783eef0e363dae8e4a5db1b66a1ef15",
+      "textures/diffuse.png": "068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e"
+    },
+    "fixed_atlas_rgba": [
+      192,
+      128,
+      64,
+      255
+    ],
+    "archival_receipt": "build/desktop-msvc/s5-legacy-fp/native-right-lit/runtime-archival.json",
+    "archival_receipt_sha256": "88bae2e15a5cd174ea0946476e56b08e114e0c372daa42c8043f1a9eea57104d",
+    "restored_shared_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "negative_controls": {
+    "summary": "build/desktop-msvc/s5-legacy-fp/native-right-lit/negative-controls/summary.json",
+    "sha256": "6e75e6010cfad24391f9652d973d4d5871ba49756f6a65ddeef192b01108764b",
+    "all_six_rejected": [
+      "wrong_gain",
+      "stale_frame",
+      "pending_field",
+      "missing_draw",
+      "offscreen_geometry",
+      "blank_png"
+    ],
+    "blank_png_reuses_positive_probe_addresses": true,
+    "offline_unit_test_log": "build/desktop-msvc/s5-legacy-fp/offline-reference-tests.log",
+    "offline_unit_test_log_sha256": "f7bed2a2fb720ed6b06fdcecd9b0d254b02baa32090381cf4ebc9ef02c718ac1",
+    "offline_unit_tests_passed": 5
+  },
+  "remaining": [
+    "Authored cave and actual native left-hand cases.",
+    "Pending or loose legacy items, remaining item consumers, held fallback and arms, and other backends.",
+    "Independent pose, scene depth, and occlusion acceptance in native gameplay.",
+    "These stationary scoped captures provide no route, performance, or full S5.04 matrix acceptance."
+  ]
+}

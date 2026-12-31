@@ -1,0 +1,86 @@
+{
+  "status": "PASS_W66_MESH_CACHE_LIFETIME_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_CACHE_2026_12_13.json",
+    "sha256": "31523f360d6cdd903a84668a64b673c96bd80cda03073f42ffb890c5cd73bc9d",
+    "bytes": 1165
+  },
+  "result": {
+    "candidate_bytes": 132,
+    "resident_bytes": 336,
+    "retired_buffers": 6
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ActorGpuStorageFixture.h",
+      "sha256": "76170f04203010f4465e073cef92a3d265dc65b42b0fb59ab80046c1bf5b6eb1",
+      "bytes": 13031
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureMeshGpuCache.cpp",
+      "sha256": "0382d863d1c71b2177c06516b3ee9a678498268aba3e0a5604552fa7a5c339c8",
+      "bytes": 10656
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureMeshGpuHash.h",
+      "sha256": "2a85f679a7836287e918ec4ac21b69bab73a3c785b4ada84bca2e6f509f772df",
+      "bytes": 1399
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfLoader.cpp",
+      "sha256": "9a60e5bdf03528e614b3888b50b12ba9a4983b65ca2857dd5f28c31801ccee7f",
+      "bytes": 17125
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\BoneSkeleton\\BoneSkeletonCubeMeshBuilder.cpp",
+      "sha256": "daf2d42178628e8d9d83766f8bd45dfeee8e3df4944f0ed624a61c1c830181b1",
+      "bytes": 10905
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ResourcePacks\\CreaturePackMerge.cpp",
+      "sha256": "d21ff2aea15914578a8870eb154af69623153e01ac422a6bf4eab9a7d53fb043",
+      "bytes": 2677
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "d8faac403fae058c4c42f6bf630e25c17b10ec70240415a7ade26e6ffc407ddd",
+      "bytes": 445587
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-cache-r1\\build.log",
+      "sha256": "4337425c67e990616838ad4fcd7d14289bdc226db7ef7dfa9666ab517f8d92f7",
+      "bytes": 16372
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-cache-r1\\first.log",
+      "sha256": "d28d3ced5a80176ed92ddad88f0ae7836580af1ab3fe71caaefd6dda3224dc20",
+      "bytes": 83258
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-cache-r1\\repeat.log",
+      "sha256": "1e211fdb43ba62852ec7e425c0772e7e8d225646f5aa496074720b6fb387c860",
+      "bytes": 83269
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-cache-r1\\first.json",
+      "sha256": "d0b34a233cc6510c383a93c8a0a9b89114ea582222a2c0ecaaca8b2cc18cfa68",
+      "bytes": 119966
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-cache-r1\\repeat.json",
+      "sha256": "515e8510e6f01ffdf2fb5ec9e11636f8ce0974912248585fa1445a9e9f1cfb09",
+      "bytes": 119966
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "0bd697791ae3537d5c068f8ca5fc5a9e730b636650f2ad22f8be842038ceaeae",
+      "bytes": 15687680
+    }
+  ],
+  "scope": "Two Release trials using real GL stores with injected refusal of map only. Direct DestroyAll, not full pack reload. Serialized misses under CacheMutex. Each resident skeletal key contributes 20V+4I bytes and each skinned key 40V+4I on this build. At most one extra candidate before publication or discard. Count successful candidate once. Distinct content remains until DestroyAll in pack merge or geometry teardown. No per-entry eviction. Excludes equipment scratch, table backing and driver retirement. No unconditional maximum without admitted generation inputs.",
+  "next_action": "S4.02 A09/A10 W66: bind unique skeletal and skin keys to admitted asset generation including preview and viewmodel sources, distinguish dynamic builders. Carry W63 glyph, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

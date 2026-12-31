@@ -1,0 +1,21 @@
+{
+  "id": "copper_hoe",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "copper_ingot",
+      "count": 2
+    },
+    {
+      "id": "stick",
+      "count": 2
+    }
+  ],
+  "output": {
+    "id": "copper_hoe",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Tools",
+  "seconds": 0
+}

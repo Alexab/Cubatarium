@@ -1,0 +1,244 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.settled-native-progress.v1",
+  "status": "PASS_SCOPED_G01_G02_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "d0ca829e4f4c47d5f303739713b1ceb2831c0722",
+  "source_sha256": "c87946a86721c3d65d19b042e9cfdba295ad232a32e7b789c22ad2b2487a5816",
+  "contracts": {
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_WRITERS_CONTRACT_2026_12_04.json",
+      "size_bytes": 6970,
+      "sha256": "cbaacceba9088d95f54bed05627f82d5d6a5c738f6604e5b088566fcf9d56df4"
+    },
+    "order": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_SETTLED_ADMISSION_ORDER_2026_12_04.json",
+      "size_bytes": 4698,
+      "sha256": "10fac4bd28d8c6070c4d7cf43f762fafaeec59df7adb8f6114c44413c0f2dca4"
+    },
+    "profile": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_PROFILE_BINDING_2026_12_04.json",
+      "size_bytes": 2109,
+      "sha256": "d0f1ae185e6420efdfda3e3552d7c20b7a68a707fe0cd69e6db7f2679a9e2514"
+    },
+    "launch": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_LAUNCH_BINDING_2026_12_04.json",
+      "size_bytes": 2032,
+      "sha256": "535c7548c268c6f317a551565b68e4d7489b960a1c7fa8d6956cd32eb1405c31"
+    }
+  },
+  "prior_C02_progress": {
+    "status": "PASS_SCOPED_B03_PRODUCER_SOURCE_C02_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_PRODUCER_SOURCE_PROGRESS_2026_12_04.json",
+      "size_bytes": 11901,
+      "sha256": "516be7778f60226dafb83aa6fe2560800b3ecfa6eaf2d112f5709dac53acf3a2"
+    },
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-producer-execution-r1/checkpoint-r1/b03-producer-source-acceptance.json",
+      "schema": "b03-producer-source-committed-progress.v1",
+      "status": "PASS_COMMITTED_SCOPED_B03_PRODUCER_SOURCE_C02_B03_OPEN"
+    },
+    "B03_contract_cases": "1/6",
+    "completed_B03_contract_cases": [
+      "C02"
+    ],
+    "remaining_B03_contract_cases": [
+      "C01",
+      "C03",
+      "C04",
+      "C05",
+      "C06"
+    ],
+    "C02_complete": true,
+    "B03_complete": false,
+    "M04_complete": false
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/checkpoint-r1/b03-settled-native-acceptance.json",
+    "schema": "b03-settled-native-committed-progress.v1",
+    "status": "PASS_COMMITTED_SCOPED_G01_G02_C03_B03_OPEN"
+  },
+  "accepted_increment": "Actual W05 Full/CPU-Flat physical settled-repair source/retained predecessor/current publication and complete resumable retry admission. Shared physical case runs in real GL unit and canonical application;actual active pipeline and explicit launcher switch verified. Original failures preserved,all original10 cutoffs and9 current Release routes PASS;two canonical native profiles and14 genuine launcher acceptance-block controls. No C03/full B03 closure.",
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/native-source-freeze.json",
+    "size_bytes": 337975,
+    "sha256": "5a3c75113d6a91d7acbe3ac69c1ef26673b5d2389d2006e8fc7294b86e6d2409"
+  },
+  "unit_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/source-freeze.json",
+    "size_bytes": 337875,
+    "sha256": "619b38aa07f5144c5ea3b11e0114f0fc08079c922b81518a37025c8a21d07c91"
+  },
+  "unit_positives": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/positive-membership.json",
+    "size_bytes": 335670,
+    "sha256": "280c3d8e7252e67ca1c30a4fde11252d6547b3a54c432d8085a5bc025bea7fc7"
+  },
+  "isolated_refusals": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/baseline-refusal-outcome.json",
+    "size_bytes": 338536,
+    "sha256": "aee63b33f4505df8d687880bba07f25bb12160609988a7066c20d4f785d6b097"
+  },
+  "current_routes": {
+    "provenance": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-provenance-r1\\outcome.json",
+      "sha256": "985592b41a15fdf4def08c0b4b612fea6af21a6f67e967c34342c26c6604eccc",
+      "bytes": 336862
+    },
+    "writers": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-writers-r1\\outcome.json",
+      "sha256": "abd681137861756ce08972e2bba25546e0dbc01df0fe59a7188a625b42197aaf",
+      "bytes": 336842
+    },
+    "common": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-common-r1\\outcome.json",
+      "sha256": "94e95388b1b46d0852be91b15b41579140df8f057706a3bdcb5890c9b252bdba",
+      "bytes": 336835
+    },
+    "world": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-world-r1\\outcome.json",
+      "sha256": "3f6b160218e3dd88a6ab0afc419a50da664d6aad1b4dc9bf0c9ecf468f5aa0c8",
+      "bytes": 336772
+    },
+    "root": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-root-r1\\outcome.json",
+      "sha256": "cbcd0ff65d86a30cbc65f3324c66417e791132907984712f16b517b5c2e3a4b1",
+      "bytes": 336768
+    },
+    "emerge": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-emerge-r1\\outcome.json",
+      "sha256": "6d352521c422a6ebc8dade0b4f3ab8532f2bbc0aedd5eb1766fcb43ce57ff938",
+      "bytes": 336361
+    },
+    "pending": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-pending-r1\\outcome.json",
+      "sha256": "640ec13168f14b62ce1f24fdfb5c3800dee1e906cda68e604f6d0b02e91f9dae",
+      "bytes": 336418
+    },
+    "air": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-air-r1\\outcome.json",
+      "sha256": "f09548ffb6e94f007e80b2201e3cb902ff24925d13f90a31f37fa26b668b18b9",
+      "bytes": 336394
+    },
+    "light": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-native-writers-execution-r3\\affected-light-r1\\outcome.json",
+      "sha256": "b67e93841e63284d16ba859f6c19240f5988e57219d82b80ab472a594b721cd8",
+      "bytes": 336402
+    }
+  },
+  "canonical_build": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/canonical-build-r1/outcome.json",
+    "size_bytes": 671574,
+    "sha256": "629b2e2ff36978f8ff18a1d9620b2e5acfd88c46b4c3ae370caada898340a54d"
+  },
+  "native_profiles": {
+    "full": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/native-full-r1/outcome.json",
+      "size_bytes": 676976,
+      "sha256": "a21f4d22d2a9a6010dc2cd0d18686b69ff100ba1af268c1055443860f82920a7"
+    },
+    "flat": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/native-flat-r1/outcome.json",
+      "size_bytes": 677019,
+      "sha256": "0f5de3ff3eb33e9c1d798cf30fba021addff451873a4c4ed375e266adaea784c"
+    }
+  },
+  "launcher_controls": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/launcher-controls-r1/outcome.json",
+    "size_bytes": 5695,
+    "sha256": "3400922fc42cb4957d517fac54b789bc8329a3459cecb8beead232dc62ecdbcd"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/independent-verification.json",
+    "size_bytes": 84399,
+    "sha256": "f92a9f2c7d960beeb39fd21a0d39be7a5bf29580a3af76b89ea5c8a7d838a414"
+  },
+  "independent_reader_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/independent-reader-r1/outcome.json",
+    "size_bytes": 671306,
+    "sha256": "d7cb9ee95b3ddd67a22890927cd5ee66e3adc4b7488a18ab3bb6014a47be42f7"
+  },
+  "metrics": {
+    "actual_original_failures": 4,
+    "positive_profiles": 2,
+    "original_refusal_prefixes": 10,
+    "affected_routes": 9,
+    "native_profiles": 2,
+    "native_components_per_profile": 6,
+    "launcher_controls": 14,
+    "fixed_store_source_bytes": 344,
+    "world_bytes": 19744,
+    "world_coallocated_bytes": 19760,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "new_per_record_fields": 0,
+    "new_heap_owners": 0,
+    "raw_refs_verified": 294,
+    "native_capabilities": {
+      "full": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 22.20.27.09.230330"
+      },
+      "flat": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 22.20.27.09.230330"
+      }
+    },
+    "scope": "G01/G02 actual W05 settled writer only;original C03/B03 OPEN",
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N14_cases": "3/8",
+  "N14_phases": "1/3",
+  "M04_cases": "2/8",
+  "M04_phases": "1/3",
+  "B03_contract_cases": "1/6",
+  "completed_B03_contract_cases": [
+    "C02"
+  ],
+  "remaining_B03_contract_cases": [
+    "C01",
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "completed_native_writer_cases": [
+    "G01",
+    "G02"
+  ],
+  "remaining_native_writer_cases": [
+    "G03",
+    "G04",
+    "G05",
+    "G06"
+  ],
+  "G01_complete": true,
+  "G02_complete": true,
+  "C02_complete": true,
+  "C03_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "whole_N_qualified": false,
+  "canonical_current_source_verified": true,
+  "desktop_native_run": true,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "limitations": [
+    "G01/G02 qualify only actual W05 settled repair;focus and all6 MarkRelit branches still need actual original evidence.",
+    "Current actual GL context is3.3;these results do not prove required GPU430 shader cases or cross-backend parity.",
+    "Native startup/runtime/normal-close/generation-close/provenance/focused-case PASS;unrequested movement/inspection/full visual/performance remain UNTESTED.",
+    "Allocator304-byte node/sentinel pricing is current MSVC host only;full B06 ABI gating remains.",
+    "All original B03/B04-B08/N14/A-V/S0-S6 criteria and thresholds remain."
+  ],
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8;N13 full8/M01-M03 accepted,N14 3/8 phase1/3;M04.I B01/B02 remains2/8 phase1/3;B03 C02 accepted1/6. G01/G02 W05 actual settled repair now accepted only with committed progress witness:real GL Full/CPU-Flat shared physical fixture and canonical native actual requested/active lighting profile,retained weakly witnessed predecessor1/light1,actual successor2/light2 Full or2/light1 Flat. Original4 genuine failure cutoffs6-9 become0 across all10 original isolated refusals;same allocation multiset,attempt1..8/backoff committed only after complete admission,no new per-record fields/heap owners. Existing retry byte high bit marks incomplete admission;healthy inflight/backoff rules preserved. Final-source9 affected Release routes,canonical exact Release provenance,two native profiles with6 required components each and14 actual-launcher parser controls PASS. Unrequested route/visual/performance remain UNTESTED and do not qualify full native matrix. NEXT G03 actual World focus/stale-dark witness;G04 actual entirely-dark and bright snapshot/terminal/dominated-plan branches;G05 actual queued GPU stall/open-sky/dark/progress;G06 all11 original rows and full B03 C01/C03-C06 with final original83 C02 cutoffs/native/independent receipt. G01/G02 do not accept C03/B03/M04/N14/A05. Then B04 actual4 intents/default scheduler/refusal/replay,B05 coordinator/publication/debt/neighbor/diagnostic,B06 lifecycle/ABI/byte,B07 final14 current routes,B08 full M04. Full M05-M08,N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 and stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/GL/native serial,no agents."
+}

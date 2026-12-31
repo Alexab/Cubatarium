@@ -1,0 +1,41 @@
+{
+  "id": "leather",
+  "displayName": "Leather",
+  "types": [
+    "misc"
+  ],
+  "stack_max": 64,
+  "wear_end": "destroy",
+  "model": "models/items/leather/model.gltf",
+  "visual": {
+    "wield_scale": 0.9,
+    "fit_axis": "longest",
+    "wield_euler_deg": [
+      -25,
+      0,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 0.5,
+    "size": [
+      0.26,
+      0.055,
+      0.2
+    ],
+    "hardness": 0.7
+  },
+  "use": {},
+  "throw_category": "material"
+}

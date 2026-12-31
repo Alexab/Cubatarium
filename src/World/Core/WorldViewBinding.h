@@ -9,6 +9,8 @@
 namespace cutum
 {
 
+class IUViewCameraProvider;
+class IUWorldCameraView;
 class UCamera;
 class UUser;
 class UViewEngine;
@@ -22,11 +24,22 @@ public:
   explicit UWorldViewBinding(std::shared_ptr<UViewEngine> engine);
 
   std::shared_ptr<UViewEngine> GetEngine() const { return Engine_; }
+  std::shared_ptr<IUViewCameraProvider> GetProvider() const { return Provider_; }
+
+  std::shared_ptr<IUWorldCameraView>
+  GetUserCameraView(const UWorld &world, const std::string &userName) const;
+  std::shared_ptr<IUWorldCameraView> GetCurrentCameraView(UWorld &world) const;
+  std::shared_ptr<IUWorldCameraView>
+  GetCurrentCameraView(const UWorld &world) const;
 
   std::shared_ptr<UCamera> GetUserCamera(const UWorld &world,
                                          const std::string &userName) const;
   std::shared_ptr<UCamera> GetCurrentUserCamera(UWorld &world) const;
   std::shared_ptr<UCamera> GetCurrentUserCamera(const UWorld &world) const;
+
+  /// Raw pose for diagnostics. A picking ray may have a different origin.
+  static bool TryGetCurrentCameraPose(const UWorld &world, glm::vec3 &position,
+                                      glm::vec3 &front);
 
   void ApplySpawnToCamera(UWorld &world);
   void ApplyUserToCamera(UWorld &world, const std::shared_ptr<UUser> &user);
@@ -47,6 +60,7 @@ public:
 
 private:
   std::shared_ptr<UViewEngine> Engine_;
+  std::shared_ptr<IUViewCameraProvider> Provider_;
 };
 
 } // namespace cutum

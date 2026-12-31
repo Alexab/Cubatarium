@@ -1,6 +1,7 @@
 #pragma once
 
 #include "WorldGen/Core/WorldGenContext.h"
+#include "WorldGen/Core/WorldGenWriteInputView.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include <cstdint>
@@ -32,38 +33,46 @@ bool TryPlaceCaveFeatures(
     WorldGenContext &ctx, int x, int z, int surfaceY,
     const std::function<BiomeId(int, int, int, int)> &biome_at_3d,
     const std::function<BiomeKey(int, int, int, int)> &biome_key_at_3d = {});
+bool TryPlaceCaveFeaturesRef(
+    WorldGenContext &ctx,int x,int z,int surfaceY,
+    const std::function<BiomeId(int,int,int,int)> &biome_at_3d,
+    const std::function<BiomeKeyRef(int,int,int,int)> &biome_key_at_3d);
 
 bool TryPlaceLavaPool(WorldGenContext &ctx, int x, int z, int surfaceY,
                       BiomeId biome);
 bool TryPlaceFirePatch(WorldGenContext &ctx, int x, int z, int surfaceY,
                        BiomeId biome, BlockId grassId);
 
-struct ObjectFeatureRuleProfile
+struct ObjectFeatureRuleProfile : ObjectFeatureRuleCounters
 {
   std::string pool;
   size_t ruleIndex{0};
   std::string featureKey;
-  uint64_t evaluated{0};
-  uint64_t candidates{0};
-  uint64_t placementAttempts{0};
-  uint64_t placed{0};
-  double evaluationMs{0.0};
-  double placementMs{0.0};
-  uint64_t prefabVoxelVisits{0};
-  uint64_t prefabSurfaceScans{0};
 };
 
 // Per-worker accumulation is flushed once per chunk. Enabled only by the
 // existing worldgen audit switch; placement behavior is unchanged.
+// Scatter count storage is retired at chunk boundaries even when disabled.
 struct ObjectFeatureChunkDiagnosticsScope
 {
   explicit ObjectFeatureChunkDiagnosticsScope(bool enabled);
-  ~ObjectFeatureChunkDiagnosticsScope();
+  ~ObjectFeatureChunkDiagnosticsScope() noexcept;
+  ObjectFeatureChunkDiagnosticsScope(const ObjectFeatureChunkDiagnosticsScope &)=delete;
+  ObjectFeatureChunkDiagnosticsScope &operator=(const ObjectFeatureChunkDiagnosticsScope &)=delete;
+};
+
+struct ObjectFeatureDiagnosticSnapshot
+{
+  uint64_t catalogRevision{0};
+  size_t catalogRuleCount{0},catalogNumericCapacityBytes{0},missingWarningCount{0};
+  std::vector<ObjectFeatureRuleProfile> profiles;
 };
 
 struct ObjectFeatureDiagnostics
 {
   static std::vector<ObjectFeatureRuleProfile> GetSummary();
+  static ObjectFeatureDiagnosticSnapshot GetSnapshot(const ObjectFeatureConfig *catalog=nullptr);
+  static size_t GetThreadScratchBytes();
 };
 
 void RecordObjectFeaturePlacementCheck(const std::string &prefabName,
@@ -73,5 +82,23 @@ void RecordObjectFeaturePlacementCheck(const std::string &prefabName,
 void ResetScatterChunkCounts();
 /// Ensure built-in placement strategies are available for direct registry use.
 void RegisterBuiltinObjectFeaturePlacementStrategies();
+
+// Uses the same rules and strategy registry as placement, with the snapshot
+// and object library held stable by the caller for the inspected operation.
+std::optional<WorldGenWriteExtent>
+GetObjectFeatureWriteExtent(const WorldGenContext &ctx, ObjectFeaturePool pool);
+std::optional<WorldGenWriteExtent>
+GetObjectFeatureWriteExtent(const WorldGenWriteInputView &input,ObjectFeaturePool pool);
+bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenContext &ctx);
+bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenWriteInputView &input);
+WorldGenWriteExtent GetPrefabWriteExtent(const UObjectLibrary *objects,
+                                        const std::string &name,
+                                        int anchor_search_radius = 0);
+WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenWriteInputView &input,
+                                        const std::string &name,
+                                        int anchor_search_radius = 0);
+WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenContext &ctx,
+                                        const std::string &name,
+                                        int anchor_search_radius = 0);
 
 } // namespace cutum

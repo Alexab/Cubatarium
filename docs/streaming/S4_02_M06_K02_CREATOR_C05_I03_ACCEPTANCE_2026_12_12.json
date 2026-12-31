@@ -1,0 +1,176 @@
+{
+  "status": "PASS_C05_I03_ACTUAL_SYNCHRONOUS_IO_CONTEXTS_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C05/I03",
+  "baseline_commit": "262de08aebfa784944e8fd232b3ab38b2b647f0f",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I03_SYNC_CONTRACT_2026_12_12.json",
+    "bytes": 3595,
+    "sha256": "499b6c9a0163c97d7e2b29475596ff21b1491dc50437b4684b0f4c9e48e2665e"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i03-r1\\verification.json",
+    "bytes": 15676,
+    "sha256": "6c5941c0987d74c1c7a749cf5adcb8d33bf92f18681ac90bc634e1d4002c840f"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c05_i03_verify.py",
+    "bytes": 6136,
+    "sha256": "fa75ffb3077f3b2962289afbcd22a096ba63d322306b4db9fdbf563d8db81bfc"
+  },
+  "source_sha256": "4ff309fecafe00b1733292a1167f25361e5bf4e9973ee277e9c408a2ba332b70",
+  "verified_references": 57,
+  "cases": [
+    {
+      "detail": {
+        "actual_cell": 8,
+        "decoded": true,
+        "ordinary_query_allocations": 0,
+        "passive_queries": 8,
+        "preallocation_witnesses": 1,
+        "scope_retired": true
+      },
+      "id": "S01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_cell": 8,
+        "decoded": true,
+        "ordinary_query_allocations": 0,
+        "passive_queries": 8,
+        "preallocation_witnesses": 1,
+        "scope_retired": true
+      },
+      "id": "S02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_AIR_preallocation_witness": true,
+        "explicit_decoded": true,
+        "read_allocation_requests": 0,
+        "scope_retired": true,
+        "whole_column_loaded": true
+      },
+      "id": "S03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_AIR_preallocation_witness": true,
+        "explicit_decoded": false,
+        "read_allocation_requests": 0,
+        "scope_retired": true,
+        "whole_column_loaded": false
+      },
+      "id": "S04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_refusal_retry": true,
+        "old_data_retained": true,
+        "scope_retired": true
+      },
+      "id": "S05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_data_retained": true,
+        "actual_foreign_consumer_rejected": true,
+        "scope_retired": true
+      },
+      "id": "S06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_direct_data_retained": true,
+        "future_context_unqualified": true,
+        "legacy_installed_source_complete": true
+      },
+      "id": "S07",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_file_miss": true,
+        "ingress_source_value_bytes": 120,
+        "layout": {
+          "air_node_handle_bytes": 24,
+          "air_ownership_bytes": 40,
+          "base": {
+            "K02_complete": false,
+            "M06_complete": false,
+            "block_world_bytes": 1608,
+            "manager_bytes": 1056,
+            "record_payload_bytes": 240,
+            "source_align": 8,
+            "source_bytes": 72,
+            "state_align": 8,
+            "state_bytes": 40,
+            "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+            "streamer_bytes": 1632,
+            "world_bytes": 19744
+          },
+          "chunk_node_handle_bytes": 24,
+          "counter_node_handle_bytes": 24,
+          "decoded_node_handle_bytes": 24,
+          "field_node_handle_bytes": 24,
+          "new_persistent_owner_fields": 0,
+          "new_queues": 0
+        },
+        "new_persistent_owner_fields": 0,
+        "read_source_value_bytes": 256,
+        "scope_value_bytes": 24
+      },
+      "id": "S08",
+      "passed": true
+    }
+  ],
+  "production_change": "Only stored synchronous disk callback LoadTerrainColumn call:borrow actual read admission and ingress sources;require exact world.Streaming,manager,streamer owner,current persistence/world/clock/storage/folder/admission source and checked target/profile endpoints;enter Io context or Unsupported context accordingly. Scope ends before physics/relight/finalization. Existing early save/pending/async branches,load data/rejection/return behavior and all other production methods exactly preserved.",
+  "source_qualification_scope": "Known bounded actual synchronous call only;does not establish complete future terrain N or close fifth K02 source. Generic storage/codec installs are not relabelled Io. Known absence remains nondecoded and Deferred for incomplete profile;foreign consumer and raw direct storage retain their data and reject future context qualification.",
+  "borrowed_automatic_value_sizes": {
+    "read_source_value_bytes": 256,
+    "ingress_source_value_bytes": 120,
+    "scope_value_bytes": 24
+  },
+  "aggregate_value_extents_bytes": 400,
+  "compiler_frame_padding_or_peak_claimed": false,
+  "new_persistent_owner_fields": 0,
+  "new_heap_TLS_owners_for_production_classification": 0,
+  "new_queues": 0,
+  "quotas_changed": false,
+  "fresh_Release_routes": [
+    "sync",
+    "postinstall",
+    "prefixes",
+    "recovery",
+    "original-io",
+    "original-join",
+    "generation",
+    "context",
+    "original-creation",
+    "original-direct"
+  ],
+  "canonical_Release_current": true,
+  "desktop_native_run": false,
+  "reader_mutations_rejected": 10,
+  "C05_cases_complete": 3,
+  "C05_cases_total": 8,
+  "C05_complete": false,
+  "context_phases_complete": 4,
+  "context_phases_total": 8,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I04: register actual async demand/cancellation/token/read-credit/output/storage/world bindings before edits;qualify decoded/known-absent Io scope only on actual supported owned result and current ingress. Unknown/foreign/direct outputs preserve data but stay unqualified. Then I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no accepted full audit restart."
+}

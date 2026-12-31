@@ -1,0 +1,82 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-trusted-sticky-baseline.v1",
+  "status": "OBSERVED_FLAT22_PASS_FULL_RESTORE_ORDERING_FIX_OPEN_NOT_C04_ACCEPTANCE",
+  "date": "2026-12-05",
+  "source_commit": "31319bb29cc27b1202942813b6846df787fd710c",
+  "source_sha256": "7f96f13a3a1c3fea0990d81563f11864e85c17cbf5cf1c472e1667b6d1ba551e",
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r3/source-freeze.json",
+    "sha256": "e21d37646c49a9c103b7436d9c7c97d05820e87d7cc263056ba215a599d12fcc",
+    "size_bytes": 339452
+  },
+  "original_four_baseline": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r3/baseline-outcome.json",
+    "sha256": "72e6076dde2c564576f490f7c675a4db86b9ebdf584b81134e8666f9bbedd6a4",
+    "size_bytes": 3357
+  },
+  "original_Flat22": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r3/flat-refusal-outcome.json",
+    "sha256": "55351bcbd26267d7ba16fe0611e05e56ef3620894ffe0688f39b483f43334a19",
+    "size_bytes": 8085
+  },
+  "observed_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r3/observed-baseline-verification.json",
+    "sha256": "020060a7855c65abddc0156f9e72a523db567c3d3aa40fa49401b5a803b67f5a",
+    "size_bytes": 33970
+  },
+  "existing_Full_trace": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r2/full-existing-trace-r1/outcome.json",
+    "sha256": "7e2f1120a7e3df32e5994fac39d28bf31ce09a5e0b353f3256ab139159e8463f",
+    "size_bytes": 2060
+  },
+  "original_r1_failures": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r1/baseline-outcome.json",
+    "sha256": "1ce99a400a70214d6d6777237d797c0f99589fde33bb7e85e736237c14982557",
+    "size_bytes": 4365
+  },
+  "original_r2_observations": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r2/baseline-outcome.json",
+    "sha256": "6723604f4b69f285af59a6737349138c465e48436c4385e4a1e7db4a3a8c6af8",
+    "size_bytes": 4365
+  },
+  "parent_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_TRUSTED_STICKY_CONTRACT_2026_12_05.json",
+    "sha256": "bef644a5ad0645e42c0b1e1c5c397a66e36eb4b92094c8d4a87faef0d528e9e5",
+    "size_bytes": 6883
+  },
+  "next_engine_change_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_IO_ORDERING_CONTRACT_2026_12_05.json",
+    "sha256": "d56f5976a590df4f41e0a9caef2912e73cb0270081735616e14f612b649cd9fc",
+    "size_bytes": 7195
+  },
+  "actual_Flat_unit_profiles_pass": 2,
+  "actual_Flat_original_cutoffs_pass": 22,
+  "Full_original_prerequisites_failed": 2,
+  "C04_native_cases_executed": 0,
+  "diagnosis": "Actual complete disk_light1 -> relight enqueue clears flag -> successful modern restore2+1;Finalize precedes Drain and strict trust queries current calculation coverage. Fix the ordering;do not weaken the trust predicate.",
+  "actual_upstream_source": "Neighbor[1,0] default Intent/B04,observed at real before-node boundary;current W02 Emerge birth is known. Whole-store semantic source remains explicitly unknown,not supported zero.",
+  "fixture_correction": "Passive queries now preserve both known and explicitly unknown sources,as original P3 requires. Actual neighbor Intent/B04 remains unknown;no supported-zero claim. All original Flat request counts and ordered sizes remain12/10. Prior erroneous whole-store-known assumption and every original failure remain preserved.",
+  "engine_changed": false,
+  "completed_B03_contract_cases": [
+    "C01",
+    "C02",
+    "C03",
+    "C05"
+  ],
+  "remaining_B03_contract_cases": [
+    "C04",
+    "C06"
+  ],
+  "B03_contract_cases": "4/6",
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II B03 original C04:real trusted sticky baseline now recorded in source31319bb29;actual Flat Standard/Consume both PASS and all original12+10 refusal positions PASS,real sticky/data/predecessor/identical retry/current publication and maintenance retirement. Full Standard/Consume original producer prerequisites FAIL and are preserved:valid saved metadata+disk_light1 are followed by Finalize before persisted-field Drain,so strict IsColumnLightComplete lacks current restored coverage,queues unnecessary target relight and clears flag;actual successful2+1 restores follow and leave current coverage true/flag false. Do not weaken the trust predicate. Follow registered C04_IO_ORDERING_CONTRACT:stage completed owners safely until single restore pass/current validation,retain original budgets/pending32/fairness/cancel/duplicate/folder-switch/refusal protection and no new payload/World/record fields;then original four positives/all original observed cutoffs,three actual invalid-restore controls,current N11 four ownership routes+field ownership+9 B03 routes/all83 C02 cutoffs,canonical native4/strict controls,independent original C04 then final C06/full B03 receipt/index/ledger/commit/witness. Real before-node trace identifies current W02 Emerge as known;unknown whole-store contribution is neighbor[1,0] default Intent/B04,not a current B03 cold-source gap. Preserve that unknown/passive0,never supported zero,and keep B04/default/M04 source proof OPEN. C01/C02/C03/C05 remain accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained;M04/B05 revision-domain,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances or forecast."
+}

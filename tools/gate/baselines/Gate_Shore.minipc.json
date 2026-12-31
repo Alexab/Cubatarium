@@ -1,0 +1,175 @@
+{
+  "schema": "cubatarium.gate_baseline.v1",
+  "approved": false,
+  "world": "Gate_Shore",
+  "identity": {
+    "world_source": "Gate_Shore",
+    "source_world_sha256": "079720d62190196554a2540e57b9515d2c862f5b01e4a8101a95f319cfb77258",
+    "bot_route_sha256": "443cc18b82775aa9c8658615294084a4190ab0d5d7aea8f8e7b45e36aff4bb2c",
+    "stock_config_sha256": "ab815098e7639a28a09dde4fad3bb9f0f0b5b71f62c13fd7fa0c27aa2135ec5b"
+  },
+  "graphics": {
+    "renderer": "AMD Radeon(TM) Graphics",
+    "driver": "4.3.0 Core Profile Context 23.8.1.230810"
+  },
+  "viewport": [
+    1280,
+    720
+  ],
+  "flights": 3,
+  "reference_captures_sha256": "f167950674c70cd7f7ff23e4fd647f17a39082caebf6002c01016828f6461c6d",
+  "view_minima": [
+    0.9925,
+    0.9937,
+    0.995,
+    0.9915,
+    0.9922,
+    0.9943,
+    0.9913,
+    0.9931,
+    0.995,
+    0.9913,
+    0.9927,
+    0.9944,
+    0.9905,
+    0.9903,
+    0.9897,
+    0.993,
+    0.9937,
+    0.995,
+    0.9925,
+    0.9908,
+    0.9931,
+    0.9889,
+    0.9869,
+    0.9841
+  ],
+  "view_worst_observed": [
+    0.9975,
+    0.9987,
+    1.0,
+    0.9965,
+    0.9972,
+    0.9993,
+    0.9963,
+    0.9981,
+    1.0,
+    0.9963,
+    0.9977,
+    0.9994,
+    0.9955,
+    0.9953,
+    0.9949,
+    0.998,
+    0.9987,
+    1.0,
+    0.9975,
+    0.9958,
+    0.9981,
+    0.9944,
+    0.9935,
+    0.992
+  ],
+  "tile_limits": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    40.1,
+    25
+  ],
+  "tile_worst_observed": [
+    0.4,
+    0.2,
+    0.0,
+    0.8,
+    5.1,
+    5.1,
+    2.9,
+    1.6,
+    0.0,
+    0.5,
+    5.1,
+    5.1,
+    2.3,
+    6.8,
+    11.3,
+    3.5,
+    1.2,
+    0.4,
+    4.7,
+    7.6,
+    11.5,
+    7.2,
+    20.0,
+    11.5
+  ],
+  "frame_time_limits": {
+    "travel": {
+      "mean_ms": 24.92,
+      "p95_ms": 51.83,
+      "over_50ms_percent": 3.31
+    },
+    "hold": {
+      "mean_ms": 12.86,
+      "p95_ms": 16.74,
+      "over_50ms_percent": 1.06
+    }
+  },
+  "frame_time_observed": [
+    {
+      "travel": {
+        "mean_ms": 18.28,
+        "p95_ms": 39.21,
+        "over_50ms_percent": 2.05
+      },
+      "hold": {
+        "mean_ms": 8.86,
+        "p95_ms": 12.71,
+        "over_50ms_percent": 0.0
+      }
+    },
+    {
+      "travel": {
+        "mean_ms": 19.93,
+        "p95_ms": 41.46,
+        "over_50ms_percent": 2.31
+      },
+      "hold": {
+        "mean_ms": 10.29,
+        "p95_ms": 13.39,
+        "over_50ms_percent": 0.21
+      }
+    },
+    {
+      "travel": {
+        "mean_ms": 23.72,
+        "p95_ms": 47.54,
+        "over_50ms_percent": 3.96
+      },
+      "hold": {
+        "mean_ms": 11.0,
+        "p95_ms": 14.05,
+        "over_50ms_percent": 0.06
+      }
+    }
+  ]
+}

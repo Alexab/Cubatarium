@@ -1,0 +1,129 @@
+{
+  "status": "PASS_TWO_PASS_RESERVES_AND_CAP_TRANSITIONS_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_BUDGET_2026_12_13.json",
+    "sha256": "bdc3186faf5aa1b7e6d97999670c9990967aae370ce4b34448316b4051e56f06",
+    "bytes": 1470
+  },
+  "native_W59": {
+    "flat": {
+      "menu": {
+        "logical_bytes": 0,
+        "objects": 0
+      },
+      "in-game": {
+        "logical_bytes": 134217728,
+        "objects": 4
+      },
+      "after-loop": {
+        "logical_bytes": 134217728,
+        "objects": 4
+      }
+    },
+    "full": {
+      "menu": {
+        "logical_bytes": 0,
+        "objects": 0
+      },
+      "in-game": {
+        "logical_bytes": 134217728,
+        "objects": 4
+      },
+      "after-loop": {
+        "logical_bytes": 134217728,
+        "objects": 4
+      }
+    }
+  },
+  "fixture_both_paths_twice": [
+    {
+      "cap_bytes_per_pool": 3145728,
+      "combined_bytes": 4194304,
+      "objects": 4
+    },
+    {
+      "cap_bytes_per_pool": 1048576,
+      "combined_bytes": 4194304,
+      "objects": 4
+    },
+    {
+      "cap_bytes_per_pool": 0,
+      "combined_bytes": 4194304,
+      "objects": 4
+    }
+  ],
+  "scope": "Reserve-only RefreshPassRefs on empty input, independent CPU staging and MDI trials. W59 is historical and does not establish active tuning. GeometryEngine refreshes opaque and transparent, destroys cutout. Both stores delegate to GreedyGpuBackend applying the per-pass budget before publication. Legacy RefreshPass skips unchanged/backwards revisions.",
+  "bound": "For these two pass pools in one geometry engine under serialized growth and unchanged positive per-pool cap C, initially within cap, steady <= 2C and logical replacement <= 3C. One old store can overlap. Low/medium/high defaults imply 384/768/1536 MiB replacement bounds. Lowering a cap does not reclaim resident stores. Carry forward prior capacity. Zero or negative tuning disables this bound. No claim for driver retirement, other GL objects or multiple engines.",
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "d8faac403fae058c4c42f6bf630e25c17b10ec70240415a7ade26e6ffc407ddd",
+      "bytes": 445587
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.h",
+      "sha256": "1c3d9ac32e04e208dfd150b3bc617190efcb27a41058511968b53beec147c915",
+      "bytes": 19772
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GreedyGpuBackend.cpp",
+      "sha256": "04e259a5677da7572ecf109da29be831c71c5e01fd31c4addd585172dfc78456",
+      "bytes": 11573
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\CpuStagingGpuStore.h",
+      "sha256": "16f9ce93bb7083611db583665721b101f7d05df312a713ecd489f9403e308124",
+      "bytes": 1818
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\MdiVertexPoolStore.cpp",
+      "sha256": "b03b6bb143a0b0d7aa99860c58b6bae462bf1b0d88827898737dc96bb9293c0a",
+      "bytes": 40957
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\RuntimeTuning.cpp",
+      "sha256": "b0f480635e09db423f203bcfff93cfb3046a4d22fb64232296ef0974677f3ab6",
+      "bytes": 15789
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "4855e898b760df01a4ee7a39617790e5d534e15503e7f76a641e0d5dae21cffb",
+      "bytes": 853853
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-budget-r1\\build.log",
+      "sha256": "2cf2d55bc5ab7dc19745fa946102dc209afdad08266fd66d99e1e565f5aadb76",
+      "bytes": 3368
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-budget-r1\\first.log",
+      "sha256": "b244a454ba82864e9b71e4feb71057598b8ee3553e8dc97c3da824bf92876d99",
+      "bytes": 843
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-budget-r1\\repeat.log",
+      "sha256": "420274e9ddd10786df0d8371ad4e3fb6a995e9db7bfef413fc17402d121b6aa5",
+      "bytes": 843
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-budget-r1\\first.json",
+      "sha256": "c124e29152942d66831f4b83172974bb6de4bdf26114b0e0e0d7dd665ee300ee",
+      "bytes": 9352
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-budget-r1\\repeat.json",
+      "sha256": "c124e29152942d66831f4b83172974bb6de4bdf26114b0e0e0d7dd665ee300ee",
+      "bytes": 9352
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+      "sha256": "eab4671f4f820f43f078faf971d0ea6858a9b41d832ad4dc0602bb35cdc0bb57",
+      "bytes": 10103808
+    }
+  ],
+  "next_action": "S4.02 A09/A10: join W60-W69 image and buffer producer limits with old/current overlap, reuse W70-W71 capture lifetimes. Pool bound conditional on positive cap and prior resident capacity. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

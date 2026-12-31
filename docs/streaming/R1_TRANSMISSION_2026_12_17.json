@@ -1,0 +1,45 @@
+{
+  "stage": "R1.3. Reuse transmission cost for identical 16-block X rows in synchronous physics light",
+  "source": "b091ae8466209e4b1f4e632093fd13c502f98eb0",
+  "before": [
+    {
+      "path": "src/World/Lighting/ChunkRelightSnapshot.cpp",
+      "sha256": "43d38f302f1c924c3e09b1b3a6bc1200c6e470c1522b1ebe3da54a312c4d7229"
+    },
+    {
+      "path": "src/Test/GpuRelightSnapshotDriverTest.cpp",
+      "sha256": "c17c3e69f4079779824cc21bc25d7e8bd570f1fe696bc198271b9f46ec92c92f"
+    }
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r1-transmission-17",
+  "previous": {
+    "path": "docs/streaming/EARLY_RC1_RESULT_2026_12_17.json",
+    "sha256": "ce860fb97c3b9cb424dc0b90aee5cd19a3db87436d417d8effef79da2bf8fbc9"
+  },
+  "proof_commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^gpu_relight_snapshot(_gl33)?_driver_test$",
+      "--no-tests=error",
+      "-V"
+    ]
+  ],
+  "timeout": 600,
+  "criteria": "Compare paired 21-run medians on identical 36-section field in both OpenGL contexts and require exact output bytes including mixed rows, partial height and emitters. If cheaper, run complete candidate including all 196 named CTest and unchanged R1 pair with R5. No changes to the light radius, physics ordering or thresholds."
+}

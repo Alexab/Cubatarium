@@ -1,5 +1,8 @@
+#include "Gui/Core/GuiOwnerAction.h"
 #include "Gui/Widgets/WorldGenSettingsForm.h"
 #include "Gui/Core/GuiTheme.h"
+#include "Gui/Core/UiText.h"
+#include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiCheckbox.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiListView.h"
@@ -80,9 +83,15 @@ ProceduralSettings DefaultsFor(const ProceduralSettings &current)
 
 } // namespace
 
-UWorldGenSettingsForm::UWorldGenSettingsForm(const GuiTheme *theme)
-    : Theme(theme)
+UWorldGenSettingsForm::UWorldGenSettingsForm(const GuiTheme *theme,
+                                             UiLanguage language)
+    : Theme(theme), Language(language)
 {
+}
+
+const char *UWorldGenSettingsForm::Tr(const char *label) const
+{
+  return UiText::Translate(Language, label);
 }
 
 void UWorldGenSettingsForm::WireTerrainQualityHint(UGuiCheckbox &box,
@@ -90,13 +99,12 @@ void UWorldGenSettingsForm::WireTerrainQualityHint(UGuiCheckbox &box,
 {
   box.SetDescription(description);
   box.SetOnDescriptionHover(
-      [this](const std::string &text)
-      {
-        if (TerrainQualityHintLabel)
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, const std::string &text) {
+        if (self->TerrainQualityHintLabel)
         {
-          TerrainQualityHintLabel->SetText(text);
+          self->TerrainQualityHintLabel->SetText(text);
         }
-      });
+      }});
 }
 
 void UWorldGenSettingsForm::SetHintText(const std::string &text)
@@ -466,6 +474,21 @@ void UWorldGenSettingsForm::OnPresetSelected(int index)
   }
 }
 
+void UWorldGenSettingsForm::ResetAllToPreset()
+{
+  const std::string seedText = SeedInput ? SeedInput->GetText() : std::string();
+  ProceduralSettings defaults = DefaultsFor(FormSettings);
+  defaults.Seed = FormSettings.Seed;
+  defaults.SeedText = FormSettings.SeedText;
+  defaults.WorldGenPackId = FormSettings.WorldGenPackId;
+  defaults.WorldGenPresetId = FormSettings.WorldGenPresetId;
+  SetSettings(defaults);
+  if (SeedInput)
+  {
+    SeedInput->SetText(seedText);
+  }
+}
+
 void UWorldGenSettingsForm::OnTerrainBackendSelected(int index)
 {
   FormSettings.TerrainBackendMode =
@@ -559,8 +582,8 @@ void UWorldGenSettingsForm::UpdateFieldVisibility()
   const bool showStructures = (flags & kFeatureStructures) != 0;
   const bool showOres = (flags & kFeatureOres) != 0;
 
-  const bool basic = ActiveTab == 0;
-  const bool advanced = !basic;
+  const bool basic = SplitPages || ActiveTab == 0;
+  const bool advanced = SplitPages || ActiveTab != 0;
   const auto vis = [](UGuiWidget *w, bool flag, bool inTab)
   { SetWidgetVisible(w, flag && inTab); };
 
@@ -573,49 +596,48 @@ void UWorldGenSettingsForm::UpdateFieldVisibility()
       FormSettings.TerrainBackendMode == TerrainBackend::Heightmap ||
       FormSettings.WorldGenProfileVersion < 3;
 
-  // Basic tab: seed, the three main sliders and the five main checkboxes.
-  SetWidgetVisible(HintLabel, !ExternalTabs || advanced);
+  // General / Basic section: generator, preset, seed, core feature toggles.
+  SetWidgetVisible(HintLabel, !SplitPages && (!ExternalTabs || advanced));
+  vis(GeneratorCaption, true, basic);
+  vis(GeneratorList, true, basic);
+  vis(GeneratorDescLabel, true, basic);
+  vis(PresetLabel, showTuning, basic);
+  vis(PresetList, showTuning, basic);
   vis(SeedLabel, true, basic);
   vis(SeedInput, true, basic);
   vis(FlatYLabel, showFlat, basic);
   vis(FlatYField, showFlat, basic);
-  vis(TerrainRoughnessLabel, showTuning, basic);
-  vis(TerrainRoughnessField, showTuning, basic);
-  vis(VegetationDensityLabel, showTrees, basic);
-  vis(VegetationDensityField, showTrees, basic);
-  vis(StructureDensityLabel, showStructures, basic);
-  vis(StructureDensityField, showStructures, basic);
   vis(TreesBox, showTrees, basic);
   vis(StructuresBox, showStructures, basic);
   vis(CavesBox, showCaves, basic);
   vis(OresBox, showOres, basic);
   vis(WaterBox, showFluids, basic);
 
-  // Advanced tab.
-  vis(GeneratorCaption, true, advanced);
-  vis(GeneratorList, true, advanced);
-  vis(GeneratorDescLabel, true, advanced);
-  vis(PresetLabel, true, advanced);
-  vis(PresetList, true, advanced);
+  // Worldgen / Advanced section: fine-grained sliders & engine knobs.
+  vis(ResetPresetButton, true, advanced);
+  vis(TerrainSectionLabel, true, advanced);
+  vis(TerrainRoughnessLabel, showTuning, advanced);
+  vis(TerrainRoughnessField, showTuning, advanced);
+  vis(TerrainErosionLabel, showBiomeTuning, advanced);
+  vis(TerrainErosionField, showBiomeTuning, advanced);
+  vis(VegetationDensityLabel, showTrees, advanced);
+  vis(VegetationDensityField, showTrees, advanced);
+  vis(StructureDensityLabel, showStructures, advanced);
+  vis(StructureDensityField, showStructures, advanced);
+  vis(DecorationDensityLabel, showTrees, advanced);
+  vis(DecorationDensityField, showTrees, advanced);
+  vis(OreDensityLabel, showOres, advanced);
+  vis(OreDensityField, showOres, advanced);
   vis(SeaLevelLabel, true, advanced);
   vis(SeaLevelField, true, advanced);
   vis(MaxHeightLabel, true, advanced);
   vis(MaxHeightField, true, advanced);
   vis(BedrockTopYLabel, showTuning, advanced);
   vis(BedrockTopYField, showTuning, advanced);
-  vis(TerrainBackendLabel, showTuning, advanced);
-  vis(TerrainBackendList, showTuning, advanced);
-  vis(WorldGenPackIdLabel, showBiomeTuning, advanced);
-  vis(WorldGenPackList, showBiomeTuning, advanced);
-  vis(WorldGenPackDescLabel, showBiomeTuning, advanced);
-  vis(DecorationDensityLabel, showTrees, advanced);
-  vis(DecorationDensityField, showTrees, advanced);
   vis(GroundCoverBox, showTrees, advanced);
   vis(DecorationBox, showTrees, advanced);
-  vis(OreDensityLabel, showOres, advanced);
-  vis(OreDensityField, showOres, advanced);
-  vis(TerrainErosionLabel, showBiomeTuning, advanced);
-  vis(TerrainErosionField, showBiomeTuning, advanced);
+
+  vis(BiomesSectionLabel, showBiomeTuning, advanced);
   vis(BiomeBlendLabel, showBiomeTuning, advanced);
   vis(BiomeBlendField, showBiomeTuning, advanced);
   vis(BiomeForestLabel, showBiomeTuning, advanced);
@@ -628,16 +650,12 @@ void UWorldGenSettingsForm::UpdateFieldVisibility()
   vis(BiomeHillsField, showBiomeTuning, advanced);
   vis(BiomeTundraLabel, showBiomeTuning, advanced);
   vis(BiomeTundraField, showBiomeTuning, advanced);
+
+  vis(CavesFluidsSectionLabel, showCaves || showFluids, advanced);
   vis(CaveMinYLabel, showCaves, advanced);
   vis(CaveMinYField, showCaves, advanced);
   vis(CaveMaxDepthLabel, showCaves, advanced);
   vis(CaveMaxDepthField, showCaves, advanced);
-  vis(CaveThresholdLabel, legacyCaves, advanced);
-  vis(CaveThresholdField, legacyCaves, advanced);
-  vis(CaveScaleLabel, legacyCaves, advanced);
-  vis(CaveScaleField, legacyCaves, advanced);
-  vis(CaveStyleLabel, legacyCaves, advanced);
-  vis(CaveStyleList, legacyCaves, advanced);
   vis(RavinesBox, showCaves, advanced);
   vis(RavineRarityLabel, showCaves, advanced);
   vis(RavineRarityField, showCaves, advanced);
@@ -646,6 +664,19 @@ void UWorldGenSettingsForm::UpdateFieldVisibility()
   vis(RavineFillWaterBox, showCaves, advanced);
   vis(LavaBox, showFluids, advanced);
   vis(FireBox, showFluids, advanced);
+
+  vis(EngineSectionLabel, true, advanced);
+  vis(WorldGenPackIdLabel, showBiomeTuning, advanced);
+  vis(WorldGenPackList, showBiomeTuning, advanced);
+  vis(WorldGenPackDescLabel, showBiomeTuning, advanced);
+  vis(TerrainBackendLabel, showTuning, advanced);
+  vis(TerrainBackendList, showTuning, advanced);
+  vis(CaveThresholdLabel, legacyCaves, advanced);
+  vis(CaveThresholdField, legacyCaves, advanced);
+  vis(CaveScaleLabel, legacyCaves, advanced);
+  vis(CaveScaleField, legacyCaves, advanced);
+  vis(CaveStyleLabel, legacyCaves, advanced);
+  vis(CaveStyleList, legacyCaves, advanced);
   vis(TerrainQualityLabel, true, advanced);
   vis(UnifiedHeightFieldBox, legacyTerrainFlags, advanced);
   vis(DensityRefineParityBox, legacyTerrainFlags, advanced);
@@ -658,355 +689,36 @@ void UWorldGenSettingsForm::BuildInto(UGuiPanel &panel)
 {
   if (!Built)
   {
-    AddWidgetsTo(panel);
+    SplitPages = false;
+    HintLabel = AddLabel(panel, "Defaults for the next new worlds.");
+    if (!ExternalTabs)
+    {
+      auto tabs = std::make_unique<UGuiTabBar>(Theme);
+      TabBar = tabs.get();
+      tabs->SetTabs({Tr("Basic"), Tr("Advanced")});
+      tabs->SetActiveTab(ActiveTab);
+      tabs->SetOnTabChanged([this](int tab) { OnTabChanged(tab); });
+      panel.AddChild(std::move(tabs));
+    }
+    AddBasicWidgetsTo(panel);
+    AddAdvancedWidgetsTo(panel);
     Built = true;
   }
   SetSettings(FormSettings);
 }
 
-int UWorldGenSettingsForm::MeasureGridHeight(const GuiRect &area,
-                                             const GuiGridSpec &spec) const
+void UWorldGenSettingsForm::BuildSplitInto(UGuiPanel &basicPanel,
+                                           UGuiPanel &advancedPanel)
 {
-  return UGuiLayout::GridMeasure(area, spec, BuildGridItems());
-}
-
-void UWorldGenSettingsForm::LayoutGrid(const GuiRect &area,
-                                       const GuiGridSpec &spec) const
-{
-  UGuiLayout::GridPlace(area, spec, BuildGridItems());
-}
-
-UGuiLabel *UWorldGenSettingsForm::AddLabel(UGuiPanel &panel,
-                                           const std::string &text)
-{
-  auto label = std::make_unique<UGuiLabel>(Theme, text);
-  UGuiLabel *raw = label.get();
-  panel.AddChild(std::move(label));
-  return raw;
-}
-
-UGuiSliderField *UWorldGenSettingsForm::AddSlider(UGuiPanel &panel,
-                                                  const std::string &label,
-                                                  UGuiLabel *&labelOut,
-                                                  float min, float max,
-                                                  float step, int decimals)
-{
-  labelOut = AddLabel(panel, label);
-  auto field = std::make_unique<UGuiSliderField>(Theme);
-  UGuiSliderField *raw = field.get();
-  raw->Configure(min, max, step, decimals);
-  panel.AddChild(std::move(field));
-  return raw;
-}
-
-UGuiCheckbox *UWorldGenSettingsForm::AddCheckbox(
-    UGuiPanel &panel, const std::string &label,
-    std::function<void(bool)> onChanged)
-{
-  auto box = std::make_unique<UGuiCheckbox>(Theme, label);
-  UGuiCheckbox *raw = box.get();
-  if (onChanged)
+  if (!Built)
   {
-    raw->SetOnChanged(std::move(onChanged));
+    SplitPages = true;
+    ExternalTabs = true;
+    AddBasicWidgetsTo(basicPanel);
+    AddAdvancedWidgetsTo(advancedPanel);
+    Built = true;
   }
-  panel.AddChild(std::move(box));
-  return raw;
-}
-
-void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
-{
-  HintLabel = AddLabel(panel, "Defaults for the next new worlds.");
-
-  if (!ExternalTabs)
-  {
-    auto tabs = std::make_unique<UGuiTabBar>(Theme);
-    TabBar = tabs.get();
-    tabs->SetTabs({"Basic", "Advanced"});
-    tabs->SetActiveTab(ActiveTab);
-    tabs->SetOnTabChanged([this](int tab) { OnTabChanged(tab); });
-    panel.AddChild(std::move(tabs));
-  }
-
-  // ---- Basic tab -------------------------------------------------------
-  GeneratorCaption = AddLabel(panel, "Generator:");
-  auto genList = std::make_unique<UGuiListView>(Theme);
-  GeneratorList = genList.get();
-  std::vector<std::string> names;
-  for (size_t i = 0; i < UWorldGeneratorRegistry::Count(); ++i)
-  {
-    names.push_back(UWorldGeneratorRegistry::Get(i).DisplayName);
-  }
-  genList->SetItems(std::move(names));
-  genList->SetVisibleRowCount(6);
-  genList->SetSelectedIndex(
-      UWorldGeneratorRegistry::IndexOf(FormSettings.Generator));
-  genList->SetOnSelectionChanged([this](int index) { OnGeneratorSelected(index); });
-  panel.AddChild(std::move(genList));
-
-  GeneratorDescLabel = AddLabel(panel, "");
-
-  PresetLabel = AddLabel(panel, "Preset:");
-  auto presetList = std::make_unique<UGuiListView>(Theme);
-  PresetList = presetList.get();
-  presetList->SetItems({"Balanced", "Realistic", "Sparse structures", "Smooth terrain"});
-  presetList->SetVisibleRowCount(4);
-  presetList->SetSelectedIndex(PresetIndexFromId(FormSettings.WorldGenPresetId));
-  presetList->SetOnSelectionChanged([this](int index) { OnPresetSelected(index); });
-  panel.AddChild(std::move(presetList));
-
-  SeedLabel = AddLabel(panel, "World seed (empty = random):");
-  auto seedIn = std::make_unique<UGuiTextInput>(Theme);
-  SeedInput = seedIn.get();
-  seedIn->SetText(std::to_string(FormSettings.Seed));
-  panel.AddChild(std::move(seedIn));
-
-  FlatYField = AddSlider(panel, "Flat surface Y:", FlatYLabel, 1.f, 15.f, 1.f, 0);
-  TerrainRoughnessField =
-      AddSlider(panel, "Terrain roughness:", TerrainRoughnessLabel, 0.25f, 2.f,
-                0.05f, 2);
-  VegetationDensityField = AddSlider(panel, "Vegetation density:",
-                                     VegetationDensityLabel, 0.f, 2.f, 0.05f, 2);
-  StructureDensityField = AddSlider(panel, "Structure density:",
-                                    StructureDensityLabel, 0.f, 2.f, 0.05f, 2);
-  TreesBox = AddCheckbox(panel, "Trees",
-                         [this](bool v) { FormSettings.EnableTrees = v; });
-  StructuresBox = AddCheckbox(panel, "Structures",
-                              [this](bool v) { FormSettings.EnableStructures = v; });
-  CavesBox = AddCheckbox(panel, "Caves",
-                         [this](bool v) { FormSettings.EnableCaves = v; });
-  OresBox = AddCheckbox(panel, "Ores",
-                        [this](bool v) { FormSettings.EnableOres = v; });
-  WaterBox = AddCheckbox(panel, "Fill water (oceans, lakes)",
-                         [this](bool v) { FormSettings.FillWater = v; });
-
-  // ---- Advanced tab ----------------------------------------------------
-  SeaLevelField = AddSlider(panel, "Sea level:", SeaLevelLabel, 16.f, 160.f, 1.f, 0);
-  MaxHeightField =
-      AddSlider(panel, "Max height:", MaxHeightLabel, 96.f, 319.f, 1.f, 0);
-  BedrockTopYField = AddSlider(panel, "Bedrock top Y:", BedrockTopYLabel, -64.f,
-                               -48.f, 1.f, 0);
-
-  auto backendLabel = AddLabel(panel, "Terrain backend:");
-  TerrainBackendLabel = backendLabel;
-  auto backendList = std::make_unique<UGuiListView>(Theme);
-  TerrainBackendList = backendList.get();
-  backendList->SetItems({"Heightmap (legacy)", "3D density"});
-  backendList->SetVisibleRowCount(2);
-  backendList->SetSelectedIndex(
-      FormSettings.TerrainBackendMode == TerrainBackend::Density3D ? 1 : 0);
-  backendList->SetOnSelectionChanged(
-      [this](int index) { OnTerrainBackendSelected(index); });
-  panel.AddChild(std::move(backendList));
-
-  auto packLabel = AddLabel(panel, "Worldgen pack:");
-  WorldGenPackIdLabel = packLabel;
-  PackInfos = UWorldGenPack::ListPackInfos();
-  std::vector<std::string> pack_items;
-  pack_items.reserve(PackInfos.size());
-  for (const WorldGenPackInfo &info : PackInfos)
-  {
-    pack_items.push_back(info.Id);
-  }
-  if (pack_items.empty())
-  {
-    pack_items.push_back(FormSettings.WorldGenPackId.empty() ? "default"
-                                                             : FormSettings.WorldGenPackId);
-    PackInfos.push_back({pack_items.front(), ""});
-  }
-  auto packList = std::make_unique<UGuiListView>(Theme);
-  WorldGenPackList = packList.get();
-  packList->SetItems(std::move(pack_items));
-  packList->SetVisibleRowCount(3);
-  int pack_selected = 0;
-  for (size_t i = 0; i < PackInfos.size(); ++i)
-  {
-    if (PackInfos[i].Id == FormSettings.WorldGenPackId)
-    {
-      pack_selected = static_cast<int>(i);
-      break;
-    }
-  }
-  packList->SetSelectedIndex(pack_selected);
-  packList->SetOnSelectionChanged(
-      [this](int index) { OnWorldGenPackSelected(index); });
-  panel.AddChild(std::move(packList));
-  WorldGenPackDescLabel = AddLabel(panel, "");
-  RefreshWorldGenPackDescription();
-
-  DecorationDensityField = AddSlider(panel, "Decoration density:",
-                                     DecorationDensityLabel, 0.f, 2.f, 0.05f, 2);
-  GroundCoverBox = AddCheckbox(panel, "Ground cover",
-                               [this](bool v) { FormSettings.EnableGroundCover = v; });
-  DecorationBox = AddCheckbox(panel, "Decoration",
-                              [this](bool v) { FormSettings.EnableDecoration = v; });
-  OreDensityField =
-      AddSlider(panel, "Ore density:", OreDensityLabel, 0.f, 2.f, 0.05f, 2);
-  TerrainErosionField =
-      AddSlider(panel, "Terrain erosion:", TerrainErosionLabel, 0.f, 1.f, 0.01f, 2);
-  BiomeBlendField =
-      AddSlider(panel, "Biome blend radius:", BiomeBlendLabel, 0.f, 16.f, 1.f, 0);
-  BiomeForestField = AddSlider(panel, "Forest biome weight:", BiomeForestLabel,
-                               0.f, 2.f, 0.05f, 2);
-  BiomeDesertField = AddSlider(panel, "Desert biome weight:", BiomeDesertLabel,
-                               0.f, 2.f, 0.05f, 2);
-  BiomePlainsField = AddSlider(panel, "Plains biome weight:", BiomePlainsLabel,
-                               0.f, 2.f, 0.05f, 2);
-  BiomeHillsField = AddSlider(panel, "Hills biome weight:", BiomeHillsLabel, 0.f,
-                              2.f, 0.05f, 2);
-  BiomeTundraField = AddSlider(panel, "Tundra biome weight:", BiomeTundraLabel,
-                               0.f, 2.f, 0.05f, 2);
-
-  CaveMinYField = AddSlider(panel, "Cave min Y:", CaveMinYLabel, -64.f, 120.f,
-                            1.f, 0);
-  CaveMaxDepthField = AddSlider(panel, "Cave max depth below surface:",
-                                CaveMaxDepthLabel, 0.f, 96.f, 1.f, 0);
-  CaveThresholdField =
-      AddSlider(panel, "Cave threshold (legacy):", CaveThresholdLabel, 0.f, 1.f,
-                0.01f, 2);
-  CaveScaleField = AddSlider(panel, "Cave noise scale (legacy):", CaveScaleLabel,
-                             0.01f, 0.2f, 0.005f, 3);
-  CaveStyleLabel = AddLabel(panel, "Cave style (legacy):");
-  auto caveStyle = std::make_unique<UGuiListView>(Theme);
-  CaveStyleList = caveStyle.get();
-  caveStyle->SetItems({"Noise", "Worm"});
-  caveStyle->SetVisibleRowCount(2);
-  caveStyle->SetSelectedIndex(FormSettings.Caves.style == CaveStyle::Worm ? 1 : 0);
-  panel.AddChild(std::move(caveStyle));
-
-  RavinesBox = AddCheckbox(panel, "Ravines (shallow dells)",
-                           [this](bool v) { FormSettings.Ravines.enabled = v; });
-  RavineRarityField = AddSlider(panel, "Ravine rarity (higher = rarer):",
-                                RavineRarityLabel, 100.f, 2000.f, 50.f, 0);
-  RavineAquaticMaxDepthField =
-      AddSlider(panel, "Ravine max depth in water:", RavineAquaticMaxDepthLabel,
-                0.f, 16.f, 1.f, 0);
-  RavineFillWaterBox =
-      AddCheckbox(panel, "Fill ravines with water",
-                  [this](bool v) { FormSettings.Ravines.fillWater = v; });
-  LavaBox = AddCheckbox(panel, "Fill lava",
-                        [this](bool v) { FormSettings.FillLava = v; });
-  FireBox = AddCheckbox(panel, "Fill fire",
-                        [this](bool v) { FormSettings.FillFire = v; });
-
-  TerrainQualityLabel = AddLabel(panel, "Terrain quality:");
-  UnifiedHeightFieldBox = AddCheckbox(
-      panel, "Unified height field (legacy)",
-      [this](bool v) { FormSettings.Tuning.useUnifiedHeightField = v; });
-  WireTerrainQualityHint(
-      *UnifiedHeightFieldBox,
-      "Legacy heightmap pipeline: blend biome height profiles into one "
-      "continuous surface before coast and erosion passes.");
-  AnalyticValleysBox = AddCheckbox(
-      panel, "Rivers and valleys",
-      [this](bool v) { FormSettings.Tuning.useAnalyticValleys = v; });
-  WireTerrainQualityHint(
-      *AnalyticValleysBox,
-      "Meandering river valleys carved on lowlands. Off = no rivers carved "
-      "after the terrain pass.");
-  MudflowErosionBox = AddCheckbox(
-      panel, "Mudflow erosion",
-      [this](bool v) { FormSettings.Tuning.useMudflowErosion = v; });
-  WireTerrainQualityHint(
-      *MudflowErosionBox,
-      "Chunk post-pass: moves dirt/gravel/sand one block down steep slopes "
-      "(max 2 iterations) before fluid fill.");
-  DensityRefineParityBox = AddCheckbox(
-      panel, "Density refine parity (legacy)",
-      [this](bool v) { FormSettings.Tuning.useDensityRefineParity = v; });
-  WireTerrainQualityHint(
-      *DensityRefineParityBox,
-      "Worldgen profiles before 3 only: apply the heightmap refinement chain "
-      "(rivers, coast, smoothing) to the 3D density surface.");
-  TerrainQualityHintLabel =
-      AddLabel(panel, "Hover a terrain quality option above for details.");
-}
-
-std::vector<GuiGridItem> UWorldGenSettingsForm::BuildGridItems() const
-{
-  std::vector<GuiGridItem> items;
-  int row = 0;
-  const auto shown = [](const UGuiWidget *w) { return w && w->IsVisible(); };
-  // One label + one control per row.
-  const auto pair = [&](UGuiWidget *label, UGuiWidget *control, int minH)
-  {
-    if (!shown(label) && !shown(control))
-    {
-      return;
-    }
-    items.push_back({label, row, 0, 1, 1, 28});
-    items.push_back({control, row, 1, 1, 1, minH});
-    ++row;
-  };
-  // A widget spanning both columns.
-  const auto span = [&](UGuiWidget *w, int minH)
-  {
-    if (!shown(w))
-    {
-      return;
-    }
-    items.push_back({w, row, 0, 1, 2, minH});
-    ++row;
-  };
-  // Two checkboxes side by side.
-  const auto twin = [&](UGuiWidget *a, UGuiWidget *b)
-  {
-    if (!shown(a) && !shown(b))
-    {
-      return;
-    }
-    items.push_back({a, row, 0, 1, 1, 30});
-    items.push_back({b, row, 1, 1, 1, 30});
-    ++row;
-  };
-
-  span(HintLabel, 28);
-  span(TabBar, 30);
-
-  // Basic tab.
-  pair(SeedLabel, SeedInput, 32);
-  pair(FlatYLabel, FlatYField, 32);
-  pair(TerrainRoughnessLabel, TerrainRoughnessField, 32);
-  pair(VegetationDensityLabel, VegetationDensityField, 32);
-  pair(StructureDensityLabel, StructureDensityField, 32);
-  twin(TreesBox, StructuresBox);
-  twin(CavesBox, OresBox);
-  twin(WaterBox, nullptr);
-
-  // Advanced tab.
-  pair(GeneratorCaption, GeneratorList, 150);
-  span(GeneratorDescLabel, 36);
-  pair(PresetLabel, PresetList, 108);
-  pair(SeaLevelLabel, SeaLevelField, 32);
-  pair(MaxHeightLabel, MaxHeightField, 32);
-  pair(BedrockTopYLabel, BedrockTopYField, 32);
-  pair(TerrainBackendLabel, TerrainBackendList, 72);
-  pair(WorldGenPackIdLabel, WorldGenPackList, 72);
-  span(WorldGenPackDescLabel, 36);
-  pair(DecorationDensityLabel, DecorationDensityField, 32);
-  twin(GroundCoverBox, DecorationBox);
-  pair(OreDensityLabel, OreDensityField, 32);
-  pair(TerrainErosionLabel, TerrainErosionField, 32);
-  pair(BiomeBlendLabel, BiomeBlendField, 32);
-  pair(BiomeForestLabel, BiomeForestField, 32);
-  pair(BiomeDesertLabel, BiomeDesertField, 32);
-  pair(BiomePlainsLabel, BiomePlainsField, 32);
-  pair(BiomeHillsLabel, BiomeHillsField, 32);
-  pair(BiomeTundraLabel, BiomeTundraField, 32);
-  pair(CaveMinYLabel, CaveMinYField, 32);
-  pair(CaveMaxDepthLabel, CaveMaxDepthField, 32);
-  pair(CaveThresholdLabel, CaveThresholdField, 32);
-  pair(CaveScaleLabel, CaveScaleField, 32);
-  pair(CaveStyleLabel, CaveStyleList, 54);
-  span(RavinesBox, 30);
-  pair(RavineRarityLabel, RavineRarityField, 32);
-  pair(RavineAquaticMaxDepthLabel, RavineAquaticMaxDepthField, 32);
-  span(RavineFillWaterBox, 30);
-  twin(LavaBox, FireBox);
-  span(TerrainQualityLabel, 28);
-  twin(UnifiedHeightFieldBox, DensityRefineParityBox);
-  twin(AnalyticValleysBox, MudflowErosionBox);
-  span(TerrainQualityHintLabel, 48);
-  return items;
+  SetSettings(FormSettings);
 }
 
 } // namespace cutum

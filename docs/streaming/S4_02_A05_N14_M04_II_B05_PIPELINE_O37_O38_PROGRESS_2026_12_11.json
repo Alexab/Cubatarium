@@ -1,0 +1,57 @@
+{
+  "actual_original_pipeline_positive_cases": 2,
+  "original_case_ids": [
+    "O37",
+    "O38"
+  ],
+  "required_remaining_physical_cases": 13,
+  "actual_gpu_kick_progress_followup_and_finish": true,
+  "actual_live_gpu_token_and_current_full_publication": true,
+  "actual_forced_cpu_current_flat_publication": true,
+  "cpu_gpu_progress_not_manufactured": true,
+  "actual_driver_compute_ssbo_queries": true,
+  "actual_bounded_worker_quiescence_verified": true,
+  "completed_cpu_ownership_preserved_until_real_apply": true,
+  "foreign_thread_allocations": 0,
+  "actual_typed_source_before_nodes_verified": true,
+  "no_production_engine_behavior_change": true,
+  "old_default_context_and_app_routes_preserved": true,
+  "prior_preparation_failures_preserved": true,
+  "original_ordinary_request_arrays_frozen_before_denial": true,
+  "original_pipeline_cutoff_count": 31,
+  "physical_refusals_complete": false,
+  "native_pipeline2_complete": false,
+  "full51_request_membership_complete": false,
+  "full_actual_operations_complete": false,
+  "full_original_refusal_matrix_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b05-pipeline-o37-o38-progress.v1",
+  "status": "PASS_ACTUAL_O37_GPU_PROGRESS_O38_CPU_FALLBACK_PHYSICAL13_REFUSALS_NATIVE_OPEN",
+  "date": "2026-12-11",
+  "tested_head": "a766b11800285a8fa2e49beba55a26c4c2fe8a9a",
+  "source_sha256": "d5c3848de1cb025d1bb33443d2d15161ec4a0c54679f0aa375a37f336011a48e",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pipeline-o37-o38-r2\\independent-verification.json",
+    "sha256": "3c407ab19ba87073a797d50e9fe4e047e7827ad950576ffc3cc97376e9a61a4a",
+    "bytes": 11815
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pipeline-o37-o38-r2\\source-freeze.json",
+    "sha256": "77a3d702d02efbaa5e274252c9e461e2b0221b7273b060847d833c4522ed21c1",
+    "bytes": 342327
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PIPELINE_O37_O38_2026_12_11.json",
+    "sha256": "b25e3728d120901020b05aa9ba272beee45f30eb7658bf9481ca00e654c2c7ff",
+    "bytes": 4858
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pipeline-o37-o38-r2/checkpoint-pipeline-r1/b05-pipeline-o37-o38.json",
+  "verified_reference_count": 40,
+  "scope": "Only original O37/O38 actual pipeline positives and31 measured ordinary request positions. Real queried GPU kick/progress/finish/live token and forced CPU physical counterpart/normal source callbacks qualified. Native pipeline2,physical refusals,remaining13 physical operations,full original51/C06/C07/C08/B05 and all parent/package/card/stage acceptance remain OPEN. Prior failures/source identities/205+108 positions preserved.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 actual original O37/O38 pipeline positives accepted at source/physical-operation scope. O37 real queried AMD GL4.3/GLSL4.60,compute/SSBO limits1024/32,gpu_greedy backend;actual ready GPU queue->one normal consume->real kick->typed CoordinatorPublishProgress cold node->Ready-to-Publishing followup->actual GPU finish/live residency token/current Full publication2 from predecessor1. O38 actual force_cpu=true,cpu_greedy backend,real completed CPU result->one normal drain->typed CoordinatorLitCommitted cold node->current Flat publication2,no GPU callback/progress/kick/token manufactured. Both actual cold nodes1/main-thread foreign allocations0,real worker pool idle before observation;completed CPU tracked ownership preserved until normal transfer/apply. Prior two preparation FAIL kept:TrackedJobs/IsInFlight includes completed owner,so bounded real Pool.WaitIdleFor proves quiescence rather than clearing ready ownership. No production engine/data/source-factory behavior changed;old default GL3.3 and old application routes restored by exact inverse. Independent40-reference proof. Ordinary arrays measured/frozen before denial:O37 20 slots,O38 11 slots,31 new;prior physical205 and nonGL108 remain mandatory/preserved. Original38/51 scoped positive operations now have evidence;13 physical original cases O39-O51 remain required. NEXT C03 implement first-coverage legacy/authority-compatible/default multiple-Y(O39-O41),four horizontal neighbors/unknown publisher/insufficient generation/same-frame coalescing/normal next-frame retry(O42-O49),vertical up/down(O50-O51). Establish real published coverage generations and actual peer-required joins from normal producers before source/install/dirty admission;do not set demand readiness or synthesize generation1 for unknown publisher. Normal callbacks,real worlds/chunks/publications/overlays,actual coalescing/BeginFrame and actual vertical successor required. Freeze all ordinary arrays before any new physical denial. Then all physical cutoffs,including original236 measured positions (205+31),with observed accepted data/debt/intent retention and exact same-input retry. Full physical consumers of original callback-only31 remain unqualified until real joins. C06 genuine E01 omission/context/passive/exact restoration,C07 final Release/native/dependency qualification,C08 full receipt/witness all OPEN. Shared native O37/O38 added,but canonical current application build/wrapper gate/native execution not done. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V and all original S0-S6 scope/exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}

@@ -1,0 +1,178 @@
+{
+  "status": "PASS_SELECTED_GUI_ACTOR_GL_WINDOW_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GUI_OVERLAP_2026_12_13.json",
+    "sha256": "dfa22d834de9bf287d55aeb8494d3c86ae72769e970a762913771db368f936e3",
+    "bytes": 2110
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Application.cpp",
+      "sha256": "f9dc5f8cd16959bea6f8fa58cc6e0828d6d0545a08b47a566c1e4fcdbefca9ef",
+      "bytes": 157590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewGpuQa.h",
+      "sha256": "9294e581dc17e6bda34b5555c959421b88b4ca752143ae2d04eb03f37eb7659a",
+      "bytes": 15981
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewStorageWindow.h",
+      "sha256": "cca43bcfc1a138bbe7f81955b0176c3622a1f34d9e372415e821db92534403ee",
+      "bytes": 4020
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\initial-build.log",
+      "sha256": "6c8a21d6721a4d558371ab8d1887cc290afe829d2fa447c263d53311d7a53762",
+      "bytes": 28787
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\build.log",
+      "sha256": "72c40b8626381e7d69a87cd8ae450f0dc7143176495917bd13671fda3486a480",
+      "bytes": 15997
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\release-provenance.json",
+      "sha256": "eb4bf99b33bf52caa6a2420b55d8efdc7da0ede08fadab132facf4fb73816acd",
+      "bytes": 364382
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\native.log",
+      "sha256": "e9bee63750f58ed7f8161e9a3dee41830bec1be83aa853dd585298b5da3e4bf3",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\lab.json",
+      "sha256": "19c8be6cf44afc8375675098cf44529dbf3e78194c06428d0f476a74e7525549",
+      "bytes": 19564
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\native\\smoke-verdict.json",
+      "sha256": "2fff6e788b50d52ea3882e18433ba01c667788b02f3d36034e2fb9ae01b7f654",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "392831f26a02ec7c5b189a1b9a25fb624c38fb4d7bf7eb6da1f9574448a24b89",
+      "bytes": 1604788
+    }
+  ],
+  "result": {
+    "actors": {
+      "buffer_bytes": 121200,
+      "buffers": 75,
+      "image_bytes": 0,
+      "images": 0,
+      "references": 75,
+      "retired": 0
+    },
+    "aliases": {
+      "buffer_bytes": 2281376,
+      "buffers": 117,
+      "image_bytes": 6401440,
+      "images": 144,
+      "references": 315,
+      "retired": 0
+    },
+    "application": {
+      "buffer_bytes": 184224,
+      "buffers": 115,
+      "image_bytes": 6401440,
+      "images": 144,
+      "references": 286,
+      "retired": 0
+    },
+    "cancelled": {
+      "buffer_bytes": 184224,
+      "buffers": 115,
+      "image_bytes": 6401440,
+      "images": 144,
+      "references": 315,
+      "retired": 2
+    },
+    "closed": {
+      "buffer_bytes": 145168,
+      "buffers": 94,
+      "image_bytes": 2469280,
+      "images": 140,
+      "references": 315,
+      "retired": 27
+    },
+    "gui": {
+      "buffer_bytes": 240,
+      "buffers": 3,
+      "image_bytes": 0,
+      "images": 0,
+      "references": 4,
+      "retired": 0
+    },
+    "lab": {
+      "buffer_bytes": 39056,
+      "buffers": 21,
+      "image_bytes": 3932160,
+      "images": 4,
+      "references": 25,
+      "retired": 0
+    },
+    "pack": {
+      "buffer_bytes": 2097152,
+      "buffers": 2,
+      "image_bytes": 0,
+      "images": 0,
+      "references": 2,
+      "retired": 0
+    },
+    "passed": true,
+    "queued": {
+      "buffer_bytes": 2281376,
+      "buffers": 117,
+      "image_bytes": 6401440,
+      "images": 144,
+      "references": 288,
+      "retired": 0
+    }
+  },
+  "icon_cpu": 1400,
+  "rejected": [
+    [
+      "queued",
+      "buffer_bytes"
+    ],
+    [
+      "aliases",
+      "image_bytes"
+    ],
+    [
+      "cancelled",
+      "retired"
+    ],
+    [
+      "closed",
+      "buffers"
+    ],
+    [
+      "closed",
+      "image_bytes"
+    ]
+  ],
+  "smoke": "UNTESTED",
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS"
+  },
+  "config_restored": true,
+  "initial_failure": "Moved PreviewGpuQa include after GeometryEngine to avoid introducing Windows macros before inventory QA.",
+  "scope": "Real Release World_261 Item Lab contact scene plus two QA pack jobs. Selected per-name GL extents in one context. Query the same frozen names after cancellation and close. No physical driver, unrelated allocations, temporal peak or whole route claim.",
+  "next_action": "S4.02 A09 W67-W69 reconcile simultaneous geometry, effects and compute stores, retained previous-frame allocations and pending reservations with the latest same-context W261 shutdown and existing fixture receipts. Preserve W43-W50 admission, W59-W66 aggregate obligations, W70-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

@@ -1,0 +1,50 @@
+{
+  "status": "PASS_ACTUAL_DEFERRED_RETRY_INDEX_HANDOFF_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Relight/deferred-index-handoff",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_RETRY_CONTRACT_2026_12_12.json",
+    "bytes": 2345,
+    "sha256": "69e2cc5602775f13f67d7b866bebb6169ca0ad4c215a7347adddcefd85fea7e4"
+  },
+  "fixture_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_RETRY_FIXTURE_ADDENDUM_2026_12_12.json",
+    "bytes": 878,
+    "sha256": "994ca34c25959812db1773df3fc2077a2e1bd114ed67dea9cef9c26cbaf4a8a6"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-relight-retry-r2\\verification.json",
+    "bytes": 12869,
+    "sha256": "aec89038bf33e9710bb936bac530b5da34ca557be2abf0a58ee814e19cb2cff5"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_relight_retry_verify.py",
+    "bytes": 6541,
+    "sha256": "cbf6ec5dfd6d7cf7267add92d25083eefc1e23ee1368a364b0e521c027b601a4"
+  },
+  "source_sha256": "109f04004fe2088d1e79be4189142b13f0b3f2df471cdf0ce50ba0bdb7aa6ccc",
+  "original_prefixes": 92,
+  "original_duplicate_prefixes": [
+    90,
+    91
+  ],
+  "corrected_prefixes": 92,
+  "logical_owners_each_corrected_prefix": 1,
+  "exact_shapes_and_actual_cancellation_preserved": true,
+  "real_successor_completed_and_installed": true,
+  "fresh_original_M01_groups": 7,
+  "fresh_original_M03_groups": 6,
+  "canonical_Release_current": true,
+  "negative_reader_controls": 5,
+  "verified_references": 44,
+  "production_change": "Only the real deferred retry callback in World.cpp. Prepare map insertion before builder acceptance;roll back newly inserted entry on refusal/exception;after acceptance commit counter and existing mapped value without allocation. No world/record/source fields added. Existing index bucket backing may remain after rollback;its full pricing/bound stays in the original open M06 scope.",
+  "new_owner_fields": 0,
+  "new_per_record_fields": 0,
+  "native_runs": 0,
+  "numeric_relight_bound_accepted": false,
+  "K02_numeric_components_complete": 3,
+  "K02_numeric_components_total": 5,
+  "M06_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02. Deferred retry index handoff fixed and current Release-qualified: original actual92-prefix experiment found duplicate ownership at90/91;corrected92/92 conserve one exact request and cancellation refunds credits. Before further code register finite actual world job-ID boundary/column association cases,including ordinary player synchronous fallback when async IDs unavailable,terrain/chunk admission refusal and deferred/returned request preservation. Prove unique live ID-to-center association through retry/cancel before accepting executing shared-work-credit+completed128+returned1 producer bound. Do not equate admission96,worker depth,current map size or historical peak to whole relight domain. Terrain predecessor/admitted ingress and full five-source same world/frame/context binding remain required. K02 numeric3/5,M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08/M07/M08/N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and stage exits. No repeated accepted audit/native matrix,no OS/disk enumeration,Debug,agents,new quota or accepted-work loss. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast."
+}

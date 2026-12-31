@@ -1,0 +1,111 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R46_RESULT_2026_12_16.json",
+    "sha256": "586bd0dd740971bc4d36053d0499e9577baeed3b4d3f640935a0a5491ea49594",
+    "bytes": 944686
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r47",
+  "criteria": "One Windows CPU/direct ON OFF pair on R46 binary. Require cpu_greedy, cpu_full, cpu_staging actual, target source ready and water draw evidence separately. Equal projection and whole image gates unchanged, no movement, backend parity or V03 substitution.",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools\\engine_s6_transition_route.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r47\\ON",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--fixture-scene",
+      "air-water-surface-transition",
+      "--qhd-window",
+      "--observe-bound-light",
+      "--force-cpu-backends",
+      "--no-packed-meshing"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r47\\OFF",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--fixture-scene",
+      "air-water-surface-transition",
+      "--qhd-window",
+      "--observe-bound-light",
+      "--force-cpu-backends",
+      "--no-packed-meshing"
+    ]
+  ],
+  "logs": [
+    "static.log",
+    "ON.log",
+    "OFF.log"
+  ],
+  "timeout": [
+    1800,
+    600,
+    600
+  ],
+  "environment": {
+    "ON": {
+      "CUBA_QHD_RAY_LIGHT": "1",
+      "CUBA_QHD_FRAGMENT_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r47\\opaque-fragments.jsonl",
+      "CUBA_QHD_OPTICS_CAMERA_STEP": "1",
+      "CUBA_QHD_OPTICS_ANIMATION": "1"
+    },
+    "OFF": {
+      "CUBA_QHD_RAY_LIGHT": "1",
+      "CUBA_QHD_OPTICS_CAMERA_STEP": "1",
+      "CUBA_QHD_OPTICS_ANIMATION": "1"
+    }
+  },
+  "before": [],
+  "change": "One Windows CPU/direct ON OFF pair on R46 binary. Require cpu_greedy, cpu_full, cpu_staging actual, target source ready and water draw evidence separately. Equal projection and whole image gates unchanged, no movement, backend parity or V03 substitution.",
+  "pre": [],
+  "pre_timeout": [],
+  "comparison": {
+    "script": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r47\\compare.ps1",
+    "command": [
+      "powershell",
+      "-NoProfile",
+      "-File",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r47\\compare.ps1"
+    ],
+    "timeout": 300,
+    "criteria": "Require exactly matching view and projection, angles, eye, dimensions, matching config, verified receipts. Read full RGBA PNG via Windows System.Drawing Format32bppArgb. RGB delta >2 per pixel is mismatch, alpha report separately. Count all pixels, report max and extent, no ignored regions. Separate center depth delta > 1e-6 from RGB. No final effect or alpha proof."
+  },
+  "release": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+    "sha256": "d2cf4a04c16c8174f19a8e9cf503e273f64dbd1571f85eab82e81827c99ef9c6",
+    "bytes": 22712320
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "s4.02.b03.c06.g03-lifecycle-current-observation.v1",
+  "status": "REGISTERED_BEFORE_TWO_CURRENT_POSITIVES_NOT_PREFIX_ACCEPTANCE",
+  "date": "2026-12-05",
+  "baseline_head": "6b5ff9154badf663c4cbbb9eb778749b4a7bccfd",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "accepted_cold": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r2/checkpoint-cold-r1/cold-acceptance.json",
+  "cases": [
+    {"id": "U04-g03-lifecycle-full", "selector": ["--focus-repair-lifecycle", "lifecycle", "full", "-1"], "original_requests": 28},
+    {"id": "U05-g03-lifecycle-flat", "selector": ["--focus-repair-lifecycle", "lifecycle", "flat", "-1"], "original_requests": 21}
+  ],
+  "gates": [
+    "Reuse exact ordinary restored current Release executable/source from accepted cold proof;no new engine/test code mutation,build or diagnostic callback.",
+    "Both actual original functional oracles pass,including real resident retention,record retirement,new incarnation,reload,cold prerequisites,source before node,data/immutable predecessor,same-input retry/equivalent/passive reads and current consumer.",
+    "Record exact current count and entire ordered array against original28/21,plus actual executable-owner outcome. A changed array is OBSERVED_MEMBERSHIP_CHANGE,not unexpected functional PASS or an accepted replacement. No refusal cutoff is launched before a separate explicit original-slot disposition and finite prefix registration.",
+    "Current source/HEAD/EXE frozen through both processes;preserve every historical FAIL and complete original68/1150/53 obligations. No full G03/C04/C06/B03 acceptance from observation alone."
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "run": "build/desktop-msvc/Release/world_owned_storage_test.exe --focus-repair-lifecycle lifecycle <full|flat> -1 <fresh raw.json>;CUBATARIUM_FORCE_CPU=1;original trace/audit flags cleared for the process only",
+    "driver": "python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-lifecycle-current-r1/observe.py"
+  },
+  "timeouts_seconds": {"each_process": 1200, "physical_completion": 10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-lifecycle-current-r1: pre-run registration,original membership refs,current two raw/logs/outcomes and observation aggregate.",
+  "scope_preserved": "Full S0-S6 retained;35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged. All original case IDs and logical obligations retained. No agents,Debug or OS/disk enumeration."
+}

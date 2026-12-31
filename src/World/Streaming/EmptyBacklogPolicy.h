@@ -1,5 +1,6 @@
 #ifndef EMPTYBACKLOGPOLICY_H
 #define EMPTYBACKLOGPOLICY_H
+// BUDGET_MS: 0.01  // per-frame target for scalar backlog predicates
 
 #include "World/Physics/PhysicsTelemetry.h"
 #include <algorithm>
@@ -32,14 +33,14 @@ inline bool HasVisualHolePressure(const PhysicsTelemetry &pt, bool visual_holes,
 }
 
 inline bool AbortNeedsDrip(const PhysicsTelemetry &pt, bool missing_underfeet,
-                           int nearest_miss_h, bool visual_holes)
+                           int64_t nearest_miss_h, bool visual_holes)
 {
   return missing_underfeet || nearest_miss_h <= 2 ||
          HasVisualHolePressure(pt, visual_holes, pt.FocusMissingMesh);
 }
 
 /// Phase 5.4.2: escalate AbortDripCap 2→3 on sticky near rim / underfeet.
-inline int AbortDripN(const PhysicsTelemetry &pt, int nearest_miss_h,
+inline int AbortDripN(const PhysicsTelemetry &pt, int64_t nearest_miss_h,
                       int miss_witness_age, bool missing_underfeet)
 {
   const bool sticky_rim =

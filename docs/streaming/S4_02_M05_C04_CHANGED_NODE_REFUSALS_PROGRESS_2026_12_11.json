@@ -1,0 +1,59 @@
+{
+  "status": "PASS_SCOPED_C04_ALL47_CHANGED_CALLBACK_REFUSALS_AND_GL_LOG_JOIN",
+  "path": "S4.02/A05/N14/M05/C04",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CHANGED_NODE_REFUSALS_CONTRACT_2026_12_11.json",
+    "sha256": "c5858ce74c626dc2f6844cccc4cdf6a0c3277b9e4b49cb337e0c59f83424d3cb",
+    "bytes": 29813
+  },
+  "GL_log_join_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_GL_LOG_JOIN_CONTRACT_2026_12_11.json",
+    "sha256": "7272d9e798e3caef46bbca535dd57c5e251d82279bf926093711a551e9f19968",
+    "bytes": 2213
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-changed-node-refusals-r1\\independent-verification.json",
+    "sha256": "aae9dcd844edd134713c25d68ce220d696448380ce0234d3a3b4df2129acebea",
+    "bytes": 141460
+  },
+  "source_sha256": "89353af1d8b45210bab03301bc441f2c892e28590fa1b47e35373b167346630e",
+  "current_refusal_processes": 47,
+  "current_baseline_processes": 20,
+  "current_processes_total": 67,
+  "original_M04_refusal_positions": 937,
+  "current_revalidated_changed_positions": 47,
+  "remaining_original_cutoff_dispositions": 890,
+  "original_membership_preserved": true,
+  "actual_GL_contexts_from_own_logs": 47,
+  "baseline_missing_GL_operand_supplement": {
+    "outcome": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\face-debt-consumer-refusal0\\outcome.json",
+      "sha256": "1ad695cb69c10c3a5bf0824740670a51cff1453a1e4526599b3a610c5941af54",
+      "bytes": 1027
+    },
+    "operands": {
+      "version": "3.3.0 Core Profile Context 26.12.1.261116",
+      "renderer": "AMD Radeon (TM) Graphics",
+      "compute": 1,
+      "ssbo": 1,
+      "mdi": 1,
+      "source": "same-process stdout/stderr actual glGetString/extension probe",
+      "GPU_dispatch_proved": false,
+      "numerical_GL_limits_proved": false
+    }
+  },
+  "unchanged_original_refusal_dispositions_complete": false,
+  "approach_ingress_execution": false,
+  "sea_band_ingress_execution": false,
+  "negative_controls": 6,
+  "verified_reference_count": 301,
+  "GPU_dispatch_proved": false,
+  "native_game_matrix_proved": false,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-changed-node-refusals-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 actual ingress and reuse map. Current baseline20 and all47 changed coalescing-node callback refusal positions PASS on frozen Release;original request prefix membership,real refusal,data/debt/accepted owner/identity and normal current physical successors independently verified. All13 positive semantic states equal accepted M04,allocation counts/order unchanged;only47 requests24->32. Same-process actual GL probe logs qualify every47 refusal context and supplement earlier face-debt control missing JSON GL fields,without rerun/build or cross-process inference. No numerical GL limits/GPU-dispatch/native-game-matrix claim. Next finite actual approach-overlay TickMeshEmerge and sea-band insertion scenarios (not covered by current far-sea coverage fixture);explicit REUSE/REVALIDATE_AFFECTED dispositions for remaining890 of937 original M04 cutoffs/controls,without blindly rerunning them;then remaining partial-admission/current-successor C04 joins and aggregate. C04 remains OPEN,M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 cards;C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08/full S0-S6 remain mandatory. No full audit restart/OS/disk enumeration/Debug/agents/unsupported native PASS."
+}

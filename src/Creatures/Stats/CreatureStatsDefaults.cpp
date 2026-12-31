@@ -41,7 +41,7 @@ CreatureStatsTemplate MakePlayerLike()
   t.vitals.maxFatigue = 100.f;
   t.vitals.maxBreath = 100.f;
   t.vitals.armor = 0.f;
-  t.vitals.maxFatalWounds = 3;
+  t.vitals.maxFatalWounds = 1;
   t.attributes = CreatureAttributes{};
   t.needsTick = true;
   t.vitals.FillFull();

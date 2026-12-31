@@ -1,0 +1,1091 @@
+{
+  "scope": "R4 partial: stable angular defects resolved, transient band remains on CPU after crossing x=-64.",
+  "contract": {
+    "path": "docs/streaming/R4_ENDPOINT_2026_12_17.json",
+    "sha256": "cabfdd27e28186afdd2a1128065300b6d08b30d0cafa502472c323abedf4a18b"
+  },
+  "before": "8f3dbb3058983f0afd61c7680e78b0241b57284e",
+  "inputs": [
+    {
+      "path": "shaders/fshader_greedy.glsl",
+      "sha256": "53c896cefc9090db2d00033901c5d113e6928ce10e3c2f38b12ab84b04bf81d3"
+    },
+    {
+      "path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "sha256": "bd83b06af994e540381162fd9442963ba81f3f0f76c0b946943536e8c13aa7af"
+    }
+  ],
+  "build": {
+    "path": "build/desktop-msvc/r4-endpoint-17/Cubatarium.exe",
+    "sha256": "e7ca0b447a82cfc511f0d8980911257cad8a181fa2ae87a2af49f8dceb0cd073"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "start": "2026-12-17T16:46:08.353777",
+      "exit": 0,
+      "seconds": 24.71,
+      "log": {
+        "path": "build/desktop-msvc/r4-endpoint-17/build.log",
+        "sha256": "28d53afc146a33d9505257f0baaf4c20923553fdd1d12d2c7fec19bbac0e3e62"
+      }
+    },
+    {
+      "name": "entry-build",
+      "start": "2026-12-17T16:46:37.784020",
+      "exit": 0,
+      "seconds": 30.63,
+      "log": {
+        "path": "build/desktop-msvc/r4-endpoint-17/entry-build.log",
+        "sha256": "5b69f301bc097611020567d0e9e3c6292a61f56dfef2004fe381864647393876"
+      }
+    },
+    {
+      "name": "entry-tests",
+      "start": "2026-12-17T16:47:11.069887",
+      "exit": 0,
+      "seconds": 3.51,
+      "log": {
+        "path": "build/desktop-msvc/r4-endpoint-17/entry-tests.log",
+        "sha256": "4207f45563e66be9e38361f23e2428ec2dc5a536a0770d630d03cf6de8b79b31"
+      }
+    },
+    {
+      "name": "tools",
+      "start": "2026-12-17T16:46:04.629294",
+      "exit": 0,
+      "seconds": 2.92,
+      "log": {
+        "path": "build/desktop-msvc/r4-endpoint-17/tools.log",
+        "sha256": "239ab74b29543a7245d683868119ed357508c3cf7a6415536390ec5869307636"
+      }
+    }
+  ],
+  "R4": {
+    "gpu": {
+      "backend": "mesher=gpu_greedy store=mdi_vertex_pool cull=gpu_frustum",
+      "bot": {
+        "enabled": true,
+        "startup_observation": false,
+        "state": "complete",
+        "waypoints_visited": 6,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 39,
+        "inspection_capture_queued_n": 39,
+        "reason": ""
+      },
+      "transitions": [
+        {
+          "t": 3.02867,
+          "eye": [
+            21.533,
+            68.5833,
+            51.1984
+          ],
+          "wet": false
+        },
+        {
+          "t": 36.0211,
+          "eye": [
+            -52.1656,
+            61.0776,
+            51.1999
+          ],
+          "wet": true
+        },
+        {
+          "t": 55.0214,
+          "eye": [
+            -75.7583,
+            63.7426,
+            51.2
+          ],
+          "wet": false
+        }
+      ],
+      "wet_travel": 23.592700000000008,
+      "wet_seconds": 19.000300000000003,
+      "resolution": [
+        1280,
+        720
+      ],
+      "relocations": 0,
+      "shutdown": "PASS",
+      "periodic": 199,
+      "crossing_review": [
+        "frame_115.png",
+        "frame_116.png",
+        "frame_117.png",
+        "frame_118.png",
+        "frame_119.png",
+        "frame_120.png",
+        "frame_121.png",
+        "frame_122.png",
+        "frame_123.png",
+        "frame_124.png",
+        "frame_125.png",
+        "frame_126.png",
+        "frame_127.png",
+        "frame_128.png",
+        "frame_129.png",
+        "frame_130.png",
+        "frame_131.png",
+        "frame_182.png",
+        "frame_183.png"
+      ],
+      "checked": [
+        {
+          "frame": 29281,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0000.png",
+            "sha256": "cccb1bd7944ade1a5448733e4b90f1db2e8264158e751b0fc2758b5e49578f40"
+          }
+        },
+        {
+          "frame": 29316,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0001.png",
+            "sha256": "1fdcafb64997cdf7c5504e7c7bc816a73a12d5d2610f2cee188ec424dea3300e"
+          }
+        },
+        {
+          "frame": 29351,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0002.png",
+            "sha256": "eaf6d2e11e4842049446f9f3cd7aa6d818d66404b9fe79561051ec3176722a02"
+          }
+        },
+        {
+          "frame": 29407,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0003.png",
+            "sha256": "bd388b9328170d2d2cce8fc82a6aaf2697406aefcb2bd6fd750456f9be0eb3e1"
+          }
+        },
+        {
+          "frame": 29440,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0004.png",
+            "sha256": "d24c7f450aae492594608f13c2aea542996c2d3d96994e6d5864d71c59c54bd1"
+          }
+        },
+        {
+          "frame": 29477,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0005.png",
+            "sha256": "f7bc7f14edc4d8347e1fa6f10c49b27bdb89b9ab2b1625b45bb3eea5c2ceeea5"
+          }
+        },
+        {
+          "frame": 29535,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0006.png",
+            "sha256": "2748c66a9edff854c6080eb6960415c30bd18f96ba7ecec6d3f74bd05da5a38f"
+          }
+        },
+        {
+          "frame": 29570,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0007.png",
+            "sha256": "fe5cd98fb89fe30e0cedda40e2a9539b1510bb05a192aaa86a582274e12f5ab6"
+          }
+        },
+        {
+          "frame": 29607,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0008.png",
+            "sha256": "79857b79c6a8068ecd93afb9c2dae6e6a75cb7581b279fa13fef179daba64a6f"
+          }
+        },
+        {
+          "frame": 29663,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0009.png",
+            "sha256": "a681451269f51abdb64f23948ba6260f0d7ef83f3da5da155c276264ba4e233f"
+          }
+        },
+        {
+          "frame": 29699,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0010.png",
+            "sha256": "d7564e57236e7c5b1cf09c34589c513a75dd6e1aa876c65ac78aaa614d7de84b"
+          }
+        },
+        {
+          "frame": 29736,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0011.png",
+            "sha256": "95e614d894ee5ae6272a461fba5d1db1068a88befd38808750a942e7a8d1fec2"
+          }
+        },
+        {
+          "frame": 29785,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0012.png",
+            "sha256": "6753bf575769e316a7033cd1c668f0779cc81d4ee7d402ba69db9972210ac63c"
+          }
+        },
+        {
+          "frame": 30264,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0013.png",
+            "sha256": "df0d4a2f874d1f36ba2a547a3d7b82ed04eff11a656cc871473d7b759ee6b2ef"
+          }
+        },
+        {
+          "frame": 30304,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0014.png",
+            "sha256": "6d14f333a9135e4db6a16d6517bd10bc3bf0bc3022afb827c2e4f43bbf9f91f4"
+          }
+        },
+        {
+          "frame": 30339,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0015.png",
+            "sha256": "53bb9c43ed9f436bb7dcce4443aef0c98b067ebc214cca9258aca4cd2a17f04a"
+          }
+        },
+        {
+          "frame": 30399,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0016.png",
+            "sha256": "23b0e99273cbd75634f5a92130309d26de2b1ce9b9aa8b126b1889de50e82650"
+          }
+        },
+        {
+          "frame": 30438,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0017.png",
+            "sha256": "96be2bab4ab9fc6bbad3b548c4cc1888e975f10876f846a1da6cfa4892c13f39"
+          }
+        },
+        {
+          "frame": 30479,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0018.png",
+            "sha256": "90aec2140dd6e0889819b3adb21435922c64e0d92b9e639bc402a84205cd8f7c"
+          }
+        },
+        {
+          "frame": 30543,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0019.png",
+            "sha256": "43c4e1d3515577f679a5e8ffcbfab88ee3aedacafccf6aa56af81d75faefa5ae"
+          }
+        },
+        {
+          "frame": 30582,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0020.png",
+            "sha256": "a5fc8e8c78073ab74ad5167bfb8c5ef6b5c779b77f22589fb6b8329fa2229f2f"
+          }
+        },
+        {
+          "frame": 30621,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0021.png",
+            "sha256": "e728c751f97c5245399f578f877c4037a99a4761f69edc2e2c812aed178c043f"
+          }
+        },
+        {
+          "frame": 30684,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0022.png",
+            "sha256": "6f891a5997cb8dafdc39bd31092fb37c4585c4725cd98d6958665e09ffda031e"
+          }
+        },
+        {
+          "frame": 30723,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0023.png",
+            "sha256": "5ac98eaeabd85eaf981bee6189a3143b11e58d456a77c3b22e8a78438c62e598"
+          }
+        },
+        {
+          "frame": 30763,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0024.png",
+            "sha256": "19c9bc8ad669ca71e82b996872281784a42c514c0ddc71a7407052d2bfcd5db4"
+          }
+        },
+        {
+          "frame": 30824,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0025.png",
+            "sha256": "a641508597a785787fee7f913dc3b3d15455efbbacbe532796703a57f6c421fe"
+          }
+        },
+        {
+          "frame": 30943,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0026.png",
+            "sha256": "53e16b0d3204da54e87000d97b51535489208566b2778fcfc14a14a6488d8aa2"
+          }
+        },
+        {
+          "frame": 30980,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0027.png",
+            "sha256": "1f82e638abb0da3173cc51e71a6d81518504bbd04b95420d4144b52b74785a83"
+          }
+        },
+        {
+          "frame": 31020,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0028.png",
+            "sha256": "18cf8eff816cedc4f7676c8b5a3b73bb67b6b73b14d81cdb505c92bec2de5cda"
+          }
+        },
+        {
+          "frame": 31082,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0029.png",
+            "sha256": "ccdef5b406ce60284340c6c492d628cb5d63948fcba303613b09bd99c394a486"
+          }
+        },
+        {
+          "frame": 31119,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0030.png",
+            "sha256": "31a500c1754d924e24f4655d74d1e240e1b2c8b938f18750c057cd90623c12db"
+          }
+        },
+        {
+          "frame": 31158,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0031.png",
+            "sha256": "f348af9e91b172f719cbdd69ee3e466dfc36cd8a28798cf2e12a12a14bdce1da"
+          }
+        },
+        {
+          "frame": 31221,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0032.png",
+            "sha256": "04fe4ba9c3898c121d38a51a71de2af6e1826ad269c00fc1d39b52828181ebb4"
+          }
+        },
+        {
+          "frame": 31258,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0033.png",
+            "sha256": "974d5c487aa06950e9bcce9d6603d7c435f4a7334e3e61cb55cd4f8faa80b543"
+          }
+        },
+        {
+          "frame": 31299,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0034.png",
+            "sha256": "0c934c008289503b067e37f45aaba5c1755514e985503a70b6a31aabaf4c42bc"
+          }
+        },
+        {
+          "frame": 31364,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0035.png",
+            "sha256": "e052ebc2693983c7a941d7d3d2736fb80bc47e4245a45cb5f3839bcbcabfe0e5"
+          }
+        },
+        {
+          "frame": 31402,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0036.png",
+            "sha256": "f4df8fd86abfd36622ed4679d8b6e3468fc7e7cb6138fd1cb115b97fcff35cab"
+          }
+        },
+        {
+          "frame": 31443,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0037.png",
+            "sha256": "d2cafb582bd8e08c186ea4d0aa98c5c644e0aa3e785f76ea0891f13ee017bc63"
+          }
+        },
+        {
+          "frame": 31497,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/gpu/captures/inspection_0038.png",
+            "sha256": "7ae8b3132ba6e731f6f5c0cda524dcd03d4febe2b0679668a7e5e5cb19b18984"
+          }
+        }
+      ],
+      "log": {
+        "path": "build/desktop-msvc/r4-endpoint-17/gpu/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261217-165018.13884",
+        "sha256": "188bb60e17c6a61e0586dc0778acb235dc95a8687ce827cf1a82ae0ad3c4b6a6"
+      },
+      "raw": [
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu/case.json",
+          "sha256": "f33a5c8ba6f68a582cf55b11aa074269ba73141d0770d67dca80cbd8839d5bb0"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu/bot-route.json",
+          "sha256": "13eb9872260d806beed13bb408d14d3aa1571b3f8dcd19f1672c39b84a61c250"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu/diagnostic_bot.jsonl",
+          "sha256": "ce0bbb2fc2cc3346948d386346079900e335b158b0aa4fd2ce335bd15f4e6b20"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu/flight_sim_report.json",
+          "sha256": "abb9483e1c5f34bd54e63d18480bb419516a77b77f01e1f0f69ecc3992656efe"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu/desktop-normal-shutdown.json",
+          "sha256": "4240504d2bbca22ccdd1b274b938d9fcb88c47070fdb10e83bd337cfca3f0ff1"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu/legacy-gates.json",
+          "sha256": "1e36f4620266efb08166b23809727683ef6db1f98068ae07ef7d44cb3cf9f597"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu/end.json",
+          "sha256": "e8e4d84f9cb4dff94ca66ec0a71905e6faf10dd0427ddba3a8cade52c994aacd"
+        }
+      ],
+      "gallery": [
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu-views.jpg",
+          "sha256": "2d8115e74d6fb1731f0f3efd6bc69940e9e25bc2da0ba1b19b9f7082c8ab281c"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/gpu-crossing.jpg",
+          "sha256": "fb93ec1c05dd217ed2171d877d824bfc3ec7a61fea9614fec1b197dff4071c75"
+        }
+      ]
+    },
+    "cpu": {
+      "backend": "mesher=cpu_greedy store=cpu_staging cull=cpu_frustum",
+      "bot": {
+        "enabled": true,
+        "startup_observation": false,
+        "state": "complete",
+        "waypoints_visited": 6,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 39,
+        "inspection_capture_queued_n": 39,
+        "reason": ""
+      },
+      "transitions": [
+        {
+          "t": 3.02618,
+          "eye": [
+            21.533,
+            68.5833,
+            51.1984
+          ],
+          "wet": false
+        },
+        {
+          "t": 36.548,
+          "eye": [
+            -52.1616,
+            61.166,
+            51.2
+          ],
+          "wet": true
+        },
+        {
+          "t": 56.0287,
+          "eye": [
+            -75.7713,
+            63.776,
+            51.2
+          ],
+          "wet": false
+        }
+      ],
+      "wet_travel": 23.609699999999997,
+      "wet_seconds": 19.4807,
+      "resolution": [
+        1280,
+        720
+      ],
+      "relocations": 0,
+      "shutdown": "PASS",
+      "periodic": 200,
+      "crossing_review": [
+        "frame_116.png",
+        "frame_117.png",
+        "frame_118.png",
+        "frame_119.png",
+        "frame_120.png",
+        "frame_121.png",
+        "frame_122.png",
+        "frame_123.png",
+        "frame_124.png",
+        "frame_125.png",
+        "frame_126.png",
+        "frame_127.png",
+        "frame_128.png",
+        "frame_129.png",
+        "frame_130.png",
+        "frame_131.png",
+        "frame_132.png",
+        "frame_183.png",
+        "frame_184.png"
+      ],
+      "checked": [
+        {
+          "frame": 28949,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0000.png",
+            "sha256": "90f11d0dde25e1df851f6d46ccd91211131ebd6b9484dd4cfe2a5028deee7bf7"
+          }
+        },
+        {
+          "frame": 28974,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0001.png",
+            "sha256": "363958ae2b23809c651dff98328b824f4190b23a261edc8180696ba08b6b01ba"
+          }
+        },
+        {
+          "frame": 28999,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0002.png",
+            "sha256": "e80fb3ae5ad23ccf45b87a64b1d53cff045fafb3317c1d0b4862f09b9724f449"
+          }
+        },
+        {
+          "frame": 29039,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0003.png",
+            "sha256": "1a2e3c7b499dcdba851611640575b3eb8b44727ad4d66e8f647383e2d26a8c1f"
+          }
+        },
+        {
+          "frame": 29064,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0004.png",
+            "sha256": "562928a7a155fb81fa6ba233497ceafb18d266b1c444ec8b58f246ddf87ee17b"
+          }
+        },
+        {
+          "frame": 29090,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0005.png",
+            "sha256": "ad894799fe6a95a70e394744c3489a514285a51b517b4073d1675e573e1b1ddc"
+          }
+        },
+        {
+          "frame": 29128,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0006.png",
+            "sha256": "601005a8fec67a4a3154d7639c0524f3926dde5f512ddb4167f4bcca116a8c66"
+          }
+        },
+        {
+          "frame": 29152,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0007.png",
+            "sha256": "d79ddb5a0ea39bd93ff64e95ea897f82dff4d7ef68958a10f58f1dd4ad51ff21"
+          }
+        },
+        {
+          "frame": 29174,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0008.png",
+            "sha256": "03dea63def1f4cdcaf1738c80bc277e8897d4cdc773d44d61b3957d664fea3f5"
+          }
+        },
+        {
+          "frame": 29210,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0009.png",
+            "sha256": "8dfa73d32bbb60d1a07a9b296c2b7ee7201bb3c6ff3a1f21a14eddabbe4a4f8e"
+          }
+        },
+        {
+          "frame": 29233,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0010.png",
+            "sha256": "551c308d2b60f6221b67f91bb822e0067634c2eb32aac0163620244579129c11"
+          }
+        },
+        {
+          "frame": 29256,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0011.png",
+            "sha256": "dcdae04d280593bee84f1f7ccb49787052291edb4fabaded286d91e7fd7b4a6f"
+          }
+        },
+        {
+          "frame": 29287,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0012.png",
+            "sha256": "f2ec98eff6dfe98897b302e1136f156e6970e306ab9301ae24d03d3881105286"
+          }
+        },
+        {
+          "frame": 29626,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0013.png",
+            "sha256": "343ce7daf4b57dea822baf41169f1ed44b1c789df2c4028a4789e437c8d5d495"
+          }
+        },
+        {
+          "frame": 29651,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0014.png",
+            "sha256": "ea0c0d0f9d00dda4dbc7af87eacbd5dfeb846e9146bde15b32f1f568568ba86f"
+          }
+        },
+        {
+          "frame": 29675,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0015.png",
+            "sha256": "e08f315a54e3f57d35c06bcd688921962bfdcd28f34d708dbb6dc7f9d6b1303e"
+          }
+        },
+        {
+          "frame": 29714,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0016.png",
+            "sha256": "72bdf6676ba92d3167596324580a5f5a2227a52aa4e51c96f3c44b4ec784b893"
+          }
+        },
+        {
+          "frame": 29738,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0017.png",
+            "sha256": "7e6e586dc710f9fc34cbc90a95f2afa5b97df3f3dc55df712f11ea9fb2755477"
+          }
+        },
+        {
+          "frame": 29761,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0018.png",
+            "sha256": "b3b863754f86e5dbcf2ab65e88d3b7347502590fab95494531b81415737c9753"
+          }
+        },
+        {
+          "frame": 29799,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0019.png",
+            "sha256": "3755ee57c2ba2be90e2317fd15c076ebff178d944469eee38ce4030775a09044"
+          }
+        },
+        {
+          "frame": 29822,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0020.png",
+            "sha256": "41a37af7ea886497fcf756b8da3ce2983aac09fb5f92911ea6aa71549882843f"
+          }
+        },
+        {
+          "frame": 29844,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0021.png",
+            "sha256": "ee4d453cc267a26fbbe58a34d1a49f994aa57b0e34c3bf1738e2ebc75f184715"
+          }
+        },
+        {
+          "frame": 29879,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0022.png",
+            "sha256": "a0b3b131bf7897baecf06ba1a9e7af76a2427b943ba7bee21025ee441babf389"
+          }
+        },
+        {
+          "frame": 29903,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0023.png",
+            "sha256": "8efcadde5fcbdcc26ea8c64bf99358e34861782f3e7ad5d9fe4a07204592cab5"
+          }
+        },
+        {
+          "frame": 29925,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0024.png",
+            "sha256": "f2c341e7789a6b7e6938460d4df04e008d0ad1c70725486374bdb24ebcf88c68"
+          }
+        },
+        {
+          "frame": 29954,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0025.png",
+            "sha256": "d360382f95d6b4e8a7d0ba8b1ff962fa0c360d432e82a7bc66d2e1971553e834"
+          }
+        },
+        {
+          "frame": 30027,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0026.png",
+            "sha256": "b0f98422a096c63541085f9d2efd1842983b3f41a804b8d158a11d10d3638cb7"
+          }
+        },
+        {
+          "frame": 30052,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0027.png",
+            "sha256": "4c319eb25259234ede99a6a2d0dabe9f99f1ab877a17f22ee79d8ad2f37c96d6"
+          }
+        },
+        {
+          "frame": 30078,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0028.png",
+            "sha256": "de799273ff989dc8984bcd3964a2c7138e6e1b54e768d19672f3fc728054fd25"
+          }
+        },
+        {
+          "frame": 30119,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0029.png",
+            "sha256": "f7498bb0d1443607263d9c1b6338ab7a48a51bebd4780e0612db50f8ae62a4ad"
+          }
+        },
+        {
+          "frame": 30144,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0030.png",
+            "sha256": "ae098537a287c3bb8e7e515c157da33e9d73f805a816582d25c66e228dc439fa"
+          }
+        },
+        {
+          "frame": 30170,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0031.png",
+            "sha256": "35229d73b7a63a7806b3e0239ba6b175e59c9c65b842f126fed8c417529f979e"
+          }
+        },
+        {
+          "frame": 30211,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0032.png",
+            "sha256": "05c135b14c008e12aec9c02e353be6bc87e446191b090218f12b9835a1055a28"
+          }
+        },
+        {
+          "frame": 30236,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0033.png",
+            "sha256": "823de5fa715524a9c87f4e9daf04fab535543cc765fecfb3af194183a47acadb"
+          }
+        },
+        {
+          "frame": 30262,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0034.png",
+            "sha256": "73c69ea61c5935f8cd96f7e6088a655055bd76a719d61259742a3bc6089f1e9a"
+          }
+        },
+        {
+          "frame": 30304,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0035.png",
+            "sha256": "22e801dc0ca1b56453913b35e2f5207143a7d8ba538c884466aba7312b5a13f2"
+          }
+        },
+        {
+          "frame": 30329,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0036.png",
+            "sha256": "2109c8918766c0b2ce39ed110bc22145c918d1fbe0e4b93e696ea834458f2108"
+          }
+        },
+        {
+          "frame": 30356,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0037.png",
+            "sha256": "ce08c736d4220181de243192230686ab2ca0125d6da898accdabcc4837fca86d"
+          }
+        },
+        {
+          "frame": 30390,
+          "png": {
+            "path": "build/desktop-msvc/r4-endpoint-17/cpu/captures/inspection_0038.png",
+            "sha256": "b24a293b93eb2f1896b034ec0510e885d6d3d94ec67b989d603e04735f46a420"
+          }
+        }
+      ],
+      "log": {
+        "path": "build/desktop-msvc/r4-endpoint-17/cpu/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261217-164721.22980",
+        "sha256": "dff5fc81057da2321d6da411b1d4f4c34cbb7e0bb1390ab896b3583b053ba620"
+      },
+      "raw": [
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu/case.json",
+          "sha256": "cd36d10dfa8004cc6d057c517079d8c8eb83c4a49b8ee97ae2ec9e6763d84733"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu/bot-route.json",
+          "sha256": "13eb9872260d806beed13bb408d14d3aa1571b3f8dcd19f1672c39b84a61c250"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu/diagnostic_bot.jsonl",
+          "sha256": "6311a82c1165d64476d518b8028080a161cb4e28504707e68bb33225f04ee828"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu/flight_sim_report.json",
+          "sha256": "d9ef91946f5e515f9e276e1e7fb28ee63a00a5c28430009010c51e18d12277e2"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu/desktop-normal-shutdown.json",
+          "sha256": "b00b89369fc26ae78443a97f9a44a32c7d54dca3ca1a8027f2c146001574e292"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu/legacy-gates.json",
+          "sha256": "6e591958e9f20e800edd2728facfec799135d2a6af999b69cc51a69ed38e1ccb"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu/end.json",
+          "sha256": "14f9802cfa95f451e073e28cd9d26287a2ca371ca769c80fd5f9c72b0096ba9f"
+        }
+      ],
+      "gallery": [
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu-views.jpg",
+          "sha256": "b401ca63e64cc451106453cfb3330307ea43d90a89cc033c543bc7973af82145"
+        },
+        {
+          "path": "build/desktop-msvc/r4-endpoint-17/cpu-crossing.jpg",
+          "sha256": "7fc5c80743c4844b736cf928019a494bc70b6d847eba1fafde852d98b0b7a84e"
+        }
+      ]
+    }
+  },
+  "counts": {
+    "gpu": [
+      {
+        "index": 13,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 14,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 15,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 16,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 17,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 18,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 19,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 20,
+        "counts": [
+          585927,
+          209,
+          0,
+          201
+        ]
+      },
+      {
+        "index": 21,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 22,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 23,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 24,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 25,
+        "counts": [
+          585927,
+          267,
+          0,
+          257
+        ]
+      }
+    ],
+    "cpu": [
+      {
+        "index": 13,
+        "counts": [
+          585927,
+          12817,
+          9293,
+          0
+        ]
+      },
+      {
+        "index": 14,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 15,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 16,
+        "counts": [
+          585927,
+          3,
+          3,
+          1
+        ]
+      },
+      {
+        "index": 17,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 18,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 19,
+        "counts": [
+          585927,
+          3,
+          3,
+          1
+        ]
+      },
+      {
+        "index": 20,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 21,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 22,
+        "counts": [
+          585927,
+          5,
+          5,
+          3
+        ]
+      },
+      {
+        "index": 23,
+        "counts": [
+          585927,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "index": 24,
+        "counts": [
+          585927,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 25,
+        "counts": [
+          585927,
+          4,
+          4,
+          1
+        ]
+      }
+    ]
+  },
+  "config_and_world_preserved": true
+}

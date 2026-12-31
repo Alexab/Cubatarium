@@ -1,0 +1,31 @@
+{
+  "status": "PASS_FIXED_RAY_INPUTS_ONLY_15_OF_18_NATIVE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R3_2026_12_16.json",
+    "sha256": "63f98b526af91729912fa948e5287f153702c072cfc5a3fb3e0d07623196746d",
+    "bytes": 1992
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_optics.py",
+    "sha256": "b7f8a30b0c2cef5d57d07ef39ba25b369eef122ca6e24fa2d2dbeb5a2d189fa7",
+    "bytes": 4159
+  },
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_OPTICS_INPUTS_2026_12_16.json",
+    "sha256": "124e4e29ce830098a116c66647ddf4e2f967955cbf97fe11d00dc869ac14f1b4",
+    "bytes": 27001
+  },
+  "tests": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r3\\tests.log",
+    "sha256": "53d754d1d7d575fdc5428ad38106ff94b0c4aa9047c5ae72b10578b4c6fcb65a",
+    "bytes": 1277
+  },
+  "generate": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_optics.py",
+    "--generate"
+  ],
+  "scope": "Eight archived reference tests passed. Verified 18 rows, 36 phases, 5 fixed authored rays across three backends, three open transitions. Wrong far pose, missing OFF and backend substitution rejected. Archived module hashes use Git LF. No native acceptance or command claims.",
+  "next_action": "S6.05 V01 launch R4. Bind current desktop optics fixture producers and commands from pinned authored sources, verify backend restrictions before use. Preserve original wet far, natural air-water transition, real GLES, full image ON/OFF and live OFF binding. 36 unbound launch rows. Keep R10, prior failures, C_MATRIX unapproved, V12 approval and all exits open."
+}

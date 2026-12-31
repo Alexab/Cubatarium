@@ -1,0 +1,29 @@
+{
+  "schema":"s4.02.a05.n09.residency-source-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"6018d79f6c94b79a5f3872383c0e251c9167ffcb",
+  "scope":"Original A05.N09 contribution:actual resident geometry/loaded AIR/decoded terrain/field-only counts and the numeric ordinary streamer threshold at its real admission consumer. This does not close N10 or full N. All32 original A05 cases and full S0-S6 remain required.",
+  "findings":[
+    "ResidentColumnTerrainCounts is the actual geometry-plus-loaded-AIR XZ index. Light-only fields and free-list chunks are separate;neither is a residency cap.",
+    "The existing threshold T is the sum of the keep+unload+one-column advance square and the independent required-data square. Entry-required data can exceed ordinary T;one whole generated result starting below T can overshoot by its supported write footprint.",
+    "Generation requests preserve their original settings;content is captured at scheduling. N10 must bind each eligible old/current source,not recompute all results from current world settings. Result-slot8 and request1024 caps do not prove generation footprint.",
+    "Snapshot counts are current source facts,not producer/cardinality upper bounds. The composed residency bound still needs N10-N16 and preexisting/cooperative/entry/direct-edit terms. No current count or historical peak can substitute for full N."
+  ],
+  "map":"ChunkManager actual producer indices -> fixed read-only current source+weak existing clock -> streamer numeric threshold inputs -> same threshold used by GetTerrainColumnAdmissionLimit/CanAdmitTerrainColumn -> existing real load/admission and normal consumers. No new instance fields/strong payload lease/graph census in production.",
+  "cases":[
+    {"id":"N09.01","gate":"Actual signed decoded AIR plus geometry,shared-XZ and independent source count oracle"},
+    {"id":"N09.02","gate":"AIR materialization/removal/clear updates exact source without double charge;old snapshot rejects"},
+    {"id":"N09.03","gate":"Field-only and free-list storage stay distinct from terrain/geometry;no capacity proof from current counts"},
+    {"id":"N09.04","gate":"Actual full ordinary threshold rejects cold ingress while existing/required-entry owners retain their paths"},
+    {"id":"N09.05","gate":"Real keep/required radii and distinct/signed centers produce exact checked threshold;retarget/entry state current"},
+    {"id":"N09.06","gate":"Real huge keep radius yields overflow/unsupported with saturated legacy return,never a zero numeric proof"},
+    {"id":"N09.07","gate":"Existing weak clock distinguishes mutation/foreign/replacement/expiry;read-only source+threshold allocate0 under persistent refusal and add no strong lease"},
+    {"id":"N09.08","gate":"Omit only actual resident-terrain index source row:independent terrain data and real threshold still correct,complete source rejects;exact restore;fresh focused and original2 Release consumers"}
+  ],
+  "paths":["src/World/Chunks/TerrainResidencySource.h","src/World/Chunks/ChunkManager.h","src/World/Chunks/ChunkStreamer.h","src/World/Chunks/ChunkStreamer.cpp","src/Test/TerrainResidencySourceFixture.h","src/Test/ChunkStreamerCommittedColumnTest.cpp"],
+  "commands":["Source C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1 first","cmake --build build/desktop-msvc --config Release --target chunk_streamer_committed_column_test --parallel 8 for genuine control,exact restore,then positive build","Release chunk_streamer_committed_column_test.exe --terrain-residency-source <fresh-report>","Release chunk_streamer_committed_column_test.exe for all unchanged original predicates","cmake --build build/desktop-msvc --config Release --target negative_height_storage_test --parallel 8","Release negative_height_storage_test.exe for all unchanged original signed terrain/AIR/storage predicates"],
+  "timeout_seconds":{"each_build":1200,"each_test":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r1;append-only freeze,source control,build archives,raw outputs,exact restore,independent reader,receipt/index/ledger/commit witness. Native outputs must use actual terminal markers after all predicates,not a guessed PASS token;historical control EXE is verified by sealed build archive+launch hash after positive rebuild. Git CRLF/LF normalization is separate from exact raw artifact hashes.",
+  "acceptance":"All8 N09 subcases and actual-source/ordinary-admission consumers required to close only N09. P2 and A05 stay OPEN until original N10-N16/R17-R24/J25-J32 gates are met. P1 remains accepted,reuse its witness. No desktop/native/GL/canonical acceptance from this increment;no new tolerance/audit restart/W81 enumeration.",
+  "agent_policy":"Sequential root,no agents"
+}

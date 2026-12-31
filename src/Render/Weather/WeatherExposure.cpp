@@ -2,7 +2,7 @@
 
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
-#include "World/Core/World.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 #include "World/Math/GridMath.h"
 
 #include <algorithm>
@@ -75,7 +75,8 @@ float SampleSkyExposureAtBlock(const UBlockWorld &world,
 
 } // namespace
 
-float SampleSkyExposure01(const UWorld &world, const glm::vec3 &eye)
+float SampleSkyExposure01(const IUWorldRenderReadModel &world,
+                          const glm::vec3 &eye)
 {
   if (!world.IsBlockWorldReady())
   {
@@ -88,7 +89,8 @@ float SampleSkyExposure01(const UWorld &world, const glm::vec3 &eye)
                                   block_pos);
 }
 
-bool CanReceiveOutdoorPrecipitation(const UWorld &world, const glm::vec3 &eye)
+bool CanReceiveOutdoorPrecipitation(const IUWorldRenderReadModel &world,
+                                    const glm::vec3 &eye)
 {
   if (world.IsCameraInsideFluid(eye))
   {

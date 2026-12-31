@@ -1,0 +1,48 @@
+{
+  "native_cases_expected": 53,
+  "native_cases_passed": 34,
+  "native_cases_failed": 1,
+  "native_cases_unexecuted": 18,
+  "required_component_passes_in_completed_cases": 204,
+  "failed_case": "U35-g05-open-sky-consume-flat",
+  "failed_probe_reached": false,
+  "source_world_and_config_restored": true,
+  "source_unchanged": true,
+  "canonical_rebuilt": false,
+  "current_native_dependency_complete": false,
+  "C03_current_dependency_complete": false,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "schema": "s4.02.b03.c06.native53-attempt-progress.v1",
+  "status": "INCOMPLETE_FIRST_PAINT_STARTUP_FAILURE",
+  "date": "2026-12-05",
+  "tested_head": "817aacf2442ff12ad334f91fd58d31dba1c1bdc4",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-native53-current-r1\\attempt-independent-verification.json",
+    "sha256": "d6e8e70012091522797ce0ebc05939831edf0b87dd0da261b8e1b9dc42a5bbd6",
+    "bytes": 205095
+  },
+  "source_and_job_map": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-native53-current-r1\\first-paint-observed-map.json",
+    "sha256": "e5a377b3abd091b5ecb34a26d0643bcfc7f18595d8288b73c2387acead33c696",
+    "bytes": 14375
+  },
+  "scope_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_FIRST_PAINT_FLAT_REGRESSION_CONTRACT_2026_12_05.json",
+    "sha256": "e4c2caa0c9f195bdb71d443bc18a7e6c5d03ce4e73e490c1192aa45e6b3fcc2d",
+    "bytes": 6501
+  },
+  "original_native_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_NATIVE53_CURRENT_CONTRACT_2026_12_05.json",
+    "sha256": "1d4afe7635ca3af12bedac547da57c13a709c51ed4a9ace5e9c3f965bee44aaf",
+    "bytes": 7284
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-native53-current-r1/checkpoint-attempt-r1/native53-attempt.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "next_action": "A05.N14.M04.II.B03.C06: Original canonical native53 attempt at frozen source8eab3e46/Release06da5ce1 stopped on first unexpected failure. Actual34 cases/all204 required components PASS;case U35-g05-open-sky-consume-flat hit original220-second first-paint timeout before selected probe;18 cases unexecuted. Independent447-reference attempt proof validates actual raw/unit/route/provenance and exact75/config/source restoration. Preserve all34 PASS and original FAIL35;no aggregate native/C03/C04/C06/B03 acceptance. Existing RequiredPresentationWitness already contains the needed evidence:final configured ring zero missing/unknown/light-unready sections,two publication blockers(3,4,1)/(-2,3,6),Flat physical_field_required=false/field0,drawable predecessors,actual completed CPU jobs repeatedly retired dark_mesh_rejected,geometry generations advance over old publication. Correlated capture stop5/fifo107 is not a proven root cause. Next finite step under FIRST_PAINT_FLAT_REGRESSION contract:use existing archived source/job/owner map;distinguish stale-geometry dark rejection from current-candidate commit,reproduce actual current Flat field0 remesh over predecessor before production fix;four fixed F1-F4 current Flat/Full uncomputed-to-computed/Flat stale/sync counterparts,existing affected async4 controls,original input/identity/revision floors. No blind native retry,new instrumentation unless existing witnesses miss a required operand,no disabling readiness or Full settlement,no timing relaxation. After evidenced correction/dependency dispositions freeze new original53 attempt;then original final8 C02/all83,current9 routes/source omission+restore and exact41 physical/11 logical inventory/owner proof,independent full C01-C06/B03 receipt,index/ledger/plan,commit/witness. Prepared final83 driver not executed. Accepted unit74/1283 actual,original1290 logical+4 additional sites,G01 Full physical proof,native4/strict160/legacy1803/371 retained subject to real dependency effects. B03 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+}

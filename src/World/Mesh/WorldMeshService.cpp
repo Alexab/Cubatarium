@@ -1,16 +1,20 @@
 #include "World/Mesh/WorldMeshService.h"
-#include "World/Diagnostics/JobStageTrace.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "Render/Camera/Frustum.h"
+#include "Render/Mesh/GpuMeshPipeline.h"
+#include "Render/Mesh/GreedyMesher.h"
+#include "Render/Mesh/MeshCaptureWorker.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Diagnostics/JobStageTrace.h"
 #include "World/Math/GridMath.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Mesh/EditMeshRemeshPolicy.h"
 #include "World/Physics/PhysicsTelemetry.h"
 #include "World/Streaming/ChunkRenderDemand.h"
-#include "App/Platform/Log.h"
 #include "glog/logging.h"
 #include <algorithm>
 #include <chrono>
@@ -21,17 +25,29 @@
 namespace cutum
 {
 
-UWorldMeshService::UWorldMeshService()
+std::optional<SectionNoSurfaceProof> UWorldMeshService::CaptureNoSurface(
+    const UBlockWorld &world, glm::ivec3 coord, UBlockRegistry &registry,
+    const std::shared_ptr<const BlockDefinitionCatalog> &catalog)
 {
-  Cache.SetOnMeshDependencyAppliedFn(
-      [this](glm::ivec3 chunk_coord)
+  return UGreedyMesher::CaptureNoSurface(world, coord, registry, catalog);
+}
+
+auto UWorldMeshService::MakeStoredUWorldMeshService0()
+{
+  return [this](glm::ivec3 chunk_coord)
       {
         NotifyChunkBlocksChanged(chunk_coord);
         if (OnMeshColumnDirtyFn)
         {
           OnMeshColumnDirtyFn(chunk_coord);
         }
-      });
+      };
+}
+
+UWorldMeshService::UWorldMeshService()
+{
+  Cache.SetOnMeshDependencyAppliedFn(
+      MakeStoredUWorldMeshService0());
 }
 
 void UWorldMeshService::SetRenderSettings(const RenderSettings &settings)
@@ -67,7 +83,8 @@ void UWorldMeshService::SetMeshForwardBias(float bias_k, glm::vec2 forward_xz)
   Cache.SetMeshForwardBias(bias_k, forward_xz);
 }
 
-void UWorldMeshService::SetDeferMeshUntilLitFn(std::function<bool(glm::ivec3)> fn)
+void UWorldMeshService::SetDeferMeshUntilLitFn(
+    std::function<bool(glm::ivec3)> fn)
 {
   Cache.SetDeferMeshUntilLitFn(std::move(fn));
 }
@@ -353,12 +370,11 @@ void UWorldMeshService::MarkDirty(glm::ivec3 chunk_coord,
 
 void UWorldMeshService::MarkDirtyPriority(glm::ivec3 chunk_coord)
 {
-  MarkDirtyPriority(chunk_coord,
-                    MeshRevisionBumpReason::PriorityDirtyEnqueued);
+  MarkDirtyPriority(chunk_coord, MeshRevisionBumpReason::PriorityDirtyEnqueued);
 }
 
-void UWorldMeshService::MarkDirtyPriority(
-    glm::ivec3 chunk_coord, MeshRevisionBumpReason reason)
+void UWorldMeshService::MarkDirtyPriority(glm::ivec3 chunk_coord,
+                                          MeshRevisionBumpReason reason)
 {
 #ifndef NDEBUG
   if (ColumnFlowContainsFn)
@@ -366,8 +382,9 @@ void UWorldMeshService::MarkDirtyPriority(
     const glm::ivec2 col(chunk_coord.x, chunk_coord.z);
     if (!ColumnFlowContainsFn(col))
     {
-      LOG(WARNING) << "[OWNERSHIP_VIOLATION] MarkDirtyPriority outside ColumnFlow col="
-                   << col.x << "," << col.y << " cy=" << chunk_coord.y;
+      LOG(WARNING)
+          << "[OWNERSHIP_VIOLATION] MarkDirtyPriority outside ColumnFlow col="
+          << col.x << "," << col.y << " cy=" << chunk_coord.y;
     }
   }
 #endif
@@ -383,8 +400,8 @@ void UWorldMeshService::MarkDirtyPriority(
   }
 }
 
-void UWorldMeshService::RequeueDirtyPriority(
-    glm::ivec3 chunk_coord, MeshRevisionBumpReason reason)
+void UWorldMeshService::RequeueDirtyPriority(glm::ivec3 chunk_coord,
+                                             MeshRevisionBumpReason reason)
 {
 #ifndef NDEBUG
   if (ColumnFlowContainsFn)
@@ -392,7 +409,8 @@ void UWorldMeshService::RequeueDirtyPriority(
     const glm::ivec2 col(chunk_coord.x, chunk_coord.z);
     if (!ColumnFlowContainsFn(col))
     {
-      LOG(WARNING) << "[OWNERSHIP_VIOLATION] RequeueDirtyPriority outside ColumnFlow col="
+      LOG(WARNING) << "[OWNERSHIP_VIOLATION] RequeueDirtyPriority outside "
+                      "ColumnFlow col="
                    << col.x << "," << col.y << " cy=" << chunk_coord.y;
     }
   }
@@ -416,6 +434,14 @@ void UWorldMeshService::QueueMeshDependencyInvalidations(
   Cache.QueueMeshDependencyInvalidations(world, changed_input_chunks, cause);
 }
 
+void UWorldMeshService::QueueMeshDependencyInvalidationsForChunk(
+    const UBlockWorld &world, glm::ivec3 changed_input_chunk,
+    const char *cause)
+{
+  Cache.QueueMeshDependencyInvalidationsForChunk(world, changed_input_chunk,
+                                                 cause);
+}
+
 void UWorldMeshService::QueueMeshDependencyInvalidation(
     glm::ivec3 dependent_chunk)
 {
@@ -437,6 +463,16 @@ void UWorldMeshService::PrefetchMeshCapture(const UBlockWorld &world,
                                             glm::ivec3 chunk_coord)
 {
   Cache.PrefetchMeshCapture(world, chunk_coord);
+}
+
+bool UWorldMeshService::IsWorkerCaptureEnabled() const noexcept
+{
+  return UMeshCaptureWorker::kWorkerCaptureEnabled;
+}
+
+int UWorldMeshService::GetReadbackRingDepth() noexcept
+{
+  return UGpuMeshPipeline::kReadbackRing;
 }
 
 void UWorldMeshService::PumpCaptureWorkerCommits()
@@ -479,31 +515,14 @@ bool UWorldMeshService::FindFirstDirtyInHorizontalRadius(
                                                 out_coord);
 }
 
-void UWorldMeshService::NotifyFluidSurfaceDirtyAtBlock(
-    const UBlockWorld &world, UBlockRegistry *registry, glm::ivec3 block_pos)
+void UWorldMeshService::NotifyFluidSurfaceDirtyAtBlock(const UBlockWorld &world,
+                                                       UBlockRegistry *registry,
+                                                       glm::ivec3 block_pos)
 {
-  if (!registry)
-  {
-    return;
-  }
-  auto touches_liquid = [&](glm::ivec3 p)
-  { return registry->IsLiquid(world.GetBlock(p)); };
-  if (!touches_liquid(block_pos))
-  {
-    bool neighbor_liquid = false;
-    for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
-    {
-      if (touches_liquid(block_pos + offset))
-      {
-        neighbor_liquid = true;
-        break;
-      }
-    }
-    if (!neighbor_liquid)
-    {
-      return;
-    }
-  }
+  // This notification follows a mutation. Its new dry contents cannot prove
+  // the old cached surface was dry (including waterlogged non-liquid blocks).
+  (void)world;
+  (void)registry;
   Cache.InvalidateFluidSurfaceForChunk(UChunkManager::WorldToChunk(block_pos));
 }
 
@@ -541,6 +560,10 @@ void UWorldMeshService::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
 void UWorldMeshService::MarkColumnMeshDirty(int world_x, int world_z, int min_y,
                                             int max_y)
 {
+  // Terrain data changed even if visual dirty admission is refused. Fluid
+  // maps are a separate derived cache and must not retain a pre-arrival view.
+  Cache.InvalidateFluidSurfaceForColumn(
+      UChunkManager::WorldToChunk(glm::ivec3(world_x, 0, world_z)), true);
   const glm::ivec3 base =
       UChunkManager::WorldToChunk(glm::ivec3(world_x, min_y, world_z));
   const glm::ivec3 top =
@@ -575,26 +598,15 @@ void UWorldMeshService::MarkTerrainChunkMeshDirtySeamed(
     glm::ivec3 ground_chunk_coord, int min_y, int max_y,
     bool include_horizontal_neighbors, MeshRevisionBumpReason reason)
 {
-  const int cy0 = FloorDiv(min_y, CHUNK_SIZE);
-  const int cy1 = FloorDiv(max_y, CHUNK_SIZE);
-  const int cx0 = include_horizontal_neighbors ? ground_chunk_coord.x - 1
-                                               : ground_chunk_coord.x;
-  const int cx1 = include_horizontal_neighbors ? ground_chunk_coord.x + 1
-                                               : ground_chunk_coord.x;
-  const int cz0 = include_horizontal_neighbors ? ground_chunk_coord.z - 1
-                                               : ground_chunk_coord.z;
-  const int cz1 = include_horizontal_neighbors ? ground_chunk_coord.z + 1
-                                               : ground_chunk_coord.z;
-  for (int cx = cx0; cx <= cx1; ++cx)
+  if (min_y > max_y)
+    return;
+  Cache.InvalidateFluidSurfaceForColumn(ground_chunk_coord,
+                                        include_horizontal_neighbors);
+  ForEachSeamedRepairSlice(ground_chunk_coord, min_y, max_y,
+                           include_horizontal_neighbors, [&](glm::ivec3 coord)
   {
-    for (int cz = cz0; cz <= cz1; ++cz)
-    {
-      for (int cy = cy0; cy <= cy1; ++cy)
-      {
-        MarkDirty(glm::ivec3(cx, cy, cz), reason);
-      }
-    }
-  }
+    MarkDirty(coord, reason);
+  });
 }
 
 void UWorldMeshService::MarkTerrainChunkMeshDirty(glm::ivec3 ground_chunk_coord,
@@ -616,32 +628,23 @@ void UWorldMeshService::MarkTerrainChunkMeshDirtySeamedPriority(
     glm::ivec3 ground_chunk_coord, int min_y, int max_y,
     bool include_horizontal_neighbors, MeshRevisionBumpReason reason)
 {
-  const int cy0 = FloorDiv(min_y, CHUNK_SIZE);
-  const int cy1 = FloorDiv(max_y, CHUNK_SIZE);
-  const int cx0 = include_horizontal_neighbors ? ground_chunk_coord.x - 1
-                                               : ground_chunk_coord.x;
-  const int cx1 = include_horizontal_neighbors ? ground_chunk_coord.x + 1
-                                               : ground_chunk_coord.x;
-  const int cz0 = include_horizontal_neighbors ? ground_chunk_coord.z - 1
-                                               : ground_chunk_coord.z;
-  const int cz1 = include_horizontal_neighbors ? ground_chunk_coord.z + 1
-                                               : ground_chunk_coord.z;
-  for (int cx = cx0; cx <= cx1; ++cx)
+  if (min_y > max_y)
+    return;
+  Cache.InvalidateFluidSurfaceForColumn(ground_chunk_coord,
+                                        include_horizontal_neighbors);
+  ForEachSeamedRepairSlice(ground_chunk_coord, min_y, max_y,
+                           include_horizontal_neighbors, [&](glm::ivec3 coord)
   {
-    for (int cz = cz0; cz <= cz1; ++cz)
-    {
-      for (int cy = cy0; cy <= cy1; ++cy)
-      {
-        MarkDirtyPriority(glm::ivec3(cx, cy, cz), reason);
-      }
-    }
-  }
+    MarkDirtyPriority(coord, reason);
+  });
 }
 
 int UWorldMeshService::MarkMissingSlicesDirtyPriority(
     const UBlockWorld &world, glm::ivec3 ground_chunk_coord, int min_y,
     int max_y)
 {
+  if (min_y > max_y)
+    return 0;
   const int cy0 = FloorDiv(min_y, CHUNK_SIZE);
   const int cy1 = FloorDiv(max_y, CHUNK_SIZE);
   int marked = 0;
@@ -649,11 +652,10 @@ int UWorldMeshService::MarkMissingSlicesDirtyPriority(
   {
     const glm::ivec3 coord(ground_chunk_coord.x, cy, ground_chunk_coord.z);
     const UChunk *chunk = world.GetChunkManager().GetChunk(coord);
-    const bool mesh_satisfying =
-        chunk && HasMeshSatisfyingColumnReady(coord);
+    const bool mesh_satisfying = chunk && HasMeshSatisfyingColumnReady(coord);
     const bool geometry_debt =
-        mesh_satisfying && HasScreenRayRepairableGeometryDebt(
-                               coord, chunk->GetIncarnation());
+        mesh_satisfying &&
+        HasScreenRayRepairableGeometryDebt(coord, chunk->GetIncarnation());
     if (!chunk || (mesh_satisfying && !geometry_debt) ||
         IsPendingGpuApply(coord) || IsPendingGpuQueued(coord) ||
         IsPendingGpuKickedOrDispatched(coord) || IsGpuExtractInFlight(coord) ||
@@ -662,20 +664,7 @@ int UWorldMeshService::MarkMissingSlicesDirtyPriority(
     {
       continue;
     }
-    bool solid = false;
-    for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-    {
-      for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-      {
-        for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-        {
-          if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-          {
-            solid = true;
-          }
-        }
-      }
-    }
+    const bool solid = !chunk->IsAirOnly();
     if (!solid)
     {
       continue;
@@ -692,8 +681,7 @@ int UWorldMeshService::MarkMissingSlicesDirtyPriority(
     }
     else
     {
-      MarkDirtyPriority(coord,
-                        MeshRevisionBumpReason::PriorityDirtyEnqueued);
+      MarkDirtyPriority(coord, MeshRevisionBumpReason::PriorityDirtyEnqueued);
     }
     if (geometry_debt)
     {
@@ -728,20 +716,7 @@ int UWorldMeshService::EnqueueColumnMissingDigSeamBelow(
     {
       continue;
     }
-    bool solid = false;
-    for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-    {
-      for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-      {
-        for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-        {
-          if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-          {
-            solid = true;
-          }
-        }
-      }
-    }
+    const bool solid = !chunk->IsAirOnly();
     if (!solid)
     {
       continue;
@@ -760,14 +735,12 @@ void UWorldMeshService::MarkTerrainChunkMeshDirtyPriority(
 }
 
 bool UWorldMeshService::HasMissingGreedyMeshInHorizontalRadius(
-    const UBlockWorld &world, glm::ivec3 center_ground_chunk,
-    int radius_chunks, glm::ivec3 *missing_coord_out,
-    bool *memo_hit_out) const
+    const UBlockWorld &world, glm::ivec3 center_ground_chunk, int radius_chunks,
+    glm::ivec3 *missing_coord_out, bool *memo_hit_out) const
 {
-  return Cache.HasMissingGreedyMeshInHorizontalRadius(world, center_ground_chunk,
-                                                      radius_chunks,
-                                                      missing_coord_out,
-                                                      memo_hit_out);
+  return Cache.HasMissingGreedyMeshInHorizontalRadius(
+      world, center_ground_chunk, radius_chunks, missing_coord_out,
+      memo_hit_out);
 }
 
 bool UWorldMeshService::FindNearestMissingGreedyMesh(
@@ -788,8 +761,7 @@ void UWorldMeshService::UpdateStickyNearestHole(glm::ivec3 coord, bool alive)
   }
   if (coord == StickyNearestHoleCoord)
   {
-    StickyNearestHoleFrames =
-        std::min(StickyNearestHoleFrames + 1, 1000000);
+    StickyNearestHoleFrames = std::min(StickyNearestHoleFrames + 1, 1000000);
   }
   else
   {
@@ -822,10 +794,9 @@ MeshRebuildTickStats UWorldMeshService::RebuildDirtyChunksWithStats(
     int max_schedule_per_frame, bool force_sync, int max_sync_rebuild,
     double max_sync_ms, bool skip_gpu_consume)
 {
-  return Cache.RebuildDirtyChunksWithStats(world, registry, max_drain_per_frame,
-                                           max_schedule_per_frame, force_sync,
-                                           max_sync_rebuild, max_sync_ms,
-                                           skip_gpu_consume);
+  return Cache.RebuildDirtyChunksWithStats(
+      world, registry, max_drain_per_frame, max_schedule_per_frame, force_sync,
+      max_sync_rebuild, max_sync_ms, skip_gpu_consume);
 }
 
 int UWorldMeshService::ConsumeGpuApplyBacklog(UBlockWorld &world,
@@ -837,11 +808,11 @@ int UWorldMeshService::ConsumeGpuApplyBacklog(UBlockWorld &world,
                                       gpu_budget_ms);
 }
 
-void UWorldMeshService::DrainAsyncMeshResults(UBlockWorld &world,
+UChunkMeshCache::AsyncDrainStats UWorldMeshService::DrainAsyncMeshResults(UBlockWorld &world,
                                               UBlockRegistry &registry,
-                                              int max_per_frame)
+                                              int max_per_frame, bool idle_progress)
 {
-  Cache.DrainAsyncMeshResults(world, registry, max_per_frame);
+  return Cache.DrainAsyncMeshResults(world, registry, max_per_frame, idle_progress);
 }
 
 void UWorldMeshService::RebuildChunkImmediate(const UBlockWorld &world,
@@ -852,20 +823,13 @@ void UWorldMeshService::RebuildChunkImmediate(const UBlockWorld &world,
 }
 
 void UWorldMeshService::InvalidateEditMeshNeighborhood(
-    const std::vector<glm::ivec3> &block_positions)
+    const std::vector<glm::ivec3> &block_positions, PhysicsEditInvalidations *batch)
 {
-  std::unordered_set<glm::ivec3, IVec3Hash> chunks;
-  for (const glm::ivec3 &block_pos : block_positions)
-  {
-    chunks.insert(UChunkManager::WorldToChunk(block_pos));
-    for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
-    {
-      chunks.insert(UChunkManager::WorldToChunk(block_pos + offset));
-    }
-  }
+  const auto chunks = CollectEditRemeshChunkCoords(block_positions, true, false);
   for (const glm::ivec3 &chunk_coord : chunks)
   {
-    Cache.InvalidateInFlightMeshBuild(chunk_coord);
+    if (!batch || batch->NeedsInvalidation(chunk_coord))
+      Cache.InvalidateInFlightMeshBuild(chunk_coord, MeshRevisionBumpReason::InvalidateEditNeighborhood);
   }
 }
 
@@ -914,10 +878,7 @@ void UWorldMeshService::SetFmDirtyEnqueueReserve(int n)
   Cache.SetFmDirtyEnqueueReserve(n);
 }
 
-void UWorldMeshService::SetFz2DeferGated(bool v)
-{
-  Cache.SetFz2DeferGated(v);
-}
+void UWorldMeshService::SetFz2DeferGated(bool v) { Cache.SetFz2DeferGated(v); }
 
 double UWorldMeshService::GetLastMeshImmediateMs() const
 {
@@ -962,14 +923,14 @@ bool UWorldMeshService::HasPendingDirty() const
   return Cache.HasPendingDirty();
 }
 
-bool UWorldMeshService::HasDirtyWithinHorizontalRadius(
-    glm::ivec3 center_chunk, int radius_chunks) const
+bool UWorldMeshService::HasDirtyWithinHorizontalRadius(glm::ivec3 center_chunk,
+                                                       int radius_chunks) const
 {
   return Cache.HasDirtyWithinHorizontalRadius(center_chunk, radius_chunks);
 }
 
-int UWorldMeshService::CountDirtyWithinHorizontalRadius(
-    glm::ivec3 center_chunk, int radius_chunks) const
+int UWorldMeshService::CountDirtyWithinHorizontalRadius(glm::ivec3 center_chunk,
+                                                        int radius_chunks) const
 {
   return Cache.CountDirtyWithinHorizontalRadius(center_chunk, radius_chunks);
 }
@@ -1200,7 +1161,7 @@ int UWorldMeshService::CountPendingGpuAppliesInHorizontalRadius(
     glm::ivec3 center_ground_chunk, int radius_chunks) const
 {
   return Cache.CountPendingGpuAppliesInHorizontalRadius(center_ground_chunk,
-                                                      radius_chunks);
+                                                        radius_chunks);
 }
 
 int UWorldMeshService::DrainPendingGpuMeshes(UBlockWorld &world,
@@ -1486,16 +1447,17 @@ bool UWorldMeshService::HasActiveBoundaryOverlayFace(glm::ivec3 chunk_coord,
   return Cache.HasActiveBoundaryOverlayFace(chunk_coord, face);
 }
 
-bool UWorldMeshService::HasMeshSatisfyingColumnReady(glm::ivec3 chunk_coord) const
+bool UWorldMeshService::HasMeshSatisfyingColumnReady(
+    glm::ivec3 chunk_coord) const
 {
   return Cache.HasMeshSatisfyingColumnReady(chunk_coord);
 }
 
-bool UWorldMeshService::HasGeometryPublicationDebt(
-    glm::ivec3 chunk_coord, uint64_t incarnation) const
+bool UWorldMeshService::HasGeometryPublicationDebt(glm::ivec3 chunk_coord,
+                                                   uint64_t incarnation) const
 {
   const ChunkRenderDemandRecord *demand =
-      UChunkRenderDemandStore::Get().Find(chunk_coord);
+      Cache.GetRenderDemandStore().Find(chunk_coord);
   if (!demand || incarnation == 0 || demand->incarnation != incarnation)
   {
     return false;
@@ -1510,7 +1472,7 @@ bool UWorldMeshService::HasScreenRayRepairableGeometryDebt(
     glm::ivec3 chunk_coord, uint64_t incarnation) const
 {
   const ChunkRenderDemandRecord *demand =
-      UChunkRenderDemandStore::Get().Find(chunk_coord);
+      Cache.GetRenderDemandStore().Find(chunk_coord);
   if (!demand || incarnation == 0 || demand->incarnation != incarnation)
   {
     return false;
@@ -1562,17 +1524,15 @@ void UWorldMeshService::SetWitnessSwapGrace(glm::ivec2 prior_xz, int frames)
   Cache.SetWitnessSwapGrace(prior_xz, frames);
 }
 
-void UWorldMeshService::TickWitnessSwapGrace()
-{
-  Cache.TickWitnessSwapGrace();
-}
+void UWorldMeshService::TickWitnessSwapGrace() { Cache.TickWitnessSwapGrace(); }
 
 bool UWorldMeshService::IsPendingGpuQueued(glm::ivec3 chunk_coord) const
 {
   return Cache.IsPendingGpuQueued(chunk_coord);
 }
 
-bool UWorldMeshService::IsPendingGpuKickedOrDispatched(glm::ivec3 chunk_coord) const
+bool UWorldMeshService::IsPendingGpuKickedOrDispatched(
+    glm::ivec3 chunk_coord) const
 {
   return Cache.IsPendingGpuKickedOrDispatched(chunk_coord);
 }
@@ -1588,7 +1548,7 @@ bool UWorldMeshService::DropQueuedPendingGpuApply(glm::ivec3 chunk_coord)
 }
 
 bool UWorldMeshService::ChunkHasStaleDarkFaces(glm::ivec3 chunk_coord,
-                                             const UBlockWorld &world) const
+                                               const UBlockWorld &world) const
 {
   return Cache.ChunkHasStaleDarkFaces(chunk_coord, world);
 }
@@ -1619,8 +1579,8 @@ bool UWorldMeshService::HasInflightMeshBuild(glm::ivec3 chunk_coord) const
   return Cache.HasInflightMeshBuild(chunk_coord);
 }
 
-uint64_t UWorldMeshService::GetInflightSourceRevision(
-    glm::ivec3 chunk_coord) const
+uint64_t
+UWorldMeshService::GetInflightSourceRevision(glm::ivec3 chunk_coord) const
 {
   return Cache.GetInflightSourceRevision(chunk_coord);
 }
@@ -1661,7 +1621,7 @@ void UWorldMeshService::WarmupVisibleListFromViewProj(
 
 const std::vector<FaceInstance> &UWorldMeshService::PrepareFaceInstances(
     UBlockWorld &world, UBlockRegistry &registry,
-    const std::shared_ptr<UCamera> &camera, int max_drain_per_frame,
+    const std::shared_ptr<IUWorldCameraView> &camera, int max_drain_per_frame,
     int max_schedule_per_frame)
 {
   (void)world;
@@ -1674,14 +1634,14 @@ const std::vector<FaceInstance> &UWorldMeshService::PrepareFaceInstances(
     const glm::mat4 proj = camera->GetProjection();
     const glm::mat4 vp = proj * view;
     Cache.UpdateVisibleInstances(Frustum::FromViewProjection(vp), vp,
-                                 camera->GetPosition());
+                                 camera->GetRenderPosition());
   }
   return Cache.GetFaceInstances();
 }
 
 const std::vector<GreedyMeshBatch> &UWorldMeshService::GetGreedyRenderBatches(
     UBlockWorld &world, UBlockRegistry &registry,
-    const std::shared_ptr<UCamera> &camera)
+    const std::shared_ptr<IUWorldCameraView> &camera)
 {
   PrepareFaceInstances(world, registry, camera);
   // Legacy API retained only for older call sites; prefer PrepareGreedyDraw.
@@ -1692,10 +1652,9 @@ const std::vector<GreedyMeshBatch> &UWorldMeshService::GetGreedyRenderBatches(
   return kEmpty;
 }
 
-UWorldMeshService::GreedyDrawSnapshot
-UWorldMeshService::PrepareGreedyDraw(UBlockWorld &world,
-                                     UBlockRegistry &registry,
-                                     const std::shared_ptr<UCamera> &camera)
+UWorldMeshService::GreedyDrawSnapshot UWorldMeshService::PrepareGreedyDraw(
+    UBlockWorld &world, UBlockRegistry &registry,
+    const std::shared_ptr<IUWorldCameraView> &camera)
 {
   PrepareFaceInstances(world, registry, camera);
   return GreedyDrawSnapshot{Cache,
@@ -1707,9 +1666,9 @@ UWorldMeshService::PrepareGreedyDraw(UBlockWorld &world,
 }
 
 const std::vector<CrossInstanceBatch> &
-UWorldMeshService::GetCrossRenderBatches(UBlockWorld &world,
-                                         UBlockRegistry &registry,
-                                         const std::shared_ptr<UCamera> &camera)
+UWorldMeshService::GetCrossRenderBatches(
+    UBlockWorld &world, UBlockRegistry &registry,
+    const std::shared_ptr<IUWorldCameraView> &camera)
 {
   PrepareFaceInstances(world, registry, camera);
   return Cache.GetCrossBatches();
@@ -1756,11 +1715,11 @@ void UWorldMeshService::MarkChunksContainingBlockIds(
 void UWorldMeshService::MarkBlockChunkDirtyFromEdit(
     UBlockWorld &block_world, UBlockRegistry *registry, glm::ivec3 block_pos,
     std::unordered_set<glm::ivec3, IVec3Hash> &modified_chunks,
-    bool sync_neighbor_chunks, bool sync_light_ring)
+    bool sync_neighbor_chunks, bool sync_light_ring, PhysicsImmediateBatch *batch)
 {
   MarkBlocksChunkDirtyBatchFromEdit(block_world, registry, {block_pos},
                                     modified_chunks, sync_neighbor_chunks,
-                                    sync_light_ring, false, nullptr);
+                                    sync_light_ring, false, nullptr, batch);
 }
 
 void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
@@ -1768,12 +1727,20 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
     const std::vector<glm::ivec3> &block_positions,
     std::unordered_set<glm::ivec3, IVec3Hash> &modified_chunks,
     bool sync_neighbor_chunks, bool sync_light_ring, bool collect_break_diag,
-    PhysicsTelemetry *break_tele)
+    PhysicsTelemetry *break_tele, PhysicsImmediateBatch *batch)
 {
   if (block_positions.empty())
   {
     return;
   }
+
+  // Persist the sections containing edits. Neighbor faces and the light
+  // ring may require new meshes even when their terrain is not resident.
+  for (const glm::ivec3 block_pos : block_positions)
+    modified_chunks.insert(UChunkManager::WorldToChunk(block_pos));
+
+  for (const glm::ivec3 block_pos : block_positions)
+    NotifyFluidSurfaceDirtyAtBlock(block_world, registry, block_pos);
 
   EditMeshRemeshInput policy_in;
   policy_in.BlockPositions = block_positions;
@@ -1783,21 +1750,39 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
   const RenderSettings &render = Cache.GetRenderSettings();
   policy_in.AsyncMeshing = render.AsyncMeshing;
   policy_in.GreedyMeshing = render.GreedyMeshing;
-  const auto boundary_neighbors =
-      CollectEditBoundaryNeighborChunks(block_positions);
+  const bool physical_field =
+      Cache.GetCaptureStore().LightInputsPolicy() ==
+      MeshLightInputs::PhysicalField;
+  policy_in.GeometryBoundaryDepth2 = physical_field;
+
+  std::unordered_set<glm::ivec3, IVec3Hash> center_chunks;
+  for (const glm::ivec3 &block_pos : block_positions)
+  {
+    center_chunks.insert(detail::EditWorldToChunk(block_pos));
+  }
+  auto boundary_neighbors =
+      physical_field ? CollectEditGeometryBoundaryNeighborChunks(block_positions)
+                     : CollectEditBoundaryNeighborChunks(block_positions);
+  for (const glm::ivec3 &c : center_chunks)
+  {
+    boundary_neighbors.erase(c);
+  }
+  // Single-block edits and localized vegetation/snow cascades (block +
+  // unsupported grass/flowers above) must rebuild center chunks and their
+  // affected geometry-boundary neighbors atomically in the same frame. In
+  // PhysicalField mode, deferring a neighbor whose BoundaryContentRevisions
+  // changed blocks RefreshSurfaceLight and briefly exposes pitch-black faces.
+  const size_t total_atomic = center_chunks.size() + boundary_neighbors.size();
   const bool atomic_boundary_edit =
-      block_positions.size() == 1 && !boundary_neighbors.empty();
+      (!boundary_neighbors.empty() || center_chunks.size() == 2) &&
+      center_chunks.size() <= 2 && total_atomic <= 6;
   policy_in.ImmediateChunkCap =
-      atomic_boundary_edit ? 1 + static_cast<int>(boundary_neighbors.size()) : 2;
+      atomic_boundary_edit ? static_cast<int>(total_atomic) : 2;
   policy_in.PreferGpuStorePatch = PreferGpuStorePatch;
 
   const EditMeshRemeshDecision decision = EvaluateEditMeshRemesh(policy_in);
   LastEditImmediateN = decision.ImmediateChunks.size();
   LastEditDirtyN = decision.DirtyChunks.size();
-  modified_chunks.insert(decision.ImmediateChunks.begin(),
-                         decision.ImmediateChunks.end());
-  modified_chunks.insert(decision.DirtyChunks.begin(),
-                         decision.DirtyChunks.end());
   if (break_tele)
   {
     break_tele->EditImmediateN = LastEditImmediateN;
@@ -1829,16 +1814,6 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
     }
   };
 
-  // C1/P2: keep one Immediate for ordinary edits and bursts. A single block
-  // on a chunk boundary is the exception: removing the center before its real
-  // seam neighbors publishes exposes a one-frame hole (mesh_break_boundary_v16).
-  // The exception is bounded to center + 1..3 boundary neighbors; multi-block
-  // bursts retain the original cap and time budget.
-  std::unordered_set<glm::ivec3, IVec3Hash> center_chunks;
-  for (const glm::ivec3 &block_pos : block_positions)
-  {
-    center_chunks.insert(detail::EditWorldToChunk(block_pos));
-  }
   auto is_face_adj = [&](const glm::ivec3 &chunk_coord) -> bool
   {
     for (const glm::ivec3 &c : center_chunks)
@@ -1877,8 +1852,20 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
       }
       continue;
     }
+    const auto published = batch ? Cache.GetPublishCount(chunk_coord) : 0;
+    if (batch && batch->Matches(chunk_coord, Cache.GetChunkMeshRevision(chunk_coord), published) &&
+        Cache.IsPublishedMeshCurrentForInputs(chunk_coord, block_world))
+    {
+      // Consume the same budget slot. Each seam neighbor is checked separately.
+      ++batch->reused;
+      ++immediate_done;
+      continue;
+    }
     note_race_before_immediate(chunk_coord);
     RebuildChunkImmediate(block_world, *registry, chunk_coord);
+    if (batch && Cache.GetPublishCount(chunk_coord) != published)
+      batch->Record(chunk_coord, Cache.GetChunkMeshRevision(chunk_coord),
+                    Cache.GetPublishCount(chunk_coord));
     note_dark_after_immediate(chunk_coord);
     ++immediate_done;
   }
@@ -1903,19 +1890,29 @@ void UWorldMeshService::TickDigSeamDrain(UBlockWorld &block_world,
   {
     return;
   }
-  // Never stack a second Immediate on the dig/edit hot frame.
+  // Never stack a second Immediate on a frame that already ran edit rebuilds.
   if (GetLastMeshImmediateCount() > 0)
   {
     return;
   }
-  if (frame_tele &&
-      (frame_tele->BreakCompleteN > 0 || frame_tele->PlaceCompleteN > 0))
-  {
-    return;
-  }
+  (void)frame_tele;
 
-  while (!DigSeam.Empty())
+  const auto drain_t0 = std::chrono::steady_clock::now();
+  constexpr int kMaxDigSeamPerFrame = 2;
+  constexpr double kMaxDigSeamBudgetMs = 4.0;
+  while (!DigSeam.Empty() && LastDigSeamRemeshN < kMaxDigSeamPerFrame)
   {
+    if (LastDigSeamRemeshN > 0)
+    {
+      const double elapsed_ms =
+          std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - drain_t0)
+              .count();
+      if (elapsed_ms >= kMaxDigSeamBudgetMs)
+      {
+        break;
+      }
+    }
     glm::ivec3 coord;
     if (!DigSeam.TryPop(coord))
     {
@@ -1926,9 +1923,31 @@ void UWorldMeshService::TickDigSeamDrain(UBlockWorld &block_world,
     // Era23 I-P1: !drawable underfeet/near is a hole — remesh Immediate, do not
     // treat SoftDefer empty as "already ok".
     RebuildChunkImmediate(block_world, registry, coord);
-    LastDigSeamRemeshN = 1;
-    break;
+    ++LastDigSeamRemeshN;
   }
+}
+
+void UWorldMeshService::GetGpuAllocationCounters(size_t &freeSlots,
+                                                 size_t &boundSlots,
+                                                 size_t &maxSlots,
+                                                 uint64_t &stagingFailures)
+{
+  freeSlots = boundSlots = maxSlots = 0;
+  stagingFailures = 0;
+  if (auto *pipeline = Cache.GetGpuMeshPipeline())
+  {
+    const auto &allocator = pipeline->GetAllocator();
+    freeSlots = allocator.GetFreeSlotCount();
+    boundSlots = allocator.GetBoundSlotCount();
+    maxSlots = allocator.GetMaxSlots();
+    stagingFailures = allocator.GetStagingAllocationFailureCount();
+  }
+}
+
+MemberCallbackStorageSnapshot UWorldMeshService::InspectStoredDependencyCallback(bool known)const noexcept {
+  MemberCallbackStorageSnapshot out;auto &self=*const_cast<UWorldMeshService*>(this);
+  SetReferenceMemberCallback(out,MemberCallbackCell::MeshDependency,&Cache.OnMeshDependencyAppliedFn_,self.MakeStoredUWorldMeshService0(),1,reinterpret_cast<uintptr_t>(this),known);
+  return out;
 }
 
 } // namespace cutum

@@ -1,0 +1,30 @@
+{
+  "status": "PASS_ORIGINAL_B07_PREACCEPTANCE_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B07_FINAL14_CONTRACT_2026_12_11.json",
+    "sha256": "4743c9a2c6787a97b28823bcb7223254b6bb432f0bc82f595385e8a941f95184",
+    "bytes": 2233
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b07-final14-r1\\independent-verification.json",
+    "sha256": "dd0a8aca7a615e0f66965e641078ed7943087c14acbd7a3cf7a8d440abce6cd6",
+    "bytes": 292734
+  },
+  "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+  "Release_routes_passed": 14,
+  "current_native_cases": 2,
+  "reused_unchanged_logical_native_cases": 70,
+  "negative_reader_controls": [
+    "missing-route",
+    "route-status",
+    "timeout",
+    "wrong-route"
+  ],
+  "whole_smoke_status": "UNTESTED_OUTSIDE_SELECTED_COMPONENTS_RETAINED",
+  "B07_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b07-final14-r1\\committed-preacceptance-witness.json"
+}

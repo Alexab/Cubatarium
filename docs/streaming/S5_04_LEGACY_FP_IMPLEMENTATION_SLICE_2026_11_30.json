@@ -1,0 +1,72 @@
+{
+  "schema": "s5.04.legacy-fp-implementation-slice.v1",
+  "date": "2026-11-30",
+  "status": "PLANNED_UNTESTED",
+  "package_status": "OPEN",
+  "source_review_commit": "542d1152e0464262c44e85880831c2b70a0509f2",
+  "scope": "One held first-person glTF fallback branch on Windows Release. Close this row only after source, actual draw, uniform, independent framebuffer and isolation controls pass.",
+  "current_route": {
+    "producer": "src/App/Application.cpp: DrawPlayerFpViewmodel uses the controlled creature's active and offhand inventory entries. Carry suppresses both entries. Bow charge suppresses the offhand.",
+    "sample": "FpItemLight calls RequestSceneLightSample(WorldPosToBlock(actor.GetEyePosition()), FirstPersonItem). The cell uses floor(world eye + 0.5) componentwise. A ready packed sample supplies sky and block channels divided by 15. Existing ItemWorldLightIntensity combines those channels with day, moon, weather sky scale and minimum ambient.",
+    "renderer": "src/Items/FpViewmodelRenderer.cpp: DrawWorldOverlay assigns params.ItemLightIntensity to DrawingItemLight. DrawHeld accepts a present unbroken Item entry and calls TryDrawGltfHeld. The modern ItemSurface branch already consumes DrawingItemLight. Without ItemSurface, the CreatureGltfLoader mesh provides position/UV and indices to HeldScratch.Draw. The legacy draw currently binds fp_viewmodel and its texture/MVP but leaves the field intensity unused.",
+    "shared_consumers": "shaders/fshader.glsl is also used by existing FP arms, held block and procedural tool fallback, GeometryEngine default and legacy instanced/static passes, and gui_prefab_icon for object/content/item previews. ItemLabSceneRenderer additionally calls the same DrawWorldOverlay API for its first-person studio scene."
+  },
+  "bounded_implementation": [
+    "Add an explicit legacy-world lighting choice to FpViewmodelDrawParams, defaulting to the current studio/preview behavior. Set it in UApplication::DrawPlayerFpViewmodel alongside FpItemLight on the normal gameplay path. Thread it to the legacy held glTF branch for both hands. Leave inspection and studio callers on the default and preserve their current lighting parameters.",
+    "Use a separate program for the world-opted legacy item draw, with the existing shaders/vshader.glsl position/UV contract and a dedicated fragment shader. Update uLightIntensity from DrawingItemLight at the actual legacy draw. Keep the original MVP, texture binding/fallback, UV mapping, alpha, depth and blend behavior. The legacy item uses animation frame 0 and frame count 1.",
+    "Keep legacy texture storage and cache lookups unchanged. Its normal GL_RGBA texture supplies normalized encoded color. Reuse the item shader's piecewise sRGB conversion math: decode sampled RGB, multiply by the supplied linear intensity, encode to display RGB, and pass sampled alpha through. Intensity 1 preserves the prior display color. Use the supported existing shader loading path, with no edits to the shared fragment program, texture format or modern ItemSurface renderer.",
+    "The existing shader stays bound for arms, held block cubes, procedural tools, and studio legacy items. Preview and static programs retain their current binders. Add only a scoped witness of an actually issued legacy item primitive, sufficient to join hand, draw program, mesh, MVP and the sampled framebuffer."
+  ],
+  "asset_lineage": {
+    "item_definition": "content/items/raw_meat.json",
+    "normal_current_asset": "models/items/raw_meat/model.gltf",
+    "legacy_reference": "models/items/raw_meat/_itemgen_reference/model.gltf",
+    "selection_proof": "The current raw_meat asset has extras.design_version 3. REFERENCE.json identifies the tracked _itemgen_reference files as the previous published runtime asset. That model has no extras.design_version and provides three indexed POSITION/TEXCOORD_0 primitives, a 1656-byte model.bin and textures/diffuse.png. All three materials refer to image 0. Confirm fixture asset availability from its registered asset root and assert FindItemSurfaceAsset returns empty while CreatureGltfLoader yields all three legacy primitives.",
+    "isolation": "Use the genuine reference mesh in an isolated process/asset namespace with a fixture-local raw_meat definition mapped to the reference glTF. Loading even a local UItemDefinitionStorage changes process-wide ContentRevision, so keep this outside the live app whose caches are measured. The fixture can copy the reference glTF and model.bin into a fresh scratch asset root and substitute its own constant diffuse image there. Record both source and fixture hashes. Do not edit the tracked assets or production item definitions.",
+    "no_modern_override": "Exercise ordinary legacy fallback selection from the item definition. UItemInspectionScope requires a non-null ItemRenderAsset and would select the modern branch. Do not use it to stand in for the legacy asset or change its invariant.",
+    "sha256": {
+      "content/items/raw_meat.json": "348320322ef8068b53dc8e4003dbcb7e4cb60c8b4b110f4dbaec0d0b35c8719c",
+      "models/items/raw_meat/model.gltf": "0a881185ee4ddaf2122f9d4cabb7187e04c9befe91b6cfd44b0e559fd7a26039",
+      "models/items/raw_meat/_itemgen_reference/REFERENCE.json": "fdcdb8d332798932146e839c722fab6a0b8ff68fccf15caf8e387c55dbc5e1af",
+      "models/items/raw_meat/_itemgen_reference/model.gltf": "4d456562861c1c46162560374f16e804d09be88e4a7891ce4de431feb18b791c",
+      "models/items/raw_meat/_itemgen_reference/model.bin": "9720a6eb3d6345d148560a587b1d6a2a6783eef0e363dae8e4a5db1b66a1ef15",
+      "models/items/raw_meat/_itemgen_reference/textures/diffuse.png": "b7be1c60b4f58cfe296769c88b9f806af9756600d9d6b4a10721985b390b1ee6"
+    }
+  },
+  "release_gl_acceptance": {
+    "setup": "Reuse the existing normal RGBA8 and depth item framebuffer, fixed 1280x720 projection and compatibility palms. Freeze the legacy fit/pose and select multiple geometrically interior texel probes before reading pixels. Check that each selected projected probe belongs to the item, stays clear of arm occlusion and has a depth hit. Source GL names and read pixels cannot choose the expected crop or RGB. Require the normal legacy path and three issued indexed primitives for each hand under the selected gameplay inputs.",
+    "texture_and_color_oracle": "Author an opaque constant fixture atlas RGBA(192,128,64,255). Independently decode each normalized channel using the piecewise sRGB curve, multiply its linear value by the expected intensity, encode with the piecewise inverse, then round to RGBA8. Allow two RGB code values of readback tolerance and require alpha 255 and a valid item depth.",
+    "rows": [
+      {
+        "case": "certified_open_plane_world_baseline",
+        "inputs": "Existing authored Full open-plane scene in clear full daylight. Use the actual gameplay FP provider and record controlled actor eye, computed eye cell, packed sky 15/block 0, field incarnation/revision and resolved intensity.",
+        "expected_uniform": 1.0,
+        "expected_rgb": [192, 128, 64]
+      },
+      {
+        "case": "wrong_intensity",
+        "inputs": "With the same entry, field receipt, projection, shader and geometry, substitute intensity 0.25 at the renderer input. Require the actual uniform and RGB to fail the certified baseline matcher and match the independently calculated wrong-input endpoint.",
+        "expected_uniform": 0.25,
+        "expected_rgb": [102, 66, 30]
+      },
+      {
+        "case": "restored_world_field",
+        "inputs": "Rebind the actual provider value with geometry and authored inputs held fixed. The restored uniform, RGB, pose, primitive and depth witnesses agree with the original baseline.",
+        "expected_uniform": 1.0,
+        "expected_rgb": [192, 128, 64]
+      },
+      {
+        "case": "studio_and_icon_isolation",
+        "inputs": "Draw the same legacy item through the studio/default FP caller with intensity 0.25 supplied but world mode disabled. Exercise the real gui_prefab_icon legacy preview using the same opaque atlas after the lit draw. Both draw through their original unlit program and preserve the constant texture color.",
+        "expected_rgb": [192, 128, 64]
+      }
+    ],
+    "state": "Reuse the existing GL state/uniform restoration helpers. Verify the new program really drew the witnessed primitives, depth/alpha and GL_NO_ERROR. Confirm actor/scene inputs, inventory, appearance and the supplied field identity stay stable across control draws. If the isolated renderer calls DrawWorldOverlay directly, keep the production DrawPlayerFpViewmodel opt-in witness explicit rather than crediting the isolated draw as a native gameplay-entry proof."
+  },
+  "remaining_open": [
+    "A nontrivial certified FP sample from the actor's own eye cell on the authored native cave scene. The deliberate 0.25 uniform is a negative control for this implementation slice.",
+    "The historical pending loose-item case and the remaining loose-item field endpoints.",
+    "Legacy arms, procedural tool and held block fallbacks, legacy world equipment, and other remaining item and backend rows.",
+    "S5.04 package and the full consumer matrix."
+  ]
+}

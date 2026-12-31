@@ -1,0 +1,406 @@
+{
+  "schema": "s4.02.a05.n12-ii.k04.worker-output-source.v1",
+  "status": "PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "86cd09798a800fdeb16c2b664833f0d1d529718c",
+  "source_sha256": "0a3b168f4462f94fcd65549c92f7cf6e2d6808fe711454d2fb7dafecf542c37d",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K04_WORKER_OUTPUT_CONTRACT_2026_12_04.json",
+    "size_bytes": 7204,
+    "sha256": "8cb15bba092ca3c9a3ae923cf4198819c2feaa86b820373bc8c40f3f32ceb933"
+  },
+  "full_N12_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7334,
+    "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/checkpoint-r1/k04-acceptance.json",
+    "schema": "a05-n12-k04-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K04_WORKER_OUTPUT_SOURCE"
+  },
+  "acceptance_precondition": "K04 and4/8 N12 acceptance require committed witness linking all8 P1-P8,actual frozen source and Release controls/routes,receipt/plan/index/ledger. N12 remains OPEN;K05-K08 mandatory,A05 unchanged11/32.",
+  "accepted_increment": "Actual cooperative8 physical result families carry the same loan through captured request,real producer declaration,active/ready/returned result and moved/copied nonempty or empty buffer;no current external extent or posthoc census substitute. Bank admission defers ninth without consuming grid input;fixed revision rejects stale same-count views. Actual captured settings/content and wide192 to old/new169 source retained. All six writers and later empty-buffer writer invalidate family before further source use;invalidation sticky until last family owner. Ordinary-new refusal retries same captured request;submission failure releases credit and preserves grid cursor. Cancel retires queued credits while active/ready/escaped data remains owned. Pool joins before referenced objects retire. Actual preinstall source recorded before ApplyTo and retained after result cleanup. Active+empty passive queries allocate0 and preserve owner counts. New protocol12 and root/loan/current buffer shells measured by exact factory equations. Four current genuine controls,legacy cold isolation and34 fresh Release routes pass,including all26 affected original N10 consumers and independent cold9 with exact90 parity fields. No whole N12/global N/entry-handoff acceptance.",
+  "accepted_N12_case": "K04",
+  "K04_subchecks": [
+    {
+      "id": "P1",
+      "status": "PASS"
+    },
+    {
+      "id": "P2",
+      "status": "PASS"
+    },
+    {
+      "id": "P3",
+      "status": "PASS"
+    },
+    {
+      "id": "P4",
+      "status": "PASS"
+    },
+    {
+      "id": "P5",
+      "status": "PASS"
+    },
+    {
+      "id": "P6",
+      "status": "PASS"
+    },
+    {
+      "id": "P7",
+      "status": "PASS"
+    },
+    {
+      "id": "P8",
+      "status": "PASS"
+    }
+  ],
+  "historical_fail": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r1/control-k04-r1/run/outcome.json",
+    "size_bytes": 666207,
+    "sha256": "2c025277943e3c3fcf17604773e5fb2434ceeacbebb3b1f3f55f4834e4a64d70"
+  },
+  "historical_positive_fail": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r3/positive-k04-r1/outcome.json",
+    "size_bytes": 666187,
+    "sha256": "a126059e22d2af961b3e202b2941e068c86970ca62eb3515e80aeedca857f5a3"
+  },
+  "historical_r4_fail": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r4/positive-k04-r1/outcome.json",
+    "size_bytes": 666189,
+    "sha256": "5f8fe91c48a4dfeaee7c7dda77e7be123ce49fc4cd9d0a549a3a95becae1bfa5"
+  },
+  "historical_r5_fail": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r5/positive-k04-r1/outcome.json",
+    "size_bytes": 666213,
+    "sha256": "f224c81a4a8a50ebf7d4aab4f610e3542da0168f7ec024a0f8c20efe627255ad"
+  },
+  "scalar_addendum": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K04_CHECKPOINT_SCALAR_REPORT_ADDENDUM_2026_12_04.json",
+    "size_bytes": 2277,
+    "sha256": "522bb17aacf9012fb6dd63d5dd54e904ffdffa59f40abb2fb0a18433d14c5b47"
+  },
+  "active_diagnostic": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-active-source-diagnostic-r1/run/outcome.json",
+    "size_bytes": 1691,
+    "sha256": "41c65b5711d89ea77571ea096b250fc2133b8834fc6ead5dabe1ef8f616eeba8"
+  },
+  "partition_addendum": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K04_ACTIVE_READY_PARTITION_ADDENDUM_2026_12_04.json",
+    "size_bytes": 2732,
+    "sha256": "fcc1b4b98f3c5f4c6b9e06d3764af4a33628045c13dbc1707299d830d435080e"
+  },
+  "gate_input_addendum": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K04_FIXTURE_GATE_INPUT_ADDENDUM_2026_12_04.json",
+    "size_bytes": 4242,
+    "sha256": "ca9e0c1f964c5583bc842099f9895efc121fab51ea6c5c3cf2ed0fe745053c31"
+  },
+  "fixture_addendum": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K04_BOUNDARY_ORDER_ADDENDUM_2026_12_04.json",
+    "size_bytes": 1120,
+    "sha256": "65164ed04bf56799bb79ef94ca3d868351d166ddc7c79f1450aa03517576d7fb"
+  },
+  "empty_buffer_addendum": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K04_EMPTY_BUFFER_OWNERSHIP_ADDENDUM_2026_12_04.json",
+    "size_bytes": 1899,
+    "sha256": "e16f15118eb3d777253a59f267b4e77f7c743136d982ac67046b912d5c4c2cab"
+  },
+  "r2_controls_immutable": true,
+  "actual_results": {
+    "N12_complete": false,
+    "active_jobs": 4,
+    "active_known": 6,
+    "active_pending": 2,
+    "active_preparing": 2,
+    "active_ready": 2,
+    "active_source_query_count": 8,
+    "active_source_query_requests": 0,
+    "active_upper": 6,
+    "active_workers": 4,
+    "actual_retry_captured_seed": 41,
+    "all_six_copy_writers": true,
+    "allocator_protocol_kinds": 12,
+    "boundary_checks": [
+      true,
+      true,
+      true
+    ],
+    "boundary_data_preserved": true,
+    "buffer_inline_bytes": 32,
+    "cases": {
+      "P1": true,
+      "P2": true,
+      "P3": true,
+      "P4": true,
+      "P5": true,
+      "P6": true,
+      "P7": true,
+      "P8_original_consumers_pending": true
+    },
+    "empty_buffer_move_copy_late_write_last_owner": true,
+    "entry_handoff_source_qualified": false,
+    "factory_bytes": 480,
+    "factory_model": 480,
+    "flat_ready_columns": 8,
+    "new_per_column_fields": 0,
+    "old_new_sum": 169,
+    "old_wide_sum": 192,
+    "physical_limit": 8,
+    "result_inline_bytes": 96,
+    "schema": "cooperative-terrain-worker-k04.v1",
+    "source_query_count": 8,
+    "source_query_requests": 0,
+    "status": "PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE",
+    "whole_N_qualified": false
+  },
+  "prior_K03_receipt": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_SOURCE_2026_12_04.json",
+    "size_bytes": 11790,
+    "sha256": "4c128ef53df5c34cf9b78ec53a7696d3fb66d29507a6e0b8c649687054cd48a5"
+  },
+  "prior_K03_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/checkpoint-r1/k03-acceptance.json",
+    "schema": "a05-n12-k03-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K03_DIRECT_WRITE_SOURCE"
+  },
+  "prior_full_N11_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+    "size_bytes": 25565,
+    "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
+  },
+  "prior_full_N11_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+    "schema": "a05-n11-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+  },
+  "source_omission": "PASS_EXPECTED_FAIL_ACTUAL_OUTPUT_ROW_DATA_PRESERVED",
+  "exact_restore": true,
+  "affected_original_consumers": {
+    "k04": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/positive-k04-r1/outcome.json",
+      "size_bytes": 666162,
+      "sha256": "ce9b1bfe2a5e7dcd17aac8e3bb3db866e6022557918b3df8b3c67e1799113f5b"
+    },
+    "k01": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/positive-k01-r1/outcome.json",
+      "size_bytes": 666160,
+      "sha256": "ae7278b479a904f0103e09fcb37073e2034c37ecbf477f44d9be942ab6cbc1f3"
+    },
+    "k02": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/positive-k02-r1/outcome.json",
+      "size_bytes": 666158,
+      "sha256": "33202a158a0e3b573ba268c1e3e54f9ff05385ae6c574a46a3917bcb62ca9d50"
+    },
+    "k03": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/positive-k03-r1/outcome.json",
+      "size_bytes": 666163,
+      "sha256": "216735fe422f56adc96e9584ac075cec5af05120604ffc2e0f0315f0efab8e59"
+    },
+    "world": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/positive-world-r1/outcome.json",
+      "size_bytes": 666131,
+      "sha256": "76059c7908b9ed313c2c77b0d2538b270bc973e04b32c051f5dc9f03c7b919b7"
+    },
+    "root": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/positive-root-r1/outcome.json",
+      "size_bytes": 666125,
+      "sha256": "4a745890fdc0a24ef6c55bf682acbc6be00df094aea5a2336f604440918eb358"
+    },
+    "required": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/positive-required-r1/outcome.json",
+      "size_bytes": 665740,
+      "sha256": "084eb217bea006cac99be37c08688bfe66f14ef4650aebfd1a1610a2592f63d3"
+    },
+    "T01": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T01-r1/outcome.json",
+      "size_bytes": 666469,
+      "sha256": "01e79ba6f6ef63563a1375b58385c18bc2ed5a465917e2c3210b393f68e39b42"
+    },
+    "T02": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T02-r1/outcome.json",
+      "size_bytes": 666547,
+      "sha256": "0616d304ba3a0967a750b055fe9e0c90810a157705939ba485e4de3dbbc74d75"
+    },
+    "T03": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T03-r1/outcome.json",
+      "size_bytes": 666510,
+      "sha256": "b8ff4fe4d25009bf9a3b192e2dae6cad4a3d7120010a16b5c177bb9b6a16b88b"
+    },
+    "T04": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T04-r1/outcome.json",
+      "size_bytes": 666475,
+      "sha256": "4ada903f7a543e0f42a9ecaa1a014137598c0324b09651c3b2239435e0608e3c"
+    },
+    "T05": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T05-r1/outcome.json",
+      "size_bytes": 666480,
+      "sha256": "b4b098ba9556243fa93f5f8b7029925e40bda64b75e61300c019d83a392ea463"
+    },
+    "T06": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T06-r1/outcome.json",
+      "size_bytes": 666476,
+      "sha256": "815bde5be04a793341953346afaa70f5621135594de7b4566e99818aa92f3e66"
+    },
+    "T07": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T07-r1/outcome.json",
+      "size_bytes": 666483,
+      "sha256": "b9d403c9d58fdc4a70641d201af05fb189ecdfabc83aa995c305ebec25326af5"
+    },
+    "T08": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T08-r1/outcome.json",
+      "size_bytes": 666474,
+      "sha256": "635acabcac4d06d4df1955cb2ec72a6ee04e69aca280d6efe9f1f60dffee8723"
+    },
+    "T09": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T09-r1/outcome.json",
+      "size_bytes": 666499,
+      "sha256": "a6db90195483a8beb6ec77f0bcdfb7a4f3affa816808534f02722a345814b5da"
+    },
+    "T10": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T10-r1/outcome.json",
+      "size_bytes": 666498,
+      "sha256": "46964a449a6c9b07f66af050f6b2f79e37718310a1e22fb6a4297e30b1d6e3b0"
+    },
+    "T11": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T11-r1/outcome.json",
+      "size_bytes": 666480,
+      "sha256": "9fca88991987036456c91710e0d3e980031f2cd8c3f8738ff2d193752a24360d"
+    },
+    "T12": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T12-r1/outcome.json",
+      "size_bytes": 666472,
+      "sha256": "7ef82ace2b1f7683849076ef27b5ad712d9a90bb438644c7b62e51c95fbda063"
+    },
+    "T13": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T13-r1/outcome.json",
+      "size_bytes": 666408,
+      "sha256": "781485171b12eea00470786e4fd42be1e09352ee9b33d006fe4826f23ff83abe"
+    },
+    "T14": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T14-r1/outcome.json",
+      "size_bytes": 666443,
+      "sha256": "d1fd79c232953540ee2380ec08039002cb011429c4ec84a0e38b879dd21e1e89"
+    },
+    "T15": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T15-r1/outcome.json",
+      "size_bytes": 666405,
+      "sha256": "19170dd26aced73c777e4a9a1e0a3481e6dca851291861adf8497521a4f1cd87"
+    },
+    "T16": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T16-r1/outcome.json",
+      "size_bytes": 666024,
+      "sha256": "e889ad167cf28798bca762647f9ffeac19d8c13a7c20f485d8956952f1977508"
+    },
+    "T17": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T17-r1/outcome.json",
+      "size_bytes": 666187,
+      "sha256": "c2b9bb3c41aee9fef92031bb5634cafce2096cd0bd9ebe41b5ca3838a73f31ad"
+    },
+    "T18": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T18-r1/outcome.json",
+      "size_bytes": 666721,
+      "sha256": "423272a9a1ebffe41abafd860c963d0bd25600df5ebb5159680a8b5f50c6863f"
+    },
+    "T19": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T19-r1/outcome.json",
+      "size_bytes": 666029,
+      "sha256": "57a9958ec0d62a3ddb94a176efe6d5849162a8bdfe0336a03412c6abc0a1a461"
+    },
+    "T20": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T20-r1/outcome.json",
+      "size_bytes": 666041,
+      "sha256": "98db2ddf6895eeb2a186e3ca13e974ee126471d65d41443bb1fe192c30cb1947"
+    },
+    "T21": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T21-r1/outcome.json",
+      "size_bytes": 665995,
+      "sha256": "83ca657c35de718ad39a8ad50ad2f636ecc6fc529cc2248a71c4d357ee42037c"
+    },
+    "T22": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T22-r1/outcome.json",
+      "size_bytes": 666028,
+      "sha256": "d2ac8d7b8654e60cf2637f9fa3f491d95581990e1e553b66258039ff6a7435f3"
+    },
+    "T23": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T23-r1/outcome.json",
+      "size_bytes": 666080,
+      "sha256": "253f0b3e6e62a64a2a9696a7dc17d400b6a07b1ad0017f7a7d289966b759e12f"
+    },
+    "T24": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T24-r1/outcome.json",
+      "size_bytes": 666021,
+      "sha256": "6f2cf08c2211f84400bdd1ec72985e364909b298e8638d559c0dbec9a1c1a436"
+    },
+    "T25": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T25-r1/outcome.json",
+      "size_bytes": 666001,
+      "sha256": "f28aeeefbdbf277a820f7d3a792d9e526577bc0d25063a14e356094703870e2c"
+    },
+    "T26": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T26-r1/outcome.json",
+      "size_bytes": 666461,
+      "sha256": "6ae42a525f1e3914b0cb7588a54728b91b109431007e7a408fb76edbf6acef4e"
+    },
+    "T27": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/route-T27-r1/outcome.json",
+      "size_bytes": 666652,
+      "sha256": "48f91c84cac478cdd0bea9e9eaf0368277f40a28a70d95265bf847c31c7d2de1"
+    }
+  },
+  "representation_dependency_requalification": {
+    "status": "PASS_CURRENT_SOURCE_NEW_LOAN_PROTOCOL_AND_BUFFER_REPRESENTATION",
+    "fresh_routes": 34,
+    "N10_original_consumers": 26,
+    "independent_cold9": true,
+    "all_four_source_controls": true,
+    "exact90_parity": true,
+    "new_protocol_kinds": 12,
+    "old_kind_indices_0_to_10_preserved": true,
+    "historical_receipts_and_oracles_immutable": true
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/independent-verification.json",
+    "size_bytes": 127620,
+    "sha256": "e2991ae77774edde3aecb51c4ef173e819b962e7e46965f50465c68a7bae29c1"
+  },
+  "protected_refs_count": 443,
+  "metrics": {
+    "scope": "Measured K04 only;representation dependency requalification,not full audit;no forecast",
+    "K04_subchecks_expected": 8,
+    "K04_subchecks_pass": 8,
+    "K04_subchecks_untested": 0,
+    "genuine_expected_fail_controls": 4,
+    "legacy_cold_isolation_pass": 1,
+    "historical_failed_attempts": 4,
+    "focused_diagnostic_before_correction": true,
+    "historical_failure_closed": "Inactive query moved after actual boundary;missing fixture biome input corrected and parser adoption checked before real gate admission. Actual active/ready/pending partition corrected from recorded subsecond diagnostic;checked checkpoint scalar captured before later source retirement;production unchanged by all fixture corrections",
+    "positive_routes": 34,
+    "original_N10_consumers": 26,
+    "independent_cold9": true,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N12_cases": "4/8",
+  "N12_phases": "1/3",
+  "N12_I_cases": "2/2",
+  "N12_II_cases": "2/4",
+  "N12_complete": false,
+  "A05_cases": "11/32_UNCHANGED",
+  "A05_P2_cases": "3/8_UNCHANGED",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "entry_handoff_source_qualified": false,
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "K01/K02 input facts,K03 past direct declarations,K04 admitted cooperative result families and preinstall declarations only. K05 complete startup/entry/streamer handoff and retarget,K06 operation/world/frame/quiesce/replacement lifecycle,K07/K08 full N12 acceptance remain. Full N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits mandatory. All accepted N10/N11/K01-K03 retained with fresh affected representation requalification. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "35/42 packages;23 cards;A05 remains11/32,P2 3/8. K04 actual cooperative physical8 output families,last moved/copied buffer ownership,sticky invalidation,captured inputs,retry/cancel/preinstall source and exact protocol12 accounting accepted only with committed witness. N12 OPEN4/8,phaseI2/2,phaseII2/4. NEXT K05 actual startup/predecessor/entry/streamer handoff and retarget leases;then K06 operation/world/frame/quiesce/replacement lifecycle,K07/K08 full N12 acceptance. All accepted K01-K03/N10/N11/P1/N09/A01/A02 retained. No global N/default18/C05/C06/E12/LIMIT or whole N12 from scoped K04. Full N13-N16/P3/P4/A03/A04/A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,root sequential,no agents;canonical before later native/final acceptance.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

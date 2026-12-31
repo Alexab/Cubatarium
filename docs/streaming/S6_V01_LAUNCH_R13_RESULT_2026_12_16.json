@@ -1,0 +1,90 @@
+{
+  "status": "PASS_CAVE_INPUT_AND_DESKTOP_LAUNCH_BOUNDARY_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R13_2026_12_16.json",
+    "sha256": "5a7881e9be28de410cc77fa3db43da02dce38c9620c31f560a88d5da8e253302",
+    "bytes": 1472
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_cave.py",
+      "sha256": "914c65bd198388113f9c3eb37b22f2812bc2a4e10ec5fa87e8978c3a2b67e13b",
+      "bytes": 3439
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_chain.py",
+      "sha256": "ad160b693629487ce1d0e16735e3b9dfd954f5d173d52eed56a5b71eb76dcb57",
+      "bytes": 7402
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\test_engine_source_chain.py",
+      "sha256": "a28dba13b2157dc2c057f0a0b20785eacd75d4de873b5883c2a987e9e552a15e",
+      "bytes": 4304
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r13\\test0.log",
+      "sha256": "d120b5f049341da3c1a674e952fdeded378d60af17404bd78969bf95e1c94de9",
+      "bytes": 432
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r13\\test1.log",
+      "sha256": "16e56d723a2e98a2dbb76b2aa485dabce2f2ab5ed1aba0d419ac6cbe9d10b720",
+      "bytes": 1025
+    }
+  ],
+  "initial_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r13\\initial-failure.log",
+    "sha256": "fa9e50e2d821e4de604b541d8f320d98462c195916a5345d3f502e71c6f56b75",
+    "bytes": 1318
+  },
+  "resolution": "Stale tool snapshot. Rebuilt Release and reran.",
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r13\\build.log",
+    "sha256": "f00962784ed21ca3558ba6f53b241e674418926cc39d12d088b545e83eee3a2b",
+    "bytes": 16062
+  },
+  "exe": "90c9e6d3985aa048825f90ab2a01c59e56a0ee770aaf57bc0a584bc3e3646d11",
+  "result": {
+    "source": "EngineSmoke_653fd326296d470292b820582e3b44f9",
+    "fingerprint": "beb8e9d6d3fc086fe64f74b474d17c63cf39da3af2afee5488c37d5d302650af",
+    "catalog": "12397766720785503051",
+    "pack": "EngineSmoke_rgb_653fd326296d470292b820582e3b44f9",
+    "pack_hash": "eb41690eb30c8849dcb2cbc00c93badcb780797a08463e47ac219a3a7cb3480f",
+    "cell": [
+      22,
+      -49,
+      51
+    ],
+    "disk": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_653fd326296d470292b820582e3b44f9\\chunks\\1_-4_3.cchunk",
+      "sha256": "7f59ed1c4bc361796291d7e681f06c8df743dc8e898b40adf3d00462a517513d",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 560
+    },
+    "pose": {
+      "position": [
+        22.0,
+        -46.88,
+        51.0
+      ],
+      "yaw": 180.0,
+      "pitch": 0.0
+    },
+    "route": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r13\\5b41875064cb4ab89332ebd78871aea8\\edit\\route.json",
+    "route_hash": "6ad8a2ade4dfeda5be6f38d1a2246c3c3047f601465a2f35a1aa21ffae683786",
+    "bot_hash": "fda4e95bd0f7047de0a7c7814d69f03069f69a89d33e3920f9e7cc483826f9c2",
+    "fixture": "EngineSmoke_ee23c394a3a14fdab7e294e566b3bde5"
+  },
+  "scope": "First desktop GPU edit input only. Local RGB overlay fingerprint pinned now, not a historical overlay certificate. Child intercepted before launch. No native edit, lighting, backend, or package acceptance."
+}

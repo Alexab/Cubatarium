@@ -1,0 +1,368 @@
+{
+  "head": "a2d97c1410dad7c6418eddc4d51896e3e4506a8c",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-rebuild-r2\\postcommit-witness.json",
+    "sha256": "27f799e28097bbd7833866164d209c960bfd74f813b100fdcb8f4a8357ff5d57",
+    "bytes": 654
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r2",
+  "scope": "J25.IIb streaming missing-section traversal and admission. Direct service, signed sparse, absent and replacement. Aggregate streaming still open.",
+  "cases": [
+    "Exact non-air membership instead of stride-4 occupancy in streaming, service, world and cache. Exhaust every local coordinate in negative section through missing and nearest queries, removal and refresh, AIR versus absent.",
+    "Clip signed vertical focus, preserve ring order and tie breaks with bounded resident fallback for large radius. Exercise INT limits, small and large, same-key replacement. Bound priority admissions by vertical interval intersected with resident count. Check all 12 Dirty cells, dig seam, existing revision retry.",
+    "Repeat 18 Release routes with loaded rebuild and GL profiles."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1,
+    "recgpu": 0,
+    "reccpu": 1,
+    "repairs": 1,
+    "buildgpu": 0,
+    "buildcpu": 1,
+    "traversal": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu",
+    "deferred",
+    "recgpu",
+    "reccpu",
+    "repairs",
+    "buildgpu",
+    "buildcpu",
+    "traversal"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-deferred <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-repairs <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-traversal <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_traversal.py",
+  "failure": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_TRAVERSAL_2026_12_12.json",
+      "sha256": "2ab4385a8a9f7f3c9e4c9466c2f93c0086b632d720a1f7cd9880da3db0b1aa25",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\build.log",
+      "sha256": "165411d79b741a1aa63d0715c19802bf0cec5c4ec98f5bc2d5d1225c71813749",
+      "bytes": 20826
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\build.outcome.json",
+      "sha256": "1ec2c304de6783c2ffc63e53369cae9db5b1fd479c189c23588db94a4147ea76",
+      "bytes": 400
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\buildcpu.json",
+      "sha256": "2d0b09e84c45330cbaea1e5ae24173c1649927e21777b22da30080a831cfea88",
+      "bytes": 5274
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\buildcpu.log",
+      "sha256": "fa50e4939fa92c6b37366311d160d65822367b4cc890d782c7ae148bf63e04a1",
+      "bytes": 758
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\buildcpu.outcome.json",
+      "sha256": "d530c7f84c11b56509a8f7d94834dce18344b551543ffd80206d0b0ec4ef1c95",
+      "bytes": 360
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\buildgpu.json",
+      "sha256": "8f9c4c61b63b81ad22f14a9ea7d7dfdc5f6d1d6fee2fa611cf043379f21dfe0e",
+      "bytes": 5279
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\buildgpu.log",
+      "sha256": "488acccd00da177e80c87f112d415801e03592ca010f9ce643a70051faeb2390",
+      "bytes": 762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\buildgpu.outcome.json",
+      "sha256": "bd6a63f7d6023179e8d735f9ad54e2ebc656f9f811a61e4fb7bd70522a16e7ff",
+      "bytes": 361
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\cpu.json",
+      "sha256": "27180c9bc5322e7d7e038715becd9ff69499f5ce0e0a56669217245e5424f852",
+      "bytes": 6089
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\cpu.log",
+      "sha256": "3dd3a50f6a6b4ebd001459a2211d7cbc7aec86ea2b57165255458a7344c13f38",
+      "bytes": 758
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\cpu.outcome.json",
+      "sha256": "9107939d6c4d5fae81baaf5c3d5c22162311eb9ae107f6c14cc7552998687f14",
+      "bytes": 374
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\cpu0.json",
+      "sha256": "7bc81dc525f340ded89b4097319033cf587e1db54d78204d4c65c7c07150e6ab",
+      "bytes": 9324
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\cpu0.log",
+      "sha256": "aa6352b848a43600ce0180ab44c8f872f4906bc6bcb7a143ad43a5bbf222feec",
+      "bytes": 758
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\cpu0.outcome.json",
+      "sha256": "2c51c4c45c6e82671b8ed46a2489809e761222579efcc910b9afb18f15321f6b",
+      "bytes": 374
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\deferred.json",
+      "sha256": "72eea8debb9fa746652ba1cb41b357c0c94c3508b3357ccdba15b6c7b43e0cbc",
+      "bytes": 2287
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\deferred.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\deferred.outcome.json",
+      "sha256": "8f425080363d3aad1b1e35e00d35b9beabe5e70ed7b92b8e7ec5dfa050c12842",
+      "bytes": 354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\edit.json",
+      "sha256": "4e0f3e961291148a973766a1d6a53f3bbe8bd7f5cd819cc08e932cdb8beb63ce",
+      "bytes": 6368
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\edit.log",
+      "sha256": "c4e0c43d6f5146759786405282a28bcc51224c230565cad526818a4edfe17c89",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\edit.outcome.json",
+      "sha256": "4f383e86590610f88e056e744992e5aa1e010c931752835cfa0ea47daa2a7010",
+      "bytes": 350
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\gpu.json",
+      "sha256": "d51686acfb40b99f8bd4fa3990030441ff8a1a91fe01ade65f177066f776afa7",
+      "bytes": 7238
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\gpu.log",
+      "sha256": "5955d63920f369e01f6048695cdf5d9fcfec776245f23fd20c0199c5b6fa2263",
+      "bytes": 762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\gpu.outcome.json",
+      "sha256": "a1270567106dda3b53caf9339399e5126d80982efe563ee182e0552795ca29db",
+      "bytes": 374
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\gpu7.json",
+      "sha256": "b578904c819ff1671cba076d1ed420c84d8d669e4ba74644356bb58476589cf4",
+      "bytes": 9416
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\gpu7.log",
+      "sha256": "15b37a38843d89dc713b5dcbad16e16fc52dc61e7d990ec8243e9778c1bd62fb",
+      "bytes": 762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\gpu7.outcome.json",
+      "sha256": "2f38595ce3c9d2df933cbc103bc974607a673ae819d4dd4493d2c1c7f460cc5d",
+      "bytes": 375
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\movecpu.json",
+      "sha256": "462acfa4a9b61ce03c8e1874aa5a19a08664a0d4fdbebe69c5e4d76016ffc837",
+      "bytes": 1817
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\movecpu.log",
+      "sha256": "670206b973ea3e4c6ccbf4acbd73605b0f7a3644774b4d671da52e4ce66630ef",
+      "bytes": 758
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\movecpu.outcome.json",
+      "sha256": "c49906971408ae1f4195b937313002089d5bc3cb2f4def36e5619f2614a2a3cc",
+      "bytes": 359
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\movegpu.json",
+      "sha256": "0abb9b84042ca473b8bc7b1c313ae16e6e77495bfb5daa743df2e60f08674770",
+      "bytes": 1822
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\movegpu.log",
+      "sha256": "f792029088a845c3098275520d266909753d6ef6ce3a7dfaf6299ee2074bf3d4",
+      "bytes": 762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\movegpu.outcome.json",
+      "sha256": "920c9b642bf0e8fe80a433b4bea6ebaffb1db46c0950f7c7fe4f07f553143d93",
+      "bytes": 358
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\owner.json",
+      "sha256": "93a6362dd1407b3baf00201933012aace5f5d3d9d77679ead671dc647dcaf9bb",
+      "bytes": 3055
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\owner.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\owner.outcome.json",
+      "sha256": "66ff70c1f26c22773c059d9a01e6aa7f7f9d2621184d3ce08a5fc75b42bc6a82",
+      "bytes": 356
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\policy.log",
+      "sha256": "710bad154aaca0b7203d5016f6023a7e2a065057592908bc0caa6968f825e476",
+      "bytes": 34
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\policy.outcome.json",
+      "sha256": "041da2719ee14c7920985682ec7d31f378ac3763d85c8981b9c30dc2a24e6bfc",
+      "bytes": 224
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\reccpu.json",
+      "sha256": "b77ae6a00a4c9feeb33f9fa0760046dc5aad0ca63f45670c4d964fdbbc5f6434",
+      "bytes": 10965
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\reccpu.log",
+      "sha256": "7a0839443ac4ea1f72ec42b9674a2d33e8a8e4fa33766a40f948d18049539439",
+      "bytes": 758
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\reccpu.outcome.json",
+      "sha256": "bfba9c015591a5aba2b7cbdb3fa746789f480eb599603d7d6ce5f87724066dc1",
+      "bytes": 361
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\recgpu.json",
+      "sha256": "25d6d97fb8681316c68a456ab85bec58e19b4dbae249e4849a65a6d2133d7d99",
+      "bytes": 10970
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\recgpu.log",
+      "sha256": "87b6438a46028644bc41e764e03e5e9f7c25779039798e8131d7b4ced140b482",
+      "bytes": 762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\recgpu.outcome.json",
+      "sha256": "6e08c52023e242e8270adc90fcd975594359c3ca16ac93fa07fa246f67162b53",
+      "bytes": 360
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\registration.json",
+      "sha256": "1a436bb07bbf4c0b1dbc1987d54e5c3b13fb02b94acd866642bf8fe8ffc1c93e",
+      "bytes": 355899
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\repairs.json",
+      "sha256": "d91cbaef1683c133f127c4135e8feca04823c695e52b03aaa1684f3fc63f9702",
+      "bytes": 6094
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\repairs.log",
+      "sha256": "156b2f4bf680ec04cfc979e082ce73fbefaec8ce4ea3fddbef6759f055cb7cc3",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\repairs.outcome.json",
+      "sha256": "684c5c2057f63fa240e2d6c96414588f6fd92f4b97f11808a359bcb28f618d43",
+      "bytes": 348
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\seam.log",
+      "sha256": "8f72d8cadb454d8a7efbeb6d9cf2e76a2a2f17e852f829737b5c11bbd2a4f6c2",
+      "bytes": 21
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\seam.outcome.json",
+      "sha256": "10a22db4f6d5fb50e4c5f699fb74c8b5b38ba03b5ab14a12142dc64a6a6a9c2f",
+      "bytes": 216
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\storage.json",
+      "sha256": "11263b20e8d2a1a82e9ef0afb75c145b98ba8aa7ce5199140444022038403975",
+      "bytes": 84814
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\storage.log",
+      "sha256": "cc4e9b95ab866274b49efa57797bfd8f178d8eb84539d875d2bd7f3ae14acfe5",
+      "bytes": 51
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\storage.outcome.json",
+      "sha256": "837abadb2516904b5c1f8faec5315df7b49645076ea9ad966d96a62b6be09923",
+      "bytes": 335
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\traversal.log",
+      "sha256": "11c92423c147478333f93da707817b0a65d38863e15cbb54e2bf1604f24ecd50",
+      "bytes": 287
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\traversal.outcome.json",
+      "sha256": "4b9a220b356045f19ddad21e6a864c3745fc42ccf16c5ba8b2c92a2dd1463fe5",
+      "bytes": 353
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\world.log",
+      "sha256": "e22b49f0be08d5c959d9c03f758b5fe4eaf49958dcc9be0392d55fd713effa24",
+      "bytes": 29
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r1\\world.outcome.json",
+      "sha256": "304e7b95f51e412194412f4dd8cf10e96f1ba1ed22d1cadd0b021ec66ed63644",
+      "bytes": 220
+    }
+  ],
+  "correction": "Negative radius is rejected before memo access. Require no hit on both rejected calls, a hit on all repeated valid queries. No production change."
+}

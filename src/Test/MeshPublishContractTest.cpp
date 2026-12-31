@@ -1,13 +1,15 @@
-#include "Render/Mesh/MeshPublishContract.h"
-#include "Render/Mesh/SeamCoverageManifest.h"
-#include "Render/Mesh/FluidColumnSummary.h"
+#include "World/Mesh/Contracts/MeshPublishContract.h"
 #include "Core/FrameDeadline.h"
+#include "World/Fluids/FluidColumnSummary.h"
 #include "World/Lighting/LightReferenceCompare.h"
+#include "World/Mesh/Contracts/SeamCoverageManifest.h"
 #include "World/Streaming/ColumnVisualState.h"
 #include "World/Streaming/MeshLitGate.h"
 #include "World/Streaming/MeshWorkAdmission.h"
 
+#include <chrono>
 #include <cstdio>
+#include <thread>
 
 namespace
 {
@@ -27,6 +29,10 @@ void Expect(bool cond, const char *msg)
 
 int main()
 {
+  using cutum::ColumnVisualAllowsPreferKick;
+  using cutum::ColumnVisualForbidsTicketWithoutFifo;
+  using cutum::ColumnVisualState;
+  using cutum::ColumnVisualStateForFullyDarkDrawable;
   using cutum::DecideMeshPublishAction;
   using cutum::MeshPublishAction;
   using cutum::MeshPublishLiveFreeDisjoint;
@@ -36,10 +42,6 @@ int main()
   using cutum::ShouldPublishedEmptyAfterPriorLitExpire;
   using cutum::ShouldRejectDarkMeshCommit;
   using cutum::ShouldRetainPriorLitOverUnlitCandidate;
-  using cutum::ColumnVisualAllowsPreferKick;
-  using cutum::ColumnVisualState;
-  using cutum::ColumnVisualStateForFullyDarkDrawable;
-  using cutum::ColumnVisualForbidsTicketWithoutFifo;
 
   MeshPublishRevs a{1, 2, 3};
   MeshPublishRevs b{1, 2, 3};
@@ -48,12 +50,14 @@ int main()
   Expect(!ShouldAcceptMeshPublish(a, c, true), "reject light_rev mismatch");
   Expect(!ShouldAcceptMeshPublish(a, b, false), "reject when GPU not ready");
 
-  Expect(DecideMeshPublishAction(true, true, true) == MeshPublishAction::Replace,
+  Expect(DecideMeshPublishAction(true, true, true) ==
+             MeshPublishAction::Replace,
          "Replace on accept+drawable");
   Expect(DecideMeshPublishAction(true, false, true) ==
              MeshPublishAction::PublishedEmpty,
          "PublishedEmpty on accept+empty+prior");
-  Expect(DecideMeshPublishAction(false, true, true) == MeshPublishAction::Retain,
+  Expect(DecideMeshPublishAction(false, true, true) ==
+             MeshPublishAction::Retain,
          "Retain on reject");
   Expect(MeshPublishLiveFreeDisjoint(true, true) == false, "Live∩Free=0");
   Expect(MeshPublishLiveFreeDisjoint(false, true), "free non-live ok");
@@ -70,14 +74,21 @@ int main()
          "ticket without fifo forbidden");
 
   Expect(!ShouldExpirePriorLitHold(10), "hold young");
-  Expect(ShouldExpirePriorLitHold(90), "hold expires at deadline");
+  constexpr int deadline = cutum::kPriorLitConvergeDeadlineMs;
+  Expect(!ShouldExpirePriorLitHold(deadline - 1) && ShouldExpirePriorLitHold(deadline),
+         "hold expires exactly at the millisecond deadline");
+  Expect(ShouldExpirePriorLitHold(deadline + 1) && !ShouldExpirePriorLitHold(90),
+         "90 milliseconds alone cannot expire the hold");
+  Expect(cutum::ShouldAvoidEmptyPublishOverPriorLit(true, true, true, deadline - 1) &&
+             !cutum::ShouldAvoidEmptyPublishOverPriorLit(true, true, true, deadline),
+         "empty publication follows the same clock");
   Expect(ShouldRetainPriorLitOverUnlitCandidate(true, false, true, 0),
          "retain young prior-lit");
-  Expect(!ShouldRetainPriorLitOverUnlitCandidate(true, false, true, 90),
+  Expect(!ShouldRetainPriorLitOverUnlitCandidate(true, false, true, deadline),
          "expire prior-lit hold latch");
-  Expect(ShouldRejectDarkMeshCommit(true, false, true, false, 90),
+  Expect(ShouldRejectDarkMeshCommit(true, false, true, false, deadline),
          "expire still rejects dark Replace over prior");
-  Expect(ShouldPublishedEmptyAfterPriorLitExpire(true, false, true, 90),
+  Expect(ShouldPublishedEmptyAfterPriorLitExpire(true, false, true, deadline),
          "expire → PublishedEmpty path");
   Expect(!ShouldPublishedEmptyAfterPriorLitExpire(true, false, true, 10),
          "young hold → not PublishedEmpty yet");
@@ -190,8 +201,10 @@ int main()
   using cutum::ShouldRejectStaleHaloLight;
   const uint8_t light_a[4] = {1, 2, 3, 4};
   const uint8_t light_b[4] = {1, 2, 3, 9};
-  Expect(CountLightFieldMismatches(light_a, light_a, 4) == 0, "light ref match");
-  Expect(CountLightFieldMismatches(light_a, light_b, 4) == 1, "light ref one miss");
+  Expect(CountLightFieldMismatches(light_a, light_a, 4) == 0,
+         "light ref match");
+  Expect(CountLightFieldMismatches(light_a, light_b, 4) == 1,
+         "light ref one miss");
   Expect(ShouldRejectStaleHaloLight(5, 5, 1, 2), "stale halo reject");
   Expect(!ShouldRejectStaleHaloLight(5, 5, 2, 2), "fresh halo ok");
 
@@ -322,25 +335,66 @@ int main()
     FluidColumnSummaryRequest req{};
     req.y_min = 3;
     req.height = 16;
-    // A39 P4: empty-flags enqueue is RejectedRetryable (never silent ready=false).
+    // A39 P4: empty-flags enqueue is RejectedRetryable (never silent
+    // ready=false).
     Expect(!TryEnqueueFluidSummaryWorker(job, req, true),
            "empty-flags rejected");
     Expect(!job.enqueued, "empty job not flagged");
-    // A29 U3: drain with flags fills ready summary.
+    // DrainOne also has an inline fallback. Wait for the worker itself to
+    // finish before consuming, including after a complete shutdown/restart.
+    for (unsigned cycle = 1; cycle <= 2; ++cycle)
     {
       std::vector<uint8_t> flags(static_cast<size_t>(16 * 16 * 16), 0);
-      flags[static_cast<size_t>((8 * 16 + 0) * 16 + 0)] = 1;
+      const int top = 7 + cycle;
+      flags[static_cast<size_t>(top * 16 * 16)] = 1;
       FluidSummaryWorkerJob filled{};
       Expect(TryEnqueueFluidSummaryWorker(filled, req, true, flags.data(),
                                           flags.size(), 42ull, 7),
              "flagged worker enqueued");
+      cutum::EnsureFluidSummaryWorkerStarted();
+      auto &queue = cutum::FluidSummaryQueuesState();
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+      bool completed = false;
+      do
+      {
+        {
+          std::lock_guard<std::mutex> lock(queue.mu);
+          completed = queue.completed.size() == 1 && queue.pending.empty();
+        }
+        if (!completed)
+          std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      } while (!completed && std::chrono::steady_clock::now() < deadline);
       FluidColumnSummary built{};
-      Expect(DrainOneFluidSummaryWorker(built), "flagged drain");
-      Expect(built.ready && built.tops[0] == 8, "worker filled tops");
+      Expect(completed && DrainOneFluidSummaryWorker(built), "worker completion drain");
+      Expect(built.ready && built.tops[0] == top, "worker filled tops");
+#ifdef _WIN32
+      const auto check_owner = [cycle](bool active)
+      {
+        using namespace cutum::native_thread_stack_detail;
+        if (!Enabled())
+          return;
+        const RegistryLock lock;
+        const auto row = Rows[static_cast<size_t>(cutum::NativeThreadKind::FluidSummary)];
+        Expect(row.entered == cycle && row.retired == cycle - unsigned(active) &&
+                   row.active == unsigned(active) && row.peakActive == 1 &&
+                   row.borrowed == 0 && (row.reserved > 0) == active,
+               "one independent fluid stack, released on join");
+        std::printf("fluid cycle=%u active=%zu entered=%zu retired=%zu reserved=%zu\n",
+                    cycle, row.active, row.entered, row.retired, row.reserved);
+      };
+      check_owner(true);
+#endif
+      Expect(cutum::ShutdownFluidSummaryWorker(2000), "worker shutdown before restart");
+      Expect(!queue.worker.joinable() && !queue.started.load() &&
+                 queue.pending.empty() && queue.completed.empty(),
+             "joined worker retains no work");
+#ifdef _WIN32
+      check_owner(false);
+#endif
     }
   }
 
-    // A31 P1: mutually exclusive defect class.
+  // A31 P1: mutually exclusive defect class.
   {
     using cutum::ChunkDefectClass;
     using cutum::ClassifyChunkDefect;
@@ -373,7 +427,8 @@ int main()
            "LightInvalid rejected");
   }
 
-  // A39 P5: Cross expected≠got fault-inject — SourceMismatch when live desire drifts.
+  // A39 P5: Cross expected≠got fault-inject — SourceMismatch when live desire
+  // drifts.
   {
     using cutum::PublicationCandidateAccepted;
     using cutum::PublicationValidation;
@@ -415,10 +470,10 @@ int main()
   // A35 R0/P4: fluid worker shutdown is joinable (no detach hang).
   {
     using cutum::EnsureFluidSummaryWorkerStarted;
+    using cutum::FluidColumnSummaryRequest;
+    using cutum::FluidSummaryWorkerJob;
     using cutum::ShutdownFluidSummaryWorker;
     using cutum::TryEnqueueFluidSummaryWorker;
-    using cutum::FluidSummaryWorkerJob;
-    using cutum::FluidColumnSummaryRequest;
     EnsureFluidSummaryWorkerStarted();
     FluidSummaryWorkerJob job{};
     FluidColumnSummaryRequest req{};

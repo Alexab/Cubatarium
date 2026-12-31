@@ -8,21 +8,32 @@ Data-driven tools for player / bot / mobs (shared `UCreature` inventory + attrib
 - Catalog groups: `itemTypes` in [`content/types.json`](../content/types.json) (`mining`, `cutting`, `digging`, `combat`, `utility`, `armor`, `misc`)
 - Palette tab: **Tools** (5th tab). Key **B** opens **Blocks**, not Tools — use inventory key / last tab or switch to Tools manually.
 
-### How to equip (palette / hotbar)
+### Inventory, equipment and controls
 
-There is **no separate “equip to hand” action**. The **active hotbar slot** *is* the right hand (FP viewmodel / dig / place). Character sheet **Main** mirrors that slot.
+`E` opens the common player backpack, `C` equipment, `B` the creative catalog,
+`K` the station-aware recipe book. The player window also includes Status and
+Appearance. Inventory has 40 real slots in four rows; the number of visible
+HUD panels does not change capacity. The selected slot is the active hand.
+Four armor positions and the offhand own moved instances, not copies.
 
-The same palette is used in **Creative and Survival** (mode-agnostic UI). Drag/assign does not branch on game mode.
+Creative and Survival keep separate loadouts. Creative catalog creation uses
+an authorized operation; it does not create Survival property. Survival displays
+owned stacks and instances with their actual wear and contents.
 
-1. Open palette → **Blocks**, **Tools**, **Objects**, etc. Use the bottom **Hotbar** strip (`Hotbar (drop here)`).
-2. Pick a sub-tab when present (e.g. Mining / Utility / Armor).
-3. **Click** an entry to assign it to the **currently selected hotbar slot**, or **drag** onto the Hotbar strip (or HUD hotbar). Releasing over the catalog grid cancels the drag (does not assign).
-4. Hotbar keys `1–9` / `0` (or wheel in Perspective) select the active hand slot (block or tool).
-5. Successful palette assign grants `Storage[id]=1` if missing or zero; `-1` means unlimited and is left unchanged.
-6. **Armor**: open character sheet (**C**), drag armor from Tools → Armor onto paper-doll slots (Head/Chest/…).
-7. **Offhand**: on the character sheet, drag an Item or Block onto **Offhand** — left FP hand.
+- Left click: take/place/merge/swap. Right: half-stack/place one.
+- Shift-click: quick transfer/equip. Double click: collect matching stacks.
+- Ctrl-click: pin. Hover plus `1–0`: exchange with the active row.
+- Search highlights in place. Explicit Sort preserves pinned/equipped positions.
+- Cancel/close preserves the carried stack. Recovery allows withdrawal only.
+- Armor drag onto slots or the character is retained. Cosmetic outfit is independent.
 
-Or: `/give <item_id>` into the active hotbar slot.
+`V` grabs/places eligible physical cargo, hold/release `R` winds up/throws,
+Escape cancels windup. One unit is detached from a stack. Creature identity,
+health, effects and possessions survive carry/flight/save. Mass and dimensions
+limit one/two-handed carry and speed; an occupied shield does not block.
+These actions and the recipe book key are configurable.
+
+Full mechanics and acceptance: [completion report](research/items-completion-2026-11-13/README.md).
 
 ### Item JSON (summary)
 
@@ -37,24 +48,25 @@ Or: `/give <item_id>` into the active hotbar slot.
 | `tool.full_punch_interval` | Melee cooldown |
 | `tool.punch_attack_uses` | Wear denominator for melee hits |
 | `visual.*` | FP/TP wield scale, offset, euler, swing/use preset ids |
-| `ranged.*` | Hitscan bow: enabled, range, ammo_id |
+| `ranged.*` | Charged physical bow: enabled, ammo_id, damage profile |
+| `physical.*` | Conditional mass, collision dimensions, contact hardness |
+| `visual.presentations.*` | Independent icon/FP/TP/ground scale |
 | `block.*` | Shield: enabled, damage_mul, angle, passive mul |
 
-Hand is a built-in hidden def (`hand`) with weak `oddly_breakable_by_hand` / `crumbly` caps.
+Hand is a built-in hidden def (`hand`) with weak `oddly_breakable_by_hand` / `crumbly` / weak `choppy` caps for the wood bootstrap.
 
 ### Critical vs hideable
 
 **Critical** (must stay in catalog even without textures; must not set `hidden`):
 
 - Built-in `hand`
-- Mining: `wood/stone/iron/copper_{pickaxe,axe,shovel}`, `tool_{pickaxe,axe,shovel}_upgraded`
-- Other dig: hammers, `wood_mallet`, `iron_hoe`, upgraded hammer/hoe
-- Melee: swords, spears, `iron_dagger`, `stone_knife`
-- `wood_bow`, `wood_shield`, `iron_shield`
-- All leather/copper/iron armor slots
-- `apple`, `bread`, `wood_torch`
+- Tools: `wood/stone/copper/iron/gold_{pickaxe,axe,shovel,hoe,sword}`
+- `wood_bow`, `arrow`, `wood_shield`, `iron_shield`, `wood_torch`
+- Armor (4 slots): `leather/copper/iron/gold_{head,chest,legs,feet}`
+- Food / thirst: `apple`, `bread`, `raw_meat`, `leather`, `waterskin`
 
-**Hideable** if assets stay broken (no fishing/crop gameplay): `fishing_rod`, `iron_scythe`.
+Duplicate imported roles were removed in tools_visual. The original `wood_spear`,
+two shields and utilities remain; the catalog now has 70 physical item definitions.
 
 Audit: `python tools/audit_item_visuals.py` → `bin/iter_reports/item_visual_audit.json`.
 Validate: `python tools/validate_item_defs.py`.
@@ -92,17 +104,28 @@ Hardness gates unbreakable (`hardness <= 0` in Survival). On groupcap match, dur
 
 ## Visuals
 
-- Inventory / hotbar icons: `UItemIconCache` via `UItemPreviewRenderer` (glTF → parts[] → FallbackParts)
-- Hotbar: wear bar + broken dim
-- FP viewmodel: clear-Z mesh arms (`TryDrawSkinnedArms`) + held Item/Block (`ShowFpWield`, Perspective only). Held items prefer glTF (`TryDrawGltfHeld`), else parts. Scale = AABB fit × `visual.wield_scale` (category defaults via `ItemVisualDefaults` / `tools/apply_item_visual_defaults.py`). Target tool length ≫ FP block cube (~0.22).
-- Worn armor: `WornEquipmentDrawer` on `bone_skeleton`. TP tool/offhand on `rightItem`/`leftItem` (hidden for possessed player when FP viewmodel is on). Character sheet paper-doll draws the same wield attach.
-- Swing/use presets: [`content/item_visual_presets.json`](../content/item_visual_presets.json)
-- Models: [`ITEM_ASSETS.md`](ITEM_ASSETS.md)
+All 70 published items use the authored v3 surface path. `ItemRenderAsset`,
+`ItemVisualState` and `ItemSurfaceRenderer` share geometry, normals, UVs,
+materials and state bindings across icons, FP, TP, worn armor and physical cargo.
+Legacy resources remain available for migration and archived comparisons;
+missing v3 production assets fail acceptance.
+
+- Inventory/hotbar icons use fixed lighting and cached small-icon resolves.
+  Wear/broken indicators remain instance state.
+- FP handheld items keep existing action presets and arm motion. Physical cargo
+  uses the shared human world skeleton/IK for both FP arms and TP presentation.
+- TP active/offhand items attach to `rightItem`/`leftItem`; hiding the possessed
+  item requires the actual first-person camera with its viewmodel enabled.
+- Bow draw/nock, container fill, consumption and successful utility pulses use
+  authoritative gameplay inputs. Refused actions do not create a use pulse.
+- Ctrl+F8 opens Item Lab for two-source comparisons, diagnostics, state controls,
+  reload and PNG/JSON export using test state, without consuming player property.
+- Authoring, publication, provenance and native commands: [ITEM_ASSETS.md](ITEM_ASSETS.md).
 
 ## Shield / bow controls
 
-- **Bow** (`wood_bow`): Survival LMB hitscan up to `ranged.range` blocks; `require_los` blocks solid occluders; consumes `arrow` from storage/hotbar.
-- **Shield** (offhand): passive `armor.armor_groups` + `block.passive_damage_mul`; hold **RMB** to block (`block.damage_mul`, front arc); blocked hits wear offhand via `block.block_uses` (else `punch_attack_uses`). FP plays `raise_shield`.
+- **Bow** (`wood_bow`): hold RMB to draw, release to launch a physical arrow. Ammo and bow wear commit together; failed launch spends nothing. Swept collision stops arrows at walls/creatures.
+- **Shield** (offhand): passive `armor.armor_groups` + `block.passive_damage_mul`; hold **RMB** to block (`block.damage_mul`, front arc); blocked hits wear offhand via `block.block_uses` (else `punch_attack_uses`). FP plays `raise_shield`. Carrying cargo or drawing a bow suppresses shield use.
 
 ## Influence handshake
 

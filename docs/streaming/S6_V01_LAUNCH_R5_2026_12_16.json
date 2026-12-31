@@ -1,0 +1,50 @@
+{
+  "base": "7aa041a9ee84a5e9a80d15cd62870dd8d3a9501e",
+  "r4": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R4_RESULT_2026_12_16.json",
+    "sha256": "994201eb5b17984c9115f891c0cc22523036814ac6828676b7a5a6e044c7ed30",
+    "bytes": 10126
+  },
+  "r3": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R3_RESULT_2026_12_16.json",
+    "sha256": "0358e6e7074b518d581621ab8bc6d97aa6752e1fbe2a114cfdbe8b5c08d8cd59",
+    "bytes": 1709
+  },
+  "before": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "sha256": "caddf32e2f11f55f6c203027386ee6acb99f1e7fefe598874ca24fb2b24e6af5",
+    "bytes": 91514
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_optics_launch.py"
+  ],
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_smoke_run.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/test_engine_wet_rgb_reference.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/test_engine_smoke_matrix.py",
+      "-v"
+    ]
+  ],
+  "timeout_seconds": 300,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r5\\commands.json",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r5\\reserved",
+  "gates": [
+    "10 fixed desktop cases x two opaque observation modes. Verify actual CLI through flight child boundary on disposable data, no desktop execution. Verify saved/config restoration on interruption, modes isolated, negative backend and movement guards, full effective config.",
+    "Full QHD indexed fragment log only on ON. OFF removes inherited instrumentation. No alpha tag. Do not equate opaque records to ordered transparency, ordinary live binding, full image acceptance or GLES. Aggregate optics remains UNTESTED."
+  ]
+}

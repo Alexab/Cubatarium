@@ -1,0 +1,361 @@
+{
+  "build_game_or_gl_ran_for_reconciliation": false,
+  "inputs": {
+    "contract_34_35": {
+      "anchor_lines": [
+        193,
+        194
+      ],
+      "path": "C:/Projects/Cubatarium/docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7",
+      "size_bytes": 52951,
+      "statements": [
+        "34. **S6.01 / reference join.** Связать независимые voxel ray/depth/material/light результаты с pose/frame/publication generation и фактическим framebuffer.",
+        "35. **S6.01 / закрытие.** Намеренно испортить join: проверка обязана упасть. После восстановления та же сцена проходит."
+      ]
+    },
+    "finish_checklist_original": {
+      "anchor_line": 283,
+      "path": "C:/Projects/Cubatarium/docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "sha256": "088a6e800c3a2329b690c865ec02ba0aa9b206964946a860fd5a5030c3c900a9",
+      "size_bytes": 195700
+    },
+    "work_packages_original": {
+      "anchor_line": 490,
+      "path": "C:/Projects/Cubatarium/docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "sha256": "551d840f5f2bd9aa22210ccc7fd2365f6a0cf598de32bcc52dcf3f7cc9ef46fc",
+      "size_bytes": 134863
+    }
+  },
+  "missing_required_edge": null,
+  "package_status_recommendation": "COMPLETE",
+  "reason_no_additional_run": "Original WORK_PACKAGES accepts a link to an existing implementation with retained regression/fault and scoped native evidence. Both required joins are demonstrated on the same actual fixed native scene and same independent checker. The producer and verifier covered by the decisive result have identical pinned Git blobs at ca29.",
+  "requirement_evidence": [
+    {
+      "actual_first_join": {
+        "actual_issued_bound_live_authority": {
+          "atlas_texture": 124,
+          "bound_captured": true,
+          "bound_cpu_equal": true,
+          "bound_field_incarnation": 20,
+          "bound_field_revision": 1,
+          "bound_packed": 0,
+          "bound_program": 25,
+          "bound_valid": true,
+          "bound_words": [
+            134,
+            0,
+            1,
+            0
+          ],
+          "bound_world_epoch": 4,
+          "current": true,
+          "field_incarnation": 20,
+          "field_revision": 1,
+          "geometry_content": 2336,
+          "geometry_incarnation": 20,
+          "issued_words": [
+            134,
+            0,
+            1,
+            0
+          ],
+          "live_geometry_content": 2336,
+          "live_geometry_incarnation": 20,
+          "packed": 0,
+          "ready": true,
+          "render_ready": true,
+          "state": 2,
+          "table_texture": 302
+        },
+        "actual_opaque_d24": 0.9881208539009094,
+        "actual_opaque_rgba": [
+          17,
+          9,
+          5,
+          255
+        ],
+        "camera": [
+          18.0,
+          -36.880001068115234,
+          51.0
+        ],
+        "independent_projection_d24": 0.9881209415744492,
+        "opaque_source_cell": [
+          13,
+          -44,
+          51
+        ],
+        "physical_source_sample_cell": [
+          13,
+          -43,
+          51
+        ],
+        "pixel": [
+          640,
+          360
+        ],
+        "ray": {
+          "direction": [
+            -0.6011106371879578,
+            -0.7991646528244019,
+            -0.0013889709953218699
+          ],
+          "near_distance": 0.10000019520521164,
+          "origin": [
+            18.0,
+            -36.880001068115234,
+            50.99999237060547
+          ]
+        },
+        "world_frame_probe": [
+          4,
+          1,
+          2
+        ]
+      },
+      "code_at_revision": [
+        {
+          "current_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+          "entry_points": {
+            "prove_dark_cell/source_palette/color_reference": "125–192: independent authored enclosure/emission and source swatches produce expected packed and RGB",
+            "saved_sections/prove_ray": "101–122,197–217: hash-pinned saved voxels, analytic traversal and authored nearest opaque face",
+            "verify_atlas/verify_field": "315–355: actual sampled material and field against source expectation and exact live publication identity",
+            "verify_paint/packet_key/native_rows": "455–550: actual same-pixel D24 and pretransparent RGBA, exact world/frame/probe and fail-closed missing/foreign draw",
+            "verify_pixel_geometry/verify_triangle": "255–307: fixed eye/ray/viewport, indexed triangle source plane, half-pixel reprojection and depth"
+          },
+          "git_blob_sha256": "ad82cc512b9824ee39e5cf742451980ca5f8dc0ba72b7fe5de89f79fcf2d6e56",
+          "historic_commit": "b0a10a08639bf40c2964b5b0d1640a35e3e698ed",
+          "identical_git_blob": true,
+          "path": "C:/Projects/Cubatarium/tools/engine_full_transparent_field_reference.py",
+          "sha256": "ad82cc512b9824ee39e5cf742451980ca5f8dc0ba72b7fe5de89f79fcf2d6e56",
+          "size_bytes": 39915
+        },
+        {
+          "current_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+          "entry_points": {
+            "RecordFullTransparentDraw/FinishFullTransparentField": "1160,353,2005,7328: actual CPU indexed issue, metadata join and real pretransparent/final pixel read"
+          },
+          "git_blob_sha256": "ed090effbf1ecf22306955bb6489a0907734b8957dfd30baa93c2d80bde6da19",
+          "historic_commit": "7e7745ca678580aa929abd88b1ca9eb0b47183c4",
+          "identical_git_blob": true,
+          "path": "C:/Projects/Cubatarium/src/Render/Engine/GeometryEngine.cpp",
+          "sha256": "b2b0ec6f0bc5837603f1f440a3a0139b8aed5b5c28cd636b4959bb2002918a31",
+          "size_bytes": 442330
+        },
+        {
+          "current_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+          "entry_points": {
+            "Capture": "Query the actual bound shader, draw handle/atlas/table and shader-resolved padded light."
+          },
+          "git_blob_sha256": "e05f25ac07b2aa14aeaab263b6c7fac82094c46e357a8b5262f4016c1efe9945",
+          "historic_commit": "7e7745ca678580aa929abd88b1ca9eb0b47183c4",
+          "identical_git_blob": true,
+          "path": "C:/Projects/Cubatarium/src/Render/Lighting/BoundSectionLightProbe.h",
+          "sha256": "bd81608728553aa807497a35814454eafd810fe7e41b2dea294bf9e1f609e1ff",
+          "size_bytes": 12748
+        },
+        {
+          "current_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+          "entry_points": {
+            "vertex": "Actual normal-material vertex pipeline."
+          },
+          "git_blob_sha256": "80e63cd1e2252189fd3960f731500c845c11a358b420579a54f8390a220460b2",
+          "historic_commit": "7e7745ca678580aa929abd88b1ca9eb0b47183c4",
+          "identical_git_blob": true,
+          "path": "C:/Projects/Cubatarium/shaders/vshader_greedy.glsl",
+          "sha256": "b6ee4e665ca6bff85a19ae7b2c4c402b38b034d16e12428c9b9d4e428064bea4",
+          "size_bytes": 1039
+        },
+        {
+          "current_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+          "entry_points": {
+            "fragment": "Actual opaque material and physical Section Light path."
+          },
+          "git_blob_sha256": "979141b04fa91078d636f8c0e4a6197252cd363d3c662a1abe4a941b9882cb51",
+          "historic_commit": "7e7745ca678580aa929abd88b1ca9eb0b47183c4",
+          "identical_git_blob": true,
+          "path": "C:/Projects/Cubatarium/shaders/fshader_greedy.glsl",
+          "sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "size_bytes": 32975
+        }
+      ],
+      "criterion": "Independent saved-voxel ray/depth/material/light with actual framebuffer and pose/frame/publication generation.",
+      "evidence": [
+        {
+          "path": "C:/Projects/Cubatarium/docs/streaming/S5_04_FULL_TRANSPARENT_FIELD_ACCEPTANCE_2026_11_30.json",
+          "sha256": "b86fe99740c8d0360b1ec87cec0ef8ac1f7e096ecae7d1d2b4671c4174993071",
+          "size_bytes": 32783
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/native-r2/staging-prereg-r1.json",
+          "sha256": "4001557bd646dc9e936fdf7da5dec3c42802cd5e4fb4610f17c98b34be6cf33b",
+          "size_bytes": 2248
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/staging-r1/source-light-proof.json",
+          "sha256": "0087f09a21d4de89d4cec5136261167e09aa7a558908c446c0acd4f696b7dd61",
+          "size_bytes": 34547
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/staging-r1/source-palette-proof.json",
+          "sha256": "13ff288f1bba53626a91c7d1f6747f30912a981477886e5fe852801d5a44c64b",
+          "size_bytes": 3788
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/native-r2/native-reference-r2-source-corrected.json",
+          "sha256": "d0d461ce0bcebbe124a9eb3f370b5cae1ea787ec5674a45008b984c096c231c6",
+          "size_bytes": 13717
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/native-r2/release-provenance.json",
+          "sha256": "926cb20f3620181d4e5e0a42dad49f748daa410cd4f6a28266741117a872f31b",
+          "size_bytes": 318347
+        }
+      ],
+      "native_raw_source": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/native-r2/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-121659.24444",
+        "raw_read_back": {
+          "opaque_issue_line": 17070,
+          "same_framebuffer_pixel_line": 17077
+        },
+        "sealed_sha256": "727de6114a480807a26f3dc6a1ae72f0f05e6466298f2858be5e78460ea84324"
+      },
+      "other_actual_ready_world_frame_probe": [
+        [
+          4,
+          2,
+          3
+        ],
+        [
+          4,
+          3,
+          4
+        ]
+      ],
+      "scope": "Opaque prefix of the approved fixed dry-cave native Full CPU-direct path, 1280x720. The independent voxel/depth/material/light join does not depend on blended RGB.",
+      "step": 34,
+      "verdict": "PASS"
+    },
+    {
+      "actual_changed_draw": "First opaque order-0 actual GL draw [world 4, frame 1, probe 2] became an orphan by changing only probe id 2 to 5.",
+      "criterion": "Deliberately wrong linkage fails, same scene passes after restore.",
+      "evidence": [
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/native-r2/actual-copy-controls-r2/controls-summary.json",
+          "sha256": "56d52c5fae03aa28c0014abbaf9e12f1503a4ee4fad0904cf1fae7474c53dc98",
+          "size_bytes": 42850
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/native-r2/native-reference-r2-source-corrected.json",
+          "sha256": "d0d461ce0bcebbe124a9eb3f370b5cae1ea787ec5674a45008b984c096c231c6",
+          "size_bytes": 13717
+        }
+      ],
+      "exact_actual_copy_fault": {
+        "control_passed": true,
+        "copied_log_sha256": [
+          "1366712f83e3e0b754cb55a477833afdd9c01685657876f88753ad9fab7e8595",
+          "4d27871b1f5b1010c003568733559958ec21ae50a8a92aede79c6f023be8b1ae",
+          "93ccb8e62062ae2f294370f868245ae8c0bb64d01f03723041563be3a10f6bfe"
+        ],
+        "data_change": {
+          "after": 5,
+          "before": 2,
+          "field": "probe_id"
+        },
+        "expected_failure": "orphan external transparency draw rows",
+        "log_index": 0,
+        "marker": "[FullTransparentFieldDraw] ",
+        "name": "stale-frame-probe-join",
+        "observed_reason": "orphan external transparency draw rows",
+        "observed_status": "FAIL",
+        "original_line": 17070
+      },
+      "independent_support": {
+        "all_valid_bound_samples": 2974,
+        "donor": [
+          4845,
+          4845,
+          928,
+          315
+        ],
+        "native_packed_gpu_floor_join_and_wrong_native_frame_packet": {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/parallel-integration/engine_floor_light_binding_control.json",
+          "sha256": "873c80e22f6fb6d847106cd557497e51ad976c7f95ffc73794b4af6423bd61d0",
+          "size_bytes": 4269
+        },
+        "qualifies_other_matrix_rows": false,
+        "source_build": "903bce3cfc58258138c79185257261a276a2793b",
+        "target": [
+          4860,
+          4860,
+          928,
+          315
+        ]
+      },
+      "positive_restore": "Complete independent reference byte-identical after reverting, original log/fixture unchanged.",
+      "step": 35,
+      "verdict": "PASS"
+    }
+  ],
+  "schema": "s6.01.independent-oracle-infrastructure-acceptance.v1",
+  "scope_limits": [
+    "One fixed opacity-prefix viewport pose and actual Desktop Full CPU direct native backend, with a corroborating historical packed sample.",
+    "This closes the S6.01 oracle infrastructure requirement only. S6.02 references, S6.03 controls, S6.05 actual matrix, S6.06 comparisons and S6.07 reconciliation are separately scoped.",
+    "No whole-frame visual, performance, or process-memory qualification."
+  ],
+  "source_revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+  "status": "COMPLETE_ORIGINAL_PACKAGE_CRITERIA",
+  "tracked_changes": false,
+  "unmodified_prior_first_failure": {
+    "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-full-transparent-field/native-r2/native-reference-r2.json",
+    "sha256": "fc5419d240fe274bdb2b390731c6bcfdce6a9f7199f5885d2dca7bdbb55d5a24",
+    "size_bytes": 1388
+  },
+  "package": "S6.01",
+  "package_status": "COMPLETE",
+  "root_accepted": true,
+  "reconciliation": {
+    "path": "build/desktop-msvc/s6-oracle-current-checkpoint/s6-01-reconciliation-r1.json",
+    "size_bytes": 13746,
+    "sha256": "987e49f8800a635ebc383b72dd7e058bd1c3437fd4e4592c5bd8f675a0e1dd64"
+  },
+  "current_desktop_release": {
+    "status": "PASS",
+    "source_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+    "source_sha256": "dd5f9dcbac5c71c38d11b94935217a4350fe393ed24254a7a88d4406e0991ae8",
+    "exe_sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/release-provenance-r2.json",
+      "size_bytes": 323461,
+      "sha256": "bbf6458a65871f7935ebe1ef1ebf111f9fbe42ce854a8878b5c94ea9e17e0556"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-Cubatarium-r2.exe",
+      "size_bytes": 20827648,
+      "sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe"
+    },
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "build_log": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/desktop-release-build-r2.log",
+      "size_bytes": 15977,
+      "sha256": "68695be6c09c0eb4f082b90415e5c454077cb321026db2586aff9bca4c4c0762"
+    }
+  },
+  "completed_work_packages": 35,
+  "total_work_packages": 42,
+  "final_stage_reconciliation": "OPEN",
+  "full_S0_S6_complete": false,
+  "historical_authority_identity": "Mutable master hashes in the independent reconciliation name ca29f6eff before this additive checkpoint. The original native scene is explicitly reused only for source-compatible oracle infrastructure, not as a new current full-matrix execution."
+}

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Engine/GreedyVertexPoolLifetime.h"
 
 #include <cstdint>
@@ -7,16 +8,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 enum class MockFenceState : uint8_t
 {
@@ -59,7 +51,7 @@ cutum::GreedyGpuPoolFreeSlot MakeSlot(size_t vOff, size_t iOff, size_t vBytes,
 
 void TestRetirePollReclaim()
 {
-  cutum::VertexPoolRetireQueue queue;
+  cutum::UVertexPoolRetireQueue queue;
   gFenceStates.clear();
   gFenceStates[1] = MockFenceState::Pending;
   gFenceStates[2] = MockFenceState::Signaled;
@@ -84,7 +76,7 @@ void TestRetirePollReclaim()
 
 void TestFailedFenceNeverReclaims()
 {
-  cutum::VertexPoolRetireQueue queue;
+  cutum::UVertexPoolRetireQueue queue;
   gFenceStates.clear();
   gFenceStates[9] = MockFenceState::Failed;
 
@@ -99,7 +91,7 @@ void TestFailedFenceNeverReclaims()
 
 void TestDrawGenerationRetireNotFreeTime()
 {
-  cutum::VertexPoolRetireQueue queue;
+  cutum::UVertexPoolRetireQueue queue;
   gFenceStates.clear();
   gFenceStates[10] = MockFenceState::Pending;
 
@@ -123,7 +115,7 @@ void TestDrawGenerationRetireNotFreeTime()
 
 void TestReserveBlockedWhileRetiredPending()
 {
-  cutum::VertexPoolRetireQueue queue;
+  cutum::UVertexPoolRetireQueue queue;
   gFenceStates.clear();
   gFenceStates[20] = MockFenceState::Pending;
 
@@ -148,9 +140,9 @@ int main()
   TestDrawGenerationRetireNotFreeTime();
   TestReserveBlockedWhileRetiredPending();
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "greedy_vertex_pool_lifetime_test: " << gFails
+    std::cerr << "greedy_vertex_pool_lifetime_test: " << Expect.failures
               << " failures\n";
     return 1;
   }

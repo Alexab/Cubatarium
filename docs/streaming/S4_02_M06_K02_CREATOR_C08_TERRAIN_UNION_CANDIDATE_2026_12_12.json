@@ -1,0 +1,364 @@
+{
+  "status": "PASS_ACTUAL_TERRAIN_UNION_CANDIDATE_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02/candidate-expression",
+  "source_sha256": "f387b1927098bcc9ecd9f744f2f8596eafcf3c0e4fe8f8179670fdf2e232a6d6",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TERRAIN_UNION_CONTRACT_2026_12_12.json",
+    "bytes": 7018,
+    "sha256": "d1a3a0fe798331707f673fe8b885cdbc0798a4c5d05848b3194214c46423098e"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-candidate-r4\\verification.json",
+    "bytes": 28562,
+    "sha256": "841bb5c5fb75fa3991b7ae0925a1f45d48bf8a1d8647b6153752a9d4d90cc4a7"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-candidate-r4\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-candidate-r4\\release-provenance.json",
+    "bytes": 348281,
+    "sha256": "32f157fdcadbeea016294876302e4c4f56a28545289e4899511e7ef87094f0f3"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-candidate-r4\\candidate.json",
+    "bytes": 5643,
+    "sha256": "8c3ddb34c62f51788ca6cd033ab871039e59e6a53cae115243a85fdfc14ab213"
+  },
+  "expression": "R + H + E + G + Qs + Qc,checked strictly below UINT64_MAX;each actual operand must be known/current. R=real prewrite-admitted terrain certificate,H=unchanged startup/entry/IO/cooperative retained component,E=actual required-entry reserve,G=accepted pending generation grid,Qs/Qc=actual physical scheduler/cooperative planned/finalized sources.",
+  "cases": [
+    {
+      "detail": {
+        "after_retry": {
+          "parts_R_H_E_G_Qs_Qc": [
+            1,
+            1330,
+            0,
+            0,
+            0,
+            0
+          ],
+          "upper": 1331
+        },
+        "cold_witnesses": 2,
+        "initial": {
+          "parts_R_H_E_G_Qs_Qc": [
+            0,
+            1330,
+            0,
+            0,
+            0,
+            0
+          ],
+          "upper": 1330
+        },
+        "passive_queries": 16,
+        "query_allocations": 0,
+        "refused": {
+          "parts_R_H_E_G_Qs_Qc": [
+            1,
+            1330,
+            0,
+            0,
+            0,
+            0
+          ],
+          "upper": 1331
+        }
+      },
+      "id": "CANDIDATE_PUBLIC",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_columns_consistency_only": 49,
+        "after": {
+          "parts_R_H_E_G_Qs_Qc": [
+            98,
+            1380,
+            0,
+            0,
+            0,
+            0
+          ],
+          "upper": 1478
+        },
+        "before": {
+          "parts_R_H_E_G_Qs_Qc": [
+            1,
+            1331,
+            0,
+            49,
+            0,
+            0
+          ],
+          "upper": 1381
+        },
+        "cold_witnesses": 48,
+        "passive_queries": 384,
+        "query_allocations": 0
+      },
+      "id": "CANDIDATE_DIRECT",
+      "passed": true
+    },
+    {
+      "detail": {
+        "active": {
+          "parts_R_H_E_G_Qs_Qc": [
+            98,
+            1458,
+            25,
+            49,
+            0,
+            12
+          ],
+          "upper": 1642
+        },
+        "old_data_preserved": true,
+        "passive_queries": 8,
+        "prepared": {
+          "parts_R_H_E_G_Qs_Qc": [
+            98,
+            1452,
+            25,
+            49,
+            0,
+            0
+          ],
+          "upper": 1624
+        },
+        "query_allocations": 0,
+        "retarget": {
+          "parts_R_H_E_G_Qs_Qc": [
+            98,
+            1460,
+            25,
+            49,
+            0,
+            8
+          ],
+          "upper": 1640
+        },
+        "returned": {
+          "parts_R_H_E_G_Qs_Qc": [
+            98,
+            1460,
+            25,
+            49,
+            0,
+            8
+          ],
+          "upper": 1640
+        }
+      },
+      "id": "CANDIDATE_WORKER",
+      "passed": true
+    },
+    {
+      "detail": {
+        "cold_witnesses": 1,
+        "installed": {
+          "parts_R_H_E_G_Qs_Qc": [
+            50,
+            1429,
+            1,
+            49,
+            0,
+            0
+          ],
+          "upper": 1529
+        },
+        "passive_queries": 8,
+        "query_allocations": 0,
+        "ready": {
+          "parts_R_H_E_G_Qs_Qc": [
+            98,
+            1429,
+            1,
+            49,
+            1,
+            0
+          ],
+          "upper": 1578
+        }
+      },
+      "id": "CANDIDATE_SCHEDULER",
+      "passed": true
+    },
+    {
+      "detail": {
+        "air_nested_requests": 0,
+        "air_queries": 8,
+        "geometry_queries": 8,
+        "installed": {
+          "parts_R_H_E_G_Qs_Qc": [
+            2,
+            1571,
+            1,
+            0,
+            0,
+            0
+          ],
+          "upper": 1574
+        },
+        "pending": {
+          "parts_R_H_E_G_Qs_Qc": [
+            0,
+            1570,
+            1,
+            0,
+            0,
+            0
+          ],
+          "upper": 1571
+        },
+        "query_allocations": 0
+      },
+      "id": "CANDIDATE_IO",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "air": false,
+          "air_queries": 0,
+          "geometry_queries": 8,
+          "installed": {
+            "parts_R_H_E_G_Qs_Qc": [
+              1,
+              1403,
+              1,
+              0,
+              0,
+              0
+            ],
+            "upper": 1405
+          },
+          "query_allocations": 0,
+          "spatial": false
+        },
+        {
+          "air": true,
+          "air_queries": 8,
+          "geometry_queries": 0,
+          "installed": {
+            "parts_R_H_E_G_Qs_Qc": [
+              1,
+              1403,
+              1,
+              0,
+              0,
+              0
+            ],
+            "upper": 1405
+          },
+          "query_allocations": 0,
+          "spatial": false
+        },
+        {
+          "air": false,
+          "air_queries": 0,
+          "geometry_queries": 8,
+          "installed": {
+            "parts_R_H_E_G_Qs_Qc": [
+              1,
+              1403,
+              1,
+              0,
+              0,
+              0
+            ],
+            "upper": 1405
+          },
+          "query_allocations": 0,
+          "spatial": true
+        },
+        {
+          "air": true,
+          "air_queries": 8,
+          "geometry_queries": 0,
+          "installed": {
+            "parts_R_H_E_G_Qs_Qc": [
+              1,
+              1403,
+              1,
+              0,
+              0,
+              0
+            ],
+            "upper": 1405
+          },
+          "query_allocations": 0,
+          "spatial": true
+        }
+      ],
+      "id": "CANDIDATE_DISK",
+      "passed": true
+    }
+  ],
+  "release_routes": [
+    "candidate",
+    "config",
+    "runtime-text",
+    "typed-text",
+    "text",
+    "grid",
+    "lifecycle",
+    "direct",
+    "input-source",
+    "publication",
+    "input",
+    "generation",
+    "coop-direct",
+    "coop-worker",
+    "worker",
+    "handoff",
+    "core"
+  ],
+  "nonzero_actual_operands_proved": 6,
+  "snapshot_sums_checked": 17,
+  "source_projection": "All registered production headers/cpp unchanged. Only isolated fixture,CLI and test probe declarations added;no new runtime state,quota,queue,admission or writer path.",
+  "air_observer_scope": "AIR read-only witness executes inside OrdinaryNewObservation allocator lock and therefore uses no nested Scope/Snapshot. It validates8 actual source reads and no nested observer requests. Ordinary allocation counters are measured separately in geometry/public/direct/worker scopes;not sampled inside AIR hook.",
+  "history": [
+    {
+      "note": "candidate-r1 fixture compile FAIL: public UWorld API is AddObject(stone,BlockCenter(cell)),not SetBlock;correct existing real public route used in r2.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-candidate-r1\\unit-build.log",
+        "bytes": 15090,
+        "sha256": "22131309cdeacda041017148514336d14b8f606987e6b4139d63186f2cd28328"
+      }
+    },
+    {
+      "note": "candidate-r2 three public/direct/Preparing/retarget cases and17 routes+canonical PASS;retained partial precursor.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-candidate-r2\\candidate.json",
+        "bytes": 2681,
+        "sha256": "7b826216431f92d597962e19e2a0c278d0f6f3a6def208d47cf8f843d2321cb6"
+      }
+    },
+    {
+      "note": "candidate-r3 fixture terminated0xc00000fd. Focused mapping:actual IO result -> AIR declaration -> ordinary allocation holding StateMutex -> new observer -> nested Scope attempted same mutex. Removed only nested observation,matching existing readonly AIR witnesses;production unchanged.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-candidate-r3\\candidate.outcome.json",
+        "bytes": 351,
+        "sha256": "e4d355e2cfd01877b7294d0d433d3403515b46cf9f57169ebfb469d416e8fbfa"
+      }
+    }
+  ],
+  "next_finite_steps": [
+    "Add borrowed TerrainAdmittedUnionSource with original handoff,R,pending grid,Qs,Qc,six-term checked expression and strict world/manager clock/frame/operation/bank/environment association. No new owned fields.",
+    "Add real cooperative admitted-bank accessor that remains valid for retained finalized escaped outputs even when old populator/pool is retired;empty bank must be proved from actual worker source,not a missing-input fallback.",
+    "Add WorldStreaming getter/currentness;reuse RunTerrainUnion observer callback to compare production source with independently collected operands at all existing public/direct/worker/scheduler/IO/legacy/spatial allocation witnesses.",
+    "Add finite full-packet missing/forged/foreign/expired/stale frame+operation/clear/replacement/sum overflow/inactive controls. Preserve original work and current sources across refusal/cancel/retarget.",
+    "Run affected frozen Release routes+canonical,independent reader,receipt->four authority docs->commit. Only then accept full Terrain source;then T07 actual five-source same-world/frame/clock/context binding and T08 C08 acceptance."
+  ],
+  "candidate_expression_evaluated": true,
+  "production_union_complete": false,
+  "full_terrain_union_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "full_S0_S6_complete": false
+}

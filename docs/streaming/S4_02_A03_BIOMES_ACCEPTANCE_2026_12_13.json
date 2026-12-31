@@ -1,0 +1,186 @@
+{
+  "status": "PASS_A03_BIOMES",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_BIOMES_2026_12_13.json",
+    "sha256": "b2a9617d99159b8bce96611c146266b76e607f821189b7a284b9e36934d61dae",
+    "bytes": 4243
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\verification.json",
+    "sha256": "27d584a32380abc8452ad06488845e536e8d667f0bb563e22b2c67e96693bd1e",
+    "bytes": 11287
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_biomes.py",
+    "sha256": "bf7a46528528337a3447b73689755a52daa30fe4dd61dd4aa0c835ce864b5978",
+    "bytes": 3970
+  },
+  "result": {
+    "queue_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "sha256": "5a18016c6811f35847b53e2407cda7cbacccca6b5d8c18b3cf875186df362a1c",
+      "bytes": 1912832
+    },
+    "times": {
+      "build": 132.7435426000011,
+      "history": 1.8943723999982467,
+      "repeat2": 1.6928692999936175,
+      "composition": 2.6041542000020854,
+      "pack": 1.823786700013443,
+      "weak": 2.0755431999859866,
+      "queued1": 1.8177853999950457,
+      "queued2": 1.722607199990307,
+      "cooperative": 1.8301413000008324
+    },
+    "reports": {
+      "history": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 112,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 664,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false,
+        "diagnostics": {
+          "biomes_retired": true,
+          "build_bytes": 112,
+          "build_guard": true,
+          "capacity": 8,
+          "child_bytes": 322,
+          "child_overflow": true,
+          "image_bytes": 84,
+          "independent_retirement": true,
+          "inline_bytes": 2176,
+          "joint_delta": 6052,
+          "observer_bytes": 16,
+          "overflow_refused": true,
+          "pairs": 2,
+          "registry_bytes": 2984,
+          "registry_source_static": 16,
+          "retired_bytes": 0,
+          "two_children": 644,
+          "weak_reserve": 10944
+        }
+      },
+      "repeat2": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 112,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 664,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false,
+        "diagnostics": {
+          "biomes_retired": true,
+          "build_bytes": 112,
+          "build_guard": true,
+          "capacity": 8,
+          "child_bytes": 322,
+          "child_overflow": true,
+          "image_bytes": 84,
+          "independent_retirement": true,
+          "inline_bytes": 2176,
+          "joint_delta": 6052,
+          "observer_bytes": 16,
+          "overflow_refused": true,
+          "pairs": 2,
+          "registry_bytes": 2984,
+          "registry_source_static": 16,
+          "retired_bytes": 0,
+          "two_children": 644,
+          "weak_reserve": 10944
+        }
+      },
+      "composition": "PASS",
+      "pack": "PASS_SCOPED_PACK_REGISTRY_INPUT_SOURCE",
+      "weak": "PASS",
+      "queued1": {
+        "after_pack": 3128,
+        "after_pair": 940,
+        "cancel_retired": true,
+        "completed": 4,
+        "expected": 25562,
+        "features": 3,
+        "initial_pair": 9123,
+        "pack": 7279,
+        "packs": 2,
+        "pair": 25562,
+        "refs": 3,
+        "second_pair": 17315,
+        "status": "PASS",
+        "whole": false
+      },
+      "queued2": {
+        "after_pack": 3128,
+        "after_pair": 940,
+        "cancel_retired": true,
+        "completed": 4,
+        "expected": 25562,
+        "features": 3,
+        "initial_pair": 9123,
+        "pack": 7279,
+        "packs": 2,
+        "pair": 25562,
+        "refs": 3,
+        "second_pair": 17315,
+        "status": "PASS",
+        "whole": false
+      },
+      "cooperative": {
+        "cancelled_payloads": 0,
+        "completed_catalog_payloads": 0,
+        "completed_results": 8,
+        "content_roots_per_request": 4,
+        "queued_requests": 8,
+        "schema": "catalog-cooperative-dispatch-owners.v1",
+        "scope": "Production dispatch callable and pool,deterministic populator using actual TLS pin;not full procedural pipeline or cooperative scheduling acceptance",
+        "status": "PASS",
+        "unrelated_global_slots_held": 8,
+        "workers": 4
+      }
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "sha256": "9f8cd4248e650dba94a4952ac6804db95b5d100bd6acb474777d8bc1d01e40a4",
+      "bytes": 3469824
+    },
+    "source": "0a713fef29d011a21324d553b1df5b10f17aa8baeea9f8f2d7550062d5b5f394"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-joint-r1\\postcommit-witness.json",
+    "sha256": "b335fa2f6ca478b49cb8c4181757d6748c81ad3cf6b7f5f6de51e6002d2a99e7",
+    "bytes": 4152
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_BIOMES"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile residual callback and construction lifetimes outside worldgen, remaining source families and arena terms. Bind detached terms and all members at fresh admission without inferring caller coverage. S4.02, S6 and all exits remain open.",
+  "argument": [
+    "At pack publication transfer registry construction bytes under the same lock as active source. While parent lives no additional child charge. Detached key aliases share one registry control, decoder is included once per detached image. Parent-only readers still reject missing parents.",
+    "Two independent rotations of actual image packs with callback-held key aliases, full releases, checked additive terms. Unidentified external overlap rejected. Observer metadata explicit. No claim for unobserved callback domains, construction outside worldgen, desktop rerun or full joint binding."
+  ],
+  "A03_complete": false
+}

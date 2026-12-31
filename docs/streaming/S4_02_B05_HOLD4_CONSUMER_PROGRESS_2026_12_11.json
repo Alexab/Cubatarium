@@ -1,0 +1,215 @@
+{
+  "status": "MEASURED_FOUR_HOLD_HANDOFFS_PHYSICAL_PUBLICATION_OPEN",
+  "binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\tested-world-owned-storage.exe",
+    "sha256": "08be21e8765b2d1493f17c2ec7256cb8eb7d3b6bd3a6cc783864008d57061b36",
+    "bytes": 16421376
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_HOLD4_CONSUMER_CONTRACT_2026_12_11.json",
+    "sha256": "319f3d8d5a14e10a1f1596d194fe19be9b8058b86005045cf62c2b1c6e810e2c",
+    "bytes": 1433
+  },
+  "source_dependencies": "No C++/CMake changes since qualified57f741ec8 Release binary",
+  "rows": [
+    {
+      "case": 0,
+      "profile": "full",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\0\\raw.json",
+        "sha256": "847375359ee168e7278cce206b16225004ec85483b0fc3f9ce14497ed239f83a",
+        "bytes": 2901
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\0\\outcome.json",
+        "sha256": "3cc4b9bc8aaeda62b06865ad5e02bd7f32a26956aced224adccc71ab89d3f230",
+        "bytes": 836
+      },
+      "prerequisites": {
+        "column_record_present": true,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": true,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": true,
+        "inflight": false,
+        "publication": 0
+      },
+      "admission_owner": {
+        "async_light": false,
+        "boundary_dependency": false,
+        "deferred_visible": false,
+        "flow_repair": false,
+        "light_max_y": 15,
+        "light_min_y": 0,
+        "light_queue_size": 1,
+        "pending_light": true,
+        "relight_in_deque": true,
+        "relight_keyed": true
+      }
+    },
+    {
+      "case": 1,
+      "profile": "flat",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\1-cpu\\raw.json",
+        "sha256": "ca976aba85f51d22ccf235dcea70be48cfceaa90d99fd7151d04583bc8070b13",
+        "bytes": 2904
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\1-cpu\\outcome.json",
+        "sha256": "cbf8b4e49b5428ac95fd8982696c0da79b0da47d270d452c48abc3da01a88151",
+        "bytes": 916
+      },
+      "prerequisites": {
+        "column_record_present": true,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": true,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": true,
+        "held": false,
+        "inflight": false,
+        "publication": 0
+      },
+      "admission_owner": {
+        "async_light": false,
+        "boundary_dependency": false,
+        "deferred_visible": false,
+        "flow_repair": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": false,
+        "relight_in_deque": false,
+        "relight_keyed": false
+      }
+    },
+    {
+      "case": 3,
+      "profile": "full",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\3\\raw.json",
+        "sha256": "8537f406bc94b01f30cebcb8d7b3b2a50f6353e598305867a544c1c526abc4a3",
+        "bytes": 2893
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\3\\outcome.json",
+        "sha256": "bd991e1d6aed0bc64f464c88aef4f4b180cb74bf154efff445faae575a9a55bd",
+        "bytes": 836
+      },
+      "prerequisites": {
+        "column_record_present": false,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": true,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": true,
+        "inflight": false,
+        "publication": 0
+      },
+      "admission_owner": {
+        "async_light": false,
+        "boundary_dependency": false,
+        "deferred_visible": false,
+        "flow_repair": false,
+        "light_max_y": 15,
+        "light_min_y": 0,
+        "light_queue_size": 1,
+        "pending_light": true,
+        "relight_in_deque": true,
+        "relight_keyed": true
+      }
+    },
+    {
+      "case": 4,
+      "profile": "full",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\4\\raw.json",
+        "sha256": "7e7ff683192351d4ba55e28112772dd3aa3cd26dc7616f4d8c8a0dd2ce1f2360",
+        "bytes": 2893
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\4\\outcome.json",
+        "sha256": "ffc4650e972a7b6b0f447b3f55a651b4a764804da016cc60caee3bc14ef10205",
+        "bytes": 836
+      },
+      "prerequisites": {
+        "column_record_present": false,
+        "draw_ok": true,
+        "reason": 4,
+        "repair_ticket": true,
+        "stable_face_debt_only": false,
+        "stage": 0,
+        "terrain_complete": false
+      },
+      "unfinished": {
+        "admitted": 1,
+        "capture": false,
+        "census": 1,
+        "data_preserved": true,
+        "dirty": false,
+        "held": true,
+        "inflight": false,
+        "publication": 0
+      },
+      "admission_owner": {
+        "async_light": false,
+        "boundary_dependency": false,
+        "deferred_visible": false,
+        "flow_repair": false,
+        "light_max_y": 15,
+        "light_min_y": 0,
+        "light_queue_size": 1,
+        "pending_light": true,
+        "relight_in_deque": true,
+        "relight_keyed": true
+      }
+    }
+  ],
+  "preserved_fail": {
+    "raw": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\1\\raw.json",
+      "sha256": "c15957a683faa7d181aab65edbb9c713ee6886e15d5fed73fb232876fd31e811",
+      "bytes": 373
+    },
+    "outcome": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-hold4-consumer-r1\\1\\outcome.json",
+      "sha256": "dd6e015ffde34f01fdbf12facb14084caba04ead86cc355eb31bd9589abc369a",
+      "bytes": 835
+    },
+    "cause": "Flat plus default desktop GPU unsupported; existing forced-CPU profile retry succeeded"
+  },
+  "finding": "Full0/3/4 retain exact held ownership and acquire pending+relight FIFO via census/admission. FlatCPU1 transfers Held to actual Dirty and has no physical-light obligation. Original target columns lack full terrain context; final publication remains unqualified.",
+  "next_action": "Register bounded resident hold continuation fixture preserving original cases and coordinate. Supply actual terrain/light input context before original callback, execute normal flow/relight/retained mesh and RequeueSoftDeferHeld consumer. Case3 policy unbound and case4 relight-deferred transitions must be explicit actual lifecycle events. Preserve Held until an executable successor exists; no forced ready/attempt/generation writes.",
+  "new_builds": 0,
+  "new_runtime_attempts": 5,
+  "hold_publication_qualified": false,
+  "B05_complete": false
+}

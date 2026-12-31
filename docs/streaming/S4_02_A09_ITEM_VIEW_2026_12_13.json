@@ -1,0 +1,42 @@
+{
+  "base": "434165b9c",
+  "artifacts": "build\\desktop-msvc\\a09-item-view-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PREVIEW_JOIN_PROGRESS_2026_12_13.json",
+    "sha256": "fc26741c2bfe53da2fe1d37089383349ae61b8f2d4082981b3c80cbafe6ab286",
+    "bytes": 3652
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test item_render_asset_test --parallel 8",
+  "tests": [
+    "ctest --test-dir build/desktop-msvc -C Release -R ^item_render_asset_test$ --no-tests=error --timeout 120",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-item-view-r1/{case}.json"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120,
+    120,
+    120
+  ],
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "gates": [
+    "Read validated interleaved or packed accessors from live binary buffers directly. Keep types, finite checks, index range, unit normals, legacy generated normals and authored surface tests.",
+    "Cold bucket new/delete peak <= 75112 bytes and returned 17463 bytes on same host, zero after drop. Record actual reduction or equality. Repeat and check preview join."
+  ],
+  "baseline": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\first.json",
+      "sha256": "809bf2c5fd772c1e8215dd61f27c5cbe54703df07a541068ce3d9a9606a8d37a",
+      "bytes": 119549
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-preview-join-r1\\repeat.json",
+      "sha256": "771f58490f058a15da8323a92989819b2c7c5ce3ce9e9e00e6dff55bd11796e2",
+      "bytes": 119550
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "status": "REGISTERED_BEFORE_RESIDENT_CONTEXT_IMPLEMENTATION",
+  "cases": [9,10,11,12,13,20,21,28,29],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-context <case> -1 <raw.json>",
+  "scene": "Before original producer: 5x5 horizontal columns around original coord(-20,-3,30), three Y slices[-4,-2], each initialized resident via actual SetBlock(stone8) then SetBlock(air0). Original solid target and unrelated data written afterward. No known-air query overrides, manual readiness or certificates.",
+  "source_basis": "Relight Capture targets 3x3 columns, context adds one chunk halo in X/Y/Z; skylight reads up to profile top cy=-2. Thus 5x5x3 actual resident chunks cover this finite relight input scene.",
+  "route": "Unchanged original producer then same real binding/relight/async/flow/debt/mesh consumers as CALLBACK_BINDING9",
+  "bounds": {"rounds":32,"seconds":10,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "Original positive and accepted data preserved", "All six actual peers present before consumer", "Actual GL query successful", "Physical current drawable, exact settlement and live binding required for physical success"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-context-r1",
+  "failure_policy": "Retain unexpected failure/incomplete; inspect exact producer/queue/owner/install/consumer operands before another hypothesis. Do not extend timeout.",
+  "B05_complete": false
+}

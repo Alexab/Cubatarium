@@ -1,39 +1,40 @@
 #ifndef CORE_H
 #define CORE_H
 
-#include <cstdint>
-#include <filesystem>
-#include <map>
-#include <memory>
-#include <optional>
-#include <string>
-
+#include "App/ConfigStore.h"
+#include "App/CoreDependencies.h"
 #include "App/CreateWorldCli.h"
 #include "App/ResourcePackBootstrap.h"
 #include "App/Settings/AppSettingsSnapshot.h"
-#include "App/Settings/RenderSettings.h"
 #include "App/Settings/UiSettings.h"
 #include "App/WorldLifecycleFacade.h"
-#include "Render/Engine/RenderMeshSink.h"
 #include "Blocks/BlockDefinition.h"
+#include "Core/Platform/GameDataRoot.h"
+#include "Core/Settings/AudioSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Game/Interfaces/IUGameContent.h"
-#include <array>
+#include "Game/WorldDifficulty.h"
+#include "Game/WorldGameMode.h"
+#include "Render/Engine/RenderMeshSink.h"
+#include "ResourcePacks/ResourcePackResolver.h"
 #include "World/Environment/EnvironmentConfig.h"
 #include "World/Physics/PhysicsProfile.h"
 #include "World/View/WorldViewSettings.h"
-#include "Game/WorldDifficulty.h"
-#include "Game/WorldGameMode.h"
 #include "WorldGen/Core/ProceduralSettings.h"
-#include "ResourcePacks/ResourcePackResolver.h"
-#include <functional>
+
+#include <array>
+#include <cstdint>
+#include <filesystem>
+#include <memory>
+#include <string>
 #include <vector>
 
 namespace cutum
 {
 
-std::filesystem::path GetExecutableDirectory();
-
 class UWorld;
+class UApplication;
+class UDesktopPlatformWindow;
 class UTextureBaseStorage;
 class UTextureCubeStorage;
 class UCreatureTextureStorage;
@@ -45,11 +46,13 @@ class UViewEngine;
 class UBlockDefinitionStorage;
 class UBlockMergeRegistry;
 class UPlaceholderTextureCache;
+class UAudioDirector;
 
 class UCore : public IUGameContent
 {
-  friend class UWorldLifecycleFacade;
-  friend class UResourcePackBootstrap;
+  friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
 
 public:
   UCore(std::shared_ptr<UTextureBaseStorage> texture_base_storage,
@@ -59,10 +62,18 @@ public:
         std::shared_ptr<UWorld> world,
         std::shared_ptr<UGeometryEngine> geometries,
         std::shared_ptr<UViewEngine> views);
-
   ~UCore();
 
-public:
+  const std::shared_ptr<UWorld> &GetWorldRootForStorage() const noexcept
+  {
+    return WorldInstance;
+  }
+  const std::shared_ptr<UGeometryEngine> &
+  GetGeometryRootForStorage() const noexcept
+  {
+    return GeometryEngineInstance;
+  }
+
   void LoadConfig(const std::string &config_file_name);
   void EnterGame();
   void LoadSystem(const std::string &config_file_name);
@@ -74,48 +85,58 @@ public:
 
   ProceduralSettings GetProceduralTemplate() const
   {
-    return ProceduralTemplate;
+    return Config.ProceduralTemplate;
   }
   void SetProceduralTemplate(const ProceduralSettings &settings);
 
-  void CreateNewWorldFromTemplate();
+  const std::vector<std::string> &GetWorldList() const
+  {
+    return WorldLifecycle.GetWorldList();
+  }
 
-  const std::vector<std::string> &GetWorldList() const { return WorldList; }
-  void RefreshWorldList();
-  void LoadWorldByName(const std::string &world_name);
+  const UiSettings &GetUiSettings() const { return Config.Ui; }
+  RenderSettings GetRenderSettings() const { return Config.Render; }
+  const AudioSettings &GetAudioSettings() const { return Config.Audio; }
+  void ApplyAudioSettingsLive(const AudioSettings &settings);
+  void SetAudioFocusMuted(bool muted);
 
-  const UiSettings &GetUiSettings() const { return Ui; }
-  RenderSettings GetRenderSettings() const { return Render; }
-
-  void CreateWorld(const std::string &terrain_type = "");
-  void CreateWorldFromProceduralConfig();
-  void LoadWorld(const std::string &world_name);
-  void LoadLastWorld();
-  void SaveWorld(const std::string &world_name);
-
-  void LoadWorldList(const std::string &world_path);
-
-  uint32_t GetWorldSeed() const { return WorldSeed; }
+  uint32_t GetWorldSeed() const { return Config.WorldSeed; }
   const ProceduralSettings &GetProceduralSettings() const
   {
-    return ProceduralTemplate;
+    return Config.ProceduralTemplate;
   }
-  bool IsStepUpEnabled() const { return StepUpEnabled; }
-  bool IsFoliageClimbEnabled() const { return FoliageClimbEnabled; }
-  bool IsEntityCollisionEnabled() const { return EntityCollisionEnabled; }
-  float GetActivityTickHz() const { return ActivityTickHz; }
+  bool IsStepUpEnabled() const { return Config.StepUpEnabled; }
+  bool IsFoliageClimbEnabled() const { return Config.FoliageClimbEnabled; }
+  bool IsEntityCollisionEnabled() const
+  {
+    return Config.EntityCollisionEnabled;
+  }
+  float GetActivityTickHz() const { return Config.ActivityTickHz; }
   bool IsCreatureMovementDiagEnabled() const
   {
-    return CreatureMovementDiagEnabled;
+    return Config.CreatureMovementDiagEnabled;
   }
+
   std::shared_ptr<UObjectLibrary> GetObjectLibrary() const
   {
     return ObjectLibraryInstance;
+  }
+  template <class Inspector> void InspectCatalogDomain(Inspector &out) const
+  {
+    out.BlockStorage(BlockDefinitionsInstance, "core");
+    out.Merge(BlockMergeRegistryInstance);
+    out.Placeholder(ResourcePackBootstrap.GetPlaceholderCache());
+    out.TextureBases(TextureBaseStorageInstance);
+    out.TextureCubes(TextureCubeStorageInstance);
+    out.Library(ObjectLibraryInstance);
+    out.World(WorldInstance.get());
+    out.Geometry(GeometryEngineInstance.get());
   }
   std::shared_ptr<UItemDefinitionStorage> GetItemDefinitionStorage() const
   {
     return ItemDefinitionsInstance;
   }
+
   const UBlockDefinitionStorage &Blocks() const override;
   const UObjectLibrary &Objects() const override;
   const UCreatureDefinitionStorage &Creatures() const override;
@@ -130,10 +151,31 @@ public:
   {
     return BlockMergeRegistryInstance;
   }
+  std::shared_ptr<UPlaceholderTextureCache> GetPlaceholderCache() const
+  {
+    return ResourcePackBootstrap.GetPlaceholderCache();
+  }
+  void AttachCatalogServicesForFixture(
+      std::shared_ptr<UBlockDefinitionStorage> definitions,
+      std::shared_ptr<UBlockMergeRegistry> merge,
+      std::shared_ptr<UPlaceholderTextureCache> placeholder);
+
   bool RegisterRuntimeBlock(const BlockDefinition &def,
-                            const std::array<std::string, 6> &textureStems);
-  void BeginRuntimeBlockBatch();
-  void EndRuntimeBlockBatch();
+                            const std::array<std::string, 6> &textureStems)
+  {
+    return ResourcePackBootstrap.RegisterRuntimeBlock(MakePackBootstrapDeps(),
+                                                      def, textureStems);
+  }
+  BlockEmissionPublication SetRuntimeBlockEmission(BlockId id, int emission);
+  void BeginRuntimeBlockBatch()
+  {
+    ResourcePackBootstrap.BeginRuntimeBlockBatch();
+  }
+  void EndRuntimeBlockBatch()
+  {
+    ResourcePackBootstrap.EndRuntimeBlockBatch(MakePackBootstrapDeps());
+  }
+
   std::shared_ptr<UTextureCubeStorage> GetTextureCubeStorage() const
   {
     return TextureCubeStorageInstance;
@@ -143,67 +185,223 @@ public:
     return CreatureTextureStorageInstance;
   }
 
-  std::vector<std::string> GetDefaultEnabledResourcePacks() const;
-  ResourcePackSelection GetDefaultResourcePackSelection() const;
+  std::vector<std::string> GetDefaultEnabledResourcePacks() const
+  {
+    return GetDefaultResourcePackSelection().AllIds();
+  }
+  ResourcePackSelection GetDefaultResourcePackSelection() const
+  {
+    return UResourcePackBootstrap::ResolveDefaultPackSelection(
+        Config.ResourcePacks);
+  }
   void SetDefaultEnabledResourcePacks(const std::vector<std::string> &ids);
   void SetDefaultResourcePackSelection(const ResourcePackSelection &selection);
   std::vector<std::string> GetActiveResourcePacksEnabled() const
   {
-    return ActiveResourcePacksEnabled;
+    return ResourcePackBootstrap.GetActiveResourcePacksEnabled();
   }
-  std::vector<InstalledPackInfo> ListInstalledResourcePacks() const;
+  std::vector<InstalledPackInfo> ListInstalledResourcePacks() const
+  {
+    return UResourcePackResolver::ListInstalled(WorkDir, ExeDir);
+  }
   bool ApplyResourcePacks(const std::vector<std::string> &enabledIds);
   bool ApplyResourcePacks(const ResourcePackSelection &selection);
   bool AreResourcePacksReady() const
   {
-    return ResourcePacksReady;
+    return ResourcePackBootstrap.AreResourcePacksReady();
+  }
+
+  std::vector<std::string>
+  PeekWorldResourcePacks(const std::string &world_name) const
+  {
+    return UResourcePackBootstrap::PeekWorldResourcePacks(
+        WorldFolderPath(world_name));
+  }
+  ResourcePackSelection GetCurrentWorldResourcePackSelection() const
+  {
+    return UResourcePackBootstrap::GetCurrentWorldPackSelection(
+        WorldInstance.get());
+  }
+  bool ApplyResourcePacksInMemory(const ResourcePackSelection &selection)
+  {
+    return ResourcePackBootstrap.ApplyResourcePacksInMemory(
+        MakePackBootstrapDeps(), selection);
+  }
+  bool ApplyResourcePacksToCurrentWorld(const ResourcePackSelection &selection)
+  {
+    return ApplyResourcePacksInMemory(selection) && PersistWorldMetadata();
+  }
+
+  void CreateNewWorldFromTemplate()
+  {
+    WorldLifecycle.CreateNewWorldFromTemplate(MakeWorldLifecycleDeps());
+  }
+  void RefreshWorldList()
+  {
+    WorldLifecycle.RefreshWorldList(MakeWorldLifecycleDeps());
+  }
+  void LoadWorldByName(const std::string &world_name)
+  {
+    WorldLifecycle.LoadWorldByName(MakeWorldLifecycleDeps(), world_name);
+  }
+  void CreateWorld(const std::string &terrain_type = "")
+  {
+    WorldLifecycle.CreateWorld(MakeWorldLifecycleDeps(), terrain_type);
+  }
+  void CreateWorldFromProceduralConfig()
+  {
+    WorldLifecycle.CreateWorldFromProceduralConfig(MakeWorldLifecycleDeps());
+  }
+  void LoadWorld(const std::string &world_name)
+  {
+    WorldLifecycle.LoadWorld(MakeWorldLifecycleDeps(), world_name);
+  }
+  void LoadLastWorld()
+  {
+    WorldLifecycle.LoadLastWorld(MakeWorldLifecycleDeps());
+  }
+  void SaveWorld(const std::string &world_name)
+  {
+    WorldLifecycle.SaveWorld(MakeWorldLifecycleDeps(), world_name);
+  }
+  void LoadWorldList(const std::string &world_path)
+  {
+    WorldLifecycle.LoadWorldList(MakeWorldLifecycleDeps(), world_path);
   }
   void CreateNewWorldWithSettings(const ProceduralSettings &settings,
-                                  const std::vector<std::string> &resourcePacks);
+                                  const std::vector<std::string> &resourcePacks)
+  {
+    WorldLifecycle.CreateNewWorldWithSettings(MakeWorldLifecycleDeps(),
+                                              settings, resourcePacks);
+  }
   void CreateNewWorldWithSettings(const ProceduralSettings &settings,
-                                  const ResourcePackSelection &selection);
+                                  const ResourcePackSelection &selection)
+  {
+    WorldLifecycle.CreateNewWorldWithSettings(MakeWorldLifecycleDeps(),
+                                              settings, selection);
+  }
   bool CreateWorldHeadless(const CreateWorldCliArgs &args,
-                           CreateWorldReport &report);
-  std::vector<std::string>
-  PeekWorldResourcePacks(const std::string &world_name) const;
-  ResourcePackSelection GetCurrentWorldResourcePackSelection() const;
-  bool ApplyResourcePacksToCurrentWorld(const ResourcePackSelection &selection);
-  bool ApplyResourcePacksInMemory(const ResourcePackSelection &selection);
-  WorldViewSettings GetCurrentWorldViewSettings() const;
-  bool ApplyViewSettingsToCurrentWorld(const WorldViewSettings &view);
-  bool ApplyViewSettingsInMemory(const WorldViewSettings &view);
-  /// Persist world_data.json only (view, packs metadata) — no terrain snapshot.
-  bool PersistWorldMetadata();
+                           CreateWorldReport &report)
+  {
+    return WorldLifecycle.CreateWorldHeadless(MakeWorldLifecycleDeps(), args,
+                                              report);
+  }
+  WorldViewSettings GetCurrentWorldViewSettings() const
+  {
+    return WorldLifecycle.GetCurrentWorldViewSettings(
+        MakeWorldLifecycleDepsConst());
+  }
+  bool ApplyViewSettingsInMemory(const WorldViewSettings &view)
+  {
+    return WorldLifecycle.ApplyViewSettingsInMemory(MakeWorldLifecycleDeps(),
+                                                    view);
+  }
+  bool ApplyViewSettingsToCurrentWorld(const WorldViewSettings &view)
+  {
+    return ApplyViewSettingsInMemory(view) && PersistWorldMetadata();
+  }
+  bool PersistWorldMetadata()
+  {
+    return WorldLifecycle.PersistWorldMetadata(MakeWorldLifecycleDeps());
+  }
 
-  void ApplyRuntimeStreamingToWorld();
+  void ApplyRuntimeStreamingToWorld()
+  {
+    WorldLifecycle.ApplyRuntimeStreamingToWorld(MakeWorldLifecycleDeps());
+  }
+  void OnAfterWorldDataLoaded()
+  {
+    ResourcePackBootstrap.ApplyResourcePacksAfterWorldDataLoaded(
+        MakePackBootstrapDeps());
+  }
+  void WireRenderMeshSink();
 
-  void PrepareEnterGameWorldList();
-  void PrepareStartupWorldCreation();
-  void PrepareLoadWorld(const std::string &world_name);
-  void FinalizeLoadedWorld();
-  void ApplyDefaultEnvironmentToWorld();
-  void FinalizeEnterGameSession();
-  std::string SetupNewWorldForCreation();
-  void ApplyNewWorldCreationRequest(const ProceduralSettings &settings,
-                                    const ResourcePackSelection &selection,
-                                    const WorldViewSettings &view = {},
-                                    WorldGameMode gameMode =
-                                        WorldGameMode::Creative,
-                                    WorldDifficulty difficulty =
-                                        WorldDifficulty::Normal);
-  bool NeedsCreateWorldOnStartup() const;
+  void PrepareEnterGameWorldList()
+  {
+    WorldLifecycle.PrepareEnterGameWorldList(MakeWorldLifecycleDeps());
+  }
+  void PrepareStartupWorldCreation()
+  {
+    WorldLifecycle.PrepareStartupWorldCreation(MakeWorldLifecycleDeps());
+  }
+  void PrepareLoadWorld(const std::string &world_name)
+  {
+    WorldLifecycle.PrepareLoadWorld(MakeWorldLifecycleDeps(), world_name);
+  }
+  void FinalizeLoadedWorld()
+  {
+    WorldLifecycle.FinalizeLoadedWorld(MakeWorldLifecycleDeps());
+  }
+  void ApplyDefaultEnvironmentToWorld()
+  {
+    WorldLifecycle.ApplyDefaultEnvironmentToWorld(MakeWorldLifecycleDeps());
+  }
+  void FinalizeEnterGameSession()
+  {
+    WorldLifecycle.FinalizeEnterGameSession(MakeWorldLifecycleDeps());
+  }
+  std::string SetupNewWorldForCreation()
+  {
+    return WorldLifecycle.SetupNewWorldForCreation(MakeWorldLifecycleDeps());
+  }
+  void ApplyNewWorldCreationRequest(
+      const ProceduralSettings &settings,
+      const ResourcePackSelection &selection,
+      const WorldViewSettings &view = {},
+      WorldGameMode gameMode = WorldGameMode::Creative,
+      WorldDifficulty difficulty = WorldDifficulty::Normal,
+      bool allowCheats = true)
+  {
+    WorldLifecycle.ApplyNewWorldCreationRequest(
+        MakeWorldLifecycleDeps(), settings, selection, view, gameMode,
+        difficulty, allowCheats);
+  }
+  bool NeedsCreateWorldOnStartup() const
+  {
+    return WorldLifecycle.ShouldCreateWorldOnStartup(
+        MakeWorldLifecycleDepsConst());
+  }
   const std::filesystem::path &GetActiveWorldFolder() const
   {
     return ActiveWorldFolder;
   }
-  void RefreshWorldListAfterSave();
+  std::filesystem::path WorldFolderPath(const std::string &world_name) const
+  {
+    return WorldLifecycle.WorldFolderPath(MakeWorldLifecycleDepsConst(),
+                                          world_name);
+  }
+  bool IsWorldFolderAvailable(const std::string &world_name) const
+  {
+    return WorldLifecycle.IsWorldFolderAvailable(MakeWorldLifecycleDepsConst(),
+                                                 world_name);
+  }
+  void WriteRelocatedWorldLocation(
+      const std::filesystem::path &source,
+      const std::filesystem::path &destination) const
+  {
+    WorldLifecycle.WriteRelocatedWorldLocation(MakeWorldLifecycleDepsConst(),
+                                               source, destination);
+  }
+  void ActivateRelocatedWorldFolder(std::filesystem::path folder) noexcept
+  {
+    ActiveWorldFolder = std::move(folder);
+  }
+  void RefreshWorldListAfterSave()
+  {
+    WorldLifecycle.RefreshWorldListAfterSave(MakeWorldLifecycleDeps());
+  }
+
+  ResourcePackBootstrapDeps MakePackBootstrapDeps() const;
+  WorldLifecycleDeps MakeWorldLifecycleDeps();
+  WorldLifecycleDeps MakeWorldLifecycleDepsConst() const;
 
 private:
-  std::vector<std::string> WorldList;
+  void ApplyLoadedConfigToWorld();
+  void StartAudioDirectorIfReady();
+  void UnwireRenderMeshSink();
 
   std::filesystem::path WorkDir;
   std::filesystem::path ExeDir;
-
   std::filesystem::path TextureBaseStorageFileName;
   std::filesystem::path TextureCubeStorageFileName;
   std::filesystem::path ObjectsPath;
@@ -211,45 +409,11 @@ private:
   std::filesystem::path ActiveWorldFolder;
   std::filesystem::path ConfigFilePath;
 
-  std::string DefaultWorldName;
-  std::string DefaultUserName;
-
-  uint32_t WorldSeed{12345};
-  std::string TerrainType{"heightmap"};
-  ProceduralSettings ProceduralTemplate;
-  int RenderDistanceChunks{4};
-  bool StreamingEnabled{true};
-  std::string ChunkStorageFormat{"binary"};
-  bool StepUpEnabled{true};
-  bool FoliageClimbEnabled{true};
-  bool EntityCollisionEnabled{true};
-  bool RideCarryYawEnabled{false};
-  float ActivityTickHz{20.0f};
-  bool CreatureMovementDiagEnabled{false};
-  float DefaultTimeOfDay{0.35f};
-  float DefaultDayLengthMinutes{10.0f};
-  std::string DefaultWeather{"clear"};
-  float DefaultLightingMinAmbient{0.12f};
-  EnvironmentConfig DefaultEnvironmentConfig{};
-  PhysicsProfile ActivePhysicsProfile{PhysicsProfile::Standard};
-  PhysicsFeatureFlags PhysicsFlags;
-  PhysicsBudgets PhysicsBudgetsConfig;
-  RenderSettings Render;
-  UiSettings Ui;
-  ResourcePacksConfig ResourcePacks;
-  std::vector<std::string> ActiveResourcePacksEnabled;
-  std::vector<std::string> PendingNewWorldResourcePacks;
-  ResourcePackSelection PendingNewWorldPackSelection;
-  std::optional<ProceduralSettings> PendingNewWorldSettings;
-  WorldViewSettings PendingNewWorldViewSettings;
-  WorldGameMode PendingNewWorldGameMode{WorldGameMode::Creative};
-  WorldDifficulty PendingNewWorldDifficulty{WorldDifficulty::Normal};
-  ResourcePackSelection ActivePackSelection;
-  bool ResourcePacksReady{false};
+  EngineConfigData Config;
+  std::unique_ptr<UAudioDirector> AudioDirectorInstance;
 
   std::shared_ptr<UBlockDefinitionStorage> BlockDefinitionsInstance;
   std::shared_ptr<UBlockMergeRegistry> BlockMergeRegistryInstance;
-  std::shared_ptr<UPlaceholderTextureCache> PlaceholderCacheInstance;
   std::shared_ptr<UTextureBaseStorage> TextureBaseStorageInstance;
   std::shared_ptr<UTextureCubeStorage> TextureCubeStorageInstance;
   std::shared_ptr<UCreatureTextureStorage> CreatureTextureStorageInstance;
@@ -260,14 +424,6 @@ private:
   std::shared_ptr<UWorld> WorldInstance;
 
   URenderMeshSink RenderMeshSink;
-  void WireRenderMeshSink();
-  void UnwireRenderMeshSink();
-
-  bool ShouldCreateWorldOnStartup() const;
-  std::filesystem::path WorldFolderPath(const std::string &world_name) const;
-  int RuntimeBlockBatchDepth{0};
-  bool RuntimeBlockFlushPending{false};
-
   UWorldLifecycleFacade WorldLifecycle;
   UResourcePackBootstrap ResourcePackBootstrap;
 };

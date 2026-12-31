@@ -1,0 +1,36 @@
+{
+  "command": "python -B docs/streaming/readers/a09_queue_window.py",
+  "timeout_seconds": 30,
+  "artifact": "build/desktop-msvc/a09-queue-window-r1/window.json",
+  "inputs": {
+    "PROVIDER_WINDOW": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
+    "ACTOR_GROWTH": "62c9eab023de97b9d86d2adbcefaf9da60dec6b95bdb2e0e3e3d4f222d881423",
+    "ACTOR_SORT": "4d963da16f63b3a7a98ab936b838ab917c632472b4500a407ee65ec0b2a996f4",
+    "ACTOR_INLINE": "0373c3ec8f255527e8e02092f7b534a1e576471139b7d214e8f4fab069a2cbc1",
+    "ACTOR_PRODUCERS": "b444aeddc80f9263f11869f35ca8e6b81138faa87df2a37bc6da00520958ecaa",
+    "LAB_LEDGER": "46d967ca0afceb36046cf23e88c01d7ff23b32408805aabb609a663023d1a390"
+  },
+  "sources": {
+    "src/Gui/Preview/ItemLabSceneRenderer.cpp": "a975bb57f150744a86b297d11fdb70ebc668bb8b9382d7928db8c5a07cfe1f6a",
+    "src/Items/ItemInspectionSource.h": "90f1bcaff20583260f0ce8a82b46acdf8745c083af44eaf75ee5022cd3b5bd1b",
+    "src/Creatures/Visual/WornEquipmentDrawer.cpp": "696748cd7b7cd5ff2edb55d9abcf9bc10a0f937e1cf65d3bf01569a06a0ab887",
+    "src/Creatures/Visual/CreatureDrawQueue.cpp": "01b0e7647f0419f37cf4a61c2adc946881cfa3af8433cd89599146af6b6dadb7",
+    "src/Creatures/Visual/CreatureDrawQueue.h": "9fc082cfaadc02a2b53b4d4e3bf6aa367ba84bb7db17563b1f32f58f65e04b7e"
+  },
+  "cases": [
+    0,
+    1,
+    18,
+    19,
+    36,
+    37,
+    4096
+  ],
+  "gates": [
+    "Both growth modes and all sort trials match MSVC Release request sizes",
+    "Geometry root includes pass and queue, distinct backing persists across Clear",
+    "Single loose inspection surface aliases source, local vector dies before publication",
+    "Separate push, flush and retained plus local windows. No combined native claim",
+    "Reject backing drift, added sort overlap, duplicate model, lost root, missing retry"
+  ]
+}

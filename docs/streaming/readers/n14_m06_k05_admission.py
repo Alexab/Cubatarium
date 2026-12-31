@@ -1,0 +1,140 @@
+"""Check K05.1 record admission on the frozen Release sources."""
+from pathlib import Path
+import json,sys,hashlib,subprocess
+r=Path(__file__).resolve().parents[3]
+d=r/'docs/streaming'
+b=Path(sys.argv[1]).resolve()
+def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
+def save(p,x):
+ with p.open('x',encoding='utf-8') as f:json.dump(x,f,indent=2,ensure_ascii=False)
+def ref(p):return dict(path=str(p),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),bytes=p.stat().st_size)
+contract=d/'S4_02_M06_K05_ADMISSION_2026_12_12.json'
+sys.path.insert(0,str(r/'tools'))
+from engine_build_provenance import source_snapshot,validate_record
+source=read(b/'registration.json')['source']
+assert source_snapshot(r)==source
+assert read(b/'unit-build.outcome.json')['exit_code']==0
+x=read(b/'execution.json')
+assert x['source_sha256']==source['sha256'] and x['source_frozen'] and len(x['unit_routes'])==23
+validate_record(read(b/'release-provenance.json'),source,b/'tested-Cubatarium.exe')
+refs=[ref(b/name) for name in ['unit-build.outcome.json','unit-build.stdout','execution.json','registration.json','tested-Cubatarium.exe','tested-world_owned_storage_test.exe','release-provenance.json','desktop.outcome.json','execute.py']]
+assert refs[5]['sha256']==x['unit_exe_sha256']
+for route in x['unit_routes']:
+ status=read(b/(route+'.json'))['status']
+ assert status.startswith('PASS'),(route,status)
+ assert read(b/(route+'.outcome.json'))['exit_code']==0
+ refs.extend(ref(b/(route+s)) for s in ['.json','.outcome.json','.stderr','.stdout'])
+a=read(b/'admission.json')
+assert a['layout']==dict(admission=168,spec=272,snapshot=1152,result=912,world=20072),a['layout']
+t=a['transport']
+assert t['overflow_targets']==18 and t['completed_targets']==9 and t['reads']<=t['read_bound'] and t['retired']==1 and t['unsupported_preserved'] and t['queries']==8 and not t['allocations']
+assert a['returned_transfer_observation']['world_requests']==1
+assert read(b/'capture.json')['captures']==30
+for name in ['lifecycle','pressure','retirement','domain']:
+ assert read(b/(name+'.outcome.json'))['exit_code']==0
+ refs.extend(ref(b/(name+suffix)) for suffix in ['.outcome.json','.stderr','.stdout'])
+refs.append(ref(b/'async_relight_lifecycle_test.exe'))
+line=next(l for l in (b/'lifecycle.stdout').read_text().splitlines() if l.startswith('relight_worker_inputs'))
+assert line=='relight_worker_inputs cancelled=3 overlap=6 retired=0 totals_bytes=96 slot_input_bytes=80 PASS',line
+assert read(contract)['head']==subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+for e in read(contract)['preimages']:
+ p=Path(e['path'])
+ old=subprocess.check_output(['git','show','HEAD:'+p.relative_to(r).as_posix()])
+ assert e['sha256'] in [hashlib.sha256(raw).hexdigest() for raw in [old,old.replace(b'\n',b'\r\n')]]
+ refs.append(ref(p))
+ if p.suffix=='.cpp':assert ref(p)==e
+import ast,re
+assert x['status']=='PASS_FROZEN_RELEASE_K05_1_ADMISSION'
+assert {read(b/(route+'.outcome.json'))['command'][1] for route in x['unit_routes']}=={
+ flag for name,flag in ast.literal_eval(next(c for c in read(contract)['commands'] if c.startswith('routes='))[7:])}
+assert '100% tests passed, 0 tests failed out of 1' in (b/'ctest.stdout').read_text(encoding='utf-8-sig')
+refs.extend([ref(b/'ctest.stdout'),ref(Path(__file__)),ref(contract)])
+m04=d/'S4_02_M04_COMMITTED_ACCEPTANCE_2026_12_11.json'
+accepted=read(m04)
+assert accepted['M04_complete'] and len(accepted['completed_M04_cases'])==8
+refs.append(ref(m04))
+for name in ['verification','committed_witness']:
+ e=accepted[name]
+ assert ref(Path(e['path']))==e
+ refs.append(e)
+stream=r/'src/World/Streaming'
+record=(stream/'ColumnRecord.h').read_text()
+assert record.count('Records.try_emplace(')==1 and record.count('Records.erase(')==1
+assert record.index('Birth.Declare(')<record.index('Birth.Advance(Birth.reserved_nodes)')<record.index('Records.try_emplace(')<record.index('Retirement.Append(')<record.rindex('Birth.ReleaseNode()')
+assert record.index('Retirement.Forget(')<record.index('Records.erase(')<record.index('Birth.ReleaseNode()')
+assert record.index('Records.clear()')<record.index('Birth.Cleared()')
+src=(stream/'ColumnRecordBirthSource.h').read_text()
+kinds=src.split('enum class ColumnRecordProducerKind')[1].split('{')[1].split('}')[0].split(',')
+kinds=[s.strip() for s in kinds[1:-1]]
+rules={}
+for cases,api in re.findall(r'((?:case Kind::\w+:\s*)+)return Cell::(\w+);',src):
+ for k in re.findall('Kind::(\\w+)',cases):
+  assert k not in rules
+  rules[k]=api
+assert set(kinds)==set(rules) and len(rules)==28
+methods={'GetOrCreate':'Raw','NoteFlowIntent':'Intent','SetFlowJobStage':'Stage','PrepareEmerge':'Emerge','SetDesired':'Desired','NotePublishProgress':'Publish','NotePreferKickStall':'Stall','NoteFaceDebt':'FaceDebt','ApplyFaceDebtMask':'FaceMask','ClearFaceDebt':'ClearDebt'}
+bindings={}
+for e in read(contract)['preimages']:
+ p=Path(e['path'])
+ if p.suffix!='.cpp':continue
+ code=p.read_text(encoding='utf-8-sig')
+ for token in re.finditer(r'ColumnRecordProducerKind::(\w+)',code):
+  k=token[1]
+  prefix=code[max(0,token.start()-280):token.start()]
+  if not re.search(r'(?:MakeColumnRecordBirthProducer|MakeRecordBirthProducer|MakeItemBirthProducer|plan_origin)\([^();]*$',prefix):continue
+  if k=='WorldEmerge':
+   assert 'ColumnRecords.PrepareEmerge(ground_xz, state, origin)' in code[token.end():token.end()+320]
+   method='PrepareEmerge'
+  else:
+   method=re.findall(r'\.('+'|'.join(methods)+r')\(',prefix)[-1]
+  assert methods[method]==rules[k],(k,method)
+  bindings.setdefault(k,[]).append([p.name,method])
+assert set(kinds)==set(bindings),set(kinds)-set(bindings)
+birth=read(b/'birth.json')
+assert birth['admission']==dict(typed_kinds=28,api_count=11,node_overflow_rejected=True,producer_bytes=128,empty_next_bytes=608)
+def cases(route):
+ rows=read(b/(route+'.json'))['cases']
+ assert all(row['passed'] for row in rows)
+ return {row['id']:row['detail'] for row in rows}
+parts=cases('birth')
+assert len(parts)==5
+for api,row in enumerate(parts['D2']['actual_api_rows']):
+ assert row['api']==api and row['cold_requests']==1 and row['before_input'] and row['before_declaration'] and not row['hot_requests']
+rows=parts['D3']['actual_api_refusals']
+assert len(rows)==len(parts['D2']['actual_api_rows'])==11
+for api,row in enumerate(rows):
+ assert row['api']==api and row['retry_bytes']==912 and row['after_erase_bytes']==608 and row['old_data_retained']
+price=parts['D5']
+base=accepted['current_fixed_prices']
+assert price['world_bytes']==base['world']+8+168+152==20072
+assert price['world_coallocated_bytes']==base['coallocated_world']+8+168+152==20088
+assert price['fixed_store_source_bytes']==base['source']==344
+assert price['record_node_bytes']==price['record_sentinel_bytes']==304
+assert len(cases('provenance'))==3 and len(cases('records'))==9 and len(cases('context'))==8
+flow=read(b/'flow.json')['cases']
+assert len(flow)==19 and all(row['passed'] and row['semantic_source_before_node'] and row['same_input_retry_complete'] for row in flow)
+world=read(b/'writers.json')['scenarios']
+assert len(world)==8 and all(row['baseline_complete'] for row in world)
+assert read(b/'union.json')['retry_union']['passed']
+checks=read(b/'prefixes/registration.json')
+refs.extend([ref(b/'prefixes/registration.json'),ref(b/'cutoffs.py')])
+prior=Path(checks['prior']['path'])
+assert ref(prior)==checks['prior']
+refs.append(ref(prior))
+original=read(prior)['cases']
+assert [c['request_sizes'] for c in flow]==[c['request_sizes'] for c in original]
+expected=[(key,i,n) for key,rows in [('flow',flow),('world',world)] for i,c in enumerate(rows) for n in range(len(c['request_sizes']))]
+assert [(key,i,n) for key,flag,i,n in checks['commands']]==expected
+assert sum(key=='flow' for key,i,n in expected)==40
+for key,i,n in expected:
+ p=b/'prefixes'/f'{key}-{i}-{n}.json'
+ row=read(p)
+ assert row['status'].startswith('PASS')
+ if key=='flow':
+  assert row['selected_case']==i and row['selected_prefix']==n and row['passed']
+  assert row['same_input_retry_complete'] and row['refusal']['accepted_owner_and_data_preserved'] and row['refusal']['ordinary_refusals']>0
+ else:
+  assert row['selected_scenario']==i and row['selected_prefix']==n and row['allocation_prefixes']==1 and row['scenarios'][0]['prefixes'][0]['passed']
+ refs.append(ref(p))
+save(b/'verification.json',dict(references=refs,cutoffs=len(expected),source_sha256=source['sha256'],routes=x['unit_routes'],physical=line,layout=price,bindings=bindings,admission=birth['admission']))
+print('verified',len(refs),len(bindings),price)

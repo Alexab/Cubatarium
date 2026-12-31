@@ -1,0 +1,96 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_DRAW_COMPUTE_PROGRESS_2026_12_15.json",
+    "sha256": "defb8d2042e4f271540ed9fc6e0fe761f2d7f6f33dab18f2b609e9c958b6df4f",
+    "bytes": 10534
+  },
+  "window": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CAPTURE_OVERLAP_PROGRESS_2026_12_13.json",
+    "sha256": "28a10f2f1e1a118ddc8808f7097c80aa05c60e285b0a73d5fca66d9d1d9f2e04",
+    "bytes": 3451
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\ScopedPngEncoder.h",
+      "sha256": "0ed4567d11626ba545813e8b79964d217b32b804c64beb56591c42b87be5d872",
+      "bytes": 712
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ThirdParty\\stb_image_write.cpp",
+      "sha256": "d33811d2c57f45e3ca06fecfa4b051a3ddaaa425034cdd661c2736b42b6fb315",
+      "bytes": 5733
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ThirdParty\\stb_image_write.h",
+      "sha256": "05a752b0ec038746e75e9063bcdbe05056da0fc0b94b4b5c0f33e96aabfe7a48",
+      "bytes": 73304
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowManager.cpp",
+      "sha256": "cd11e71bd2fa6186427ae7a7732d3ab4cbfdd5d6e932deee7e02f99c947e6188",
+      "bytes": 101840
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\FlightCaptureReceipt.h",
+      "sha256": "74339980a160c710e0a4486c81e7e3a6430c9a16e35fb9d7c959f0d9b9c68fa8",
+      "bytes": 2443
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\FlightCaptureCpuStorageFixture.h",
+      "sha256": "dc69bfc1a1f6f5bad264f1539cb6b87385ed0b923d636feaa100b9154acbe8fa",
+      "bytes": 14728
+    }
+  ],
+  "cases": [
+    "W70-71 checked RGBA extent, PNG live plus pending upper including allocation prefixes, deterministic noisy input and under-budget refusal",
+    "three readbacks, four queue seats, one encoder, ninth refused, all eight images and receipts verified",
+    "metadata filename with receipt suffix, UTF8 escaping, file refusal and retry"
+  ],
+  "gates": [
+    "two Release storage fixture PASS, icon fingerprint, native startup and shutdown PASS"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test inventory_icon_fingerprint_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a10-capture-limits-r1/trial1.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a10-capture-limits-r1/trial2.json",
+    "build/desktop-msvc/Release/inventory_icon_fingerprint_test.exe"
+  ],
+  "timeout_seconds": [
+    1200,
+    180,
+    180,
+    150
+  ],
+  "desktop": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "native": [
+    "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "tools/engine_smoke_run.py",
+    "--world",
+    "EngineSmoke_N12Qualification_20261204_r1",
+    "--artifacts",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-capture-limits-r1\\native",
+    "--startup-only",
+    "--normal-shutdown",
+    "--probe-generation-shutdown",
+    "--minimum-chunks",
+    "16",
+    "--fly-seconds",
+    "300",
+    "--idle-seconds",
+    "5",
+    "--stop-seconds",
+    "20",
+    "--process-timeout",
+    "480"
+  ],
+  "timeouts_extra": [
+    1800,
+    520
+  ],
+  "artifacts": "build\\desktop-msvc\\a10-capture-limits-r1"
+}

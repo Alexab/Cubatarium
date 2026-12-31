@@ -1,0 +1,531 @@
+{
+  "schema": "s5.04.fp-held-block-field-acceptance.v1",
+  "status": "PASS_SCOPED_GAMEPLAY_HELD_BLOCK_NATIVE_MATERIAL_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "Gameplay held-block rendering uses the existing physical actor-eye intensity. Native proof is one genuine stone560 right-hand idle interior-lit Windows Release1600x900 frame; direct GL world0/.25/1 and studio isolation are separate cases.",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_FP_ARM_MATERIAL_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 22386,
+    "sha256": "ed8dafb8d5816a2716cb45d126135b37798df1f565855a75e95b267150d27068"
+  },
+  "implementation": {
+    "renderer_commit": "fe4825ff0",
+    "native_integration_commit": "0c82f3bf9",
+    "verifier_commit": "482875605",
+    "compiled_source": "4828756055bd738635b10c3e1f7ef78a44041218",
+    "source_sha256": "7cb48ca56cf6f81718602d0a104844d7b470c826eb04bc5146044a43534ac586",
+    "exe_sha256": "1ab89b96c0ebfeb754d0638576ec7c5afcc9849b09f8345aa8b1f312abf13b3b",
+    "migration": "DrawHeld passes existing LightLegacyWorldItem to all block cubes. DrawBlockCube selects existing lazy world program and DrawingItemLight; studio default retains generic texture shader. Restore generic program after world block issue. Missing world program defers the block issue without a fullbright fallback.",
+    "source_geometry": "The unchanged immutable shared cube24vertices/36uint32indices and six-face1/6UV strip; FNV of source interleaved vertex then index bytes. Actual VAO/VBO/EBO/layout and same-issue program/texture/uniform/MVP are observed, not inferred from source FNV alone.",
+    "color": "Existing piecewise sRGB decode, multiply current physical eye gain, encode; source alpha unchanged.",
+    "observer_inline_bytes": 1096,
+    "native_capture_owner_inline_bytes": 392,
+    "ownership": "One optional held-block audit owner; shared single5.76MB float scratch sequentially used by two D24 stages, fullpreGUI RGBA and6144B atlas, then released. Added pointer changes old QA owner inline size; no extra payload for inactive mode. Local observer evidence does not close whole-runtime E11/C06/E12.",
+    "backward_schema_review": "All60 prior arm per-issue JSON key/value sources remain identical after extracting shared serializer. Existing arm4phase and legacy9row actual GL regressions PASS."
+  },
+  "native": {
+    "pid": 7180,
+    "app_exit": 0,
+    "wrapper_exit": 0,
+    "frames": 638,
+    "wall_elapsed_sec": 81.2078,
+    "requested_seconds": 45,
+    "resolution": [
+      1600,
+      900
+    ],
+    "diagnostic_relocations_after_start": 0,
+    "teleport_cruise": false,
+    "metrics_enabled": false,
+    "runs": 1,
+    "first_reference": "PASS_WITHOUT_SOURCE_POSE_TOLERANCE_OR_VERIFIER_RETUNE",
+    "identity": {
+      "capture_sequence": 638,
+      "streaming_frame_epoch": 638,
+      "world_epoch": 4,
+      "actor_id": 1,
+      "item_instance": 117704902498844673
+    }
+  },
+  "independent_reference": {
+    "schema": "fp-held-block-reference.v1",
+    "passed": true,
+    "identity": {
+      "capture_sequence": 638,
+      "streaming_frame_epoch": 638,
+      "world_epoch": 4,
+      "actor_id": 1,
+      "item_instance": 117704902498844673
+    },
+    "profile": "ordinary right-hand world-lit stone560, fixed unpinned interior-lit frame",
+    "field": {
+      "cell": [
+        0,
+        5,
+        0
+      ],
+      "packed": 192,
+      "field_incarnation": 84,
+      "field_revision": 4,
+      "independent_gain": 0.0673211744448954
+    },
+    "ordinary_issue": {
+      "program": 114,
+      "texture": 2278,
+      "vao": 18,
+      "vbo": 33,
+      "ebo": 34,
+      "cpu_geometry_index_fnv1a64": 10769351474325007673,
+      "index_count": 36
+    },
+    "source_candidate_counts": {
+      "right_arm_raster": 3486,
+      "left_arm_raster": 2539,
+      "stone_raster": 7691,
+      "visible_opaque_candidates": 1733
+    },
+    "probes": [
+      {
+        "pixel_gl": [
+          1108,
+          34
+        ],
+        "face": 4,
+        "margin": 0.3283365248949884,
+        "texel_xy": [
+          69,
+          7
+        ],
+        "authored_rgba": [
+          72,
+          75,
+          80,
+          255
+        ],
+        "expected_rgba": [
+          14,
+          15,
+          17,
+          255
+        ],
+        "observed_rgba": [
+          14,
+          15,
+          17,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            0.9521272015021014,
+            0.9486136798061197
+          ],
+          "actual": [
+            0.95212721824646,
+            0.9486135840415955
+          ]
+        }
+      },
+      {
+        "pixel_gl": [
+          1062,
+          180
+        ],
+        "face": 2,
+        "margin": 0.1274557670322748,
+        "texel_xy": [
+          34,
+          13
+        ],
+        "authored_rgba": [
+          72,
+          75,
+          80,
+          255
+        ],
+        "expected_rgba": [
+          14,
+          15,
+          17,
+          255
+        ],
+        "observed_rgba": [
+          14,
+          15,
+          17,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            1.0,
+            0.9595480277468355
+          ],
+          "actual": [
+            1.0,
+            0.9595478177070618
+          ]
+        }
+      },
+      {
+        "pixel_gl": [
+          1004,
+          82
+        ],
+        "face": 3,
+        "margin": 0.2140925997704608,
+        "texel_xy": [
+          51,
+          10
+        ],
+        "authored_rgba": [
+          64,
+          67,
+          71,
+          255
+        ],
+        "expected_rgba": [
+          11,
+          12,
+          14,
+          255
+        ],
+        "observed_rgba": [
+          11,
+          12,
+          14,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            1.0,
+            0.9563387787380273
+          ],
+          "actual": [
+            1.0,
+            0.9563403725624084
+          ]
+        }
+      }
+    ],
+    "maximum_pose_matrix_error": 1.5365234240505288e-07,
+    "thresholds": {
+      "rgb": 2,
+      "depth": 1.5497207655812417e-05,
+      "matrix": 1.52587890625e-05,
+      "margin": 0.12,
+      "separation_pixels": 24,
+      "texel_boundary": 0.125
+    },
+    "inputs": {
+      "report_sha256": "96553915b19ba896999295274fba6d029600d86c91276ce08424e81eb34a88c9",
+      "fixture_sha256": "af4d59186573667ba1473324befc9a5d72db30ce591dd68f724f6456d727194b",
+      "pre_gui_rgba_sha256": "2146b95dc128efbda180c0ce582ffc751aa697ee254d524a375e0decae49896f",
+      "level0_stone_rgba_sha256": "0105d671462bb01a4a8da32845829c42a32ea04582b0317387371d023556ae0a",
+      "depth_sha256": [
+        "ee16671ec8ab1e102139a9ed2d4c08e4abe54047da2003740311872a213182d9",
+        "90701a9b3b73b4e1852b43085fcad36de0c142194249ff12fd64b082bb56dcbf"
+      ],
+      "arm_source_sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+      "stone_definition_sha256": "c2edb572f187a9b36572e95ebacfc87553f227bd9c057bc5596d3255d69a0f85",
+      "stone_texture_sha256": "a1716ac91b9e0f2abe3140e75f9a463a98c5a11a6732f63caa461be4874869c8",
+      "shader_sha256": {
+        "vshader.glsl": "13a3bf316f000e0f3fb863656f08dd88ac4e96b7e8ddb95d5ffceeab37401dd9",
+        "fshader_fp_legacy_item.glsl": "0b10ae37bda5439d7e69c7a61c102e5137f09454939648162a3ece72489b9733"
+      }
+    }
+  },
+  "atlas": "Actual catalog stone texture96x16 level0: six genuine mt_stone16x16 source row copies, no vertical flip. All6144 native bytes equal independent decoded/tiled source. Ordinary original definition/texture/primary pack unchanged; no QA resource pack installed.",
+  "readback": "Existing same-frame typed D24 profiles and state-restoring RGBA/atlas helpers; five identity fields join all subcaptures. Source-only selector before measured RGBA/atlas/D24 chooses3visible opaque face-interior probes with margin.12, separation24 and texel-boundary.125; no postGUI PNG expectation.",
+  "provider": "Captured epoch4/frame638 contains exactly one existing fp_item scene-light request at eye0,5,0; no additional held-block request. Scope is this frame, not a whole-runtime bound.",
+  "actual_GL_driver": {
+    "status": "PASS",
+    "driver": "AMD Radeon (TM) Graphics",
+    "version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+    "phases": [
+      "world_zero",
+      "world_quarter",
+      "world_one",
+      "studio_after_world"
+    ],
+    "scope": "Direct renderer API uses genuine stone descriptor/texture/uploader with fallback-arm fixed pose1280x720. Three preregistered RGB/alpha/depth probes per phase, world0/.25/1 then studio ignoring .25. Native source-arm pose proof is separate.",
+    "affected_regressions": {
+      "arm_material_rows": 4,
+      "legacy_rows": 9,
+      "legacy_provider_controls": "PASS"
+    },
+    "focused_python_tests": 4
+  },
+  "negative_controls": {
+    "passed": 7,
+    "names": [
+      "wrong-stone-gain",
+      "studio-in-world-issue",
+      "wrong-source-geometry-fnv",
+      "wrong-rgba-pack-restore",
+      "black-fixed-stone-rgb",
+      "wrong-fixed-stone-full-depth",
+      "wrong-observed-stone-level0-texel"
+    ],
+    "pristine_restored_full_reference_byte_equal": true,
+    "reference_sha256": "5156dc19fc4280078409afd72fe309fe525c3050ce4dde6c4c29e6f94b4e9670",
+    "originals_unchanged": true
+  },
+  "retained_setup_history": "First staging protection check refused before creating staging because its copied expected SHA literal omitted one character. Original script/history retained; actual629B stone definition unchanged. Artifact literal corrected only. No engine/native failure and no expected pixel/asset/pose retune.",
+  "artifacts": {
+    "native/staging-manifest.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/staging-manifest.json",
+      "size_bytes": 4240,
+      "sha256": "31fdd0fd9b9189bda9671900577b31ceba94844e0c39450a7ecd303dea643c55"
+    },
+    "native/staging-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/staging-prereg-r1.json",
+      "size_bytes": 2920,
+      "sha256": "acf3fcc35a86933c4f34d6d587b95dc2e67fc05fbfde3ecdee5e4c6d24287166"
+    },
+    "native/implementation-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/implementation-prereg-r1.json",
+      "size_bytes": 2829,
+      "sha256": "0e4ebda0c0ddb34cbb41113497ee18d36614c4ed1a86c73aacdf9a1f25d09811"
+    },
+    "native/request.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/request.json",
+      "size_bytes": 298,
+      "sha256": "16b7529c6d66e78dc04cf99b131b13b92df522ce844c169375d458afead81813"
+    },
+    "native/fixture.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/fixture.json",
+      "size_bytes": 1559,
+      "sha256": "af4d59186573667ba1473324befc9a5d72db30ce591dd68f724f6456d727194b"
+    },
+    "native/release-provenance.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/release-provenance.json",
+      "size_bytes": 319189,
+      "sha256": "3133489dd5ceac1c54dd67e8b35c796554b084df7ec329df8011045a2dbe4ebc"
+    },
+    "native/verified-Cubatarium.exe": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/verified-Cubatarium.exe",
+      "size_bytes": 20516352,
+      "sha256": "1ab89b96c0ebfeb754d0638576ec7c5afcc9849b09f8345aa8b1f312abf13b3b"
+    },
+    "native/runtime-invocation.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/runtime-invocation.json",
+      "size_bytes": 1075,
+      "sha256": "7ae5afdc0b98e7b7b4bbcedf003e265b92c8c38c4492f586cc84500b774660cf"
+    },
+    "native/flight.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/flight.json",
+      "size_bytes": 6023,
+      "sha256": "48c4effcd9eaa786c00749f4cd26c4db5cff3e15d5d63386bdfdae0e49186f5b"
+    },
+    "native/runtime/flight_sim_report.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/runtime/flight_sim_report.json",
+      "size_bytes": 2055,
+      "sha256": "8b0c8598b841596b8b1c26528b830b061bc819bbfe0a40082d98d838e72b48f0"
+    },
+    "native/runtime-restoration.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/runtime-restoration.json",
+      "size_bytes": 258,
+      "sha256": "c6f4350990b28bf106eb7d63ed837febac64bbd3a5be6cdcae254e2901ac79c5"
+    },
+    "native/runtime-archive.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/runtime-archive.json",
+      "size_bytes": 431,
+      "sha256": "186c5618f339fe2ea6cb364b6464ae5379eb896bdd39237415058fbe7895adb2"
+    },
+    "native/native.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/native.json",
+      "size_bytes": 31663,
+      "sha256": "96553915b19ba896999295274fba6d029600d86c91276ce08424e81eb34a88c9"
+    },
+    "native/material-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/material-reference-r1.json",
+      "size_bytes": 4017,
+      "sha256": "5156dc19fc4280078409afd72fe309fe525c3050ce4dde6c4c29e6f94b4e9670"
+    },
+    "native/provider-join-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/provider-join-r1.json",
+      "size_bytes": 1581,
+      "sha256": "70abbdae7d923571339296a15ffa535a26bd10a8d7a30440bcf4f13b83598dbc"
+    },
+    "native/actual-copy-controls-r1/controls-summary.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 12446,
+      "sha256": "054a9bf102678bbfb373ccf0a08701f2a2ede37bd30eaac61338a52c36afdae3"
+    },
+    "native/fp-block.pre-gui.rgba8": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/fp-block.pre-gui.rgba8",
+      "size_bytes": 5760000,
+      "sha256": "2146b95dc128efbda180c0ce582ffc751aa697ee254d524a375e0decae49896f"
+    },
+    "native/fp-block.atlas-level0.rgba8": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/fp-block.atlas-level0.rgba8",
+      "size_bytes": 6144,
+      "sha256": "0105d671462bb01a4a8da32845829c42a32ea04582b0317387371d023556ae0a"
+    },
+    "native/fp-right-arm.depth-f32": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/fp-right-arm.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "ee16671ec8ab1e102139a9ed2d4c08e4abe54047da2003740311872a213182d9"
+    },
+    "native/fp-full.depth-f32": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/fp-full.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "90701a9b3b73b4e1852b43085fcad36de0c142194249ff12fd64b082bb56dcbf"
+    },
+    "native/stone.png": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/stone.png",
+      "size_bytes": 839353,
+      "sha256": "1950c378f09e6fa222bfca7530fa6d4081f706ffcf0dbc466bdf79f1b1da3969"
+    },
+    "driver-material-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/driver-material-r1.json",
+      "size_bytes": 8257,
+      "sha256": "391bea7eb9fae42907269491fa65cf39ab7bfff82cd65eba4e54b5c9bdcd639d"
+    },
+    "driver-material-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-held-block/driver-material-r1.log",
+      "size_bytes": 97,
+      "sha256": "aa0779b9b94bcb282e001b1d3ec07d27f402a8947a43c791b35a7a640dc674e4"
+    },
+    "driver-arm-regression-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/driver-arm-regression-r1.json",
+      "size_bytes": 18620,
+      "sha256": "6751d3352e4ad64feb3c8e96b668f4a54fd8669c15bbd621c082757c8ae5af8f"
+    },
+    "driver-arm-regression-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-held-block/driver-arm-regression-r1.log",
+      "size_bytes": 147,
+      "sha256": "045e74d2126ae86bfbe720eff1315f3f4c57a6466523a8f6b1b6568d2a0af37c"
+    },
+    "driver-legacy-regression-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/driver-legacy-regression-r1.json",
+      "size_bytes": 19938,
+      "sha256": "829aab5a935aeebf3d3193e3d861ed70f4705dd5c0a02b0783dbc9a9ba3e3783"
+    },
+    "driver-legacy-regression-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-held-block/driver-legacy-regression-r1.log",
+      "size_bytes": 493,
+      "sha256": "e7ad3118d718aff70ab51299168530f0ba29c0738b584399807109398b4cfa67"
+    },
+    "driver-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-held-block/driver-release-build-r1.log",
+      "size_bytes": 18222,
+      "sha256": "7c93724e78dc392942d0ee520e788b540b6850240d2b7212a4cd28c13679190c"
+    },
+    "desktop-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-held-block/desktop-release-build-r1.log",
+      "size_bytes": 16062,
+      "sha256": "95bf7e08e84d50945266a7b091746c652b58832d1fb6c77a62a720a338ab5542"
+    },
+    "focused-python-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-held-block/focused-python-r1.log",
+      "size_bytes": 487,
+      "sha256": "bd674873ba6ddffa433ff49144082c827136a3813fc09e672c1c1ab93174fa16"
+    },
+    "source-feasibility-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/source-feasibility-r1.json",
+      "size_bytes": 6771,
+      "sha256": "e490fbee89f31a0fedf42e994d8e0609c6224d70e1972dd3a0cccc722d0aa888"
+    },
+    "actual-copy-controls-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-held-block/actual-copy-controls-r1.py",
+      "size_bytes": 9377,
+      "sha256": "9f2c602e1c9f76a54f79c06322b771390f941bd8eab0d1070b269ae3e255de8d"
+    },
+    "actual-copy-controls-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-held-block/actual-copy-controls-r1.log",
+      "size_bytes": 158,
+      "sha256": "5552a457499938df5d465e70f800d838a7e60b7ad761e873db582ac2ee139325"
+    },
+    "stage-fixture-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-held-block/stage-fixture-r1.py",
+      "size_bytes": 13881,
+      "sha256": "a06de434927bfe984168a063b18ecd65deea356c048cdc31b816139a35bc14bf"
+    },
+    "stage-fixture-r1.guard-typo.py": {
+      "path": "build/desktop-msvc/s5-fp-held-block/stage-fixture-r1.guard-typo.py",
+      "size_bytes": 13880,
+      "sha256": "5f4b39d2914a065e610c152f5a3c7a911c342a23f0a5cccf5a2c84504fdec8f0"
+    },
+    "staging-setup-history-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/staging-setup-history-r1.json",
+      "size_bytes": 545,
+      "sha256": "42f9ee6508b268b86982e70da178f94de991934ac910d5093877008844e63614"
+    },
+    "run-native-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-held-block/run-native-r1.py",
+      "size_bytes": 3729,
+      "sha256": "cf8b836d0dd266af236c4df2147b81ace3480ecface6e7357c11b831ce3404df"
+    },
+    "protected-before-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/protected-before-r1.json",
+      "size_bytes": 18754,
+      "sha256": "9af2d3b0a221169292b93157077f8901234654c67afa874bb189367d65596ffd"
+    },
+    "runtime-preservation-r1-final.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/runtime-preservation-r1-final.json",
+      "size_bytes": 3234,
+      "sha256": "cb988d8b1a23adf1490b29a9f541cd6ede429b49a0d90bd961f8655c1b5d0d23"
+    },
+    "staging-r1/protected-inputs.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/staging-r1/protected-inputs.json",
+      "size_bytes": 27614,
+      "sha256": "ede82eda924b25f7280dd529d776f65356908340ef6244fdb4aa0538624de924"
+    },
+    "staging/source-atlas-proof.json": {
+      "path": "build/desktop-msvc/s5-fp-held-block/staging-r1/source-atlas-proof.json",
+      "size_bytes": 2916,
+      "sha256": "acd1f5a219957380408672af748593b810fb6f46a3e26313508d8b44cdcf6693"
+    },
+    "native/raw_log_0": {
+      "path": "build/desktop-msvc/s5-fp-held-block/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-132437.7180",
+      "size_bytes": 13664165,
+      "sha256": "181be5b88c92a88eea6d93089e74134a3d32729694ba6dbcbf32a58056c4507d"
+    }
+  },
+  "baseline_masters": [
+    {
+      "path": "build/desktop-msvc/s5-fp-held-block/baseline-masters-d062bdc88/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 175944,
+      "sha256": "fd7582ce37a7ae37f0cd74c44047b77741055af2d20b57258eb0752925295117"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-held-block/baseline-masters-d062bdc88/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 177181,
+      "sha256": "13b1b5ad4fbfc7cabc58ccda885d57f2f2c0b3b64529bf755c499e4ef04b4de7"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-held-block/baseline-masters-d062bdc88/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 116565,
+      "sha256": "4f9fc12a433b1626869092dea0ff94dc1f2eaaa785a6a65ed9dafa6a4e993009"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-held-block/baseline-masters-d062bdc88/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1018015,
+      "sha256": "7e3534ac67e37615d69fdbba0195659f5035867f047c39e20c607c1aed558dee"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-held-block/baseline-masters-d062bdc88/S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md",
+      "size_bytes": 1219633,
+      "sha256": "3a99788266d0a1e03f550d36ec1ea9b236c643ad1190c33f416dc0df007b2b50"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-held-block/baseline-masters-d062bdc88/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 187759,
+      "sha256": "6dd7ae1e787eca1e906b6cf89879a5a0ef5c0d61ffbeb426351e4ddb5e857716"
+    }
+  ],
+  "limitations": [
+    "Production held-block path migrated; direct native RGB is only stone/right/idle/lit room. Other block materials, hands, motions, rooms, skins and backends remain unproven.",
+    "Procedural held-item fallback still uses the original unlit shader and remains OPEN.",
+    "Arm program/skin/pose joins serve as occlusion evidence, not new direct arm RGB acceptance.",
+    "This no-metrics native material run supplies no performance or whole-process memory verdict. Full final-source CPU/GPU/backend/native/RGB/wet/transparency/performance/memory matrix remains required.",
+    "S4.02 E11/C06/E12 W81 provider/whole-runtime boundary, all original S0-S6 acceptance, historical9pending and requested2k/actual1924x1055 profile distinction remain OPEN."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

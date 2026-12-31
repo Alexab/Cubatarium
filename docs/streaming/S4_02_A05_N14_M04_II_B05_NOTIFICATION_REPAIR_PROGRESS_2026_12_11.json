@@ -1,0 +1,72 @@
+{
+  "actual_original_physical_positive_cases": 4,
+  "accepted_positive_case_ids": [
+    "O03",
+    "O07",
+    "O08",
+    "O09"
+  ],
+  "original_cases_attempted": 5,
+  "original_mandatory_cases_failed": 1,
+  "original_failed_case_id": "O06",
+  "original_failure_is_expected_control": false,
+  "required_remaining_physical_cases": 16,
+  "affected_sync_regression_routes_passed": 3,
+  "actual_distinct_processes": 8,
+  "actual_existing_light_repair_preserved": true,
+  "actual_full_default_and_flat_legacy_default_lit_publications": true,
+  "actual_independent_y_debt_preserved": true,
+  "actual_current_physical_successors": true,
+  "actual_queried_gl_driver": true,
+  "exact_bounded_notification_source_inverse_verified": true,
+  "compiled_storage_layout": {
+    "cache_bytes": 8736,
+    "current_optional_bytes": 64,
+    "current_ticket_alignment": 8,
+    "current_ticket_bytes": 56,
+    "new_dynamic_owners": 0,
+    "original_optional_bytes": 64,
+    "original_ticket_alignment": 8,
+    "original_ticket_bytes": 56,
+    "same_fixed_footprint": true
+  },
+  "new_dynamic_owners": 0,
+  "original_ordinary_request_arrays_frozen_before_denial": true,
+  "original_cutoff_count": 146,
+  "physical_refusals_complete": false,
+  "native_first5_complete": false,
+  "legacy_current_publication_complete": false,
+  "full51_request_membership_complete": false,
+  "full_actual_operations_complete": false,
+  "full_original_refusal_matrix_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b05-notification-repair-progress.v1",
+  "status": "PASS_SCOPED_NOTIFICATION_REPAIR_POSITIVE4_LEGACY_AND_PHYSICAL16_OPEN",
+  "date": "2026-12-11",
+  "tested_head": "2fda47d19fbca39b322c48416f60ff1044d49c0c",
+  "source_sha256": "9382e0844742ca392e349420142b3f8e5d0fcde1cc81b983fbc9e099237f037c",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-physical-notification-repair-r1\\independent-verification.json",
+    "sha256": "ad55e0225693ebaea480d4c09d90e2f570b35b52af9bf9e5c1159c2979ffedfe",
+    "bytes": 16835
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-physical-notification-repair-r1\\source-freeze.json",
+    "sha256": "54e9748ab3f2d98185c5e3703c454a7c88c4821a1802d2335951383fbbc2b8fb",
+    "bytes": 342416
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL_FIRST5_FINDINGS_2026_12_11.json",
+    "sha256": "433b49215960c197701de2affb6f1e4826f9b000e4004f91f2b97ab6b59fb97a",
+    "bytes": 4714
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-physical-notification-repair-r1/checkpoint-notification-r1/b05-notification-repair.json",
+  "verified_reference_count": 55,
+  "scope": "Only actual O03/O07/O08/O09 positive operations and three affected sync dependency routes. Original mandatory O06 still FAIL/current gate OPEN;it is not an expected negative control. New physical146 cutoff positions measured,none executed. Native first5,remaining16 physical positives,full51/refusals/C06/C07/C08/B05/M04/N14/A05/packages/cards/all S0-S6 remain OPEN.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 scoped synchronous baked notification repair accepted at positive/dependency scope only. Actual original O03 LightRepair hold preserves exact attempt/deadline/record/birth/predecessor then actual current LitDrawable successor;O07/O09 Flat legacy/default now execute real first-coverage/LitDrawable callbacks;O08 Full default retains other-Y debt63. Current original5 attempted:4 PASS,mandatory O06 Full legacy still FAIL,current publication gate false;not an expected negative control and no aggregate B05 PASS. Actual compiled old/new bounded ticket56 bytes,optional64,alignment8;two immutable notification flags consume old padding,no dynamic owner growth. Existing source/identity/retry stages preserved by exact whole-engine inverse. Affected sync Full/Flat and first-paint Flat sync all3 actual Release GL PASS. Independent55-reference proof. Four successful operation arrays frozen before any denial:146 original cutoff slots,none executed. Original31/nonGL108 accepted history retained;35/51 positive operations now have scoped evidence,16 remain unqualified. NEXT O06 inspect exact live publication/readiness operands before changing engine:current world/chunk/catalog/capture identities,settlement certificate,desired/published geom/light/coverage,mesh/input readiness and outstanding owners. Earlier source map says demand lifecycle publication writers are disabled in legacy while Full readiness consumes them;do not assume demand record absent because NoteChunkSliceLightCalculationSettled itself writes settlement. Preserve actual O06 original59 allocation observations;do not change original legacy regime,inject demand readiness,clear records or relax current gate. Resolve only demonstrated dependency with finite negative controls and exact source proof. Then original physical15 O37-O51,all measured physical cutoffs and true debt/intent retention;C06 genuine E01 omission/context/passive/exact restoration,C07 final Release/native/dependencies and C08 full receipt/witness. Shared native first5 code exists but canonical current application build/wrapper gate/native execution still OPEN. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}

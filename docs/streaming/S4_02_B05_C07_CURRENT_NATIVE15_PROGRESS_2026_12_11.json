@@ -1,0 +1,283 @@
+{
+  "status": "PASS_CURRENT_NATIVE15_SELECTED_CASES_C07_JOINS_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_CURRENT_NATIVE15_CONTRACT_2026_12_11.json",
+    "sha256": "e7f02f2b413c11b872804aa6debb64a5995da295736a9987bd17f06703c90097",
+    "bytes": 3219
+  },
+  "summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+    "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+    "bytes": 68160
+  },
+  "independent_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\independent-verification.json",
+    "sha256": "d2c23a51a8179cdc27afbeee393578cc48f091dda81d3bf22f7242046f7b47f7",
+    "bytes": 1181
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_native15_verify.py",
+    "sha256": "50624124bd71485e49c1de49fbafc3c74e11f3851c47b488c768ba0962d00c1d",
+    "bytes": 4883
+  },
+  "executable": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\tested-Cubatarium.exe",
+    "sha256": "46ad650899e66c82bac0c5f3036b28b713f2a1fd670c85409082d1af9bec970f",
+    "bytes": 21846528
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\release-provenance.json",
+    "sha256": "6ca85aa8b228d7b5b3b1cf85747f2107fe6b060fc8b86fb48f85e6cda2b44d09",
+    "bytes": 343129
+  },
+  "cases": [
+    {
+      "case": "coordinator-O37",
+      "profile": "full",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\process-outcome.json",
+        "sha256": "c8c703d6a7cca6740c1f92d2dd520e284d603c62124015c0b851d7e5a0e44cfa",
+        "bytes": 1372
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O38",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\process-outcome.json",
+        "sha256": "4dd27c6c5be387e6124f2596a6acacddcf777983f5eb3c2eb351296e47b96902",
+        "bytes": 1403
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O39",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\process-outcome.json",
+        "sha256": "054f3a90534c1257420371895848a2368b144f62df06ef19cfe458add9f37b2c",
+        "bytes": 1402
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O40",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\process-outcome.json",
+        "sha256": "089be724e9ca76faf0a3a5d01f6a1547b495670bb5a1b23f40ead56481542b77",
+        "bytes": 1403
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O41",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\process-outcome.json",
+        "sha256": "52d0b2bb8f1fc6eb0d3094d0e14e60951957c92ae649aa9a45d0be4f1411149c",
+        "bytes": 1401
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O42",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\process-outcome.json",
+        "sha256": "81a5ba78b31e35bc85ac90b6880a06e995d72325bcd95b52c11f22ada49e8e55",
+        "bytes": 1401
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O43",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\process-outcome.json",
+        "sha256": "a037faf6e11ef1be2703a5c4f558242000420e867558346ba5c1ce6216f23317",
+        "bytes": 1402
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O44",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\process-outcome.json",
+        "sha256": "190be499f87b195a57d61af3316a75e331786fd776c93306e68b3416a62cc973",
+        "bytes": 1401
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O45",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\process-outcome.json",
+        "sha256": "5143e316df6929fc9c36f96cdf82cfe767c3a6f37686232c3b147c9bf2e07e82",
+        "bytes": 1402
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O46",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\process-outcome.json",
+        "sha256": "eded7926cbe684567240022d28543dc2cdce30f5f1ecbf29cbcc4aca2e5b682b",
+        "bytes": 1402
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O47",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\process-outcome.json",
+        "sha256": "b04cf6e57652fb780a483a9a93affe2cda29300f7aa1edc277c790ffcbf04076",
+        "bytes": 1403
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O48",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\process-outcome.json",
+        "sha256": "6d549045ddcdab5a533914487b9ba2233feaaf5d123ed6c762e7f6ca1e2824bd",
+        "bytes": 1402
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O49",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\process-outcome.json",
+        "sha256": "9f079720f2091e5f517b40668378dcb54d5b5cfaa540eef9f070eb28c2261b2d",
+        "bytes": 1401
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O50",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\process-outcome.json",
+        "sha256": "71c04b34bcd450a95375956c3342ef243d7b00f246126df81bb2e64d19444545",
+        "bytes": 1403
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    },
+    {
+      "case": "coordinator-O51",
+      "profile": "flat",
+      "status": "PASS_SCOPED_CURRENT_NATIVE_CASE",
+      "process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\process-outcome.json",
+        "sha256": "ffa30633b667c061d1df791cc033abe0d7cbe3fbfd9ca0d482cf40f5f2f86afc",
+        "bytes": 1401
+      },
+      "restoration": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\restoration.json",
+        "sha256": "062822f7f681cf91ec422fdb9e67145dbed779eff617eff7858622cab6be0e8d",
+        "bytes": 302
+      }
+    }
+  ],
+  "mandatory_components": [
+    "runtime",
+    "startup",
+    "observation",
+    "build_provenance",
+    "normal_shutdown",
+    "generation_shutdown",
+    "column_record_writers"
+  ],
+  "current_native_cases_passed": 15,
+  "whole_smoke_status": "UNTESTED",
+  "outside_scope": "startup-only: route/inspection/visual/performance acceptance remains outside this selected B05 proof",
+  "preserved_preflight_error": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\summary.json",
+    "sha256": "b656e36c8a5ef1975c8c7a6af51a3cca1c763beab0c8d53f20df4cd3f843be70",
+    "bytes": 6340
+  },
+  "preflight_correction": "O38 r1 stopped before native launch: missing Flat config overlay. Retained O37 by exact identity, ran O38-O51 with Flat-only overlay and byte-exact outer finally restoration. No engine source change.",
+  "C07_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Finish B01-B04 affected-source dependency joins and C01-C08/E01-E09/G01-G12 exact mapping, then independent C08 aggregate and committed witness. Keep M04 4/8 until B05 fully accepted."
+}

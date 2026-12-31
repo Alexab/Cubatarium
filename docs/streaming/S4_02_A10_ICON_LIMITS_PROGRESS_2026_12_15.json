@@ -1,0 +1,343 @@
+{
+  "status": "PASS_A10_ICON_LIMITS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ICON_LIMITS_2026_12_15.json",
+    "sha256": "aac6e4aac4e1b38a21f0d1d74073baee2b6ae6c0d7992af4538575cde1d15da4",
+    "bytes": 2850
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\InventoryIconService.cpp",
+      "sha256": "c930db6a1d15ea4f6b5aaded2161c63f146a000d55a7864ce9954ec9fc3a32a2",
+      "bytes": 26752
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\InventoryIconCodecFixture.h",
+      "sha256": "d9d6b33ec54f29bf444b9c8b8b43cbb57f6d6cf4c36050edcfa959809c187373",
+      "bytes": 18413
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Application.cpp",
+      "sha256": "f9dc5f8cd16959bea6f8fa58cc6e0828d6d0545a08b47a566c1e4fcdbefca9ef",
+      "bytes": 157590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\CreatureIconCache.cpp",
+      "sha256": "5240fbd4507f38f3f0e5d931b3710425f9ea033fdcfc13182d765fff51bc545b",
+      "bytes": 10574
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\CreatureIconCache.h",
+      "sha256": "363261284fe85dc3e291a0de31bca63c1e487b47242041b7d190997a0e34ab0f",
+      "bytes": 1766
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\ItemIconCache.cpp",
+      "sha256": "28f822389ad420258ee41fa21b28a14872f4a11f2db8d646b7cfb2a3f1dd1fe4",
+      "bytes": 11308
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\ItemIconCache.h",
+      "sha256": "639f251a862f6d727720b03882d711ef1890ab54b27f2a7d056d65416c5f56be",
+      "bytes": 2461
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\ObjectIconCache.cpp",
+      "sha256": "c36e1b87b42fcb3659e13261ae7d2a224d27b4ab42fe429c81e850e79cc85c23",
+      "bytes": 13966
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\ObjectIconCache.h",
+      "sha256": "460528ced478cf93cbb45705005ca5134f6c911365bc98877335c13305b71d44",
+      "bytes": 3579
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\0.log",
+      "sha256": "486a803a96ca8aac8e0b739a515abad3f930f03a3230d2034bde6a65e1d63ee8",
+      "bytes": 16730
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\1.log",
+      "sha256": "7fc59b9c56390007fc7bf0ee02d2a9a0a529e1873a81bc068be3b214aa129fd4",
+      "bytes": 93780
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\2.log",
+      "sha256": "64a4cfe1aeb024c828b1483489f0eb80b0938354575adb74356b64bb61224dce",
+      "bytes": 93781
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\trial1.json",
+      "sha256": "22d118fdaa95e61ee22045d8143abf6de70a4513bb2c405e4c0e5aa72450f055",
+      "bytes": 136092
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\trial2.json",
+      "sha256": "b169f6fe72bb7b1a0d4f59c47c47425a91330a7162291ef248aab0296d4c508d",
+      "bytes": 136094
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\desktop.log",
+      "sha256": "ed84ab1fb81c06c28f2e6100699d0151814ede73b00be7c2bb4e68d90a159780",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\release-provenance.json",
+      "sha256": "821680b6434b60bfb7223245e7848de0ce5e2af46aa7a71912633bce562e2735",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\native.log",
+      "sha256": "ba8994127ce05d302bb3290880ea5558926754c5b608cf1e0b5416eefcc86178",
+      "bytes": 2673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\outcome.json",
+      "sha256": "f8ffe684176aff3fb16cabb507b9788b4bc5c6611aace6b375285733250f2e08",
+      "bytes": 227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\native\\smoke-verdict.json",
+      "sha256": "1b01ac2be4cf316df56488435e0491e456ea2cff724ff72fa491d8d7b53bb0e5",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-icon-limits-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "af760b0aee92cc1a82891328718cd6dec054875b748004d8472304dc40b94b4e",
+      "bytes": 1595876
+    }
+  ],
+  "icon": {
+    "after_refusal": {
+      "callbacks": [
+        {
+          "codec_live": 139,
+          "codec_peak_to_date": 133175,
+          "jobs": 254,
+          "ordinary_live": 46856,
+          "pack_bytes": 260096,
+          "pixel_and_path_bytes": 1232,
+          "published_bytes": 91,
+          "service_bytes": 45624
+        },
+        {
+          "codec_live": 139,
+          "codec_peak_to_date": 133175,
+          "jobs": 253,
+          "ordinary_live": 46848,
+          "pack_bytes": 259072,
+          "pixel_and_path_bytes": 1232,
+          "published_bytes": 91,
+          "service_bytes": 45616
+        }
+      ],
+      "refusals": 2,
+      "remaining": 252
+    },
+    "decode_peak_bytes": 18600,
+    "decode_refusals": 5,
+    "decoded_request_bytes": 1056,
+    "direct_rgba_upload": true,
+    "encode_peak_bytes": 133175,
+    "encode_refusals": 22,
+    "encoded_bytes": 91,
+    "encoded_request_bytes": 139,
+    "full_queue": {
+      "callbacks": [
+        {
+          "codec_live": 10835,
+          "codec_peak_to_date": 1199446,
+          "jobs": 256,
+          "ordinary_live": 1094799,
+          "pack_bytes": 1309696,
+          "pixel_and_path_bytes": 1048823,
+          "published_bytes": 10787,
+          "service_bytes": 45976
+        },
+        {
+          "codec_live": 139,
+          "codec_peak_to_date": 1199446,
+          "jobs": 255,
+          "ordinary_live": 47200,
+          "pack_bytes": 261120,
+          "pixel_and_path_bytes": 1232,
+          "published_bytes": 91,
+          "service_bytes": 45968
+        }
+      ],
+      "refusals": 0,
+      "remaining": 254
+    },
+    "manifest_file_bytes": 534,
+    "manifest_parse_peak": 2720,
+    "manifest_parser_upper": 6278,
+    "manifest_write_bytes": 1478,
+    "preserved_published_files": true,
+    "side_limit": 512,
+    "status": "PASS",
+    "token_bytes": 228,
+    "unpack_state_restored": true
+  },
+  "controls": {
+    "after_sweep": 2,
+    "alias_limit": 8192,
+    "negative_limit": 1024,
+    "retired": true,
+    "strong_bytes": 67108864,
+    "strong_limit": 4096,
+    "weak_limit": 4096
+  },
+  "generations": {
+    "chunk_bytes": 1048576,
+    "explicit_clear": 2,
+    "last_holder_retired": true,
+    "lru": true,
+    "owners": 2,
+    "retries": 4,
+    "revision_change": 2,
+    "upload_limit": 256
+  },
+  "small_staging": {
+    "index_request": 2352,
+    "indices": 2352,
+    "offsets": 32,
+    "order_verified": true,
+    "refusal_retries": 3,
+    "verified_peak": 11079,
+    "vertex_request": 11047,
+    "vertices": 11008
+  },
+  "publication": [
+    {
+      "mode": "late_success",
+      "peak": 2108218,
+      "returned": 1648
+    },
+    {
+      "mode": "late_failure",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "both_valid",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "clear",
+      "peak": 2108218,
+      "returned": 896
+    }
+  ],
+  "native": {
+    "loaders": {
+      "gltf": {
+        "active": 0,
+        "attempts": 3,
+        "completed": 3,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "item": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "rigid": {
+        "active": 0,
+        "attempts": 6,
+        "completed": 6,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "skeleton": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "order": [
+      "gltf",
+      "skeleton",
+      "rigid",
+      "item"
+    ],
+    "peak": 1
+  },
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS",
+    "generation_shutdown": "PASS"
+  },
+  "aggregate": "UNTESTED",
+  "scope": "One shared service created in Application. Each additional service independently admits 256 pending PBOs of at most 512 squared RGBA (268435456 logical bytes per full service), one synchronous pixel array per active call up to 1048576 bytes. Producers use 64. Generated ASCII filename <=251 plus .tmp, root <=32510 native units. Optional disk cache bypass on excess. Path lengths exclude allocator slack. No extrapolation of measured codec or total process peaks.",
+  "next_action": "S4.02 A10 next reconcile W59-62 atlas staging and rollback, W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "A10_complete": false
+}

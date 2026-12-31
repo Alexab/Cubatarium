@@ -1,0 +1,53 @@
+{
+  "status": "PASS_CHECKED_FUTURE_WORLDGEN_FOOTPRINT_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/future-write-footprint",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_FOOTPRINT_CONTRACT_2026_12_12.json",
+    "bytes": 2379,
+    "sha256": "24426d025b903ff1493c9a56fde8c3c31e0aa3499c8cc91e509c026fdfea2677"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-terrain-footprint-r1\\verification.json",
+    "bytes": 9619,
+    "sha256": "d24309eac93646338e93e6b36efc4b7b9a1d9d767d1a5f8dc5b5c56f7702ea6b"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_terrain_footprint_verify.py",
+    "bytes": 6913,
+    "sha256": "1bcce9e6ce77cb1961a18f167dc12772427d123ebd4186311ca086b7be9c3af9"
+  },
+  "source_sha256": "7cb2835788d44b890b9e8250e03cf94df386a60ecf52aff2e1858328ee87a58e",
+  "axis_extents": 361,
+  "alignment_phases": 16,
+  "supported_2D_extents": 130321,
+  "exact_maximum_integer_product": "18446744073709551615",
+  "unsupported_legacy_exceptions": 12,
+  "passive_queries": 8,
+  "query_allocations": 0,
+  "worldgen_extent_bytes_unchanged": 32,
+  "new_data_fields": 0,
+  "new_owner_fields": 0,
+  "new_per_record_fields": 0,
+  "production_change": "Only WorldGenWriteExtent arithmetic methods. Keep existing API signatures as strict wrappers;new checked optional APIs return unknown for malformed/product overflow. No fields/layout,admission/eviction/recovery/record behavior changes. Actual int block-coordinate addressability remains required separately;integer UINT64_MAX is not a supported physical terrain profile.",
+  "fresh_original_cooperative_union_cases": 36,
+  "fresh_original_cooperative_direct_worker_columns": [
+    49,
+    49
+  ],
+  "fresh_original_cooperative_wide_direct_worker_columns": [
+    110,
+    120
+  ],
+  "canonical_Release_current": true,
+  "verified_references": 33,
+  "negative_reader_controls": 8,
+  "desktop_native_runs": 0,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "terrain_numeric_component_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain closed producer join,then all5-source binding. Future worldgen extent arithmetic now Release-qualified:CheckedMaxSampleColumns/CheckedAlignedChunkColumns use defined unsigned distance/magnitude,division+remainder rounding and checked product;130321 supported2D extents retain legacy results,INT64_MIN/MAX axis/exactUINT64_MAX product/overflow/malformed controls PASS;legacy unsupported throws,checked reads allocate0;physical block addressability remains separate. Current original N12 checked cooperative route and canonical Release PASS. Four numeric components remain accepted;terrain remains OPEN. Next BEFORE CODE register finite creator-to-admission/context contract at the TWO actual common cold terrain creation branches(GetOrCreateChunk and InstallLoadedAirSlice). Associate1 actual public UWorld edit/preflight(existing ordinary threshold,charge once),2 N09/N12 streamer/cooperative/worldgen actual immutable footprints(using checked APIs),3 N11/ChunkBuffer result/decoded/field installs,4 falling same-XZ and loaded-only fluid/material closure(reuse accepted N13 behavior),5 explicit raw/custom callbacks with actual target/input source or unsupported qualification. Existing TerrainCreationSource2 declaration counters cover installed data,not caller provenance or all future inputs;DO NOT infer a closed future profile merely from streaming flags,callback storage counts,current residency,or declarations-so-far. If producer admission context/unknown gate requires fixed source metadata,price it before code and keep all per-record fields unchanged;do not add quota or reject/discard accepted work to fit a bound. Preserve low-level1330/1331 counterexample and current6 public admission checks. Then implement actual borrowed terrain source/currentness and full checked5-source aggregation with missing/overflow/foreign controls. M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged;K02 numeric4/5. Preserve K03-K08/M07/M08/N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits. No full audit restart,accepted native replay,OS/disk enumeration,Debug,agents,new quota or accepted-work deletion;no unsupported global-N/native-matrix/performance/GPU-parity PASS. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast."
+}

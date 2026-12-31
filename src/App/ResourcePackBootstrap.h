@@ -6,41 +6,99 @@
 #include "ResourcePacks/ResourcePack.h"
 #include "ResourcePacks/ResourcePackResolver.h"
 #include <array>
+#include <filesystem>
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace cutum
 {
 
-class UCore;
+class UCreatureTextureStorage;
+class UPlaceholderTextureCache;
+class UWorld;
+struct ResourcePackBootstrapDeps;
+
+// Additional caller-owned values that stay live across a synchronous apply.
+struct ForwardedPackInputs
+{
+  const ResourcePackSelection *selection{};
+  const std::vector<std::string> *ids{};
+  const std::string *text{};
+};
 
 /// Resource-pack application and runtime block overlay (extracted from UCore).
 class UResourcePackBootstrap
 {
 public:
-  void InitPlaceholderCache(UCore &core);
+  void InitPlaceholderCache(const ResourcePackBootstrapDeps &deps);
+  void InitCreatureAndSkinAssets(
+      const ResourcePackBootstrapDeps &deps,
+      std::shared_ptr<UCreatureTextureStorage> &creatureTextures) const;
 
-  bool ApplyResourcePacks(UCore &core,
+  bool ApplyResourcePacks(const ResourcePackBootstrapDeps &deps,
                           const std::vector<std::string> &enabledIds);
-  bool ApplyResourcePacks(UCore &core, const ResourcePackSelection &selection);
-  void ApplyResourcePacksAfterWorldDataLoaded(UCore &core);
-  void ReloadCreatureCatalog(UCore &core,
+  bool ApplyResourcePacks(const ResourcePackBootstrapDeps &deps,
+                          const ResourcePackSelection &selection,
+                          ForwardedPackInputs outer = {});
+  void ApplyResourcePacksAfterWorldDataLoaded(
+      const ResourcePackBootstrapDeps &deps);
+  void ReloadCreatureCatalog(const ResourcePackBootstrapDeps &deps,
                              const std::vector<ResourcePackManifest> &packs);
-  void RebuildBlockTexturesFromMergeRegistry(UCore &core);
-  void PatchRuntimeBlockTextures(UCore &core,
+  void RebuildBlockTexturesFromMergeRegistry(
+      const ResourcePackBootstrapDeps &deps);
+  void PatchRuntimeBlockTextures(const ResourcePackBootstrapDeps &deps,
                                  const RuntimeOverlayFlushResult &flush);
 
-  bool RegisterRuntimeBlock(UCore &core, const BlockDefinition &def,
+  bool RegisterRuntimeBlock(const ResourcePackBootstrapDeps &deps,
+                            const BlockDefinition &def,
                             const std::array<std::string, 6> &textureStems);
-  void BeginRuntimeBlockBatch(UCore &core);
-  void EndRuntimeBlockBatch(UCore &core);
-  void FlushRuntimeBlockOverlay(UCore &core);
+  BlockEmissionPublication
+  SetRuntimeBlockEmission(const ResourcePackBootstrapDeps &deps, BlockId id,
+                          int emission);
+  void BeginRuntimeBlockBatch();
+  void EndRuntimeBlockBatch(const ResourcePackBootstrapDeps &deps);
+  void FlushRuntimeBlockOverlay(const ResourcePackBootstrapDeps &deps);
 
   std::vector<std::string>
-  NormalizeEnabledPackIds(const UCore &core,
+  NormalizeEnabledPackIds(const ResourcePackBootstrapDeps &deps,
                           const std::vector<std::string> &requested) const;
+  static ResourcePackSelection
+  ResolveDefaultPackSelection(const ResourcePacksConfig &packs);
+  static std::vector<std::string>
+  PeekWorldResourcePacks(const std::filesystem::path &worldFolder);
+  static ResourcePackSelection
+  GetCurrentWorldPackSelection(const UWorld *world);
+  bool ApplyResourcePacksInMemory(const ResourcePackBootstrapDeps &deps,
+                                  const ResourcePackSelection &selectionIn);
+
+  const std::shared_ptr<UPlaceholderTextureCache> &GetPlaceholderCache() const
+  {
+    return PlaceholderCache;
+  }
+  void SetPlaceholderCache(std::shared_ptr<UPlaceholderTextureCache> cache)
+  {
+    PlaceholderCache = std::move(cache);
+  }
+  const std::vector<std::string> &GetActiveResourcePacksEnabled() const
+  {
+    return ActiveResourcePacksEnabled;
+  }
+  const ResourcePackSelection &GetActivePackSelection() const
+  {
+    return ActivePackSelection;
+  }
+  bool AreResourcePacksReady() const { return ResourcePacksReady; }
+  void SetResourcePacksReady(bool ready) { ResourcePacksReady = ready; }
 
 private:
+  std::shared_ptr<UPlaceholderTextureCache> PlaceholderCache;
+  std::vector<std::string> ActiveResourcePacksEnabled;
+  ResourcePackSelection ActivePackSelection;
+  bool ResourcePacksReady{false};
+  int RuntimeBlockBatchDepth{0};
+  bool RuntimeBlockFlushPending{false};
+
   /// Identity of the pack set last applied in full (selection + resolved pack
   /// roots + manifest/dir timestamps). Re-applying the same set is a no-op, so
   /// creating or loading a world with unchanged packs does not rebuild the

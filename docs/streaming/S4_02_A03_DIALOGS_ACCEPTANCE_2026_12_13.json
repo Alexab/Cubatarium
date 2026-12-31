@@ -1,0 +1,136 @@
+{
+  "status": "PASS_A03_DIALOGS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_DIALOGS_2026_12_13.json",
+    "sha256": "0ea67c4db42b0b6b863379b739bff5177550acebd0ef28275123b8a404cdf08b",
+    "bytes": 4692
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-dialogs-r1\\verification.json",
+    "sha256": "06be51b3ff8213feccf23590b843a35c7d30b7277f9a7a9b6eaae817f1ce65e0",
+    "bytes": 9644
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_dialogs.py",
+    "sha256": "880929a903049dcb3d1aabd119c2c7a7a0106a8ea3434e3f8eee04edca1f199e",
+    "bytes": 16182
+  },
+  "result": {
+    "dialogs": {
+      "calls": 2,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "87d7896783a4a26aaa34e767ff2665071290e219c5b0a3d0a1e18247274d9789",
+      "bytes": 15447552
+    },
+    "times": {
+      "desktop": 94.72305709999637,
+      "units": 40.948463099994115,
+      "actions": 0.08126189999165945,
+      "repeat": 0.06342639999638777,
+      "members": 0.202764899993781,
+      "operations": 0.786952199996449,
+      "dialogs": 0.22722210000210907,
+      "again": 0.25190220000513364,
+      "lease": 66.19581750000361
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "9061eeb91db65e923f20bf83424d10f8c0fb1860a76a2f2343f716eca13e05ed",
+      "bytes": 22423040
+    },
+    "source": "42c559b644aaf1ba204c068f54cea23fd7a4278a4837fced022cd81ea06ceb4b",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-widgets-r1\\postcommit-witness.json",
+    "sha256": "b296c5837bbccbb0c160b40f8d23a16535a6414eeda14a00e2a8826e5a1f47f2",
+    "bytes": 4103
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-dialogs-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_DIALOGS"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including attached dialog and embedded controls beyond accepted create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Create and load actions borrow IUGuiMenuHost directly. The receiving application owns the slot. Neither execution nor inspection requires the previous screen to remain attached. Settings, resource packs, view, difficulty, mode and selected name remain by value.",
+    "Real dialog footer activations with fixture application overrides and real GL context. Dialog detached and source choices changed before pending dispatch. Exact original pack owner or world name delivered once. Other application rejected. Embedded callbacks and complete A03 admission remain open."
+  ],
+  "A03_complete": false
+}

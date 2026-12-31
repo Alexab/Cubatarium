@@ -1,0 +1,51 @@
+{
+  "status": "PASS_SCOPED_CPU_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SKY_2026_12_16.json",
+    "sha256": "cdc93d52a1abca023ea5e4925a547bb161c24781b1f5b6611a2671dfda5b89c8",
+    "bytes": 2440
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "sha256": "3e9f13483c047e7cfa24e65a04802b164b07a956aabe5c39037aa6018a87b6e1",
+      "bytes": 34674
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RelightResultInstallTest.cpp",
+      "sha256": "6e0d473fa5f4fd6c404f0900b08e23a7ecd481a7b621f2254584fe0bd5d88a0d",
+      "bytes": 132251
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-sky\\before-build.log",
+      "sha256": "34d91eae941421bd829764955f19a492afa011d872ebb54574080dce94cf2988",
+      "bytes": 404
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-sky\\before.log",
+      "sha256": "32f95e09b5572a3bf09e09b05c82f2505d5bee4c6feb6ee0786ce0cd47c5b083",
+      "bytes": 539
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-sky\\after-build.log",
+      "sha256": "befecb6e73b7f28d96816fcb5722500082ada90f01d20b88c099586eb403b8ce",
+      "bytes": 514
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-sky\\after.log",
+      "sha256": "da8daa2cdaeadecbc734dfe45530a366c04cd5acd41f2be5ba2cebf1653b90f0",
+      "bytes": 539
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-sky\\ctest.log",
+      "sha256": "6d66e4c129bf4e7868e795743488717828b5f6addf8a0154005d4c6019105a12",
+      "bytes": 1553
+    }
+  ],
+  "before": "sky_frontier scenario=0 candidates=110592 seeds=0 popped=0 visits=0 updates=0 saturated_tiles=27 median_ms=0.6564\nsky_frontier scenario=1 candidates=102400 seeds=2304 popped=10240 visits=61440 updates=7936 saturated_tiles=25 median_ms=1.3774\nsky_frontier scenario=2 candidates=36896 seeds=2336 popped=12796 visits=76776 updates=11855 saturated_tiles=9 median_ms=1.5974\nsky_frontier scenario=3 candidates=47752 seeds=47752 popped=109242 visits=637800 updates=61490 saturated_tiles=0 median_ms=9.4979\nsection_skylight_frontier_test: OK\n",
+  "after": "sky_frontier scenario=0 candidates=110592 seeds=0 popped=0 visits=0 updates=0 saturated_tiles=27 median_ms=0.5086\nsky_frontier scenario=1 candidates=102400 seeds=2304 popped=10240 visits=61440 updates=7936 saturated_tiles=25 median_ms=1.3274\nsky_frontier scenario=2 candidates=36896 seeds=2336 popped=12796 visits=76776 updates=11855 saturated_tiles=9 median_ms=1.5649\nsky_frontier scenario=3 candidates=47752 seeds=42330 popped=103820 visits=605838 updates=61490 saturated_tiles=0 median_ms=9.0665\nsection_skylight_frontier_test: OK\n",
+  "checks": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n      Start  53: light_sync-noop_test\n 1/11 Test  #53: light_sync-noop_test ..............   Passed    0.01 sec\n      Start  54: light_sync-neighbor_test\n 2/11 Test  #54: light_sync-neighbor_test ..........   Passed    0.01 sec\n      Start  55: light_sync-halo_test\n 3/11 Test  #55: light_sync-halo_test ..............   Passed    0.01 sec\n      Start  56: light_unknown-boundary_test\n 4/11 Test  #56: light_unknown-boundary_test .......   Passed    0.01 sec\n      Start  57: light_sparse-sky_test\n 5/11 Test  #57: light_sparse-sky_test .............   Passed    0.01 sec\n      Start  58: light_sync-parity_test\n 6/11 Test  #58: light_sync-parity_test ............   Passed    0.01 sec\n      Start  59: light_edit-contract_test\n 7/11 Test  #59: light_edit-contract_test ..........   Passed    0.04 sec\n      Start  60: light_edit-memory_test\n 8/11 Test  #60: light_edit-memory_test ............   Passed    0.02 sec\n      Start  61: light_six-faces_test\n 9/11 Test  #61: light_six-faces_test ..............   Passed    0.19 sec\n      Start 220: relight_result_install_test\n10/11 Test #220: relight_result_install_test .......   Passed    0.18 sec\n      Start 279: chunk_lighting_propagation_test\n11/11 Test #279: chunk_lighting_propagation_test ...   Passed    0.08 sec\n\n100% tests passed, 0 tests failed out of 11\n\nLabel Time Summary:\nlighting     =   0.31 sec*proc (9 tests)\nstreaming    =   0.49 sec*proc (10 tests)\nunit         =   0.57 sec*proc (11 tests)\n\nTotal Test time (real) =   0.59 sec\n",
+  "scope": "Independent padded sky reference 4x8000 and 11/11 Release tests. No native FPS or GPU inference."
+}

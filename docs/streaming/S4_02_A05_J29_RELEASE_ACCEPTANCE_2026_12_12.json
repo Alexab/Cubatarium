@@ -1,0 +1,92 @@
+{
+  "status": "PASS_J29_RELEASE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J29_RELEASE_2026_12_12.json",
+    "sha256": "80e01a6a8e6ba609192d03eaf799e31c5a6b205a7c45524d47a7f0753f7abef4",
+    "bytes": 48908
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\verification.json",
+    "sha256": "2d7e0032bcb2702c94325c11afe6d1a7c08add4d9d79f5813b15905c33cd889a",
+    "bytes": 60933
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j29_release.py",
+    "sha256": "4718b80cff6d590c00e78b66b0e5c3eda5cd241b4e7a86953c4f6bd73fac7c5b",
+    "bytes": 7217
+  },
+  "result": {
+    "targets": 22,
+    "tests": 25,
+    "routes": 77,
+    "reports": 66,
+    "layout": {
+      "compiler": 1952,
+      "fixed_source": 344,
+      "independent_world_coallocation_size": 20088,
+      "iterator_debug_level": 0,
+      "node": 304,
+      "root_coallocated": [
+        20088,
+        2600,
+        1112,
+        5200,
+        32
+      ],
+      "root_objects": [
+        20072,
+        2584,
+        1096,
+        5184,
+        16
+      ],
+      "root_supported": true,
+      "sentinel": 304,
+      "stl_update": 202609,
+      "stl_version": 145,
+      "world_coallocated_expected": 20088,
+      "world_expected": 20072
+    },
+    "scheduler": {
+      "prefixes": 2,
+      "replacement_allocations": 0,
+      "scheduler_empty_allocator_bytes": 16512,
+      "scheduler_full_allocator_bytes": 147584,
+      "scheduler_peak_allocator_bytes": 147584,
+      "scheduler_inline_bytes": 184,
+      "world_record_empty_allocator_bytes": 304,
+      "world_record_node_bytes": 304,
+      "world_record_store_inline_bytes": 440,
+      "column_record_payload_bytes": 240,
+      "intent_slot_bytes": 16
+    },
+    "record_bytes": 172160064,
+    "record_cuts": 13,
+    "world_refusals": 352,
+    "ring": [
+      40,
+      40
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j28-lifecycle-r1\\postcommit-witness.json",
+    "sha256": "2a6f01230aeba90068b66f327c08f817e86e38d0655016b3c0ea90aacedcc861",
+    "bytes": 659
+  },
+  "gate": {
+    "id": "J29",
+    "gate": "Fresh affected Release tests,source/body layout and all original memory/lifecycle criteria retained"
+  },
+  "argument": [
+    "22 Release targets, 25 CTest names, 77 separate routes including the original 14 consumers and 10 boundary checks. Exact original JSON comparison except duration, independently checked worker wait repetitions, recovery and the measured U06 difference. No missing or skipped test.",
+    "Fresh MSVC companion confirms empty deque allocated a 16-byte proxy, new empty ring makes zero requests, inline size and alignment unchanged. One buffer on reuse. U06 first ordinary construction now has 265 attempts and all 265 refusal positions covered, fixture peak 108526. Other ordinary cases identical. World checks include 352 refusal prefixes. Q01 node and sentinel remain 304 and scheduler peak 147584.",
+    "All J28 replacement cases, J27 pressure, J26 backing, J25 and earlier source/lifecycle regression evidence retained. J30-J32, A05 and full S0-S6 remain open."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J29_RELEASE"
+  },
+  "A05_cases_complete": 29,
+  "J29_complete": true,
+  "next_action": "S4.02 -> A05 -> P4 -> J30. Canonical Windows Release build with provenance, verify exact command and bin/Cubatarium.exe, original affected consumers and frozen source join to J29. Preserve J31 native signed saturation/lease eviction/reentry, J32 independent mapping, remaining A/V and S0-S6 exits."
+}

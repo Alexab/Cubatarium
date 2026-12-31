@@ -1,0 +1,152 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R44_RESULT_2026_12_16.json",
+    "sha256": "d462488898647368ca16b08db1497098dd509d2eb4c2c12335f7b25a5fd33137",
+    "bytes": 944047
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r45",
+  "criteria": "One desktop gpu_full/gpu_greedy/gpu_frustum/mdi_vertex_pool pair, same Release and W261. CUBA_QHD_RAY_LIGHT both, opaque QHD fragment observer ON only. Verify fragment evidence, live modes, R41 controls and R42 joins. Preserve all horizontal and other failures. Compare 52 PNG pairs only on matching eye, projection and angles, no fitting or warping. Original 0.01 projection pixel, 1e-6 depth, RGB 2 gates retained. Any differing pose is INCOMPLETE. No physical or matrix credit from diagnostics.",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r45\\ON",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--fixture-scene",
+      "air-water-surface-transition",
+      "--qhd-window",
+      "--observe-bound-light"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r45\\OFF",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--fixture-scene",
+      "air-water-surface-transition",
+      "--qhd-window",
+      "--observe-bound-light"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "ON.log",
+    "OFF.log"
+  ],
+  "timeout": [
+    1800,
+    600,
+    600
+  ],
+  "environment": {
+    "ON": {
+      "CUBA_QHD_RAY_LIGHT": "1",
+      "CUBA_QHD_FRAGMENT_LOG": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r45\\opaque-fragments.jsonl",
+      "CUBA_QHD_OPTICS_CAMERA_STEP": "1",
+      "CUBA_QHD_OPTICS_ANIMATION": "1"
+    },
+    "OFF": {
+      "CUBA_QHD_RAY_LIGHT": "1",
+      "CUBA_QHD_OPTICS_CAMERA_STEP": "1",
+      "CUBA_QHD_OPTICS_ANIMATION": "1"
+    }
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowManager.cpp",
+      "sha256": "c209e7dde4e4e4c238140a8e614f94219af26c8e8a30b5825b0d83d29d4f6626",
+      "bytes": 102329
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "730286e60d96ee35ab268ab09e5343110c4743a947f351d8fd47bd45c0abe4be",
+      "bytes": 469688
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Diagnostics\\DiagnosticCameraStep.h",
+      "sha256": "5d891ec564b6bc29a03714653caeb66baaf1164f02d82b5b04f897e1d49d5090",
+      "bytes": 697
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DiagnosticFlightControllerTest.cpp",
+      "sha256": "3d9fdf0596066e0225d42f727f5cac9264d79f1cc5251cd72ba3b7209a8fa461",
+      "bytes": 20433
+    }
+  ],
+  "change": "R45 one supplemental matched pair with scoped R44 timing and optical inspection frames only. Both disable performance text and sample ordinary animation at 1 + capture_id / 2 seconds during inspection Paint only. No ordinary run or world changes. No masks. Test scope exit. No retry for pose or result selection. Preserve original failures.",
+  "pre": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "diagnostic_flight_controller_test",
+      "diagnostic_flight_replay_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^diagnostic_flight_(controller|replay)_test$",
+      "--output-on-failure",
+      "--no-tests=error",
+      "--timeout",
+      "180"
+    ]
+  ],
+  "pre_timeout": [
+    900,
+    420
+  ],
+  "comparison": {
+    "script": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r45\\compare.ps1",
+    "command": [
+      "powershell",
+      "-NoProfile",
+      "-File",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r45\\compare.ps1"
+    ],
+    "timeout": 300,
+    "criteria": "Require exactly matching view and projection, angles, eye, dimensions, matching config, verified receipts. Read full RGBA PNG via Windows System.Drawing Format32bppArgb. RGB delta >2 per pixel is mismatch, alpha report separately. Count all pixels, report max and extent, no ignored regions. Separate center depth delta > 1e-6 from RGB. No final effect or alpha proof."
+  }
+}

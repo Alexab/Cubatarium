@@ -1,0 +1,9 @@
+{
+  "schema":"s4.02.a05.n12-ii.k04.boundary-order-addendum.v1",
+  "status":"REGISTERED_BEFORE_CORRECTED_FIXTURE_VERIFICATION",
+  "historical_fail":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r1/control-k04-r1/run/outcome.json",
+  "historical_exception":"actual same-call cooperative worker source",
+  "cause":"The omission removes the actual bank-source coverage row in every state,including inactive known0. Fixture View(default) ran before the registered real8-result/data/qualified-source boundary and therefore rejected early without its boundary_checks array.",
+  "correction":"Move the default inactive known0 assertion after the actual physical8/output-data boundary. Keep this assertion in the positive path and keep exact negative[true,true,false],data preservation and all P1-P8 unchanged. Production source unchanged.",
+  "execution":"Append-only r2 with historical r1 FAIL pinned,four controls/cold isolation/exact restores,34 fresh Release positive routes,independent reader,scoped receipt/index/ledger/commit witness. No whole N12/global N or S0-S6 completion claim."
+}

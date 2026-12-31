@@ -1,0 +1,164 @@
+{
+  "stage": "R6 partial disk load and R5 cycles",
+  "source": "33d3e152acf168d4df170fb93023ed4ef37057b2",
+  "before": [
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "cadc43118863d36a4588ef1696147d896da83fb6881173af0567cc596d7d2272"
+    },
+    {
+      "path": "src/World/Core/World.cpp",
+      "sha256": "096d07ecee7705649fe264e481254c5a12ea640724111fadb13ac61658854aca"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "sha256": "3ed7b00007c5f7aa96e170b68cbedd6236e387d23041c6f63931249d5556a7d4"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "previous": {
+    "path": "docs/streaming/R6_SAVE_RECOVERY_RESULT_2026_12_17.json",
+    "sha256": "034a05da2cd0bbc333a972a291833f81242addcc8e39d6eeb8eb9a78f62c939e"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-partial-read-17",
+  "criteria": {
+    "R5": "Single-process sequence requires warmup and five menu returns. No substitution by restarting game. Use 5 s quiet menu holds, compare after warmup and all five. Predeclare peak-to-peak of last four menu samples <= max(32 MiB,5% median) process private bytes, <= max(32 MiB,5% median) GPU usage per segment, no persistent positive trend or accumulation of live objects. Ambiguous results remain open. Load same isolated save after each return. One warmup plus five identical 48-block out and back routes. Two seconds in world, five seconds in menu. Keep initial load and normal shutdown. Check counts of resident chunks, light fields, selected GPU buffers and render images.",
+    "R6": "On a copy of existing World_261 and of a newly created flat world, walk >=1 block by normal input, change one nearby loaded block and add two stone blocks to inventory. Use cooperative save. Launch a second process. First observation must recover the full inventory, edited cell and player position within 0.1 block. Preserve original sources and configuration. Completed save recovery UI check in first round remains separate.",
+    "R6_focus": "At the session save fence, a cancelled read may leave a strict subset of the existing column in memory. Keep the existing disk version only for an unclaimed, entirely decoded subset with full backing in the current folder. Never suppress registered edits, unresolved reads, generated base data, mixed ownership or the completeness check. Verify original files for partial data, include an edited upper fragment and modified partial column. Compare cold progress, both recovery cases and UI. Preserve R5 limits."
+  },
+  "queue": [
+    {
+      "name": "tools",
+      "command": [
+        "python",
+        "-B",
+        "tools/test_engine_smoke_run.py"
+      ],
+      "timeout_seconds": 180,
+      "cwd": "."
+    },
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "cycles",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-partial-read-17\\cycles",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "1000",
+        "--idle-seconds",
+        "1",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "1230",
+        "--startup-only",
+        "--menu-cycles"
+      ],
+      "timeout_seconds": 1330,
+      "cwd": "."
+    },
+    {
+      "name": "existing",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-partial-read-17\\existing",
+        "--world",
+        "World_261"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    },
+    {
+      "name": "use-existing-new-fixture",
+      "cwd": ".",
+      "command": [],
+      "timeout_seconds": 0
+    },
+    {
+      "name": "fresh",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-partial-read-17\\fresh",
+        "--world",
+        "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    },
+    {
+      "name": "evidence",
+      "command": [
+        "python",
+        "-B",
+        "tools\\test_engine_terrain_probe_evidence.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60
+    },
+    {
+      "name": "save-recovery",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-partial-read-17\\recovery",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "300",
+        "--idle-seconds",
+        "0",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "360",
+        "--startup-only",
+        "--probe-terrain-save-failure",
+        "--save-recovery-only"
+      ],
+      "timeout_seconds": 480,
+      "cwd": "."
+    }
+  ],
+  "order": [
+    0,
+    1,
+    6,
+    3,
+    7,
+    5,
+    2
+  ],
+  "new_file": "src/World/Core/SessionTerrainColumn.h"
+}

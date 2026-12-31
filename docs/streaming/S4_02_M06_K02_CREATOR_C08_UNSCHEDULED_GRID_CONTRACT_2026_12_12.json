@@ -1,0 +1,96 @@
+{
+  "status": "REGISTERED_BEFORE_UNSCHEDULED_GRID_SOURCE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/unscheduled-grid",
+  "head": "bd39215f0aa1d4854adb41bd3baa48f47dfc205a",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.h",
+      "bytes": 15571,
+      "sha256": "cfb72e860ad6b4253282d43f0563d53bae175d76f4125368b5e1b3b9d6ea0612"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 156697,
+      "sha256": "d432c0d378cb3c2437a7ae212769edbe0a63e4cce18c5e77b93ddcac12f7a90f"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-registration-r1\\preimages\\src\\WorldGen\\Core\\IUChunkPopulator.h",
+      "bytes": 6524,
+      "sha256": "2ce2dafba891644e51c2ae4790c9696092af53ac0de5301553e305f336f363ec"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-registration-r1\\preimages\\src\\WorldGen\\Core\\PipelineChunkPopulator.cpp",
+      "bytes": 42147,
+      "sha256": "3d59ea35d7c9cf49ceeaaccbdc3082c1519d148a19514caa276129c3b6a9b41f"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-registration-r1\\preimages\\src\\Test\\CooperativeTerrainInputSourceFixture.h",
+      "bytes": 14720,
+      "sha256": "f26191ca12871a8d0f7e92b62314f8eca5dd84c29072870b873eb3a2fe628d44"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-grid-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 51568,
+      "sha256": "847bffbac3fd447424a9765408f7332f58b6cee9f532c6c33668a5a8590f7d47"
+    }
+  ],
+  "model": [
+    "Capture selected actual direct/worker full-grid footprint at actual grid initialization/direct generation/parallel preparation before dispatch. Remaining sorted rows are a subset of whole checked grid;no posthoc installed census or sampled coordinates.",
+    "Direct uses actual retained composable context/config/mask and input-only provider contract with effective resolved/pinned features. Worker uses actual live default populator and captured batch settings/content;disable per-coordinate cave filtering for a conservative whole-grid input superset.",
+    "Round actual representative worker source outward to relative chunk-aligned extent,then checked expansion of actual grid. No preview pipeline/world;unknown provider/type/address/overflow/metadata refusal rejects only numeric qualification.",
+    "Cache selected route,actual scalar settings key,producer identity,resolved feature revision,registry/catalog/mutable-input environment and weak content identities. Passive getter performs no producer extent calculation or payload construction;stale keys reject until actual preparation publishes new capture.",
+    "Init/retarget invalidates capture before grid mutation;selected empty suffix is explicit0. Current snapshots bind actual world/manager clock,operation epoch,frame,grid patch and row cursors. Retained old queued/ready output remains in separate accepted physical source.",
+    "One fixed cache field in existing FGenState;no per-record fields,queues,quotas or new heap owner. Price actual session delta,weak control shells and temporary settings copies."
+  ],
+  "cases": [
+    {
+      "id": "G01",
+      "gate": "Actual direct Flat grid initialization publishes complete checked footprint before first sample;actual queue9409 samples/49 workers and signed coordinates supported."
+    },
+    {
+      "id": "G02",
+      "gate": "Eight passive snapshots/currentness queries allocate0,preserve input owners/unchanged world;first actual direct sample invalidates old snapshot and keeps remaining suffix covered."
+    },
+    {
+      "id": "G03",
+      "gate": "Direct retained configuration remains source when external settings change without rebuilding actual pipeline. Route/current-worker settings changes reject stale cache until actual preparation,not passive recomputation."
+    },
+    {
+      "id": "G04",
+      "gate": "Actual worker infrastructure/preparation publishes unscheduled grid before enqueue;partial scheduling preserves whole-grid conservative bound and actual physical outputs remain separately finite."
+    },
+    {
+      "id": "G05",
+      "gate": "Current feature/content/library/provider replacement rejects grid cache;actual refresh restores only current suffix while old captured queued/ready outputs retain their own source."
+    },
+    {
+      "id": "G06",
+      "gate": "Real retarget/invalid grid/metadata refusal/source omission/foreign world/expired manager/stale frame or operation controls reject;actual empty selected suffix is known0;no accepted data or pending work discarded."
+    },
+    {
+      "id": "G07",
+      "gate": "Price exact fixed capture/session/source value/weak-control bounds and temporary copies;original factory source models use actual sizeof;no per-record,queue or quota changes."
+    },
+    {
+      "id": "G08",
+      "gate": "Frozen Windows Release new cases and affected original direct/worker/input/lifecycle/queue publication/core checks;canonical Release provenance,independent receipt/index/ledger/plan/commit witness. Full terrain5-source union and C08 acceptance remain OPEN."
+    }
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-unscheduled-grid-source <fresh>/grid.json",
+    "affected cooperative direct/worker/input/lifecycle,queue publication and numeric core routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_unit": 1200,
+    "desktop": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c08-grid-r1",
+  "unscheduled_grid_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "full_S0_S6_complete": false
+}

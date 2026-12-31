@@ -1,0 +1,19 @@
+{
+  "schema":"s4.02.original-b05-pipeline-worker-ownership.v1",
+  "status":"ACTUAL_PREPARATION_FAILURES_LOCALIZED_BEFORE_FIXTURE_CORRECTION",
+  "parent_contract":"S4_02_A05_N14_M04_II_B05_PIPELINE_O37_O38_2026_12_11.json",
+  "actual_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pipeline-o37-o38-r1/positive-outcome.json",
+  "actual_results":"O37 and O38 failed before observation/operation at completed-inactive assertion. No measured ordinary operation arrays or cutoffs exist for either attempt. O37 real queried AMD GL4.3/GLSL4.60,compute/SSBO true,limits1024/32,backend gpu_greedy. O38 actual force_cpu=true,factory backend cpu_greedy,GL3.3 queried. Data and original physical predecessor retained.",
+  "producer_queue_owner_install_consumer":{
+    "producer":"UAsyncMeshBuilder worker finishes real geometry and pushes MeshBuildResult to Completed.",
+    "queue":"Completed owns ready result independently of whether a worker is still running.",
+    "owner":"UAsyncMeshBuilder::IsInFlight checks TrackedJobs,not pool activity. The tracked job deliberately remains until DrainCompleted commits ready result transfer. HasCpuMeshBuildInFlight forwards IsInFlight. Requiring it false while retaining a completed result confuses ready ownership with active computation.",
+    "install":"Existing UChunkMeshCache::WaitForAsyncMeshIdleFor forwards actual Pool.WaitIdleFor. Confirm worker quiescence through that bounded wait without removing the retained ready result.",
+    "consumer":"O37 normal DrainAsyncMeshResults transfers ready result to real GPU queue before observation;CPU tracked owner must then retire. O38 keeps its one ready CPU result/normal tracked owner until the observed DrainAsyncMeshResults operation. Both must have actual idle workers and zero foreign-thread allocations during observed operation."
+  },
+  "correction":"Only shared fixture preparation/metadata:require actual completed result;call real WaitForAsyncMeshIdleFor(1000ms);record returned worker-idle proof;retain completed CPU ownership for O38 and require retired CPU owner for O37 after genuine GPU queue handoff. Preserve original setup/registered geometry/light/backend/callbacks/operations/consumer/time bounds. Never clear TrackedJobs,queues or records to force inactive state.",
+  "commands":{"environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","case":"world_owned_storage_test.exe --column-coordinator-pipeline-writer <36|37> -1 <fresh-report>","O37_force_cpu":"0","O38_force_cpu":"1"},
+  "timeouts_seconds":{"build":1200,"case":120,"worker_idle_wait":1,"physical_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pipeline-o37-o38-r2;prior actual FAIL preserved,exact fixture-only source inverse,current Release/GL/real ready ownership/operation/consumer/ordered requests,independent verifier and scoped receipt",
+  "scope_preserved":"No original51 operation or cutoff removed. Both original pipeline operations are still unaccepted;all15 remaining physical operations,205 existing physical slots,108 accepted nonGL refusal slots,all C06/C07/C08/B05 and S0-S6 remain required. Release only,sequential root,no agents,no OS/disk enumeration,no audit restart or relaxed physical/worker gates."
+}

@@ -1,0 +1,25 @@
+{
+  "base": "8d550cb7b",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+    "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+    "bytes": 25563
+  },
+  "artifacts": "build\\desktop-msvc\\a09-gl-roles-r1",
+  "command": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1\n$b=\"build/desktop-msvc/a09-gl-roles-r1\"\ncmake --build build/desktop-msvc --config Release --target application_operation_storage_test item_render_asset_test decor_mesh_integration_test --parallel 8 *> \"$b/test-build.log\"\nGet-Content \"$b/test-build.log\" -Tail 6\nif($LASTEXITCODE){exit 1}\nctest --test-dir build/desktop-msvc -C Release -R '^item_render_asset_test$' --no-tests=error --timeout 120 *> \"$b/unit.log\"\nGet-Content \"$b/unit.log\" -Tail 6\nif($LASTEXITCODE){exit 1}\n@'\nimport subprocess,pathlib\nb=pathlib.Path(\"build/desktop-msvc/a09-gl-roles-r1\")\nfor case in (\"first\",\"repeat\"):\n with (b/(case+\".log\")).open('xb') as f:\n  x=subprocess.run([\"build/desktop-msvc/Release/application_operation_storage_test.exe\",str(b/(case+\".json\"))],stdout=f,stderr=subprocess.STDOUT,timeout=120)\n print(case,x.returncode,flush=True)\n if x.returncode:raise SystemExit(1)\n'@ | python -B -\nif($LASTEXITCODE){exit 1}\nbuild/desktop-msvc/Release/decor_mesh_integration_test.exe --terrain-gpu-buffers \"$b/terrain.json\" *> \"$b/terrain.log\"\nif($LASTEXITCODE){exit 1}\nbuild/desktop-msvc/Release/decor_mesh_integration_test.exe --gpu-legacy-face-storage-driver *> \"$b/greedy.log\"\nif($LASTEXITCODE){exit 1}\npython -B tools/release_build_with_provenance.py *> \"$b/build.log\"\nGet-Content \"$b/build.log\" -Tail 5\nif($LASTEXITCODE){exit 1}\n$env:CUBA_ITEM_LAB_PREVIEW_GPU_QA=\"$pwd/$b/lab.json\"\n$env:CUBA_REGISTERED_STACK_CHECKPOINTS=\"1\"\npython -B tools/engine_smoke_run.py --world World_261 --artifacts \"$b/native\" --startup-only --normal-shutdown --fly-seconds 8 --idle-seconds 3 --stop-seconds 5 --process-timeout 300 *> \"$b/native.log\"\n$rc=$LASTEXITCODE\nWrite-Output \"native exit $rc\"\nexit $rc",
+  "timeout_seconds": [
+    1800,
+    120,
+    120,
+    120,
+    120,
+    120,
+    1800,
+    300
+  ],
+  "gates": [
+    "Two application storage runs with live role/name join for object, creature fallback, borrowed skin, item and weather depth; verify retired names or borrowed survival.",
+    "Greedy shared-pool alias and no unpooled charge in terrain fixture; legacy compute visibility and mask SSBO positive bytes, verified lifetime. No synthetic standalone VBO.",
+    "Item Lab color storage by role within W261 isolated startup. Preserve readback, lifecycle, startup, normal shutdown, stack observations and aggregate UNTESTED. Do not claim process or global bounds."
+  ]
+}

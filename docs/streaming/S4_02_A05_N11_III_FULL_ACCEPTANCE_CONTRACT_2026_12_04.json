@@ -1,0 +1,32 @@
+{
+  "schema":"s4.02.a05.n11-iii.full-acceptance-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"5b96e482deb624de83f71d64de3969a60e7db161",
+  "scope":"Whole remaining original N11.I07/I08. I01-I06 remain accepted. Only full all8 N11 receipt/index/ledger/commit witness may advance original A05 from10/32 to11/32. All remaining N12-N16/P3/P4/A03/A04/all S0-S6 remain mandatory;no global N/default18/process or canonical/native acceptance.",
+  "producer_map":"Actual default shared UWorld constructor -> its unique Persistence/Storage/AsyncIO owners -> real cold4-slice read and complete resident4-slice save -> actual admission counters and pending receipt/marker -> ready/returned cohorts -> identity-deduplicated physical IO join with exact current storage/registry/catalog roots. Existing root/world coallocation sources count physical default roots once. New typed terrain-IO source supplies producer cardinality,not the observed byte census. Missing caller cohort,foreign root,closed epoch,unknown source and duplicate delivery must reject. All physical credits remain until exact last owner;actual ACK consumer clears only current save metadata.",
+  "I07_groups":[
+    {"id":"F1","gate":"New actual default-world IO owner join:real read4/write5 ready results,borrowed returned cohorts,correct world/storage/registry roots and separate ordinary root/world source joins. Root aliases deduplicate;missing/duplicate/foreign/closed/cohort controls reject;8 fixed queries under persistent ordinary-new refusal allocate0 and change no strong owners. Actual save veto/ACK and cancellation retain resident data. No fabricated count cap or whole-heap acceptance."},
+    {"id":"F2","gate":"Fresh focused IO/read/save/install sources replay current actual transitions. All four genuine actual source omissions (load cap,combined read owner cap,save receipt cap,decoded install row) must produce original exact expected FAIL;each source exactly restored. Archive real Release executables,all sources frozen."},
+    {"id":"F3","gate":"Fresh original full World/IO/root/signed storage consumers,actual ordinary byte equality/refusal/retry/final0 and original full codec/queue/worker/returned/root joins."},
+    {"id":"F4","gate":"Fresh default/counted allocator owner source and census,actual allocator graph/worker/returned controls,retained pipeline and catalog lifecycle consumers. Preserve existing exact counters/controls;no old whole-source substitute."},
+    {"id":"F5","gate":"Fresh generation scheduler/output/retirement/admission and actual chunk buffer/terrain util/Dirty/source consumers affected through shared decoder/buffer headers. No parity baseline rewrite or new tolerance."},
+    {"id":"F6","gate":"Independent all8 map ties original I01-I06 sealed receipts/witnesses to current body/source dependencies and fresh routes/4 controls. Preserve historical FAIL and source corrections;all required native terminals PASS and expected negative controls verified. Receipt -> index/ledger -> explicit commit -> required committed witness closes N11 only."}
+  ],
+  "targets":["world_owned_storage_test","async_io_storage_test","root_storage_source_test","negative_height_storage_test","allocator_owner_source_test","pipeline_retained_storage_test","catalog_worker_retirement_test","chunk_buffer_capture_test","terrain_column_util_test","chunk_dirty_storage_source_test","generation_column_source_test"],
+  "positive_routes":[
+    ["world_owned_storage_test","--terrain-io-default-owner-join","<report>"],
+    ["async_io_storage_test","--admission-source","<report>"],
+    ["world_owned_storage_test","--terrain-read-admission-source","<report>"],
+    ["world_owned_storage_test","--terrain-save-admission-source","<report>"],
+    ["world_owned_storage_test","--terrain-io-install-source","<report>"],
+    ["world_owned_storage_test","<report>"],["async_io_storage_test","<report>"],["root_storage_source_test","<report>"],["negative_height_storage_test"],
+    ["allocator_owner_source_test","<report>"],["allocator_owner_source_test","--census","<report>"],["pipeline_retained_storage_test","<report>"],
+    ["catalog_worker_retirement_test","<report>"],["catalog_worker_retirement_test","--allocator-graph","<report>"],["catalog_worker_retirement_test","--allocator-workers","<report>"],
+    ["catalog_worker_retirement_test","--returned-controls","<report>"],["catalog_worker_retirement_test","--producer-retirement","<report>"],["catalog_worker_retirement_test","--control-refusal","<report>"],
+    ["catalog_worker_retirement_test","--generation-buffer-ownership","<report>"],["catalog_worker_retirement_test","--resident-generation-progress","<report>"],["catalog_worker_retirement_test","--generation-scheduler-source","<report>"],
+    ["chunk_buffer_capture_test"],["terrain_column_util_test"],["chunk_dirty_storage_source_test","<report>"],["generation_column_source_test","<report>"],["catalog_worker_retirement_test","--runtime-domain","<report>"]
+  ],
+  "commands":"LOCAL_ENV.ps1 first;cmake --build build/desktop-msvc --config Release --target <all11 targets> --parallel 8;26 listed positive routes and4 current genuine source controls serially;each build/test timeout1200 seconds.",
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r1;append-only;frozen/current source,4 exact omissions/restores,archived binaries,real launch hashes,all raw terminals,independent all8 reader,receipt/index/ledger,commit and required witness. Only existing scoped native fixtures/new controlled data;no W81 OS/disk enumeration.",
+  "preserved":"35/42 packages;23 cards. A05 closes no card here. N11 is cold terrain IO cardinality/overlap only. No global N,actual18/default domain,C05/C06/E12/LIMIT or full process acceptance. Full remaining N12-N16/P3/P4/A03/A04/A-V/S0-S6/stage exits and original thresholds remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Canonical exact Windows Release/provenance before later native/final acceptance. Release only,serial root,no agents."
+}

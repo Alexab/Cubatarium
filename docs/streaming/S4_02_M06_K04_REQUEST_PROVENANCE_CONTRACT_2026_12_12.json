@@ -1,0 +1,77 @@
+{
+  "status": "REGISTERED_BEFORE_K04_3_REQUEST_PROVENANCE",
+  "path": "S4.02/A05/N14/M06/K04.3",
+  "head": "59db0e1c8c99752e529c83bccfe2ae372cde7bd5",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\World\\Core\\World.cpp",
+      "bytes": 674895,
+      "sha256": "ff64db32d84b114b37cb36bdcbd1e98fb955b647ec8789c5c705d1b2330ca145"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\World\\Core\\World.h",
+      "bytes": 102588,
+      "sha256": "41f347fbe6d1170e0685d9428e77ca50af5a9c75d490ce58061bf7ca928b72c4"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\World\\Lighting\\ChunkRelightSnapshot.h",
+      "bytes": 10726,
+      "sha256": "d31d0e5fcd8451b02539da66b465c3a9347e20c8c4ad3b0dca3877312d5d77ad"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "bytes": 32272,
+      "sha256": "53989610ab72db65f475030acf9cc73fe769be83e1c8382d583711a66644f743"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\World\\Lighting\\AsyncRelightBuilder.h",
+      "bytes": 6418,
+      "sha256": "25f7522ba886244d886a3656488783f8d078671dc1679a42de7a1b02871ad02e"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\World\\Lighting\\AsyncRelightBuilder.cpp",
+      "bytes": 31550,
+      "sha256": "e176b85a43d8e7f7816b5ffdf059e75a177015577615699ac9374d1b5893801b"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\World\\Lighting\\RelightRetryQueue.h",
+      "bytes": 4367,
+      "sha256": "39af81a1cf412ed936fdbcb3c0ae58577eea3d3a1a4f380efc70b6a5e2cdbfaa"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 56449,
+      "sha256": "22bdb26793d7fe6a62dc5aa977d2d2d8a83137c94bacb324efd6fe335159fb3e"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-registration-r1\\preimages\\src\\Test\\CooperativeTerrainLifecycleSourceFixture.h",
+      "bytes": 21189,
+      "sha256": "039f7fd03e17d3cb7ee48fe7d758d263bb7a3688fc9f7326d1b0e0dbe12dc00f"
+    }
+  ],
+  "cases": {
+    "P01": "Private actual world admission provenance:three gate-controlled new producers,world/builder/weak lifetime/world epoch/root ID/current ID/submit epoch and actual96 policy;no aggregate queue or payload proof from token alone.",
+    "P02": "Actual deferred and stale-returned successors inherit root identity,retain predecessor,current actual ID and builder epoch;no new external root from successor or copy. No allocation before old credit/copy sequence and no changed IDs/flags/bands.",
+    "P03": "Generic Enqueue(snapshot),EnqueueJob,SubmitDeferredJob and public retry Append(vector/list) clear qualification while preserving accepted work. Private world and builder-owned splice paths preserve provenance. Raw/copy/missing/foreign/old-world source cannot become world qualification.",
+    "P04": "Actual world admission reaches96 under shared-slot refusal and refuses97;three new producer kinds certified;generic builders remain uncapped and unknown. Tests compare real stored retry members.",
+    "P05": "Actual cancel/resubmit/completion/returned-stale successor/ordinary refusal and overlap-before-old-release,plus generic copied-token controls;reuse exact original lifecycle/ID/refusal checks. Eight passive queries allocate0 and preserve strong owners.",
+    "P06": "Measure source/spec/snapshot/result fixed layout deltas and carry every retained copy into A06/A09/E12;column record/node unchanged.",
+    "P07": "Frozen affected Release/new+K04.2+M03+ID/handoff+numeric+metadata routes,canonical provenance;independent original-body projections and artifacts.",
+    "P08": "receipt,index/ledger/plan,commit,postcommit witness;only K04.3 closes,K04.4 queue aggregate/phase,K04.5 lease/sample,K04.6 whole union,K04.7/.8 remain open."
+  },
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "MSVC Release /Zs layout",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "affected Release routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "layout": 120,
+    "unit_build_or_route": 1200,
+    "canonical": 2400
+  },
+  "scope": "Actual request admission provenance and successor lineage;not global request/output union,not queue96 for generic inputs,no new runtime quota or deletion of accepted work.",
+  "K04_complete": false,
+  "full_S0_S6_complete": false
+}

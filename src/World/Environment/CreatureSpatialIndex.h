@@ -67,14 +67,23 @@ private:
     glm::vec3 volCenter{0.0f};
   };
 
+  struct CellRange
+  {
+    int MinX{0};
+    int MaxX{-1};
+    int MinZ{0};
+    int MaxZ{-1};
+  };
+
   static CellKey CellForPosition(const glm::vec3 &origin);
-  static void GatherCellsForVolume(const struct CollisionVolume &vol,
-                                   std::vector<CellKey> &out_cells);
+  static CellRange ComputeCellRangeForVolume(const struct CollisionVolume &vol);
   void RemoveEntryFromCells(const Entry &entry);
   void InsertEntryIntoCells(const Entry &entry);
 
   std::unordered_map<CellKey, std::vector<Entry>, CellKeyHash> Cells;
   std::unordered_map<CreatureId, Entry> Tracked;
+  mutable std::vector<CreatureId> SeenScratch;
+  mutable std::vector<CreatureId> StaleScratch;
 };
 
 } // namespace cutum

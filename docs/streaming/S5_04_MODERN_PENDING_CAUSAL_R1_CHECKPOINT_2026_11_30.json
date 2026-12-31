@@ -1,0 +1,223 @@
+{
+  "schema": "s5.04.modern-pending-causal-r1-checkpoint.v1",
+  "status": "CAUSAL_PASS_OPTICAL_INELIGIBLE_FIRST_FAILURES_RETAINED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "authority": {
+    "path": "docs/streaming/S5_04_MODERN_PENDING_CAUSAL_RECOVERY_SLICE_2026_11_30.json",
+    "size_bytes": 8416,
+    "sha256": "4720c283799ee4ef676faa26d17a19f9cfa6085887a0e8b16c2a5f6d2eddd7b1"
+  },
+  "implementation_prereg": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/implementation-prereg-r1.json",
+    "size_bytes": 5400,
+    "sha256": "02245d0b143faa18ed14867202e5dc1c2b87db7199a32e6466480858f2930d1e"
+  },
+  "optical_prereg": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/source-optical-contract-r1.json",
+    "size_bytes": 4844,
+    "sha256": "fa14992cf813ee2ad2ac1d9be4077a2791d7cb0f7e67bcc94a3c732444da0744"
+  },
+  "staging": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/staging-r1/staging-manifest.json",
+    "size_bytes": 6653,
+    "sha256": "414234c7ad7fb702e2fa2216e1be72f147f9ee34950d5aeadaac425d11d31ac4"
+  },
+  "first_native_outcome": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/first-native-outcome-r1.json",
+    "size_bytes": 10847,
+    "sha256": "b31fa95d5db2ff2d37b3c55f9c8e4f3562b55f0b2b181df14e8f7f1a21dd9dfd"
+  },
+  "causal_reference": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/causal-reference-r1.json",
+    "size_bytes": 6149,
+    "sha256": "006a27c8848904d5edc81c067f5804880c725ffa7cc8604b8624c12142d6a9c8"
+  },
+  "causal_actual_copy_controls": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/causal-only-actual-copy-controls-r1/controls-summary.json",
+    "size_bytes": 4335,
+    "sha256": "f2bc45082843d6ead61c3d776ba06c60fcf536e3f158185af0f5120671e4a6d9"
+  },
+  "source_camera_correction": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/source-camera-correction-r1.json",
+    "size_bytes": 3630,
+    "sha256": "72c15ac1f0a300bb15789fcf5dc55cb0ecd5fe39bc85c74c726c196312d54e55"
+  },
+  "source_eligibility_diagnosis": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/source-eligibility-actual-poses-r1.json",
+    "size_bytes": 43639,
+    "sha256": "42d86f051edae72ec3d856ad625c5a454751d125a50539e24c4b7b8a0db3abbd"
+  },
+  "first_optical_fail": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/material-reference-r1.json",
+    "size_bytes": 118,
+    "sha256": "346fd4eb5e53e4c672b0ff25806bc163928a6c46baf97c5ac5c7019e4a524af8"
+  },
+  "source_camera_corrected_optical_fail": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/material-reference-source-camera-r2.json",
+    "size_bytes": 248,
+    "sha256": "8e20a11b52f094045b5dfe18703d8eb1b53980f8ac52428fccf17f098c22a23a"
+  },
+  "native_source": {
+    "git_commit": "33fdad63010c751eeb8cfbe554d04b0377281d56",
+    "source_sha256": "0f7d68ae75b167cc26824101c32ee4b08a880cfbd0453b5e52afb891bd13310b",
+    "exe_sha256": "de4619d5816f9d842bec43b464690f4cb04ccf161e2fece62a9ca0fae1b8eeab",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/release-provenance.json",
+      "size_bytes": 321883,
+      "sha256": "19a3a9e11ca173f3f761534b81b91e5b2de143e4315edd39b410c37b7b91e468"
+    },
+    "exe": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/verified-Cubatarium.exe",
+      "size_bytes": 20786688,
+      "sha256": "de4619d5816f9d842bec43b464690f4cb04ccf161e2fece62a9ca0fae1b8eeab"
+    }
+  },
+  "current_Release_after_verifier_correction": {
+    "status": "PASS",
+    "git_commit": "af2e415454641d11a6eca6aea91a728f27ddeb6f",
+    "source_sha256": "9056c9b24a3bedf82810ffd4871a9d0f32740703d26373d170ae20dcf52697ef",
+    "exe_sha256": "84da9f22e7d29ae429671b7e022e3db5b4d39e66c4868e1baab28c072c9e7c1f",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/release-provenance-source-camera-r2.json",
+      "size_bytes": 321883,
+      "sha256": "9ae7c006193156def1bfcca3c8902d195af24a0272050af8af6e58f5f88194c7"
+    },
+    "exe": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/verified-Cubatarium-source-camera-r2.exe",
+      "size_bytes": 20786688,
+      "sha256": "84da9f22e7d29ae429671b7e022e3db5b4d39e66c4868e1baab28c072c9e7c1f"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/canonical-release-source-camera-r2.log",
+      "size_bytes": 16062,
+      "sha256": "71b766e7234885dbe84ab9fbf23e318c71af65f6649af51a248590cbb73ae557"
+    },
+    "scope": "Only optical Python camera reconstruction and its test changed after native33fd; native receipts keep their actual33fd executable identity."
+  },
+  "causal_observation": {
+    "world_epoch": 4,
+    "item_instance": 117625122491269154,
+    "body_id": 7,
+    "section": [
+      -21,
+      -4,
+      3
+    ],
+    "sample_cell": [
+      -326,
+      -60,
+      51
+    ],
+    "field_incarnation": 11952,
+    "pending_render_frame": 22792,
+    "release_job_watermark": 1824,
+    "fresh_real_job": 1825,
+    "current_render_frame": 22794,
+    "fresh_recorded_domains": 3,
+    "same_byte_revision_permitted": true,
+    "worker_results_retained": 0,
+    "negative_controls": 7,
+    "pristine_and_restored_byte_exact": true
+  },
+  "optical_disposition": {
+    "first_failure": "actual camera view mismatch; source camera implementation corrected in af2e41545 with9 focused CPU tests, unchanged tolerances and exact16-element matching views.",
+    "second_failure": "Both raw source poses have12potential pixels and zero pixels whose nearest source triangle covers the entire unchanged .125px guard. Depth and RGB acceptance were not reached.",
+    "measured_payloads_used_for_expectation_or_retuning": false,
+    "RGBA_D24_mip_acceptance": "NOT_ESTABLISHED",
+    "optical_actual_copy_controls": "NOT_RUN_NO_PASS_BASELINE",
+    "production_rendering_defect": "NOT_ESTABLISHED_BY_THIS_INELIGIBLE_OPTICAL_PAIR"
+  },
+  "native_process": {
+    "report": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/runtime/flight_sim_report.json",
+      "size_bytes": 2260,
+      "sha256": "927c958d458d1b2f519e4a482458197369dbb8c5c961ca77341bbfb7b65421a9"
+    },
+    "exit_code": 0,
+    "loading_seen": true,
+    "ingame_frames": 1624,
+    "wall_elapsed_seconds": 337.884,
+    "inspections_requested_and_queued": 30,
+    "diagnostic_relocations_after_start": 0,
+    "rider_assignments_after_start": 0,
+    "strict_no_relocation": true,
+    "normal_shutdown": true,
+    "wrapper_exit": 1,
+    "legacy_metrics_pass": false,
+    "legacy_metrics": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/legacy-gates.json",
+      "size_bytes": 41601,
+      "sha256": "334193d2a4ade58d447ae648f5ec4f8e6e1be591c1a1040b429e773d72327f30"
+    },
+    "scope": "Instrumented target-hold profile, not overall streaming/performance acceptance. Original gate failures and manifest limitations remain exactly recorded."
+  },
+  "affected_checks": [
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/selected-publication-unit-r1.log",
+      "size_bytes": 145,
+      "sha256": "5cc8f7b2a717ea6bcebb3441e5628b1f728687bcdde27b88c120e0129491ab8d"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/material-driver-first-outcome.json",
+      "size_bytes": 1123,
+      "sha256": "7925207d25075c4dd80381123b16e57bcbeced3aa0e2acf611b9f567c9bf41ee"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/material-driver-r1.json",
+      "size_bytes": 273,
+      "sha256": "21b808ece6a83b7884cdcdbdbc0fc563ca8891bca73b702e43fe27834b341bd6"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/material-driver-r2.json",
+      "size_bytes": 229337,
+      "sha256": "2d0436d599f79ca6e12dcc78dcaaf78f8cc6723cc47b2ec0985bd8a101735ce3"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/legacy-regression-r1.json",
+      "size_bytes": 19942,
+      "sha256": "d08fcbf8d8126837f8a8da37e24f0ac7d931cb5820de779812b3ba5ada78daf9"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/optical-python-unit-r1.log",
+      "size_bytes": 111,
+      "sha256": "3a37a86eed28e58b3f993ada1463fb5a782c60ad41978788480c3798fe9096c8"
+    }
+  ],
+  "preservation": {
+    "final": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/final-preservation-r1.json",
+      "size_bytes": 15287,
+      "sha256": "bd1a267edf87e625497ae79017dcc7519dc05d89eb5dca50d4b0ac95b6561ba0"
+    },
+    "archive_after": {
+      "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/archive-after-r1.json",
+      "size_bytes": 625,
+      "sha256": "f848638a9da14f7fc6ae3b70899084fe71c70cd8e52492462ecce27c8bef88ff"
+    },
+    "original_worlds_config_assets_exact": true,
+    "owned_runtime_world_archived_exactly": true,
+    "lease_absent": true
+  },
+  "source_function_disposition": {
+    "path": "docs/streaming/S5_04_SELECTED_SOURCE_DISPOSITION_2026_11_30.json",
+    "size_bytes": 8182,
+    "sha256": "67e8f15245001929d0507b96268010e6ef8ccc1576a2bab2cbc176d002fcefb2"
+  },
+  "next_source_only_slice": {
+    "path": "docs/streaming/S5_04_MODERN_PENDING_SOURCE_GATED_CAPTURE_SLICE_2026_11_30.json",
+    "size_bytes": 3674,
+    "sha256": "68e19c31a63d73069a7c2f4489d2a009f4cb2dff8cd36e6a841a440b95369d50"
+  },
+  "scope_limits": [
+    "Original historical nine frames/27issues retain FAIL and missing original material/pixels. R1 is an independently controlled causal class at the later existing target inspection, not recovery of those exact pixels.",
+    "S5.04 remains OPEN until admitted source-qualified native material pair and independent RGB/D24/mip/binding/identity negative controls pass.",
+    "Full original S4.02, S5.06/07 and S6 backend/scenario/native/performance/memory gates remain. Requested2k/actual1924x1055 and old ecological discrepancy remain explicit."
+  ],
+  "package_progress": {
+    "completed": 31,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

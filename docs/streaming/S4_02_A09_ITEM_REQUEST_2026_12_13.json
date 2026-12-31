@@ -1,0 +1,32 @@
+{
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target creature_draw_queue_test --parallel 8",
+    "ctest --test-dir build/desktop-msvc -C Release -R '^creature_draw_queue_test$' -V --timeout 60",
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-item-request-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-item-request-r1/repeat.json"
+  ],
+  "timeout_seconds": [
+    300,
+    60,
+    900,
+    120,
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-item-request-r1",
+  "cases": [
+    0,
+    1,
+    16,
+    128
+  ],
+  "gates": [
+    "Release x64 ordinary new live bytes match production control and dynamic census for path, transforms, hidden nodes, visible roots",
+    "Two commands alias one item, discard one then clear final owner; vector retained separately",
+    "Reject omission by independent long keys and path increments; empty state baseline",
+    "Repeat same results, no outstanding allocations after queue destruction",
+    "VisualAssetCensus.AddQueue counts references 2/1/0 with one unique draw until Clear; observer overhead separate"
+  ],
+  "scope": "Controlled queue payload fixture only. No native cap or transient producer peak.",
+  "integration": "Full census uses existing application test dependencies. Queue target retains isolated payload checks."
+}

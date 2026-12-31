@@ -9,8 +9,7 @@
   "wear_end": "destroy",
   "repair": {
     "materials": [
-      "iron_ingot",
-      "iron"
+      "iron_ingot"
     ],
     "amount": 0.25
   },
@@ -36,9 +35,37 @@
   },
   "model": "models/items/iron_shield/model.gltf",
   "visual": {
-    "wield_scale": 1.5,
+    "wield_scale": 1.1,
     "use": {
       "block": "raise_shield"
+    },
+    "fit_axis": "z",
+    "wield_euler_deg": [
+      0,
+      180,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
     }
-  }
+  },
+  "physical": {
+    "mass": 2.6,
+    "size": [
+      0.46,
+      0.56,
+      0.17
+    ],
+    "hardness": 1
+  },
+  "use": {},
+  "throw_category": "equipment"
 }

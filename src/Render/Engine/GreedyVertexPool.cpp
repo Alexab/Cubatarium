@@ -1,5 +1,6 @@
 #include "Render/Engine/GreedyVertexPool.h"
-#include "Render/GlIncludes.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
+#include "Gpu/GlIncludes.h"
 #include "glog/logging.h"
 #include <algorithm>
 #include <chrono>
@@ -9,17 +10,20 @@
 #include <limits>
 namespace cutum
 {
+bool UGreedyVertexPool::SyncRequested()
+{
+  // Opt-in only: per-batch fence waits made wall≈2s (<1 FPS) on full pool
+  // rewrite. CUBATARIUM_POOL_SYNC=1 → wait once in Reserve before bump reset.
+  static const bool sync = [] {
+    const char *env = std::getenv("CUBATARIUM_POOL_SYNC");
+    return env && env[0] == '1';
+  }();
+  return sync;
+}
 namespace
 {
 constexpr unsigned int kArrayBuffer = GL_ARRAY_BUFFER;
 constexpr unsigned int kElementArrayBuffer = GL_ELEMENT_ARRAY_BUFFER;
-bool PoolSyncRequested()
-{
-  // Opt-in only: per-batch fence waits made wall≈2s (<1 FPS) on full pool
-  // rewrite. CUBATARIUM_POOL_SYNC=1 → wait once in Reserve before bump reset.
-  const char *env = std::getenv("CUBATARIUM_POOL_SYNC");
-  return env && env[0] == '1';
-}
 enum class PoolFencePoll : uint8_t
 {
   Signaled = 0,
@@ -168,6 +172,12 @@ bool UGreedyVertexPool::EnsureCapacity(size_t vertex_bytes, size_t index_bytes)
 {
   const size_t want_v = std::max(VertexCapacityBytes, vertex_bytes);
   const size_t want_i = std::max(IndexCapacityBytes, index_bytes);
+  // Validate both signed GL sizes before replacing either store, even
+  // when the combined capacity ceiling is disabled.
+  constexpr auto max_store =
+      static_cast<size_t>((std::numeric_limits<GLsizeiptr>::max)());
+  if (want_v > max_store || want_i > max_store)
+    return false;
   if (MaxCapacityBytes > 0 &&
       (want_v > MaxCapacityBytes || want_i > MaxCapacityBytes - want_v))
     return false; // Cap rejection must not alter either live buffer.
@@ -192,6 +202,7 @@ bool UGreedyVertexPool::EnsureCapacity(size_t vertex_bytes, size_t index_bytes)
     if (buffer && capacity)
     {
       glBindBuffer(GL_COPY_READ_BUFFER, buffer);
+      GeometryWorkObservation::NoteGeometryCopy(capacity);
       glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0,
                           static_cast<GLsizeiptr>(capacity));
       glDeleteBuffers(1, &buffer);
@@ -387,6 +398,7 @@ bool UGreedyVertexPool::DebugLiveFreeRetiredDisjoint() const
 GreedyGpuPoolAllocation
 UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
 {
+  GeometryWorkObservation::NotePoolAllocation();
   PollRetiredFences();
   GreedyGpuPoolAllocation alloc;
   alloc.vertexCount = batch.vertices.size();
@@ -400,15 +412,30 @@ UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
   const size_t index_bytes = alloc.indexCount * sizeof(uint32_t);
   if (!TryAllocateFromFreeList(vertex_bytes, index_bytes, alloc))
   {
+    if (vertex_bytes > (std::numeric_limits<size_t>::max)() - VertexUsedBytes ||
+        index_bytes > (std::numeric_limits<size_t>::max)() - IndexUsedBytes)
+      return {};
     const size_t needed_vertex = VertexUsedBytes + vertex_bytes;
     const size_t needed_index = IndexUsedBytes + index_bytes;
     if (needed_vertex > VertexCapacityBytes ||
         needed_index > IndexCapacityBytes)
     {
-      if (!EnsureCapacity(needed_vertex, needed_index))
-      {
-        return GreedyGpuPoolAllocation{};
-      }
+      // Amortized 1.5x growth for appends (both opaque and transparent) to avoid
+      // O(N^2) buffer reallocations/copies when exceeding the initial reserve.
+      // Explicit reserves retain their exact size contract. Near a limit,
+      // request just the required space instead of refusing an otherwise
+      // admissible draw.
+      const auto target = [&](size_t used, size_t capacity) {
+        if (used <= capacity ||
+            capacity > (std::numeric_limits<size_t>::max)() - capacity / 2)
+          return used;
+        return (std::max)(used, capacity + capacity / 2);
+      };
+      const size_t v = target(needed_vertex, VertexCapacityBytes);
+      const size_t i = target(needed_index, IndexCapacityBytes);
+      const bool extra = v != needed_vertex || i != needed_index;
+      if (!(extra && EnsureCapacity(v, i)) && !EnsureCapacity(needed_vertex, needed_index))
+        return {};
     }
     alloc.vertexByteOffset = VertexUsedBytes;
     alloc.indexByteOffset = IndexUsedBytes;
@@ -437,17 +464,20 @@ UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
             : nullptr;
     if (mapped)
     {
+      GeometryWorkObservation::NoteVertexWrite(vertex_bytes);
       std::memcpy(mapped, batch.vertices.data(), vertex_bytes);
       glUnmapBuffer(kArrayBuffer);
     }
     else
     {
+      GeometryWorkObservation::NoteVertexWrite(vertex_bytes);
       glBufferSubData(
           kArrayBuffer, static_cast<GLintptr>(alloc.vertexByteOffset),
           static_cast<GLsizeiptr>(vertex_bytes), batch.vertices.data());
     }
   }
 #else
+  GeometryWorkObservation::NoteVertexWrite(vertex_bytes);
   glBufferSubData(kArrayBuffer, static_cast<GLintptr>(alloc.vertexByteOffset),
                   static_cast<GLsizeiptr>(vertex_bytes), batch.vertices.data());
 #endif
@@ -473,17 +503,20 @@ UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
             : nullptr;
     if (mapped)
     {
+      GeometryWorkObservation::NoteIndexWrite(index_bytes);
       std::memcpy(mapped, batch.indices.data(), index_bytes);
       glUnmapBuffer(kElementArrayBuffer);
     }
     else
     {
+      GeometryWorkObservation::NoteIndexWrite(index_bytes);
       glBufferSubData(
           kElementArrayBuffer, static_cast<GLintptr>(alloc.indexByteOffset),
           static_cast<GLsizeiptr>(index_bytes), batch.indices.data());
     }
   }
 #else
+  GeometryWorkObservation::NoteIndexWrite(index_bytes);
   glBufferSubData(kElementArrayBuffer,
                   static_cast<GLintptr>(alloc.indexByteOffset),
                   static_cast<GLsizeiptr>(index_bytes), batch.indices.data());
@@ -515,7 +548,7 @@ void UGreedyVertexPool::SignalDrawComplete()
 void UGreedyVertexPool::SignalUploadComplete()
 {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-  if (!PoolSyncRequested())
+  if (!SyncRequested())
   {
     return;
   }

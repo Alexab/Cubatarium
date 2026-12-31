@@ -1,1 +1,498 @@
-{"scene":0,"scenes":[{"nodes":[0]}],"asset":{"version":"2.0","generator":"https://github.com/mikedh/trimesh"},"accessors":[{"componentType":5125,"type":"SCALAR","bufferView":0,"count":1752,"max":[1175],"min":[0]},{"componentType":5126,"type":"VEC3","byteOffset":0,"bufferView":1,"count":1176,"max":[0.7156209945678711,0.4310370087623596,0.4243229925632477],"min":[-0.7156209945678711,-0.5115240216255188,-0.33521100878715515]}],"meshes":[{"name":"Armor_Metal_Cylinder.049","extras":{"processed":true,"name":"Armor_Metal_Cylinder.049","node":"Armor_Metal_Cylinder.049"},"primitives":[{"attributes":{"POSITION":1},"indices":0,"mode":4,"material":0}]}],"materials":[{"pbrMetallicRoughness":{"baseColorFactor":[0.21176470588235294,0.21176470588235294,0.1803921568627451,1.0],"roughnessFactor":0.377888888028231},"doubleSided":false}],"nodes":[{"name":"Armor_Metal_Cylinder.049","mesh":0}],"buffers":[{"uri":"gltf_buffer_0.bin","byteLength":7008},{"uri":"gltf_buffer_1.bin","byteLength":14112}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":7008},{"buffer":1,"byteOffset":0,"byteLength":14112}]}
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "cubatarium-itemgen-v3"
+  },
+  "buffers": [
+    {
+      "uri": "model.bin",
+      "byteLength": 16400
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 1056
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1056,
+      "byteLength": 1056
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2112,
+      "byteLength": 704
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2816,
+      "byteLength": 576
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3392,
+      "byteLength": 576
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3968,
+      "byteLength": 576
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 4544,
+      "byteLength": 384
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 4928,
+      "byteLength": 336
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5264,
+      "byteLength": 2304
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 7568,
+      "byteLength": 2304
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 9872,
+      "byteLength": 1536
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 11408,
+      "byteLength": 1344
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 12752,
+      "byteLength": 1152
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 13904,
+      "byteLength": 1152
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 15056,
+      "byteLength": 768
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 15824,
+      "byteLength": 576
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 88,
+      "type": "VEC3",
+      "min": [
+        -0.18723404255319145,
+        -0.18723404255319145,
+        -0.11148936170212764
+      ],
+      "max": [
+        0.18723404255319145,
+        0.19574468085106383,
+        0.12851063829787235
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 88,
+      "type": "VEC3",
+      "min": [
+        -0.9967290481146758,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        0.9967290481146758,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 88,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 144,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3",
+      "min": [
+        -0.15744680851063828,
+        -0.19234042553191488,
+        0.09787234042553192
+      ],
+      "max": [
+        0.15744680851063828,
+        -0.1480851063829787,
+        0.12340425531914895
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5125,
+      "count": 84,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 192,
+      "type": "VEC3",
+      "min": [
+        -0.16510638297872338,
+        -0.13191489361702124,
+        -0.1106382978723404
+      ],
+      "max": [
+        0.16510638297872338,
+        0.19148936170212763,
+        0.11063829787234042
+      ]
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 192,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 192,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5125,
+      "count": 336,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 96,
+      "type": "VEC3",
+      "min": [
+        -0.16170212765957445,
+        -0.14468085106382977,
+        0.10978723404255318
+      ],
+      "max": [
+        0.16170212765957445,
+        0.14468085106382977,
+        0.12851063829787235
+      ]
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 96,
+      "type": "VEC3",
+      "min": [
+        -0.9943592005519288,
+        -0.9670745372626465,
+        -0.9197188992986055
+      ],
+      "max": [
+        0.9943592005519288,
+        0.9284766908852593,
+        0.9197188992986058
+      ]
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 96,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5125,
+      "count": 144,
+      "type": "SCALAR"
+    }
+  ],
+  "images": [
+    {
+      "uri": "textures/diffuse.png"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    }
+  ],
+  "materials": [
+    {
+      "name": "body",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.65,
+        "roughnessFactor": 0.55
+      }
+    },
+    {
+      "name": "lining",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.85
+      }
+    },
+    {
+      "name": "strap",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.85
+      }
+    },
+    {
+      "name": "trim",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.7,
+        "roughnessFactor": 0.7
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "torso",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 2,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "POSITION": 12,
+            "NORMAL": 13,
+            "TEXCOORD_0": 14
+          },
+          "indices": 15,
+          "material": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "iron_chest",
+      "children": [
+        1
+      ]
+    },
+    {
+      "name": "torso",
+      "translation": [
+        0.0,
+        -0.0017021276595744694,
+        -0.008510638297872348
+      ],
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "extras": {
+    "authoring_source": "cubatarium-surface-design",
+    "design_version": 3,
+    "presentation": {
+      "carry_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "carry_right_grip": [
+        0.17708765957446806,
+        0.0008229787234042537,
+        0.08425531914893615
+      ],
+      "carry_left_grip": [
+        -0.17708765957446806,
+        0.0008229787234042537,
+        0.08425531914893615
+      ],
+      "tp_euler_deg": [
+        -65,
+        0,
+        0
+      ],
+      "right_grip": [
+        0.0,
+        -0.04425531914893617,
+        -0.008510638297872348
+      ],
+      "left_grip": [
+        0.0,
+        -0.04425531914893617,
+        -0.008510638297872348
+      ],
+      "fp_euler_deg": [
+        -26,
+        0,
+        -20
+      ],
+      "fp_scale": 0.5,
+      "fp_hand_offset": [
+        -0.04,
+        0.12,
+        0
+      ]
+    },
+    "visual_bindings": [],
+    "wear_sections": [
+      {
+        "node": "torso",
+        "bones": [
+          "body"
+        ],
+        "slot": 1,
+        "region": "slot",
+        "low": [
+          -0.16170212765957445,
+          -0.18893617021276593,
+          -0.0978723404255319
+        ],
+        "high": [
+          0.16170212765957445,
+          0.185531914893617,
+          0.08085106382978721
+        ],
+        "euler_deg": [
+          0,
+          180,
+          0
+        ]
+      }
+    ]
+  }
+}

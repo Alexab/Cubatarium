@@ -1,0 +1,86 @@
+{
+  "status": "PASS_ITEM_OVERLAP_SCOPED_VISUAL_HOLDERS_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_OVERLAP_2026_12_13.json",
+    "sha256": "0628906efab62642cc0135b09bb859640a057267ebf21f5128af1e54fcd1ebc6",
+    "bytes": 1491
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\VisualLoaderSourceFixture.h",
+      "sha256": "c57317e8c1d0edfb78e6e3d840a473c4c1a034e7643c0eaae3c4302b35a2ee91",
+      "bytes": 28153
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\OrdinaryNewObservation.h",
+      "sha256": "d332c78d1c70032dd1e9d40f1032bdf1171f99001d7caea4cc18abd5b17f92a6",
+      "bytes": 3660
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.cpp",
+      "sha256": "c8626fb5f0691e550dfd797e4035b88263547912f7cc383da5be850903d90092",
+      "bytes": 32986
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-overlap-r1\\first.json",
+      "sha256": "2878770e20ae02109b03bc1e1569cf0d896aaad71c9846f21c904379681bc792",
+      "bytes": 119716
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-overlap-r1\\repeat.json",
+      "sha256": "19720e5112179c4a44567ff1afd3b8cbdacf724ca024ab8fdea0f196c4db5483",
+      "bytes": 119717
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-overlap-r1\\first.log",
+      "sha256": "3e0d54684c7493ccfa3e6ddcd7e1b89cdb318d88b5c1d05fa24b850f326e7d47",
+      "bytes": 83093
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-overlap-r1\\repeat.log",
+      "sha256": "2049682929cc573da98a9f81929deff0de852a2b1b6297546ceba23057b2ff2f",
+      "bytes": 83104
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-overlap-r1\\test-build.log",
+      "sha256": "1fd46712cb33a471a6ec351a4c533bc94c6dd295c7c75f0e7df1767faad612d6",
+      "bytes": 16537
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-overlap-r1\\unit.log",
+      "sha256": "49964924ee0a1427f77240e76e1ebc2c93e298497c058cbb838c1fef90a82573",
+      "bytes": 347
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-overlap-r1\\build.log",
+      "sha256": "829857d855fe84322b150279046a397b40fb6e7d689bcbcc9a16ebbccf632d87",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-overlap-r1\\release-provenance.json",
+      "sha256": "6299ba166905ab1698a6f6edea993d7e71b7fa8038afc8cb1605ad9b86bc6f61",
+      "bytes": 363806
+    }
+  ],
+  "result": [
+    {
+      "combined_peak": 142011,
+      "retained": 17463,
+      "retired": true,
+      "returned": 52389,
+      "single_peak": 62274
+    },
+    {
+      "combined_peak": 142011,
+      "retained": 17463,
+      "retired": true,
+      "returned": 52389,
+      "single_peak": 62274
+    }
+  ],
+  "scope": "Controlled overlap of two direct preview calls with one retained bucket. One live ordinary-new observation epoch. No game scheduling, global cardinality, CRT or driver claim.",
+  "next_action": "S4.02 A09 P_ENGINE map actual render-thread and worker loader admission to E12 bounds; separate catalog serialization from inspection calls and retained model counts. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "A09_complete": false
+}

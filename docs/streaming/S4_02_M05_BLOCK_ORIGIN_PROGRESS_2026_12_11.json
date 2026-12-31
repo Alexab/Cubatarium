@@ -1,0 +1,42 @@
+{
+  "status": "PASS_SCOPED_M05_BLOCK_ORIGIN_REMOVAL_AND_RELEASE9",
+  "path": "S4.02/A05/N14/M05/C02",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_BLOCK_ORIGIN_CONTRACT_2026_12_11.json",
+    "sha256": "f28e80fbca8caa02b7aab65da88e83e481cf42841df39127186b0344ce875a13",
+    "bytes": 1730
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-origin-r2\\independent-verification.json",
+    "sha256": "880ff5e7d1a253565c01a9c606500c7310323444e5b06252405f5f76f2cff0f1",
+    "bytes": 80183
+  },
+  "source_sha256": "aec10eaa4e8de26a0e87c7c78b400941697cd3a421b165a15460fc8c9dec00c9",
+  "implementation_commit": "041af34348c06619f15e2310443c718b64e60d3e",
+  "axis_origin_cases": 13,
+  "chunk_origin_cases": 2197,
+  "slice_band_cases": 13,
+  "inclusive_intervals": 12,
+  "current_Release_routes": 9,
+  "canonical_Release_compilation": true,
+  "negative_controls": 4,
+  "verified_reference_count": 292,
+  "original_compile_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-origin-r1\\unit-build\\outcome.json",
+    "sha256": "3635b6ebad9c4d21708290a21652618937a23fa9050f5f02b09f9cd2bf057c1d",
+    "bytes": 1098
+  },
+  "failure_disposition": "Missing direct ChunkDimensions include exposed by standalone header compilation;fixed and all9 rebuilt in r2. No failure artifacts overwritten.",
+  "remaining_numeric_work": [
+    "C02 combined source/domain/identity mapping for existing R01-R07 families",
+    "Source-bound proof for remaining focus/profile-based additions and traversal;explicit unqualified sites if any"
+  ],
+  "block_origin_and_removal_component_complete": true,
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-origin-r2\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02 combined closure. Actual MarkRelit/coordinator slice/block origins and RemoveColumn INT_MAX-inclusive traversal repaired;2197 XYZ/13 axis+band/12 interval cases,all retained domains,9 current Release routes,canonical provenance and independent source/build reader PASS. Mixed unsupported MarkRelit batches return before settlement/planning;unsupported overlay/missing-slice targets return before coalescing/admission/cooldown/completion;sea-range checked before coalescing. Preserve original r1 compile FAIL (missing ChunkDimensions include),corrected source r2 PASS. Next: finite final C02 mapping of existing R01-R07 source families to all accepted numeric/identity receipts;prove source bounds for remaining focus/profile-based additions and traversal or identify exact unqualified sites before closing C02. Do not equate69 navigation candidates with full inventory/cardinality bound. C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 affected native dependencies,C08 aggregate remain OPEN. M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart,OS/disk enumeration,Debug,new agents or unsupported native PASS."
+}

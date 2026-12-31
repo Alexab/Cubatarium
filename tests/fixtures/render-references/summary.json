@@ -1,0 +1,4139 @@
+{
+  "causal": {
+    "after_release_deferred": 1,
+    "attempts": 354,
+    "bound_world_epoch": 4,
+    "expected_world": "EngineSmoke_S5ModernPendingCausalR1QA",
+    "field_incarnation": 11952,
+    "first_complete_held": {
+      "block_revision": 1,
+      "builder_epoch": 2,
+      "content_certificate": true,
+      "field_incarnation": 11952,
+      "field_revision": 1,
+      "included_domains": 3,
+      "inputs_complete": true,
+      "installed_domains": 3,
+      "interior_hash": 12620043435346480933,
+      "job_id": 1295,
+      "padded_hash": 5628278156019503877,
+      "padded_installed_domains": 3,
+      "prior_recorded_domains": 0,
+      "read_set_count": 216,
+      "recorded_domains": 0,
+      "rendered_frame_sequence": 22369,
+      "resident_geometry": true,
+      "sky_revision": 1,
+      "streaming_frame_epoch": 1061,
+      "unknown_inputs": 0,
+      "was_ready": false,
+      "work_generation": 1295,
+      "work_world_epoch": 2,
+      "world_epoch": 4
+    },
+    "first_fresh_recorded": {
+      "block_revision": 1,
+      "builder_epoch": 2,
+      "content_certificate": true,
+      "field_incarnation": 11952,
+      "field_revision": 1,
+      "included_domains": 3,
+      "inputs_complete": true,
+      "installed_domains": 3,
+      "interior_hash": 12620043435346480933,
+      "job_id": 1825,
+      "padded_hash": 5628278156019503877,
+      "padded_installed_domains": 3,
+      "prior_recorded_domains": 0,
+      "read_set_count": 216,
+      "recorded_domains": 3,
+      "rendered_frame_sequence": 22794,
+      "resident_geometry": true,
+      "sky_revision": 1,
+      "streaming_frame_epoch": 1486,
+      "unknown_inputs": 0,
+      "was_ready": false,
+      "work_generation": 1825,
+      "work_world_epoch": 2,
+      "world_epoch": 4
+    },
+    "first_held": {
+      "block_revision": 1,
+      "builder_epoch": 2,
+      "content_certificate": true,
+      "field_incarnation": 11952,
+      "field_revision": 1,
+      "included_domains": 3,
+      "inputs_complete": true,
+      "installed_domains": 3,
+      "interior_hash": 12620043435346480933,
+      "job_id": 1295,
+      "padded_hash": 5628278156019503877,
+      "padded_installed_domains": 3,
+      "prior_recorded_domains": 0,
+      "read_set_count": 216,
+      "recorded_domains": 0,
+      "rendered_frame_sequence": 22369,
+      "resident_geometry": true,
+      "sky_revision": 1,
+      "streaming_frame_epoch": 1061,
+      "unknown_inputs": 0,
+      "was_ready": false,
+      "work_generation": 1295,
+      "work_world_epoch": 2,
+      "world_epoch": 4
+    },
+    "fresh_post_release_job": true,
+    "held_attempts": 353,
+    "inline_bytes": 288,
+    "last_held": {
+      "block_revision": 1,
+      "builder_epoch": 2,
+      "content_certificate": true,
+      "field_incarnation": 11952,
+      "field_revision": 1,
+      "included_domains": 3,
+      "inputs_complete": true,
+      "installed_domains": 3,
+      "interior_hash": 12620043435346480933,
+      "job_id": 1824,
+      "padded_hash": 5628278156019503877,
+      "padded_installed_domains": 3,
+      "prior_recorded_domains": 0,
+      "read_set_count": 216,
+      "recorded_domains": 0,
+      "rendered_frame_sequence": 22793,
+      "resident_geometry": true,
+      "sky_revision": 1,
+      "streaming_frame_epoch": 1485,
+      "unknown_inputs": 0,
+      "was_ready": false,
+      "work_generation": 1824,
+      "work_world_epoch": 2,
+      "world_epoch": 4
+    },
+    "pre_release_held": 352,
+    "recorded_attempts": 1,
+    "refusal": null,
+    "release": {
+      "last_assigned_job_id": 1824,
+      "rendered_frame_sequence": 22792,
+      "streaming_frame_epoch": 1484,
+      "world_epoch": 4
+    },
+    "released": true,
+    "retained_worker_results": 0,
+    "schema": "selected-light-causal-publication.v1",
+    "section": [
+      -21,
+      -4,
+      3
+    ],
+    "stopped": true
+  },
+  "cell": [
+    -326,
+    -60,
+    51
+  ],
+  "current": {
+    "actual_draws": [
+      {
+        "after_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "before_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "index_count": 60,
+        "index_offset_bytes": 0,
+        "ordinal": 0,
+        "primitive": 0,
+        "source_material": 0,
+        "source_node": 0,
+        "uniforms": {
+          "active_texture_unit": 0,
+          "index_count": 60,
+          "material": 0,
+          "node": 0,
+          "primitive": 0,
+          "program": 61,
+          "texture": 141,
+          "uAlbedo": 0,
+          "uAmbient": 0.6499999761581421,
+          "uCamera": [
+            -329.9104309082031,
+            -39.189849853515625,
+            50.99999237060547
+          ],
+          "uColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uEmissive": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "uFog": 0.0,
+          "uFogColor": [
+            0.46231982111930847,
+            0.6461148858070374,
+            0.9220647215843201
+          ],
+          "uInspectionMode": 0,
+          "uLightDirection": [
+            -0.4000000059604645,
+            0.800000011920929,
+            0.6000000238418579
+          ],
+          "uLightIntensity": 0.9547416567802429,
+          "uMetallic": 0.0,
+          "uModel": [
+            -0.8462539911270142,
+            0.0,
+            -0.5327796936035156,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.5327796936035156,
+            0.0,
+            -0.8462539911270142,
+            0.0,
+            -326.0,
+            -60.459877014160156,
+            51.0,
+            1.0
+          ],
+          "uMvp": [
+            -0.29968762397766113,
+            -0.8322823643684387,
+            -0.15320616960525513,
+            -0.15314634144306183,
+            -2.0845779147293797e-07,
+            0.1809697151184082,
+            -0.9838729500770569,
+            -0.9834887385368347,
+            -0.4760184586048126,
+            0.5239810943603516,
+            0.09645465016365051,
+            0.09641698747873306,
+            3.814697265625e-06,
+            -0.003387451171875,
+            21.434913635253906,
+            21.626502990722656
+          ],
+          "uRoughness": 0.8500000238418579,
+          "uniforms_present": true
+        }
+      },
+      {
+        "after_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "before_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "index_count": 84,
+        "index_offset_bytes": 240,
+        "ordinal": 1,
+        "primitive": 1,
+        "source_material": 1,
+        "source_node": 0,
+        "uniforms": {
+          "active_texture_unit": 0,
+          "index_count": 84,
+          "material": 1,
+          "node": 0,
+          "primitive": 1,
+          "program": 61,
+          "texture": 141,
+          "uAlbedo": 0,
+          "uAmbient": 0.6499999761581421,
+          "uCamera": [
+            -329.9104309082031,
+            -39.189849853515625,
+            50.99999237060547
+          ],
+          "uColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uEmissive": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "uFog": 0.0,
+          "uFogColor": [
+            0.46231982111930847,
+            0.6461148858070374,
+            0.9220647215843201
+          ],
+          "uInspectionMode": 0,
+          "uLightDirection": [
+            -0.4000000059604645,
+            0.800000011920929,
+            0.6000000238418579
+          ],
+          "uLightIntensity": 0.9547416567802429,
+          "uMetallic": 0.0,
+          "uModel": [
+            -0.8462539911270142,
+            0.0,
+            -0.5327796936035156,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.5327796936035156,
+            0.0,
+            -0.8462539911270142,
+            0.0,
+            -326.0,
+            -60.459877014160156,
+            51.0,
+            1.0
+          ],
+          "uMvp": [
+            -0.29968762397766113,
+            -0.8322823643684387,
+            -0.15320616960525513,
+            -0.15314634144306183,
+            -2.0845779147293797e-07,
+            0.1809697151184082,
+            -0.9838729500770569,
+            -0.9834887385368347,
+            -0.4760184586048126,
+            0.5239810943603516,
+            0.09645465016365051,
+            0.09641698747873306,
+            3.814697265625e-06,
+            -0.003387451171875,
+            21.434913635253906,
+            21.626502990722656
+          ],
+          "uRoughness": 0.8500000238418579,
+          "uniforms_present": true
+        }
+      },
+      {
+        "after_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "before_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "index_count": 60,
+        "index_offset_bytes": 576,
+        "ordinal": 2,
+        "primitive": 2,
+        "source_material": 2,
+        "source_node": 0,
+        "uniforms": {
+          "active_texture_unit": 0,
+          "index_count": 60,
+          "material": 2,
+          "node": 0,
+          "primitive": 2,
+          "program": 61,
+          "texture": 141,
+          "uAlbedo": 0,
+          "uAmbient": 0.6499999761581421,
+          "uCamera": [
+            -329.9104309082031,
+            -39.189849853515625,
+            50.99999237060547
+          ],
+          "uColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uEmissive": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "uFog": 0.0,
+          "uFogColor": [
+            0.46231982111930847,
+            0.6461148858070374,
+            0.9220647215843201
+          ],
+          "uInspectionMode": 0,
+          "uLightDirection": [
+            -0.4000000059604645,
+            0.800000011920929,
+            0.6000000238418579
+          ],
+          "uLightIntensity": 0.9547416567802429,
+          "uMetallic": 0.0,
+          "uModel": [
+            -0.8462539911270142,
+            0.0,
+            -0.5327796936035156,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.5327796936035156,
+            0.0,
+            -0.8462539911270142,
+            0.0,
+            -326.0,
+            -60.459877014160156,
+            51.0,
+            1.0
+          ],
+          "uMvp": [
+            -0.29968762397766113,
+            -0.8322823643684387,
+            -0.15320616960525513,
+            -0.15314634144306183,
+            -2.0845779147293797e-07,
+            0.1809697151184082,
+            -0.9838729500770569,
+            -0.9834887385368347,
+            -0.4760184586048126,
+            0.5239810943603516,
+            0.09645465016365051,
+            0.09641698747873306,
+            3.814697265625e-06,
+            -0.003387451171875,
+            21.434913635253906,
+            21.626502990722656
+          ],
+          "uRoughness": 0.8500000238418579,
+          "uniforms_present": true
+        }
+      }
+    ],
+    "admissions": 1,
+    "asset_path": "bin/models/items/raw_meat/model.gltf",
+    "body": {
+      "age": 116.40501403808594,
+      "carried": false,
+      "flying": false,
+      "ground_scale": 1.0,
+      "on_support": true,
+      "physical_size": [
+        0.23999999463558197,
+        0.10000000149011612,
+        0.1599999964237213
+      ],
+      "position": [
+        -326.0,
+        -60.439998626708984,
+        51.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "body_id": 7,
+    "camera": {
+      "aspect_ratio": 1.7777777910232544,
+      "far_plane": 512.0,
+      "fov_deg": 90.0,
+      "front": [
+        0.18098026514053345,
+        -0.9834867715835571,
+        3.7683605569327483e-07
+      ],
+      "near_plane": 0.10000000149011612,
+      "position": [
+        -329.9104309082031,
+        -39.189849853515625,
+        50.99999237060547
+      ],
+      "projection": [
+        0.5625,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.000390648841858,
+        -1.0,
+        0.0,
+        0.0,
+        -0.2000390738248825,
+        0.0
+      ],
+      "view": [
+        -2.0139984826528234e-06,
+        0.9834887385368347,
+        -0.1809697151184082,
+        0.0,
+        -3.705916356011585e-07,
+        0.1809697151184082,
+        0.9834887385368347,
+        0.0,
+        1.0,
+        2.0478107671806356e-06,
+        -0.0,
+        0.0,
+        -51.00067138671875,
+        331.5552673339844,
+        -21.161022186279297,
+        1.0
+      ],
+      "viewport": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "depth_stages": [
+      {
+        "bytes": 3686400,
+        "file": "modern_pending.current.before.depth-f32",
+        "format": "f32-le-bottom-up",
+        "height": 720,
+        "readback": {
+          "accepted": true,
+          "after": {
+            "pack_alignment": 4,
+            "pack_row_length": 0,
+            "pack_skip_pixels": 0,
+            "pack_skip_rows": 0,
+            "pack_swap_bytes": 0,
+            "pixel_pack_buffer": 0,
+            "read_framebuffer": 0
+          },
+          "after_observed": true,
+          "before": {
+            "pack_alignment": 4,
+            "pack_row_length": 0,
+            "pack_skip_pixels": 0,
+            "pack_skip_rows": 0,
+            "pack_swap_bytes": 0,
+            "pixel_pack_buffer": 0,
+            "read_framebuffer": 0
+          },
+          "before_observed": true,
+          "errors": {
+            "post_snapshot": {
+              "codes": [],
+              "truncated": false
+            },
+            "prior": {
+              "codes": [],
+              "truncated": false
+            },
+            "read": {
+              "codes": [],
+              "truncated": false
+            },
+            "restore": {
+              "codes": [],
+              "truncated": false
+            },
+            "setup": {
+              "codes": [],
+              "truncated": false
+            },
+            "snapshot": {
+              "codes": [],
+              "truncated": false
+            }
+          },
+          "read_attempted": true,
+          "receipt_inline_bytes": 544,
+          "restore_attempted": true,
+          "setup_attempted": true,
+          "state_restored": true
+        },
+        "stage": "before",
+        "state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "width": 1280
+      },
+      {
+        "bytes": 3686400,
+        "file": "modern_pending.current.after.depth-f32",
+        "format": "f32-le-bottom-up",
+        "height": 720,
+        "readback": {
+          "accepted": true,
+          "after": {
+            "pack_alignment": 4,
+            "pack_row_length": 0,
+            "pack_skip_pixels": 0,
+            "pack_skip_rows": 0,
+            "pack_swap_bytes": 0,
+            "pixel_pack_buffer": 0,
+            "read_framebuffer": 0
+          },
+          "after_observed": true,
+          "before": {
+            "pack_alignment": 4,
+            "pack_row_length": 0,
+            "pack_skip_pixels": 0,
+            "pack_skip_rows": 0,
+            "pack_swap_bytes": 0,
+            "pixel_pack_buffer": 0,
+            "read_framebuffer": 0
+          },
+          "before_observed": true,
+          "errors": {
+            "post_snapshot": {
+              "codes": [],
+              "truncated": false
+            },
+            "prior": {
+              "codes": [],
+              "truncated": false
+            },
+            "read": {
+              "codes": [],
+              "truncated": false
+            },
+            "restore": {
+              "codes": [],
+              "truncated": false
+            },
+            "setup": {
+              "codes": [],
+              "truncated": false
+            },
+            "snapshot": {
+              "codes": [],
+              "truncated": false
+            }
+          },
+          "read_attempted": true,
+          "receipt_inline_bytes": 544,
+          "restore_attempted": true,
+          "setup_attempted": true,
+          "state_restored": true
+        },
+        "stage": "after",
+        "state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "width": 1280
+      }
+    ],
+    "environment": {
+      "day_night_factor": 1.0,
+      "min_ambient": 0.11999999731779099,
+      "moon_night_factor": 0.2199999988079071,
+      "precipitation_intensity": 0.0,
+      "weather_sky_attenuation": 0.972000002861023
+    },
+    "framebuffer_srgb": false,
+    "gpu_geometry": {
+      "array_binding_after": 0,
+      "array_binding_before": 0,
+      "attributes": [
+        {
+          "buffer": 173,
+          "divisor": 0,
+          "enabled": true,
+          "index": 0,
+          "integer": false,
+          "normalized": false,
+          "offset": 0,
+          "stride": 32,
+          "type": 5126,
+          "width": 3
+        },
+        {
+          "buffer": 173,
+          "divisor": 0,
+          "enabled": true,
+          "index": 1,
+          "integer": false,
+          "normalized": false,
+          "offset": 12,
+          "stride": 32,
+          "type": 5126,
+          "width": 2
+        },
+        {
+          "buffer": 173,
+          "divisor": 0,
+          "enabled": true,
+          "index": 2,
+          "integer": false,
+          "normalized": false,
+          "offset": 20,
+          "stride": 32,
+          "type": 5126,
+          "width": 3
+        }
+      ],
+      "copy_read_binding_after": 0,
+      "copy_read_binding_before": 0,
+      "ebo": 174,
+      "gpu_index_fnv1a64": 6010287943194266901,
+      "gpu_vertex_fnv1a64": 1525852374798540565,
+      "index_bytes": 816,
+      "membership": true,
+      "source_index_fnv1a64": 6010287943194266901,
+      "source_vertex_fnv1a64": 1525852374798540565,
+      "vao": 80,
+      "vao_after": 80,
+      "vao_before": 80,
+      "vbo": 173,
+      "vertex_bytes": 3840
+    },
+    "item_instance": 117625122491269154,
+    "matching_requests": 1,
+    "own_sample": {
+      "cell": [
+        -326,
+        -60,
+        51
+      ],
+      "field_incarnation": 11952,
+      "field_revision": 1,
+      "packed": 15,
+      "physical": true,
+      "ready": true,
+      "rounded_cell_solid": false,
+      "sample_position": [
+        -326.0,
+        -60.459877014160156,
+        51.0
+      ],
+      "state": 2
+    },
+    "passed_capture_contract": true,
+    "phase": "current",
+    "presentation": {
+      "cpu_gain": 0.9547416567802429,
+      "sky_block": [
+        1.0,
+        0.0
+      ],
+      "source": "current_own_sample"
+    },
+    "render_inputs": {
+      "ambient": 0.6499999761581421,
+      "camera": [
+        -329.9104309082031,
+        -39.189849853515625,
+        50.99999237060547
+      ],
+      "fog_color": [
+        0.46231982111930847,
+        0.6461148858070374,
+        0.9220647215843201
+      ],
+      "fog_density": 0.8500000238418579,
+      "fog_enabled": true,
+      "fog_end": 32.0,
+      "fog_horizontal": true,
+      "fog_start": 16.0,
+      "light_direction": [
+        -0.4000000059604645,
+        0.800000011920929,
+        0.6000000238418579
+      ]
+    },
+    "rendered_frame_sequence": 22794,
+    "rgba": {
+      "bytes": 3686400,
+      "file": "modern_pending.current.after.rgba8",
+      "format": "rgba8-bottom-up",
+      "height": 720,
+      "readback": {
+        "accepted": true,
+        "after": {
+          "active_texture": 33984,
+          "pack_alignment": 4,
+          "pack_row_length": 0,
+          "pack_skip_pixels": 0,
+          "pack_skip_rows": 0,
+          "pack_swap_bytes": 0,
+          "pixel_pack_buffer": 0,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "unit0_texture": 141
+        },
+        "after_observed": true,
+        "before": {
+          "active_texture": 33984,
+          "pack_alignment": 4,
+          "pack_row_length": 0,
+          "pack_skip_pixels": 0,
+          "pack_skip_rows": 0,
+          "pack_swap_bytes": 0,
+          "pixel_pack_buffer": 0,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "unit0_texture": 141
+        },
+        "before_observed": true,
+        "errors": {
+          "post_snapshot": {
+            "codes": [],
+            "truncated": false
+          },
+          "prior": {
+            "codes": [],
+            "truncated": false
+          },
+          "read": {
+            "codes": [],
+            "truncated": false
+          },
+          "restore": {
+            "codes": [],
+            "truncated": false
+          },
+          "setup": {
+            "codes": [],
+            "truncated": false
+          },
+          "snapshot": {
+            "codes": [],
+            "truncated": false
+          }
+        },
+        "read_attempted": true,
+        "receipt_inline_bytes": 568,
+        "restore_attempted": true,
+        "setup_attempted": true,
+        "state_restored": true,
+        "target_matches": true,
+        "texture_extent_matches": true
+      },
+      "width": 1280
+    },
+    "schema": "modern-pending-material-frame.v1",
+    "scratch": {
+      "payload_bytes": 3686400,
+      "peak_bytes": 3686400,
+      "source_bound": "max(actual framebuffer RGBA/D24 bytes, authored GPU vertices/indices, 256x256RGBA source level0)"
+    },
+    "streaming_frame_epoch": 1486,
+    "texture": {
+      "active_texture_unit": 0,
+      "base_level": 0,
+      "height": 256,
+      "internal_format": 35907,
+      "levels": [
+        {
+          "bytes": 262144,
+          "file": "modern_pending.current.texture.level0.rgba8",
+          "format": "rgba8",
+          "height": 256,
+          "internal_format": 35907,
+          "level": 0,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 256
+        },
+        {
+          "bytes": 65536,
+          "file": "modern_pending.current.texture.level1.rgba8",
+          "format": "rgba8",
+          "height": 128,
+          "internal_format": 35907,
+          "level": 1,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 128
+        },
+        {
+          "bytes": 16384,
+          "file": "modern_pending.current.texture.level2.rgba8",
+          "format": "rgba8",
+          "height": 64,
+          "internal_format": 35907,
+          "level": 2,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 64
+        },
+        {
+          "bytes": 4096,
+          "file": "modern_pending.current.texture.level3.rgba8",
+          "format": "rgba8",
+          "height": 32,
+          "internal_format": 35907,
+          "level": 3,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 32
+        },
+        {
+          "bytes": 1024,
+          "file": "modern_pending.current.texture.level4.rgba8",
+          "format": "rgba8",
+          "height": 16,
+          "internal_format": 35907,
+          "level": 4,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 16
+        },
+        {
+          "bytes": 256,
+          "file": "modern_pending.current.texture.level5.rgba8",
+          "format": "rgba8",
+          "height": 8,
+          "internal_format": 35907,
+          "level": 5,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 8
+        },
+        {
+          "bytes": 64,
+          "file": "modern_pending.current.texture.level6.rgba8",
+          "format": "rgba8",
+          "height": 4,
+          "internal_format": 35907,
+          "level": 6,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 4
+        },
+        {
+          "bytes": 16,
+          "file": "modern_pending.current.texture.level7.rgba8",
+          "format": "rgba8",
+          "height": 2,
+          "internal_format": 35907,
+          "level": 7,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 2
+        },
+        {
+          "bytes": 4,
+          "file": "modern_pending.current.texture.level8.rgba8",
+          "format": "rgba8",
+          "height": 1,
+          "internal_format": 35907,
+          "level": 8,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 1
+        }
+      ],
+      "lod_bias": 0.0,
+      "mag_filter": 9729,
+      "max_level": 1000,
+      "max_lod": 1000.0,
+      "min_filter": 9987,
+      "min_lod": -1000.0,
+      "profile": "source sRGB8Alpha8 mipmapped linear/clamp",
+      "sampler": 0,
+      "submitted_texture": 141,
+      "texture": 141,
+      "total_bytes": 349524,
+      "width": 256,
+      "wrap_s": 33071,
+      "wrap_t": 33071
+    },
+    "visit": {
+      "diagnostic_captures_queued": 28,
+      "inspection_capture_id": 27,
+      "pending_diagnostic_capture": null,
+      "rendered_frame_sequence": 22794
+    },
+    "world_epoch": 4
+  },
+  "current_captured": true,
+  "failure": null,
+  "inspection_anchor_camera": {
+    "aspect_ratio": 1.7777777910232544,
+    "far_plane": 512.0,
+    "fov_deg": 90.0,
+    "front": [
+      0.18098026514053345,
+      -0.9834867715835571,
+      3.7683605569327483e-07
+    ],
+    "near_plane": 0.10000000149011612,
+    "position": [
+      -329.9104309082031,
+      -39.189849853515625,
+      50.99999237060547
+    ],
+    "projection": [
+      0.5625,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.000390648841858,
+      -1.0,
+      0.0,
+      0.0,
+      -0.2000390738248825,
+      0.0
+    ],
+    "view": [
+      -2.0139984826528234e-06,
+      0.9834887385368347,
+      -0.1809697151184082,
+      0.0,
+      -3.705916356011585e-07,
+      0.1809697151184082,
+      0.9834887385368347,
+      0.0,
+      1.0,
+      2.0478107671806356e-06,
+      -0.0,
+      0.0,
+      -51.00067138671875,
+      331.5552673339844,
+      -21.161022186279297,
+      1.0
+    ],
+    "viewport": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "world_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "item_instance": 117625122491269154,
+  "owner_inline_bytes": 320,
+  "peak_scratch_bytes": 3686400,
+  "pending": {
+    "actual_draws": [
+      {
+        "after_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "before_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "index_count": 60,
+        "index_offset_bytes": 0,
+        "ordinal": 0,
+        "primitive": 0,
+        "source_material": 0,
+        "source_node": 0,
+        "uniforms": {
+          "active_texture_unit": 0,
+          "index_count": 60,
+          "material": 0,
+          "node": 0,
+          "primitive": 0,
+          "program": 61,
+          "texture": 141,
+          "uAlbedo": 0,
+          "uAmbient": 0.6499999761581421,
+          "uCamera": [
+            -329.9104309082031,
+            -39.189849853515625,
+            50.99999237060547
+          ],
+          "uColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uEmissive": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "uFog": 0.0,
+          "uFogColor": [
+            0.46231982111930847,
+            0.6461148858070374,
+            0.9220647215843201
+          ],
+          "uInspectionMode": 0,
+          "uLightDirection": [
+            -0.4000000059604645,
+            0.800000011920929,
+            0.6000000238418579
+          ],
+          "uLightIntensity": 0.9547416567802429,
+          "uMetallic": 0.0,
+          "uModel": [
+            -0.8060491681098938,
+            0.0,
+            -0.5918485522270203,
+            0.0,
+            0.0,
+            0.9999999403953552,
+            0.0,
+            0.0,
+            0.5918485522270203,
+            0.0,
+            -0.8060491681098938,
+            0.0,
+            -326.0,
+            -60.459877014160156,
+            51.0,
+            1.0
+          ],
+          "uMvp": [
+            -0.332913875579834,
+            -0.7927414774894714,
+            -0.14592747390270233,
+            -0.14587049186229706,
+            -2.0845777726208325e-07,
+            0.180969700217247,
+            -0.9838728904724121,
+            -0.9834886789321899,
+            -0.4534033238887787,
+            0.5820747017860413,
+            0.10714850574731827,
+            0.10710666328668594,
+            3.814697265625e-06,
+            -0.003387451171875,
+            21.434913635253906,
+            21.626502990722656
+          ],
+          "uRoughness": 0.8500000238418579,
+          "uniforms_present": true
+        }
+      },
+      {
+        "after_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "before_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "index_count": 84,
+        "index_offset_bytes": 240,
+        "ordinal": 1,
+        "primitive": 1,
+        "source_material": 1,
+        "source_node": 0,
+        "uniforms": {
+          "active_texture_unit": 0,
+          "index_count": 84,
+          "material": 1,
+          "node": 0,
+          "primitive": 1,
+          "program": 61,
+          "texture": 141,
+          "uAlbedo": 0,
+          "uAmbient": 0.6499999761581421,
+          "uCamera": [
+            -329.9104309082031,
+            -39.189849853515625,
+            50.99999237060547
+          ],
+          "uColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uEmissive": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "uFog": 0.0,
+          "uFogColor": [
+            0.46231982111930847,
+            0.6461148858070374,
+            0.9220647215843201
+          ],
+          "uInspectionMode": 0,
+          "uLightDirection": [
+            -0.4000000059604645,
+            0.800000011920929,
+            0.6000000238418579
+          ],
+          "uLightIntensity": 0.9547416567802429,
+          "uMetallic": 0.0,
+          "uModel": [
+            -0.8060491681098938,
+            0.0,
+            -0.5918485522270203,
+            0.0,
+            0.0,
+            0.9999999403953552,
+            0.0,
+            0.0,
+            0.5918485522270203,
+            0.0,
+            -0.8060491681098938,
+            0.0,
+            -326.0,
+            -60.459877014160156,
+            51.0,
+            1.0
+          ],
+          "uMvp": [
+            -0.332913875579834,
+            -0.7927414774894714,
+            -0.14592747390270233,
+            -0.14587049186229706,
+            -2.0845777726208325e-07,
+            0.180969700217247,
+            -0.9838728904724121,
+            -0.9834886789321899,
+            -0.4534033238887787,
+            0.5820747017860413,
+            0.10714850574731827,
+            0.10710666328668594,
+            3.814697265625e-06,
+            -0.003387451171875,
+            21.434913635253906,
+            21.626502990722656
+          ],
+          "uRoughness": 0.8500000238418579,
+          "uniforms_present": true
+        }
+      },
+      {
+        "after_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "before_state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "index_count": 60,
+        "index_offset_bytes": 576,
+        "ordinal": 2,
+        "primitive": 2,
+        "source_material": 2,
+        "source_node": 0,
+        "uniforms": {
+          "active_texture_unit": 0,
+          "index_count": 60,
+          "material": 2,
+          "node": 0,
+          "primitive": 2,
+          "program": 61,
+          "texture": 141,
+          "uAlbedo": 0,
+          "uAmbient": 0.6499999761581421,
+          "uCamera": [
+            -329.9104309082031,
+            -39.189849853515625,
+            50.99999237060547
+          ],
+          "uColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "uEmissive": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "uFog": 0.0,
+          "uFogColor": [
+            0.46231982111930847,
+            0.6461148858070374,
+            0.9220647215843201
+          ],
+          "uInspectionMode": 0,
+          "uLightDirection": [
+            -0.4000000059604645,
+            0.800000011920929,
+            0.6000000238418579
+          ],
+          "uLightIntensity": 0.9547416567802429,
+          "uMetallic": 0.0,
+          "uModel": [
+            -0.8060491681098938,
+            0.0,
+            -0.5918485522270203,
+            0.0,
+            0.0,
+            0.9999999403953552,
+            0.0,
+            0.0,
+            0.5918485522270203,
+            0.0,
+            -0.8060491681098938,
+            0.0,
+            -326.0,
+            -60.459877014160156,
+            51.0,
+            1.0
+          ],
+          "uMvp": [
+            -0.332913875579834,
+            -0.7927414774894714,
+            -0.14592747390270233,
+            -0.14587049186229706,
+            -2.0845777726208325e-07,
+            0.180969700217247,
+            -0.9838728904724121,
+            -0.9834886789321899,
+            -0.4534033238887787,
+            0.5820747017860413,
+            0.10714850574731827,
+            0.10710666328668594,
+            3.814697265625e-06,
+            -0.003387451171875,
+            21.434913635253906,
+            21.626502990722656
+          ],
+          "uRoughness": 0.8500000238418579,
+          "uniforms_present": true
+        }
+      }
+    ],
+    "admissions": 1,
+    "asset_path": "bin/models/items/raw_meat/model.gltf",
+    "body": {
+      "age": 116.22634887695312,
+      "carried": false,
+      "flying": false,
+      "ground_scale": 1.0,
+      "on_support": true,
+      "physical_size": [
+        0.23999999463558197,
+        0.10000000149011612,
+        0.1599999964237213
+      ],
+      "position": [
+        -326.0,
+        -60.439998626708984,
+        51.0
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "body_id": 7,
+    "camera": {
+      "aspect_ratio": 1.7777777910232544,
+      "far_plane": 512.0,
+      "fov_deg": 90.0,
+      "front": [
+        0.18098026514053345,
+        -0.9834867715835571,
+        3.7683605569327483e-07
+      ],
+      "near_plane": 0.10000000149011612,
+      "position": [
+        -329.9104309082031,
+        -39.189849853515625,
+        50.99999237060547
+      ],
+      "projection": [
+        0.5625,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.000390648841858,
+        -1.0,
+        0.0,
+        0.0,
+        -0.2000390738248825,
+        0.0
+      ],
+      "view": [
+        -2.0139984826528234e-06,
+        0.9834887385368347,
+        -0.1809697151184082,
+        0.0,
+        -3.705916356011585e-07,
+        0.1809697151184082,
+        0.9834887385368347,
+        0.0,
+        1.0,
+        2.0478107671806356e-06,
+        -0.0,
+        0.0,
+        -51.00067138671875,
+        331.5552673339844,
+        -21.161022186279297,
+        1.0
+      ],
+      "viewport": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "depth_stages": [
+      {
+        "bytes": 3686400,
+        "file": "modern_pending.pending.before.depth-f32",
+        "format": "f32-le-bottom-up",
+        "height": 720,
+        "readback": {
+          "accepted": true,
+          "after": {
+            "pack_alignment": 4,
+            "pack_row_length": 0,
+            "pack_skip_pixels": 0,
+            "pack_skip_rows": 0,
+            "pack_swap_bytes": 0,
+            "pixel_pack_buffer": 0,
+            "read_framebuffer": 0
+          },
+          "after_observed": true,
+          "before": {
+            "pack_alignment": 4,
+            "pack_row_length": 0,
+            "pack_skip_pixels": 0,
+            "pack_skip_rows": 0,
+            "pack_swap_bytes": 0,
+            "pixel_pack_buffer": 0,
+            "read_framebuffer": 0
+          },
+          "before_observed": true,
+          "errors": {
+            "post_snapshot": {
+              "codes": [],
+              "truncated": false
+            },
+            "prior": {
+              "codes": [],
+              "truncated": false
+            },
+            "read": {
+              "codes": [],
+              "truncated": false
+            },
+            "restore": {
+              "codes": [],
+              "truncated": false
+            },
+            "setup": {
+              "codes": [],
+              "truncated": false
+            },
+            "snapshot": {
+              "codes": [],
+              "truncated": false
+            }
+          },
+          "read_attempted": true,
+          "receipt_inline_bytes": 544,
+          "restore_attempted": true,
+          "setup_attempted": true,
+          "state_restored": true
+        },
+        "stage": "before",
+        "state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "width": 1280
+      },
+      {
+        "bytes": 3686400,
+        "file": "modern_pending.pending.after.depth-f32",
+        "format": "f32-le-bottom-up",
+        "height": 720,
+        "readback": {
+          "accepted": true,
+          "after": {
+            "pack_alignment": 4,
+            "pack_row_length": 0,
+            "pack_skip_pixels": 0,
+            "pack_skip_rows": 0,
+            "pack_swap_bytes": 0,
+            "pixel_pack_buffer": 0,
+            "read_framebuffer": 0
+          },
+          "after_observed": true,
+          "before": {
+            "pack_alignment": 4,
+            "pack_row_length": 0,
+            "pack_skip_pixels": 0,
+            "pack_skip_rows": 0,
+            "pack_swap_bytes": 0,
+            "pixel_pack_buffer": 0,
+            "read_framebuffer": 0
+          },
+          "before_observed": true,
+          "errors": {
+            "post_snapshot": {
+              "codes": [],
+              "truncated": false
+            },
+            "prior": {
+              "codes": [],
+              "truncated": false
+            },
+            "read": {
+              "codes": [],
+              "truncated": false
+            },
+            "restore": {
+              "codes": [],
+              "truncated": false
+            },
+            "setup": {
+              "codes": [],
+              "truncated": false
+            },
+            "snapshot": {
+              "codes": [],
+              "truncated": false
+            }
+          },
+          "read_attempted": true,
+          "receipt_inline_bytes": 544,
+          "restore_attempted": true,
+          "setup_attempted": true,
+          "state_restored": true
+        },
+        "stage": "after",
+        "state": {
+          "blend": true,
+          "blend_dst_alpha": 771,
+          "blend_dst_rgb": 771,
+          "blend_equation_alpha": 32774,
+          "blend_equation_rgb": 32774,
+          "blend_src_alpha": 770,
+          "blend_src_rgb": 770,
+          "clear_depth": 1.0,
+          "color_bits": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "color_component_type": 35863,
+          "color_encoding": 9729,
+          "color_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "context_profile_mask": 1,
+          "cull_face_mode": 1029,
+          "depth_bits": 24,
+          "depth_clamp": false,
+          "depth_component_type": 35863,
+          "depth_func": 513,
+          "depth_range": [
+            0.0,
+            1.0
+          ],
+          "depth_test": true,
+          "depth_write": true,
+          "dither": true,
+          "draw_buffer0": 1029,
+          "draw_framebuffer": 0,
+          "face_cull": false,
+          "framebuffer_srgb": false,
+          "front_face": 2305,
+          "gl_subpixel_bits": 8,
+          "multisample": false,
+          "polygon_mode": 6914,
+          "polygon_offset": false,
+          "program": 61,
+          "rasterizer_discard": false,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "sample_alpha_to_coverage": false,
+          "sample_buffers": 0,
+          "sample_coverage": false,
+          "samples": 0,
+          "scissor": false,
+          "stencil": false,
+          "stencil_back_depth_fail": 7680,
+          "stencil_back_depth_pass": 7680,
+          "stencil_back_fail": 7680,
+          "stencil_back_func": 519,
+          "stencil_back_ref": 0,
+          "stencil_back_value_mask": -1,
+          "stencil_back_write_mask": 255,
+          "stencil_depth_fail": 7680,
+          "stencil_depth_pass": 7680,
+          "stencil_fail": 7680,
+          "stencil_func": 519,
+          "stencil_ref": 0,
+          "stencil_value_mask": -1,
+          "stencil_write_mask": 255,
+          "vertex_array": 80,
+          "viewport": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        },
+        "width": 1280
+      }
+    ],
+    "environment": {
+      "day_night_factor": 1.0,
+      "min_ambient": 0.11999999731779099,
+      "moon_night_factor": 0.2199999988079071,
+      "precipitation_intensity": 0.0,
+      "weather_sky_attenuation": 0.972000002861023
+    },
+    "framebuffer_srgb": false,
+    "gpu_geometry": {
+      "array_binding_after": 0,
+      "array_binding_before": 0,
+      "attributes": [
+        {
+          "buffer": 173,
+          "divisor": 0,
+          "enabled": true,
+          "index": 0,
+          "integer": false,
+          "normalized": false,
+          "offset": 0,
+          "stride": 32,
+          "type": 5126,
+          "width": 3
+        },
+        {
+          "buffer": 173,
+          "divisor": 0,
+          "enabled": true,
+          "index": 1,
+          "integer": false,
+          "normalized": false,
+          "offset": 12,
+          "stride": 32,
+          "type": 5126,
+          "width": 2
+        },
+        {
+          "buffer": 173,
+          "divisor": 0,
+          "enabled": true,
+          "index": 2,
+          "integer": false,
+          "normalized": false,
+          "offset": 20,
+          "stride": 32,
+          "type": 5126,
+          "width": 3
+        }
+      ],
+      "copy_read_binding_after": 0,
+      "copy_read_binding_before": 0,
+      "ebo": 174,
+      "gpu_index_fnv1a64": 6010287943194266901,
+      "gpu_vertex_fnv1a64": 1525852374798540565,
+      "index_bytes": 816,
+      "membership": true,
+      "source_index_fnv1a64": 6010287943194266901,
+      "source_vertex_fnv1a64": 1525852374798540565,
+      "vao": 80,
+      "vao_after": 80,
+      "vao_before": 80,
+      "vbo": 173,
+      "vertex_bytes": 3840
+    },
+    "item_instance": 117625122491269154,
+    "matching_requests": 1,
+    "own_sample": {
+      "cell": [
+        -326,
+        -60,
+        51
+      ],
+      "field_incarnation": 11952,
+      "field_revision": 1,
+      "packed": null,
+      "physical": true,
+      "ready": false,
+      "rounded_cell_solid": false,
+      "sample_position": [
+        -326.0,
+        -60.459877014160156,
+        51.0
+      ],
+      "state": 1
+    },
+    "passed_capture_contract": true,
+    "phase": "pending",
+    "presentation": {
+      "cpu_gain": 0.9547416567802429,
+      "sky_block": [
+        1.0,
+        0.0
+      ],
+      "source": "provisional_queue_light"
+    },
+    "render_inputs": {
+      "ambient": 0.6499999761581421,
+      "camera": [
+        -329.9104309082031,
+        -39.189849853515625,
+        50.99999237060547
+      ],
+      "fog_color": [
+        0.46231982111930847,
+        0.6461148858070374,
+        0.9220647215843201
+      ],
+      "fog_density": 0.8500000238418579,
+      "fog_enabled": true,
+      "fog_end": 32.0,
+      "fog_horizontal": true,
+      "fog_start": 16.0,
+      "light_direction": [
+        -0.4000000059604645,
+        0.800000011920929,
+        0.6000000238418579
+      ]
+    },
+    "rendered_frame_sequence": 22792,
+    "rgba": {
+      "bytes": 3686400,
+      "file": "modern_pending.pending.after.rgba8",
+      "format": "rgba8-bottom-up",
+      "height": 720,
+      "readback": {
+        "accepted": true,
+        "after": {
+          "active_texture": 33984,
+          "pack_alignment": 4,
+          "pack_row_length": 0,
+          "pack_skip_pixels": 0,
+          "pack_skip_rows": 0,
+          "pack_swap_bytes": 0,
+          "pixel_pack_buffer": 0,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "unit0_texture": 141
+        },
+        "after_observed": true,
+        "before": {
+          "active_texture": 33984,
+          "pack_alignment": 4,
+          "pack_row_length": 0,
+          "pack_skip_pixels": 0,
+          "pack_skip_rows": 0,
+          "pack_swap_bytes": 0,
+          "pixel_pack_buffer": 0,
+          "read_buffer": 1029,
+          "read_framebuffer": 0,
+          "unit0_texture": 141
+        },
+        "before_observed": true,
+        "errors": {
+          "post_snapshot": {
+            "codes": [],
+            "truncated": false
+          },
+          "prior": {
+            "codes": [],
+            "truncated": false
+          },
+          "read": {
+            "codes": [],
+            "truncated": false
+          },
+          "restore": {
+            "codes": [],
+            "truncated": false
+          },
+          "setup": {
+            "codes": [],
+            "truncated": false
+          },
+          "snapshot": {
+            "codes": [],
+            "truncated": false
+          }
+        },
+        "read_attempted": true,
+        "receipt_inline_bytes": 568,
+        "restore_attempted": true,
+        "setup_attempted": true,
+        "state_restored": true,
+        "target_matches": true,
+        "texture_extent_matches": true
+      },
+      "width": 1280
+    },
+    "schema": "modern-pending-material-frame.v1",
+    "scratch": {
+      "payload_bytes": 3686400,
+      "peak_bytes": 3686400,
+      "source_bound": "max(actual framebuffer RGBA/D24 bytes, authored GPU vertices/indices, 256x256RGBA source level0)"
+    },
+    "streaming_frame_epoch": 1484,
+    "texture": {
+      "active_texture_unit": 0,
+      "base_level": 0,
+      "height": 256,
+      "internal_format": 35907,
+      "levels": [
+        {
+          "bytes": 262144,
+          "file": "modern_pending.pending.texture.level0.rgba8",
+          "format": "rgba8",
+          "height": 256,
+          "internal_format": 35907,
+          "level": 0,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 256
+        },
+        {
+          "bytes": 65536,
+          "file": "modern_pending.pending.texture.level1.rgba8",
+          "format": "rgba8",
+          "height": 128,
+          "internal_format": 35907,
+          "level": 1,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 128
+        },
+        {
+          "bytes": 16384,
+          "file": "modern_pending.pending.texture.level2.rgba8",
+          "format": "rgba8",
+          "height": 64,
+          "internal_format": 35907,
+          "level": 2,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 64
+        },
+        {
+          "bytes": 4096,
+          "file": "modern_pending.pending.texture.level3.rgba8",
+          "format": "rgba8",
+          "height": 32,
+          "internal_format": 35907,
+          "level": 3,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 32
+        },
+        {
+          "bytes": 1024,
+          "file": "modern_pending.pending.texture.level4.rgba8",
+          "format": "rgba8",
+          "height": 16,
+          "internal_format": 35907,
+          "level": 4,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 16
+        },
+        {
+          "bytes": 256,
+          "file": "modern_pending.pending.texture.level5.rgba8",
+          "format": "rgba8",
+          "height": 8,
+          "internal_format": 35907,
+          "level": 5,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 8
+        },
+        {
+          "bytes": 64,
+          "file": "modern_pending.pending.texture.level6.rgba8",
+          "format": "rgba8",
+          "height": 4,
+          "internal_format": 35907,
+          "level": 6,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 4
+        },
+        {
+          "bytes": 16,
+          "file": "modern_pending.pending.texture.level7.rgba8",
+          "format": "rgba8",
+          "height": 2,
+          "internal_format": 35907,
+          "level": 7,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 2
+        },
+        {
+          "bytes": 4,
+          "file": "modern_pending.pending.texture.level8.rgba8",
+          "format": "rgba8",
+          "height": 1,
+          "internal_format": 35907,
+          "level": 8,
+          "readback": {
+            "accepted": true,
+            "after": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "after_observed": true,
+            "before": {
+              "active_texture": 33984,
+              "pack_alignment": 4,
+              "pack_row_length": 0,
+              "pack_skip_pixels": 0,
+              "pack_skip_rows": 0,
+              "pack_swap_bytes": 0,
+              "pixel_pack_buffer": 0,
+              "read_buffer": 1029,
+              "read_framebuffer": 0,
+              "unit0_texture": 141
+            },
+            "before_observed": true,
+            "errors": {
+              "post_snapshot": {
+                "codes": [],
+                "truncated": false
+              },
+              "prior": {
+                "codes": [],
+                "truncated": false
+              },
+              "read": {
+                "codes": [],
+                "truncated": false
+              },
+              "restore": {
+                "codes": [],
+                "truncated": false
+              },
+              "setup": {
+                "codes": [],
+                "truncated": false
+              },
+              "snapshot": {
+                "codes": [],
+                "truncated": false
+              }
+            },
+            "read_attempted": true,
+            "receipt_inline_bytes": 568,
+            "restore_attempted": true,
+            "setup_attempted": true,
+            "state_restored": true,
+            "target_matches": true,
+            "texture_extent_matches": true
+          },
+          "width": 1
+        }
+      ],
+      "lod_bias": 0.0,
+      "mag_filter": 9729,
+      "max_level": 1000,
+      "max_lod": 1000.0,
+      "min_filter": 9987,
+      "min_lod": -1000.0,
+      "profile": "source sRGB8Alpha8 mipmapped linear/clamp",
+      "sampler": 0,
+      "submitted_texture": 141,
+      "texture": 141,
+      "total_bytes": 349524,
+      "width": 256,
+      "wrap_s": 33071,
+      "wrap_t": 33071
+    },
+    "visit": {
+      "diagnostic_captures_queued": 27,
+      "inspection_capture_id": 27,
+      "pending_diagnostic_capture": 27,
+      "rendered_frame_sequence": 22792
+    },
+    "world_epoch": 4
+  },
+  "pending_captured": true,
+  "request": {
+    "cell": [
+      -326,
+      -60,
+      51
+    ],
+    "height": 720,
+    "item_instance": 117625122491269154,
+    "require_causal_material": true,
+    "width": 1280,
+    "world": "EngineSmoke_S5ModernPendingCausalR1QA"
+  },
+  "schema": "modern-pending-material-summary.v1",
+  "scope": "controlled R1 ordinary material optical pair; no historical exact-frame reconstruction",
+  "scratch_retained_bytes": 0
+}

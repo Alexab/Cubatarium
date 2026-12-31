@@ -1,0 +1,30 @@
+{
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_2026_12_13.json",
+    "sha256": "3562595e0fa9c6eef1ff6688d300bd4bc5f8f7f9ea0b3d70f29785d80d05e944",
+    "bytes": 6748
+  },
+  "exe": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+    "sha256": "b275ff113aee029ed5843d87a85b711c0e39c741a723c4273144f956101ae9ff",
+    "bytes": 18477056
+  },
+  "source": "6934c1b8f967fa88727cdab668b18ea67ce223e67fb9cc2faa6751445a1b6e8c",
+  "commands": {
+    "catalog-worker-sources": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--catalog-worker-sources",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\catalog-worker-sources.json"
+    ],
+    "terrain-grid-text-keys": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--terrain-grid-text-keys",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\terrain-grid-text-keys.json"
+    ]
+  },
+  "timeout": 300,
+  "gates": [
+    "Positive worker capacity override, credit saturation/resume, cooperative cancellation and pool reset",
+    "Four retained generation plan strings, stable spare capacity, refused copies and subsequent recovery. These checks cover source producers, without assuming live world preflight while jobs run."
+  ]
+}

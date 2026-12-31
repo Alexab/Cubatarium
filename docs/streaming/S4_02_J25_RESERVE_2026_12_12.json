@@ -1,0 +1,31 @@
+{
+  "head": "2d3f1c6398bc6adf5e663bd240584be9e3195780",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1\\postcommit-witness.json",
+    "sha256": "47de640d7455f9a9f770d3e34f8e08a3ec4e5a6d5edca5ef71ead4e4f154cd52",
+    "bytes": 653
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reserve-r1",
+  "scope": "J25.IIa actual streaming reserve and cache predecessor. J25.IIb producer ceilings and accumulated lifetime remain open.",
+  "cases": [
+    "Shared production reserve policy through world mesh service. Normal, yellow, red, async threshold and disabled, low/high/medium, disabled reserve, smaller base, growing and shrinking settings. Preserve prune conditions.",
+    "Bind projection to actual cache including populated predecessor. Signed targets, duplicate priority, screen-ray pin, remove one and both, absent ray, retained history. No soft-cap assumption. Reject missing domain.",
+    "Repeat D01-D08 and six J25.I intervals after projection extraction, plus P1 actual cache independent buffer check."
+  ],
+  "steps": [
+    "build",
+    "storage",
+    "owner"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_reserve.py"
+}

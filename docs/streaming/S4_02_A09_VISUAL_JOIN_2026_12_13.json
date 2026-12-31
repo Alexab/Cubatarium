@@ -1,0 +1,7 @@
+{
+  "base": "1a46ed5a5",
+  "command": "python -B docs/streaming/readers/a09_visual_join.py",
+  "timeout_seconds": 120,
+  "output": "build/desktop-msvc/a09-cold/visual-join.json",
+  "gates": ["13 distinct scoped certificates joined to two Release operation reports", "Validate historical visual and legacy witnesses and supporting receipts", "Match each stock and CPU tail epoch and coordinates to individual spike records, reject period substitution, preserve legacy failures and UNTESTED aggregates"]
+}

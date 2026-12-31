@@ -1,3 +1,4 @@
+#include <cstdint>
 #ifndef RING_READINESS_BUDGET_H
 #define RING_READINESS_BUDGET_H
 
@@ -25,7 +26,7 @@ struct RingReadinessInputs
 {
   int unfinished_visual{0};
   int fully_dark_stalled{0};
-  int miss_horiz{0};
+  int64_t miss_horiz{0};
   int dirty_fm{0};
   double wall_ms{0.0};
   double backlog_age_ms{0.0};
@@ -102,22 +103,16 @@ inline RingReadinessOutputs EvaluateRingReadinessBudget(
   return out;
 }
 
-/// Last Evaluate outputs for flag-gated readers (updated by streaming tick).
-inline RingReadinessOutputs &RingReadinessLastOutputs()
-{
-  static RingReadinessOutputs last{};
-  return last;
-}
-
-/// Read site helper: baseline lit ring unless flag ON.
-inline int EffectiveLitRingOrBaseline(
+/// Pure helper: baseline lit ring unless flag ON.
+inline int EffectiveLitRingFromOutputs(
+    const RingReadinessOutputs &out,
     int baseline = kVisualStageLitDrawableHoriz)
 {
   if (!RingReadinessBudgetEnabled())
   {
     return baseline;
   }
-  return RingReadinessLastOutputs().effective_lit_ring;
+  return out.effective_lit_ring;
 }
 
 } // namespace cutum

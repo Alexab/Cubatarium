@@ -1,0 +1,50 @@
+{
+  "id": "gold_legs",
+  "displayName": "Gold Leggings",
+  "types": [
+    "armor",
+    "legs"
+  ],
+  "stack_max": 1,
+  "wear_end": "destroy",
+  "model": "models/items/gold_legs/model.gltf",
+  "armor": {
+    "slots": [
+      "legs"
+    ],
+    "armor_groups": {
+      "fleshy": 45
+    }
+  },
+  "visual": {
+    "wield_scale": 1.0,
+    "fit_axis": "longest",
+    "wield_euler_deg": [
+      -25,
+      0,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 6.75,
+    "size": [
+      0.35,
+      0.43,
+      0.17
+    ],
+    "hardness": 1
+  },
+  "use": {},
+  "throw_category": "equipment"
+}

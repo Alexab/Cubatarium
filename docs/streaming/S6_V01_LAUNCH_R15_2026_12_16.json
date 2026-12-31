@@ -1,0 +1,66 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "row": "negative-zero-blocklight",
+  "runner": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "sha256": "1215182d4c27c6615632255f6835eaf36f081176b8d34480e3f65cba223fa00f",
+    "bytes": 96221
+  },
+  "shader": {
+    "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+    "sha256": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+    "bytes": 50142
+  },
+  "command": [
+    "python",
+    "-B",
+    "tools/engine_smoke_run.py",
+    "--world",
+    "World_261",
+    "--artifacts",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r15\\baseline",
+    "--fixture-scene",
+    "dry-rgb-air-border",
+    "--force-cpu-backends",
+    "--no-packed-meshing",
+    "--render-distance",
+    "3",
+    "--sprint",
+    "--fly-seconds",
+    "360",
+    "--idle-seconds",
+    "5",
+    "--stop-seconds",
+    "20",
+    "--yaw",
+    "180",
+    "--pitch",
+    "-25",
+    "--minimum-chunks",
+    "16",
+    "--process-timeout",
+    "600",
+    "--normal-shutdown"
+  ],
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "timeout_seconds": 600,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r15",
+  "criteria": [
+    "Run unmodified Release healthy pilot first. Require CPU Full direct actual draw, air border, positive reference, matching physical light and analytic color, no unrelated failures. No fault phase before healthy proof.",
+    "Replay component verdicts and inspect raw bound field and backend. Keep historical GPU profile. Preserve all failures."
+  ],
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_cpu_zero.py"
+  ],
+  "reader_timeout": 180
+}

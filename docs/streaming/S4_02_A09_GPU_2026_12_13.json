@@ -1,0 +1,97 @@
+{
+  "base": "24a294cd4",
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "decor_mesh_integration_test",
+      "section_light_atlas_driver_test",
+      "--parallel",
+      "8"
+    ],
+    "W58": [
+      "build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+      "--windows-gpu-memory",
+      "build\\desktop-msvc\\a09-gpu-r1\\W58.json"
+    ],
+    "W59": [
+      "build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+      "--terrain-gpu-buffers",
+      "build\\desktop-msvc\\a09-gpu-r1\\W59.json"
+    ],
+    "W60": [
+      "build\\desktop-msvc\\Release\\section_light_atlas_driver_test.exe",
+      "--render-image-storage",
+      "build\\desktop-msvc\\a09-gpu-r1\\W60.json"
+    ],
+    "W61": [
+      "build\\desktop-msvc\\Release\\section_light_atlas_driver_test.exe",
+      "--asset-mip-storage",
+      "build\\desktop-msvc\\a09-gpu-r1\\W61.json"
+    ]
+  },
+  "timeout_seconds": [
+    1800,
+    120,
+    120,
+    120,
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-gpu-r1",
+  "gates": [
+    "Sequential GL Release. Verify same physical node and segment on five checkpoints, authored pixels, growth and retirement at least texture/4. Negative identity and charge controls.",
+    "Check terrain buffers, render image lifecycle, asset mip chain against original scoped criteria. Preserve W61 atlas and W62-W71 dependencies.",
+    "Separate P_ENGINE/P_GL_RESOURCE/P_DRIVER/P_MATCHED_TOTALS, no additive process total or native matrix claim."
+  ],
+  "first_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gpu-r1\\W58.outcome.json",
+    "sha256": "ddf4ae10497d4683d33540220c41c717b5ad92728070be3c6528d9bb327cf173",
+    "bytes": 398
+  },
+  "retry": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    "W58": [
+      "build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+      "--windows-gpu-memory",
+      "build\\desktop-msvc\\a09-gpu-r1\\W58-r2.json"
+    ],
+    "gate": "Preserve original threshold. Record exceptions and segment observations on failure.",
+    "timeout_seconds": [
+      1800,
+      120
+    ]
+  },
+  "followup": {
+    "commands": {
+      "W79": [
+        "build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+        "--windows-gpu-memory-process",
+        "build\\desktop-msvc\\a09-gpu-r1\\W79.json"
+      ],
+      "W59-r2": [
+        "build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+        "--terrain-gpu-buffers",
+        "build\\desktop-msvc\\a09-gpu-r1\\W59-r2.json"
+      ]
+    },
+    "timeout_seconds": 120,
+    "gates": [
+      "Two verified cycles at each node/segment; exit 0; unavailable terminal observation is never numeric zero. W58 gate independent.",
+      "Recheck terrain lifetimes after diagnostic edit."
+    ]
+  }
+}

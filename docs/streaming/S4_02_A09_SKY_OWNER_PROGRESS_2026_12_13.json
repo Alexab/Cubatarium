@@ -1,0 +1,61 @@
+{
+  "status": "PASS_SKY_JOB_LIFETIME_FIXTURE_DESKTOP_ACTIVITY_UNPROVEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKY_OWNER_2026_12_13.json",
+    "sha256": "e87897a843e3e63406cb89ea3667e17670c1efedc0f06e1f264833c43d0f00d6",
+    "bytes": 1343
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\SkyCoverageField.h",
+      "sha256": "ce197093064544d01267491025efdea06be710b7152de1fd062de2e44b2b661f",
+      "bytes": 3351
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\SkyGradientPass.cpp",
+      "sha256": "cddc4136cb536a7386b2298f9f6f357e4567bf3fd8b20aaef73e104bf7ffe3aa",
+      "bytes": 9258
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\SkyGradientPass.h",
+      "sha256": "6d01651b897ffcfc84236ec3c1ac90d35ab76d2ca7018db0cfe6fa7bdb2f5adf",
+      "bytes": 1450
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WeatherFrontFieldTest.cpp",
+      "sha256": "c9e8db9db046a35c315fae10b721c5948e8c94d51cd77f0f364c706696c90822",
+      "bytes": 7614
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-sky-owner-r1\\build.log",
+      "sha256": "e323f3c2e133b912e621569cdd77460be8f29c9f607449470e96e7da4fdfd3e7",
+      "bytes": 20100
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-sky-owner-r1\\test-build.log",
+      "sha256": "a889be46a8ca3084efc8b8ebc41549ab99787192bae0eb051bb0cfd50b30e173",
+      "bytes": 523
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-sky-owner-r1\\ordinary.log",
+      "sha256": "fe56d151b734a3f35161e96d6ab11989e7a71ccd18444896857a1251b4a4519b",
+      "bytes": 7415
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-sky-owner-r1\\registered.log",
+      "sha256": "c7a2833915c21e028cc4df33856c2d733fc4cd9d9e4c03b64760b7a88f3b9054",
+      "bytes": 9935
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-sky-owner-r1\\release-provenance.json",
+      "sha256": "836081a38a92d6d143792ff4b1cd37f66f92fb9dcc5823ad04efe71ccdb7ca15",
+      "bytes": 363698
+    }
+  ],
+  "runs_per_case": 10,
+  "scope": "Production single-slot owner with controlled weather callback. Six transitions, observed async scope retirement. No proof for GL draw, process thread lifetime or private CRT backing.",
+  "next_action": "S4.02 A09 qualify watchdog, profiler and timer lifetime on desktop. Retain unsupported W55-W57 and W58 FAIL, detached visual temporary owners, A10, A11, S6.05 V01 previous gaps, V12 and all exits. No W81.",
+  "A09_complete": false
+}

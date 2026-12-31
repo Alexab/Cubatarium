@@ -1,0 +1,187 @@
+{
+  "status": "PASS_A06_Q05_POOL_PRODUCERS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q05_POOL_2026_12_12.json",
+    "sha256": "84a3b41bc6d6b5f8b0e9f3b65f7e8b56d0a58e3d0fed6362e073670479e79dbb",
+    "bytes": 3328
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\verification.json",
+    "sha256": "53ec469f540ffe7816001c646287f0462c7d0dfe5d0f38708a03339ed2f7caca",
+    "bytes": 8941
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a06_q05_pool.py",
+    "sha256": "1720af05bf7651d6bdd74c209b349bd9a2f78436da360b7e6587a6449e7d4bf8",
+    "bytes": 5675
+  },
+  "result": {
+    "pool_pending": 256,
+    "shared_work": 8,
+    "limits_MiB": [
+      96,
+      128,
+      256
+    ],
+    "io": [
+      {
+        "cancelled": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "full": [
+          256,
+          256,
+          1,
+          1
+        ],
+        "pending": [
+          513,
+          0,
+          1
+        ],
+        "retired": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shared": true
+      },
+      {
+        "cancelled": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "full": [
+          256,
+          256,
+          1,
+          1
+        ],
+        "pending": [
+          256,
+          257,
+          1
+        ],
+        "retired": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shared": false
+      }
+    ],
+    "cooperative": {
+      "active_workers": 4,
+      "active_pending": 2,
+      "active_jobs": 4,
+      "active_ready": 2,
+      "physical_limit": 8
+    },
+    "legacy_sites": [
+      [
+        "src/App/Platform/AsyncIoStorageFixture.cpp",
+        211,
+        "pool",
+        "Enqueue"
+      ],
+      [
+        "src/App/Platform/AsyncIoStorageFixture.cpp",
+        1491,
+        "pool",
+        "Enqueue"
+      ],
+      [
+        "src/App/Platform/AsyncIoStorageFixture.cpp",
+        1768,
+        "LoadPool",
+        "Enqueue"
+      ],
+      [
+        "src/App/Platform/TerrainSaveFailureProbe.h",
+        4836,
+        "LoadPool",
+        "Enqueue"
+      ],
+      [
+        "src/App/Platform/TerrainSaveFailureProbe.h",
+        5706,
+        "Pool",
+        "Enqueue"
+      ],
+      [
+        "src/App/Platform/TerrainSaveFailureProbe.h",
+        5724,
+        "Pool",
+        "Enqueue"
+      ],
+      [
+        "src/World/IO/AsyncChunkIO.cpp",
+        433,
+        "ColumnLightFlagsPool",
+        "Enqueue"
+      ],
+      [
+        "src/World/IO/AsyncChunkIO.cpp",
+        759,
+        "LoadPool",
+        "Enqueue"
+      ],
+      [
+        "src/World/IO/AsyncChunkIO.cpp",
+        1181,
+        "pool",
+        "EnqueueBatch"
+      ],
+      [
+        "src/World/IO/AsyncChunkIO.h",
+        493,
+        "BackgroundIoPool",
+        "Enqueue"
+      ],
+      [
+        "src/World/IO/AsyncChunkIO.h",
+        497,
+        "LoadPool",
+        "Enqueue"
+      ],
+      [
+        "src/WorldGen/Core/AllocatorOwnerCensus.h",
+        42,
+        "Pool",
+        "Enqueue"
+      ],
+      [
+        "src/WorldGen/Core/CooperativePopulateDispatch.h",
+        18,
+        "pool",
+        "Enqueue"
+      ]
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q04-retry-r1\\postcommit-witness.json",
+    "sha256": "74182108425099847527d240e7bc38698df7104c026d039b62381278708a8455",
+    "bytes": 2711
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A06_Q05_POOL"
+  },
+  "next_action": "S4.02 -> A06. Join actual Q03 capture512 and shared byte charges to Q04 positive mutable completion capacity, worker/returned and transient drain storage. Preserve Q04 retry and Q05 producer proofs. Q06 GPU/readback separate. 3/25 and 35/42.",
+  "argument": [
+    "Per pool TryEnqueue checks pending only. Default 256, one active outside this count. Mesh, relight, generation scheduler and optional capture use TryEnqueue. Positive override and reset remain runtime settings, never substitute default for custom policies. Shared work and byte reservation boundaries are independent from this pending count.",
+    "UAsyncChunkIO::RequestLoad holds one of 256 read credits through direct or queued completion and returned result. Column light flags retain their separate one until last result owner retires. One index warmup shares the background path and releases on closure retirement. Each of RequestSaveColumnLight, RequestSave, RequestRemoveChunkSlices and RequestRemoveTerrainColumn reserves one terrain write before background dispatch.",
+    "WorldPersistence reserves save_count+1+(stale_slice_count>0). QueueTerrainColumnSave submits one receipt, save_count slices and exactly one optional cleanup. Field only is one receipt. Batch insertion rolls back partial append on failure. Shared credit holds every batch slot through last physical owner. Per IO owner writes <=256, read <=256, warmup <=1, flags <=1. Background pool 257 or shared load pool 513, separate flags 1. Saturation checked in both topologies including a three-operation batch. Terrain cancellation retires queued tasks and preserves flag result. Original read and save routes verify completed ownership, retry and retirement.",
+    "CooperativePopulateDispatch sole production caller schedules while InFlight < 2*workers with one physical lease per column. Workers 2..4, maximum eight. Same closure retains input through retry. Completion transfers lease to result, acknowledgement decrements InFlight. Cancellation retires pending jobs and drains ready results, active closure may outlive logical cancellation until pool join. Count physical lease and active tail separately without duplicating payload.",
+    "Seven diagnostic sites excluded from ordinary gameplay: AsyncIoStorageFixture parks one per worker, lifetime census one per worker or one unknown sentinel. TerrainSaveFailureProbe parks one per load or generation worker or one pending marker. AllocatorOwnerCensus helper used by test worker census once per worker. No production cap or policy change.",
+    "This proves producer counts per owner. Shared snapshot/result/GPU charge tests exercise the reservation API directly. Capture, mutable completions, retained backing, active and returned memory and GPU field separation remain integration requirements."
+  ],
+  "A06_complete": false
+}

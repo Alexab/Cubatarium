@@ -1,0 +1,55 @@
+{
+  "head": "6c68419cb9dac538ad752dde3ed41268fc8844f5",
+  "path": "S4.02/A05/N14/M06/K04.4",
+  "cases": [
+    "Bind actual K04.2 profile and checked domain on world spec before builder storage including no slot and both successor paths",
+    "Verify actual retained immutable member and same profile, stale context and unsupported inputs stay unknown",
+    "Check cancel, deferred suspension, rejection, throw, resume, retirement, overflow, completion and returned copies with exact shape and identifiers",
+    "Price fixed costs and verify allocation-free queries and accepted 17 Release routes",
+    "Keep aggregate phase totals and all subsequent gates open until independently proven"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "routes=[('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts": [
+    1200,
+    1200,
+    2400
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-transport-r1",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\RelightRequestAdmission.h",
+      "sha256": "a352e44ffaf0d6c8621971b6189d1afc920ada3d2437b741b7ace8ec69cf7290",
+      "bytes": 1946
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "a1b22f6ca064dbf0bcf2f3095c63c52018dbd3dc123ca3e2d5e1e4498b387893",
+      "bytes": 676638
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.h",
+      "sha256": "7ab1faa712024b9767326d68087fdec454ac03de0c7c8fd71a4f34796fc38983",
+      "bytes": 102747
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RelightRequestAdmissionFixture.h",
+      "sha256": "9651452e308c9106baab08523e4de2ec8a0a27eeeb88271d781c7fd221c3f0d2",
+      "bytes": 10969
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\AsyncRelightBuilder.cpp",
+      "sha256": "b26f399e684ceba7da2ea1bc4fc974184753baff0742f6101d52c6eec3bb5c1c",
+      "bytes": 32677
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\RelightRetryQueue.h",
+      "sha256": "a92ffc7e202ea853dcc8c4ef191cc230a1a8abfd0730cf93acc99508fa03c9b3",
+      "bytes": 4561
+    }
+  ]
+}

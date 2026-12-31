@@ -1,0 +1,348 @@
+{
+  "status": "PASS_A09_ALLOCATOR_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ALLOCATOR_2026_12_13.json",
+    "sha256": "f02fbf358ba738e75d520782d86d41d36f421507602f35d51a7ef46cd3949107",
+    "bytes": 6868
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_allocator.py",
+    "sha256": "8716da9025488cf043c9f2fbe6317c94ec48590bcdcb58d6022952f2494be027",
+    "bytes": 7973
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\verification.json",
+    "sha256": "15f9556b78e4a827335eef69fd1a52b1adec0fde638a3852a1d153daddabcc17",
+    "bytes": 16392
+  },
+  "result": {
+    "lifetime": {
+      "caller_omission_rejected": true,
+      "calls": 9,
+      "final_credits_zero": true,
+      "installed": 8,
+      "phases": [
+        {
+          "additional": 1264,
+          "blocks": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "covered": 0,
+          "excluded": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "phase": "idle",
+          "queued": 0,
+          "retained": 0
+        },
+        {
+          "additional": 5152,
+          "blocks": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            9,
+            0,
+            0
+          ],
+          "covered": 0,
+          "excluded": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "phase": "queued",
+          "queued": 9,
+          "retained": 0
+        },
+        {
+          "additional": 5152,
+          "blocks": [
+            1,
+            0,
+            1,
+            0,
+            8,
+            0,
+            0,
+            1,
+            1,
+            9,
+            8,
+            0
+          ],
+          "covered": 960,
+          "excluded": [
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0
+          ],
+          "phase": "full",
+          "queued": 1,
+          "retained": 8
+        },
+        {
+          "additional": 5152,
+          "blocks": [
+            1,
+            0,
+            1,
+            0,
+            8,
+            0,
+            0,
+            1,
+            1,
+            9,
+            8,
+            0
+          ],
+          "covered": 960,
+          "excluded": [
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0
+          ],
+          "phase": "cancel_waiting_for_tick",
+          "queued": 1,
+          "retained": 8
+        },
+        {
+          "additional": 4288,
+          "blocks": [
+            1,
+            0,
+            1,
+            0,
+            6,
+            0,
+            0,
+            1,
+            1,
+            7,
+            6,
+            0
+          ],
+          "covered": 720,
+          "excluded": [
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            0
+          ],
+          "phase": "deferred",
+          "queued": 1,
+          "retained": 6
+        },
+        {
+          "additional": 4288,
+          "blocks": [
+            1,
+            0,
+            1,
+            0,
+            7,
+            0,
+            0,
+            1,
+            1,
+            7,
+            7,
+            0
+          ],
+          "covered": 840,
+          "excluded": [
+            0,
+            0,
+            0,
+            0,
+            7,
+            0,
+            0,
+            0,
+            0,
+            0,
+            7,
+            0
+          ],
+          "phase": "resumed",
+          "queued": 0,
+          "retained": 7
+        },
+        {
+          "additional": 1264,
+          "blocks": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "covered": 0,
+          "excluded": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "phase": "retired",
+          "queued": 0,
+          "retained": 0
+        }
+      ],
+      "tick_omission_rejected": true,
+      "widths": [
+        264,
+        208,
+        64,
+        24,
+        40,
+        5040,
+        5056,
+        48,
+        888,
+        432,
+        80,
+        168
+      ]
+    },
+    "worker_modes": [
+      0,
+      1,
+      2
+    ],
+    "cohort": 4,
+    "weak_remaining": 1216,
+    "weak_final": 0,
+    "busy_retries": 512,
+    "control_prefixes": 4,
+    "factory_prefixes": 5,
+    "source": "5c5e74ecc833dc86e6ba16dc2cc0403d21dd9c26d2e5e5dd92b69184c7fc2136",
+    "times": {
+      "units": 16.351894799998263,
+      "allocator-owner": 0.0078182999859564,
+      "control-refusal": 0.007869299995945767,
+      "owner-census": 0.006928699993295595,
+      "owner-graph": 0.007343699980992824,
+      "worker-threads": 0.01266619999660179,
+      "returned-controls": 0.011493900005007163,
+      "producer-retirement": 0.00947049999376759,
+      "generation-buffer-ownership": 0.0076357999932952225,
+      "resident-generation-progress": 0.008239899994805455,
+      "generation-scheduler-source": 0.2312810999865178,
+      "desktop": 22.610679000004893
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "55f48e8c49de069e5d3c1bba54c64f4a2245ee4e3bc05a2b164ba84113c09ea8",
+      "bytes": 22504960
+    }
+  },
+  "criteria": [
+    "W05 typed factory sizes, refusal and exact retry. W06 idle manager, alias, unsupported missing workers and caller cases. W07 worker packet cohort active to idle to join, no callback or covered control duplicate.",
+    "W08 one real scheduler, eight retained generation results, ninth blocked. Hold entire drained batch, require omitted caller rejection, exact counted bytes, distinct slots and one source owner. Restore same results to queue. Cancel one result. Observe first real Tick callback while drained. Resume ninth after deferred slots return. Exact world commits and zero credits after last Tick.",
+    "W08 retained result after scheduler retirement and weak-only expiry. W09 live reinit and exact retirement. Regression buffer ownership, resident progress and generation input source.",
+    "Every required Release command zero, preserve diagnostic failure history. Frozen source per attempt."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_ALLOCATOR"
+  },
+  "next_action": "S4.02 -> A09 W10-W12. Join initialized pipeline storage, name and engine TLS source histories to worker entry, active, replacement, idle and release. Separate allocator and inline rows already covered in W01-W09 and carry unobserved cohorts to the lifetime join. Keep W13-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\postcommit-witness.json",
+    "sha256": "29dd7893a7ea0df943c929cd49551e1a863e12a895e6547075ab0b03e66e90f1",
+    "bytes": 2939
+  },
+  "A09_complete": false,
+  "scope": "Current production scheduler and covered allocator cohorts, isolated Release fixtures. No global process peak, all-world aggregate or S6 verdict.",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\CatalogWorkerRetirementTest.cpp",
+    "sha256": "d34a86725c6d6044a2c2a67414f372a07a2a997d05ef293709a2d75bf7a6fb0c",
+    "bytes": 50837
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\release-provenance.json",
+    "sha256": "5a241c7f2e60532a1830e45df1bef943d060176524614e53fe38b625a9cb0beb",
+    "bytes": 362545
+  },
+  "limits": "Actual scheduler with deterministic populator. Compiler-specific widths. Covered request rows are excluded from additional bytes. Idle scheduler roots persist until destruction. Control and decoder base counters, TLS contents, arbitrary escaped histories and process-exit lifetime are not summed as process totals. No native visual claim."
+}

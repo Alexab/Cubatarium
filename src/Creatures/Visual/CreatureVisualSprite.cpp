@@ -44,7 +44,7 @@ void UCreatureVisualSprite::SubmitDraw(const CreatureDrawContext &ctx,
   }
 
   const GLuint tex = ResolveCreatureSpeciesTexture(*ctx.Textures, SpeciesId,
-                                                   TextureStem, TextureStem);
+                                                   TextureStem, TextureStem, &Appearance);
   if (tex == 0)
   {
     LogCreatureMissingTextureOnce(
@@ -76,6 +76,7 @@ void UCreatureVisualSprite::SubmitDraw(const CreatureDrawContext &ctx,
   req.Mvp = viewProj * model;
   req.Texture = tex;
   req.Tint = EmissiveTint;
+  CreatureDrawQueue::SourceRange sprite(ctx.Queue, DrawSource::Sprite, 1);
   ctx.Queue->Push(std::move(req));
 }
 

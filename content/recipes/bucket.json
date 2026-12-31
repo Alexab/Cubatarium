@@ -1,0 +1,17 @@
+{
+  "id": "bucket",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "iron_ingot",
+      "count": 3
+    }
+  ],
+  "output": {
+    "id": "bucket",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Utility",
+  "seconds": 0
+}

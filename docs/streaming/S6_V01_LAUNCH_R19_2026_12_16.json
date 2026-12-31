@@ -1,0 +1,117 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "scenario": "negative-stale-removal",
+  "world": "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+  "source": "3cdc7f158c549a8b9870ac164fd4bd30103fa1943b3b8ac219cdd362717f6d82",
+  "pack": "eb41690eb30c8849dcb2cbc00c93badcb780797a08463e47ac219a3a7cb3480f",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json",
+    "sha256": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+    "bytes": 6120
+  },
+  "actions": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+    "sha256": "ae16bb08b28abe9e96c7ca823d9074104640dea10516e6fb4f29cc8574b3fe0c",
+    "bytes": 239
+  },
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "command": [
+    "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "--world",
+    "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+    "--artifacts",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r19\\healthy",
+    "--world-actions",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r18\\actions.json",
+    "--normal-shutdown",
+    "--exact-action-save",
+    "--process-timeout",
+    "600",
+    "--round-trip",
+    "--fly-seconds",
+    "600.0",
+    "--stop-seconds",
+    "20",
+    "--idle-seconds",
+    "5",
+    "--render-distance",
+    "3",
+    "--minimum-chunks",
+    "16",
+    "--yaw",
+    "180",
+    "--pitch",
+    "-25",
+    "--force-cpu-backends",
+    "--sprint",
+    "--no-packed-meshing",
+    "--observe-bound-light",
+    "--source-observation-scene",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+  ],
+  "timeout_seconds": 600,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r19\\healthy",
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_unload.py"
+  ],
+  "reader_timeout": 240,
+  "criteria": [
+    "CPU Full direct healthy removal pilot only from sealed edited W261 copy. Observe before removal via first waypoint, sprint as archived. Independent route, not a substitute for untouched source chain.",
+    "Require returned fresh section, persisted AIR, camera source contribution before and after plus independent physical field, material and RGB hole checks. Preserve any FAIL and incomplete coverage. No stale injection before pilot.",
+    "Trace actual unload batch completion, failed retry, capacity displacement and invalidation on original column only. Do not change eviction policy or snapshot checks. Compare to R18, require complete trace and retain failed runs."
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R18_2026_12_16.json",
+    "sha256": "02bd0404bdcfb0f5fb9545a05ddb3ade7e28035ff1b6a887ad874ffccbdd9c5b",
+    "bytes": 2917
+  },
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+    "sha256": "493040c737664a2046ad1519a9df5be6369091aa90be122c5c997a4203552a5b",
+    "bytes": 324655
+  },
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "negative_height_storage_test",
+      "chunk_streamer_committed_column_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "--no-tests=error",
+      "--output-on-failure",
+      "-R",
+      "^(negative_height_storage_test|chunk_streamer_committed_column_test)$"
+    ]
+  ],
+  "build_timeout": 1200,
+  "test_timeout": 240
+}

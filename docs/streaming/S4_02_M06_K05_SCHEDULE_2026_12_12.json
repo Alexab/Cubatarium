@@ -1,0 +1,330 @@
+{
+  "head": "569afed9d2d7f1a6ec94594f4fdf4f628abfec95",
+  "path": "S4.02/A05/N14/M06/K05.2",
+  "cases": [
+    "direct scheduler callback work at actual Dirty pass entry: two prune walks, stale and visible repair, snapshot, ray, forward, first, rear and final remesh including rejected visits; distinguish success limits from visit limits",
+    "deferred links, sync lanes, visible resident traversal, immediate rebuild, baked/physical followups, forced creation vs load; checked union with packet and delivery projections, unsupported/overflow and zero cases",
+    "signed extreme focus distance and schedule arithmetic; exercise actual production entries and retired/retained cases; global Dirty admission remains separate",
+    "Release async4, world23, B05 all51, GL planner10, height4, refusal prefixes and 15 CTests with real GPU drivers; desktop provenance and independent reader"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target async_relight_lifecycle_test world_owned_storage_test column_flow_scheduler_test job_admission_lifetime_test decor_mesh_integration_test miss_first_mesh_class_test --parallel 8",
+    "ctest -C Release -R ^async_relight_lifecycle_test$",
+    "async_relight_lifecycle_test.exe --retry-pressure / --retry-retirement / --capture-domain",
+    "routes=[['birth', '--column-record-birth-source'], ['writers', '--column-record-world-writers'], ['provenance', '--column-record-writer-provenance'], ['flow', '--column-flow-record-writers'], ['context', '--column-flow-source-contexts'], ['records', '--column-record-source-lifecycle'],('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^column_flow_scheduler_test$ --timeout 20",
+    "python -B cutoffs.py (original 40 scheduler and all measured world prefixes)",
+    "tested-world_owned_storage_test.exe --visual-admission-height-ranges (timeout 20)",
+    "tested-world_owned_storage_test.exe --relit-planner <kind> <profile> -1 <report> (timeout 60 each, CPU)",
+    "tested-world_owned_storage_test.exe --column-coordinator-source-contexts <report> and --column-coordinator-{record-writers-case|physical-writer|pipeline-writer|coverage-writer} <index> -1 <report> timeout 120 per route, CPU except O37 GPU",
+    "python -B docs/streaming/readers/n14_m06_k05_schedule.py <artifact dir>",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^(job_admission_lifetime_test|gpu_geometry_light_lifecycle_driver_test|gpu_packed_settings_handoff_driver_test|gpu_packed_publication_notice_driver_test)$ --output-on-failure --timeout 120; reject skips",
+    "ctest --test-dir build/desktop-msvc -C Release -R \"^(miss_first_mesh_class_test|sync_mesh_dirty_progress_test|mesh_soft_defer_hold_admission_test|mesh_cpu_lifecycle_handoff_test|mesh_dirty_handoff_test|stale_mesh_dirty_handoff_test|mesh_boundary_repair_notice_test|mesh_orphan_first_repair_test|mesh_enter_rejected_cpu_repair_test)$\" --output-on-failure --timeout 120; reject skips"
+  ],
+  "timeouts": [
+    1200,
+    20,
+    1200,
+    2400
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-schedule-r1",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRecordBirthSource.h",
+      "sha256": "1953b35b77f5d0e574082339d8f2886f36dcd595ec1b7fee30f856bfc27a8904",
+      "bytes": 10212
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRecord.h",
+      "sha256": "a98ef7208a2ba705cce4d0014db98f85a9cf129eb4af8923e436f55e9e43e181",
+      "bytes": 17923
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "c5f9af1584e6d2d3e8365a841ba7a82410e4cd53825913098a70417762cc54ae",
+      "bytes": 680668
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\MarkRelitInstall.cpp",
+      "sha256": "211ec1bfa875775f30ab9c8726d911efa2e1bd9754e86faada2dee0ba497124e",
+      "bytes": 57968
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnFlowExecutor.cpp",
+      "sha256": "1fd9fc3598d17d4db084941fec1186f29c509d69f6ea67748a5d3a38c33a9996",
+      "bytes": 70460
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+      "sha256": "5048483de9399137e214bf59b5a4d5b7eda64e7571cf87993f47318596a14dce",
+      "bytes": 352105
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRecordBirthSourceFixture.h",
+      "sha256": "32df26045733ab391bdfef60cde3b46c8b9f3feeefb732773599797eed92ae31",
+      "bytes": 17398
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRecordWriterProvenanceFixture.h",
+      "sha256": "a92f6d153ed3f64610ad18db7382393611a7f82a9a218c6343bea6711fb0af88",
+      "bytes": 8600
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRecordSourceLifecycleFixture.h",
+      "sha256": "40a3d885b00fd56d080af1b0e7de7b0d7baa9fa59c6bf3674eaa2d4b7091608b",
+      "bytes": 12702
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnFlowSourceContextFixture.h",
+      "sha256": "1d7921e95519d33db9531b8674d8ac079834e2e4a4783a375a565881c2a810af",
+      "bytes": 29681
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnFlowActualWriterFixture.h",
+      "sha256": "f3589b4d98d5e0ab255cb49ceb8441f6a74eb8ba62be602c1c2f289f1d8126b5",
+      "bytes": 17723
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnFlowExecutor.h",
+      "sha256": "aa1077368664680400f04b07c2191aabc28c713bdf240d3b46bac8145df53047",
+      "bytes": 10167
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnFlowScheduler.h",
+      "sha256": "abeea2309f8b7d40fb6dacfe6ed59afbcaad2736f46d7409540d741350ad7c46",
+      "bytes": 6881
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnInterestDomain.h",
+      "sha256": "7459daf9addc9167811172022ec77857d6ac9dcac3cef1b4c75ff6a6bc4e1d70",
+      "bytes": 1308
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnFlowRecordDomain.h",
+      "sha256": "1b74a825c98792fd11d57bd7c17600080d1957c78bffca77220bf229496988a6",
+      "bytes": 5102
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRenderablePolicy.h",
+      "sha256": "ac82ecf354044768618cf9a22489e498f28879a55b0165c5270fe59e6ff00139",
+      "bytes": 4749
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\NearFovWorkPriority.h",
+      "sha256": "fffa394db37358b39fc3ec480e045f65adaa4a52201b0b23a76e392e42cb8f55",
+      "bytes": 1552
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\OceanCruisePolicy.h",
+      "sha256": "584e3e12fb1554835ad4fe004ff1774b66be1ca47b45153069115403ad0151e0",
+      "bytes": 9184
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\SoftDeferEmptyPolicy.h",
+      "sha256": "706b233e2359ac205e1e9b3f79ca7ea11ebd676005767ed9c9235f870c474f54",
+      "bytes": 27544
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.h",
+      "sha256": "4d7d9693a6d40a4a816cf95f51ef1ee88015fb2065c5828d4431998054ef04e9",
+      "bytes": 103104
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\VisualStagePolicy.h",
+      "sha256": "dd5470be08307c280883c4ca7ad0362384954f34e94e9319f35ed28909f353c8",
+      "bytes": 7355
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Math\\ChunkRepairEnvelope.h",
+      "sha256": "8d3ce21d3042857def061394b867c55082f504523f56c3bf3070c55615aa07ff",
+      "bytes": 6227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRecordWorldWritersFixture.h",
+      "sha256": "0f75cc742ab18261e587fabf8104ffc8cbe4f2d8c11b5063384ac5cdd26fd7de",
+      "bytes": 8741
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldOwnedStorageFixture.h",
+      "sha256": "23b12ca95140133fdfb8401afc946dfbfdaafa8bd32ee6f45d8259dd3ba2545e",
+      "bytes": 32067
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\RelightInstallPlanner.h",
+      "sha256": "b6e704ade0d46497db4c70b73bfa8f6afa410595ed2274dc59e6a61f0f1c7c26",
+      "bytes": 21663
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRecordProducerProtocol.h",
+      "sha256": "ad9c24aa75a5181f891a558e02e3db2b94002f3ebe192ed6f762e7cc87cb55c8",
+      "bytes": 3982
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnWorldRecordDomain.h",
+      "sha256": "95804bfaa803f8eb431ab3f241e98bcfc70325a7888ed87e41984fcb1124a10e",
+      "bytes": 3788
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RelitPlannerFixture.h",
+      "sha256": "ad4420cbeae4178ef62988c84e5de129b7a22efecd82c2fa95b9a22102f7489d",
+      "bytes": 15838
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\RelitPlannerCases.h",
+      "sha256": "4b82824f95349fc33fa24f1a58ed101e0b8cc0a73d18af55d4ee2472029672a1",
+      "bytes": 7250
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\ColumnRecordWriterCases.h",
+      "sha256": "51593df410e3a92abab2fab9fc19df9159344f6290177a352804a48e34c89406",
+      "bytes": 21944
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.h",
+      "sha256": "2eb8e94ee3f28787d5ca42ffe3359ed41f59b9f5974b0eb345af80aa6e2e3af6",
+      "bytes": 7846
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\MemberCallbackStorage.h",
+      "sha256": "d6e831e73a3c4597ca3e1aec16216b4b045a792ec835c63b2f322e829871b70a",
+      "bytes": 6521
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRelitRecordDomain.h",
+      "sha256": "790e2ab6de22e76b7c4900a9d7b41e5119c52526aef6aa059e9108770263aa79",
+      "bytes": 4861
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnCoordinatorSourceContextFixture.h",
+      "sha256": "b70d858c6bdb1a8d68a1ec968bb85f6163e9037a5dd1c10b5405acdf448645a7",
+      "bytes": 17012
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnCoordinatorActualWriterFixture.h",
+      "sha256": "53e5b23fff6768df7c3bdc5a5ad91158a56350685e0c052ad72d715cc78dc104",
+      "bytes": 33124
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CoordinatorPhysicalWriterFixture.h",
+      "sha256": "56dadbacdd59df10debe7cbe7fc509add11a3d89d7e15d7edb5a0ec28d7230d9",
+      "bytes": 9280
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CoordinatorPipelineWriterFixture.h",
+      "sha256": "fbc713b28999a77fe606291f32f6a021b8dcd25a4b362c2501773f4d6632001f",
+      "bytes": 10638
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CoordinatorCoverageWriterFixture.h",
+      "sha256": "9448bb466f356c585f66700c7f10578d760ee8d01d05a9d3dc0ec34f29a99f1d",
+      "bytes": 21753
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnCoordinatorRecordDomain.h",
+      "sha256": "52bc2a2cc6986dfb5ca281330f4f280b7606bf9d795b7569e3d74de0ed5647e4",
+      "bytes": 2925
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\MeshWorkAdmission.h",
+      "sha256": "eedf07dfa71f64e6bc5cef630b96064c1baf5b697ef93e5e7945403a23dbddf3",
+      "bytes": 61134
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "2eedf43c815e401c6ae539463ac6a5d2357692693f850302b525765f14adb67e",
+      "bytes": 675060
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "sha256": "ee21668b932227e887a0697d358844a54a74f7e82368347221227155d9c483ea",
+      "bytes": 171190
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.cpp",
+      "sha256": "aea11b40c9d3248a7288cf4d9d279303c04a9212b70d070c81bc72cfb3ed8059",
+      "bytes": 56902
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnDeliveryRecordDomain.h",
+      "sha256": "16489774c4170777a2c937ae4fa3c070f5debf2d6052103c3c28d89e89046a06",
+      "bytes": 4487
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\MeshDeliveryBudget.h",
+      "sha256": "23d9232d06062e5207abda398ede7a81a8052da2dd7e22a7f790576754fa7fa6",
+      "bytes": 2022
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.h",
+      "sha256": "6c7f08580a30452fb26b85bdc5af12d226349f4458d5e82c119c9ad257420d59",
+      "bytes": 102714
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\GpuMeshPipeline.h",
+      "sha256": "eaa2d0191cf0a87d4f8555c53e6ef83e20d40442c1ed4b68c5b988881d5c70ac",
+      "bytes": 10181
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\GpuMeshSlotAllocator.h",
+      "sha256": "d39613e2faeaee5d647e4669ad3e77f75c24105f79408b2790cdbae6868b99c1",
+      "bytes": 5198
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\PipelineAdmission.h",
+      "sha256": "373d600982f7776933a65810c1c9a4d16c3e9410feb07450b76d41425e7c34d4",
+      "bytes": 3286
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\PipelineAdmission.cpp",
+      "sha256": "1a4029da04ebf59791c458358d4469c793a02ce1d786dbed3b4ffdaa5c4315be",
+      "bytes": 3755
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\CoordinatorPipelineWriterCases.h",
+      "sha256": "3d1d6119fc59b3bde4d88164e4ecd2703bae2cfd323fc7f259e13231fc1be3be",
+      "bytes": 12486
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnGpuRecordDomain.h",
+      "sha256": "f2463d26ef59d0f7f54e34a9168af8a7d4e759a42d741a4f9ed749ef85812bb0",
+      "bytes": 2966
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshGpuPacketBudget.h",
+      "sha256": "76a85d107ebc12ce54f17edfd92fef6fdd8b52bd3c05f6babd09d9ddfa6e0882",
+      "bytes": 899
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "d7d01d979c9657be200e065e1cbb2f4a0c27ac776f3713bb7a48951eee4e3f32",
+      "bytes": 9503
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkManager.h",
+      "sha256": "f536a9bb123bafc843f96cd0d3c47eb921c68444fdaff7fe37c7b2b048ad937f",
+      "bytes": 17174
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkManager.cpp",
+      "sha256": "b68e118a8c9c65d8657d8ad180abe5dac208fa528322f1de0aff06bd4ac604fe",
+      "bytes": 21676
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\MissFirstMeshClassTest.cpp",
+      "sha256": "c0018a38c96ea33f4833c8a23ffcc8711c86868ded6845a6909a6861a48b6660",
+      "bytes": 251428
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "42b31ab5861072b7f65277a8b3a016dae5d6fa474685a054c1ab710db254fbc7",
+      "bytes": 815810
+    }
+  ]
+}

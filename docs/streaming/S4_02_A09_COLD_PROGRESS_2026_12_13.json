@@ -1,0 +1,72 @@
+{
+  "status": "PASS_COLD_SAMPLES_AND_STATUS_PARSE_WINDOWS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_COLD_2026_12_13.json",
+    "sha256": "a92c0c7cb10f4259eb6d3e043a246db9f55532ddad9c2ab830e76eae1250b922",
+    "bytes": 988
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-cold\\first.json",
+      "sha256": "3f12b5703e781a0bb2aa181b97f23f56ebc59687569f6a3ca0ff45af40ee4a50",
+      "bytes": 118508
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-cold\\repeat.json",
+      "sha256": "d9aa30d72c4cd1eed9742dc9b80e4ccb094841fb300d03eae7b26025a91eac80",
+      "bytes": 118510
+    }
+  ],
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-cold\\build.log",
+    "sha256": "f310373192fc97385d416a2ce9ec61dd42a9f5740cacb4c5eff990f538d4cae1",
+    "bytes": 17944
+  },
+  "cold": {
+    "bones": {
+      "attempts": 353,
+      "peak": 14463,
+      "retained": 8992
+    },
+    "gltf": {
+      "attempts": 694,
+      "peak": 57169,
+      "retained": 10976
+    },
+    "item": {
+      "attempts": 800,
+      "peak": 75240,
+      "retained": 17799
+    },
+    "rigid": {
+      "attempts": 86,
+      "peak": 2135,
+      "retained": 736
+    },
+    "status": {
+      "attempts": 91,
+      "peak": 31589,
+      "retained": 672
+    }
+  },
+  "catalog": {
+    "cold": {
+      "attempts": 91,
+      "peak": 31589,
+      "retained": 672
+    },
+    "cold_preserved": true,
+    "cold_refusal_recovered": true,
+    "local_definitions": 3,
+    "local_table_bytes": 672,
+    "override_replacement_recovered": true,
+    "parser_peak": 30871,
+    "parser_requests": 71,
+    "parser_upper": 5351978,
+    "parser_windows": 4,
+    "shared_first_use": true,
+    "status": "PASS"
+  },
+  "scope": "Selected ordinary new requests before aliasing, not a global memory cap. Status parser window bounds apply to JSON processing only. File, directory, table construction and retained objects remain distinct.",
+  "next_action": "S4.02 -> A09 W38-W50. Next reconcile W38-W50 visual source bounds against owner receipts and identify remaining unproven construction overlaps. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}

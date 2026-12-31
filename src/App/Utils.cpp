@@ -9,23 +9,24 @@
 #include <iostream>
 #include <memory>
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <GLFW/glfw3.h>
 
 #include "App/Core.h"
-#include "Items/ItemDefinitionStorage.h"
+#include "App/EngineBootstrap.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Items/ItemDefinitionStorage.h"
 #include "Render/Engine/ViewEngine.h"
 #include "Render/Textures/TextureBase.h"
 #include "Render/Textures/TextureCube.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Core/World.h"
-#include "World/Mesh/WorldMeshService.h"
 #include "World/IO/BinaryChunkSerializer.h"
 #include "World/IO/JsonChunkSerializer.h"
 #include "World/Math/BlockTypes.h"
+#include "World/Mesh/WorldMeshService.h"
 #include "World/Objects/ObjectLibrary.h"
 #include "WorldGen/Core/WorldGenRefs.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
@@ -91,21 +92,10 @@ int RunValidateLoad()
     return 1;
   }
 
-  auto texture_base_instance = std::make_shared<UTextureBaseStorage>();
-  auto texture_cube_instance =
-      std::make_shared<UTextureCubeStorage>(texture_base_instance);
-  auto block_definitions = std::make_shared<UBlockDefinitionStorage>();
-  auto object_library = std::make_shared<UObjectLibrary>();
-  auto item_definitions = std::make_shared<UItemDefinitionStorage>();
-  auto view_engine = std::make_shared<UViewEngine>();
-  auto world = std::make_shared<UWorld>(texture_cube_instance, view_engine);
-  auto core = std::make_shared<UCore>(
-      texture_base_instance, texture_cube_instance, object_library,
-      item_definitions, world, nullptr, view_engine);
-
-  block_definitions->Load("models/blocks");
-  texture_cube_instance->SetBlockDefinitions(block_definitions);
-  world->SetBlockDefinitionStorage(block_definitions);
+  EngineInstanceGraph graph = UEngineBootstrap::CreateHeadlessCore(true);
+  auto &object_library = graph.ObjectLibrary;
+  auto &world = graph.World;
+  auto &core = graph.Core;
   core->LoadConfig("config.json");
 
   if (!TierABlocksResolved(world->GetBlockRegistry()))
@@ -182,28 +172,17 @@ namespace
 
 struct HeadlessCoreSetup
 {
+  EngineInstanceGraph Graph;
   std::shared_ptr<UCore> Core;
   std::shared_ptr<UWorld> World;
 };
 
 HeadlessCoreSetup MakeHeadlessCore()
 {
-  auto texture_base_instance = std::make_shared<UTextureBaseStorage>();
-  auto texture_cube_instance =
-      std::make_shared<UTextureCubeStorage>(texture_base_instance);
-  auto block_definitions = std::make_shared<UBlockDefinitionStorage>();
-  auto object_library = std::make_shared<UObjectLibrary>();
-  auto item_definitions = std::make_shared<UItemDefinitionStorage>();
-  auto view_engine = std::make_shared<UViewEngine>();
-  auto world = std::make_shared<UWorld>(texture_cube_instance, view_engine);
-  auto core = std::make_shared<UCore>(
-      texture_base_instance, texture_cube_instance, object_library,
-      item_definitions, world, nullptr, view_engine);
-
-  block_definitions->Load("models/blocks");
-  texture_cube_instance->SetBlockDefinitions(block_definitions);
-  world->SetBlockDefinitionStorage(block_definitions);
-  return {core, world};
+  EngineInstanceGraph graph = UEngineBootstrap::CreateHeadlessCore(true);
+  auto core = graph.Core;
+  auto world = graph.World;
+  return {std::move(graph), std::move(core), std::move(world)};
 }
 
 } // namespace
@@ -276,13 +255,16 @@ int RunCreateWorld(int argc, char **argv, int create_world_index)
     return 1;
   }
 
-  auto headless = MakeHeadlessCore();
-  auto core = headless.Core;
-  core->LoadConfig("config.json");
-
-  CreateWorldReport report;
-  const bool ok = core->CreateWorldHeadless(cli_args, report);
-  WriteCreateWorldReport(report, cli_args.ReportJsonPath);
+  bool ok = false;
+  {
+    // Core/world own GL resources; release them before destroying the context.
+    auto headless = MakeHeadlessCore();
+    auto core = headless.Core;
+    core->LoadConfig("config.json");
+    CreateWorldReport report;
+    ok = core->CreateWorldHeadless(cli_args, report);
+    WriteCreateWorldReport(report, cli_args.ReportJsonPath);
+  }
 
   glfwDestroyWindow(ctx);
   glfwTerminate();
@@ -292,7 +274,7 @@ int RunCreateWorld(int argc, char **argv, int create_world_index)
 namespace
 {
 
-class ConsoleLoadProgressSink : public IUProgressSink
+class UConsoleLoadProgressSink : public IUProgressSink
 {
 public:
   void Begin(WorldOperationKind kind) override
@@ -304,8 +286,7 @@ public:
   void Report(const std::string &phaseId, float fraction,
               const std::string &message, int subDone, int subTotal) override
   {
-    std::cout << "load-world: " << phaseId << " " << fraction << " "
-              << message;
+    std::cout << "load-world: " << phaseId << " " << fraction << " " << message;
     if (subTotal > 0)
     {
       std::cout << " [" << subDone << "/" << subTotal << "]";
@@ -403,13 +384,14 @@ int RunLoadWorld(int argc, char **argv, int load_world_index)
 
   UWorld &world = *headless.World;
   world.BeginCooperativeLoad(folder);
-  ConsoleLoadProgressSink sink;
+  UConsoleLoadProgressSink sink;
   const auto started = std::chrono::steady_clock::now();
   while (!world.TickCooperativeLoad(sink, 64))
   {
-    const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-                                std::chrono::steady_clock::now() - started)
-                                .count();
+    const auto elapsed_ms =
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - started)
+            .count();
     if (elapsed_ms > timeout_ms)
     {
       std::cerr << "load-world: timeout after " << elapsed_ms << "ms"

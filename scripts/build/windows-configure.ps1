@@ -1,7 +1,7 @@
 # CMake configure — mirrors .vscode/settings.json and configure-debug task.
 param(
     [ValidateSet('Debug', 'Release')]
-    [string]$Config = 'Debug',
+    [string]$Config = 'Release',
     [switch]$Fresh
 )
 
@@ -16,7 +16,7 @@ if (-not $CMake) {
     $CMake = $CMake.Source
 }
 $BuildDir = Join-Path $Root 'build\desktop-msvc'
-$VcpkgRoot = if ($env:VCPKG_ROOT) { $env:VCPKG_ROOT } else { 'E:/vcpkg' }
+$VcpkgRoot = if ($env:VCPKG_ROOT) { $env:VCPKG_ROOT } elseif (Test-Path 'C:/vcpkg/scripts/buildsystems/vcpkg.cmake') { 'C:/vcpkg' } else { 'E:/vcpkg' }
 $VcpkgToolchain = Join-Path $VcpkgRoot 'scripts\buildsystems\vcpkg.cmake'
 
 if (-not (Test-Path $VcpkgToolchain)) {

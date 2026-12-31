@@ -1,9 +1,10 @@
 #include "Render/Mesh/ChunkMeshRevisionRegistry.h"
-#include "Render/Mesh/MeshApplyPolicy.h"
+#include "Render/Mesh/PackedDrawRange.h"
+#include "World/Mesh/Contracts/MeshApplyPolicy.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
 
-#include <glm/glm.hpp>
 #include <cstdlib>
+#include <glm/glm.hpp>
 #include <iostream>
 
 static int failures = 0;
@@ -24,9 +25,9 @@ int main()
   using cutum::MeshApplyRevDecision;
   using cutum::ShouldDeferFreeChunkUntilPackedReplace;
   using cutum::ShouldKeepPriorGpuOnEmptyCpuReplace;
+  using cutum::ShouldPublishCpuBatchesBeforeFreeGpu;
   using cutum::ShouldRetainUnderfeetGpuOnEmptyReplace;
   using cutum::ShouldRouteRemeshToFirstMeshQueue;
-  using cutum::ShouldPublishCpuBatchesBeforeFreeGpu;
   using cutum::SoftDeferCaptureBlockedByRepairTicket;
   using cutum::UChunkMeshRevisionRegistry;
 
@@ -143,6 +144,23 @@ int main()
   Expect(!ShouldHoldInflightSupersedeUnderMissUndrawn(false, true, false),
          "Era27: !SoftDefer undrawn → no hold");
 
+  for (const int radius : {1, 4, 5, 6, 7, 8})
+  {
+    const glm::ivec3 camera(-6, 4, 2);
+    int admitted = 0;
+    for (int z = -9; z <= 9; ++z)
+      for (int x = -9; x <= 9; ++x)
+        admitted += cutum::InPackedDrawRange(camera + glm::ivec3(x, -10, z),
+                                              camera, radius);
+    Expect(admitted == (radius * 2 + 1) * (radius * 2 + 1),
+           "packed draw covers all heights and all visible columns");
+    Expect(cutum::InPackedDrawRange(camera + glm::ivec3(radius, 0, -radius),
+                                    camera, radius) &&
+               !cutum::InPackedDrawRange(camera + glm::ivec3(-radius - 1, 0, 0),
+                                         camera, radius),
+           "include RD corners, exclude the RD+1 prefetch rim");
+  }
+
   // P4: ShouldKeepPackedDrawUntilBind
   {
     using cutum::ShouldKeepPackedDrawUntilBind;
@@ -158,8 +176,8 @@ int main()
 
   // --- Phase 5.7.1 / 5.7R2 AntiFlicker discard → Dirty ---
   {
-    using cutum::ShouldSilentDropStaleMeshDiscard;
     using cutum::ShouldRequeueAfterMeshDiscard;
+    using cutum::ShouldSilentDropStaleMeshDiscard;
     Expect(ShouldSilentDropStaleMeshDiscard(true, false, false),
            "5.7.1/R: lit drawable discard silent-drop");
     Expect(ShouldSilentDropStaleMeshDiscard(false, true, false, 0),

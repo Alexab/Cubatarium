@@ -1,0 +1,295 @@
+{
+  "contract": {
+    "path": "docs/streaming/R2_GROUND_FAST_2026_12_17.json",
+    "sha256": "da040fb0a97359ee44b3eff7fb4e6541bf820de941cea7ab5b97d98d9847dc6c"
+  },
+  "before": "c4914acab17857c7b43d139e9e4222a9389d0f28",
+  "inputs": [
+    {
+      "path": "src/App/Platform/WindowManager.cpp",
+      "sha256": "06730fa6db188adb906d0a598c8d5d34c4ba8785298f3066750889b0b3ba24dd"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "dcc765c2c2af0aa8f658d77ed66866e12d0f28cf12fc434943c867b555f5c342"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "72a1bc4bb4ed8bb20c87d6e96d4bd5f2e7458b19b2f91b7bc19077a2f009c3f3"
+    }
+  ],
+  "binary": {
+    "path": "build/desktop-msvc/r2-ground-fast-17/Cubatarium.exe",
+    "sha256": "1892c26adabe1630b7e6a5c58065e194573c5db01e64cf26afc09de92566a5a0"
+  },
+  "provenance": {
+    "path": "build/desktop-msvc/r2-ground-fast-17/release-provenance.json",
+    "sha256": "a08128fd25e00d6f06910cbff66a18197799126846ff9700b8e91149d970d305"
+  },
+  "logs": [
+    {
+      "path": "build/desktop-msvc/r2-ground-fast-17/run0.log",
+      "sha256": "11214767b76e0cd2fd40f870f2db54e2e9a5d527b456d4c0d06597e577559b28"
+    },
+    {
+      "path": "build/desktop-msvc/r2-ground-fast-17/run1.log",
+      "sha256": "9481ce6654af3c25fb35d6e2a7419ea445778167000006faa0b8b518405f82c7"
+    },
+    {
+      "path": "build/desktop-msvc/r2-ground-fast-17/run2.log",
+      "sha256": "805adb479b483e1ad839cb43d9a713e4ffa2cbbba5ca9f566ebfc196dab03885"
+    },
+    {
+      "path": "build/desktop-msvc/r2-ground-fast-17/run3.log",
+      "sha256": "4fc8161748eb7184067228e898e962c3c2d1198a5d2eb4275236c18510bcb802"
+    },
+    {
+      "path": "build/desktop-msvc/r2-ground-fast-17/run4.log",
+      "sha256": "083a80768709c316550ec9b0ca1d8d126b3492a2288304e60d90d0638e97c12c"
+    }
+  ],
+  "restored": true,
+  "previews": [],
+  "status": "FIRST_PASS_REVIEW_OPEN",
+  "findings": "Initial outcomes only. Walking passed on flat saved stone. Distinct doubled speed verified. No blocked moves or loss of underfoot readiness. Preserve floor light FAIL, 12 close mesh signals and a residual column on return for review after the first pass. Do not equate any single counter with a visible gap. R3 and image checks open.",
+  "tests_passed": 46,
+  "runs": [
+    {
+      "label": "walk",
+      "smoke": "FAIL",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "surface_route": "PASS",
+        "fixture": "PASS",
+        "fixture_opaque_depth": "PASS",
+        "fixture_floor_draw_source_light": "FAIL",
+        "fixture_air_light_service": "PASS",
+        "fixture_camera_field_light": "UNTESTED",
+        "fixture_first_person_field_light": "UNTESTED",
+        "fixture_creature_field_light": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "observed_walk": {
+        "schema": "engine-surface-route-evidence.v1",
+        "status": "PASS",
+        "reason": "ordinary_surface_walk_completed",
+        "scope": "flat saved surface, ordinary walking motor; not arbitrary terrain navigation",
+        "excursion_blocks": 303.689,
+        "y_span": 0.0,
+        "grounded_samples": 307,
+        "samples": 307
+      },
+      "route": "frontier_route_covered",
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 26,
+        "queued": 26,
+        "verified": 26
+      },
+      "timings": 5727,
+      "renders": 5728,
+      "speed_blocks_per_second": 2.965,
+      "blocked": 0,
+      "unsupported": 0,
+      "near_frames": [],
+      "images": 314,
+      "hold_frames": 976,
+      "hold_seconds": 19.9822826,
+      "hold_peak_ms": 50.1463,
+      "hold_pending_last": 0.0,
+      "raw": [
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/walk/smoke-verdict.json",
+          "sha256": "32297d64026f15fc9de7ad8b32bfc9eff912a329b97c7cbeb95320c418ccc6b7"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/walk/flight-frames.csv",
+          "sha256": "af53f6ba4f141c1dde0c91c78aa07069ff1811e06980aa1e5deee15a496d03da"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/walk/rendered-route.jsonl",
+          "sha256": "0e81b98a8dbd5bc89d034cf35455fc212688adaa2b3129fe57c6b75f2926a63d"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/walk/bot-route.json",
+          "sha256": "7283ab851056caa3b77833a8ad40cd0b0b76c31a9a6b4fbb825040537cb16b9d"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/walk/route.json",
+          "sha256": "e8179c0d86ef7d856a0365442ef2dfe8520faab12eae134d0655ddca27c51614"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/walk/flight_sim_report.json",
+          "sha256": "bbf9c5c485d05c146783981d5acca68bcd844588dd71d325ca0d5e850d5e7b09"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/walk/desktop-normal-shutdown.json",
+          "sha256": "96c1d13986aab9561feb1cd418f67f6f2ed4826229d273b9e8f3291a5d1a5846"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/walk/diagnostic_bot.jsonl",
+          "sha256": "c011beb0e717f6d337fb74715cabe1a7da24c6293eaa638c9478b8a9d539eded"
+        }
+      ]
+    },
+    {
+      "label": "fast",
+      "smoke": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "observed_walk": null,
+      "route": "frontier_route_covered",
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 25,
+        "queued": 25,
+        "verified": 25
+      },
+      "timings": 3084,
+      "renders": 3085,
+      "speed_blocks_per_second": 11.41,
+      "blocked": 0,
+      "unsupported": 0,
+      "near_frames": [],
+      "images": 163,
+      "hold_frames": 881,
+      "hold_seconds": 19.9911392,
+      "hold_peak_ms": 93.6129,
+      "hold_pending_last": 0.0,
+      "raw": [
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/fast/smoke-verdict.json",
+          "sha256": "dc6795032d1ccdf0c44bbb5630a67c453bd1bde739089822ce9b23ab9ed59984"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/fast/flight-frames.csv",
+          "sha256": "0763e48800dd5a0d793eb9185b3a3ac1da2562d9117ceb269aa7ac0f277afdb3"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/fast/rendered-route.jsonl",
+          "sha256": "0ba79c2ce39d2d71afec3c8569e5c61c0a359a0cd8083d64f245c74b88ae0242"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/fast/bot-route.json",
+          "sha256": "b6df5204bf929f51453330ca9cad4f2658de0f86e59d1a5fc0d7a881ceab8b96"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/fast/route.json",
+          "sha256": "3fe9066ee92b8c353303b93aa0d4bf5fa2c3b74904032462e0003f79a18901e6"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/fast/flight_sim_report.json",
+          "sha256": "7a881296eb6ab28419fcf1914ca6ef918da85e32fc7ca8313ef18dfbbadd4f8c"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/fast/desktop-normal-shutdown.json",
+          "sha256": "3b7d9774f89cc4374d2cf85409004d3059d57022c1368a5c74f4741d2436f1aa"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/fast/diagnostic_bot.jsonl",
+          "sha256": "b7155650b6c596e6390cc2b4988abd347f5a9aef7b3f97230ed544744aff6b6c"
+        }
+      ]
+    },
+    {
+      "label": "shore",
+      "smoke": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "observed_walk": null,
+      "route": "motor_return_with_fresh_disk_cohort",
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 37,
+        "queued": 37,
+        "verified": 37
+      },
+      "timings": 6336,
+      "renders": 6337,
+      "speed_blocks_per_second": 5.686,
+      "blocked": 0,
+      "unsupported": 0,
+      "near_frames": [
+        914,
+        915,
+        4192,
+        4193,
+        4194,
+        4195,
+        4196,
+        4197,
+        4198,
+        4199,
+        4411,
+        4412
+      ],
+      "images": 353,
+      "hold_frames": 751,
+      "hold_seconds": 19.9920684,
+      "hold_peak_ms": 61.2156,
+      "hold_pending_last": 1.0,
+      "raw": [
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/shore/smoke-verdict.json",
+          "sha256": "e5423424657a8ce9ed682a4d18e54cb9cef72dce3b2c9be56e7a9ae043d5c99c"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/shore/flight-frames.csv",
+          "sha256": "0c419820bab956d9e54b28af50125d3754d039320181bb8cea1c2540301e06ef"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/shore/rendered-route.jsonl",
+          "sha256": "ef714c8c8e17537b8d89be080c4386d4bc77f21ca1a84c63c705b4204baa115a"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/shore/bot-route.json",
+          "sha256": "0eb333280a381e788a7b45ef5bc74faa4803ce604cd87a6c5e21f76b24b64e04"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/shore/route.json",
+          "sha256": "7accc7e34baa78b61fa039e5af926703c8196c317378e80188772791253e44bc"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/shore/flight_sim_report.json",
+          "sha256": "bec0589c9273632adaa7a11837a2d371889098c2051ca5f8975973dad1f3d351"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/shore/desktop-normal-shutdown.json",
+          "sha256": "27350f4ba9831690707612af6a2c0b7aa42b0e89b43593bbf33d25ea917bb47b"
+        },
+        {
+          "path": "build/desktop-msvc/r2-ground-fast-17/shore/diagnostic_bot.jsonl",
+          "sha256": "1cc20c56d0fd1e3b003a8240ac0e77ebea5b17b9158ffd68b9a4ef78081d3190"
+        }
+      ]
+    }
+  ]
+}

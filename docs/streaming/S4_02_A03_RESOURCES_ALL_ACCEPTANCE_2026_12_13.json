@@ -1,0 +1,144 @@
+{
+  "status": "PASS_A03_RESOURCES_ALL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RESOURCES_ALL_R2_2026_12_13.json",
+    "sha256": "753b2a1c42a6a9bd6fe731c30779be7ad73a5a28e2b71844277d6ce4d326b219",
+    "bytes": 5566
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-all-r2\\verification.json",
+    "sha256": "94c24dee88d0808fbf90a7a92a1f751f733f8e297c8ebcc36083b7c989f4523f",
+    "bytes": 10973
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_resources_all.py",
+    "sha256": "1e183c3c5771b289c14bbbd6cc603c3e42945a4faa4a7b341172f8f5d188d356",
+    "bytes": 12417
+  },
+  "result": {
+    "owners": {
+      "backing": 1272,
+      "cache_count": 2,
+      "cache_upper": 17271,
+      "controls": true,
+      "count": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "requests": 0,
+      "status": "PASS",
+      "upper": [
+        17271,
+        416,
+        16759,
+        17887
+      ]
+    },
+    "native": {
+      "menu": {
+        "backing": 568,
+        "cache_count": 1,
+        "cache_upper": 552,
+        "count": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "decoder": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          3973327,
+          618010,
+          995256,
+          19157376
+        ]
+      },
+      "in-game": {
+        "backing": 568,
+        "cache_count": 1,
+        "cache_upper": 7896,
+        "count": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "decoder": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          3981583,
+          618010,
+          995256,
+          19157376
+        ]
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "sha256": "e4a3cc121c1cf4baa7e88b92b59f62620cec7a7f22a2d4e0924a44d230094838",
+      "bytes": 3507200
+    },
+    "world": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "sha256": "0366974062f5da60230586887d95104f5ad25d372dbd8061a44cc3e09042804f",
+      "bytes": 18436608
+    },
+    "times": {
+      "desktop": 63.7068472999963,
+      "units": 73.94946170000185,
+      "placeholder": 0.5552918000030331,
+      "bases": 0.06962979999661911,
+      "definitions": 0.008050799995544367,
+      "prefabs": 0.01865909999469295,
+      "families": 0.05597479999414645,
+      "owners": 0.07223859999794513,
+      "repeat": 0.07994199999666307,
+      "lease": 68.62538530000893
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "425a9d6cd07cbba1a3c4913b3b17b6338a3def7ffc9c69ade2be0ba9734c1064",
+      "bytes": 22383104
+    },
+    "source": "7a2f9c965968c38ecf5715758fa0d4d0ebe044c0f16847b9cfb3cabdb1b4e205",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-definitions-r1\\postcommit-witness.json",
+    "sha256": "6c3cff6c58f1061d2d4e90b5c1e94138bcea7ec1a91cd5d4037da3178e7e8113",
+    "bytes": 4124
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-all-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_RESOURCES_ALL"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile queued/UI callbacks and external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "previous_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-all-r1\\failure.json",
+    "sha256": "bab970a8e08353dc73e5339a64f109e8ad9cad65d26b1e4a82bd485a1b063446",
+    "bytes": 1034
+  },
+  "argument": [
+    "R1 typed library binding exposed an unrelated biome object used as library in alias controls. R2 uses the actual library, retaining biome and foreign-control rejection.",
+    "Use unique owner traversal for merge plus child, separate cache, library, CPU base and GPU publication. Recheck all current stamps and primary control blocks. Take maxima per family rather than summing overlapping aliases. Metadata vector backing reported separately. Does not certify escaped holders, callbacks, transient builders or final admission."
+  ],
+  "A03_complete": false
+}

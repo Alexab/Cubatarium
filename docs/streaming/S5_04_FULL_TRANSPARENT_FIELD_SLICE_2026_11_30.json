@@ -1,0 +1,37 @@
+{
+  "schema": "s5.04.full-transparent-field-next-slice.v1",
+  "status": "SOURCE_PREREGISTRATION_PENDING_NATIVE_UNTESTED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_LEGACY_NATURAL_WORN_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 20782,
+    "sha256": "a91d6123f1d99ff37398e00963b8ea78283834425b4fae1deab9f4d032627b77"
+  },
+  "exact_consumer": "Full physical transparent draw",
+  "existing_scene": "fixed-transparency-negative-cave",
+  "existing_case": "transparent_layers",
+  "existing_CPU_two_layer_Flat_PASS": "Historical210RGB Flat proof remains scoped and immutable; it is not Full physical-field acceptance.",
+  "existing_capabilities": [
+    "build/parallel-s6-reference/tools/engine_transparency_capture.py archived SCENE/CASE and optical reducer",
+    "UGreedyTransparentPipeline::Draw current transparent path",
+    "GeometryEngine::CaptureTransparentPixelProbe pretransparent/final framebuffer seam"
+  ],
+  "missing_fact": "Same-frame current physical field/readiness and actual transparent lighting binding/order/alpha must feed independent composed final RGB. No qualified current Full-field fixture exists yet.",
+  "finite_steps": [
+    "Reuse this one scene, fixed pose and CPU path. Pin exact saved fixture inputs and write source-only physical-field/light/alpha/order expectations before any captured color is opened.",
+    "Extend only the existing observation seam and source reducer required for that witness; preserve historical Flat reducer/result. Prove source selection before one native run.",
+    "After fields and source feasibility are complete, perform one serialized Windows Release native scenario via flight_sim_run.py with strict no relocation; retain the first result. No pose/scene/tolerance sweep.",
+    "Check independent composed final RGB/current-field identity and meaningful copied wrong-field plus pristine restoration; retain raw results and update the existing evidence index without closing unrelated gates."
+  ],
+  "stop_rule": "An absent input or first failure records the exact missing fact. Fix only an evidenced contract/implementation defect before a separately recorded recheck; no global audit restart.",
+  "preserved_remaining_scope": [
+    "S4.02 E11/C06/E12 provider/whole-runtime bounds at existing W81 boundary",
+    "remaining skinned/FP-arm/UI/static/rigid and direct-unobserved legacy primitive criteria",
+    "wet/transparency/backend/CPU-GPU parity, S5.05-S5.07 and full S6 acceptance",
+    "historical9pending; requested2k/actual1924x1055; native performance/memory matrix at final frozen source",
+    "full transactional save relocation and silent transient recovery already accepted remain preserved"
+  ],
+  "new_native_executions": 0,
+  "full_S0_S6_complete": false
+}

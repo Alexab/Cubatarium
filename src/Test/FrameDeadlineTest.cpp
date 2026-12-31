@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Core/FrameDeadline.h"
 
 #include <chrono>
@@ -7,16 +8,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -49,6 +41,14 @@ int main()
   Expect(cutum::UFrameDeadline::ShouldDeferSecondaryScan(2.0),
          "exhausted: secondary SoftDefer scan deferred");
   cutum::UFrameDeadline::NoteCriticalUnitFinished();
+  {
+    const cutum::ScopedFrameDeadline loading(100.0);
+    Expect(deadline.BudgetMs() == 100.0 && !deadline.CriticalUnitsUsed() &&
+               !cutum::UFrameDeadline::ShouldDeferProducer(false),
+           "cooperative loading can drain after the old frame expired");
+  }
+  Expect(deadline.Exhausted() && deadline.CriticalUnitsUsed() == 1,
+         "leaving loading restores the original frame and critical unit");
 
   deadline.BeginFrame(50.0);
   deadline.SetMaxCriticalUnitMs(4.0);
@@ -57,9 +57,9 @@ int main()
          "fresh budget: secondary scan allowed");
   deadline.SetMaxCriticalUnitMs(0.0);
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " test(s) failed\n";
+    std::cerr << Expect.failures << " test(s) failed\n";
     return 1;
   }
   std::cout << "FrameDeadlineTest: PASS\n";

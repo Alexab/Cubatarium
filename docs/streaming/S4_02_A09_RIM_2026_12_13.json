@@ -1,0 +1,86 @@
+{
+  "base": "9ffe97c42",
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "test_build": "cmake --build build/desktop-msvc --config Release --target decor_mesh_integration_test miss_first_mesh_class_test diagnostic_flight_replay world_owned_storage_test --parallel 8",
+  "test": [
+    "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+    "build/desktop-msvc/Release/miss_first_mesh_class_test.exe",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --column-metadata-owner-source C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-rim-r1/owner-source.json",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --column-metadata-queue-bound C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-rim-r1/queue-bound.json"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    300,
+    120,
+    600,
+    600
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-rim-r1",
+  "gates": [
+    "Pin remains 4. Deferred service 4..5 only. Inner before outer, age service preserved.",
+    "Real deferred band transfer at 5, exclusion at 6, full FIFO retains owner then available capacity resumes.",
+    "Release metadata, queue, miss and decor tests. Paired routes check replay, tails, motion <=4s, preserve failures and missing spans."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-rim-r1\\stock",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-rim-r1\\stock-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_MISS_FRAME_TRACE": "1"
+    }
+  },
+  "cpu": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-rim-r1\\cpu",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480",
+      "--force-cpu-backends"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-rim-r1\\cpu-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_MISS_FRAME_TRACE": "1"
+    }
+  }
+}

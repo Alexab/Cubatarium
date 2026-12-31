@@ -1,8 +1,10 @@
 #pragma once
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
+#include "Render/Mesh/GpuStagingSlotKey.h"
 #include "Render/Mesh/PackedQuad.h"
 #include <cstdint>
+#include "World/Math/GridMath.h"
 #include <glm/glm.hpp>
 #include <unordered_map>
 #include <vector>
@@ -20,6 +22,7 @@ struct GpuMeshSlot
   /// A27 S3: generation for deferred retirement / fence ownership.
   uint64_t generation{0};
   bool still_live_draw{false};
+  bool allocated{false};
 };
 
 /// DrawElementsIndirectCommand for glMultiDrawElementsIndirect.
@@ -55,6 +58,10 @@ public:
   /// Allocate a free slot without binding it to a chunk (staging for apply).
   /// Bound only via BindCommittedSlot after a successful commit.
   int AllocateStagingSlot(bool transparent);
+  GpuStagingSlotKey CaptureStagingSlotKey(int slot_index) const;
+  bool MatchesStagingStorage(const GpuStagingSlotKey &key) const;
+  bool OwnsStagingSlot(const GpuStagingSlotKey &key) const;
+  bool ReleaseStagingSlot(const GpuStagingSlotKey &key);
 
   /// Publish a staging slot as the live mesh for coord (frees prior live slot).
   void BindCommittedSlot(glm::ivec3 chunk_coord, int slot_index);
@@ -119,20 +126,13 @@ private:
   uint32_t MaxSlots{0};
   std::vector<int> FreeList;
   std::vector<GpuMeshSlot> Slots;
-  struct IVec3Hash
-  {
-    size_t operator()(const glm::ivec3 &v) const
-    {
-      return std::hash<int>()(v.x) ^ (std::hash<int>()(v.y) << 11) ^
-             (std::hash<int>()(v.z) << 22);
-    }
-  };
   std::unordered_map<glm::ivec3, int, IVec3Hash> ChunkToSlot;
   std::vector<DrawIndirectCmd> OpaqueCommands;
   std::vector<DrawIndirectCmd> TransparentCommands;
   uint64_t NextGeneration_{1};
   uint64_t FenceCompletedGeneration_{0};
   uint64_t StagingAllocationFailureCount_{0};
+  std::shared_ptr<const uint8_t> AllocationIdentity_;
 };
 
 } // namespace cutum

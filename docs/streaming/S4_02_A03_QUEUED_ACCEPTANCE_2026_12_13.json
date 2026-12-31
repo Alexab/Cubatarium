@@ -1,0 +1,142 @@
+{
+  "status": "PASS_A03_QUEUED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_QUEUED_2026_12_13.json",
+    "sha256": "e0a1af0116afac68d608f76296bef3839a4a4dc9ad53f6f783bf787f5f8d622e",
+    "bytes": 4217
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\verification.json",
+    "sha256": "da89ca7dee5830b730a39cd0ae52e1e2f6e96479ab27c3205ad4b18355b4fecc",
+    "bytes": 9898
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_queued.py",
+    "sha256": "f573270ed19a9c6deddab559a2d36f735838920df863410b34e7dfa0eb8afb9a",
+    "bytes": 3364
+  },
+  "result": {
+    "queue_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "sha256": "f2f54932ee417ddedf6e1ca5e0b0a2e1045b7eb95147eb588ca936c3a320e5c9",
+      "bytes": 1903616
+    },
+    "times": {
+      "build": 180.51348589999543,
+      "history": 1.829430700003286,
+      "repeat2": 2.096194600002491,
+      "composition": 2.6217354999971576,
+      "pack": 1.9773863000009442,
+      "weak": 1.760968700007652,
+      "queued1": 2.0460462999908486,
+      "queued2": 1.734598900002311,
+      "cooperative": 1.8441307000030065
+    },
+    "reports": {
+      "history": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 96,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 664,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false
+      },
+      "repeat2": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 96,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 664,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false
+      },
+      "composition": "PASS",
+      "pack": "PASS_SCOPED_PACK_REGISTRY_INPUT_SOURCE",
+      "weak": "PASS",
+      "queued1": {
+        "after_pack": 3128,
+        "after_pair": 400,
+        "cancel_retired": true,
+        "completed": 4,
+        "expected": 16807,
+        "features": 3,
+        "pack": 7279,
+        "packs": 2,
+        "pair": 16807,
+        "refs": 3,
+        "status": "PASS",
+        "whole": false
+      },
+      "queued2": {
+        "after_pack": 3128,
+        "after_pair": 400,
+        "cancel_retired": true,
+        "completed": 4,
+        "expected": 16807,
+        "features": 3,
+        "pack": 7279,
+        "packs": 2,
+        "pair": 16807,
+        "refs": 3,
+        "status": "PASS",
+        "whole": false
+      },
+      "cooperative": {
+        "cancelled_payloads": 0,
+        "completed_catalog_payloads": 0,
+        "completed_results": 8,
+        "content_roots_per_request": 4,
+        "queued_requests": 8,
+        "schema": "catalog-cooperative-dispatch-owners.v1",
+        "scope": "Production dispatch callable and pool,deterministic populator using actual TLS pin;not full procedural pipeline or cooperative scheduling acceptance",
+        "status": "PASS",
+        "unrelated_global_slots_held": 8,
+        "workers": 4
+      }
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "sha256": "f12644579ce79392aa4c578ffb8fae071a79a5edc383165eceb30d7f9c05d18e",
+      "bytes": 3448320
+    },
+    "source": "7f38bf025eb40eb6298c4f623be64c9bb645e8a74a20d0ac948998b8628255c8"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-versions-r1\\postcommit-witness.json",
+    "sha256": "c636f86f1578dbab807355671fa78b4235288f3766449a01e6dc71ae40da7a33",
+    "bytes": 4398
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_QUEUED"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile non-job callback, construction and detached child owners and observation weak metadata. Refresh observed maxima at real world admission boundary, reconcile 18 rows together before A04. S4.02, S6 and exits remain open.",
+  "argument": [
+    "At stable boundaries scan only producer weak records, joining active plus live retired pack, features and reference sizes. Largest refs paired with each feature give the combined maximum, even for independently rotated versions. No extra owner credit for slots already charged to jobs.",
+    "Production cooperative dispatch with deterministic populator validates queued, mixed, pinned and cancelled snapshots. This is Release integration, not full terrain or GL acceptance. Profile helper still requires real-world integration and caller coverage. No row flags added."
+  ],
+  "A03_complete": false
+}

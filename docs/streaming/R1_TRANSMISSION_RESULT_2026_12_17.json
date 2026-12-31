@@ -1,0 +1,360 @@
+{
+  "contract": {
+    "path": "docs/streaming/R1_TRANSMISSION_2026_12_17.json",
+    "sha256": "d974141894f30e2d7dbbee5c13e52b650bd0143949c0838ac18d2a103e16c79d"
+  },
+  "first": [
+    [
+      2.988,
+      3.2288
+    ],
+    [
+      3.3884,
+      2.5892
+    ]
+  ],
+  "repeats": {
+    "reason": "First two medians disagree by context. Compare two executable images alternately at the same path and load. Preserve first measurements. No changes to the game or flags.",
+    "rule": "Compare six additional paired 21-run medians per context. Require lower medians in both contexts and full parity. No trimming.",
+    "commands": [
+      [
+        "cmake",
+        "--build",
+        "build\\desktop-msvc",
+        "--config",
+        "Release",
+        "--target",
+        "gpu_relight_snapshot_driver_test",
+        "--parallel",
+        "8"
+      ],
+      [
+        "ctest",
+        "--test-dir",
+        "build/desktop-msvc",
+        "-C",
+        "Release",
+        "-R",
+        "^gpu_relight_snapshot(_gl33)?_driver_test$",
+        "--no-tests=error",
+        "-V"
+      ]
+    ],
+    "timeout": 600
+  },
+  "pair": {
+    "reference": [
+      [
+        2.5048,
+        3.0589,
+        2.9567,
+        2.5977,
+        2.551,
+        2.5659
+      ],
+      [
+        2.5346,
+        2.6837,
+        3.4704,
+        3.4177,
+        3.6147,
+        3.0769
+      ]
+    ],
+    "trial": [
+      [
+        2.9095,
+        2.9388,
+        2.4871,
+        2.5706,
+        2.9457,
+        2.8786
+      ],
+      [
+        3.3755,
+        3.0744,
+        2.8679,
+        2.924,
+        2.7752,
+        2.85
+      ]
+    ]
+  },
+  "medians": {
+    "reference": [
+      2.5818000000000003,
+      3.2473
+    ],
+    "trial": [
+      2.89405,
+      2.89595
+    ]
+  },
+  "restored": [
+    3.3946,
+    2.589
+  ],
+  "runs": [
+    {
+      "exit": 0,
+      "seconds": 1.0921743000508286,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/base-0.log",
+        "sha256": "831122cd6ca9b3b5805b0c3be3395f1e1787bf95732067de34880c0b7bc822bb"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 2.7363773999968544,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/base-1.log",
+        "sha256": "48aa7a5805898481b291b8bc62dd118149e0c717bccfa9b3a8d9490d05f18b26"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 9.952795699995477,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/new-0.log",
+        "sha256": "8e610ec69d7bd79f4bf1d3e1cf6c9b95f43a8525308ee482b25b8bbbcd681e5f"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 2.6670047999941744,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/new-1.log",
+        "sha256": "dea5317b5d1b1036d2871e562ab0159bca4536d9ba8e776fd09d7c044835e477"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.233028699993156,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-0-0.log",
+        "sha256": "1128c74f2cba2b744559206e78b75f47501ef0ac68a44422bdc2044e2b3c2a9a"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2206392999505624,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-0-1.log",
+        "sha256": "eeaa47327fca39bf5dbe54b756b07fd1bacb1eef03cf5dd8b35a154efecc42ca"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.240025200007949,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-1-0.log",
+        "sha256": "4efbc45058f6ce234b190f349aa55135a9cdb305ca6f4cf77af32fff8c543ed9"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1631041000364348,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-1-1.log",
+        "sha256": "f363664415cf6cf91d56edb01d031c66b5c289db959d9ec3c667696459767486"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1950648999772966,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-2-0.log",
+        "sha256": "35ce81bb92a8d69d46dee0ffe02b8130a50a4a5ec50c3abe645e3f370a03de78"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2076074000215158,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-2-1.log",
+        "sha256": "c1eae4ba7cbcb0d529c8f1d10be77baaa1168938efcdc0fcd2419738be0232b3"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1778241000138223,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-3-0.log",
+        "sha256": "052224203b1e8300466263204ffa5354ef934f85b064adf341b0a598f6753f5a"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2115968000143766,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-3-1.log",
+        "sha256": "4c2d779cc3527437e42ea0652d551934508155c0bd2c05c472e4d250b9459daa"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.192710499977693,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-4-0.log",
+        "sha256": "be0e617cb73cf7042d8cf3b88b6d7b9a51d614e8794cc70d56e28acbc259483c"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2243865000200458,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-4-1.log",
+        "sha256": "0f39a6a1dc92ccdd67ef0d508749ef6357c44b618b3e9411771dcfd7a6744837"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1950266999774612,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-5-0.log",
+        "sha256": "d3d305c508717fcd71a8ec238a41efd16bb12638ac4dc922c799efeff7870971"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2078542000381276,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-5-1.log",
+        "sha256": "6f91fc937df3a644f1c9820dfd354665993613048312a968290f2ae43014cab5"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 4.249224600032903,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/reference-compile.log",
+        "sha256": "f82a9c040670114f336ef2e93bc25289ad1ec800f50822077c4d2f1227391192"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 9.452289699984249,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/restored-0.log",
+        "sha256": "8e610ec69d7bd79f4bf1d3e1cf6c9b95f43a8525308ee482b25b8bbbcd681e5f"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 2.41874039999675,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/restored-1.log",
+        "sha256": "0d66e22de4352d4aaedc4984879bc15ea1a1a1ba95681d4fd51eaa6d2dbb57a4"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2135371000040323,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-0-0.log",
+        "sha256": "ba64814b55f1c991f1cdf45454b8460a5c3911e9053f32b7965a90f7ba36cfbe"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2294648999813944,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-0-1.log",
+        "sha256": "556640db68a8d1f6b8e9feb21ac3de5b73d624cfe46a908a6d9dc783448d5025"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1809302999754436,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-1-0.log",
+        "sha256": "cc7ae1e80fe09900310e17609d2de4be136817b1160c317dc52850bf2b8e7259"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2119049000320956,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-1-1.log",
+        "sha256": "e4793d0b2939fbdd710ebfbe2662f6ef35b9a7aba2ab5ec5c70712b407f32ed5"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1889595999964513,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-2-0.log",
+        "sha256": "61d198d453c3d364def00535f834591c679a97da98f1042f23906d8b7d1b04b0"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.177886999968905,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-2-1.log",
+        "sha256": "4f2bf0738e779ba307fa5fb3af76da2e3fc345ec56d586ca2f7c7785dd034a83"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.195281199994497,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-3-0.log",
+        "sha256": "cb45165816b6e677e616a5c36505ac7379736c59905aea3b42a6aa4622da37e1"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1648266999982297,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-3-1.log",
+        "sha256": "39b39b75bc52361ac78e5ea46d194e77eaee7a83c117b0d863783dc348ab2641"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.2088504999992438,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-4-0.log",
+        "sha256": "b45565beaacfd38ecb7fb4e8417b89e68c516fbfd35c7d43654d94b040c05e70"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1932444999692962,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-4-1.log",
+        "sha256": "3ff43f87eb1a71e6d39506f61a15cac18a0f25ab178cf7918f0c945b72720317"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1949663000414148,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-5-0.log",
+        "sha256": "212f5cbfb12a42471a28057edfecb16ccc4798f633c308af26452d5b0deb1ef5"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 1.1799464999930933,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-5-1.log",
+        "sha256": "bff88727120c3a26eb4b627fd9c9e367ba58fc3c6e345416f350ab492ccfb46c"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 4.181719900050666,
+      "log": {
+        "path": "build/desktop-msvc/r1-transmission-17/trial-compile.log",
+        "sha256": "f82a9c040670114f336ef2e93bc25289ad1ec800f50822077c4d2f1227391192"
+      }
+    }
+  ],
+  "patch": {
+    "path": "build/desktop-msvc/r1-transmission-17/transmission.patch",
+    "sha256": "21c669e08a5f058ce5e0f23032d4515b8c8343de420ecacd77400d5a52edef8d"
+  },
+  "result": "Exact output in both contexts. No consistent timing benefit. Reject. Restore unchanged RC1 before advancing."
+}

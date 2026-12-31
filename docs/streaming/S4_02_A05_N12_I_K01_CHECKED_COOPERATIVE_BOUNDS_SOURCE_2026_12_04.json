@@ -1,0 +1,138 @@
+{
+  "schema": "s4.02.a05.n12-i.k01.checked-cooperative-bounds-source.v1",
+  "status": "PASS_SCOPED_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS",
+  "date": "2026-12-04",
+  "source_commit": "ef967146d2722d3cbae91a1dd4585acbe0c56f29",
+  "source_sha256": "bf6eefb85a238189198b7ceb4f8537e516b911c148bee39d9dfe629f204e1dad",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7334,
+    "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
+  },
+  "historical_build_fail": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r1/control-r1/build/outcome.json",
+    "size_bytes": 663124,
+    "sha256": "0bf5ce00c500ef392a3ee20d8f0bd1c61b0beb87078e8c43b9e348380c8405bd"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r2/checkpoint-r1/k01-acceptance.json",
+    "schema": "a05-n12-k01-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K01_CHECKED_COOPERATIVE_BOUNDS"
+  },
+  "acceptance_precondition": "This K01 receipt and1/8 N12 count require committed witness linking all8 arithmetic/input subchecks,current frozen source/builds,actual owned legacy scan/load/source helper,all original consumers,and committed receipt/plan/index/ledger. N12 remains OPEN;K02-K08 required,A05 unchanged11/32.",
+  "accepted_increment": "CheckedCount uses unsigned signed-axis distance with explicit full-axis/product overflow refusal;legacy Count throws on unrepresentable result instead of wrapping/saturating. CombinedUpper checks actual disk/generated/intersection counts,subtraction and both sums without allocation. Checked direct/worker-aligned expansion rejects malformed/unaddressable/int64 offset input;actual source getter uses this helper and marks invalid spatial radius unknown.36 independent enumerated grid unions equal actual checked union. Real incremental scan produces3 candidates including alternate format/duplicate XZ;actual loads preserve two saved columns,release paths and retain candidate input count. Actual Flat cooperative grid at signed focus preserves direct/worker49,legacy+Flat52,spatial25/union49,widened direct110/worker120.8 valid/unknown/overflow geometry queries allocate0 and preserve edits. Genuine actual disk cardinality source omission rejects with geometry preserved;exact restore. Full original world/root/IO/signed storage/required-domain consumers PASS. No engine/session fields added;spatial-known flag belongs only to returned bounds packet.",
+  "accepted_N12_case": "K01",
+  "K01_subchecks": [
+    {
+      "id": "M1",
+      "status": "PASS"
+    },
+    {
+      "id": "M2",
+      "status": "PASS"
+    },
+    {
+      "id": "M3",
+      "status": "PASS"
+    },
+    {
+      "id": "M4",
+      "status": "PASS"
+    },
+    {
+      "id": "M5",
+      "status": "PASS"
+    },
+    {
+      "id": "M6",
+      "status": "PASS"
+    },
+    {
+      "id": "M7",
+      "status": "PASS"
+    },
+    {
+      "id": "M8",
+      "status": "PASS"
+    }
+  ],
+  "prior_N11_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+    "size_bytes": 25565,
+    "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
+  },
+  "prior_N11_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+    "schema": "a05-n11-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+  },
+  "acceptance": {
+    "independent_grid_union_cases": 36,
+    "legacy_candidates": 3,
+    "legacy_observed_columns": 2,
+    "flat_direct_worker_columns": 49,
+    "legacy_plus_flat": 52,
+    "spatial_disk_columns": 25,
+    "spatial_plus_flat": 49,
+    "wide_direct_columns": 110,
+    "wide_worker_columns": 120,
+    "query_count": 8,
+    "query_requests": 0,
+    "engine_session_fields_added": 0,
+    "returned_packet_fields": "one spatial-known flag;no growing owner state",
+    "legacy_count_overflow_throws": true,
+    "actual_saved_edits_preserved": true,
+    "source_omission": "EXPECTED_FAIL_ACTUAL_DISK_CARDINALITY_ROW_DATA_PRESERVED",
+    "exact_restore": true,
+    "original_full_world_root_io_signed_storage_required_domain": "PASS"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r2/independent-verification.json",
+    "size_bytes": 16794,
+    "sha256": "71cec962ff9dcfac47268b501bebade4b561a5b7bcdc8c4148f6ae0406ac926b"
+  },
+  "protected_refs_count": 51,
+  "metrics": {
+    "scope": "Measured K01 increment only;no forecast",
+    "coding_active_seconds": null,
+    "K01_subchecks_expected": 8,
+    "K01_subchecks_pass": 8,
+    "K01_subchecks_untested": 0,
+    "genuine_expected_fail_controls": 1,
+    "historical_failed_attempts": 1,
+    "historical_failure_closed": "Fixture variable small collided with Windows macro;renamed only,no gate or production change",
+    "positive_routes": 6,
+    "original_full_consumers": [
+      "world_owned_storage_test",
+      "root_storage_source_test",
+      "async_io_storage_test",
+      "negative_height_storage_test",
+      "required_data_coverage_test"
+    ],
+    "build_seconds": 68.42607579985633,
+    "verification_seconds": 8.10100069991313,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N12_cases": "1/8",
+  "N12_phases": "0/3",
+  "N12_I_cases": "1/2",
+  "N12_complete": false,
+  "A05_cases": "11/32_UNCHANGED",
+  "A05_P2_cases": "3/8_UNCHANGED",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "complete_input_predecessor_and_output_source_qualified": false,
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "K01 is checked arithmetic/current input helper only. K02 same-call input/predecessor source,K03 actual direct write source,K04 captured queued/active/ready/returned/escaped cooperative output,K05 startup/entry/handoff/retarget old leases,K06 lifecycle/current world/epoch associations,K07 original consumers and K08 full N12 acceptance remain required. Accepted N11 full8,N10,P1,N09,A01,A02 retained. Full N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "N12I K02 actual same-call legacy/spatial input and predecessor source;then K03-K06 direct/worker/entry/handoff/retarget/lifecycle and K07/K08 full acceptance. K01 checked arithmetic is not complete N12 or global N. All S0-S6 retained.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

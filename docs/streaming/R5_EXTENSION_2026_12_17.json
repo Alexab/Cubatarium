@@ -1,0 +1,26 @@
+{
+  "stage": "Opt-in R5 three extra cycles for plateau measurement only",
+  "source": "e1ee4df83a24edd7101f57a87bf53a9e50166763",
+  "before": [
+    {
+      "path": "src/App/Platform/FlightMenuCycles.h",
+      "sha256": "8118ca3b9f9e8aae9dfdd78e50d1109672cb347e626b7f03a28e1915e83dbcdb"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "6349385a0d0745f3d174e24535aa890ea9a23f72e0e01d3ca5c9bdd0bd12af42"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "37c5984b131cdc0d29e5c959f4e41b1478430a7243aff8921c18aa5dca35e8ab"
+    }
+  ],
+  "command": [
+    "python",
+    "-B",
+    "tools\\test_engine_smoke_run.py"
+  ],
+  "timeout_seconds": 180,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-extension-17",
+  "criteria": "Require --menu-cycles in existing isolated startup mode, preserve default 5. Check on full candidate with opt-in. Save both original 5 and extended last 4. No replacement of out-of-range readings. Original and extended spreads within max(32 MiB,5% median), no increasing trend on the final four after extension. No accumulation in live resources."
+}

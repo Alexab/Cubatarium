@@ -1,0 +1,96 @@
+{
+  "status": "PASS_ITEM_VIEW_SCOPED_VISUAL_HOLDERS_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_VIEW_2026_12_13.json",
+    "sha256": "32474037dfd86e7b644cdb06fcb8b880d79e2c65b636f6c973df704fa5bb266d",
+    "bytes": 1767
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\VisualLoaderSourceFixture.h",
+      "sha256": "614478f47e9806ebcdaa4d7c1ffe5fcd5dbae275bb5701adfeca1ee9195c22f5",
+      "bytes": 24141
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ItemRenderAssetTest.cpp",
+      "sha256": "30c63fa214f68463e2b0e77386ea2543a7dcaa84c523affa4cd73fbb2d22259e",
+      "bytes": 32920
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.cpp",
+      "sha256": "c8626fb5f0691e550dfd797e4035b88263547912f7cc383da5be850903d90092",
+      "bytes": 32986
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-view-r1\\first.json",
+      "sha256": "1b69e52bd647d0b778130cca0480c2ce914b289a34ad898753c5933f4e4b3ea2",
+      "bytes": 119547
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-view-r1\\repeat.json",
+      "sha256": "ceab86e75f4d49ee75e5c9192ec0226100dcab068f12d2b317256b92303078cc",
+      "bytes": 119549
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-view-r1\\first.log",
+      "sha256": "d34ffced65c04ea63dbd274f7629296fa6ed4649c66cfeed8b0873c0f284b38a",
+      "bytes": 82949
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-view-r1\\repeat.log",
+      "sha256": "50e140ea7cf02f7ee4feab11b774e0cccc04cb3642f39d057ebbab92f66b50e2",
+      "bytes": 82963
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-view-r1\\test-build.log",
+      "sha256": "c2a85ccd901d920b8cf70425d0da25b4d67294d9501e95b7c851490d228be1ae",
+      "bytes": 14680
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-view-r1\\unit.log",
+      "sha256": "7ef64aa6cf130380d6fd05d97384f1b3d03ca65d319900e0f8bbe5539df2074f",
+      "bytes": 347
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-view-r1\\build.log",
+      "sha256": "ec967b7b94537d4d465a1be10c8b4e83c7d8958e5dfe804d0193f78540d369a8",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-view-r1\\release-provenance.json",
+      "sha256": "8ac363af30489cd53a6e9ebb53e06a2ab68147930bab46d4e200b9b68218814a",
+      "bytes": 363806
+    }
+  ],
+  "result": [
+    {
+      "before": 75112,
+      "after": 62274,
+      "returned": 17463,
+      "join": {
+        "combined": 33966,
+        "controls": 960,
+        "gameplay": 16983,
+        "inspection": 16983,
+        "retired": true
+      }
+    },
+    {
+      "before": 75112,
+      "after": 62274,
+      "returned": 17463,
+      "join": {
+        "combined": 33966,
+        "controls": 960,
+        "gameplay": 16983,
+        "inspection": 16983,
+        "retired": true
+      }
+    }
+  ],
+  "scope": "Cold bucket observed allocation requests only. Authored accessor views borrow frozen buffers. Legacy preview retains a single normal sum array. No aggregate bound or driver claim.",
+  "next_action": "S4.02 A09 P_ENGINE reconcile visual loader concurrency and simultaneous retained payloads against E12 source bounds. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "A09_complete": false
+}

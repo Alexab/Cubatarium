@@ -2,7 +2,7 @@
 
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Core/BlockWorld.h"
-#include "World/Physics/FluidKindPresetUtil.h"
+#include "World/Physics/FluidClassification.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Physics/FluidPermeabilityUtil.h"
 #include "World/Physics/FluidSpreadSystem.h"
@@ -20,25 +20,6 @@ namespace cutum
 namespace
 {
 
-bool IsLiquidId(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  if (const BlockDefinition *def = definitions.GetById(id))
-  {
-    return def->Physics.IsLiquid;
-  }
-  return false;
-}
-
-bool IsFluidPermeableId(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  return IsFluidPermeableFromDefinition(id, definitions.GetById(id),
-                                      IsLiquidId(definitions, id));
-}
-
-bool IsWaterKind(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  return IsWaterFluidDefinition(definitions.GetById(id));
-}
 
 bool CellTouchesWetImpl(const UBlockWorld &blockWorld,
                         const UBlockDefinitionStorage &definitions,
@@ -51,11 +32,11 @@ bool CellTouchesWetImpl(const UBlockWorld &blockWorld,
   {
     const glm::ivec3 neighbor = pos + offset;
     const BlockId id = blockWorld.GetBlock(neighbor);
-    if (IsLiquidId(definitions, id))
+    if (IsLiquidBlockId(definitions, id))
     {
       return true;
     }
-    if (IsFluidPermeableId(definitions, id) &&
+    if (IsFluidPermeableBlockId(definitions, id) &&
         PackFluidCellState(blockWorld.GetFluidState(neighbor)) != 0)
     {
       return true;
@@ -82,7 +63,7 @@ BlockId ResolveFloodFluidIdImpl(const UBlockWorld &blockWorld,
       pos.y <= options.sea_level + URuntimeTuning::Get().CoastalBandAboveSea)
   {
     const BlockId block_id = blockWorld.GetBlock(pos);
-    if (IsFluidPermeableId(definitions, block_id))
+    if (IsFluidPermeableBlockId(definitions, block_id))
     {
       return options.water_id;
     }
@@ -95,11 +76,11 @@ BlockId ResolveFloodFluidIdImpl(const UBlockWorld &blockWorld,
   for (const glm::ivec3 &offset : kDirs)
   {
     const BlockId id = blockWorld.GetBlock(pos + offset);
-    if (!IsLiquidId(definitions, id))
+    if (!IsLiquidBlockId(definitions, id))
     {
       continue;
     }
-    if (IsWaterKind(definitions, id))
+    if (IsWaterKindBlockId(definitions, id))
     {
       has_water = true;
     }
@@ -119,11 +100,11 @@ bool IsWetCellImpl(const UBlockWorld &blockWorld,
                    const UBlockDefinitionStorage &definitions, glm::ivec3 pos)
 {
   const BlockId id = blockWorld.GetBlock(pos);
-  if (IsLiquidId(definitions, id))
+  if (IsLiquidBlockId(definitions, id))
   {
     return true;
   }
-  if (IsFluidPermeableId(definitions, id) &&
+  if (IsFluidPermeableBlockId(definitions, id) &&
       PackFluidCellState(blockWorld.GetFluidState(pos)) != 0)
   {
     return true;
@@ -150,7 +131,11 @@ int FloodBreakSiteFromWetNeighborsImpl(
     {
       return;
     }
-    if (IsLiquidId(definitions, blockWorld.GetBlock(pos)))
+    // Permeable decor can be reached from several wet neighbors. Once
+    // waterlogged it is already filled, just like an ordinary liquid cell.
+    // Counting a second identical write would duplicate mutation obligations.
+    if (IsLiquidBlockId(definitions, blockWorld.GetBlock(pos)) ||
+        PackFluidCellState(blockWorld.GetFluidState(pos)) != 0)
     {
       return;
     }
@@ -171,7 +156,7 @@ int FloodBreakSiteFromWetNeighborsImpl(
       out_changed->push_back(pos);
     }
     const glm::ivec3 above(pos.x, pos.y + 1, pos.z);
-    if (IsFluidPermeableId(definitions, blockWorld.GetBlock(above)) &&
+    if (IsFluidPermeableBlockId(definitions, blockWorld.GetBlock(above)) &&
         PackFluidCellState(blockWorld.GetFluidState(above)) == 0)
     {
       UFluidSpreadSystem::ApplyFluidFill(blockWorld, definitions, above,
@@ -229,7 +214,7 @@ int FloodBreakSiteFromWetNeighborsImpl(
             continue;
           }
           const BlockId block_id = blockWorld.GetBlock(pos);
-          if (!IsFluidPermeableId(definitions, block_id))
+          if (!IsFluidPermeableBlockId(definitions, block_id))
           {
             continue;
           }
@@ -332,7 +317,7 @@ int FloodWetPocketsInBoxImpl(UBlockWorld &blockWorld,
       to_fill_air.push_back(index);
       return;
     }
-    if (IsFluidPermeableId(definitions, block_id) &&
+    if (IsFluidPermeableBlockId(definitions, block_id) &&
         PackFluidCellState(blockWorld.GetFluidState(pos)) == 0)
     {
       to_fill_permeable.push_back(index);
@@ -370,7 +355,7 @@ int FloodWetPocketsInBoxImpl(UBlockWorld &blockWorld,
             const glm::ivec3 pos(x, y, z);
             const BlockId block_id = blockWorld.GetBlock(pos);
             if (block_id != BLOCK_AIR &&
-                (!IsFluidPermeableId(definitions, block_id) ||
+                (!IsFluidPermeableBlockId(definitions, block_id) ||
                  PackFluidCellState(blockWorld.GetFluidState(pos)) != 0))
             {
               continue;

@@ -1,0 +1,815 @@
+{
+  "contract": {
+    "path": "docs/streaming/R2_ROUTE_2026_12_17.json",
+    "sha256": "32ad3f26a62b56a11a8958df91032e9957e1cdf916247f9a3224e9f5a8b04ccf"
+  },
+  "before": "2a91f17d6790125844841ea262c2c298b4f861b1",
+  "inputs": [
+    {
+      "path": "src/App/Platform/WindowManager.cpp",
+      "sha256": "d64fcba86fd4d0e9ee90e4444ebff2646ff005bb09a0db548643fb960f352794"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "a82e97f532dca14c14530b392d8818cfcb1ef505f1738054468f2e935cf4cd28"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "2875d05e8cc6bf1d3cd17af678c9215d8a5c9e835e46d68897514c4eab85b78d"
+    }
+  ],
+  "binary": {
+    "path": "build/desktop-msvc/r2-route-17/Cubatarium.exe",
+    "sha256": "3b72c61431a02ea2917d4b117dd99ad88098a9a6b38482c7a0baac3501362ca6"
+  },
+  "provenance": {
+    "path": "build/desktop-msvc/r2-route-17/release-provenance.json",
+    "sha256": "208d70b4b5f28cbc835e618169dfbd0c507cdcbe709da2317df4992386c584bf"
+  },
+  "logs": [
+    {
+      "path": "build/desktop-msvc/r2-route-17/run0.log",
+      "sha256": "4125e41e95dd92719ebdded15d06428be0e177d36bcf44cb4c8d798228db9172"
+    },
+    {
+      "path": "build/desktop-msvc/r2-route-17/run1.log",
+      "sha256": "0aa301c8a0badddde98677dce23309b96a733efa8ccd6ac2635fda2a3324c1e0"
+    },
+    {
+      "path": "build/desktop-msvc/r2-route-17/run2.log",
+      "sha256": "7458a1845e4a62cd85c924945e918d72bd520588d0240ab748368966e6e67d71"
+    },
+    {
+      "path": "build/desktop-msvc/r2-route-17/run3.log",
+      "sha256": "06c1f49be8242b37a86842dc13f4637bc88575515a7674736d68a7933900d4a7"
+    }
+  ],
+  "restored": true,
+  "previews": [
+    {
+      "path": "build/desktop-msvc/r2-route-17/outbound-near.jpg",
+      "sha256": "1e3961c827f0bbdab0479c73ecd508f6097aa80e233745a20ed6abc0a4e90601"
+    },
+    {
+      "path": "build/desktop-msvc/r2-route-17/outbound-stop.jpg",
+      "sha256": "9c5108b8dd94170559d8e64c545ac536528d9b3b07d7dd6bee5b3c8db94c6b2e"
+    },
+    {
+      "path": "build/desktop-msvc/r2-route-17/outbound-travel.jpg",
+      "sha256": "663b6d623e7c4dac330f89b713212d6d70486eb142c9a38faf205a1d20733f69"
+    },
+    {
+      "path": "build/desktop-msvc/r2-route-17/return-events.jpg",
+      "sha256": "c9dd1f9dfb925688c777b36dfef3aed96eb865892ff59ee36d4514b5389b4057"
+    },
+    {
+      "path": "build/desktop-msvc/r2-route-17/return-shore.jpg",
+      "sha256": "8bfb83ff07a97aff6520e46fb1f49d7cfba966ae9befa4f6e475781fbd177017"
+    }
+  ],
+  "status": "R2_OPEN_NEEDS_FAST_AND_GROUND",
+  "findings": "No visible gaps or late terrain in reviewed frames, including near X=0 and all eight same-frame return signals. Witness reflects earlier work, final mesh state is drawable. Ctrl does not accelerate flight. Last poses skyward, insufficient for R3. Return still reports three pending at the end. Need downward holds with section identity. Raw visual and performance verdicts remain UNTESTED.",
+  "tests_passed": 46,
+  "proof": {
+    "path": "build/desktop-msvc/r2-route-17/route-summary.json",
+    "sha256": "2a6763ddab61ef1b49cd122de430f6b22d43b963ff198186f9397463a87755e1"
+  },
+  "runs": [
+    {
+      "name": "outbound",
+      "status": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 24,
+        "queued": 24,
+        "verified": 24
+      },
+      "route": "frontier_route_covered",
+      "frames": 4077,
+      "timings": 4076,
+      "images": 208,
+      "reviewed_frame_pngs": [
+        0,
+        2,
+        9,
+        39,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        60,
+        66,
+        72,
+        78,
+        84,
+        90,
+        96,
+        102,
+        108,
+        114,
+        120,
+        126,
+        132,
+        138,
+        142,
+        169,
+        170,
+        174,
+        181,
+        189,
+        200,
+        205,
+        207
+      ],
+      "blocked": 0,
+      "unsupported": 0,
+      "missing_by_distance": {
+        "5": 463
+      },
+      "near_without_drawable": 0,
+      "near_without_ready": 0,
+      "near_clipped": 0,
+      "motion": [
+        {
+          "first_frame": 865,
+          "last_frame": 2609,
+          "x": [
+            21.3404884338,
+            -281.937011719
+          ],
+          "blocks_per_s": 5.739
+        }
+      ],
+      "hold": {
+        "frame": 3075,
+        "frames": 1003,
+        "seconds": 19.9985,
+        "max_ms": 33.3699,
+        "pending": {
+          "0": 1003
+        },
+        "last_nonzero_s": null,
+        "pngs": 39,
+        "first": [
+          32520,
+          "frame_169.png"
+        ],
+        "last": [
+          33493,
+          "frame_207.png"
+        ],
+        "angles": [
+          450.0,
+          45.0
+        ],
+        "eye": [
+          -281.93701171875,
+          74.30229187011719,
+          51.19837188720703
+        ]
+      },
+      "events": [],
+      "refs": [
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/smoke-verdict.json",
+          "sha256": "71f57d971929e60593ae4e189797abdd278da60fa717a706aa4807bbcba69114"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/route.json",
+          "sha256": "597e75691e1784f8ef1d7a2a8bc39d8654c5586cc0edefab943280e12ec0414a"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/bot-route.json",
+          "sha256": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/rendered-route.jsonl",
+          "sha256": "e3e10b2205b455786b412b9db16b296756294072a5a3104f3e6d63b228722f63"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/flight-frames.csv",
+          "sha256": "6034156019763bebc772de0398842d0c474cc0368429b7c59854bf481cd9958a"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/diagnostic_bot.jsonl",
+          "sha256": "a93e40156e6d76a14f4c607d3905e300d0323b35faa3cf45616870b39077f274"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/capture-digests.json",
+          "sha256": "12157e91db496b84d46a3c1192fba29116992afae7748c9c18e9fda22d6f95e8"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/desktop-normal-shutdown.json",
+          "sha256": "68157a91449883b86abb235af286e9e5c52d2474a68d86a0eb50d13673578c99"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/legacy-gates.json",
+          "sha256": "4f6778564b778ce9cf775eb106f81d56408a8d7b2776308ae9689e149e894a23"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/ordered-route-path-evidence.json",
+          "sha256": "db5a6828f75d9372cb1a081408e2cc4a4d3998f7adea460e736a7636faa78530"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/outbound/logs/perf_20261217-143757_18692.jsonl",
+          "sha256": "3f5289619ad6e4141bc488c619a44018950252126e3a9dea03559b9ebcd12371"
+        }
+      ]
+    },
+    {
+      "name": "return",
+      "status": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 36,
+        "queued": 36,
+        "verified": 36
+      },
+      "route": "motor_return_with_fresh_disk_cohort",
+      "frames": 6376,
+      "timings": 6375,
+      "images": 347,
+      "reviewed_frame_pngs": [
+        0,
+        5,
+        40,
+        44,
+        47,
+        48,
+        49,
+        50,
+        52,
+        54,
+        60,
+        78,
+        108,
+        140,
+        170,
+        174,
+        189,
+        190,
+        191,
+        192,
+        201,
+        202,
+        203,
+        204,
+        227,
+        228,
+        229,
+        230,
+        238,
+        239,
+        240,
+        241,
+        263,
+        264,
+        265,
+        266,
+        267,
+        269,
+        270,
+        271,
+        273,
+        277,
+        279,
+        280,
+        307,
+        314,
+        331,
+        346
+      ],
+      "blocked": 0,
+      "unsupported": 0,
+      "missing_by_distance": {
+        "5": 731,
+        "3": 11,
+        "2": 6,
+        "1": 2
+      },
+      "near_without_drawable": 0,
+      "near_without_ready": 0,
+      "near_clipped": 0,
+      "motion": [
+        {
+          "first_frame": 782,
+          "last_frame": 2587,
+          "x": [
+            21.3390007019,
+            -281.958831787
+          ],
+          "blocks_per_s": 5.707
+        },
+        {
+          "first_frame": 3092,
+          "last_frame": 5046,
+          "x": [
+            -281.759674072,
+            20.9981594086
+          ],
+          "blocks_per_s": 5.696
+        }
+      ],
+      "hold": {
+        "frame": 5478,
+        "frames": 899,
+        "seconds": 19.9892,
+        "max_ms": 40.2691,
+        "pending": {
+          "3": 877,
+          "4": 18,
+          "5": 3,
+          "6": 1
+        },
+        "last_nonzero_s": 19.965,
+        "pngs": 40,
+        "first": [
+          34341,
+          "frame_307.png"
+        ],
+        "last": [
+          35233,
+          "frame_346.png"
+        ],
+        "angles": [
+          629.99658203125,
+          45.0
+        ],
+        "eye": [
+          20.998159408569336,
+          74.30233764648438,
+          51.19840621948242
+        ]
+      },
+      "events": [
+        {
+          "frame": 32359,
+          "epoch": 3499,
+          "eye": [
+            -222.15606689453125,
+            74.30233764648438,
+            51.214378356933594
+          ],
+          "angles": [
+            359.9962463378906,
+            0.0
+          ],
+          "clip": [],
+          "png": "frame_190.png",
+          "route": {
+            "blocked": 0,
+            "building": 1,
+            "dirty": 0,
+            "distance": 2,
+            "drawable": 1,
+            "holes": 1,
+            "missing": 1,
+            "pending_light": 14,
+            "pending_upload": 0,
+            "ready": 1,
+            "section": [
+              -12,
+              3,
+              5
+            ],
+            "stage": 4,
+            "underfeet": 1
+          },
+          "latest_before": null,
+          "next_install": [
+            3500,
+            4462,
+            18,
+            1
+          ]
+        },
+        {
+          "frame": 32360,
+          "epoch": 3500,
+          "eye": [
+            -221.85604858398438,
+            74.30233764648438,
+            51.21435546875
+          ],
+          "angles": [
+            359.9962463378906,
+            0.0
+          ],
+          "clip": [],
+          "png": "frame_191.png",
+          "route": {
+            "blocked": 0,
+            "building": 0,
+            "dirty": 0,
+            "distance": 2,
+            "drawable": 1,
+            "holes": 1,
+            "missing": 1,
+            "pending_light": 14,
+            "pending_upload": 0,
+            "ready": 1,
+            "section": [
+              -12,
+              3,
+              5
+            ],
+            "stage": 4,
+            "underfeet": 1
+          },
+          "latest_before": null,
+          "next_install": [
+            3500,
+            4462,
+            18,
+            1
+          ]
+        },
+        {
+          "frame": 32496,
+          "epoch": 3636,
+          "eye": [
+            -189.45407104492188,
+            74.30233764648438,
+            51.211883544921875
+          ],
+          "angles": [
+            359.996337890625,
+            0.0
+          ],
+          "clip": [],
+          "png": "frame_202.png",
+          "route": {
+            "blocked": 0,
+            "building": 1,
+            "dirty": 0,
+            "distance": 2,
+            "drawable": 1,
+            "holes": 1,
+            "missing": 1,
+            "pending_light": 9,
+            "pending_upload": 0,
+            "ready": 1,
+            "section": [
+              -10,
+              3,
+              4
+            ],
+            "stage": 4,
+            "underfeet": 1
+          },
+          "latest_before": [
+            3415,
+            7844,
+            1,
+            2
+          ],
+          "next_install": [
+            3637,
+            7844,
+            4,
+            2
+          ]
+        },
+        {
+          "frame": 32967,
+          "epoch": 4107,
+          "eye": [
+            -111.15058135986328,
+            74.30233764648438,
+            51.205970764160156
+          ],
+          "angles": [
+            359.9967041015625,
+            0.0
+          ],
+          "clip": [],
+          "png": "frame_228.png",
+          "route": {
+            "blocked": 0,
+            "building": 1,
+            "dirty": 0,
+            "distance": 2,
+            "drawable": 1,
+            "holes": 1,
+            "missing": 1,
+            "pending_light": 0,
+            "pending_upload": 0,
+            "ready": 1,
+            "section": [
+              -6,
+              3,
+              5
+            ],
+            "stage": 4,
+            "underfeet": 1
+          },
+          "latest_before": [
+            3660,
+            8338,
+            1,
+            2
+          ],
+          "next_install": [
+            4108,
+            8338,
+            4,
+            2
+          ]
+        },
+        {
+          "frame": 33200,
+          "epoch": 4340,
+          "eye": [
+            -80.15105438232422,
+            74.30233764648438,
+            51.20418930053711
+          ],
+          "angles": [
+            359.9967041015625,
+            0.0
+          ],
+          "clip": [],
+          "png": "frame_239.png",
+          "route": {
+            "blocked": 0,
+            "building": 1,
+            "dirty": 0,
+            "distance": 1,
+            "drawable": 1,
+            "holes": 1,
+            "missing": 1,
+            "pending_light": 1,
+            "pending_upload": 0,
+            "ready": 1,
+            "section": [
+              -4,
+              3,
+              3
+            ],
+            "stage": 4,
+            "underfeet": 1
+          },
+          "latest_before": [
+            3890,
+            8576,
+            1,
+            2
+          ],
+          "next_install": [
+            4341,
+            8576,
+            3,
+            2
+          ]
+        },
+        {
+          "frame": 33201,
+          "epoch": 4341,
+          "eye": [
+            -79.86605072021484,
+            74.30233764648438,
+            51.20417785644531
+          ],
+          "angles": [
+            359.9967346191406,
+            0.0
+          ],
+          "clip": [],
+          "png": "frame_240.png",
+          "route": {
+            "blocked": 0,
+            "building": 0,
+            "dirty": 0,
+            "distance": 1,
+            "drawable": 1,
+            "holes": 1,
+            "missing": 1,
+            "pending_light": 0,
+            "pending_upload": 0,
+            "ready": 1,
+            "section": [
+              -4,
+              3,
+              3
+            ],
+            "stage": 6,
+            "underfeet": 1
+          },
+          "latest_before": [
+            3890,
+            8576,
+            1,
+            2
+          ],
+          "next_install": [
+            4341,
+            8576,
+            3,
+            2
+          ]
+        },
+        {
+          "frame": 33695,
+          "epoch": 4835,
+          "eye": [
+            -16.35179901123047,
+            74.30233764648438,
+            51.200927734375
+          ],
+          "angles": [
+            359.99615478515625,
+            0.0
+          ],
+          "clip": [],
+          "png": "frame_264.png",
+          "route": {
+            "blocked": 0,
+            "building": 1,
+            "dirty": 0,
+            "distance": 2,
+            "drawable": 1,
+            "holes": 1,
+            "missing": 1,
+            "pending_light": 17,
+            "pending_upload": 0,
+            "ready": 1,
+            "section": [
+              0,
+              4,
+              5
+            ],
+            "stage": 4,
+            "underfeet": 1
+          },
+          "latest_before": [
+            4795,
+            9127,
+            5,
+            2
+          ],
+          "next_install": [
+            4836,
+            9127,
+            6,
+            2
+          ]
+        },
+        {
+          "frame": 33696,
+          "epoch": 4836,
+          "eye": [
+            -16.011802673339844,
+            74.30233764648438,
+            51.200897216796875
+          ],
+          "angles": [
+            359.9961242675781,
+            0.0
+          ],
+          "clip": [],
+          "png": "frame_265.png",
+          "route": {
+            "blocked": 0,
+            "building": 0,
+            "dirty": 0,
+            "distance": 2,
+            "drawable": 1,
+            "holes": 1,
+            "missing": 1,
+            "pending_light": 18,
+            "pending_upload": 0,
+            "ready": 1,
+            "section": [
+              0,
+              4,
+              5
+            ],
+            "stage": 6,
+            "underfeet": 1
+          },
+          "latest_before": [
+            4795,
+            9127,
+            5,
+            2
+          ],
+          "next_install": [
+            4836,
+            9127,
+            6,
+            2
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/smoke-verdict.json",
+          "sha256": "b77b8f2b2e4a34750c72839a647e147b46b0b8d24ea379b69e0411046000b914"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/route.json",
+          "sha256": "ce32c15b345f82827de4223ac7ca6df1d9d2d47a7133974115d4ad79298f1f83"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/bot-route.json",
+          "sha256": "1607aabbc674cd3de2dac35124d8981989623821c3733aafeca65d32d4bcbe17"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/rendered-route.jsonl",
+          "sha256": "a872658d9a9faa104d78db1715bd010ccc074d75326f104a0ae4a12a16fcaea8"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/flight-frames.csv",
+          "sha256": "6b9b87b9694be903e6316db29c3558230b130233306464d6c5a7bf24e4e444e1"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/diagnostic_bot.jsonl",
+          "sha256": "d6e1e75dd9fef07c68e60f2c5476ce0f2c654ccb1e2f030a26c0c3d22556e55b"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/capture-digests.json",
+          "sha256": "82f03c1c7b5421e371951a61aa506c3af68c9151c15105c0c93c3ba52c2eadfb"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/desktop-normal-shutdown.json",
+          "sha256": "7a92e508cf343d53d74ee11891137abd1fdb256882e0b861c39856e6a8e0d2ce"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/legacy-gates.json",
+          "sha256": "a8505095ed212febfece72f35e4327d8f7bbb10ab718454d393f041bca853f7f"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/ordered-route-path-evidence.json",
+          "sha256": "592c7b923dbebba6835dc49288819c2023a550e4611b565ab492c36c3439fd71"
+        },
+        {
+          "path": "build/desktop-msvc/r2-route-17/return/logs/perf_20261217-144143_12104.jsonl",
+          "sha256": "5b5292d6ab058eae2dca73786d1f180a74ba57f7447ee8e6424395f850b77d09"
+        }
+      ]
+    }
+  ],
+  "install_fields": [
+    "streaming_frame_epoch",
+    "incarnation",
+    "published_geom_rev",
+    "published_light_rev"
+  ],
+  "verification": "All 555 GL_BACK receipts matched ordered frame, pose, 1280x720, FNV-1a checksum. All timing rows except unsampled initial render matched frame telemetry and camera. Clip is conservative 8-corner test with 2-block margin. Reviewed listed PNGs, not every frame.",
+  "example": {
+    "section": [
+      -4,
+      3,
+      3
+    ],
+    "incarnation": 8576,
+    "light_settled_revision": 2,
+    "first_attempt": 3874,
+    "first_built": 3889,
+    "first_published": 3890,
+    "old_geometry": 1,
+    "update_requested": 4259,
+    "update_advanced": 4336,
+    "update_built": 4340,
+    "update_published": 4341,
+    "new_geometry": 3,
+    "near_images": [
+      "frame_239.png",
+      "frame_240.png"
+    ],
+    "scope": "Mesh and demand traces plus displayed frames. No per-draw attribution inferred."
+  }
+}

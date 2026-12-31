@@ -21,19 +21,22 @@ public:
   UGuiLabel(const GuiTheme *theme, std::string text);
 
   void SetText(const std::string &text) { Text = text; }
+  void SwapText(std::string &other) noexcept { Text.swap(other); }
+  void ClearText() noexcept { Text.clear(); }
   const std::string &GetText() const { return Text; }
+  const GuiTheme *GetTheme() const { return Theme; }
   void SetTextAlign(GuiTextAlign align) { TextAlign = align; }
   void SetDrawBackground(bool draw) { DrawBackground = draw; }
   void SetUseSecondaryColor(bool use) { UseSecondaryColor = use; }
-  /// Debug info badge: black text on a white box hugging the text; the box is
-  /// pinned to the left or right edge of Bounds.
+  /// Info badge: primary text on a semi-transparent backdrop hugging the text;
+  /// the box is pinned to the left or right edge of Bounds.
   void SetInfoBadgeStyle(bool enable, bool alignRight = false)
   {
     InfoBadge = enable;
     InfoBadgeAlignRight = alignRight;
   }
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   int GetPreferredHeight() const override;
 
 private:

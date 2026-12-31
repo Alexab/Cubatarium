@@ -1,0 +1,467 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-host-phase-acceptance.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_IDLE_WORKER_RELEASE_PASS",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "preregistration": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_HOST_PHASE_COMPOSITION_2026_11_30.json",
+    "bytes": 13117,
+    "sha256": "bc51be6a4fe6d7a2b6c2b4b34a8147c78179853673bb1bfd3559a724e2a56d6e",
+    "source_commit": "5e0bb74cb",
+    "status": "PLANNED_UNTESTED"
+  },
+  "sealed_input_dependencies": {
+    "verified_count": 9,
+    "sha256_matches_all": true,
+    "sources": [
+      {
+        "role": "retained_scratch_ticket_palette_and_kick_upper",
+        "path": "docs/streaming/S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json",
+        "bytes": 6775,
+        "sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97",
+        "expected_sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97",
+        "fields": [
+          "scope_and_source_model.retained_scratch_requested_bytes",
+          "scope_and_source_model.palette_requested_bytes",
+          "scope_and_source_model.additional_requested_peak",
+          "native_results.active_ring_slots",
+          "native_results.ninth_kick_allocation_attempts",
+          "native_results.observed_additional_peak_requested_bytes"
+        ]
+      },
+      {
+        "role": "one_synchronous_finish_calibration_and_owner_transfer",
+        "path": "docs/streaming/S4_02_Q03_Q05_PACKED_SYNC_FINISH_2026_11_30.json",
+        "bytes": 5801,
+        "sha256": "24603ee3710ccbf9b7e89ac1ba3b9d929689ac09b2b9c538e1e657feb494a4c6",
+        "expected_sha256": "24603ee3710ccbf9b7e89ac1ba3b9d929689ac09b2b9c538e1e657feb494a4c6",
+        "fields": [
+          "fixture.observed_palette_baseline_bytes_at_second_wait",
+          "fixture.observed_additional_range_peak_bytes",
+          "fixture.observed_combined_peak_bytes_from_second_wait",
+          "ownership.sync_readback",
+          "ownership.sync_staging"
+        ]
+      },
+      {
+        "role": "ordinary_async_range_and_both_finish_passes",
+        "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ASYNC_RANGE_PASS_C_2026_11_30.json",
+        "bytes": 5010,
+        "sha256": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3",
+        "expected_sha256": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3",
+        "fields": [
+          "storage_scope",
+          "proof.actual_pass_b_range_refusal_prefixes",
+          "proof.actual_pass_c_range_refusal_prefixes",
+          "proof.failure_and_retry"
+        ]
+      },
+      {
+        "role": "histogram_and_mutable_actual_driver",
+        "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ALTERNATE_FINISH_2026_11_30.json",
+        "bytes": 17746,
+        "sha256": "d71d8840e83a280f282ea05549d5951b9e9b553e10754b75fee959149f54dd4a",
+        "expected_sha256": "d71d8840e83a280f282ea05549d5951b9e9b553e10754b75fee959149f54dd4a",
+        "fields": [
+          "histogram.actual",
+          "histogram.source_requested_heap_upper",
+          "mutable.direct_driver_summary",
+          "mutable.cache_cases"
+        ]
+      },
+      {
+        "role": "host_retained_baseline",
+        "path": "docs/streaming/S4_02_Q03_Q05_MESH_SNAPSHOT_OWNERS_2026_11_29.json",
+        "bytes": 17117,
+        "sha256": "8f432e2e8f4a497e175a42f95e0ac4942c83f16131dcdefca514d409e0244ebb",
+        "expected_sha256": "8f432e2e8f4a497e175a42f95e0ac4942c83f16131dcdefca514d409e0244ebb",
+        "fields": []
+      },
+      {
+        "role": "host_retained_baseline",
+        "path": "docs/streaming/S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+        "bytes": 8208,
+        "sha256": "6ccc5b742db38db93449a89600f332270f01e584bccb5e1321c4c3930ef4780a",
+        "expected_sha256": "6ccc5b742db38db93449a89600f332270f01e584bccb5e1321c4c3930ef4780a",
+        "fields": []
+      },
+      {
+        "role": "host_retained_baseline",
+        "path": "docs/streaming/S4_02_Q03_Q05_RETAINED_PAYLOAD_CERTIFICATE_2026_11_29.json",
+        "bytes": 8919,
+        "sha256": "4495a539e3eabac9d6ba62888a0c9a042aab49582bc65929678511d535b2ecf0",
+        "expected_sha256": "4495a539e3eabac9d6ba62888a0c9a042aab49582bc65929678511d535b2ecf0",
+        "fields": []
+      },
+      {
+        "role": "gl_name_census",
+        "path": "docs/streaming/S4_02_E12_W59_TERRAIN_GPU_BUFFERS_CERTIFICATE_2026_11_27.json",
+        "bytes": 44535,
+        "sha256": "d6d34367acce1e9abfc4b7e4947d9edef6a22456e4607e5468a2275627ceb968",
+        "expected_sha256": "d6d34367acce1e9abfc4b7e4947d9edef6a22456e4607e5468a2275627ceb968",
+        "fields": []
+      },
+      {
+        "role": "shared_owner_identity",
+        "path": "docs/streaming/S4_02_C06_COMP01_UNIFIED_COMPOSITION_CERTIFICATE_2026_11_26.json",
+        "bytes": 31568,
+        "sha256": "80d4b4eb4e452f24e20b0174de224b15936040fc9cdcebe47a83a83d0db925ea",
+        "expected_sha256": "80d4b4eb4e452f24e20b0174de224b15936040fc9cdcebe47a83a83d0db925ea",
+        "fields": []
+      }
+    ]
+  },
+  "identity": {
+    "platform": "Windows Desktop x64 Release, MSVC STL 145/202604, iterator debug level 0",
+    "scope": "One initialized packed pipeline and its cache with an explicitly idle worker. Match actual context, world epoch, cache frame, job/capture and storage/ticket generations.",
+    "source_commits": {
+      "opt_in_phase_census_and_GL_fixture": "fec6d7adc",
+      "dedicated_jsonl_output": "b346873b7",
+      "dedicated_jsonl_ctest_registration": "1b290dcc5",
+      "exact_before_and_after_transfer_receipt": "8d6a2ccaa"
+    },
+    "sources": [
+      "src/Render/Mesh/ChunkMeshCache.cpp",
+      "src/Render/Mesh/ChunkMeshCache.h",
+      "src/Render/Mesh/GpuMeshPipeline.cpp",
+      "src/Render/Mesh/GpuMeshPipeline.h",
+      "src/Render/Mesh/GpuPackedHostPhase.h",
+      "src/Test/GpuPackedAsyncRangeFixture.h",
+      "src/Test/GpuPackedHostPhaseFixture.h",
+      "src/Test/DecorMeshIntegrationTest.cpp",
+      "CMakeLists.txt",
+      "tools/engine_packed_host_phases.py",
+      "tools/test_engine_packed_host_phases.py",
+      "src/Render/Mesh/GpuMeshSlotAllocator.h"
+    ],
+    "release_target": "decor_mesh_integration_test",
+    "fixture_ctests": [
+      "gpu_packed_host_phase_driver_test",
+      "gpu_packed_host_phase_histogram_driver_test"
+    ],
+    "histogram_opt_in": "CUBATARIUM_GPU_OPAQUE_SORT=1",
+    "final_verifier_commit": "948e688ae",
+    "source_files": [
+      {
+        "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+        "bytes": 653339,
+        "sha256": "7544824113a9c199fb9d2e0f03cf2f55c7cb7522eef0f5d74b4d5e71905f66a4"
+      },
+      {
+        "path": "src/Render/Mesh/ChunkMeshCache.h",
+        "bytes": 100399,
+        "sha256": "01a82c240b8b294c897586a8ee6617228900c76f0140a830e48a7cf679370d60"
+      },
+      {
+        "path": "src/Render/Mesh/GpuMeshPipeline.cpp",
+        "bytes": 59621,
+        "sha256": "2b0beb2240c853fc9d540818ef9fbe23c5050485f73ccba002123b7c71480216"
+      },
+      {
+        "path": "src/Render/Mesh/GpuMeshPipeline.h",
+        "bytes": 10119,
+        "sha256": "d7b3bc1fc85508fb559f6deb31ae356218be6cf6907c9ac04e01c80a1deee420"
+      },
+      {
+        "path": "src/Render/Mesh/GpuPackedHostPhase.h",
+        "bytes": 2454,
+        "sha256": "818b5246c226d201bbb01190f11abfaa59f7708fddec17d51d4b319b219792d8"
+      },
+      {
+        "path": "src/Test/GpuPackedAsyncRangeFixture.h",
+        "bytes": 34268,
+        "sha256": "d2201716074af19ceb344eb5d5b4a5ec64db9f05a343bf664a2cf2989ef0dc53"
+      },
+      {
+        "path": "src/Test/GpuPackedHostPhaseFixture.h",
+        "bytes": 23759,
+        "sha256": "44398024ba5f2015569d32109befdf6481b4dabd3f526724af6bc5eb331fd684"
+      },
+      {
+        "path": "src/Test/DecorMeshIntegrationTest.cpp",
+        "bytes": 778389,
+        "sha256": "3462329887c44b170d742d995fe14b47d6f43ba3e322963d724d6d6432c5d92a"
+      },
+      {
+        "path": "CMakeLists.txt",
+        "bytes": 191443,
+        "sha256": "72673f28be69bed77b06a7b1f26a7c1880674fb356d032ca5f78b204f3c5dda3"
+      },
+      {
+        "path": "tools/engine_packed_host_phases.py",
+        "bytes": 29313,
+        "sha256": "64721ee41fe85b4077fdcfa642887e076cba17846871470189cf42f6ef8103b5"
+      },
+      {
+        "path": "tools/test_engine_packed_host_phases.py",
+        "bytes": 20906,
+        "sha256": "74d1c650dc397ff30e87d06b717da7c689c34ec7262d62d8477acdb3829e6230"
+      },
+      {
+        "path": "src/Render/Mesh/GpuMeshSlotAllocator.h",
+        "bytes": 5198,
+        "sha256": "d39613e2faeaee5d647e4669ad3e77f75c24105f79408b2790cdbae6868b99c1"
+      }
+    ]
+  },
+  "source_model": {
+    "numeric_terms_bytes": {
+      "scratch_retained": 72483,
+      "fresh_ticket_palette": 2048,
+      "kick_preparation_upper_including_new_palette": 272462,
+      "ordinary_finish_upper_fresh_range_output": 73758,
+      "histogram_finish_upper_fresh_range_output": 32830,
+      "readback_ring_slots": 8,
+      "ordinary_accepted_fixture_additional_peak": 1920,
+      "histogram_actual_refused_requests": [
+        512,
+        768,
+        1152
+      ],
+      "histogram_actual_refusal_live_peaks": [
+        0,
+        512,
+        1280
+      ],
+      "histogram_fixture_accepted_retained": 1152,
+      "ordinary_full_domain_accepted_retained_upper": 44247,
+      "histogram_full_domain_accepted_retained_upper": 19687
+    },
+    "phase_subtotals": [
+      {
+        "phase": "retained_scratch_and_leased_ticket_palettes",
+        "expression": "S + 8*P",
+        "upper_bytes": 88867,
+        "qualification": "Up to eight leased generations. A rejected ninth Kick adds zero preparation."
+      },
+      {
+        "phase": "one_admitted_kick_preparation",
+        "expression": "S + 7*P + K",
+        "upper_bytes": 359281,
+        "qualification": "A ring slot is available before the local palette or lookup is built. K already includes the new palette and the maximum of its overlapping map/index and visibility-lookup stages."
+      },
+      {
+        "phase": "one_ordinary_finish_range_construction",
+        "expression": "S + 8*P + R",
+        "upper_bytes": 162625,
+        "qualification": "The finished ticket is one of the eight. At most 2048 ordinary runs, starting with a fresh range vector."
+      },
+      {
+        "phase": "one_histogram_finish_range_construction",
+        "expression": "S + 8*P + H",
+        "upper_bytes": 121697,
+        "qualification": "At most 1023 occupied nonair bins, starting with a fresh range vector. A histogram that declines to finish falls back to the cleared range vector. Its already-allocated backing belongs to that same vector, with a capacity prefix of the ordinary growth history."
+      }
+    ],
+    "source_named_per_pipeline_max_bytes": 359281,
+    "source_max_is_world_or_process_cap": false,
+    "same_phase_expression": "cache_and_worker_backing_at_phase + S_if_absent + distinct_unrepresented_existing_ticket_backing + unrepresented_local_packet_children + selected_phase_additional_backing",
+    "selection": "Use the maximum of compatible complete phases. Render-thread cache Pass B/C Finish and Pass A Kick serialize. Ordinary, histogram and Kick temporaries do not add to each other.",
+    "worker": "Census existing completed slots, ready/inactive backing, task and allocator backing and job/retry tables. This profile requires no in-flight work, completed results or ready backing.",
+    "Pass_A": "The stack-local moved packet is absent from the current deque. Add its heap children once and keep the inline capture outside heap accounting. The single Kick preparation includes its new palette. Count each existing external palette separately and keep cache-held palettes in their actual cache owner term.",
+    "full_ring": "A ninth valid distinct staging request leaves eight actual readback leases intact and adds no allocation or GL submission.",
+    "Finish": "The prior published range stays in the published term. A fresh successor range has one logical owner before and after moving into PackedGpuDelivery. Dropping its PBO lease retains the same candidate palette in packet backing until owner retirement.",
+    "W59_separate_GL_logical_name_bytes": 4849792,
+    "W59_scope": "Eight PBO and eight rectangle SSBO named stores. Persistent mappings alias the stores. Driver residence, WDDM and process storage have separate obligations."
+  },
+  "transfer_contract": {
+    "input": "Dedicated JSONL, packed-host-phase.v1.",
+    "field": "range.transfer present on ready Finish and null on other rows.",
+    "ownership": "The same delivery object receives the measured pending packet and fresh range. Exact palette and two distinct guard IDs/bytes and measured cross entry counts/backing are joined. Prior idle delivery has no palette, guards or range. Old published and new finished ranges have distinct allocation IDs.",
+    "pending_equations": [
+      "pending_count_before = 1; pending_count_after = 0",
+      "gpu_pending_before = queue_bytes_before + pending_before.bytes",
+      "gpu_pending_after = queue_bytes_after",
+      "pending_before = delivery_after"
+    ],
+    "delivery_equation": "packed_delivery_after = packed_delivery_before - delivery_before.bytes - delivery_range_bytes_before + delivery_after.bytes + finished_range.bytes",
+    "additional_range_retained_charge_after_transfer_bytes": 0
+  },
+  "observer_storage": {
+    "sample_stack_bytes": 1216,
+    "pipeline_sample_bytes": 112,
+    "palette_sample_bytes": 48,
+    "observer_tls_bytes": 16,
+    "recorder_stack_bytes": 35928,
+    "scope": "TLS holds two pointers per participating OS thread on the pinned x64 profile. Fixed-size stack Sample and bounded stack recorder are outside the named requested-heap subtotal and remain visible to C06/E12. Overflow fails. Dedicated output opens before collection and writing occurs after the measured phase."
+  },
+  "historical_replay_failures": {
+    "r1": "The combined stdout/stderr receipt allowed driver diagnostics to corrupt JSON. The original failure remains archived.",
+    "r2": "Both driver CTests passed. Separate JSONL exposed the incorrect range-only equation. Nine ready rows had delivery 39,128 to 42,376 bytes, a 3,248-byte gain comprising the 1,152-byte range, 2,048-byte palette and 48-byte guard pair. R2 lacked per-row packet transfer receipt and remains rejected.",
+    "r2_raw": [
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/ordinary-phases-r2.jsonl",
+        "bytes": 32629,
+        "sha256": "bfcc42435ca207787f1dfd91cbbd1b2802412ad29ee3a55f5129705209dfccd9"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/histogram-phases-r2.jsonl",
+        "bytes": 10494,
+        "sha256": "765309aa356660700f12aca0422559d0df06119a49caf02bc1cefcfd532f5c68"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/actual-gl-ctest-r2.log",
+        "bytes": 620,
+        "sha256": "d44f8ec2fd0a614e720a4fc5ab8e22a91f666f150038a77bf2512ed127b23349"
+      }
+    ]
+  },
+  "r3": {
+    "ctest_status": "PASS_2_OF_2",
+    "strict_production_replay_status": "PASS_SCOPED_IDLE_WORKER",
+    "phase_counts": {
+      "rle/allocation_deferred": 6,
+      "rle/ready": 6,
+      "kick/ready": 3,
+      "kick/ring_full": 1,
+      "histogram/allocation_deferred": 3,
+      "histogram/ready": 3
+    },
+    "direct_raw_transfer_check": {
+      "rows_matching_both_equations": 9,
+      "pending_queue_bytes_before": 77824,
+      "pending_queue_bytes_after": 77824,
+      "pending_total_before_bytes": 80096,
+      "pending_total_after_bytes": 77824,
+      "moved_packet_children_bytes": 2272,
+      "prior_idle_delivery_children_bytes": 176,
+      "new_range_bytes": 1152
+    },
+    "unmeasured_successful_finish_retries": 3,
+    "strict_replay_output": {
+      "path": "build/desktop-msvc/s4-packed-host-phase-join/phase-composition-r4.json",
+      "bytes": 103418,
+      "sha256": "3b75ab48e57cb680898d16922d7bdc9ddb93faa1363f572ea515e480c3c50fd5"
+    },
+    "joined_source_upper_max_bytes": 829822,
+    "raw": [
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/ordinary-phases-r3.jsonl",
+        "bytes": 38246,
+        "sha256": "73c536cfb6713dc54a89d7bb5a969015a547d6e4c9eac951479d9097a1dd7f51"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/histogram-phases-r3.jsonl",
+        "bytes": 13278,
+        "sha256": "91c840f20d2d3afff2540ea09bfd6cc288220b96734113a264034971d1f03ee8"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/actual-gl-ctest-r3.log",
+        "bytes": 620,
+        "sha256": "26fad72fb72a32fafeab7af4db2c4e00553993ffa1185b8d35196c2872a122cd"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/actual-gl-last-test-r3.log",
+        "bytes": 6114,
+        "sha256": "a98686042c9ca05885966eeb5550922ffa1beb428c03fb7a580647582c2954b6"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/decor-r3.exe",
+        "bytes": 9352192,
+        "sha256": "9de58d5dfee2e9f356c008634a19183fd9ad920ce885cad8b97ef3c67750b176"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/release-build-r3.log",
+        "bytes": 3472,
+        "sha256": "a0e1bea84d9a8c8f49c40d4f85a5d2a4f21e45b15df31b7bb04695cc310a1c69"
+      }
+    ],
+    "joined_upper_is_measured_heap_peak_or_process_cap": false,
+    "observed_additional_peaks_across_both_traces_bytes": [
+      0,
+      1920,
+      512,
+      1920,
+      1280,
+      1920,
+      272462,
+      0,
+      0,
+      272462,
+      512,
+      272462,
+      1280,
+      0,
+      1920,
+      512,
+      1920,
+      1280,
+      1920
+    ],
+    "validator_tests": {
+      "passed": 22,
+      "total": 22,
+      "log": {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/transfer-validator-unit.log",
+        "bytes": 3938,
+        "sha256": "5a3bf131dead0be5e684e84bb874b2e177ab273b78d02ca3a7848015b75e2753"
+      }
+    },
+    "actual_data_negative_controls": {
+      "passed": 14,
+      "total": 14,
+      "receipt": {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/actual-data-controls-r4/actual-data-controls.json",
+        "bytes": 13551,
+        "sha256": "90fb2de11078143b6ad8ffdbd436ffcba6b5d8c4bb999f06cfe12057d1f4535a"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/actual-data-controls-r4.log",
+        "bytes": 243,
+        "sha256": "ffa2f51e46f87fe9520f30e9ff3579b17ddb354f19d7c1a1904e22e0fa407a55"
+      },
+      "artifact_runner": {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/packed-host-actual-controls.py",
+        "bytes": 8183,
+        "sha256": "2cba583a03fbe560d148a2a1f5b5a77576b03db5b82dc501294ec6ad2f48af85"
+      },
+      "pristine_inputs_unchanged": true,
+      "pristine_working_copies_and_complete_checker_result_restored": true
+    },
+    "related_packed_regressions": {
+      "passed": 5,
+      "total": 5,
+      "log": {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/packed-regressions-r3.log",
+        "bytes": 1001,
+        "sha256": "0e436d29bd411cf3bd5aab6053cac6c6a24cc7535bb580f9f76eb299eeddff09"
+      },
+      "transcript": {
+        "path": "build/desktop-msvc/s4-packed-host-phase-join/packed-regressions-last-test-r3.log",
+        "bytes": 12972,
+        "sha256": "70380d0084330a9b36f0bc3c341d585a48e39ba95217b46170e9150bb96a5a09"
+      }
+    }
+  },
+  "remaining_open": {
+    "active_cpu_worker_composition": "OPEN",
+    "whole_runtime_memory_and_full_process_acceptance": "OPEN",
+    "context_and_pipeline_roots_allocator_metadata_retirement_and_multiplicity": "OPEN",
+    "C06_shared_owner_composition": "OPEN",
+    "E12_driver_WDDM_process_and_other_unproved_owners": "OPEN",
+    "other_backends_and_performance": "OPEN",
+    "full_S0_S6_matrix": "OPEN",
+    "S4_02_package": "OPEN"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "canonical_desktop_release": {
+    "provenance": {
+      "path": "build/desktop-msvc/s4-packed-host-phase-join/desktop-release-provenance.json",
+      "bytes": 312010,
+      "sha256": "18bcb8ec3aaee73a6f9b0578b4c815f1a1605a37c214ab2c007dd85a4fa067eb"
+    },
+    "retained_exe": {
+      "path": "build/desktop-msvc/s4-packed-host-phase-join/verified-Cubatarium.exe",
+      "bytes": 20127744,
+      "sha256": "d8d46864ba8849510cd046473654c9e48c438e7e00cefaeafec7fb36996cb21f"
+    },
+    "log": {
+      "path": "build/desktop-msvc/s4-packed-host-phase-join/desktop-release-build.log",
+      "bytes": 20958,
+      "sha256": "411616512682a546fe2f867104eb944123d8b395eec7ba15467a3813dd336f62"
+    },
+    "source_commit": "948e688aebc968b9573d44b145bfe9da8bb76bc7",
+    "scope": "Current common Release identity; native modern observer verification is recorded separately."
+  }
+}

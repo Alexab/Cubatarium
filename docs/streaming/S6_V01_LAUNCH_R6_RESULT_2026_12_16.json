@@ -1,0 +1,729 @@
+{
+  "status": "INCOMPLETE_FAR_POSE_DRIFT_AND_UNJOINED_PERIODIC_PNG",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R6_2026_12_16.json",
+    "sha256": "7e3f6f08fac06d6c8372c9958e874a0f9558f3508a3fc8c84e0fb0edf42150e8",
+    "bytes": 3218
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_far.py",
+    "sha256": "d933c0d5055c0365968c4eb81da6e788e351bec0aeee205cb50bf44e0ba0927f",
+    "bytes": 4584
+  },
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r6\\pair.json",
+    "sha256": "b31e40c8d8ca3ca03796ca1d7c97d05b7bae39187cfa6de1b2030f9e0de68205",
+    "bytes": 16150
+  },
+  "results": {
+    "ON": {
+      "frames": 504,
+      "first": [
+        22.0,
+        -37.099998474121094,
+        51.0
+      ],
+      "last": [
+        22.0,
+        -41.35475158691406,
+        51.0
+      ],
+      "delta_y": -4.254751586914061,
+      "aligned": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "candidates": [
+        {
+          "epoch": 0,
+          "exact": [
+            0
+          ],
+          "packet": {
+            "count": 1,
+            "depth": 0.9876993894577026,
+            "epoch": 0,
+            "gl": [
+              3,
+              3,
+              96,
+              24,
+              35863
+            ],
+            "hits": [
+              [
+                1065146846,
+                0,
+                212050,
+                4,
+                277,
+                0,
+                1,
+                0,
+                1099533224,
+                3257794560,
+                1112275552,
+                3257794560,
+                1,
+                1,
+                1280,
+                720,
+                1,
+                0
+              ]
+            ],
+            "probe": 1,
+            "program": 25,
+            "raster": [
+              false,
+              1029,
+              2305,
+              36430,
+              513
+            ],
+            "shader_light": [
+              0
+            ],
+            "triangles": {
+              "0": {
+                "base": 212048,
+                "batch": 0,
+                "chunk": [
+                  1,
+                  -3,
+                  3
+                ],
+                "count": 12,
+                "ebo": 63,
+                "first": 318084,
+                "indices": [
+                  0,
+                  1,
+                  2
+                ],
+                "light": {
+                  "command": [
+                    12,
+                    318084,
+                    212048
+                  ],
+                  "current": true,
+                  "epoch": 0,
+                  "field": [
+                    7,
+                    1
+                  ],
+                  "handle": [
+                    277,
+                    0,
+                    1,
+                    0
+                  ],
+                  "mdi": true,
+                  "program": 25,
+                  "sample": 0,
+                  "valid": true,
+                  "world": 4
+                },
+                "material": 560,
+                "vbo": 62,
+                "vertices": [
+                  [
+                    15.5,
+                    -43.5,
+                    47.5,
+                    4.0,
+                    1.9687496423721313,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    15.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.656250476837158,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    31.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.65625,
+                    -11.44000244140625,
+                    -0.5800056457519531
+                  ]
+                ]
+              }
+            },
+            "x": 1280,
+            "y": 720
+          }
+        },
+        {
+          "epoch": 1,
+          "exact": [
+            0
+          ],
+          "packet": {
+            "count": 1,
+            "depth": 0.9876993894577026,
+            "epoch": 1,
+            "gl": [
+              3,
+              3,
+              96,
+              24,
+              35863
+            ],
+            "hits": [
+              [
+                1065146846,
+                0,
+                438122,
+                4,
+                277,
+                0,
+                1,
+                0,
+                1099533224,
+                3257794560,
+                1112275552,
+                3257794560,
+                1,
+                1,
+                1280,
+                720,
+                1,
+                0
+              ]
+            ],
+            "probe": 2,
+            "program": 25,
+            "raster": [
+              false,
+              1029,
+              2305,
+              36430,
+              513
+            ],
+            "shader_light": [
+              0
+            ],
+            "triangles": {
+              "0": {
+                "base": 438120,
+                "batch": 0,
+                "chunk": [
+                  1,
+                  -3,
+                  3
+                ],
+                "count": 12,
+                "ebo": 63,
+                "first": 657342,
+                "indices": [
+                  0,
+                  1,
+                  2
+                ],
+                "light": {
+                  "command": [
+                    12,
+                    657342,
+                    438120
+                  ],
+                  "current": true,
+                  "epoch": 1,
+                  "field": [
+                    7,
+                    1
+                  ],
+                  "handle": [
+                    277,
+                    0,
+                    1,
+                    0
+                  ],
+                  "mdi": true,
+                  "program": 25,
+                  "sample": 0,
+                  "valid": true,
+                  "world": 4
+                },
+                "material": 560,
+                "vbo": 62,
+                "vertices": [
+                  [
+                    15.5,
+                    -43.5,
+                    47.5,
+                    4.0,
+                    1.9687496423721313,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    15.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.656250476837158,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    31.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.65625,
+                    -11.44000244140625,
+                    -0.5800056457519531
+                  ]
+                ]
+              }
+            },
+            "x": 1280,
+            "y": 720
+          }
+        },
+        {
+          "epoch": 2,
+          "exact": [
+            0
+          ],
+          "packet": {
+            "count": 1,
+            "depth": 0.9876993894577026,
+            "epoch": 2,
+            "gl": [
+              3,
+              3,
+              96,
+              24,
+              35863
+            ],
+            "hits": [
+              [
+                1065146846,
+                0,
+                212810,
+                4,
+                277,
+                0,
+                1,
+                0,
+                1099533224,
+                3257794560,
+                1112275552,
+                3257794560,
+                1,
+                1,
+                1280,
+                720,
+                1,
+                0
+              ]
+            ],
+            "probe": 3,
+            "program": 25,
+            "raster": [
+              false,
+              1029,
+              2305,
+              36430,
+              513
+            ],
+            "shader_light": [
+              0
+            ],
+            "triangles": {
+              "0": {
+                "base": 212808,
+                "batch": 0,
+                "chunk": [
+                  1,
+                  -3,
+                  3
+                ],
+                "count": 12,
+                "ebo": 63,
+                "first": 319224,
+                "indices": [
+                  0,
+                  1,
+                  2
+                ],
+                "light": {
+                  "command": [
+                    12,
+                    319224,
+                    212808
+                  ],
+                  "current": true,
+                  "epoch": 2,
+                  "field": [
+                    7,
+                    1
+                  ],
+                  "handle": [
+                    277,
+                    0,
+                    1,
+                    0
+                  ],
+                  "mdi": true,
+                  "program": 25,
+                  "sample": 0,
+                  "valid": true,
+                  "world": 4
+                },
+                "material": 560,
+                "vbo": 62,
+                "vertices": [
+                  [
+                    15.5,
+                    -43.5,
+                    47.5,
+                    4.0,
+                    1.9687496423721313,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    15.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.656250476837158,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    31.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.65625,
+                    -11.44000244140625,
+                    -0.5800056457519531
+                  ]
+                ]
+              }
+            },
+            "x": 1280,
+            "y": 720
+          }
+        },
+        {
+          "epoch": 3,
+          "exact": [
+            0
+          ],
+          "packet": {
+            "count": 1,
+            "depth": 0.9876993894577026,
+            "epoch": 3,
+            "gl": [
+              3,
+              3,
+              96,
+              24,
+              35863
+            ],
+            "hits": [
+              [
+                1065146846,
+                0,
+                438122,
+                4,
+                277,
+                0,
+                1,
+                0,
+                1099533224,
+                3257794560,
+                1112275552,
+                3257794560,
+                1,
+                1,
+                1280,
+                720,
+                1,
+                0
+              ]
+            ],
+            "probe": 4,
+            "program": 25,
+            "raster": [
+              false,
+              1029,
+              2305,
+              36430,
+              513
+            ],
+            "shader_light": [
+              0
+            ],
+            "triangles": {
+              "0": {
+                "base": 438120,
+                "batch": 0,
+                "chunk": [
+                  1,
+                  -3,
+                  3
+                ],
+                "count": 12,
+                "ebo": 63,
+                "first": 657342,
+                "indices": [
+                  0,
+                  1,
+                  2
+                ],
+                "light": {
+                  "command": [
+                    12,
+                    657342,
+                    438120
+                  ],
+                  "current": true,
+                  "epoch": 3,
+                  "field": [
+                    7,
+                    1
+                  ],
+                  "handle": [
+                    277,
+                    0,
+                    1,
+                    0
+                  ],
+                  "mdi": true,
+                  "program": 25,
+                  "sample": 0,
+                  "valid": true,
+                  "world": 4
+                },
+                "material": 560,
+                "vbo": 62,
+                "vertices": [
+                  [
+                    15.5,
+                    -43.5,
+                    47.5,
+                    4.0,
+                    1.9687496423721313,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    15.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.656250476837158,
+                    1.3599891662597656,
+                    9.020002365112305
+                  ],
+                  [
+                    31.5,
+                    -43.5,
+                    57.5,
+                    4.0,
+                    -3.65625,
+                    -11.44000244140625,
+                    -0.5800056457519531
+                  ]
+                ]
+              }
+            },
+            "x": 1280,
+            "y": 720
+          }
+        }
+      ],
+      "scale": [
+        1.25,
+        1.25
+      ],
+      "modes": [
+        [
+          "gpu_greedy",
+          "mdi_vertex_pool",
+          "gpu_frustum",
+          "gpu_full",
+          13
+        ]
+      ],
+      "rays": [
+        [
+          false,
+          false,
+          504
+        ],
+        [
+          true,
+          true,
+          4
+        ]
+      ],
+      "images": [
+        {
+          "file": "frame_000.png",
+          "sha256": "4070a3b269baa5db17b35d1c937bc6c6bc94c67b7779073f92fb488bb8eb7f9f",
+          "receipt": false
+        },
+        {
+          "file": "frame_001.png",
+          "sha256": "e8b5618bc8b590104217890daf19a81a67203afeb583b948244c9230f860dc51",
+          "receipt": false
+        },
+        {
+          "file": "frame_002.png",
+          "sha256": "3ea758332c06967b3fe086b227afeb7b7a823764910379e8eb4d4ddba0b6829c",
+          "receipt": false
+        }
+      ],
+      "components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "qhd_window": "PASS",
+        "normal_shutdown": "PASS",
+        "optics": "UNTESTED"
+      },
+      "status": "UNTESTED",
+      "hashes": {
+        "route.json": "e7b1a12a63aaafc0668103b586bcac359f8fc6b76e96a3d705e25177378d9d62",
+        "window.jsonl": "b08dfbc77d54c14d3be06384bb42e006c912de0623b6a607360a74a434a2f759",
+        "smoke-verdict.json": "9263d54570cc5963aa231d80456b08e2a02d95174d0839a239ddfe99c7152f6d",
+        "flight_sim_report.json": "e8d319fa89fff616828f89276d197389c32fb28421310c3000a6d356f682a50e",
+        "perf_20261216-010659_21192.jsonl": "5999aa258ad7a0560e9cd394ba93b5a10b33052576a6f888791a47edbc80b190",
+        "opaque-fragments.jsonl": "6e1e0cc6fc12d5556f154d2f61f8ba5e750b5068e24fa58d814f326dc6401b46"
+      }
+    },
+    "OFF": {
+      "frames": 639,
+      "first": [
+        22.0,
+        -37.099998474121094,
+        51.0
+      ],
+      "last": [
+        22.0,
+        -41.35475158691406,
+        51.0
+      ],
+      "delta_y": -4.254751586914061,
+      "aligned": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "candidates": [],
+      "scale": [
+        1.25,
+        1.25
+      ],
+      "modes": [
+        [
+          "gpu_greedy",
+          "mdi_vertex_pool",
+          "gpu_frustum",
+          "gpu_full",
+          13
+        ]
+      ],
+      "rays": [
+        [
+          false,
+          false,
+          638
+        ],
+        [
+          true,
+          true,
+          5
+        ]
+      ],
+      "images": [
+        {
+          "file": "frame_000.png",
+          "sha256": "314a298e7e3a0f8774ecd6b17c51ba32d18d5e275d645f5ec194cf247d4e47b6",
+          "receipt": false
+        },
+        {
+          "file": "frame_001.png",
+          "sha256": "5cc63cf4c531527d00f4337a7fdda75096bb325c261ab0e2c98c60b42e7d3bba",
+          "receipt": false
+        },
+        {
+          "file": "frame_002.png",
+          "sha256": "30bf8bceafec4846039309c4dd3ba2028bc28ed8ff6dd8547aa8ebd670258160",
+          "receipt": false
+        }
+      ],
+      "components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "qhd_window": "PASS",
+        "normal_shutdown": "PASS",
+        "optics": "UNTESTED"
+      },
+      "status": "UNTESTED",
+      "hashes": {
+        "route.json": "a9492f5a2b7937d57337c4bef1d700f0e378be1b01088691b6467028bb082214",
+        "window.jsonl": "7f72223ecf3f253dfdb2193003513fbcb03772b247f2bd216cd21d1eda09fe11",
+        "smoke-verdict.json": "fa0508817730230b135bd32b4c3fa2469b00864861a02666f4243030710a8ce4",
+        "flight_sim_report.json": "728ae101ab637b9ea352f8c8c18e907415faed0a30e646a1811f503201dc9455",
+        "perf_20261216-010908_19084.jsonl": "7e7948bb2e41473cd1a3af1b2d28fc106f9fb3d38320bbe50fa2ca7854cd4002"
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r6\\release-provenance.json",
+      "sha256": "1ca86e372233e2cf6e643e4cab98c611fd6d37628aef44f5d1a9b32a844d8231",
+      "bytes": 365164
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r6\\build.log",
+      "sha256": "6ed0d19e1464a73f40d188f113e52e4d17a7ceb1e01309836b1fa55d9e3bd382",
+      "bytes": 16062
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r6\\ON.outcome.json",
+      "sha256": "a39c2d1c0237cf941deb66828fd2a2023031ffdf525f0a1825cfcef635e8ae28",
+      "bytes": 590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r6\\OFF.outcome.json",
+      "sha256": "570ed728c6f12d09aa17c039ead1a2eee746438e9015f5164b5b51269f391c6d",
+      "bytes": 592
+    }
+  ],
+  "scope": "Release native GPU Full MDI QHD. 4/504 ON and 5/639 OFF frames and corresponding rays fit authored camera. Four single exact-depth center candidates ON. Both settle 4.25475 blocks below authored height. Three PNGs per mode without associated receipts. Startup and normal shutdown PASS, aggregates UNTESTED. No stable pose, live OFF, full image or reference acceptance.",
+  "next_action": "S6.05 V01 launch R7. Bind first periodic native GL_BACK PNG readback to rendered frame and pose in both optical modes using opt-in existing FlightCaptureReceipt. Verify actual submitted camera and stable first-frame reference conditions before accepting original wet far. Keep unmodified authored ray and drift failure. No equivalence to transparent or OFF binding. Preserve R10, prior failures, GLES, transition, C_MATRIX and V12 approvals and stage exits."
+}

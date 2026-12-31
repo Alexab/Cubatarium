@@ -4,7 +4,7 @@
   "types": [
     "utility"
   ],
-  "stack_max": 1,
+  "stack_max": 64,
   "wear_end": "destroy",
   "repair": {
     "materials": [
@@ -21,8 +21,40 @@
     },
     "punch_attack_uses": 60
   },
+  "use_action": "place_block",
+  "use": {
+    "action": "place_block",
+    "place_block": "torch"
+  },
   "model": "models/items/wood_torch/model.gltf",
   "visual": {
-    "wield_scale": 1.1
-  }
+    "wield_scale": 1.0,
+    "fit_axis": "y",
+    "wield_euler_deg": [
+      -10,
+      0,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0.12,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 0.8,
+    "size": [
+      0.08,
+      0.665,
+      0.08
+    ],
+    "hardness": 0.7
+  },
+  "throw_category": "utility"
 }

@@ -9,6 +9,12 @@
 namespace cutum
 {
 
+enum class FluidSpreadPhase : uint8_t
+{
+  Cell,
+  Column
+};
+
 struct FluidSpreadChange
 {
   glm::ivec3 BlockPos{0};

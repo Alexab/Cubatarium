@@ -5,9 +5,11 @@
 namespace cutum
 {
 
-class UWorld;
+class IUWorldRenderReadModel;
 
-float SampleSkyExposure01(const UWorld &world, const glm::vec3 &eye);
-bool CanReceiveOutdoorPrecipitation(const UWorld &world, const glm::vec3 &eye);
+float SampleSkyExposure01(const IUWorldRenderReadModel &world,
+                          const glm::vec3 &eye);
+bool CanReceiveOutdoorPrecipitation(const IUWorldRenderReadModel &world,
+                                    const glm::vec3 &eye);
 
 } // namespace cutum

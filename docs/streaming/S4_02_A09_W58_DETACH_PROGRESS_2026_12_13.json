@@ -1,0 +1,307 @@
+{
+  "status": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_2026_12_13.json",
+    "sha256": "26b16f4e5e43ffd8b829b39b351782bcb142ccc8d42fa77be87855a37bc5eb53",
+    "bytes": 2476
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_w58_detach.py",
+    "sha256": "54485d0059cd57a90f4a25011359da9db39c5c6449a2ac34eb736ff65d9f73ef",
+    "bytes": 3179
+  },
+  "command": "python -B docs/streaming/readers/a09_w58_detach.py",
+  "timeout_seconds": 60,
+  "result": {
+    "threshold": 16777216,
+    "cases": {
+      "original": {
+        "status": "FAIL",
+        "key": [
+          0,
+          39030,
+          0,
+          "local"
+        ],
+        "renderer": "AMD Radeon (TM) Graphics",
+        "growth": 139726848,
+        "deletion_drop": 0,
+        "retirement_drop": 270336,
+        "gl": {
+          "bindings_cleared": true,
+          "explicit_detach": false,
+          "framebuffer_retired": true,
+          "retirement_samples": [
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144
+          ]
+        },
+        "growing_segments": [
+          {
+            "key": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "samples": [
+              0,
+              13381632,
+              153108480,
+              153108480,
+              152838144
+            ]
+          }
+        ]
+      },
+      "detach": {
+        "status": "FAIL",
+        "key": [
+          0,
+          39030,
+          0,
+          "local"
+        ],
+        "renderer": "AMD Radeon (TM) Graphics",
+        "growth": 139726848,
+        "deletion_drop": 0,
+        "retirement_drop": 270336,
+        "gl": {
+          "bindings_cleared": true,
+          "explicit_detach": true,
+          "framebuffer_retired": true,
+          "retirement_samples": [
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144
+          ]
+        },
+        "growing_segments": [
+          {
+            "key": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "samples": [
+              0,
+              13381632,
+              153108480,
+              153108480,
+              152838144
+            ]
+          }
+        ]
+      },
+      "detach-repeat": {
+        "status": "FAIL",
+        "key": [
+          0,
+          39030,
+          0,
+          "local"
+        ],
+        "renderer": "AMD Radeon (TM) Graphics",
+        "growth": 139726848,
+        "deletion_drop": 0,
+        "retirement_drop": 270336,
+        "gl": {
+          "bindings_cleared": true,
+          "explicit_detach": true,
+          "framebuffer_retired": true,
+          "retirement_samples": [
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144
+          ]
+        },
+        "growing_segments": [
+          {
+            "key": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "samples": [
+              0,
+              13381632,
+              153108480,
+              153108480,
+              152838144
+            ]
+          }
+        ]
+      },
+      "original-repeat": {
+        "status": "FAIL",
+        "key": [
+          0,
+          39030,
+          0,
+          "local"
+        ],
+        "renderer": "AMD Radeon (TM) Graphics",
+        "growth": 139726848,
+        "deletion_drop": 0,
+        "retirement_drop": 270336,
+        "gl": {
+          "bindings_cleared": true,
+          "explicit_detach": false,
+          "framebuffer_retired": true,
+          "retirement_samples": [
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144,
+            152838144
+          ]
+        },
+        "growing_segments": [
+          {
+            "key": [
+              0,
+              39030,
+              0,
+              "local"
+            ],
+            "samples": [
+              0,
+              13381632,
+              153108480,
+              153108480,
+              152838144
+            ]
+          }
+        ]
+      }
+    },
+    "prior": "FAIL",
+    "historical_drop": 67375104,
+    "scope": "Separate process samples. No adapter summation or inference of driver ownership."
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "cab3c9956626473a49254b1163d5bed36e08f91f0ad9db010fb76faf987521f9",
+      "bytes": 851396
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\WindowsGpuMemoryFixture.h",
+      "sha256": "cb8fd265b87bbd17cadfc4b7afc3e91e572609271f74a1d2c8a85bc0f710ed7e",
+      "bytes": 9831
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\test-build.log",
+      "sha256": "539b5f8aa66abdf086671e6dc5683fb138c00a08c608ab8599bc88e462603bc5",
+      "bytes": 3611
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+      "sha256": "9f864e8c835f89ae1f651eb84c8c9d307f78ddfa42cc931d75527eef8becb70e",
+      "bytes": 10098176
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\original.log",
+      "sha256": "5ece18434bae0916d9a9ce804e7731d41b43f494788b1c742d8d9edb05520038",
+      "bytes": 173
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\original.json",
+      "sha256": "9b1d8e628ed0dc507e27e81ac95f7ba49c34939cc20a70e9d2e3338f38a8acb5",
+      "bytes": 16889
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\original.outcome.json",
+      "sha256": "0d47b7007b6dd3af1cb22eb6bab56aa199c025397c9cdf2db5591d0c5992e5fc",
+      "bytes": 167
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\detach.log",
+      "sha256": "5ece18434bae0916d9a9ce804e7731d41b43f494788b1c742d8d9edb05520038",
+      "bytes": 173
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\detach.json",
+      "sha256": "b6a55bcd5e6758de24923d712c0e074be86f32427fa305cba883eaa809560e66",
+      "bytes": 16888
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\detach.outcome.json",
+      "sha256": "5b4690439c30c79901e6d28744382dce983c31c14e29d466c96cd88e5a86f0d5",
+      "bytes": 172
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\detach-repeat.log",
+      "sha256": "5ece18434bae0916d9a9ce804e7731d41b43f494788b1c742d8d9edb05520038",
+      "bytes": 173
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\detach-repeat.json",
+      "sha256": "b6a55bcd5e6758de24923d712c0e074be86f32427fa305cba883eaa809560e66",
+      "bytes": 16888
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\detach-repeat.outcome.json",
+      "sha256": "482e62f88a0dea595eba1fd8750d546f513da82f38ba339dd2f97c03dcd7b478",
+      "bytes": 179
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\original-repeat.log",
+      "sha256": "5ece18434bae0916d9a9ce804e7731d41b43f494788b1c742d8d9edb05520038",
+      "bytes": 173
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\original-repeat.json",
+      "sha256": "9b1d8e628ed0dc507e27e81ac95f7ba49c34939cc20a70e9d2e3338f38a8acb5",
+      "bytes": 16889
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-w58-detach-r1\\original-repeat.outcome.json",
+      "sha256": "046c3e76f2bda20981d22e3a11e0a4a22aebbce4f7da890fcad43a61bedf1e77",
+      "bytes": 174
+    }
+  ],
+  "conclusion": "Explicit framebuffer detachment and texture unbinding made no difference in four separate Release processes. All 48 retirement samples unchanged. Missing WDDM release threshold remains a failure. No game leak or driver reclamation inferred. No production change.",
+  "next_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

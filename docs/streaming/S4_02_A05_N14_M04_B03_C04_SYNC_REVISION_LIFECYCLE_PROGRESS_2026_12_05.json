@@ -1,0 +1,99 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-sync-revision-lifecycle-progress.v1",
+  "status": "PASS_SCOPED_L2_L4_L5_L6_SYNC_FULL_FLAT_CURRENT_DEPENDENCIES_C04_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "31eb78b8c80e96c58b293319cb9d9ffa0474cd7e",
+  "source_sha256": "78a29dc18e16173d11ee4d5776e176f2e9104e8f1826244ad864788d608c2fd3",
+  "verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/sync-revision-lifecycle-verification.json",
+    "sha256": "4b5614f0af12fe4bd6af2f692fc0cf4bc0f587ff14087ce2b228329d50af0254",
+    "size_bytes": 171604
+  },
+  "artifacts": {
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/source-freeze.json",
+      "sha256": "b7ac000d400530d79bb7f3467a1e2c0ec2cbbd31c9b38cc833ce4032d8c18e1b",
+      "size_bytes": 339661
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/qualification-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/qualification-freeze.json",
+      "sha256": "200b48dd2cdbca24f9381a05b0ba22a84f5b9e730a27838ba7effc23a2978b00",
+      "size_bytes": 5474
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/build-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/build-r1/outcome.json",
+      "sha256": "2c3abcf847fa1cac8fca89a17d1d6b7cbf5cbdd991d291e1b04c58267495a011",
+      "size_bytes": 1465
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/focused-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/focused-outcome.json",
+      "sha256": "a63700c71ee0e25bae8ad29398cc5f4cc8f1151e8dfc32ff0eac134e350556e2",
+      "size_bytes": 1068
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/lifecycle-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/lifecycle-outcome.json",
+      "sha256": "fcb1053f6462012e1e56598e8de7afb1994cd9db65a88b87a6fe41002ced9aae",
+      "size_bytes": 1898
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/membership-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/membership-outcome.json",
+      "sha256": "df7d2061397378d48808074c5fa013c78cc550a943c40b149851990ec5eb6d1c",
+      "size_bytes": 8561
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/regressions-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/regressions-outcome.json",
+      "sha256": "3f64fe36423d79d23425c0eeb6d9e80d5c64626f79b94b6bf0e12c3610f21dba",
+      "size_bytes": 34760
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/invalid-restore-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2/invalid-restore-outcome.json",
+      "sha256": "d48240388927ffb44b37c443ad2b5a4dec53e2110262693fc9a0cb6348dcc85c",
+      "size_bytes": 1687
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2-paths/path-control-contract.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2-paths/path-control-contract.json",
+      "sha256": "69b8ea863ad51e1bdb776a05c12d915026caeebe9ee75e7088e63b06cb3773a8",
+      "size_bytes": 2647
+    },
+    "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2-paths/membership-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r2-paths/membership-outcome.json",
+      "sha256": "3cac7b54ed88865659ca6209a8cdc7e510fd64d8926204b8bb4c541734d5856e",
+      "size_bytes": 5789
+    }
+  },
+  "scope_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B05_SYNC_REVISION_DOMAIN_CONTRACT_2026_12_05.json",
+    "sha256": "5f09e563beb10ba08ab5b34a7dcb289cba105dc25f38970779dbf3c08a476c36",
+    "size_bytes": 6917
+  },
+  "focused_revision_domain_cases_pass": 2,
+  "scoped_lifecycle_cases_pass": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "remaining_lifecycle_cases": [],
+  "current_original_notification_positives_pass": 4,
+  "current_original_finalization_positives_pass": 3,
+  "original_finalization_ordered_arrays_preserved_by_actual_equal_length_control": true,
+  "current_affected_release_routes_pass": 9,
+  "current_C02_refusal_positions_pass": 83,
+  "current_N11_and_field_pass": 5,
+  "current_original_invalid_restores_pass": 3,
+  "current_fault_requalification_pending": {
+    "notification_positions": 98,
+    "finalization_positions": 273
+  },
+  "full_finalization_ownership_gate_complete": false,
+  "native_C04_cases_executed": 0,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "B03_contract_cases": "4/6",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "next_action": "A05.N14.M04.II.B03.C04:actual L2 ready32/newcomer/count/time,L4 all3 completed cancel domains/late shared credit,L5 completed folder switch/new cancellation/old result and L6 optional queue withdrawal/round clamp/current3 publications PASS on31eb78b8c source. Observed existing B05 work-revision dependency corrected only in synchronous greedy producer:actual registry generation,nonzero cold initialization,physical-only in-flight behavior preserved;Full/Flat real4 admissions/current publication PASS. Current original notification4 retains40/12/36/10 exact ordered arrays. Current finalization72/164/37 physical positives/current consumers PASS;shorter artifact root112 changed path-buffer bytes,explicit root118 equal to original restores all original exact arrays;preserve shorter-root FAIL. Current affected9 routes/all83 C02 positions,N11 read/save/install/default plus field5 and original invalid-restores3 PASS. Next finite D03:requalify original98 notification and273 finalization fault positions on current renderer with exact frozen memberships,using registered equal-length finalization root protocol;do not reread/replace original positions. Then canonical native4 using shared actual setup/operation/consumer and strict acceptance-reader negative controls;independent original C04 then final C06/fullB03 receipt/index/ledger/commit/witness. Current finalization ownership gate remains OPEN pending current affected fault proof;all lifecycle cases now have scoped evidence. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06 and fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances."
+}

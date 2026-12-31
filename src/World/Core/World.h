@@ -1,71 +1,116 @@
 #ifndef WORLD_H
 #define WORLD_H
 
+#include "Core/Memory/MemberCallbackStorage.h"
+#include <system_error>
+
 #include "Activity/IUWorldPerception.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "Core/Jobs/JobThreadPool.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Influence/DigSessionState.h"
-#include "World/Interaction/BlockBreakService.h"
 #include "Creatures/Player/PlayerCapsule.h"
+#include "Game/Physics/ThrowSettings.h"
+#include "Game/WorldDifficulty.h"
+#include "Game/WorldGameMode.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/StreamingAltitudePolicy.h"
 #include "World/Collision/WorldCollision.h"
 #include "World/Core/BlockCountTracker.h"
+#include "World/Atmosphere/WorldAtmosphere.h"
+#include "World/Atmosphere/WorldAtmosphereTypes.h"
+#include "World/Diagnostics/FramePhaseTimings.h"
+#include "World/Diagnostics/WorldMovementDiagnostics.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Core/NoSurfaceCacheEntry.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Environment/EnvironmentConfig.h"
 #include "World/Environment/WeatherField.h"
 #include "World/Environment/WorldEnvironment.h"
-#include "World/View/WorldViewSettings.h"
-#include "Game/WorldDifficulty.h"
-#include "Game/WorldGameMode.h"
 #include "World/IO/ChunkStorageTypes.h"
+#include "World/Interaction/BlockBreakService.h"
+#include "World/Interaction/InteractionReach.h"
+#include "World/Lighting/PendingLightCoverage.h"
+#include "World/Lighting/RelightRetryQueue.h"
 #include "World/Math/CollisionVolume.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/PhysicsProfile.h"
 #include "World/Physics/PhysicsTelemetry.h"
+#include "World/Physics/WorldSimulationTick.h"
 #include "World/Streaming/ColumnEmergeState.h"
-#include "World/Streaming/RelightInstallPlanner.h"
 #include "World/Streaming/ColumnRecord.h"
-#include "World/Streaming/WorldBorderPolicy.h"
-#include "World/Streaming/EnterVisualGate.h"
 #include "World/Streaming/EnterSessionPhase.h"
+#include "World/Streaming/EnterVisualGate.h"
+#include "World/Streaming/RelightInstallPlanner.h"
+#include "World/Streaming/RequiredPresentationCoverage.h"
+#include "World/Streaming/RequiredSectionScan.h"
 #include "World/Streaming/VisibleBlackAttribution.h"
+#include "World/Streaming/WorldBorderPolicy.h"
+#include "World/View/WorldViewSettings.h"
 #include "WorldGen/Core/IUWorldGenPipeline.h"
+#include "World/Core/WorldOwnedStorage.h"
+#include "World/Streaming/StickyRemeshColumns.h"
 #include "WorldGen/Core/ProceduralSettings.h"
-#include "WorldGen/Core/WorldGenSets.h"
+#include "WorldGen/Core/WorldGenInputState.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include <algorithm>
-#include <chrono>
 #include <array>
+#include <chrono>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <limits>
+#include <list>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <tuple>
-#include <mutex>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include "World/Persistence/UnreadableTerrain.h"
 
 namespace cutum
 {
 
 struct RuntimeOverlayFlushResult;
+class UCore;
+class UApplication;
+class UDesktopPlatformWindow;
+class UChunkMeshCache;
+class UAsyncRelightDriver;
+class ULitApplyInstaller;
+class UTerrainRelightCoordinator;
+class UTerrainRelightQueue;
+class UColumnFlowExecutor;
+class UWorldVisualReadinessService;
+class UEnterWarmupCoordinator;
+class UWorld;
+struct ColumnWorldRecordDomain;
+// The driver holds both owners, and this invocation never survives Tick.
+struct WorldEarlyFluidMedium
+{
+  using Function = void (*)(void *, const UWorld &, const UBlockWorld &,
+                            const UBlockRegistry &, UChunkMeshCache &,
+                            glm::ivec3, uint64_t);
+  void *Owner{};
+  Function Advance{};
+};
+class UChunkRenderDemandStore;
 
-/// Draw readiness SoT (TD-ARCH-028). Telemetry unfinished/holes derive from this.
+/// Draw readiness SoT (TD-ARCH-028). Telemetry unfinished/holes derive from
+/// this.
 struct ColumnRenderableState
 {
   enum class BlockReason : uint8_t
@@ -168,8 +213,12 @@ class UCreatureDefinitionStorage;
 class USkinDefinitionStorage;
 struct CreatureDefinition;
 
+class IUViewCameraProvider;
+class IUWorldCameraView;
 class UWorldViewBinding;
 class UAsyncRelightBuilder;
+class SceneLightRefresh;
+struct BlockEmissionPublication;
 class IULightingPipeline;
 class UViewEngine;
 class UTextureCubeStorage;
@@ -178,13 +227,16 @@ class UItemDefinitionStorage;
 class UUser;
 class UCamera;
 class UWorldMeshService;
+class PhysicsEditInvalidations;
+class PhysicsImmediateBatch;
 class UChunkStorageService;
 class UWorldPersistence;
+class WorldSaveRelocation;
+struct TerrainRelightQueueSizes;
 class UWorldStreaming;
+struct FastGenerationExitObservation;
 class UChunkEmergeCoordinator;
-class IUPhysicsScheduler;
 class UWorldBlockPhysicsService;
-class UWorldMovementPhysicsService;
 class UWorldChunkDirtyService;
 struct BlockUpdateQueueStats;
 struct FluidUpdateSetStats;
@@ -198,7 +250,6 @@ struct UBackgroundQuiesceState
   {
     Start,
     StreamingOff,
-    ChunkGenCancel,
     DrainIo,
     CancelWorkers,
     WaitRelight,
@@ -209,7 +260,6 @@ struct UBackgroundQuiesceState
 
   Phase phase{Phase::Start};
   int drainIoPasses{0};
-  int waitChunkGenPasses{0};
   int waitRelightPasses{0};
   int waitMeshPasses{0};
   static constexpr int kMaxDrainIoPasses = 32;
@@ -219,75 +269,18 @@ struct UBackgroundQuiesceState
 class UWorld : public IUWorldPerception
 {
 public:
-  enum class WeatherType
-  {
-    Clear = 0,
-    Cloudy = 1,
-    Rain = 2,
-    Storm = 3,
-    Snow = 4,
-  };
+  MemberCallbackStorageSnapshot InspectStoredEnterCallback(bool known) const noexcept;
+  MemberCallbackStorageSnapshot InspectStoredMemberCallbacks(const UGeometryEngine *geometry,const UApplication *application,const AllocatorSourcePhase &phase,bool known) const noexcept;
 
-  enum class CelestialBodyType
-  {
-    Sun = 0,
-    Moon = 1,
-  };
+  WorldOwnedStorageSnapshot InspectOwnedGeneratorsAndCallbacks(const class UCore *core,const class UApplication *application,bool source_history_known) const noexcept;
+  UChunkRenderDemandStore &GetRenderDemandStore();
+  const UChunkRenderDemandStore &GetRenderDemandStore() const;
 
-  struct UCelestialBodyVisual
-  {
-    std::string Id{"sun"};
-    CelestialBodyType Type{CelestialBodyType::Sun};
-    glm::vec3 Color{1.0f, 0.95f, 0.82f};
-    float Intensity{1.0f};
-    float AngularSizeDeg{0.53f};
-    float OrbitInclinationDeg{23.0f};
-    float OrbitPeriodDays{1.0f};
-    float OrbitPhase{0.0f};
-    float OrbitLongitudeDeg{0.0f};
-    glm::vec3 DirectionWorld{0.0f, 1.0f, 0.0f};
-  };
-
-  struct EnvironmentState
-  {
-    float TimeOfDayNormalized{0.35f};
-    float DayLengthMinutes{10.0f};
-    bool TimeFrozen{false};
-    WeatherType Weather{WeatherType::Clear};
-    WeatherType TargetWeather{WeatherType::Clear};
-    float WeatherTransitionSec{0.0f};
-    float WeatherTransitionDurationSec{45.0f};
-    float Cloudiness{0.0f};
-    float PrecipitationIntensity{0.0f};
-    float WindStrength{0.2f};
-    glm::vec2 WindDirection{1.0f, 0.0f};
-    float WeatherFogMultiplier{1.0f};
-    float WeatherSkyAttenuation{1.0f};
-    float DayNightFactor{1.0f};
-    float MoonNightFactor{0.0f};
-    float SurfaceWetness{0.0f};
-    float StarVisibility{0.0f};
-    float CloudCoverage{0.2f};
-    float StarVisibilityOverride{-1.0f};
-    float CloudCoverageOverride{-1.0f};
-    // Rigid star sphere orbit (same frame laws as celestial bodies).
-    float StarOrbitInclinationDeg{23.0f};
-    float StarOrbitPeriodDays{0.997f};
-    float StarOrbitPhase{0.25f};
-    float StarOrbitLongitudeDeg{0.0f};
-    glm::mat3 StarCelestialInv{1.0f}; // world → star rest-frame
-    std::vector<UCelestialBodyVisual> CelestialBodies;
-  };
-
-  struct LightingSettings
-  {
-    bool DebugEnabled{false};
-    uint8_t DebugMode{0};
-    float MinAmbient{0.12f};
-    bool WeatherOverlayEnabled{true};
-    bool WeatherParticlesEnabled{true};
-    uint8_t WeatherDebugMode{0};
-  };
+  using WeatherType = WorldWeatherType;
+  using CelestialBodyType = WorldCelestialBodyType;
+  using UCelestialBodyVisual = WorldCelestialBodyVisual;
+  using EnvironmentState = WorldEnvironmentState;
+  using LightingSettings = WorldLightingSettings;
 
   UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
          std::shared_ptr<UViewEngine> views);
@@ -302,6 +295,8 @@ public:
   void SetSpawnPoint(glm::vec3 value);
   bool IsPlayerDead() const { return PlayerDead; }
   void SetPlayerDead(bool dead) { PlayerDead = dead; }
+  const std::string &GetLastDeathCause() const { return LastDeathCause; }
+  void SetLastDeathCause(std::string cause) { LastDeathCause = std::move(cause); }
   bool IsHardcoreDead() const { return HardcoreDead; }
   void SetHardcoreDead(bool dead)
   {
@@ -324,23 +319,41 @@ public:
   }
   uint32_t GetWorldSeed() const { return WorldSeed; }
   const std::string &GetTerrainType() const { return TerrainType; }
+  const ThrowSettings &GetThrowSettings() const { return ThrowRules; }
+  void SetThrowSettings(const ThrowSettings &rules) { ThrowRules = rules; }
   WorldGameMode GetGameMode() const { return GameMode; }
-  void SetGameMode(WorldGameMode mode) { GameMode = mode; }
+  void SetGameMode(WorldGameMode mode);
   WorldDifficulty GetDifficulty() const { return Difficulty; }
   void SetDifficulty(WorldDifficulty difficulty) { Difficulty = difficulty; }
+  bool GetAllowCheats() const { return AllowCheats; }
+  void SetAllowCheats(bool allow) { AllowCheats = allow; }
+  bool GetKeepInventory() const { return KeepInventory; }
+  void SetKeepInventory(bool keep) { KeepInventory = keep; }
   /// Survival: disable creative double-space fly for non-aerial species.
   void ApplyGameModeLocomotionPolicy();
 
   void Create(const std::string &world_name);
-  /// Create world data for CLI/tools without building render meshes or view readiness.
+  /// Create world data for CLI/tools without building render meshes or view
+  /// readiness.
   void CreateHeadless(const std::string &world_name);
   void Load(const std::string &world_folder_path);
+  void RequireOwnershipWrite() const;
+  bool CanWriteOwnership() const { return !OwnershipWriteBlocked; }
+  bool ConsumeOwnershipRecoveryNotice()
+  {
+    bool result = OwnershipRecoveryNotice;
+    OwnershipRecoveryNotice = false;
+    return result;
+  }
   void Save(const std::string &world_folder_path);
   /// Fast save for exit/autosave: metadata plus modified terrain only.
   void SaveSessionSnapshot(const std::string &world_folder_path,
                            bool skip_quiesce = false);
   /// Write world_data.json only (view, packs, seed metadata) — no terrain dump.
   void PersistWorldMetadata();
+  bool RequestWorldMetadataSave() noexcept;
+  std::error_code TickWorldMetadataSave(std::chrono::steady_clock::time_point now);
+  void SuspendWorldMetadataSave() noexcept;
 
   void BeginCooperativeLoad(const std::string &world_folder_path);
   bool TickCooperativeLoad(class IUProgressSink &sink, int chunkBudget);
@@ -348,7 +361,31 @@ public:
   bool ForceCapEnterGameLoad(class IUProgressSink &sink);
   void BeginCooperativeSave(const std::string &world_folder_path,
                             bool resume_streaming_after_save = true);
+  /// Returns terminal status; inspect GetCooperativeSaveError for success.
   bool TickCooperativeSave(class IUProgressSink &sink, int chunkBudget);
+  void BeginCooperativeStagedSave(const std::string &staging_folder);
+  bool TickCooperativeStagedSave(class IUProgressSink &sink, int chunkBudget,
+                                 WorldSaveRelocation &relocation);
+  bool CanCommitCooperativeStagedSave() const;
+  void CommitCooperativeStagedSave(std::string destination) noexcept;
+  const std::string &GetCooperativeSaveError() const;
+  std::error_code GetCooperativeSaveErrorCode() const;
+  bool IsCooperativeSaveDiskFull() const;
+  /// The last save stopped on terrain that repeatedly could not be read.
+  bool IsCooperativeSaveBlockedByUnreadableTerrain() const;
+  /// First unreadable column that still blocks saves (quarantined ones don't).
+  std::optional<glm::ivec3> GetSaveBlockingUnresolvedTerrainColumn() const;
+  bool IsTerrainColumnQuarantined(glm::ivec3 column) const
+  {
+    return QuarantinedTerrain.Contains(column);
+  }
+  /// Player choice after a save stopped on unreadable terrain: moves every
+  /// file of each unreadable column into <world>/quarantine/<stamp>/ (kept
+  /// for recovery), so the rest of the world can be saved. The columns are
+  /// never written this session and regenerate when the world is next loaded.
+  size_t QuarantineUnreadableTerrainColumns(std::string *quarantine_folder = nullptr,
+                                            std::string *error = nullptr);
+  void ClearQuarantinedTerrainColumns() noexcept { QuarantinedTerrain.Clear(); }
   void BeginCooperativeCreate(const std::string &world_name,
                               bool prepare_visuals = true);
   bool TickCooperativeCreate(class IUProgressSink &sink, int columnBudget);
@@ -356,12 +393,12 @@ public:
   void CancelCooperativeOperation();
   bool BlocksAsyncRelightDrain() const;
 
-  /// Drop loaded terrain/mesh work before replacing the world (SaveThenCreate/Load).
-  /// Does NOT latch BackgroundQuiesceFinished (that breaks cooperative create).
-  void AbandonTerrainForWorldReplace();
+  /// Poll old generation retirement, then drop the outgoing terrain and mesh
+  /// work for SaveThenCreate/Load. Call again on a later frame if still busy.
+  [[nodiscard]] bool TryAbandonTerrainForWorldReplace();
 
   std::shared_ptr<UUser> GetUser(const std::string &Name);
-  bool AddUser(const std::string &Name);
+  bool AddUser(const std::string &Name, CreatureId savedId = 0);
   void DelUser(const std::string &Name);
 
   const std::string &GetCurrentUserName() const;
@@ -374,6 +411,12 @@ public:
   GetPlayerInventory(const std::shared_ptr<UUser> &user) const;
   void EnsurePlayerHotbarCount(const std::shared_ptr<UUser> &user,
                                size_t barCount);
+
+  std::shared_ptr<IUWorldCameraView>
+  GetUserCameraView(const std::string &Name);
+  std::shared_ptr<IUWorldCameraView> GetCurrentCameraView();
+  std::shared_ptr<IUWorldCameraView> GetCurrentCameraView() const;
+  std::shared_ptr<IUViewCameraProvider> GetViewCameraProvider() const;
 
   std::shared_ptr<UCamera> GetUserCamera(const std::string &Name);
   std::shared_ptr<UCamera> GetCurrentUserCamera();
@@ -397,16 +440,19 @@ public:
   void WaitForPendingMeshJobs();
   void WaitForPendingRelightJobs();
   bool WaitForPendingRelightJobsFor(std::chrono::milliseconds timeout);
+  /// The close runner polls generation after quiesce and any requested save.
+  /// It can keep processing frames while a cancelled worker finishes.
+  [[nodiscard]] bool TryFinalizeShutdownAfterQuiesce();
   void PrepareForShutdown();
-  /// Flight-sim / harness: short joins so exit cannot hang experiments.
-  void PrepareForShutdownFast();
+  /// Flight-only preparation for immediate std::_Exit with no C++ teardown.
+  void PrepareForShutdownFast(FastGenerationExitObservation *observation = nullptr);
   /// UX U5: metadata-only session refresh (storage marker, users,
   /// creatures, world data) without the full terrain-column dump or the
   /// 2s quiesce join. Terrain is persisted by the streaming layer / coop
   /// saves; call only when streaming+persisted (see WorldLifecycleFacade).
   void SaveSessionSnapshotMetadataOnly(const std::string &world_folder_path);
-  void QuiesceBackgroundWork(
-      std::chrono::milliseconds async_timeout = std::chrono::milliseconds(2000));
+  void QuiesceBackgroundWork(std::chrono::milliseconds async_timeout =
+                                 std::chrono::milliseconds(2000));
   void BeginBackgroundQuiesce(UBackgroundQuiesceState &state);
   /// @return true when quiesce finished.
   bool TickBackgroundQuiesce(UBackgroundQuiesceState &state,
@@ -417,6 +463,11 @@ public:
   bool IsBackgroundQuiesceFinished() const { return BackgroundQuiesceFinished; }
   void RefreshBlockRegistry();
   void OnBlockRegistryChanged();
+  void OnBlockRegistryEmissionChanged(const BlockEmissionPublication &publication) noexcept;
+  /// Existing owner-thread tick and explicit cooperative drains share this
+  /// bounded service. False retains a durable retry obligation.
+  bool DrainPendingBlockEmissionRefresh() noexcept;
+  bool HasPendingBlockEmissionRefresh() const noexcept { return BlockEmissionRefreshPending; }
   void OnBlockRegistryRuntimeOverlayChanged(
       const RuntimeOverlayFlushResult *flush = nullptr);
   void SetOnBlockRegistryChanged(std::function<void()> callback)
@@ -495,6 +546,21 @@ public:
   void ResetPhysicsRuntimeState();
   void WarmupSpawnAreaForEnterGame();
   void PrepareEnterGameSession();
+  int GetRequiredPresentationRadius() const;
+  void MaintainRequiredWorldInputs(int data_budget, int light_visit_budget);
+  void RefreshSceneLightSampleBeforePaint(glm::ivec3 cell);
+  /// StopOnDebt may return a partial, necessarily unready census. Only the
+  /// default complete traversal supplies a diagnostic/first-paint witness.
+  RequiredPresentationCoverage SampleRequiredPresentationCoverage(
+      RequiredPresentationProbeMode mode =
+          RequiredPresentationProbeMode::FullCensus) const;
+  bool ValidateRequiredEnterPresentation(double elapsed_ms);
+  void RecordFirstRenderedRequiredRing();
+  bool IsFirstRenderedRequiredRingRecorded() const
+  {
+    return FirstRenderedRequiredRingRecorded;
+  }
+
   bool IsEnterStreamingWarmupSettled() const;
   void TickEnterStreamingWarmup(int iteration_budget);
   /// Era43: mesh emerge drain while ingress frozen (no UpdateStreaming).
@@ -525,7 +591,8 @@ public:
     bool async_mesh_blocker_completed{false};
     bool visual_warmup{false};
   };
-  void SampleEnterGameMeshWarmupBlockers(EnterGameMeshWarmupBlockers &out) const;
+  void
+  SampleEnterGameMeshWarmupBlockers(EnterGameMeshWarmupBlockers &out) const;
   /// Era29: underfeet LitDrawable / SoftDefer empty / PendingLight still owed.
   bool NeedsEnterGameVisualWarmup() const;
   /// Era42: PendingLight (global) + FullyDark in RD+1 around spawn focus.
@@ -534,11 +601,16 @@ public:
   int CountEnterVisibilityDebt() const;
   /// Era49: pure column VisualReady outcome (not Sticky/schedule/quiesce).
   bool IsColumnVisualReady(glm::ivec2 col_chunk_xz) const;
+  /// Unified unload-safety check: true when a column has pending light,
+  /// queued/in-flight relight, sticky remesh, or a live ColumnFlow repair ticket.
+  bool IsColumnBusyForUnload(glm::ivec2 col_chunk_xz) const;
   /// Era49: count columns in radius that are not VisualReady.
   int CountUnreadyColumns(glm::ivec3 center_chunk, int radius_chunks) const;
-  /// Era48: visibility debt clear + no stale FullyDark in ring + underfeet present.
+  /// Era48: visibility debt clear + no stale FullyDark in ring + underfeet
+  /// present.
   bool IsEnterVisibilityReady() const;
-  /// Enter underfeet r≤1: lit/true-dark slice AND opaque-ready draw (not SoftDefer hole).
+  /// Enter underfeet r≤1: lit/true-dark slice AND opaque-ready draw (not
+  /// SoftDefer hole).
   bool IsEnterUnderfeetPresentReady() const;
   /// Era42: priority-enqueue RD/PendingLight + elevated Capture/apply on bar.
   int TickEnterFovLitPass(int capture_budget = -1);
@@ -546,7 +618,8 @@ public:
   bool IsSpawnMeshRingReady() const;
   /// Current player camera column has a complete streamed terrain result.
   bool IsEnterFocusTerrainReady() const;
-  /// SRBR-P0.2: first blocking miss in spawn ring presentable band (HasMissing SoT).
+  /// SRBR-P0.2: first blocking miss in spawn ring presentable band (HasMissing
+  /// SoT).
   bool FindFirstSpawnRingMissingGreedy(glm::ivec3 &out_coord) const;
   int CountPostLoadRingNotReady() const;
   int GetEnterGameMeshBurstFrames() const { return EnterGameMeshBurstFrames; }
@@ -574,8 +647,12 @@ public:
     return LastEnterSettleReason;
   }
   void SetLastEnterSettleReason(const char *reason);
-  /// Enter-load session (Loading screen until InGame). Freezes cruise heal producers.
-  EnterSessionPhase GetEnterSessionPhase() const { return EnterSessionPhaseValue; }
+  /// Enter-load session (Loading screen until InGame). Freezes cruise heal
+  /// producers.
+  EnterSessionPhase GetEnterSessionPhase() const
+  {
+    return EnterSessionPhaseValue;
+  }
   void SetEnterSessionPhase(EnterSessionPhase phase)
   {
     EnterSessionPhaseValue = phase;
@@ -592,7 +669,8 @@ public:
     return static_cast<int>(EnterLitDebtSnapshot.size());
   }
   bool IsCreateSpawnWarmupSettled() const;
-  /// Era34 P0: near-FOV (r≤2) create-bar debt; sets underfeet LitDrawable ready.
+  /// Era34 P0: near-FOV (r≤2) create-bar debt; sets underfeet LitDrawable
+  /// ready.
   int CountCreateNearFovWarmupDebt(bool *out_underfeet_lit_ready) const;
   void DrainSpawnRadiusMeshWarmup(int budget);
   void RefreshPersistedTerrainAfterSave();
@@ -610,6 +688,14 @@ public:
   bool PlaceActiveObjectByView();
   bool DelObjectByView();
   bool DelBlockAt(glm::ivec3 blockPos);
+  bool ReplaceBlockAt(glm::ivec3 blockPos, const std::string &type);
+  /// Swaps one plant for another or for air without the instant relight and
+  /// remesh of a player's edit: both run on workers and the old picture stays
+  /// until they are done. Refuses solid and glowing blocks.
+  bool ReplacePlantAt(glm::ivec3 blockPos, BlockId id);
+  /// The light workers would take a plant edit now. Without them it would cost
+  /// as much as a player's edit, and nobody asked for it.
+  bool HasPlantEditRoom() const;
 
   void StartBreakSession(glm::ivec3 blockPos, float pendingWearDelta = 0.f,
                          std::string pendingToolId = {});
@@ -617,6 +703,11 @@ public:
   void TickBreakSession(float dt, float durationSeconds);
   bool CompleteBreakSession();
   float GetBreakProgress() const;
+  /// Surface-material id for audio at a block position (0 = unknown); used
+  /// by gameplay SFX posts. Read-only, safe from any game-thread site.
+  std::uint32_t ResolveAudioMaterialAt(const glm::ivec3 &blockPos) const;
+  /// A falling block came to rest at this cell.
+  void PostBlockLandingAudio(const glm::ivec3 &blockPos) const;
   bool HasBreakSession() const
   {
     return BreakService && BreakService->HasSession();
@@ -651,13 +742,14 @@ public:
     return ItemDefinitions;
   }
 
-  WorldGenSets &GetWorldGenSets() { return WorldGenSetsData; }
-  const WorldGenSets &GetWorldGenSets() const { return WorldGenSetsData; }
-  void SetWorldGenSets(WorldGenSets sets);
+  WorldGenSets &GetWorldGenSets() { return WorldGenInputs.EditSettings(); }
+  const WorldGenSets &GetWorldGenSets() const { return WorldGenInputs.Settings(); }
+  const WorldGenInputState &GetWorldGenInputState() const noexcept { return WorldGenInputs; }
+  void SetWorldGenSets(const WorldGenSets &sets);
   void SaveWorldGenSetsToDisk();
   const ObjectFeatureConfig &GetResolvedObjectFeatures() const
   {
-    return ResolvedObjectFeatures;
+    return WorldGenInputs.ResolvedFeatures();
   }
   void RebuildResolvedObjectFeatures();
   void RebuildWorldGenPipeline();
@@ -679,6 +771,7 @@ public:
 
   UCreature *GetCreature(CreatureId Id);
   const UCreature *GetCreature(CreatureId Id) const;
+  bool GetControlledViewRay(glm::vec3 &eye, glm::vec3 &forward) const;
   UCreature *GetControlledCreature();
   const UCreature *GetControlledCreature() const;
   UCreature *GetPlayerCreature();
@@ -692,7 +785,7 @@ public:
     return Environment.GetPlayerCreatureId();
   }
   bool SetControlledCreature(CreatureId Id);
-  void ApplyLocomotionDefinitionToCamera(UCamera &camera,
+  void ApplyLocomotionDefinitionToCamera(IUWorldCameraView &camera,
                                          const CreatureDefinition &def) const;
   glm::vec3 ResolveControlledDefaultEyeOffset() const;
   void RegisterDefaultActivityAgents();
@@ -704,11 +797,10 @@ public:
                                             float radius) const override;
   std::vector<CreatureNeighborView>
   QueryCreatureNeighborsOverlappingVolume(const CollisionVolume &vol,
-                                           CreatureId skip_id) const;
+                                          CreatureId skip_id) const;
   /// Rider mount under the given feet position: (creature id, back Y).
   std::optional<std::pair<CreatureId, float>>
-  FindMountCreatureUnder(const glm::vec3 &feetPos,
-                         const glm::vec3 &halfExtents,
+  FindMountCreatureUnder(const glm::vec3 &feetPos, const glm::vec3 &halfExtents,
                          CreatureId skipId) const;
   std::vector<CreatureNeighborView>
   QueryCreatureNeighborsInRadius(const glm::vec3 &center, float radius,
@@ -740,11 +832,10 @@ public:
   /// ledge / wall lip landings).
   bool IsValidStandFootprint(const glm::vec3 &eyePos, const PlayerCapsule &cap,
                              float feetY) const;
-  CreatureId SpawnCreature(const std::string &speciesId,
-                           const glm::vec3 &bodyOrigin,
-                           const std::string &skinId = "",
-                           CreatureSpawnSource source =
-                               CreatureSpawnSource::CreativeManual);
+  CreatureId SpawnCreature(
+      const std::string &speciesId, const glm::vec3 &bodyOrigin,
+      const std::string &skinId = "",
+      CreatureSpawnSource source = CreatureSpawnSource::CreativeManual);
   bool SpawnCreatureByView(const std::string &speciesId);
   bool CanSpawnCreatureByView(const std::string &speciesId);
   std::string GetCreatureSpawnBlockedHint(const std::string &speciesId);
@@ -756,6 +847,19 @@ public:
                                const glm::vec3 &bodyOrigin,
                                const glm::vec3 &sizeBlocks) const override;
   bool IsWithinActivityRange(const glm::vec3 &body_origin) const override;
+  bool BlocksClearAt(const glm::vec3 &bodyOrigin,
+                     const glm::vec3 &sizeBlocks) const override;
+  std::optional<CreatureSurfaceBelow>
+  SurfaceBelow(const glm::vec3 &position) const override;
+  CreatureSurroundings
+  SampleSurroundings(const glm::vec3 &bodyOrigin,
+                     const glm::vec3 &sizeBlocks) const override;
+  std::optional<glm::vec3>
+  FindRefuge(CreatureHabitat habitat, const glm::vec3 &bodyOrigin,
+             const glm::vec3 &sizeBlocks) const override;
+  std::optional<ForageSpot> FindForage(const CreatureDiet &diet,
+                                       const glm::vec3 &position,
+                                       float radius) const override;
   std::optional<CreatureId> PickCreatureByView(const glm::vec3 &eye,
                                                const glm::vec3 &front,
                                                float maxDistance) const;
@@ -764,6 +868,7 @@ public:
   void RemoveCreature(CreatureId Id);
   /// See UWorldEnvironment::GetCreatureGeneration.
   uint64_t GetCreatureGeneration() const;
+  void SyncPhysicalCreatureIndex() { Environment.SyncCreatureSpatialIndex(); }
   void ForEachCreature(const std::function<void(UCreature &)> &fn);
   void ForEachCreature(const std::function<void(const UCreature &)> &fn) const;
   std::string ResolveAnimationTypeId(const UCreature &creature) const;
@@ -781,6 +886,7 @@ public:
   GetResolvedAppearance(const UCreature &creature) const;
   std::shared_ptr<const ResolvedCreatureAppearance>
   GetResolvedAppearanceShared(const UCreature &creature) const;
+  std::string GetEffectiveAppearanceSkinId(const UCreature &creature) const;
 
   void LoadCreatures(const std::string &file_name);
   void SaveCreatures(const std::string &file_name);
@@ -843,88 +949,146 @@ public:
   void DoMovement();
   void RunLegacyPhysicsFrame();
   /// Era14: streaming/mesh phase outside locomotion (TD-ARCH-040).
-  void TickWorldStreamingPhase();
-
-  // RunLegacyPhysicsFrame stages (audit phase 6): streaming collision
-  // readiness, controlled-body camera sync, NPC intents, controlled
-  // influence, vitals/status.
-  void EnsureCollisionRingReadiness(const std::shared_ptr<UCamera> &camera,
-                                    const glm::ivec3 &feetBlock);
-  void UpdateCollisionReadinessGate(const std::shared_ptr<UCamera> &camera,
-                                    const glm::ivec3 &feetBlock,
-                                    bool hasFeetBlock);
-  bool SyncControlledBodyFromCamera(UCreature *controlled,
-                                    const std::shared_ptr<UCamera> &camera);
-  void TickNpcCreatureIntents(float dt, bool tick_world_ai,
-                              CreatureId mountId = 0,
-                              const glm::vec3 &mountOriginBefore = glm::vec3(0.f));
-  void ResolveControlledCreatureInfluence(float dt);
-  void TickSurvivalSystems(float dt);
+  void TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium = {});
   void UpdateIntersection(const glm::vec3 &position, const glm::vec3 &front);
   void UpdateStreaming();
   size_t GetRenderInstanceCount() const;
   size_t GetCachedBlockCount() const { return CachedBlockCount; }
 
-  bool GetIsIntersectionExists() const;
-  size_t GetIntersectionObjectIndex() const;
-  size_t GetIntersectionCubeIndex() const;
-
+  /// Raw break target along the view ray (unclamped; flight-sim bot and the
+  /// block inspector read it). Player input and the outline must use
+  /// IsBreakTargetInReach() as well.
   bool GetIsBlockIntersectionExists() const { return HasIntersectionBlock; }
   glm::ivec3 GetIntersectionBlockPos() const { return IntersectionBlockPos; }
   glm::ivec3 GetBreakBlockPos() const { return IntersectionBlockPos; }
+  /// Raw break target exists and lies within the player's block reach.
+  bool IsBreakTargetInReach() const
+  {
+    return HasIntersectionBlock && BreakTargetInReach;
+  }
   bool HasPlaceTarget() const { return PlaceTargetActive; }
   glm::ivec3 GetPlaceBlockPos() const { return PlaceBlockPos; }
 
+  /// The single aim ray for every "act where I look" player input (dig,
+  /// place, melee, tools, grab, pick-block, workstations, throw). Same ray as
+  /// the selection outline in first person, F5 and isometric (cursor).
+  bool GetPlayerAimRay(PlayerAimRay &out) const;
+  /// Block reach for the current mode and camera (InteractionReach.h).
+  float GetPlayerBlockReach() const;
+  /// Tool / held-item reach for the current mode and camera.
+  float GetPlayerToolReach() const;
+  /// First block along `ray` whose hit point is within `reach` of the eye.
+  std::optional<BlockRayHit> RaycastAimBlock(
+      const PlayerAimRay &ray, float reach,
+      BlockRaycastTargetMode mode = BlockRaycastTargetMode::Pointable) const;
+  /// First creature (not the player) along `ray` within `reach` of the eye;
+  /// terrain in front of it blocks the pick.
+  std::optional<CreatureId> PickAimCreature(const PlayerAimRay &ray,
+                                            float reach) const;
+  /// The active slot places a block (block entry, or an item whose use
+  /// places one): the green placement outline is shown only then.
+  bool IsHoldingPlaceableBlock() const;
+  /// Unit direction from the eye to what the aim ray points at (first block
+  /// within `maxDistance`, else a far point on the ray). Removes F5 parallax
+  /// and turns the isometric cursor into a world target (throws, arrows).
+  glm::vec3 GetPlayerAimDirectionFromEye(const PlayerAimRay &ray,
+                                         float maxDistance = 96.0f) const;
+
+  const FramePhaseTimings &GetFrameTimings() const { return FrameTimings; }
+  FramePhaseTimings &GetFrameTimingsMutable() { return FrameTimings; }
   uint64_t GetDurationDoMovementMks() const;
-  uint64_t GetDurationDrawSceneMks() const { return DurationDrawSceneMks; }
-  uint64_t GetDurationViewUpdateMks() const { return DurationViewUpdateMks; }
+  uint64_t GetDurationDrawSceneMks() const
+  {
+    return FrameTimings.DurationDrawSceneMks;
+  }
+  uint64_t GetDurationViewUpdateMks() const
+  {
+    return FrameTimings.DurationViewUpdateMks;
+  }
   void SetWallFrameDelta(double seconds);
   double GetWallFrameDelta() const { return WallFrameDeltaSec; }
-  void SetLastSwapWaitMs(double ms) { LastSwapWaitMs = ms; }
-  double GetLastSwapWaitMs() const { return LastSwapWaitMs; }
+  void SetLastSwapWaitMs(double ms) { FrameTimings.LastSwapWaitMs = ms; }
+  double GetLastSwapWaitMs() const { return FrameTimings.LastSwapWaitMs; }
 
-  /// Per-frame phase timings (ms) for unaccounted breakdown in FramePerfMonitor.
-  void SetLastInputMs(double ms) { LastInputMs = ms; }
-  void SetLastAppUpdateMs(double ms) { LastAppUpdateMs = ms; }
-  void SetLastWorldTickMs(double ms) { LastWorldTickMs = ms; }
-  void SetLastPrepareFrameMs(double ms) { LastPrepareFrameMs = ms; }
-  void SetLastRenderWindowSetupMs(double ms) { LastRenderWindowSetupMs = ms; }
-  void SetLastRenderFrameSetupMs(double ms) { LastRenderFrameSetupMs = ms; }
+  /// Per-frame phase timings (ms) for unaccounted breakdown in
+  /// FramePerfMonitor.
+  void SetLastInputMs(double ms) { FrameTimings.LastInputMs = ms; }
+  void SetLastAppUpdateMs(double ms) { FrameTimings.LastAppUpdateMs = ms; }
+  void SetLastWorldTickMs(double ms) { FrameTimings.LastWorldTickMs = ms; }
+  void SetLastPrepareFrameMs(double ms)
+  {
+    FrameTimings.LastPrepareFrameMs = ms;
+  }
+  void SetLastRenderWindowSetupMs(double ms)
+  {
+    FrameTimings.LastRenderWindowSetupMs = ms;
+  }
+  void SetLastRenderFrameSetupMs(double ms)
+  {
+    FrameTimings.LastRenderFrameSetupMs = ms;
+  }
   void SetLastRenderEquipmentSetupMs(double ms)
   {
-    LastRenderEquipmentSetupMs = ms;
+    FrameTimings.LastRenderEquipmentSetupMs = ms;
   }
-  void SetLastGeometryPaintMs(double ms) { LastGeometryPaintMs = ms; }
-  void SetLastFpViewmodelMs(double ms) { LastFpViewmodelMs = ms; }
-  void SetLastPostSceneMs(double ms) { LastPostSceneMs = ms; }
-  void SetLastGuiOverlayMs(double ms) { LastGuiOverlayMs = ms; }
-  void SetLastAutosaveMs(double ms) { LastAutosaveMs = ms; }
-  double GetLastAutosaveMs() const { return LastAutosaveMs; }
-  void SetLastRenderTotalMs(double ms) { LastRenderTotalMs = ms; }
-  double GetLastRenderTotalMs() const { return LastRenderTotalMs; }
-  double GetLastInputMs() const { return LastInputMs; }
-  double GetLastAppUpdateMs() const { return LastAppUpdateMs; }
-  double GetLastWorldTickMs() const { return LastWorldTickMs; }
-  double GetLastPrepareFrameMs() const { return LastPrepareFrameMs; }
-  double GetLastRenderWindowSetupMs() const { return LastRenderWindowSetupMs; }
-  double GetLastRenderFrameSetupMs() const { return LastRenderFrameSetupMs; }
+  void SetLastGeometryPaintMs(double ms)
+  {
+    FrameTimings.LastGeometryPaintMs = ms;
+  }
+  void SetLastFpViewmodelMs(double ms) { FrameTimings.LastFpViewmodelMs = ms; }
+  void SetLastPostSceneMs(double ms) { FrameTimings.LastPostSceneMs = ms; }
+  void SetLastGuiOverlayMs(double ms) { FrameTimings.LastGuiOverlayMs = ms; }
+  void SetLastAutosaveMs(double ms) { FrameTimings.LastAutosaveMs = ms; }
+  double GetLastAutosaveMs() const { return FrameTimings.LastAutosaveMs; }
+  void SetLastRenderTotalMs(double ms) { FrameTimings.LastRenderTotalMs = ms; }
+  double GetLastRenderTotalMs() const { return FrameTimings.LastRenderTotalMs; }
+  double GetLastInputMs() const { return FrameTimings.LastInputMs; }
+  double GetLastAppUpdateMs() const { return FrameTimings.LastAppUpdateMs; }
+  double GetLastWorldTickMs() const { return FrameTimings.LastWorldTickMs; }
+  double GetLastPrepareFrameMs() const
+  {
+    return FrameTimings.LastPrepareFrameMs;
+  }
+  double GetLastRenderWindowSetupMs() const
+  {
+    return FrameTimings.LastRenderWindowSetupMs;
+  }
+  double GetLastRenderFrameSetupMs() const
+  {
+    return FrameTimings.LastRenderFrameSetupMs;
+  }
   double GetLastRenderEquipmentSetupMs() const
   {
-    return LastRenderEquipmentSetupMs;
+    return FrameTimings.LastRenderEquipmentSetupMs;
   }
-  double GetLastGeometryPaintMs() const { return LastGeometryPaintMs; }
-  double GetLastFpViewmodelMs() const { return LastFpViewmodelMs; }
-  double GetLastPostSceneMs() const { return LastPostSceneMs; }
-  double GetLastGuiOverlayMs() const { return LastGuiOverlayMs; }
+  double GetLastGeometryPaintMs() const
+  {
+    return FrameTimings.LastGeometryPaintMs;
+  }
+  double GetLastFpViewmodelMs() const { return FrameTimings.LastFpViewmodelMs; }
+  double GetLastPostSceneMs() const { return FrameTimings.LastPostSceneMs; }
+  double GetLastGuiOverlayMs() const { return FrameTimings.LastGuiOverlayMs; }
 
-  void SetLastFluidMapCpuMs(double ms) { LastFluidMapCpuMs = ms; }
-  void SetLastFluidMapGpuMs(double ms) { LastFluidMapGpuMs = ms; }
-  void SetLastFluidMapDirtyChunks(int n) { LastFluidMapDirtyChunks = n; }
-  void SetLastFluidMapFullRebuild(bool v) { LastFluidMapFullRebuild = v; }
-  double GetLastFluidMapCpuMs() const { return LastFluidMapCpuMs; }
-  double GetLastFluidMapGpuMs() const { return LastFluidMapGpuMs; }
-  int GetLastFluidMapDirtyChunks() const { return LastFluidMapDirtyChunks; }
-  bool GetLastFluidMapFullRebuild() const { return LastFluidMapFullRebuild; }
+  void SetLastFluidMapCpuMs(double ms) { FrameTimings.LastFluidMapCpuMs = ms; }
+  void SetLastFluidMapGpuMs(double ms) { FrameTimings.LastFluidMapGpuMs = ms; }
+  void SetLastFluidMapDirtyChunks(int n)
+  {
+    FrameTimings.LastFluidMapDirtyChunks = n;
+  }
+  void SetLastFluidMapFullRebuild(bool v)
+  {
+    FrameTimings.LastFluidMapFullRebuild = v;
+  }
+  double GetLastFluidMapCpuMs() const { return FrameTimings.LastFluidMapCpuMs; }
+  double GetLastFluidMapGpuMs() const { return FrameTimings.LastFluidMapGpuMs; }
+  int GetLastFluidMapDirtyChunks() const
+  {
+    return FrameTimings.LastFluidMapDirtyChunks;
+  }
+  bool GetLastFluidMapFullRebuild() const
+  {
+    return FrameTimings.LastFluidMapFullRebuild;
+  }
 
   void SetPhysicsProfile(PhysicsProfile profile);
   PhysicsProfile GetPhysicsProfile() const { return ActivePhysicsProfile; }
@@ -934,7 +1098,10 @@ public:
   {
     return PhysicsTelemetryData;
   }
-  PhysicsTelemetry &GetPhysicsTelemetryMutable() { return PhysicsTelemetryData; }
+  PhysicsTelemetry &GetPhysicsTelemetryMutable()
+  {
+    return PhysicsTelemetryData;
+  }
   const PhysicsBudgets &GetPhysicsBudgets() const
   {
     return PhysicsBudgetConfig;
@@ -953,68 +1120,7 @@ public:
   }
   bool IsCollisionReadyAtFeet(const glm::ivec3 &feetBlock) const;
 
-  struct MovementDiagnostics
-  {
-    float deltaTime{0.0f};
-    float playerYDrop{0.0f};
-    bool feetChunkLoaded{false};
-    bool feetIsAir{false};
-    bool feetInUnloadList{false};
-    glm::ivec3 feetBlock{0};
-    glm::ivec3 feetChunk{0};
-    int streamingLoads{0};
-    int streamingUnloads{0};
-    bool hitchDetected{false};
-    bool fallThroughSuspected{false};
-    size_t meshDrawCount{0};
-    double streamingGenMs{0.0};
-    double streamingIoMs{0.0};
-    double meshRebuildMs{0.0};
-    int dirtyChunksPending{0};
-    int meshRebuildsThisFrame{0};
-    double flatRebuildMs{0.0};
-    double countNonAirMs{0.0};
-    int asyncMeshInFlight{0};
-    int genQueuePending{0};
-    int genInFlight{0};
-    int genBacklogTotal{0};
-    double populateMsLast{0.0};
-    double populateMsEma{0.0};
-    double populateSampleMs{0.0};
-    double populateTerrainMs{0.0};
-    double populateCarveMs{0.0};
-    double populatePostMs{0.0};
-    bool asyncMeshingEnabled{true};
-    int greedyCacheEntries{0};
-    int framesSinceLoad{0};
-    bool meshBacklogCleared{false};
-    double physicsStepMs{0.0};
-    double physicsMovementMs{0.0};
-    double physicsBlockMs{0.0};
-    double physicsDrainMs{0.0};
-    double wallFrameMs{0.0};
-    double swapWaitMs{0.0};
-    double simMs{0.0};
-    double unaccountedMs{0.0};
-    int physicsSimulationSteps{0};
-    uint64_t physicsBlockQueueDepth{0};
-    uint64_t physicsLiquidQueueDepth{0};
-    uint64_t physicsDeferredUpdates{0};
-    uint64_t physicsDroppedUpdates{0};
-    uint64_t physicsPurgedUpdates{0};
-    uint64_t physicsCollisionBroadphaseRejects{0};
-    uint64_t physicsCollisionBroadphaseFallbacks{0};
-    uint64_t physicsCollisionReadyTransitions{0};
-    double physicsCollisionReadyWaitMs{0.0};
-    uint64_t physicsVisualRemeshBacklog{0};
-    uint64_t physicsCollisionRebuildBacklog{0};
-    int pendingPlayerRelights{0};
-    int pendingBgRelights{0};
-    int asyncRelightInflight{0};
-    uint64_t relightDiscardedLate{0};
-    uint64_t meshDiscardedLate{0};
-    double relightCompletedPerSec{0.0};
-  };
+  using MovementDiagnostics = WorldMovementDiagnostics;
 
   const MovementDiagnostics &GetMovementDiagnostics() const
   {
@@ -1072,7 +1178,10 @@ public:
     NearWaterUnfinishedFog = enabled;
   }
   float GetAltitudeAboveTerrain() const { return AltitudeAboveTerrain; }
-  void SetAltitudeAboveTerrain(float altitude) { AltitudeAboveTerrain = altitude; }
+  void SetAltitudeAboveTerrain(float altitude)
+  {
+    AltitudeAboveTerrain = altitude;
+  }
   void UpdateFrameHitchDiagnostics(double draw_scene_mks,
                                    double view_update_mks);
   void SetChunkWriteFormat(ChunkWriteFormat format);
@@ -1081,6 +1190,14 @@ public:
   void SetMaxUnloadOpsPerFrame(int value) { MaxUnloadOpsPerFrame = value; }
   UChunkStorageService &GetChunkStorage();
   const UChunkStorageService &GetChunkStorage() const;
+  UWorldPersistence *GetPersistenceService() { return Persistence.get(); }
+  const UWorldPersistence *GetPersistenceService() const
+  {
+    return Persistence.get();
+  }
+  UTerrainRelightCoordinator &GetRelightCoordinator() const;
+  ULitApplyInstaller &GetLitApplyInstaller();
+  UAsyncRelightDriver &GetAsyncRelightDriver() const;
   const std::string &GetWorldFolderPath() const;
   void SetWorldFolderPath(const std::string &path);
   bool IsStreamingEnabled() const;
@@ -1094,10 +1211,19 @@ public:
   bool AllowsAsyncLighting() const;
   void RefreshStreamerSettings();
   void TickEnvironment(float dtSeconds);
-  BiomeEnvironmentSample SampleBiomeEnvironmentAt(
-      const glm::vec3 &position) const;
+  BiomeEnvironmentSample
+  SampleBiomeEnvironmentAt(const glm::vec3 &position) const;
   /// Registry id (e.g. "forest") of the dominant biome at `position`.
   std::string DominantBiomeIdAt(const glm::vec3 &position) const;
+  /// Biome of a cave at the position. `key` may name a biome added by the
+  /// worldgen pack, `base` is the built-in one below it. Both are empty where
+  /// caves have no biome of their own (less than 5 blocks deep).
+  struct CaveBiomeIds
+  {
+    std::string key;
+    std::string base;
+  };
+  CaveBiomeIds CaveBiomeAt(const glm::vec3 &position) const;
   /// True between dusk and dawn (DayNightFactor below half).
   bool IsNightTime() const;
   WeatherSample SampleWeatherAt(const glm::vec3 &position) const;
@@ -1109,28 +1235,30 @@ public:
                                  std::vector<uint8_t> &out_pixels) const;
   /// Snapshot of everything the (expensive) cloud-coverage field needs, so it
   /// can be computed off the render thread with ComputeWeatherCoverageField.
-  struct WeatherCoverageFieldRequest
-  {
-    bool uniform{false};
-    uint8_t uniform_value{0};
-    uint32_t seed{0};
-    double simulation_time_sec{0.0};
-  };
+  using WeatherCoverageFieldRequest = cutum::WeatherCoverageFieldRequest;
   WeatherCoverageFieldRequest MakeWeatherCoverageFieldRequest() const;
-  static void ComputeWeatherCoverageField(
-      const WeatherCoverageFieldRequest &request, const glm::vec2 &center,
-      float world_size, int resolution, std::vector<uint8_t> &out_pixels);
+  static void
+  ComputeWeatherCoverageField(const WeatherCoverageFieldRequest &request,
+                              const glm::vec2 &center, float world_size,
+                              int resolution, std::vector<uint8_t> &out_pixels);
+  UWorldAtmosphere &GetAtmosphere() { return Atmosphere; }
+  const UWorldAtmosphere &GetAtmosphere() const { return Atmosphere; }
   const EnvironmentState &GetEnvironmentState() const
   {
-    return EnvironmentStateData;
+    return Atmosphere.GetState();
   }
   const LightingSettings &GetLightingSettings() const
   {
     return LightingSettingsData;
   }
+  /// Main-thread draw consumer: renews bounded in-domain physical demand even
+  /// when the caller still has a previous presentation sample to display.
+  SceneLightSample RequestSceneLightSample(glm::ivec3 cell,
+                                           SceneLightConsumer consumer,
+                                           uint64_t consumer_identity = 0);
   void SetTimeOfDayNormalized(float value);
   void AddTimeOfDayNormalized(float delta);
-  void SetTimeFrozen(bool frozen) { EnvironmentStateData.TimeFrozen = frozen; }
+  void SetTimeFrozen(bool frozen) { Atmosphere.SetTimeFrozen(frozen); }
   void SetDayLengthMinutes(float minutes);
   void SetWeather(WeatherType weather, float transitionSeconds = 45.0f);
   void SetWeatherByName(const std::string &name,
@@ -1141,11 +1269,11 @@ public:
                               bool reset_weather_runtime = true);
   const EnvironmentConfig &GetEnvironmentConfig() const
   {
-    return EnvironmentSettingsData;
+    return Atmosphere.GetConfig();
   }
   EnvironmentConfig &GetEnvironmentConfigMutable()
   {
-    return EnvironmentSettingsData;
+    return Atmosphere.GetConfigMutable();
   }
   const WorldViewSettings &GetViewSettings() const { return ViewSettings; }
   void SetViewSettings(const WorldViewSettings &settings)
@@ -1208,7 +1336,8 @@ public:
     LightingRelightDeferred = deferred;
   }
   bool IsLightingRelightDeferred() const { return LightingRelightDeferred; }
-  /// Idle lit-but-dirty catch-up: MarkRelit dirties primary only (no seam flood).
+  /// Idle lit-but-dirty catch-up: MarkRelit dirties primary only (no seam
+  /// flood).
   void SetSuppressRelightSeamDirty(bool suppress)
   {
     SuppressRelightSeamDirty = suppress;
@@ -1228,8 +1357,14 @@ public:
     CooperativeBulkGenerating = value;
   }
   bool IsCooperativeBulkGenerating() const { return CooperativeBulkGenerating; }
-  void SetLastMovementFrameMs(double ms) { LastMovementFrameMs = ms; }
-  double GetLastMovementFrameMs() const { return LastMovementFrameMs; }
+  void SetLastMovementFrameMs(double ms)
+  {
+    FrameTimings.LastMovementFrameMs = ms;
+  }
+  double GetLastMovementFrameMs() const
+  {
+    return FrameTimings.LastMovementFrameMs;
+  }
   float GetLastMovementSpeed() const { return LastMovementSpeed; }
   void UpdateMotionState(float speed, float dt_sec);
   double GetTimeSinceMotionSec() const { return TimeSinceMotionSec; }
@@ -1241,30 +1376,41 @@ public:
                             bool include_block_light = true);
   void RelightPlayerEdit(const std::vector<glm::ivec3> &block_positions,
                          int min_world_y);
-  void EnqueueAsyncTerrainColumnRelight(int world_x, int world_z, int min_y,
-                                        int max_y, bool include_skylight = true,
-                                        bool include_block_light = true,
-                                        bool finalize_pending_gate = true,
-                                        bool visible_draw_gate_repair = false,
-                                        const char *audit_source = "unspecified");
-  void EnqueueAsyncChunkSkylightRelight(glm::ivec3 chunk_coord,
+  /// At this limit, a producer retains its request until the world has room.
+  static constexpr size_t kAsyncRelightRequestLimit = 96;
+  bool HasAsyncRelightAdmissionRoom() const;
+  RelightCaptureInputDomain ReadDeferredRelightInput(uint64_t job_id) const noexcept;
+  std::optional<RelightOwnerInputs> ReadRelightOwnerInputs() const;
+  bool EnqueueAsyncTerrainColumnRelight(
+      int world_x, int world_z, int min_y, int max_y,
+      bool include_skylight = true, bool include_block_light = true,
+      bool finalize_pending_gate = true, bool visible_draw_gate_repair = false,
+      const char *audit_source = "unspecified");
+  [[nodiscard]] bool EnqueueAsyncChunkSkylightRelight(glm::ivec3 chunk_coord,
                                         int frontier_iterations = 1);
-  void EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord, bool include_skylight,
+  [[nodiscard]] bool EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord, bool include_skylight,
                                 bool include_block_light,
                                 int frontier_iterations);
   int DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                                bool enqueue_background_frontier);
   bool HasPendingAsyncRelightWork() const;
   int GetAsyncRelightInFlightCount() const;
+  /// Owner-thread QA watermark; reading it never submits or retains work.
+  uint64_t GetLastAssignedAsyncRelightJobIdForObservation() const
+  {
+    return NextAsyncRelightJobId;
+  }
   size_t GetRelightCompletedSize() const;
   size_t GetRelightCompletedCapacity() const;
   uint64_t GetRelightCompletedDiscardedOverflow() const;
+  /// Zero restores the automatic capacity of the live world's queue.
   void SetRelightCompletedCapacity(size_t cap);
   bool IsAsyncRelightColumnInFlight(glm::ivec2 ground_xz) const;
+  void ReleaseInactiveAsyncRelightColumn(glm::ivec2 ground_xz);
   bool IsTerrainColumnRelightQueued(glm::ivec2 ground_xz) const;
   /// Add exact FIFO/ColumnFlow ownership to opt-in renderer draw-gate traces.
-  void PopulateRendererRelightQueueTrace(
-      glm::ivec2 chunk_column, VisualBlackTraceRecord &trace) const;
+  void PopulateRendererRelightQueueTrace(glm::ivec2 chunk_column,
+                                         VisualBlackTraceRecord &trace) const;
   /// Drop column inflight marks when the async builder has no jobs (stale set).
   void ReconcileAsyncRelightColumnInFlight();
   uint64_t GetRelightDiscardedLateCount() const;
@@ -1285,7 +1431,8 @@ public:
   /// Clear PendingLight after mesh committed for lit focus columns.
   int ClearPendingLightAfterMeshCommitted(int max_columns = 8);
   /// Drop StickyRemeshAfterLight columns outside radius (cruise prune).
-  int PruneStickyRemeshOutside(glm::ivec3 focus_ground_chunk, int radius_chunks);
+  int PruneStickyRemeshOutside(glm::ivec3 focus_ground_chunk,
+                               int radius_chunks);
   struct AdmitFocusMarkRange
   {
     glm::ivec2 column;
@@ -1302,7 +1449,8 @@ public:
                                glm::vec2 forward_xz = glm::vec2(0.0f),
                                const glm::ivec2 *only_column = nullptr,
                                int only_cy = kNoChunkSlice);
-  /// R3 M4: ColumnFlow-owned MarkDirty — scan only; marks applied in ColumnFlow.
+  /// R3 M4: ColumnFlow-owned MarkDirty — scan only; marks applied in
+  /// ColumnFlow.
   void ClearAdmitFocusMarkBuffer();
   const std::vector<AdmitFocusMarkRange> &GetAdmitFocusMarkBuffer() const
   {
@@ -1319,12 +1467,20 @@ public:
   /// Near-focus columns waiting for first light before first mesh (plan A).
   void NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
                                   const char *audit_source = nullptr);
-  /// FZ2.2-O1: idempotent Note — skip inflight/already-Noted; counts dups in telem.
+  /// Always merge coverage; false suppresses only duplicate queue admission.
   bool TryNotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
-                                    const char *audit_source = nullptr);
+                                     const char *audit_source = nullptr);
   /// Era23 I-V5: NotePendingLight + priority FIFO on void enqueue (ColumnFlow).
   void EnqueueVoidDarkColumnRelightNote(glm::ivec2 col_xz);
-  void ClearPendingLightBeforeMesh(glm::ivec2 ground_xz);
+  /// Reconcile only physically proven sections; true when no work remains.
+  bool ClearPendingLightBeforeMesh(glm::ivec2 ground_xz);
+  /// Retire the mesh-gating range after settlement or column retirement.
+  /// Persistence owns cancellation of separately scheduled bands on unload.
+  void RetirePendingLightBeforeMesh(glm::ivec2 ground_xz);
+  /// Current geometry proof only. Does not attest physical-light readiness.
+  bool HasCurrentNoSurfaceProof(glm::ivec3 coord) const;
+  bool HasCurrentColumnLightCoverage(glm::ivec2 ground_xz, int min_y,
+                                     int max_y) const;
   void NoteVisibleFirstMeshRelightBand(glm::ivec2 chunk_xz, int min_y,
                                        int max_y);
   bool IsPendingLightBeforeMesh(glm::ivec2 ground_xz) const;
@@ -1336,6 +1492,8 @@ public:
   /// True only for a current, validated calculation stamp; revision zero is
   /// valid when the calculation completed without changing the light field.
   bool HasCurrentChunkSliceLightSettlement(glm::ivec3 chunk_coord) const;
+  /// Current published zero-quad geometry with matching calculated light.
+  bool HasCurrentOccludedSlicePublication(glm::ivec3 chunk_coord) const;
   bool HasPendingLightBeforeMeshNear(glm::ivec3 focus_ground_horiz,
                                      int radius_chunks) const;
   size_t GetPendingLightBeforeMeshCount() const
@@ -1343,8 +1501,11 @@ public:
     return PendingLightBeforeMesh.size();
   }
   int GetPendingTerrainRelightFifoCount() const;
-  /// Drop farthest PendingLight columns that already have mesh (not cold holes).
-  int TrimPendingLightBeforeMesh(glm::ivec3 focus_ground_horiz, int soft_cap);
+  TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
+  static bool IsColumnHistoryDiagnosticsEnabled();
+  std::string FormatColumnHistoryWindow() const;
+  /// Retire proved ranges toward the soft cap with a bounded scan.
+  int ReconcilePendingLightUnderPressure(int soft_cap);
   int TrimFarRelightFifoFarthest(glm::ivec3 focus_ground_horiz, int soft_cap);
   int CountPendingLightBeforeMeshNear(glm::ivec3 focus_ground_horiz,
                                       int radius_chunks) const;
@@ -1365,9 +1526,10 @@ public:
                                    int max_cols) const;
   /// Nearest drawable columns blocked by stale light or unapplied OpenSky.
   /// Includes columns with existing repair owners and reports the Y range.
-  int CollectDrawGateRelightTargets(
-      glm::ivec3 focus_ground_chunk, int radius_chunks,
-      std::vector<DrawGateRelightTarget> &out, int max_cols) const;
+  int CollectDrawGateRelightTargets(glm::ivec3 focus_ground_chunk,
+                                    int radius_chunks,
+                                    std::vector<DrawGateRelightTarget> &out,
+                                    int max_cols) const;
   /// Queue one exact mesh-only repair after the draw gate observes that its
   /// resident slice has a current settled field and stale baked light.
   bool QueueSettledDrawGateMeshRepair(glm::ivec3 chunk_coord,
@@ -1386,19 +1548,19 @@ public:
                                    std::vector<glm::ivec2> &out,
                                    int max_cols) const;
   /// N04 autopsy I3a: ticketed FullyDark stalled (Contains ∧ ¬Progress) on mid
-  /// ring → MarkDirty (not Priority). Cap max_dirty chunks; returns dirty count.
+  /// ring → MarkDirty (not Priority). Cap max_dirty chunks; returns dirty
+  /// count.
   int RemeshTicketedFullyDarkStalledNearFocus(glm::ivec3 focus_ground_horiz,
-                                             int radius_chunks,
-                                             int max_dirty);
+                                              int radius_chunks, int max_dirty);
   /// "(cx,cz),..." for PendingLightBeforeMesh inside focus (max_cols cap).
   std::string FormatPendingLightFocusColumns(glm::ivec3 focus_ground_horiz,
                                              int radius_chunks,
                                              int max_cols = 12) const;
   /// Focus columns with GreedyMesh and PendingLightBeforeMesh (sticky black).
-  int CountBlackStickyFocusMeshes(glm::ivec3 focus_ground_chunk,
-                                  int radius_chunks,
-                                  std::size_t *out_scanned_columns = nullptr,
-                                  std::size_t *out_y_slice_checks = nullptr) const;
+  int CountBlackStickyFocusMeshes(
+      glm::ivec3 focus_ground_chunk, int radius_chunks,
+      std::size_t *out_scanned_columns = nullptr,
+      std::size_t *out_y_slice_checks = nullptr) const;
   int CountProvisionalLightPreviewFocusMeshes(
       glm::ivec3 focus_ground_chunk, int radius_chunks,
       std::size_t *out_scanned_mesh_entries = nullptr) const;
@@ -1406,12 +1568,15 @@ public:
   /// black), independent of StickyRemeshAfterLight.
   /// out_no_ticket = VB ∧ ¬Contains ∧ ¬Progress ∧ ¬Sticky.
   /// out_progress = VB ∧ (Contains ∨ Progress ∨ Sticky).
-  /// out_stalled = VB ∧ Contains ∧ ¬Progress ∧ ¬Sticky (queued, no mesh/light work yet).
-  /// ticketed_consume_scan: skip columns without ticket/progress/sticky (FZ2.5-Perf3).
-  VisibleBlackFocusCounts CountVisibleBlackFocusMeshes(
-      glm::ivec3 focus_ground_chunk, int radius_chunks,
-      bool ticketed_consume_scan = false, int vb_stable_frames = 0) const;
-  /// Legacy wrapper — fills optional out params from CountVisibleBlackFocusMeshes.
+  /// out_stalled = VB ∧ Contains ∧ ¬Progress ∧ ¬Sticky (queued, no mesh/light
+  /// work yet). ticketed_consume_scan: skip columns without
+  /// ticket/progress/sticky (FZ2.5-Perf3).
+  VisibleBlackFocusCounts
+  CountVisibleBlackFocusMeshes(glm::ivec3 focus_ground_chunk, int radius_chunks,
+                               bool ticketed_consume_scan = false,
+                               int vb_stable_frames = 0) const;
+  /// Legacy wrapper — fills optional out params from
+  /// CountVisibleBlackFocusMeshes.
   int CountVisibleBlackFocusMeshes(glm::ivec3 focus_ground_chunk,
                                    int radius_chunks, int *out_no_ticket,
                                    int *out_progress, int *out_stalled,
@@ -1422,18 +1587,19 @@ public:
   /// FZ2.6-P1: do not re-ticket until GPU mesh applied for column.
   bool ShouldDeferRepairReticketUntilGpuApplied(glm::ivec2 ground_xz) const;
   /// PendingLight columns that already have a greedy mesh (dark preview).
-  int CountPendingDarkFocusMeshes(glm::ivec3 focus_ground_chunk,
-                                  int radius_chunks,
-                                  std::size_t *out_scanned_columns = nullptr,
-                                  std::size_t *out_y_slice_checks = nullptr) const;
+  int CountPendingDarkFocusMeshes(
+      glm::ivec3 focus_ground_chunk, int radius_chunks,
+      std::size_t *out_scanned_columns = nullptr,
+      std::size_t *out_y_slice_checks = nullptr) const;
   /// Re-queue priority relight for PendingLightBeforeMesh columns under focus.
   int PromotePendingLightRelightsNear(glm::ivec3 focus_ground_horiz,
                                       int radius_chunks);
   /// Promote terrain-column FIFO near focus (ColumnFlow PromoteRelight only).
   int PromoteNearTerrainColumnRelights(glm::ivec3 focus_ground_horiz,
                                        int radius_chunks);
-  void PromotePendingLightBeforeMesh(const std::vector<glm::ivec3> &relit_chunks,
-                                     bool priority_mesh);
+  void
+  PromotePendingLightBeforeMesh(const std::vector<glm::ivec3> &relit_chunks,
+                                bool priority_mesh);
 
   void SetColumnEmergeState(glm::ivec3 ground, ColumnEmergeState state);
   ColumnEmergeState GetColumnEmergeState(glm::ivec3 ground) const;
@@ -1443,13 +1609,26 @@ public:
   /// Run the bounded demand-store upkeep independently of telemetry census.
   void MaintainChunkRenderDemandStore();
   void MaintainChunkRenderDemandStore(double now_ms);
-  /// True when column has left the light gate (LitReady / Meshing / RenderReady).
+  /// Current section calculation/no-surface/known-AIR aggregate; coarse emerge
+  /// labels cannot certify light readiness.
   bool IsColumnLitReady(glm::ivec3 ground) const;
   /// True when column may unlock outer streaming rings (LitReady+).
   bool IsColumnVisualReadyForRing(glm::ivec3 ground) const;
-  /// Strict visible contract: no pending light, stable mesh, render-safe column.
+  /// Completed current section publications and light inputs across the full
+  /// profile. Draw permission/retained predecessors use GetColumnRenderableState.
   bool IsColumnRenderReady(glm::ivec3 ground) const;
-  /// R4.6.1: Streamer TerrainCompleteCache on ring probes (fallback raw complete).
+  struct ColumnReadiness
+  {
+    bool lit{};
+    bool render{};
+  };
+  /// One query for the column stage. Neither answer is retained across updates.
+  ColumnReadiness GetColumnReadiness(glm::ivec3 ground) const;
+  /// Canonical resident-section publication completion. AIR/no-surface needs
+  /// retirement of all old cube/packed/Cross draws; field demand is separate.
+  bool HasCurrentChunkSlicePublication(glm::ivec3 chunk_coord) const;
+  /// R4.6.1: Streamer TerrainCompleteCache on ring probes (fallback raw
+  /// complete).
   bool IsTerrainColumnCompleteFast(glm::ivec3 ground) const;
   /// P2: single cy-slice may draw when meshed/Pending even if siblings missing.
   bool IsChunkSliceRenderReady(glm::ivec3 chunk_coord) const;
@@ -1467,12 +1646,15 @@ public:
   FocusRingVisualCensus GetFocusRingVisualCensus() const;
   /// True when current geometry/light publication has only unsettled face debt.
   bool HasStablePublishedFaceDebt(glm::ivec3 coord) const;
+  /// Pre-admission record bounds for this world and request.
+  ColumnWorldRecordDomain ReadWorldRecordDomain(int max_n) const noexcept;
   /// A37 H2: owned desire→admit for unfinished keys (replaces Kick as writer).
   /// Returns number of NewDemand/MarkDirty admits this call.
   int AdmitUnfinishedVisualDemand(int max_n = 8);
   /// A36 S6 / A37 H6: symptom Kick — OFF unless CUBA_KICK_UNFINISHED=1.
   void KickUnfinishedVisualRemesh(int max_n = 4);
-  /// Cruise wall P3: invalidate unfinished ring cache (focus shift / mesh events).
+  /// Cruise wall P3: invalidate unfinished ring cache (focus shift / mesh
+  /// events).
   void InvalidateUnfinishedVisualCache() const;
   void NoteUnfinishedColumnDirty(glm::ivec2 col) const;
   /// Harvest per-frame unfinished cache counters into telem.
@@ -1512,8 +1694,18 @@ public:
   void SetFocusRingVisualSample(const FocusRingVisualSample &sample) const;
   uint64_t GetStreamingFrameEpoch() const { return StreamingFrameEpoch; }
   const UWorldStreaming *GetStreamingService() const { return Streaming.get(); }
-  void AdvanceStreamingFrameEpoch() { ++StreamingFrameEpoch; }
-  /// Split unfinished focus by movement/view forward (dot>=0 ahead, else behind).
+  UColumnFlowExecutor &GetColumnFlowExecutor();
+  const UColumnFlowExecutor &GetColumnFlowExecutor() const;
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
+    out.BlockStorage(BlockDefinitions,"world");out.Merge(BlockMergeRegistry);out.TextureCubes(TextureCubeInstance);
+    out.Registry(BlockRegistry.get());out.FeaturesValue(GetResolvedObjectFeatures());
+    out.MeshService(MeshService.get());out.Streaming(Streaming.get());out.Persistence(Persistence.get());
+    out.Relight(AsyncRelight.get());out.Coop(CoopSession.get());
+    if (ReturnedRelightResult) out.RelightResult(*ReturnedRelightResult);
+  }
+  void AdvanceStreamingFrameEpoch() { if(StreamingFrameEpoch!=UINT64_MAX)++StreamingFrameEpoch; }
+  /// Split unfinished focus by movement/view forward (dot>=0 ahead, else
+  /// behind).
   void CountUnfinishedVisualByFacing(glm::ivec3 focus_ground_chunk,
                                      int radius_chunks, glm::vec2 forward_xz,
                                      int &out_ahead, int &out_behind) const;
@@ -1525,8 +1717,10 @@ public:
                            int clear_pending_budget);
   /// Supplemental async relight FIFO drain (adds to RelightDrainMs). Used by
   /// MeshEmerge cold-hole same-tick promote→drain so SoftDefer can lift.
-  void DrainRelightQueuesBudget(int max_player_jobs, int max_bg_columns);
-  /// Idle sync relight for focus pending columns that already have preview mesh.
+  void DrainTerrainRelightQueueBudget(int max_columns);
+  void RecoverPendingLightWork(int max_admissions);
+  /// Idle sync relight for focus pending columns that already have preview
+  /// mesh.
   int DrainIdleFocusPendingLight(glm::ivec3 focus_ground_horiz,
                                  int radius_chunks, int max_columns);
   /// Break-glass for frozen pending focus light. With AsyncRelight: priority
@@ -1558,17 +1752,117 @@ public:
   }
 
   void SetActivityTickHz(float hz);
+  /// `gameplay.creature_scheduler`: off brings back brains that stop on hitch
+  /// frames and bodies that all move on every frame.
+  void SetCreatureSchedulerEnabled(bool enabled);
+  /// `gameplay.creature_habitat_survival`: creatures outside their element try
+  /// to get back and die in the end; flyers cruise and perch.
+  void SetCreatureHabitatSurvivalEnabled(bool enabled)
+  {
+    CreatureHabitatSurvivalEnabled = enabled;
+  }
+  bool IsCreatureHabitatSurvivalEnabled() const
+  {
+    return CreatureHabitatSurvivalEnabled;
+  }
+  bool CreatureHabitatSurvivalEnabled{true};
+  /// `gameplay.creature_groups`: herds, schools, flocks and packs.
+  void SetCreatureGroupsEnabled(bool enabled) { CreatureGroupsEnabled = enabled; }
+  bool IsCreatureGroupsEnabled() const { return CreatureGroupsEnabled; }
+  UCreatureGroupRegistry &GetCreatureGroups()
+  {
+    return Environment.GetCreatureGroups();
+  }
+  const UCreatureGroupRegistry &GetCreatureGroups() const
+  {
+    return Environment.GetCreatureGroups();
+  }
+  bool CreatureGroupsEnabled{true};
+  bool IsVisibleToPlayer(const glm::vec3 &origin, float height) const
+  {
+    return Environment.IsVisibleToPlayer(origin, height);
+  }
+  void NoteCreatureKilled(CreatureId killer, const UCreature &victim)
+  {
+    if (CreatureEcologyEnabled)
+    {
+      Environment.GetCreatureEcology().NoteKill(*this, killer, victim);
+    }
+  }
+  /// `gameplay.creature_ecology`: hunger, grazing, hunting and spawning by
+  /// food and prey.
+  void SetCreatureEcologyEnabled(bool enabled)
+  {
+    CreatureEcologyEnabled = enabled;
+  }
+  bool IsCreatureEcologyEnabled() const { return CreatureEcologyEnabled; }
+  UWorldEnvironment &Creatures() { return Environment; }
+  const UWorldEnvironment &Creatures() const { return Environment; }
+  UCreatureActivityDirector &GetCreatureActivityDirector()
+  {
+    return Environment.GetActivityDirector();
+  }
+  const UCreatureActivityDirector &GetCreatureActivityDirector() const
+  {
+    return Environment.GetActivityDirector();
+  }
+  class UWorldItemSystem &GetItemSystem();
+  const class UWorldItemSystem &GetItemSystem() const;
+
+  UCreatureEcology &GetCreatureEcology()
+  {
+    return Environment.GetCreatureEcology();
+  }
+  const UCreatureEcology &GetCreatureEcology() const
+  {
+    return Environment.GetCreatureEcology();
+  }
+  bool CreatureEcologyEnabled{true};
+  /// `gameplay.creature_bonds`: trust, feeding by hand, pets and young. Food
+  /// is known to the ecology, so there is none of it without.
+  void SetCreatureBondsEnabled(bool enabled) { CreatureBondsEnabled = enabled; }
+  bool IsCreatureBondsEnabled() const
+  {
+    return CreatureBondsEnabled && CreatureEcologyEnabled;
+  }
+  UCreatureBonds &GetCreatureBonds() { return Environment.GetCreatureBonds(); }
+  const UCreatureBonds &GetCreatureBonds() const
+  {
+    return Environment.GetCreatureBonds();
+  }
+  void NoteCreatureHurt(CreatureId attacker, UCreature &victim)
+  {
+    if (IsCreatureBondsEnabled())
+    {
+      Environment.GetCreatureBonds().NoteHurt(*this, attacker, victim);
+    }
+  }
+  bool MoveCreatureUnseen(UCreature &creature, const glm::vec3 &beside)
+  {
+    return Environment.MoveCreatureUnseen(creature, beside);
+  }
+  bool CreatureBondsEnabled{true};
+  bool CreatureSchedulerEnabled{true};
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);
 
   void ClearCreaturesAndUsers();
 
   friend class UWorldViewBinding;
+  friend class UWorldAimService;
+  friend class UWorldSimulationTick;
+  friend class ActorStorageCensus;
   friend class UMovementDiagnosticsRecorder;
   friend class UBlockPlacementService;
   friend class UBlockBreakService;
 
 private:
+  auto MakeStoredSyncEnterVisualGateQuiesceFlags0();
+
+  void TraceRelightWatchdog();
+  bool CanRecoverUnlitFocusMeshes(int max_columns) const;
+  bool HasMeshOrFirstMeshOwner(glm::ivec3 coord) const;
+  bool ColumnHasMeshOrGpuOwner(glm::ivec3 coord) const;
   void AdjustColumnEmergeTelemetryCount(ColumnEmergeState state, int delta);
 
   /// Track dark drawable slices that must receive a post-OpenSky publication.
@@ -1579,17 +1873,47 @@ private:
   void EnsureVisualRepairDirtyPriority(glm::ivec3 coord);
 
   friend class UWorldCooperativeSession;
+  friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend struct StreamingSchedulerReinitProbe;
+  friend struct WorldOwnedStorageProbe;
+  friend struct TerrainReadAdmissionSourceProbe;
+  friend struct TerrainSaveAdmissionSourceProbe;
+  friend struct TerrainIoInstallSourceProbe;
+  friend struct CooperativeTerrainBoundsSourceProbe;
+  friend struct CooperativeTerrainInputSourceProbe;
+  friend struct CooperativeTerrainDirectSourceProbe;
+  friend struct CooperativeTerrainWorkerSourceProbe;
+  friend struct CooperativeTerrainHandoffSourceProbe;
+  friend struct TerrainCreatorGenerationContextProbe;
+  friend struct CooperativeTerrainLifecycleSourceProbe;
+  RelightRequestAdmission MakeRelightAdmission(const RelightJobSpec &input, uint64_t job_id,
+      const RelightJobSpec *predecessor, RelightRequestAdmission::Path path) const noexcept;
+  friend struct ColumnRecordNativeWriterProbe;
+  friend struct CoordinatorPhysicalWriterProbe;
+  friend struct CoordinatorCoverageWriterProbe;
+  friend struct WorldInputsWorldBindingProbe;
+  friend struct WorldOwnedStorageInspector;
+  friend struct CatalogMeshSources;
+  friend struct MemberCallbackStorageInspector;
+  friend struct CallbackRootSourceProbe;
+  void RebuildWorldGenPipelineFromResolvedSources();
+  friend struct WorldKnownAirVersionCallback;
+  friend struct WorldColumnMeshDirtyCallback;
+  friend struct WorldPopulationInvalidationCallback;
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
   friend class UWorldStreaming;
+  friend class UWorldVisualReadinessService;
+  friend class UEnterWarmupCoordinator;
+  std::optional<int> RecheckInnerMissingMeshes(glm::ivec3 focus, int radius) const;
+  void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
+  friend class UWorldMetadataStore;
   friend class UChunkEmergeCoordinator;
-  bool CheckRayIntersection(
-      const glm::vec3 &position, const glm::vec3 &front,
-      std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-          &distance_map) const;
-  bool CheckRayIntersection(const glm::vec3 &position, const glm::vec3 &front,
-                            glm::vec3 &intersecion, float &distance,
-                            size_t &cube_index, int &cube_side,
-                            size_t &object_index) const;
+  friend class ULitApplyInstaller;
+  friend class UAsyncRelightDriver;
+  friend class UTerrainRelightQueue;
+  friend class UTerrainRelightCoordinator;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0) const;
   std::optional<glm::vec3>
@@ -1621,8 +1945,9 @@ private:
   /// signal arrives from IO/generation threads; drain on the main tick.
   void SubscribeChunkPopulationInvalidation();
   void DrainChunkPopulationInvalidations();
-  std::mutex ChunkPopulationMutex_;
-  std::vector<glm::ivec3> ChunkPopulationPending_;
+  // Unbounded storage, bounded consumer: a busy frame defers events, never
+  // retires geometry obligations that have not reached their neighbors.
+  UCompletedJobQueue<glm::ivec3> ChunkPopulationPending_;
   void DrainAsyncRelightResults();
   void TickMeshEmerge();
   void ApplyUserToCamera(const std::shared_ptr<UUser> &user);
@@ -1632,14 +1957,17 @@ private:
   bool TryAddFluidObject(glm::ivec3 blockPos, BlockId liquidId);
   void ApplyBreakSiteFluidFlood(glm::ivec3 blockPos,
                                 std::vector<glm::ivec3> &mesh_touch_blocks);
-  void ApplyEditLighting(const std::vector<glm::ivec3> &block_positions);
-  void ApplyEditFastRelight(const std::vector<glm::ivec3> &block_positions);
-  void EnqueueAsyncPlayerRelight(const std::vector<glm::ivec3> &block_positions,
+  void UpdateEditRelightTelemetry();
+  void ApplyEditFastRelight(const std::vector<glm::ivec3> &block_positions,
+                            PhysicsEditInvalidations *batch = nullptr);
+  bool EnqueueAsyncPlayerRelight(const std::vector<glm::ivec3> &block_positions,
                                  int min_world_y);
+  bool HasAsyncRelightJobIdRoom() const;
   void EnsureAsyncRelightBuilder();
   void CancelAsyncRelightWork();
   /// primary_grounds: column XZ whose light job completed — only these clear
-  /// PendingLightBeforeMesh (when finalize_pending_gate). Neighbors remesh seams.
+  /// PendingLightBeforeMesh (when finalize_pending_gate). Neighbors remesh
+  /// seams.
   void MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
                               bool priority_mesh,
                               const std::vector<glm::ivec2> &primary_grounds,
@@ -1648,16 +1976,22 @@ private:
                               bool visible_draw_gate_repair = false);
   /// FZ2.7-B3: apply planner output (MarkRelit refactor).
   void ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &column,
-                             const glm::ivec3 &ground, bool finalize_gate);
+                           const glm::ivec3 &ground, bool finalize_gate,
+                           bool light_repair_reserved);
+  ColumnRecordBirthProducer MakeColumnRecordBirthProducer(
+      ColumnRecordProducerKind kind,const void *input,glm::ivec3 position,
+      uint64_t protocol,uint64_t items,int min_y=0,int max_y=0) const noexcept;
   void EnsurePlayerOnGround();
+  std::optional<size_t> GetFreeTerrainColumnsForEdit() const;
+  bool CanEditTerrainAt(glm::ivec3 block_pos) const;
   void MarkBlockChunkDirty(glm::ivec3 blockPos,
                            bool sync_neighbor_chunks = false,
-                           bool sync_light_ring = false);
-  void
-  MarkBlocksChunkDirtyBatch(const std::vector<glm::ivec3> &block_positions,
-                            bool sync_neighbor_chunks = false,
-                            bool sync_light_ring = false,
-                            bool collect_break_diag = false);
+                           bool sync_light_ring = false,
+                           PhysicsImmediateBatch *batch = nullptr);
+  void MarkBlocksChunkDirtyBatch(const std::vector<glm::ivec3> &block_positions,
+                                 bool sync_neighbor_chunks = false,
+                                 bool sync_light_ring = false,
+                                 bool collect_break_diag = false);
   void MarkBlockChunkDirtyFromPhysics(glm::ivec3 blockPos);
   void MarkFluidChangeDirty(glm::ivec3 blockPos);
   void MarkFluidFloodMeshDirty(glm::ivec3 blockPos,
@@ -1671,23 +2005,28 @@ private:
   void MarkColumnMeshDirty(int world_x, int world_z, int min_y, int max_y);
   void MarkTerrainChunkMeshDirty(glm::ivec3 groundChunkCoord, int min_y,
                                  int max_y);
-  void MarkTerrainChunkMeshDirtySeamed(glm::ivec3 groundChunkCoord, int min_y,
-                                       int max_y,
-                                       bool include_horizontal_neighbors = true);
+  void
+  MarkTerrainChunkMeshDirtySeamed(glm::ivec3 groundChunkCoord, int min_y,
+                                  int max_y,
+                                  bool include_horizontal_neighbors = true);
   void SaveMovementDiagnostics(const std::string &file_name) const;
   void ResetMeshLoadDiagnostics();
   void TickMeshLoadDiagnostics();
-  void ApplyCelestialBodiesFromConfig();
-  void SyncDefaultCelestialBodiesToConfig();
-  void TickWeatherAuto(float dtSeconds);
 
   std::string WorldName;
-  glm::vec3 SpawnPoint;
+  /// Read before anything sets it when a world folder has no metadata.
+  glm::vec3 SpawnPoint{0.f};
+  bool OwnershipWriteBlocked{false};
+  bool OwnershipRecoveryNotice{false};
   bool PlayerDead{false};
   bool HardcoreDead{false};
+  std::string LastDeathCause;
+  bool AllowCheats{true};
+  bool KeepInventory{true};
   std::string CurrentUserName;
   uint32_t WorldSeed{12345};
   std::string TerrainType{"heightmap"};
+  ThrowSettings ThrowRules;
   WorldGameMode GameMode{WorldGameMode::Creative};
   WorldDifficulty Difficulty{WorldDifficulty::Normal};
   ProceduralSettings ProceduralTemplate;
@@ -1710,13 +2049,13 @@ private:
   std::map<std::string, std::shared_ptr<UUser>> Users;
 
   UWorldEnvironment Environment;
+  std::unique_ptr<class UWorldItemSystem> ItemSystem;
 
   std::shared_ptr<UTextureCubeStorage> TextureCubeInstance;
   std::unique_ptr<UWorldViewBinding> ViewBinding;
   UObjectLibrary *ObjectLibrary{nullptr};
   UItemDefinitionStorage *ItemDefinitions{nullptr};
-  WorldGenSets WorldGenSetsData;
-  ObjectFeatureConfig ResolvedObjectFeatures;
+  WorldGenInputState WorldGenInputs;
 
   std::shared_ptr<UBlockDefinitionStorage> BlockDefinitions;
   std::shared_ptr<class UBlockMergeRegistry> BlockMergeRegistry;
@@ -1724,33 +2063,37 @@ private:
   UBlockWorld BlockWorld;
   UWorldCollision Collision;
   UBlockCountTracker BlockCounter;
+
+public:
+  std::shared_ptr<USharedCpuJobPool> EnsureSharedCpuJobPool();
+  const std::shared_ptr<USharedCpuJobPool> &GetSharedCpuJobPool() const
+  {
+    return SharedCpuPool;
+  }
+
+private:
+  // Shared CPU worker pool must outlive MeshService, Streaming, and AsyncRelight
+  // so every priority lane drains and unregisters before worker threads join.
+  std::shared_ptr<USharedCpuJobPool> SharedCpuPool;
   std::unique_ptr<UWorldMeshService> MeshService;
   std::unique_ptr<UWorldStreaming> Streaming;
   std::unique_ptr<UWorldPersistence> Persistence;
   std::unique_ptr<UAsyncRelightBuilder> AsyncRelight;
+  RelightRetryQueue DeferredRelightRetries;
+  std::optional<RelightComputeResult> ReturnedRelightResult;
+  bool ApplyingReturnedRelight{false};
   std::unique_ptr<IULightingPipeline> LightingPipeline;
   uint64_t NextAsyncRelightJobId{1};
   bool StepUpEnabled{true};
   bool FoliageClimbEnabled{true};
   RenderSettings Render;
-  EnvironmentState EnvironmentStateData;
-  WeatherFrontField WeatherFrontFieldData;
-  double LastChunkWeatherUpdateSec{-1.0};
-  mutable bool CachedWeatherBiomeSampleValid{false};
-  mutable glm::ivec2 CachedWeatherBiomeColumn{0};
-  mutable uint32_t CachedWeatherBiomeSampleAge{0};
-  mutable BiomeEnvironmentSample CachedWeatherBiomeSample;
-  mutable std::unordered_map<uint64_t, BiomeEnvironmentSample>
-      WeatherBiomeSampleCache;
-  mutable const void *WeatherBiomeCachePackSnapshot{nullptr};
-  EnvironmentConfig EnvironmentSettingsData;
+  UWorldAtmosphere Atmosphere;
   WorldViewSettings ViewSettings;
   LightingSettings LightingSettingsData;
   bool LightingRelightDeferred{false};
   bool SuppressRelightSeamDirty{false};
   bool LightingSkylightBulkComplete{false};
   bool CooperativeBulkGenerating{false};
-  double LastMovementFrameMs{0.0};
   int PlayerRelightMeshBurstFrames{0};
   int EnterGameMeshBurstFrames{0};
   int EnterGameWarmupMissingGreedy{0};
@@ -1762,8 +2105,12 @@ private:
   std::string LastEnterSettleReason;
   double LastEnterGateElapsedMs{0.0};
   EnterSessionPhase EnterSessionPhaseValue{EnterSessionPhase::None};
+  bool FirstRenderedRequiredRingRecorded{false};
+  double LastRequiredRingDiagnosticMs{-2000.0};
+  RequiredSectionScan RequiredPublicationRepairScan;
+
   bool EnterLitSnapshotCaptured{false};
-  /// Era47: once snapshot debt=0 under gate, stay quiesced despite fifo blips.
+  /// Derived from current required publications; new debt reopens consumers.
   bool EnterLitQuiesceLatched{false};
   /// Latch IsCreateSpawnWarmupSettled after first true — avoid O(FOV) debt
   /// recount every cruise frame (prep_softdefer_setup was ~33–55ms).
@@ -1789,32 +2136,50 @@ private:
   bool IsEnterLitSnapshotColumnResolved(glm::ivec2 col_chunk_xz) const;
   /// True if column has any chunk in enter visibility cy-band.
   bool ColumnHasTerrainInEnterVisualBand(glm::ivec2 col_chunk_xz) const;
-  struct PendingRelightMeshColumnRange
+  struct PendingRelightMeshColumnRange : PendingLightCoverage
   {
-    int min_y{0};
-    int max_y{0};
+    std::optional<uint64_t> last_finalize_epoch;
+    std::list<glm::ivec2>::iterator repair_scan_entry;
   };
-  struct GroundColumnHash
-  {
-    std::size_t operator()(const glm::ivec2 &v) const noexcept
-    {
-      return std::hash<int64_t>{}((static_cast<int64_t>(v.x) << 32) ^
-                                  static_cast<uint32_t>(v.y));
-    }
-  };
+  using GroundColumnHash = IVec2Hash;
   std::unordered_set<glm::ivec2, GroundColumnHash> EnterLitDebtSnapshot;
   /// Era49b/Era50: frozen RD columns + FSM worklist (Gate is SoT for debt).
   std::unordered_set<glm::ivec2, GroundColumnHash> EnterVisualWorkSnapshot;
   bool EnterVisualWorkSnapshotCaptured{false};
   int EnterVisualWorkPeak{0};
-  EnterVisualGate EnterVisualGateCtrl;
+  UEnterVisualGate EnterVisualGateCtrl;
   /// Near columns: light must apply before first mesh dirty.
-  std::unordered_map<glm::ivec2, PendingRelightMeshColumnRange, GroundColumnHash>
-      PendingLightBeforeMesh;
+  using PendingLightRanges =
+      std::unordered_map<glm::ivec2, PendingRelightMeshColumnRange, GroundColumnHash>;
+  struct ColumnLightMaintenanceObservation
+  {
+    size_t pending_visits{0};
+    size_t sticky_visits{0};
+    size_t section_checks{0};
+  };
+  static constexpr std::size_t kColumnLightMaintenanceVisits = 32;
+  bool HasCurrentColumnLightCoverage(glm::ivec2 column, int min_y, int max_y,
+                                     ColumnLightMaintenanceObservation *observation) const;
+  bool IsColumnLitReady(glm::ivec3 ground,
+                        ColumnLightMaintenanceObservation *observation) const;
+  bool ClearPendingLightBeforeMesh(glm::ivec2 column,
+                                  ColumnLightMaintenanceObservation *observation);
+  nlohmann::json ObserveRequiredPresentationBlocker(glm::ivec3 coord) const;
+  int ClearPendingLightAfterMeshCommitted(int max_columns,
+                                         ColumnLightMaintenanceObservation *observation);
+  PendingLightRanges::iterator ErasePendingLightRange(PendingLightRanges::iterator range);
+  int ReconcilePendingLightRanges(std::size_t target_count, int max_admissions,
+                                  ColumnLightMaintenanceObservation *observation = nullptr);
+  std::list<glm::ivec2> PendingLightRepairScan;
+  std::optional<std::list<glm::ivec2>::iterator> PendingLightAfterMeshCursor;
+  PendingLightRanges PendingLightBeforeMesh;
+  ColumnHistoryWindow PendingLightHistoryWindow;
   /// Lit columns awaiting remesh after MarkRelit (GreedyMesh present, stale).
-  std::unordered_set<glm::ivec2, GroundColumnHash> StickyRemeshAfterLight;
+  StickyRemeshColumns<GroundColumnHash> StickyRemeshAfterLight;
+  bool ServiceStickyRemeshFirst{false};
   /// Columns with an async terrain-column relight job in flight (chunk xz).
-  std::unordered_set<glm::ivec2, GroundColumnHash> AsyncRelightColumnsInFlight;
+  std::unordered_map<glm::ivec2, uint64_t, GroundColumnHash>
+      AsyncRelightColumnsInFlight;
   std::unordered_map<glm::ivec2, ColumnEmergeState, GroundColumnHash>
       ColumnEmergeStates;
   /// Incremental mirror for the logger-only stage counts; avoids a periodic
@@ -1831,9 +2196,6 @@ private:
   bool SpawnAreaPreparedByCooperativeLoad{false};
   bool ShutdownPrepared{false};
   bool BackgroundQuiesceFinished{false};
-  void PrepareForShutdownWithBudgets(std::chrono::milliseconds quiesce_budget,
-                                     std::chrono::milliseconds abandon_budget,
-                                     std::chrono::milliseconds mesh_idle_budget);
   int RenderDistanceChunks{4};
   int EffectiveRenderDistance{4};
   /// Fog-only RD (pull-in); 0 → use EffectiveRenderDistance via getter.
@@ -1841,11 +2203,11 @@ private:
   /// Dynamic fog end margin (pull-in boost); 0 → RenderSettings default.
   int EffectiveFogEndMarginBlocks{0};
   float PresentedFogHorizonBlocks{-1.0f};
-  bool FixedTimeApplied{false};
   float PresentedFogStartBlocks{-1.0f};
   /// Hole/unfinished debt while near fluid / sea — fog A+B boost.
   bool NearWaterUnfinishedFog{false};
-  float EffectiveFogStartRatio{0.85f};
+  // Use the configured ratio until streaming publishes its first override.
+  float EffectiveFogStartRatio{-1.0f};
   float AltitudeAboveTerrain{0.0f};
   StreamingAltitudePolicyParams AltitudeParams;
   glm::vec3 LastCameraPosition{0.0f};
@@ -1855,42 +2217,26 @@ private:
   int MaxLoadOpsPerFrame{4};
   int MaxUnloadOpsPerFrame{2};
   std::unordered_set<glm::ivec3, IVec3Hash> ModifiedChunks;
-  bool IsIntersectionExists;
-  glm::vec3 Intersection;
-  float IntersectionDistance;
-  size_t IntersectionCubeIndex;
-  int IntersectionCubeSide;
-  size_t IntersectionObjectIndex;
+  QuarantinedTerrainColumns QuarantinedTerrain;
 
   bool HasIntersectionBlock{false};
+  bool BreakTargetInReach{false};
   glm::ivec3 IntersectionBlockPos{0};
   bool PlaceTargetActive{false};
   glm::ivec3 PlaceBlockPos{0};
 
   mutable std::unique_ptr<UBlockBreakService> BreakService;
+  struct WorldDiagnosticState;
+  WorldDiagnosticState &GetDiagnosticState() const;
+  mutable std::unique_ptr<WorldDiagnosticState> DiagnosticState;
   bool FlightSimBreakRequested{false};
 
-  uint64_t DurationDoMovementMks;
-  uint64_t DurationDrawSceneMks{0};
-  uint64_t DurationViewUpdateMks{0};
-  double LastSwapWaitMs{0.0};
-  double LastInputMs{0.0};
-  double LastAppUpdateMs{0.0};
-  double LastWorldTickMs{0.0};
-  double LastPrepareFrameMs{0.0};
-  double LastRenderWindowSetupMs{0.0};
-  double LastRenderFrameSetupMs{0.0};
-  double LastRenderEquipmentSetupMs{0.0};
-  double LastGeometryPaintMs{0.0};
-  double LastFpViewmodelMs{0.0};
-  double LastPostSceneMs{0.0};
-  double LastGuiOverlayMs{0.0};
-  double LastAutosaveMs{0.0};
-  double LastRenderTotalMs{0.0};
-  double LastFluidMapCpuMs{0.0};
-  double LastFluidMapGpuMs{0.0};
-  int LastFluidMapDirtyChunks{0};
-  bool LastFluidMapFullRebuild{false};
+  FramePhaseTimings FrameTimings;
+  std::unique_ptr<SceneLightRefresh> SceneLightRefreshBeforePaint;
+  bool BlockEmissionRefreshPending{false}, DrainingBlockEmissionRefresh{false};
+  bool BlockEmissionRefreshSweepStarted{false}, BlockEmissionRefreshSweepUnsettled{false};
+  uint64_t BlockEmissionRefreshGeometryRevision{0};
+  std::optional<glm::ivec3> BlockEmissionRefreshCursor;
   MovementDiagnostics MovementDiag;
   std::vector<MovementDiagnostics> MovementDiagHistory;
   std::unique_ptr<UWorldCooperativeSession> CoopSession;
@@ -1910,6 +2256,8 @@ private:
     bool valid{false};
     glm::ivec3 focus{0};
     int radius{-1};
+    int band_cy0{0};
+    int band_cy1{-1};
     int count{0};
     FocusRingVisualCensus readiness{};
     std::unordered_map<uint64_t, FocusColumnVisualClass> readiness_by_column;
@@ -1932,7 +2280,8 @@ private:
     int camera_band_peak_no_drawable_n{0};
     int camera_band_peak_unowned_n{0};
   } UnfinishedVisualCache;
-  /// Last unfinished count produced by Streaming (Coordinator reuses — no 2nd O(R²)).
+  /// Last unfinished count produced by Streaming (Coordinator reuses — no 2nd
+  /// O(R²)).
   mutable int LastUnfinishedVisualSample{0};
   mutable bool LastUnfinishedVisualSampleValid{false};
   mutable VisibleBlackFocusSample LastVisibleBlackFocusSample{};
@@ -1942,7 +2291,12 @@ private:
   /// Perf-root P2: per-frame memo for IsChunkSliceRenderReady (draw path).
   mutable uint64_t SliceReadyMemoEpoch{UINT64_MAX};
   mutable std::unordered_map<glm::ivec3, bool, IVec3Hash> SliceReadyMemo;
-  /// Phase5 S2: same-frame memo for NeedsEnterGameMeshWarmup (enter phase only).
+  static constexpr size_t NoSurfaceCacheLimit=16384;
+  mutable std::unordered_map<glm::ivec3, NoSurfaceCacheEntry, IVec3Hash>
+      NoSurfaceCache;
+
+  /// Phase5 S2: same-frame memo for NeedsEnterGameMeshWarmup (enter phase
+  /// only).
   mutable uint64_t EnterWarmupSampleEpoch{UINT64_MAX};
   mutable bool CachedNeedsEnterMeshWarmup{false};
   /// Phase5 S2: cadence memo for NeedsSpawnRingCatchUp (cruise ring walk).
@@ -1970,9 +2324,9 @@ private:
   double WallFrameDeltaSec{0.0};
   uint64_t PhysicsEventOrderCounter{0};
   std::unique_ptr<class UWorldBlockPhysicsService> BlockPhysicsService;
-  std::unique_ptr<class UWorldMovementPhysicsService> MovementPhysicsService;
+  UWorldSimulationTick SimulationTick;
   std::unique_ptr<class UWorldChunkDirtyService> ChunkDirtyService;
-  std::unique_ptr<IUPhysicsScheduler> PhysicsScheduler;
+  mutable std::unique_ptr<UTerrainRelightCoordinator> RelightCoordinator;
 
   friend class UWorldChunkDirtyService;
   friend class UWorldFluidFacade;

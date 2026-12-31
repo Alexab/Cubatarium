@@ -1,0 +1,284 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R36_RESULT_2026_12_16.json",
+    "sha256": "29f6399da19eb2a248a16c63d882c178899da68c69083506c84894a89d5abe19",
+    "bytes": 3259
+  },
+  "chain": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R35_RESULT_2026_12_16.json",
+    "sha256": "ed8c5c9082fdb8d9cb7d32cfe03c21256975c887175f35fbdd618f48ce399249",
+    "bytes": 37426
+  },
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json",
+    "sha256": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+    "bytes": 6120
+  },
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37",
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Diagnostics\\FramePerfMonitor.cpp",
+      "sha256": "85824dffe53b54d31fa89f6ea9eae3460dc998910b323590c1f0b7df2a911e35",
+      "bytes": 357621
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_bound_field_evidence.py",
+      "sha256": "7649e161c8a0bfbd8f24f9dbd0601122a66e1e62fb05b897577ddeb7772dc99d",
+      "bytes": 3587
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_floor_light_reference.py",
+      "sha256": "0cb9137440c2d3048b586bc78a1ca26da4f0aeb2138e5d629cb90d12fbdce001",
+      "bytes": 10251
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_draw_reference.py",
+      "sha256": "427efab6eb16a924f49f5d2ff5b6f30a1f75602e36c8653ac88efb3ee30206b9",
+      "bytes": 9786
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_hole_draw_reference.py",
+      "sha256": "f173afe7f8b159c9a6b3ad18ec87a1d9953412e0a8da02e1758a41a9800c9000",
+      "bytes": 8720
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\test_engine_source_hole_draw_reference.py",
+      "sha256": "0bcabe4bbebe6f6e2a806c972dce843e72b05a409f08a676706c7b8661a10ba9",
+      "bytes": 8162
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+      "sha256": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+      "bytes": 50142
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Lighting\\BoundSectionLightProbe.h",
+      "sha256": "bd81608728553aa807497a35814454eafd810fe7e41b2dea294bf9e1f609e1ff",
+      "bytes": 12748
+    }
+  ],
+  "runs": {
+    "source-edit-return": {
+      "command": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "EngineSmoke_653fd326296d470292b820582e3b44f9",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-edit-return",
+        "--world-actions",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-edit-return.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--round-trip",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25",
+        "--observe-bound-light",
+        "--source-observation-scene",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+      ],
+      "actions": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-edit-return.json",
+        "sha256": "6b3cf1b7fa86415002f5aeae66362ad4fbf72906e694b95431d73f9da34a912f",
+        "bytes": 241
+      },
+      "input": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return.handoff.json",
+        "sha256": "c63814c50c75809f048c42bfda2b0573b6ec2b1ade4ce3542da20643b33243dc",
+        "bytes": 2507
+      },
+      "action_data": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "stone",
+            "replacement": "glowstone"
+          }
+        ],
+        "after_waypoints": 1
+      }
+    },
+    "source-removal-return": {
+      "command": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+        "--world",
+        "EngineSmoke_c77bfd561e0e476d94e98b6b217af2eb",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-removal-return",
+        "--world-actions",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-removal-return.json",
+        "--normal-shutdown",
+        "--exact-action-save",
+        "--process-timeout",
+        "900.0",
+        "--round-trip",
+        "--fly-seconds",
+        "600.0",
+        "--stop-seconds",
+        "20",
+        "--idle-seconds",
+        "5",
+        "--render-distance",
+        "3",
+        "--minimum-chunks",
+        "16",
+        "--yaw",
+        "180",
+        "--pitch",
+        "-25",
+        "--observe-bound-light",
+        "--source-observation-scene",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json"
+      ],
+      "actions": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-removal-return.json",
+        "sha256": "ae16bb08b28abe9e96c7ca823d9074104640dea10516e6fb4f29cc8574b3fe0c",
+        "bytes": 239
+      },
+      "input": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return.handoff.json",
+        "sha256": "7ac47645c69125543d0215480f32517b7cda123c6ecf363f30993a5ff1519618",
+        "bytes": 2573
+      },
+      "action_data": {
+        "schema": "engine-native-world-actions.v1",
+        "entries": [
+          {
+            "cell": [
+              22,
+              -49,
+              51
+            ],
+            "expected": "glowstone",
+            "replacement": "air"
+          }
+        ],
+        "after_waypoints": 1
+      }
+    }
+  },
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_source_hole_draw_reference.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/test_engine_source_draw_reference.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/test_engine_source_observation.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "bound_section_light_probe_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "--no-tests=error",
+      "--output-on-failure",
+      "-R",
+      "^bound_section_light_probe_driver_test$"
+    ]
+  ],
+  "build_timeout": 2400,
+  "test_timeout": 240,
+  "timeout_seconds": 900,
+  "reader": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_physical_preview.py"
+  ],
+  "criteria": [
+    "Keep raw preview request and existing legacy rejection. Only desktop verified same-frame same-world physical surface binding with explicit preview bypass can distinguish it. Reject baked preview, stale and missing evidence. No shader, publication or scheduling change.",
+    "Two supplemental GPU observations on isolated R35 predecessor copies, original action after waypoint 1, near rise 2, eight targets. Replay camera, field, RGB and hole coverage. No substitution for R35. Preserve incomplete cases."
+  ],
+  "discovery": [
+    [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_engine_source_hole_draw_reference.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_engine_source_draw_reference.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_engine_source_observation.py",
+      "-v"
+    ]
+  ]
+}

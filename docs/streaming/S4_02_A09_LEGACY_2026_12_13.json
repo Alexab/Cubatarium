@@ -1,0 +1,60 @@
+{
+  "head": "5fc4f57411423cb910503e115ff04f6a8065256b",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\postcommit-witness.json",
+    "sha256": "46ce9bb2e48fdfa6abbc275a5b52d67dbd9d734503c4d8aa6be5bb4e01353f58",
+    "bytes": 3183
+  },
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\LegacyLooseQueueFixture.h",
+      "sha256": "77993c005d45e1c52c18fbeae26f46bd1a2256aa471ce3068ce87268449aa9a0",
+      "bytes": 15317
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\LegacyFpItemFieldDriverTest.cpp",
+      "sha256": "ac6d52bc2e4a7c95d05acf544c9590a0859f048f7a6c85d80ba4f9cc47def447",
+      "bytes": 30456
+    }
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "legacy_fp_item_field_driver_test",
+      "--parallel",
+      "8"
+    ],
+    "driver": [
+      "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe",
+      "C:\\Projects\\Cubatarium",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\driver\\report.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe",
+      "C:\\Projects\\Cubatarium",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\repeat\\report.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "driver": 120,
+    "repeat": 120
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1",
+  "reader": "python -B docs/streaming/readers/a09_legacy.py",
+  "env": {
+    "CUBA_VISUAL_BLACK_TRACE": "1",
+    "CUBATARIUM_LOG_DIR": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\logs"
+  },
+  "cases": [
+    "Two independent actual GL driver runs. Preserve existing pixel and queue controls.",
+    "Observe cold legacy cache, first-person draw, held and worn equipment with six queue references, then queue retirement. Require measured roots and no duplicate control/payload bytes through queue aliases.",
+    "Require nonempty retained tables, stable byte counts across repeats and refusal of altered evidence."
+  ],
+  "scope": "Real Release GL fixture only. Retained legacy owners and queue references. No new full world, aggregate, performance or renderer scratch verdict."
+}

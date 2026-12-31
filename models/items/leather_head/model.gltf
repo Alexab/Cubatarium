@@ -1,1 +1,320 @@
-{"scene":0,"scenes":[{"nodes":[0]}],"asset":{"version":"2.0","generator":"https://github.com/mikedh/trimesh"},"accessors":[{"componentType":5125,"type":"SCALAR","bufferView":0,"count":1680,"max":[1111],"min":[0]},{"componentType":5126,"type":"VEC3","byteOffset":0,"bufferView":1,"count":1112,"max":[0.4157559871673584,0.36436399817466736,0.4157559871673584],"min":[-0.4157559871673584,-0.12759000062942505,-0.4157559871673584]}],"meshes":[{"name":"Crown_Cylinder.011","extras":{"processed":true,"name":"Crown_Cylinder.011","node":"Crown_Cylinder.011"},"primitives":[{"attributes":{"POSITION":1},"indices":0,"mode":4,"material":0}]}],"materials":[{"pbrMetallicRoughness":{"baseColorFactor":[0.4823529411764706,0.3764705882352941,0.0784313725490196,1.0],"roughnessFactor":0.377888888028231},"doubleSided":false}],"nodes":[{"name":"Crown_Cylinder.011","mesh":0}],"buffers":[{"uri":"gltf_buffer_0.bin","byteLength":6720},{"uri":"gltf_buffer_1.bin","byteLength":13344}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":6720},{"buffer":1,"byteOffset":0,"byteLength":13344}]}
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "cubatarium-itemgen-v3"
+  },
+  "buffers": [
+    {
+      "uri": "model.bin",
+      "byteLength": 9312
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 1728
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1728,
+      "byteLength": 1728
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3456,
+      "byteLength": 1152
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 4608,
+      "byteLength": 960
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5568,
+      "byteLength": 1152
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 6720,
+      "byteLength": 1152
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 7872,
+      "byteLength": 768
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 8640,
+      "byteLength": 672
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 144,
+      "type": "VEC3",
+      "min": [
+        -0.16271186440677965,
+        -0.09152542372881355,
+        -0.15355932203389835
+      ],
+      "max": [
+        0.16271186440677965,
+        0.1347457627118644,
+        0.15254237288135591
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 144,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 144,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 240,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 96,
+      "type": "VEC3",
+      "min": [
+        -0.16271186440677965,
+        0.02949152542372881,
+        -0.15254237288135591
+      ],
+      "max": [
+        0.16271186440677965,
+        0.14847457627118643,
+        0.15966101694915255
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 96,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 96,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5125,
+      "count": 168,
+      "type": "SCALAR"
+    }
+  ],
+  "images": [
+    {
+      "uri": "textures/diffuse.png"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    }
+  ],
+  "materials": [
+    {
+      "name": "body",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.85
+      }
+    },
+    {
+      "name": "strap",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.85
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "helmet",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "leather_head",
+      "children": [
+        1
+      ]
+    },
+    {
+      "name": "helmet",
+      "translation": [
+        0.0,
+        -0.02847457627118645,
+        -0.003050847457627107
+      ],
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "extras": {
+    "authoring_source": "cubatarium-surface-design",
+    "design_version": 3,
+    "presentation": {
+      "carry_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "carry_right_grip": [
+        0.16271186440677965,
+        -1.058475341273984e-17,
+        0.0833898305084746
+      ],
+      "carry_left_grip": [
+        -0.16271186440677965,
+        -1.058475341273984e-17,
+        0.0833898305084746
+      ],
+      "tp_euler_deg": [
+        -65,
+        0,
+        0
+      ],
+      "right_grip": [
+        0.0,
+        -0.0793220338983051,
+        -0.003050847457627107
+      ],
+      "left_grip": [
+        0.0,
+        -0.0793220338983051,
+        -0.003050847457627107
+      ],
+      "fp_euler_deg": [
+        -26,
+        0,
+        -20
+      ],
+      "fp_scale": 0.5,
+      "fp_hand_offset": [
+        -0.04,
+        0.12,
+        0
+      ]
+    },
+    "visual_bindings": [],
+    "wear_sections": [
+      {
+        "node": "helmet",
+        "bones": [
+          "hat"
+        ],
+        "slot": 0,
+        "region": "slot",
+        "low": [
+          -0.14745762711864405,
+          -0.0793220338983051,
+          -0.1352542372881356
+        ],
+        "high": [
+          0.14745762711864405,
+          0.09355932203389829,
+          0.12915254237288135
+        ],
+        "euler_deg": [
+          0,
+          180,
+          0
+        ]
+      }
+    ]
+  }
+}

@@ -1,20 +1,24 @@
 #include "World/Chunks/ChunkStreamer.h"
-#include "App/Platform/Log.h"
+#include "World/Chunks/ChunkResidencyTrace.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkLoadPriority.h"
 #include "World/Chunks/TerrainColumnUtil.h"
+#include "World/IO/TerrainSliceInstallDomain.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/CollisionReadiness.h"
+#include "World/Streaming/RequiredDataCoverage.h"
 #include "World/Streaming/StreamerAmortizePolicy.h"
 #include "World/Streaming/WorldColumnRequestId.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <limits>
 
 namespace cutum
 {
@@ -24,22 +28,6 @@ namespace
 
 constexpr int kCollisionSyncSubColumnsPerFrame = kStreamerEnsureSyncSubColumns;
 constexpr int kTerrainSubColumnsPerChunk = CHUNK_SIZE * CHUNK_SIZE;
-
-bool IsStreamerUnloadTraceEnabled()
-{
-  const char *value = std::getenv("CUBA_STREAMER_UNLOAD_TRACE");
-  return value && value[0] == '1';
-}
-
-void LogStreamerUnloadPhase(const char *phase, glm::ivec3 ground,
-                            const std::string &details)
-{
-  const std::string message =
-      std::string("phase=") + phase + " coord=(" +
-      std::to_string(ground.x) + ",0," + std::to_string(ground.z) + ") " +
-      details;
-  CubatariumLogInfo("StreamerUnloadPhase", message);
-}
 
 bool ChunkAabbIntersectsPlayer(glm::ivec3 chunkCoord, const glm::vec3 &eyePos,
                                const PlayerCapsule &cap)
@@ -59,8 +47,8 @@ bool ChunkAabbIntersectsPlayer(glm::ivec3 chunkCoord, const glm::vec3 &eyePos,
   const float cz0 = static_cast<float>(chunkCoord.z * CHUNK_SIZE) - 0.5f;
   const float cz1 = static_cast<float>((chunkCoord.z + 1) * CHUNK_SIZE) - 0.5f;
 
-  return px0 <= cx1 && px1 >= cx0 && py0 <= cy1 && py1 >= cy0 && pz0 <= cz1 &&
-         pz1 >= cz0;
+  return !(px1 <= cx0 || px0 >= cx1 || py1 <= cy0 || py0 >= cy1 || pz1 <= cz0 ||
+           pz0 >= cz1);
 }
 
 bool TerrainColumnNeedsGeneration(const UBlockWorld &world, int worldX,
@@ -93,21 +81,24 @@ void MarkTerrainColumnMeshDirty(const UChunkStreamer::MarkDirtyFn &markDirtyFn,
 UChunkStreamer::UChunkStreamer(UBlockWorld &world, UBlockRegistry &registry,
                                uint32_t Seed, int baseY, int MaxHeight,
                                int MinHeight)
-    : World(world), Registry(registry), Seed(Seed), BaseY(baseY),
+    : World(world), Registry(registry), RegistryIdentity(registry.GetLifetimeIdentity()), Seed(Seed), BaseY(baseY),
       MinHeight(MinHeight), MaxHeight(MaxHeight)
 {
 }
 
 void UChunkStreamer::SetWorldFolder(const std::string &path)
 {
+  if (WorldFolder != path)
+    ++TerrainEvidenceRevision;
   WorldFolder = path;
 }
 
 void UChunkStreamer::SetCallbacks(LoadChunkFn loadFn, SaveChunkFn saveFn,
                                   MarkDirtyFn markDirtyFn,
                                   GenerateColumnFn generateColumnFn,
-                                  UnloadChunkFn unloadFn)
+                                  UnloadChunkFn unloadFn,bool known_ingress_source)
 {
+  if(!known_ingress_source)RecordTerrainIngress(std::nullopt);
   OnLoadChunk = std::move(loadFn);
   OnSaveChunk = std::move(saveFn);
   OnMarkDirty = std::move(markDirtyFn);
@@ -116,8 +107,9 @@ void UChunkStreamer::SetCallbacks(LoadChunkFn loadFn, SaveChunkFn saveFn,
 }
 
 void UChunkStreamer::SetAsyncCallbacks(RequestAsyncChunkFn requestFn,
-                                       IsChunkCommittedFn isCommittedFn)
+                                       IsChunkCommittedFn isCommittedFn,bool known_ingress_source)
 {
+  if(!known_ingress_source)RecordTerrainIngress(std::nullopt);
   OnRequestAsyncChunk = std::move(requestFn);
   OnIsChunkCommitted = std::move(isCommittedFn);
 }
@@ -146,10 +138,12 @@ void UChunkStreamer::NotifyChunkCommitted(glm::ivec3 chunkCoord)
   InvalidateTerrainCompleteCache(ground);
   if (IsTerrainChunkCompleteCached(ground))
   {
+    ++TerrainEvidenceRevision;
     ProcedurallyGenerated.insert(ground);
   }
   else
   {
+    ++TerrainEvidenceRevision;
     ProcedurallyGenerated.erase(ground);
   }
 }
@@ -159,6 +153,12 @@ bool UChunkStreamer::IsTerrainChunkCompleteCached(glm::ivec3 groundCoord) const
   if (groundCoord.y != 0)
   {
     groundCoord.y = 0;
+  }
+  if (World.GetChunkManager().HasUnresolvedTerrainColumnRead(groundCoord))
+  {
+    if (TerrainCompleteCache.erase(groundCoord))
+      ++TerrainEvidenceRevision;
+    return false;
   }
   const auto cached = TerrainCompleteCache.find(groundCoord);
   if (cached != TerrainCompleteCache.end())
@@ -170,12 +170,14 @@ bool UChunkStreamer::IsTerrainChunkCompleteCached(glm::ivec3 groundCoord) const
       AreTerrainColumnSlicesLoaded(World, groundCoord, MaxHeight,
                                    kNoTerrainChunkSlice, MinHeight))
   {
+    ++TerrainEvidenceRevision;
     TerrainCompleteCache.emplace(groundCoord, true);
     return true;
   }
   const bool complete =
       IsTerrainChunkComplete(World, groundCoord, MaxHeight,
                              kNoTerrainChunkSlice, MinHeight);
+  ++TerrainEvidenceRevision;
   TerrainCompleteCache.emplace(groundCoord, complete);
   return complete;
 }
@@ -186,6 +188,7 @@ void UChunkStreamer::InvalidateTerrainCompleteCache(glm::ivec3 groundCoord)
   {
     groundCoord.y = 0;
   }
+  ++TerrainEvidenceRevision;
   TerrainCompleteCache.erase(groundCoord);
   ColumnGenStates.erase(groundCoord);
   TerrainSeamRemeshNotified.erase(groundCoord);
@@ -305,6 +308,7 @@ void UChunkStreamer::MarkPersistedColumnsFromWorld()
   {
     if (IsTerrainChunkCompleteCached(ground))
     {
+      ++TerrainEvidenceRevision;
       ProcedurallyGenerated.insert(ground);
     }
   }
@@ -314,6 +318,10 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
                                                     int max_sub_columns,
                                                     bool only_empty_columns)
 {
+  if(!TerrainSliceInstallDomain::Addressable({chunkCoord.x,0,chunkCoord.z},CHUNK_SIZE))
+  {RecordTerrainIngress(std::nullopt);return false;}
+  if (World.GetChunkManager().HasUnresolvedTerrainColumnRead(chunkCoord))
+    return false;
   if (!OnGenerateColumn || max_sub_columns <= 0)
   {
     return IsTerrainChunkCompleteCached(chunkCoord);
@@ -324,6 +332,8 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
 
   bool generated = false;
   int generated_this_call = 0;
+  const auto &chunks = World.GetChunkManager();
+  const auto terrain_limit = GetTerrainColumnAdmissionLimit();
 
   if (OnSetLightingRelightDeferred)
   {
@@ -335,16 +345,20 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
   {
     const int lx = state.cursor % CHUNK_SIZE;
     const int lz = state.cursor / CHUNK_SIZE;
-    ++state.cursor;
     const int worldX = chunkCoord.x * CHUNK_SIZE + lx;
     const int worldZ = chunkCoord.z * CHUNK_SIZE + lz;
     if (state.onlyEmptyColumns &&
         !TerrainColumnNeedsGeneration(World, worldX, worldZ, MaxHeight,
                                       MinHeight))
     {
+      ++state.cursor;
       continue;
     }
-    OnGenerateColumn(worldX, worldZ);
+    const bool full = chunks.GetResidentTerrainColumnCount() >= terrain_limit &&
+                      !(RequiredDataForEntry && RequiredData.Contains(chunkCoord));
+    if (!OnGenerateColumn(worldX, worldZ, full))
+      break;
+    ++state.cursor;
     generated = true;
     ++generated_this_call;
   }
@@ -360,10 +374,12 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
     // Synchronous world generation writes blocks directly and does not pass
     // through NotifyChunkCommitted. Any earlier false result may therefore be
     // stale once the cursor has examined the full column.
+    ++TerrainEvidenceRevision;
     TerrainCompleteCache.erase(chunkCoord);
     const UChunk *existing = World.GetChunkManager().GetChunk(chunkCoord);
     if (existing != nullptr && IsTerrainChunkCompleteCached(chunkCoord))
     {
+      ++TerrainEvidenceRevision;
       ProcedurallyGenerated.insert(chunkCoord);
     }
     return IsTerrainChunkCompleteCached(chunkCoord);
@@ -379,10 +395,12 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
   // then a previously cached false must not prevent the completion scan.
   if (state.cursor < kTerrainSubColumnsPerChunk)
   {
+    ++TerrainEvidenceRevision;
     ProcedurallyGenerated.erase(chunkCoord);
     return false;
   }
 
+  ++TerrainEvidenceRevision;
   TerrainCompleteCache.erase(chunkCoord);
   const bool complete = IsTerrainChunkCompleteCached(chunkCoord);
   if (complete)
@@ -394,19 +412,66 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
     }
     MarkTerrainColumnMeshDirty(OnMarkDirty, chunkCoord,
                                TerrainSeamRemeshNotified);
+    ++TerrainEvidenceRevision;
     ProcedurallyGenerated.insert(chunkCoord);
   }
   else
   {
+    ++TerrainEvidenceRevision;
     ProcedurallyGenerated.erase(chunkCoord);
   }
   return complete;
 }
 
+void UChunkStreamer::SetRequiredDataDomain(glm::ivec3 center,int radius,bool entry_reserve)
+{
+  const RequiredDataLease next{glm::ivec3(center.x,0,center.z),radius};
+  TerrainIngress.BeginTransition(this,World.GetChunkManager(),next,entry_reserve);
+  RequiredData=next;RequiredDataForEntry=entry_reserve;
+}
+
+TerrainIngressState *UChunkStreamer::PrepareTerrainIngress() noexcept
+{
+  TerrainIngress.BeginTransition(this,World.GetChunkManager(),RequiredData,RequiredDataForEntry);
+  return &TerrainIngress;
+}
+
+void UChunkStreamer::RecordTerrainIngress(const std::optional<TerrainColumnRectangle> &source) noexcept
+{PrepareTerrainIngress()->Publish(World.GetChunkManager(),source);}
+
+TerrainIngressSource UChunkStreamer::GetTerrainIngressSource() const noexcept
+{return TerrainIngress.Read(World.GetChunkManager());}
+
+bool UChunkStreamer::IsTerrainIngressSourceCurrent(const TerrainIngressSource &source) const noexcept
+{return source.Complete()&&source.Same(GetTerrainIngressSource());}
+
+size_t UChunkStreamer::GetTerrainColumnAdmissionLimit() const
+{
+  return GetTerrainColumnAdmissionSourceSnapshot().ordinary_threshold;
+}
+
+TerrainColumnAdmissionSource UChunkStreamer::GetTerrainColumnAdmissionSourceSnapshot() const noexcept
+{
+  // Same actual inputs as the admission consumer, with checked saturation.
+  // RequiredData may have a center independent of the ordinary keep ring.
+  return TerrainColumnAdmissionSource::Read(this,KeepRenderDistance,UnloadMargin,RequiredData,RequiredDataForEntry);
+}
+
+bool UChunkStreamer::IsTerrainColumnAdmissionFull() const
+{
+  return World.GetChunkManager().GetResidentTerrainColumnCount() >= GetTerrainColumnAdmissionLimit();
+}
+
+bool UChunkStreamer::CanAdmitTerrainColumn(glm::ivec3 ground) const
+{
+  return !IsTerrainColumnAdmissionFull() ||
+         (RequiredDataForEntry && RequiredData.Contains(ground)) ||
+         World.GetChunkManager().HasResidentTerrainColumn(ground);
+}
+
 bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
                                        bool *out_async_queued)
 {
-  const uint64_t demand_id = NewWorldColumnRequestIdForTrace();
   if (out_async_queued)
   {
     *out_async_queued = false;
@@ -419,11 +484,29 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
     }
   };
 
-  // UTerrain columns are generated at world Y=0..surface; only fill ground
-  // layer chunks.
+  // Column request keys use y=0 independently of their resident section Ys.
   if (chunkCoord.y != 0)
   {
     return false;
+  }
+  if (!CanAdmitTerrainColumn(chunkCoord) && !(OnIsColumnPending && OnIsColumnPending(chunkCoord)))
+    return false;
+  const uint64_t demand_id = NewWorldColumnRequestIdForTrace();
+
+  if (World.GetChunkManager().HasUnresolvedTerrainColumnRead(chunkCoord))
+  {
+    ProcedurallyGenerated.erase(chunkCoord);
+    InvalidateTerrainCompleteCache(chunkCoord);
+    if (forceSync && OnLoadChunk)
+      OnLoadChunk(chunkCoord, demand_id);
+    else if (OnRequestAsyncChunk)
+    {
+      if (OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
+                          demand_id)) note_queued();
+    }
+    else if (OnLoadChunk)
+      OnLoadChunk(chunkCoord, demand_id);
+    return IsTerrainChunkCompleteCached(chunkCoord);
   }
 
   // Hole / NearLoad path: skip IsTerrainChunkComplete column scans — one miss
@@ -447,9 +530,8 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
                             demand_id);
         return false;
       }
-      OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
-                          demand_id);
-      note_queued();
+      if (OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
+                          demand_id)) note_queued();
       return false;
     }
   }
@@ -466,10 +548,15 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
 
   const UChunk *existing = World.GetChunkManager().GetChunk(chunkCoord);
   bool clearedPartialDiskLoad = false;
-  if (existing != nullptr &&
-      IsTerrainChunkCompleteCached(chunkCoord))
+  // Complete columns can end below cy=0. The column key is not a
+  // representative geometry section; requiring its residency repeatedly
+  // reloads low terrain through the collision/underfeet path.
+  if (IsTerrainChunkCompleteCached(chunkCoord))
   {
-    ProcedurallyGenerated.insert(chunkCoord);
+    // Collision checks revisit the same nine columns every frame. Reusing
+    // an existing marker publishes no new evidence for light validation.
+    if (ProcedurallyGenerated.insert(chunkCoord).second)
+      ++TerrainEvidenceRevision;
     MarkTerrainColumnMeshDirty(OnMarkDirty, chunkCoord,
                                TerrainSeamRemeshNotified);
     return true;
@@ -479,6 +566,7 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
   {
     if (IsTerrainChunkCompleteCached(chunkCoord))
     {
+      ++TerrainEvidenceRevision;
       ProcedurallyGenerated.insert(chunkCoord);
       MarkTerrainColumnMeshDirty(OnMarkDirty, chunkCoord,
                                  TerrainSeamRemeshNotified);
@@ -489,13 +577,13 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
     // Drop the completion marker too: Update uses it as its cheap candidate
     // filter, so retaining it would make the now-absent column permanently
     // invisible to reload and leave its neighbors with unresolvable face debt.
+    ++TerrainEvidenceRevision;
     ProcedurallyGenerated.erase(chunkCoord);
     InvalidateTerrainCompleteCache(chunkCoord);
     if (OnRequestAsyncChunk)
     {
-      OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
-                          demand_id);
-      note_queued();
+      if (OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
+                          demand_id)) note_queued();
     }
     return false;
   }
@@ -506,10 +594,20 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
 
   if (existing == nullptr)
   {
-    if (OnLoadChunk && OnLoadChunk(chunkCoord, demand_id))
+    const auto disk = OnLoadChunk ? OnLoadChunk(chunkCoord, demand_id) : TerrainColumnRead::Absent;
+    if (disk == TerrainColumnRead::Pending)
+      note_queued();
+    if (disk == TerrainColumnRead::Pending || disk == TerrainColumnRead::Deferred)
+      return false;
+    if (World.GetChunkManager().HasUnresolvedTerrainColumnRead(chunkCoord))
+      return false;
+    if (disk == TerrainColumnRead::Loaded)
     {
+      // The readiness check before the load may have cached an absent column.
+      InvalidateTerrainCompleteCache(chunkCoord);
       if (IsTerrainChunkCompleteCached(chunkCoord))
       {
+        ++TerrainEvidenceRevision;
         ProcedurallyGenerated.insert(chunkCoord);
         MarkTerrainColumnMeshDirty(OnMarkDirty, chunkCoord,
                                    TerrainSeamRemeshNotified);
@@ -523,8 +621,7 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
     if (AsyncGeneration && !forceSync && OnRequestAsyncChunk)
     {
       const int priority = ChunkLoadPriorityFor(chunkCoord);
-      OnRequestAsyncChunk(chunkCoord, priority, demand_id);
-      note_queued();
+      if (OnRequestAsyncChunk(chunkCoord, priority, demand_id)) note_queued();
       return OnIsChunkCommitted && OnIsChunkCommitted(chunkCoord) &&
              IsTerrainChunkCompleteCached(chunkCoord);
     }
@@ -537,9 +634,8 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
   {
     if (AsyncGeneration && !forceSync && OnRequestAsyncChunk)
     {
-      OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
-                          demand_id);
-      note_queued();
+      if (OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
+                          demand_id)) note_queued();
       return OnIsChunkCommitted && OnIsChunkCommitted(chunkCoord) &&
              IsTerrainChunkCompleteCached(chunkCoord);
     }
@@ -555,12 +651,12 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
     // Drop the completion marker too: Update uses it as its cheap candidate
     // filter, so retaining it would make the now-absent column permanently
     // invisible to reload and leave its neighbors with unresolvable face debt.
+    ++TerrainEvidenceRevision;
     ProcedurallyGenerated.erase(chunkCoord);
     InvalidateTerrainCompleteCache(chunkCoord);
     ColumnGenStates.erase(chunkCoord);
-    OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
-                        demand_id);
-    note_queued();
+    if (OnRequestAsyncChunk(chunkCoord, ChunkLoadPriorityFor(chunkCoord),
+                        demand_id)) note_queued();
     return OnIsChunkCommitted && OnIsChunkCommitted(chunkCoord) &&
            IsTerrainChunkCompleteCached(chunkCoord);
   }
@@ -585,6 +681,8 @@ bool UChunkStreamer::ShouldKeepChunkLoaded(glm::ivec3 chunkCoord,
                                            const glm::vec3 &eyePos,
                                            const PlayerCapsule &cap) const
 {
+  if (RequiredData.Contains(chunkCoord))
+    return true;
   const glm::ivec3 feetChunk = UChunkManager::WorldToChunk(feetBlockPos);
 
   for (int dx = -1; dx <= 1; ++dx)
@@ -615,6 +713,22 @@ bool UChunkStreamer::ShouldKeepChunkLoaded(glm::ivec3 chunkCoord,
   }
 
   return false;
+}
+
+int UChunkStreamer::EnsureDataColumns(const std::vector<glm::ivec3> &columns,
+                                      int budget)
+{
+  return AdmitRequiredDataColumns(
+      columns, budget, [this](glm::ivec3 coord)
+      { return IsTerrainChunkCompleteCached(coord); }, [this](glm::ivec3 coord)
+      { return OnIsColumnPending && OnIsColumnPending(coord); },
+      [this](glm::ivec3 coord)
+      {
+        bool queued = false;
+        const bool complete = EnsureChunkLoaded(coord, false, &queued);
+        LastFrameStats.asyncQueuedThisFrame += queued ? 1 : 0;
+        LastFrameStats.loadsThisFrame += complete ? 1 : 0;
+      });
 }
 
 bool UChunkStreamer::IsPositionInActiveRing(const glm::vec3 &worldPos,
@@ -669,339 +783,6 @@ bool UChunkStreamer::IsCollisionReady(glm::ivec3 feetBlockPos,
   return IsCollisionRingReady(World, feetBlockPos, radiusChunks);
 }
 
-void UChunkStreamer::UnloadDistantChunks(glm::ivec3 /*centerChunk*/,
-                                         glm::ivec3 feetBlockPos,
-                                         const glm::vec3 &eyePos,
-                                         const PlayerCapsule &cap)
-{
-  // ForEachChunk over resident set is O(chunks) — skip entirely when budget is 0
-  // (was still scanning then breaking; CB wall_no_holes streamer≈100ms+).
-  if (EffectiveUnloadOpsPerFrame <= 0)
-  {
-    return;
-  }
-  const int mode = URuntimeTuning::Get().UnloadAmortizeMode;
-  if (UnloadModeRespectsExhausted(mode) && UFrameDeadline::Get().Exhausted())
-  {
-    return;
-  }
-  const glm::ivec3 feetChunk = UChunkManager::WorldToChunk(feetBlockPos);
-  const int limit = KeepRenderDistance + UnloadMargin;
-  const int minCy = FloorDiv(MinHeight, CHUNK_SIZE);
-  const int maxCy = FloorDiv(MaxHeight, CHUNK_SIZE);
-  const int player_cy_min =
-      UChunkManager::WorldToChunk(glm::ivec3(0, static_cast<int>(cap.feetY(eyePos)), 0))
-          .y;
-  const int player_cy_max =
-      UChunkManager::WorldToChunk(glm::ivec3(0, static_cast<int>(eyePos.y), 0)).y;
-  const int keep_cy_min = std::max(minCy, player_cy_min - 1);
-  const int keep_cy_max = std::min(maxCy, player_cy_max + 1);
-
-  const bool use_cursor = UnloadModeUsesScanCursor(mode);
-  const bool trace_unload = IsStreamerUnloadTraceEnabled();
-  if (!use_cursor || UnloadColumnSnapshot.empty() ||
-      UnloadScanCursor >= UnloadColumnSnapshot.size())
-  {
-    const auto snapshot_started = std::chrono::steady_clock::now();
-    const UChunkManager &chunk_manager = World.GetChunkManager();
-    UnloadColumnSnapshot.clear();
-    UnloadColumnSnapshot.reserve(chunk_manager.GetResidentColumnCount());
-    chunk_manager.ForEachColumn([&](const glm::ivec3 &ground)
-                                { UnloadColumnSnapshot.push_back(ground); });
-    std::sort(UnloadColumnSnapshot.begin(), UnloadColumnSnapshot.end(),
-              [](const glm::ivec3 &a, const glm::ivec3 &b)
-              {
-                if (a.x != b.x)
-                {
-                  return a.x < b.x;
-                }
-                return a.z < b.z;
-              });
-    UnloadScanCursor = 0;
-    if (trace_unload)
-    {
-      LogStreamerUnloadPhase(
-          "snapshot_rebuild", glm::ivec3(0),
-          "duration_ms=" +
-              std::to_string(std::chrono::duration<double, std::milli>(
-                                 std::chrono::steady_clock::now() -
-                                 snapshot_started)
-                                 .count()) +
-              " resident_chunks=" +
-              std::to_string(chunk_manager.GetResidentChunkCount()) +
-              " resident_columns=" +
-              std::to_string(UnloadColumnSnapshot.size()));
-    }
-  }
-
-  int unloadOps = 0;
-  const int unload_limit = EffectiveUnloadOpsPerFrame;
-  const size_t scan_budget =
-      use_cursor ? static_cast<size_t>(kUnloadScanBudgetPerFrame)
-                 : UnloadColumnSnapshot.size();
-  size_t scanned = 0;
-  std::unordered_set<glm::ivec3, IVec3Hash> savedColumns;
-
-  auto try_unload_column = [&](const glm::ivec3 &ground) -> bool
-  {
-    const auto candidate_started = std::chrono::steady_clock::now();
-    if (UnloadModeRespectsExhausted(mode) && UFrameDeadline::Get().Exhausted())
-    {
-      return false;
-    }
-    const int dx = std::abs(ground.x - feetChunk.x);
-    const int dz = std::abs(ground.z - feetChunk.z);
-    if (std::max(dx, dz) <= limit)
-    {
-      return true; // scanned ok, not a candidate
-    }
-
-    bool keepColumn = false;
-    for (int cy = keep_cy_min; cy <= keep_cy_max; ++cy)
-    {
-      const glm::ivec3 slice(ground.x, cy, ground.z);
-      if (!World.GetChunkManager().HasChunk(slice))
-      {
-        continue;
-      }
-      if (ShouldKeepChunkLoaded(slice, feetBlockPos, eyePos, cap))
-      {
-        keepColumn = true;
-        break;
-      }
-    }
-    if (keepColumn)
-    {
-      return true;
-    }
-    ++LastFrameStats.unloadCandidatesThisFrame;
-
-    if (UnloadModeRespectsExhausted(mode) && UFrameDeadline::Get().Exhausted())
-    {
-      if (UnloadModeDefersSave(mode) &&
-          DeferredUnloadSaveSet.insert(ground).second)
-      {
-        DeferredUnloadSaves.push_back(ground);
-      }
-      return false;
-    }
-
-    if (OnUnloadColumn)
-    {
-      const auto unload_callback_started = std::chrono::steady_clock::now();
-      const bool unload_allowed = OnUnloadColumn(ground, maxCy);
-      const double unload_callback_ms =
-          std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - unload_callback_started)
-              .count();
-      if (trace_unload)
-      {
-        LogStreamerUnloadPhase(
-            unload_allowed ? "column_callback" : "column_callback_veto",
-            ground, "duration_ms=" + std::to_string(unload_callback_ms) +
-                        " candidate_preflight_ms=" +
-                        std::to_string(std::chrono::duration<double,
-                                                             std::milli>(
-                                           unload_callback_started -
-                                           candidate_started)
-                                           .count()));
-      }
-      if (!unload_allowed)
-      {
-        ++LastFrameStats.unloadVetoesThisFrame;
-        // Count a veto as the frame's bounded unload attempt. Otherwise the
-        // scan keeps saving every active column without evicting any of them.
-        ++unloadOps;
-        return true;
-      }
-    }
-
-    if (OnSaveChunk && savedColumns.insert(ground).second)
-    {
-      const auto save_callback_started = std::chrono::steady_clock::now();
-      OnSaveChunk(ground);
-      if (trace_unload)
-      {
-        LogStreamerUnloadPhase(
-            "save_callback", ground,
-            "duration_ms=" +
-                std::to_string(std::chrono::duration<double, std::milli>(
-                                   std::chrono::steady_clock::now() -
-                                   save_callback_started)
-                                   .count()));
-      }
-      ++LastFrameStats.savesThisFrame;
-    }
-
-    const auto remove_chunks_started = std::chrono::steady_clock::now();
-    int removed_slices = 0;
-    for (int cy = minCy; cy <= maxCy; ++cy)
-    {
-      const glm::ivec3 slice(ground.x, cy, ground.z);
-      if (!World.GetChunkManager().HasChunk(slice))
-      {
-        continue;
-      }
-      World.GetChunkManager().RemoveChunk(slice);
-      if (OnUnloadChunk && !OnUnloadColumn)
-      {
-        OnUnloadChunk(slice);
-      }
-      LastFrameStats.unloadedCoords.push_back(slice);
-      ++LastFrameStats.unloadsThisFrame;
-      ++removed_slices;
-    }
-    if (trace_unload)
-    {
-      LogStreamerUnloadPhase(
-          "chunk_remove", ground,
-          "duration_ms=" +
-              std::to_string(std::chrono::duration<double, std::milli>(
-                                 std::chrono::steady_clock::now() -
-                                 remove_chunks_started)
-                                 .count()) +
-              " removed_slices=" + std::to_string(removed_slices) +
-              " max_cy=" + std::to_string(maxCy));
-    }
-    ProcedurallyGenerated.erase(ground);
-    InvalidateTerrainCompleteCache(ground);
-    DeferredUnloadSaveSet.erase(ground);
-    ++unloadOps;
-    return true;
-  };
-
-  while (unloadOps < unload_limit && scanned < scan_budget &&
-         UnloadScanCursor < UnloadColumnSnapshot.size())
-  {
-    if (UnloadModeRespectsExhausted(mode) && UFrameDeadline::Get().Exhausted())
-    {
-      break;
-    }
-    const glm::ivec3 ground = UnloadColumnSnapshot[UnloadScanCursor++];
-    ++scanned;
-    if (!try_unload_column(ground))
-    {
-      break;
-    }
-  }
-}
-
-void UChunkStreamer::UnloadPass(glm::ivec3 cameraBlockPos, const glm::vec3 &eyePos,
-                                const PlayerCapsule &cap)
-{
-  if (!Enabled)
-  {
-    return;
-  }
-  const glm::ivec3 feetBlockPos =
-      WorldPosToBlock(glm::vec3(eyePos.x, cap.feetY(eyePos) + 0.01f, eyePos.z));
-  const glm::ivec3 loadCenter =
-      glm::ivec3(UChunkManager::WorldToChunk(feetBlockPos).x, 0,
-                 UChunkManager::WorldToChunk(feetBlockPos).z);
-  (void)cameraBlockPos;
-  const int unload_mode = URuntimeTuning::Get().UnloadAmortizeMode;
-  if ((MaxLoadOpsPerFrame > 2 || unload_mode >= kUnloadAmortizeUD) &&
-      EffectiveUnloadOpsPerFrame > 0)
-  {
-    UnloadDistantChunks(loadCenter, feetBlockPos, eyePos, cap);
-  }
-}
-
-void UChunkStreamer::DrainDeferredUnloadSaves(glm::ivec3 feetBlockPos,
-                                               const glm::vec3 &eyePos,
-                                               const PlayerCapsule &cap,
-                                               int max_ops)
-{
-  if (max_ops <= 0 || DeferredUnloadSaves.empty())
-  {
-    return;
-  }
-  if (UFrameDeadline::Get().Exhausted())
-  {
-    return;
-  }
-  const int minCy = FloorDiv(MinHeight, CHUNK_SIZE);
-  const int maxCy = FloorDiv(MaxHeight, CHUNK_SIZE);
-  const glm::ivec3 feetChunk = UChunkManager::WorldToChunk(feetBlockPos);
-  const int limit = KeepRenderDistance + UnloadMargin;
-  const int player_cy_min = UChunkManager::WorldToChunk(
-                                glm::ivec3(0, static_cast<int>(cap.feetY(eyePos)), 0))
-                                .y;
-  const int player_cy_max =
-      UChunkManager::WorldToChunk(glm::ivec3(0, static_cast<int>(eyePos.y), 0))
-          .y;
-  const int keep_cy_min = std::max(minCy, player_cy_min - 1);
-  const int keep_cy_max = std::min(maxCy, player_cy_max + 1);
-  int ops = 0;
-  while (ops < max_ops && !DeferredUnloadSaves.empty())
-  {
-    if (UFrameDeadline::Get().Exhausted())
-    {
-      break;
-    }
-    const glm::ivec3 ground = DeferredUnloadSaves.front();
-    DeferredUnloadSaves.pop_front();
-    DeferredUnloadSaveSet.erase(ground);
-    ++LastFrameStats.unloadCandidatesThisFrame;
-
-    if (std::max(std::abs(ground.x - feetChunk.x),
-                 std::abs(ground.z - feetChunk.z)) <= limit)
-    {
-      ++ops;
-      continue;
-    }
-    bool keepColumn = false;
-    for (int cy = keep_cy_min; cy <= keep_cy_max; ++cy)
-    {
-      const glm::ivec3 slice(ground.x, cy, ground.z);
-      if (World.GetChunkManager().HasChunk(slice) &&
-          ShouldKeepChunkLoaded(slice, feetBlockPos, eyePos, cap))
-      {
-        keepColumn = true;
-        break;
-      }
-    }
-    if (keepColumn)
-    {
-      ++ops;
-      continue;
-    }
-
-    if (OnUnloadColumn)
-    {
-      if (!OnUnloadColumn(ground, maxCy))
-      {
-        ++LastFrameStats.unloadVetoesThisFrame;
-        ++ops;
-        continue;
-      }
-    }
-    if (OnSaveChunk)
-    {
-      OnSaveChunk(ground);
-      ++LastFrameStats.savesThisFrame;
-    }
-    for (int cy = minCy; cy <= maxCy; ++cy)
-    {
-      const glm::ivec3 slice(ground.x, cy, ground.z);
-      if (!World.GetChunkManager().HasChunk(slice))
-      {
-        continue;
-      }
-      World.GetChunkManager().RemoveChunk(slice);
-      if (OnUnloadChunk && !OnUnloadColumn)
-      {
-        OnUnloadChunk(slice);
-      }
-      LastFrameStats.unloadedCoords.push_back(slice);
-      ++LastFrameStats.unloadsThisFrame;
-    }
-    ProcedurallyGenerated.erase(ground);
-    InvalidateTerrainCompleteCache(ground);
-    ++ops;
-  }
-}
-
 void UChunkStreamer::Update(glm::ivec3 cameraBlockPos, const glm::vec3 &eyePos,
                             const PlayerCapsule &cap)
 {
@@ -1043,7 +824,8 @@ void UChunkStreamer::Update(glm::ivec3 cameraBlockPos, const glm::vec3 &eyePos,
       const glm::ivec3 coord(cx, 0, cz);
       // Trust ProcedurallyGenerated — IsTerrainChunkCompleteCached here caused
       // full-column scans on cache misses across the whole RD (CB streamer spikes).
-      if (ProcedurallyGenerated.count(coord))
+      if (ProcedurallyGenerated.count(coord) &&
+          !World.GetChunkManager().HasUnresolvedTerrainColumnRead(coord))
       {
         continue;
       }
@@ -1110,268 +892,6 @@ void UChunkStreamer::Update(glm::ivec3 cameraBlockPos, const glm::vec3 &eyePos,
   }
 
   // Unload moved to UnloadPass (timed separately under FrameDeadline).
-}
-
-void UChunkStreamer::PrefetchAhead(glm::ivec3 feet_chunk,
-                                   glm::vec3 view_forward_xz,
-                                   float movement_speed, float speed_threshold,
-                                   int *out_ops)
-{
-  int queued = 0;
-  if (!Enabled || !AsyncGeneration || !OnRequestAsyncChunk)
-  {
-    if (out_ops)
-    {
-      *out_ops = 0;
-    }
-    return;
-  }
-  if (movement_speed < speed_threshold)
-  {
-    if (out_ops)
-    {
-      *out_ops = 0;
-    }
-    return;
-  }
-  view_forward_xz.y = 0.0f;
-  if (glm::length(view_forward_xz) < 0.01f)
-  {
-    if (out_ops)
-    {
-      *out_ops = 0;
-    }
-    return;
-  }
-  const glm::vec3 forward = glm::normalize(view_forward_xz);
-  const glm::ivec3 feet_ground(feet_chunk.x, 0, feet_chunk.z);
-  LoadPriorityCenter = feet_ground;
-  // Scale ahead depth with speed so flight does not outrun the fill bubble.
-  // Threshold: 2 steps; 1.5x: 4; 2.5x+: 6. Also queue ±1 lateral at each step.
-  int max_steps = 2;
-  if (movement_speed >= speed_threshold * 2.5f)
-  {
-    max_steps = 6;
-  }
-  else if (movement_speed >= speed_threshold * 1.5f)
-  {
-    max_steps = 4;
-  }
-  // Era25 I-F5: under frontier_pressure, deepen forward corridor (UE load-ahead).
-  if (FrontierLoadAhead)
-  {
-    max_steps = std::max(max_steps, 6);
-  }
-  max_steps = std::min(max_steps, std::max(2, VisualRenderDistance));
-
-  const glm::vec3 right(-forward.z, 0.0f, forward.x);
-  auto try_queue = [&](int cx, int cz)
-  {
-    const glm::ivec3 coord(cx, 0, cz);
-    const int dist = std::max(std::abs(coord.x - feet_ground.x),
-                              std::abs(coord.z - feet_ground.z));
-    if (dist > VisualRenderDistance || dist < 1)
-    {
-      return;
-    }
-    // Frontier load-ahead may queue beyond NearLoad hole clamp (budgeted ops).
-    if (NearLoadRadius >= 0 && dist > NearLoadRadius && !FrontierLoadAhead)
-    {
-      return;
-    }
-    if (ProcedurallyGenerated.count(coord) &&
-        IsTerrainChunkCompleteCached(coord))
-    {
-      return;
-    }
-    if (OnIsChunkCommitted && OnIsChunkCommitted(coord))
-    {
-      return;
-    }
-    if (OnIsColumnPending && OnIsColumnPending(coord))
-    {
-      return;
-    }
-    // Prefetch may queue several steps ahead; pending inward is enough so the
-    // corridor does not wait a full commit per step.
-    if (!RingPrerequisitesMet(coord, /*allow_pending_inward=*/true))
-    {
-      return;
-    }
-    OnRequestAsyncChunk(coord, ChunkLoadPriorityFor(coord),
-                        NewWorldColumnRequestIdForTrace());
-    ++queued;
-  };
-
-  for (int step = 1; step <= max_steps; ++step)
-  {
-    const float ahead_blocks =
-        static_cast<float>(step * CHUNK_SIZE) +
-        static_cast<float>(CHUNK_SIZE) * 0.5f;
-    const float ax = forward.x * ahead_blocks;
-    const float az = forward.z * ahead_blocks;
-    const int cx = feet_ground.x +
-                   static_cast<int>(std::round(ax / static_cast<float>(CHUNK_SIZE)));
-    const int cz = feet_ground.z +
-                   static_cast<int>(std::round(az / static_cast<float>(CHUNK_SIZE)));
-    try_queue(cx, cz);
-    if (step >= 2 && glm::length(right) > 0.01f && !ShedPrefetchLateral)
-    {
-      const float side = static_cast<float>(CHUNK_SIZE);
-      const int cx_l =
-          feet_ground.x +
-          static_cast<int>(std::round((ax - right.x * side) /
-                                      static_cast<float>(CHUNK_SIZE)));
-      const int cz_l =
-          feet_ground.z +
-          static_cast<int>(std::round((az - right.z * side) /
-                                      static_cast<float>(CHUNK_SIZE)));
-      const int cx_r =
-          feet_ground.x +
-          static_cast<int>(std::round((ax + right.x * side) /
-                                      static_cast<float>(CHUNK_SIZE)));
-      const int cz_r =
-          feet_ground.z +
-          static_cast<int>(std::round((az + right.z * side) /
-                                      static_cast<float>(CHUNK_SIZE)));
-      try_queue(cx_l, cz_l);
-      try_queue(cx_r, cz_r);
-    }
-  }
-  if (out_ops)
-  {
-    *out_ops = queued;
-  }
-}
-
-void UChunkStreamer::PrefetchKeepShell(glm::ivec3 feet_chunk, int max_ops,
-                                       int *out_ops)
-{
-  int queued = 0;
-  if (!Enabled || !AsyncGeneration || !OnRequestAsyncChunk || max_ops <= 0)
-  {
-    if (out_ops)
-    {
-      *out_ops = 0;
-    }
-    return;
-  }
-  const int mode = URuntimeTuning::Get().KeepShellAmortizeMode;
-  if (KeepModeRespectsExhausted(mode) && UFrameDeadline::Get().Exhausted())
-  {
-    if (out_ops)
-    {
-      *out_ops = 0;
-    }
-    return;
-  }
-
-  const glm::ivec3 feet_ground(feet_chunk.x, 0, feet_chunk.z);
-  LoadPriorityCenter = feet_ground;
-
-  const int keep_rd = KeepRenderDistance;
-  const int vis_rd = VisualRenderDistance;
-  const int side = 2 * keep_rd + 1;
-  const int total_cells = side * side;
-  const bool use_cursor = KeepModeUsesScanCursor(mode);
-  const bool cheap = KeepModeUsesCheapFilter(mode);
-  const int scan_budget =
-      use_cursor ? kKeepShellScanBudgetPerFrame : total_cells;
-
-  std::vector<glm::ivec3> shortlist;
-  shortlist.reserve(static_cast<size_t>(max_ops * 4));
-
-  int scanned = 0;
-  int idx = KeepShellScanIndex;
-  while (scanned < scan_budget &&
-         (cheap ? static_cast<int>(shortlist.size()) < max_ops * 3
-                : queued < max_ops))
-  {
-    if (KeepModeRespectsExhausted(mode) && UFrameDeadline::Get().Exhausted())
-    {
-      break;
-    }
-    const int local = idx % total_cells;
-    ++idx;
-    ++scanned;
-    const int lx = (local % side) - keep_rd;
-    const int lz = (local / side) - keep_rd;
-    const int dist = std::max(std::abs(lx), std::abs(lz));
-    if (dist <= vis_rd || dist > keep_rd)
-    {
-      continue;
-    }
-    const glm::ivec3 coord(feet_ground.x + lx, 0, feet_ground.z + lz);
-    if (OnIsChunkCommitted && OnIsChunkCommitted(coord))
-    {
-      continue;
-    }
-    if (OnIsColumnPending && OnIsColumnPending(coord))
-    {
-      continue;
-    }
-    // V5 visual SLA: do not expand keep shell onto unfinished FOV columns
-    // (OnIsColumnPendingLight = !IsColumnVisualReadyForRing).
-    if (OnIsColumnPendingLight && OnIsColumnPendingLight(coord))
-    {
-      continue;
-    }
-    if (!cheap)
-    {
-      if (ProcedurallyGenerated.count(coord) &&
-          IsTerrainChunkCompleteCached(coord))
-      {
-        continue;
-      }
-      if (!RingPrerequisitesMet(coord))
-      {
-        continue;
-      }
-      const int prio =
-          ChunkLoadPriorityFor(coord) + PriorityParams.ViewAheadBonus + 500;
-      OnRequestAsyncChunk(coord, prio, NewWorldColumnRequestIdForTrace());
-      ++queued;
-      continue;
-    }
-    shortlist.push_back(coord);
-  }
-  KeepShellScanIndex = idx % std::max(1, total_cells);
-
-  if (cheap)
-  {
-    std::sort(shortlist.begin(), shortlist.end(),
-              [this](const glm::ivec3 &a, const glm::ivec3 &b)
-              { return ChunkLoadPriorityFor(a) < ChunkLoadPriorityFor(b); });
-    for (const glm::ivec3 &coord : shortlist)
-    {
-      if (queued >= max_ops)
-      {
-        break;
-      }
-      if (KeepModeRespectsExhausted(mode) && UFrameDeadline::Get().Exhausted())
-      {
-        break;
-      }
-      if (ProcedurallyGenerated.count(coord) &&
-          IsTerrainChunkCompleteCached(coord))
-      {
-        continue;
-      }
-      if (!RingPrerequisitesMet(coord))
-      {
-        continue;
-      }
-      const int prio =
-          ChunkLoadPriorityFor(coord) + PriorityParams.ViewAheadBonus + 500;
-      OnRequestAsyncChunk(coord, prio, NewWorldColumnRequestIdForTrace());
-      ++queued;
-    }
-  }
-
-  if (out_ops)
-  {
-    *out_ops = queued;
-  }
 }
 
 } // namespace cutum

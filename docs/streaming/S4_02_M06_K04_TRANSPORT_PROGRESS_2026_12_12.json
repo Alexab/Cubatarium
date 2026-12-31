@@ -1,0 +1,34 @@
+{
+  "status": "PASS_MEMBER_TRANSPORT_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_TRANSPORT_2026_12_12.json",
+    "sha256": "5ac439210b5278a0ac368a6b218b3b223cc8593205bd9db6fc287706740f5df2",
+    "bytes": 3081
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-transport-r1\\verification.json",
+    "sha256": "b35c3816beda34619cf848dda002025217fd3e5fc75418a4e0b991a496fc63ae",
+    "bytes": 21133
+  },
+  "source": "6dbe965bd14f6b5f66f099935fb8a3e5e7d3ef13a36503128629065e81aa177b",
+  "actual": {
+    "allocations": 0,
+    "completed_targets": 9,
+    "overflow_targets": 18,
+    "queries": 8,
+    "read_bound": 81,
+    "reads": 25,
+    "retired": 1,
+    "unsupported_preserved": true
+  },
+  "layout": {
+    "admission": 168,
+    "result": 912,
+    "snapshot": 1152,
+    "spec": 272,
+    "world": 19920
+  },
+  "pricing": "A06/A07/A09/E12 account +80 per retained spec, capture or result and +80 fixed UWorld since K04.3. Count embedded objects once.",
+  "K04_4_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4. Per-request prewrite input and deferred/overflow/completed transport checked. Next bind cached aggregate totals to actual builder and world owners across transfers, alias/unknown and transient predecessor overlap, including cancellation while worker captures survive. Do not treat member bounds as whole queue bounds. Preserve K04.5-.8, K05-K08, M07-M08, N15-N16, P3-P4, all A/V and S0-S6 exits."
+}

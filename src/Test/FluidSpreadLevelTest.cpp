@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Physics/FluidSpreadSystem.h"
@@ -7,14 +8,7 @@
 #include <memory>
 #include <unordered_map>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "fluid_spread_level_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"fluid_spread_level_test"};
 
 static std::shared_ptr<cutum::UBlockDefinitionStorage> MakeDefinitions()
 {
@@ -65,10 +59,57 @@ static void RunTicks(cutum::UBlockWorld &world,
   }
 }
 
+static void CheckColumnSchedule(const cutum::UBlockDefinitionStorage &definitions)
+{
+  using namespace cutum;
+  UFluidSpreadSystem fluid;
+  fluid.ShadowMode = false;
+  const glm::ivec3 focus(0);
+  const glm::ivec3 a(-3 * CHUNK_SIZE, 10, 0);
+  const glm::ivec3 b(-2 * CHUNK_SIZE - 1, 44, CHUNK_SIZE - 1);
+  const glm::ivec3 near(-2 * CHUNK_SIZE, 180, 0);
+  const auto column = FluidSpreadPhase::Column;
+  Expect(fluid.PhaseForSource(a, focus, 2) == column &&
+             fluid.PhaseForSource(b, focus, 2) == column,
+         "negative source column uses floor division");
+  Expect(fluid.PhaseForSource(near, focus, 1) == FluidSpreadPhase::Cell &&
+             fluid.PhaseForSource(a, focus, 3) == FluidSpreadPhase::Cell &&
+             fluid.PhaseForSource(a, {-1, 0, 0}, 2) == FluidSpreadPhase::Cell,
+         "near columns keep cell cadence at every height and after movement");
+  for (const int period : {1, 5, 30})
+  {
+    int due = 0;
+    for (int tick = 0; tick < period; ++tick)
+    {
+      const bool ready = fluid.ShouldProcessFluidTick(tick, a, period, column);
+      Expect(ready == fluid.ShouldProcessFluidTick(tick, b, period, column),
+             "distant column uses one phase");
+      due += ready;
+    }
+    Expect(due == 1, "one turn per viscosity period");
+  }
+  for (uint64_t tick = 0; tick < 5; ++tick)
+  {
+    UBlockWorld world;
+    world.SetBlock(a, 9);
+    world.SetFluidState(a, FluidCellState::Source());
+    const bool ready = fluid.ShouldProcessFluidTick(tick, a, 5, column);
+    const bool admit = fluid.ShouldProcessFluidTick(tick, a, 5);
+    Expect(fluid.HasSpreadTargetForTick(world, definitions, a, tick, 0) == admit,
+           "speculative wakes retain their individual cell phase");
+    if (ready)
+      Expect(!admit, "this source distinguishes admission from execution");
+    const auto stats = fluid.TickBlock(world, definitions, tick, a, -1, 0, column);
+    Expect(stats.NeedsReschedule == !ready && stats.Changes.empty() == !ready &&
+               (world.GetBlock(a - glm::ivec3(0, 1, 0)) == 9) == ready,
+           "defer the mutation itself and keep the source queued");
+  }
+}
+
 int main()
 {
-  // Stub until F2: compile and link; full scenarios enabled after spread system.
   const auto definitions = MakeDefinitions();
+  CheckColumnSchedule(*definitions);
   cutum::UBlockWorld world;
   cutum::UFluidSpreadSystem fluid;
   fluid.ShadowMode = false;

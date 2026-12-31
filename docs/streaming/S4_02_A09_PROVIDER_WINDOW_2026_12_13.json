@@ -1,0 +1,186 @@
+{
+  "inputs": {
+    "input_join": {
+      "status": "PASS_SEALED_INPUTS_ONLY_A10_V01_V12_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_INPUT_JOIN_PROGRESS_2026_12_13.json",
+        "sha256": "fcb4c2927dda1d1940382222b99cd255d77b69b0f49cff7eb4181423830a2596",
+        "bytes": 21892
+      }
+    },
+    "checkpoint": {
+      "status": "INCOMPLETE_A09_A10_15_WINDOWS_W58_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_A10_CHECKPOINT_PROGRESS_2026_12_13.json",
+        "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
+        "bytes": 15026
+      }
+    },
+    "stack_window": {
+      "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_PROGRESS_2026_12_13.json",
+        "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
+        "bytes": 6307
+      }
+    },
+    "stack_overlap": {
+      "status": "PASS_REGISTERED_STACK_OVERLAPS_ONLY_PROVIDER_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_OVERLAP_PROGRESS_2026_12_13.json",
+        "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
+        "bytes": 11485
+      }
+    },
+    "crt_current": {
+      "status": "PASS_W55_W56_SELECTED_MSVC_195237029_ONLY_W57_UNSUPPORTED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_PROGRESS_2026_12_13.json",
+        "sha256": "5373b211dd96b414468e2cb84ede4e6accf20a6d54c04df03fcc9a88b446b189",
+        "bytes": 20711
+      }
+    },
+    "tls_current": {
+      "status": "PASS_W57_REGISTERED_EXECUTABLE_TLS_ONLY_PROVIDER_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_CURRENT_PROGRESS_2026_12_13.json",
+        "sha256": "b98bbf9bcabdb8f1f523d3ab2c80d524beae5473209d2a26ed34de27dacba540",
+        "bytes": 11761
+      }
+    },
+    "tls_coverage": {
+      "status": "INCOMPLETE_W75_W77_CURRENT_UNSUPPORTED_HISTORY_28_CHECKED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_COVERAGE_PROGRESS_2026_12_13.json",
+        "sha256": "25db4758c3a36f9f964f81be51009a7b135a51e0d2a29057813962389d60995d",
+        "bytes": 26780
+      }
+    },
+    "w58_detach": {
+      "status": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+        "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+        "bytes": 9584
+      }
+    },
+    "gl_owner_join": {
+      "status": "PASS_SELECTED_GL_RETIREMENT_7_RUNS_ONLY_P_GL_RESOURCE_INCOMPLETE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+        "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+        "bytes": 25563
+      }
+    },
+    "gl_roles": {
+      "status": "PASS_SEVEN_GL_ROLE_EXTENTS_AND_POOL_ALIAS_ONLY_P_GL_RESOURCE_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_ROLES_PROGRESS_2026_12_13.json",
+        "sha256": "ed6b0e218ba62f47911015f9a1f6d58cc8b652d0d2d90847cd2950dda841bf26",
+        "bytes": 12067
+      }
+    },
+    "pool_growth": {
+      "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+        "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+        "bytes": 3315
+      }
+    },
+    "pool_budget": {
+      "status": "PASS_TWO_PASS_RESERVES_AND_CAP_TRANSITIONS_ONLY_P_GL_RESOURCE_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_BUDGET_PROGRESS_2026_12_13.json",
+        "sha256": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
+        "bytes": 5253
+      }
+    },
+    "resource_join": {
+      "status": "PASS_W60_W71_SCOPED_JOIN_ONLY_P_GL_RESOURCE_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_PROGRESS_2026_12_13.json",
+        "sha256": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+        "bytes": 3291
+      }
+    },
+    "actor_cache": {
+      "status": "PASS_W66_ITEM_GENERATION_ONLY_P_GL_RESOURCE_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_REVISION_PROGRESS_2026_12_13.json",
+        "sha256": "b15c36975cf67a3bd085052bb9e40924d76acf671e1b22550420f566ca4300ae",
+        "bytes": 6303
+      }
+    },
+    "glyph_replace": {
+      "status": "PASS_W63_BUNDLED_GLYPH_OVERLAP_AND_ROLLBACK_ONLY_P_GL_RESOURCE_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
+        "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+        "bytes": 3488
+      }
+    },
+    "geometry_stream": {
+      "status": "PASS_W67_INSTANCE_STREAM_ONLY_P_GL_RESOURCE_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+        "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+        "bytes": 17470
+      }
+    },
+    "effects_compute": {
+      "status": "PASS_W68_W69_SELECTED_STORES_ONLY_P_GL_RESOURCE_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EFFECTS_COMPUTE_PROGRESS_2026_12_13.json",
+        "sha256": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
+        "bytes": 6696
+      }
+    },
+    "gl_identity": {
+      "status": "PASS_SELECTED_GL_NAMES_AND_RETIREMENT_ONLY_P_GL_RESOURCE_INCOMPLETE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_IDENTITY_PROGRESS_2026_12_13.json",
+        "sha256": "cd9cc0501725ddb678b34cde08bf055763cf94348c3327fa2efdb151585527b4",
+        "bytes": 39858
+      }
+    },
+    "batch_membership": {
+      "status": "PASS_W67_READY_MEMBERSHIP_AND_GL_MATRIX_ONLY_P_GL_RESOURCE_INCOMPLETE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_BATCH_MEMBERSHIP_PROGRESS_2026_12_13.json",
+        "sha256": "221006c00fbf006110e32c69564fcffca18cb1be9f9265f6aff71f2fe5966a33",
+        "bytes": 4262
+      }
+    },
+    "dynamic_stores": {
+      "status": "PASS_SELECTED_DYNAMIC_DESCRIPTORS_AND_QUEUE_ALIASES_ONLY_P_GL_RESOURCE_INCOMPLETE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DYNAMIC_STORES_PROGRESS_2026_12_13.json",
+        "sha256": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
+        "bytes": 29833
+      }
+    }
+  },
+  "method": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json",
+    "sha256": "900956a7b400573d8101acefbaf06ce5c6391b742fcfb9424c2648b7aceeeb5a",
+    "bytes": 22365
+  },
+  "originals": {
+    "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "sha256": "1f66ea06645431003dbc1cf7d1a8aa5eb77e5b073355a9f7a4d2759bf65957e3",
+      "bytes": 85802
+    },
+    "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "sha256": "4f06ae4c2a41c6fc155f179560408ec48f642714fcb5e6360d7da28a05235f97",
+      "bytes": 146985
+    }
+  },
+  "cases": "13 W01-W83 groups, 14 original obligations, 8 methods, 5 phases in the latest dynamic run. Reuse scoped controls plus reject wrong epoch, unsupported promoted to zero, stack double-count and missing domain.",
+  "gate": "Match each source pointer and every recorded process/phase. Distinct counter domains. Preserve W58 failure, W75-W77 gaps and all unapproved methods. No global pass.",
+  "command": "python -B docs/streaming/readers/a09_provider_window.py",
+  "timeout_seconds": 90,
+  "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-provider-window-r1\\result.json"
+}

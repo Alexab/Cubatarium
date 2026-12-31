@@ -1,0 +1,39 @@
+{
+  "head": "9bdf5568426f02d45d72f39578c2cac73540a3ab",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gate": {
+    "id": "R17",
+    "gate": "304*(N+1) current record node/sentinel source;no per-record metadata expansion or double charge"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r2\\postcommit-witness.json",
+    "sha256": "ecd275ae89f1326c563aa5b8d6295b0c14bd4faed794af5e19b7cd147d14d7c0",
+    "bytes": 672
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1",
+  "cases": [
+    "Bind current checked seven-part sweep in same call to actual store, typed reservation and counted live bytes including one sentinel. No per-record change or duplicate charge.",
+    "Saturated 96 retries. Reject expired source, missing owner, unsupported layout and numeric overflow. Compare actual retained and incremental requests to 304*(N+1).",
+    "Retain P2 evidence and require exact unchanged prior union excluding additional map result, all terrain/lifecycle/protocol/five PASS, Release build provenance. No admission policy or native change claim."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+    "world_owned_storage_test.exe --terrain-union-source <fresh-json>",
+    "world_owned_storage_test.exe --cooperative-terrain-lifecycle-source <fresh-json>",
+    "world_owned_storage_test.exe --terrain-union-protocol <fresh-json>",
+    "world_owned_storage_test.exe --column-five-source-bound <fresh-json>",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "desktop": 2400,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/r17_record.py"
+}

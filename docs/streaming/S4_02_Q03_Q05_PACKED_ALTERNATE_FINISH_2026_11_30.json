@@ -1,0 +1,392 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-alternate-finish.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_WINDOWS_RELEASE_PACKED_ALTERNATE_FINISH_PASS",
+  "scope": "Opt-in packed GPU histogram allocation refusal and mutable packed readback terminal ownership through the Windows Desktop Release driver and real cache. Ordinary asynchronous Pass B and Pass C are retained as regression controls.",
+  "identity": {
+    "histogram_production_commit": "968af85b1b2076235c1993d1e3418ada43fa9c20",
+    "mutable_production_commit": "872bcee96e1a12f1fdf5bbe3b65942553b2db7e4",
+    "mutable_cache_fixture_commit": "2df0455f860d151ea34f86e293ec62d66738de93",
+    "fixture_configuration": "Release",
+    "fixture_target": "decor_mesh_integration_test",
+    "allocator": "MSVC STL 145/202604 x64 Release iterator debug level 0",
+    "compiler": "MSVC 14.51.36231",
+    "renderer": "AMD Radeon (TM) Graphics",
+    "gl": "4.3.0 Core Profile Context 22.20.27.09.230330",
+    "targeted_ctest_seconds": {
+      "gpu_packed_async_range_driver_test": 0.36,
+      "gpu_packed_histogram_range_driver_test": 0.35,
+      "gpu_packed_mutable_read_driver_test": 0.38
+    },
+    "tested_fixture_artifacts_sha256": {
+      "build/desktop-msvc/s4-packed-alternate-finish/decor-r6.exe": "65d4cb7858779238109d2f0cdfe8c77d99aab97ee48c1a9f68a8a3ae08fbd141",
+      "build/desktop-msvc/s4-packed-alternate-finish/release-build-r6.log": "66ed457f4f9016272ba67e90ad83e8298758f73cf76ff885e85cee419a4c557a",
+      "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-ctest-r6.log": "87b6162ad321cbb15b59ed8d47d743e77aa80c927c40b3345c699fdbb63e0493",
+      "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-last-test-r6.log": "378233602058b524288b2b470f13708ef5f2010cbadcba2f76a507935b0576c8"
+    }
+  },
+  "ordinary_range_regression": {
+    "prefixes": 6,
+    "pass_b_prefixes": 3,
+    "pass_c_prefixes": 3,
+    "pass_c_real_counter_waits": 3,
+    "pass_c_real_quad_waits": 3,
+    "faces": 64,
+    "retained": 1152,
+    "fixture_upper": 1920,
+    "full_upper": 73758,
+    "full_retained": 44247,
+    "real_credit_pairs": 6,
+    "old_draws_preserved": 6,
+    "same_owner_publications": 6,
+    "readback_reused": 8
+  },
+  "histogram": {
+    "ctest": "gpu_packed_histogram_range_driver_test",
+    "argument": "--gpu-packed-histogram-range-driver",
+    "environment": {
+      "CUBATARIUM_GPU_OPAQUE_SORT": "1"
+    },
+    "actual": {
+      "prefixes": 3,
+      "pass_b_prefixes": 3,
+      "faces": 384,
+      "bins": 64,
+      "histogram_read_bytes": 4104,
+      "caller_binding_restores": 3,
+      "retained_fences": 3,
+      "refusal_scatters": 0,
+      "refusal_copies": 0,
+      "same_owner_scatters": 3,
+      "same_owner_copies": 3,
+      "same_owner_publications": 3,
+      "readback_reused": 8,
+      "refused_requests": [
+        512,
+        768,
+        1152
+      ],
+      "refusal_peaks": [
+        0,
+        512,
+        1280
+      ],
+      "retained": 1152
+    },
+    "transaction": "Three actual cache Pass B refusals occur after the 4104-byte histogram/flag read from 384 faces and 64 nonair bins. The measured partial range backing is released and the actual nonzero caller program and indexed and generic SSBO bindings are restored. There is no offsets upload, scatter or sorted copy on refusal. The original staging bytes, palette, fence, PBO, credits, job, capture and previous draw stay live. The same owner then performs one scatter and one sorted copy, preserves the full packed face set and publishes once.",
+    "source_requested_heap_upper": {
+      "fixture_bins": 64,
+      "fixture_peak_bytes": 1920,
+      "fresh_output_domain_nonair_bins": 1023,
+      "full_range_reallocation_peak_bytes": 32830,
+      "full_retained_range_capacity_bytes": 19687,
+      "scope": "The pinned MSVC model uses the common 32-entry reserve and geometric vector growth plus old/new overlap. The 10-bit palette reserves index zero for AIR. Full-domain values are source-derived fresh range backing only. The three measured refusal peaks and 1152-byte accepted retained capacity refer to 64 occupied bins. These figures exclude caller-retained backing, input snapshots/catalog, GPU allocations and driver overhead."
+    }
+  },
+  "mutable": {
+    "ctest": "gpu_packed_mutable_read_driver_test",
+    "argument": "--gpu-packed-mutable-read-driver",
+    "direct_driver_summary": {
+      "cases": 11,
+      "positive": 4,
+      "terminal": 7,
+      "exact_quad_fallbacks": 2,
+      "persistent_declines": 8,
+      "reused": 8
+    },
+    "direct_driver_cases": [
+      {
+        "mode": "mutable_counter_and_quad_maps",
+        "case": 0,
+        "terminal": 0,
+        "emit": 1,
+        "direct": 0,
+        "maps": [
+          1,
+          1
+        ],
+        "unmaps": 2,
+        "fences_declined": 0
+      },
+      {
+        "mode": "counter_map_null",
+        "case": 1,
+        "terminal": 1,
+        "emit": 0,
+        "direct": 0,
+        "maps": [
+          1,
+          0
+        ],
+        "unmaps": 0,
+        "fences_declined": 0
+      },
+      {
+        "mode": "counter_unmap_false",
+        "case": 2,
+        "terminal": 1,
+        "emit": 0,
+        "direct": 0,
+        "maps": [
+          1,
+          0
+        ],
+        "unmaps": 1,
+        "fences_declined": 0
+      },
+      {
+        "mode": "quad_map_null_with_direct_fallback",
+        "case": 3,
+        "terminal": 0,
+        "emit": 1,
+        "direct": 1,
+        "maps": [
+          1,
+          1
+        ],
+        "unmaps": 1,
+        "fences_declined": 0
+      },
+      {
+        "mode": "quad_unmap_false_with_direct_fallback",
+        "case": 4,
+        "terminal": 0,
+        "emit": 1,
+        "direct": 1,
+        "maps": [
+          1,
+          1
+        ],
+        "unmaps": 2,
+        "fences_declined": 0
+      },
+      {
+        "mode": "quad_map_null_with_direct_read_error",
+        "case": 5,
+        "terminal": 1,
+        "emit": 1,
+        "direct": 1,
+        "maps": [
+          1,
+          1
+        ],
+        "unmaps": 1,
+        "fences_declined": 0
+      },
+      {
+        "mode": "quad_unmap_false_with_direct_read_error",
+        "case": 6,
+        "terminal": 1,
+        "emit": 1,
+        "direct": 1,
+        "maps": [
+          1,
+          1
+        ],
+        "unmaps": 2,
+        "fences_declined": 0
+      },
+      {
+        "mode": "two_missing_counter_fences_with_ordered_read",
+        "case": 7,
+        "terminal": 0,
+        "emit": 1,
+        "direct": 1,
+        "maps": [
+          0,
+          1
+        ],
+        "unmaps": 1,
+        "fences_declined": 2
+      },
+      {
+        "mode": "two_missing_counter_fences_with_ordered_read_error",
+        "case": 8,
+        "terminal": 1,
+        "emit": 0,
+        "direct": 1,
+        "maps": [
+          0,
+          0
+        ],
+        "unmaps": 0,
+        "fences_declined": 2
+      },
+      {
+        "mode": "missing_final_quad_fence_async",
+        "case": 9,
+        "terminal": 1,
+        "emit": 1,
+        "direct": 0,
+        "maps": [
+          1,
+          0
+        ],
+        "unmaps": 1,
+        "fences_declined": 1
+      },
+      {
+        "mode": "missing_final_quad_fence_inline",
+        "case": 10,
+        "terminal": 1,
+        "emit": 1,
+        "direct": 0,
+        "maps": [
+          1,
+          0
+        ],
+        "unmaps": 1,
+        "fences_declined": 2
+      }
+    ],
+    "direct_transaction": "All eight persistent PBO maps are declined at the intended copy-write binding. The real driver uses mutable counter and quad storage and eight concurrent leases are reused. Quad map/unmap fallbacks use a checked direct read. Invalid-offset OpenGL reads, invalid counters and missing final fences cannot authorize a result or an unsynchronized host read. The fixture forwards actual map/unmap and fences except for the named fault injection.",
+    "cache_cases": [
+      {
+        "mode": "counter_unmap_false",
+        "case": 2,
+        "failed_job": 2,
+        "cpu_job": 3,
+        "staging_generation": 2,
+        "atlas_pages": 8,
+        "recovery_gl_fences": 1,
+        "recovery_compute_dispatches": 0,
+        "recovery_packed_emits": 0,
+        "recovery_packed_copies": 0,
+        "publish_delta": 1,
+        "old_draw_preserved": 1,
+        "exact_candidate_retired": 1
+      },
+      {
+        "mode": "missing_final_quad_fence_async",
+        "case": 9,
+        "failed_job": 2,
+        "cpu_job": 3,
+        "staging_generation": 2,
+        "atlas_pages": 8,
+        "recovery_gl_fences": 1,
+        "recovery_compute_dispatches": 0,
+        "recovery_packed_emits": 0,
+        "recovery_packed_copies": 0,
+        "publish_delta": 1,
+        "old_draw_preserved": 1,
+        "exact_candidate_retired": 1
+      },
+      {
+        "mode": "missing_final_quad_fence_inline",
+        "case": 10,
+        "failed_job": 2,
+        "cpu_job": 3,
+        "staging_generation": 2,
+        "atlas_pages": 8,
+        "recovery_gl_fences": 1,
+        "recovery_compute_dispatches": 0,
+        "recovery_packed_emits": 0,
+        "recovery_packed_copies": 0,
+        "publish_delta": 1,
+        "old_draw_preserved": 1,
+        "exact_candidate_retired": 1
+      },
+      {
+        "mode": "quad_map_null_with_direct_read_error",
+        "case": 5,
+        "failed_job": 2,
+        "cpu_job": 3,
+        "staging_generation": 2,
+        "atlas_pages": 8,
+        "recovery_gl_fences": 1,
+        "recovery_compute_dispatches": 0,
+        "recovery_packed_emits": 0,
+        "recovery_packed_copies": 0,
+        "publish_delta": 1,
+        "old_draw_preserved": 1,
+        "exact_candidate_retired": 1
+      }
+    ],
+    "cache_transaction": "Actual worker and cache admission provide the previous six-face packed publication, then a candidate with both real byte credits. Every controlled terminal retains the prior SSBO bytes, generation and drawn version, retires the exact staging and readback generations and actual fences, and leaves ordinary CPU recovery debt. A new worker job captures the moved catalog-backed stone. The normal cache flow publishes one resident, physically lit CPU batch with 24 vertices and 36 indices and the authored x bounds. It retires the old packed draw, clears debt and returns both byte credits with no second packed dispatch, emission or PBO copy.",
+    "cache_field_atlas": "The live R8UI texture is queried through the image census for eight actual pages and holds the old and successor field revisions during publication. Four metadata rows suffice. Each CPU recovery has one GL fence from retirement of the previous atlas page, whose owner is SectionLightAtlas::Release."
+  },
+  "historical_attempts": [
+    {
+      "attempt": "r1",
+      "mutable_cache_verdict": "FAIL",
+      "raw_marker": "the actual light producer computes complete physical input",
+      "finding": "Synthetic material IDs 65000 and 65001 are valid for the direct packed tests but absent from the physical fixture catalog. The relight solver rejects unknown material inputs.",
+      "artifact_sha256": {
+        "build/desktop-msvc/s4-packed-alternate-finish/decor-initial.exe": "df802e3058d8ee5bd9703b9cb8d922421db3e8b6785f49b70703089d15975103",
+        "build/desktop-msvc/s4-packed-alternate-finish/release-build.log": "c574ec27e78f1bc3d2e9ef81473d0fb48d10f977bc46ffd67a523a6a0d324708",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-ctest.log": "74f80c9b81409307a4f46d23c760f3fee02ab618b9acff56a59e349b59e3bbce",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-last-test.log": "d8eddf5d0cc099136a7853b30bb3ddda4f2dca80b9a95b64ee79630048c22fd2"
+      }
+    },
+    {
+      "attempt": "r2",
+      "mutable_cache_verdict": "FAIL",
+      "raw_marker": "one fresh CPU publication pays the debt and replaces the packed draw",
+      "finding": "Registered stone satisfies the actual physical-input control. The later publication assertion is still a recorded failure.",
+      "artifact_sha256": {
+        "build/desktop-msvc/s4-packed-alternate-finish/decor-r2.exe": "7b751c0bf72ddc7b89a90fc4359f7c82916493c4425065512b36e8759fd56b0b",
+        "build/desktop-msvc/s4-packed-alternate-finish/release-build-r2.log": "42ae9cc457b4af073814fb927285bae0dd98abf7477143f961734ac9d6bb86c0",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-ctest-r2.log": "6f65606b43e27d05196b8aa674fc1dd9df23ce7f771a77cd448999d8fabfe092",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-last-test-r2.log": "9648071f68136d8a86fd9b7ebf535fd92307b501e7772c3f96fb8000f1d75872"
+      }
+    },
+    {
+      "attempt": "r3",
+      "mutable_cache_verdict": "FAIL",
+      "raw_marker": "job=3 stage=awaiting_light",
+      "finding": "The failed packed job cancels and frees its resources. Its distinct CPU successor retains a 7424-byte result credit in AwaitingLight with publication count 1.",
+      "artifact_sha256": {
+        "build/desktop-msvc/s4-packed-alternate-finish/decor-r3.exe": "3557f1c8298c20ad7b634ce3101b3bbce4d9b091c6bc77574a657420ddddc6d8",
+        "build/desktop-msvc/s4-packed-alternate-finish/release-build-r3.log": "66ed457f4f9016272ba67e90ad83e8298758f73cf76ff885e85cee419a4c557a",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-ctest-r3.log": "c32029f07b974dc51aea75bb16df78cb1d6f0deb036c018eec6eedceed830ecf",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-last-test-r3.log": "7527f8a41c33d2af791f9e2da4ad17cdc6846660652918f264eb86004435bf63"
+      }
+    },
+    {
+      "attempt": "r4",
+      "mutable_cache_verdict": "FAIL",
+      "raw_marker": "recorded_output=1 physical_complete=1 render_snapshot=1 field_geometry_current=1 own_settlement=1 full_settlement=1",
+      "finding": "The field and settlement guards already pass. A new qualified field receipt and normal readiness notification still cannot publish with one resident page. Four requested pages map to one usable slot in the cubic atlas and the predecessor owns it.",
+      "artifact_sha256": {
+        "build/desktop-msvc/s4-packed-alternate-finish/decor-r4.exe": "45bb16c809f85c20af916da00d6b6f86ad836ec0f370a3817be79ff384a6d13c",
+        "build/desktop-msvc/s4-packed-alternate-finish/release-build-r4.log": "66ed457f4f9016272ba67e90ad83e8298758f73cf76ff885e85cee419a4c557a",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-ctest-r4.log": "59a76f23c8acde1c438fad02751f225c69f9d5585fa0986624a7b219410a42ff",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-last-test-r4.log": "ecf682683cc1623eda83c08115bd47256f828946d1ccf5d58aefe9c2955a05e3"
+      }
+    },
+    {
+      "attempt": "r5",
+      "mutable_cache_verdict": "FAIL",
+      "raw_marker": "current=1 live_gpu=0 bound_slot=0 drawn_content=3 world_content=3",
+      "finding": "The eight-page fixture allows the first CPU successor to publish and replace the draw. The old assertion counted the field-atlas retirement fence as packed work even though no packed emission occurred.",
+      "artifact_sha256": {
+        "build/desktop-msvc/s4-packed-alternate-finish/decor-r5.exe": "1a0e66dca10e01678233e091b5912148e5279cc9b179e2fe90d601323038e542",
+        "build/desktop-msvc/s4-packed-alternate-finish/release-build-r5.log": "66ed457f4f9016272ba67e90ad83e8298758f73cf76ff885e85cee419a4c557a",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-ctest-r5.log": "ae5de393de45c9e7d708957a506fd3105eff93972aaf9e419f98db87d2e77347",
+        "build/desktop-msvc/s4-packed-alternate-finish/actual-gl-last-test-r5.log": "35897063da020f10f3b8b93769730102958760fdf4d9abdef7f16d55ea68d886"
+      }
+    }
+  ],
+  "scoped_source_sha256": {
+    "CMakeLists.txt": "3b4f311fdf6d8836f07f41d1b143e0445e151be5f72816f179cdbc56b7151659",
+    "src/Render/Mesh/GpuMeshPipeline.cpp": "a696cbc4a179e57a5209c62886fd8d303dc08d3a7ebfa393538873c7f87fba6d",
+    "src/Render/Mesh/GpuMeshPipeline.h": "8f379b2f550a7f3f8a4df457c65c0d5bea1ebf84752b0bff8cb7b02738cac4cd",
+    "src/Render/Mesh/ChunkMeshCache.cpp": "71bc3452bda84cc2dad6ba8dc4773b5cec48bbf8660feb249644ee850fc2f83c",
+    "src/Render/Gl/ComputeBufferBindings.h": "1677d0622d92a4cee7daee86d253572d3a2726b2d764a3a52881c042a9af7405",
+    "src/Render/Lighting/SectionLightAtlas.cpp": "e3669a7983f15a4f262126d98e2dcc90615a69b041d6a2f6c0de80e34803c7de",
+    "src/Render/Lighting/SectionRenderLightBindings.cpp": "18fd8654702a9620cbbf214bdd0e54bd0bcb10619d9ca63e373398604a7a8213",
+    "src/Test/DecorMeshIntegrationTest.cpp": "70a42475a64e7aa8d5dec731cabf8b01f93ea2dd459ce2158cd0da90555bbdb9",
+    "src/Test/GpuPackedAsyncRangeFixture.h": "def264aae0e00f7530fd19a8b8292443e3f1162ce5f9a7bb9b661a42bc91f0dd",
+    "src/Test/GpuPackedMutableReadFixture.h": "871d7ea077a88821585948feccefc973b8c3fa72a625b6ef1dec78d10ddd55b2",
+    "src/Test/OrdinaryNewObservation.h": "9312d4e9842a921efe4376961850545fa36e7bd4a1f817d65793289f8f7a51b0"
+  },
+  "prior_evidence_sha256": {
+    "docs/streaming/S4_02_Q03_Q05_PACKED_ASYNC_RANGE_PASS_C_2026_11_30.json": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3",
+    "docs/streaming/S4_02_PACKED_ALTERNATE_FINISH_SLICES_2026_11_30.json": "6b4bb87816c7b4af39f1b890fa8c8b4c5977423f5a3a71c5efc073d72488915e"
+  },
+  "remaining_scope": [
+    "The measured histogram refusal uses actual cache Pass B. The same return is handled by both cache finish callers, and the ordinary Pass C fixture is the regression control for that caller.",
+    "The direct mutable fixture covers 11 cases and eight concurrent reusable leases. Four named terminal modes also require actual cache retirement and CPU successor publication. Other renderer backends and unmeasured paths retain their own criteria.",
+    "Whole-process and GPU driver memory, the full native visual and performance matrix, and overall S4.02 acceptance remain open."
+  ]
+}

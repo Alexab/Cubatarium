@@ -1,0 +1,101 @@
+{
+  "status": "PASS_GLTF_CONCURRENT_PUBLICATION_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLTF_WINDOW_2026_12_13.json",
+    "sha256": "2c167389aa7a1ecca85fe2656508dc983dd804671b1bfe7d961161b871f22276",
+    "bytes": 2094
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfCache.cpp",
+      "sha256": "aabc58db2818c43c364492b8bcfba95f4b398198ad8cb09ebe84b290fc3a7da6",
+      "bytes": 4638
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\VisualLoaderSourceFixture.h",
+      "sha256": "6d3dcda9a461f53a289b3c52e704ed0e10e3d3ddb3627fc80dca0b9acaf24f4a",
+      "bytes": 33214
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\initial-build.log",
+      "sha256": "45c767b4ffa1ec7c9e8a8f4d2a52b2d1c8f47732dcb443fb68df37fc2ef398c6",
+      "bytes": 21840
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\before-build.log",
+      "sha256": "c11d97edcfc01fd1b47242f567a01ee6ad58454089f6e451904c6004d6408bd4",
+      "bytes": 16263
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\before.log",
+      "sha256": "8bf0ce0eee41674a94abc0194a105d0acf46418452d8759eb3417b3e59f5c36d",
+      "bytes": 12380
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\app-build.log",
+      "sha256": "b3492082e7c7f104124cd80f48650b7c533cc91052c421659cb2dea603135ed2",
+      "bytes": 16288
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\trial1.json",
+      "sha256": "ca01b7a0d124321d09f4936fcee181a70d3b4cbc1eb7d884d76a83ad751179e4",
+      "bytes": 128867
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\trial2.json",
+      "sha256": "12599797d901848333a620a69de375b7505fff1da44306bcd03c82dac9486682",
+      "bytes": 128867
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\loader-build.log",
+      "sha256": "bdfc9d4b23ed035d6248957fe1415dbd3245fdb7465ba0e74501d550732a4294",
+      "bytes": 396
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\loader.log",
+      "sha256": "11f73fef27068ff414192256a6e6592b93a750cb8e554b4d7ab4e3a1936634ac",
+      "bytes": 868
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\build.log",
+      "sha256": "9d0a39388e0e265752472f60f77ea1de03017f1be3176a962cbd4f75b3312863",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gltf-window-r1\\release-provenance.json",
+      "sha256": "0e75fa379e1a3258eb551e140b8eddb493e5f0eaaa70bd69f148096373697c12",
+      "bytes": 364265
+    }
+  ],
+  "baseline": "Initial fixture build corrected for singleton. Before fix late success left a negative record. Publication now checks same generation and live winner before caching a failure, and removes earlier negative on success.",
+  "results": [
+    {
+      "mode": "late_success",
+      "peak": 2108242,
+      "returned": 1648
+    },
+    {
+      "mode": "late_failure",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "both_valid",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "clear",
+      "peak": 2108242,
+      "returned": 896
+    }
+  ],
+  "matching_runs": 2,
+  "loader_species": 35,
+  "desktop_build_exit": 0,
+  "scope": "Controlled concurrent cache misses with 1 MiB binary inputs, predecessor held and warm table buckets. Negative-only suppression retained. Ordinary allocation requests, no gameplay concurrency ceiling or native run.",
+  "next_action": "S4.02 A09 W43-W50 map actual caller concurrency across glTF, rigid, skeleton, item caches and diagnostic owners. Use existing overlap receipts, no more same-key glTF variants without discrepancy. Preserve W59-W71 GL and GUI overlaps, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

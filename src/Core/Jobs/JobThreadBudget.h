@@ -11,11 +11,13 @@ enum class JobPoolKind
   ChunkIo,
   MeshBuild,
   Relight,
-  CoopGeneration
+  CoopGeneration,
+  SharedCpu
 };
 
 constexpr std::size_t kMaxWorkersPerPool = 4;
 constexpr std::size_t kMaxMeshBuildWorkers = 8;
+constexpr std::size_t kMaxSharedCpuWorkers = 6;
 
 std::size_t ComputeWorkerThreadCount(JobPoolKind kind,
                                      std::size_t overrideCount = 0);

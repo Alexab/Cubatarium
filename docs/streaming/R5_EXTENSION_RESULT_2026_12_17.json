@@ -1,0 +1,30 @@
+{
+  "contract": {
+    "path": "docs/streaming/R5_EXTENSION_2026_12_17.json",
+    "sha256": "5195212321765352a7f4e3ac580ebf8559f366c784b3df7e174910eea7f3ca68"
+  },
+  "result": {
+    "exit": 0,
+    "seconds": 2.939112499996554,
+    "log": {
+      "path": "build/desktop-msvc/r5-extension-17/tools.log",
+      "sha256": "0f65b2636bcd45b6536886ddb389a0751154109369ac8b0db31f2b1ca73a83ff"
+    }
+  },
+  "inputs": [
+    {
+      "path": "src/App/Platform/FlightMenuCycles.h",
+      "sha256": "3536e4758c22c8ebaddbc089d7849479fd234e61c0c6a242a6d0f3786f1f4eda"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "2f4e30db8d4dbe36189bc3c2704e4dee4bbf35deae0cbfd94a14e6a21f92fd52"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "e2e0e6e2d86f57bc5248120a74a5834bb4ace689516e4241ac6cd0c7fa1d5a58"
+    }
+  ],
+  "checks": "................................................\n----------------------------------------------------------------------\nRan 48 tests in 2.697s\n\nOK\n",
+  "scope": "Runner validated. Desktop runtime and 5+3 observations assigned to candidate."
+}

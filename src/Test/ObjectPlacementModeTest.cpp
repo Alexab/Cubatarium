@@ -88,11 +88,20 @@ static void TestRebindInvalidatesStaleId()
   cutum::UBlockRegistry empty(nullptr,
                               std::make_shared<cutum::UBlockDefinitionStorage>());
   objects.RebindBlockIds(empty);
-  FluidTest::Expect(object->voxels[0].Id == cutum::BLOCK_AIR,
+  const auto invalid = objects.GetShared("typed");
+  FluidTest::Expect(invalid && invalid != object &&
+                        invalid->voxels[0].Id == cutum::BLOCK_AIR,
                     kTestName, "failed rebind invalidates stale pack ID");
-  objects.RebindBlockIds(populated);
   FluidTest::Expect(object->voxels[0].Id == 8, kTestName,
+                    "held immutable predecessor survives failed rebind");
+  objects.RebindBlockIds(populated);
+  const auto restored = objects.GetShared("typed");
+  FluidTest::Expect(restored && restored != invalid &&
+                        restored->voxels[0].Id == 8, kTestName,
                     "subsequent successful rebind restores current ID");
+  FluidTest::Expect(invalid->voxels[0].Id == cutum::BLOCK_AIR &&
+                        object->voxels[0].Id == 8, kTestName,
+                    "both held predecessor publications remain immutable");
   std::filesystem::remove_all(folder);
 }
 

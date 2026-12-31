@@ -1,0 +1,126 @@
+{
+  "schema": "engine-s5-01-field-identity-acceptance.v1",
+  "date": "2026-11-29",
+  "package": "S5.01",
+  "status": "COMPLETE",
+  "scope": "Canonical section field identity, revision and target-owned radius-2 padded output under the existing S5.01 steps 20 and 21. The checks use the existing CPU field authority and installation path.",
+  "source": {
+    "commit": "b23600d1992be308e746e7a985f28b3245863cd7",
+    "plan_snapshot_commit": "ffef435ee52bd295631f675609f200f62341ed16",
+    "source_snapshot_sha256": "a2c240efda910728a791c51a1ca4f918fe044455c4a6288ad11128e8f3d9af35",
+    "verified_compilation_input_count": 2640,
+    "matching_release_provenance": {
+      "path": "build/desktop-msvc/parallel-integration/height-flat-provenance.json",
+      "sha256": "9fcae55daff5f24dd3bcf791bb3a37afdafef60d56c09b0f19786f5404f77643"
+    },
+    "selected_input_sha256": {
+      "src/Test/SectionLightFieldOwnershipTest.cpp": "911d6d338d447fe1ee203978f047e4310ab851befb88e2d4d3501e2f741b8b63",
+      "src/Test/RelightResultInstallTest.cpp": "2a5dd307d23e7d7cc2276311edd8f6540eb4f71608aef020398c2e12dc8187aa",
+      "src/World/Lighting/SectionLightField.h": "d24b39ed44b7774e8bcb7b7c5f928dbc0f0c372d522503ae8e4da9b6d6850e98",
+      "src/World/Lighting/SectionLightVolume.h": "2f49aab59c6438aae8ec2ec0aed6b2aa2e5db3a41a09c7a96094cdf69426317a",
+      "src/World/Lighting/SectionRenderLightSnapshot.h": "ecfcc771db6d9ff2487bcf00b64939407fef726982aa607e2a56e104c7a9a3d3",
+      "src/World/Lighting/ChunkRelightSnapshot.cpp": "94d921eca7460cf63f11f2b287f27a6808befc0cfae196082f1018a9a98869cc",
+      "src/World/Lighting/RelightResultInstall.h": "45a0f90b70ad4af8501d7140d45cc3b3e1fcf234d87ea4401791eacd4826ac7e",
+      "src/World/Core/BlockWorld.cpp": "bb0bc6f4e74c20520bf1a5457b6e097b0fa64a9c7034f166be8ed4edbad3342d",
+      "src/World/Chunks/ChunkManager.cpp": "2ca057bc900c6ddfc2c03cb404ffeca3041ba766f8f907a1a62846fc7240c7d1"
+    }
+  },
+  "requirements": [
+    {
+      "id": "independent-field-identity-and-light-only-revision",
+      "status": "PASS",
+      "production": "UChunkManager owns one SectionLightField per section and attaches optional resident geometry to the existing field. SectionLightField tracks an incarnation and separate full, sky and block revisions. SectionRenderLightSnapshot captures the exact field incarnation, revision and immutable volume with separate geometry provenance.",
+      "checks": "A light-only write advances the affected field and input clocks with the geometry clock unchanged. Identical installs preserve revisions. A halo-only sky update advances only sky with interior bytes unchanged. Diagonal source removal changes blocklight from 13 to 0 and the field revision while both snapshots match the same geometry. Expiry and reallocation change incarnation even when bytes and revisions match.",
+      "controls": "Fresh reads reject the stale input after source or geometry changes. Same-byte, same-revision reallocation invalidates both channel stamps. The old snapshot keeps the old bytes after replacement."
+    },
+    {
+      "id": "known-air-and-certified-zero",
+      "status": "PASS",
+      "production": "InstallComputedLight handles validated known-AIR sections independently of resident geometry. UBlockWorld records exact target and per-domain output and checks field incarnation, revision and provenance before exposing current data to point sampling or render snapshots.",
+      "checks": "Demanded negative-height AIR has a canonical field without materializing terrain; point and render sampling share its identity and revision. Lease keeps the identity, expiry retires it, and renewal computes a new identity. A complete dark calculation accepts a zero-revision interior; its fully installed padded counterpart exposes a present packed zero byte and valid incarnation. The retained prior packed fixture verifies a separately computed 8,000-byte all-zero volume and no revision bump when adding proof to unchanged padded bytes.",
+      "controls": "Unknown absence never creates a ready AIR sample. Withdrawn AIR evidence revokes readiness even with retained bytes. A matching zero value with an interior-only receipt cannot authorize physical point sampling. A malformed padded AIR output cannot create a field at the substituted section."
+    },
+    {
+      "id": "target-owned-radius-two-halo",
+      "status": "PASS",
+      "production": "UChunkRelightSnapshot::Compute resolves each target-local coordinate in [-2, 17] on all axes into world coordinates and constructs a distinct SectionLightVolume per selected target. InstallComputedLight and the field owner install its padded data alongside the target interior.",
+      "checks": "The existing independent dense sky and block solvers compare all 8,000 padded cells, including every face, edge and corner and both halo layers. Two neighboring targets agree with independent packed results and installed interiors in 80 legal capture, compute and install schedules. Deliberately poisoned neighbor fields do not affect the geometry-only computation. The column fixture leaves unselected resident and out-of-profile sections unchanged.",
+      "controls": "Flipping only the sky value at halo coordinate (17, 1, 1) removes sampling authority even though all interior bytes agree. Restoring the exact output restores authority. A stale neighbor read set prevents reuse while the target's own field revision still matches. The archived two-to-one sky-loss control fails both independent dense comparisons and passes after exact restoration."
+    }
+  ],
+  "release_cpu_verification": {
+    "config": "Release",
+    "cmake_targets": ["section_light_field_ownership_test", "relight_result_install_test"],
+    "ctest_passed": [
+      "section_light_field_ownership_test",
+      "light_calculation_certificate_test",
+      "section_light_geometry_test",
+      "section_light_job_order_test",
+      "demanded_air_lifetime_test",
+      "pending_light_coverage_test"
+    ],
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s5-field-identity-acceptance/release-build.log",
+        "sha256": "7c4d4bf1dc5780c50101fc259df3734554ebb27f4edc5b343dc189829b6f9386"
+      },
+      {
+        "path": "build/desktop-msvc/s5-field-identity-acceptance/release-ctest.log",
+        "sha256": "40238e942014c1dfeed61507199ce708f379b61b22c17e3ba61857145ecf3825"
+      },
+      {
+        "path": "build/desktop-msvc/s5-field-identity-acceptance/section_light_field_ownership_test.exe",
+        "sha256": "3cd917f51d95a1c233fbafaa96d34c2b528dba0ee80874d2c79e135c57473947"
+      },
+      {
+        "path": "build/desktop-msvc/s5-field-identity-acceptance/relight_result_install_test.exe",
+        "sha256": "0fbd661f39e028dd47d8af8f9293af89320eefa1b5c692a5f79219675bd19a13"
+      }
+    ]
+  },
+  "reused_evidence": {
+    "halo_numeric_fault": {
+      "source_restoration": {
+        "path": "build/desktop-msvc/s3-dense-negative-source-20261120.json",
+        "sha256": "2daab5594617076abde4db9cd75292de096d3f04b0b83c272f2db6bb95668069"
+      },
+      "rejected": {
+        "path": "build/desktop-msvc/s3-dense-negative-test-20261120.log",
+        "sha256": "2ddf5cb27f5d03118f415379b3596c765960b9ae1cf933bf251439b2bd0f9e7a"
+      },
+      "restored": {
+        "path": "build/desktop-msvc/s3-dense-restored-test-20261120.log",
+        "sha256": "f37f7dca886ec01a7d2a545ee4f91f116c3da4a05cd9d4958f1d234e81ed0a74"
+      }
+    },
+    "air_identity_and_lifetime": {
+      "native_automatic_air_cohorts": {
+        "path": "build/desktop-msvc/s3-automatic-air-native-cohorts-20261120.json",
+        "sha256": "86b6b1d198d7a9df42f5e43dd0ed0b23fae01fc40d0fa8714db4fe4eda02d9b3"
+      },
+      "early_retirement_detected": {
+        "path": "build/desktop-msvc/s3-air-negative-test-20261120.log",
+        "sha256": "5e15e0ad30ae0e997b470530ed6724c56bcb1e2b91bd27aac99e0e669d93fc0d"
+      },
+      "missing_field_identity_replay": {
+        "path": "build/desktop-msvc/parallel-integration/engine_air_field_identity_control.json",
+        "sha256": "9db693865f61ec81192a7bad3ba10eb98612e230dc48657ce753c5093e950683"
+      },
+      "stale_install_and_successor": {
+        "path": "build/desktop-msvc/s3-stale-install-matrix-receipt-20261120.json",
+        "sha256": "e06fe8132db1eab4fdf1464b313cc5c3fe59d313fc31e01e2d8a248190463d69"
+      }
+    },
+    "full_zero_volume": {
+      "historical_source_commit": "b7e8e5fbd47400635fea5e69e040df7a6334818c",
+      "test": "gpu_geometry_light_lifecycle_driver_test, TestPackedGeometryWaitsForPhysicalLight lifecycle 10",
+      "unchanged_fixture_body_sha256": "cbdd7b4d93fadec29f9845acc70b1010760af10d9cdcbe5c463fb94ebcbca91d",
+      "historical_release_log": {
+        "path": "build/desktop-msvc/s4-mesh-completion-delivery-storage/gl-ctest.log",
+        "sha256": "3ae0e67c5084c7a259acc55f76e15e394bac3086ff1f6728405b96bb2cac50fa"
+      }
+    }
+  },
+  "stage_s5_status": "OPEN",
+  "scope_limits": "The current verification is CPU Release. Archived native and driver evidence retains its historical source attribution. Device atlas lifetime and limits, renderer/backend and framebuffer parity, and the no-remesh final cutover remain in S5.02–S5.07 and the original S0–S6 acceptance."
+}

@@ -1,0 +1,13 @@
+{
+  "schema":"s4.02.a05.n12-ii.k05.h5-binding-guards.v1",
+  "status":"REGISTERED_BEFORE_COMPLETING_EXISTING_H5_NOT_ACCEPTED",
+  "baseline_head":"63e41604a",
+  "prior_focus":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r4/focused-run-r1/outcome.json",
+  "prior_control":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r4/control-r1/run/outcome.json",
+  "remaining_original_H5":"Explicit runtime forged-packet and expired-owner/same-address basic binding controls were listed in H5 before code and are still required before acceptance. Existing r4 focused groups and genuine N0 omission/restoration passed;they do not substitute for these missing named controls or H7/H8.",
+  "finite_step":"Fixture only,after the unchanged genuine H1 boundary: alter a valid predecessor/epoch packet and require actual IsCurrent refusal;destroy the actual world while retaining only its handoff packet,require weak expiry,then construct a fresh supported world at the same optional-storage address and reject the old packet. Record an explicit forged_stale_expired_controls flag. Keep full K06 operation/frame/quiesce/world replacement obligations separate.",
+  "control_reuse_preconditions":"The r4 control may be reused only after checking its actual exit1,boundary[true,true,false],data preserved,archive/process hashes and exact restoration;ALL current production source files must be byte-identical to r4,the only source-file change may be the fixture,its entire prefix through the genuine H1 boundary must be identical,and the current N0 row/controlled header must match the pinned r4 positive/control bytes. Record this dependency proof and both source commits explicitly;never describe the old binary as newly built from the later fixture. If any condition fails,execute a fresh control. All38 affected positive routes must run fresh at the new frozen source.",
+  "commands":["LOCAL_ENV.ps1 first","New frozen r5 focused Release build/run,1200 seconds each","Verify the complete registered control-reuse preconditions or perform a fresh genuine control","Fresh38 affected Release routes,independent H1-H8 reader,receipt/index/ledger/commit witness"],
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r5;all historical artifacts immutable",
+  "preserved":"K05 OPEN,N12 4/8,A05 11/32 until complete witness;full S0-S6 and original tolerances unchanged. No audit restart or agents."
+}

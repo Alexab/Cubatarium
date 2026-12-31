@@ -28,7 +28,7 @@ bool ProbeLocomotionClear(IUWorldPerception &perception, CreatureHabitat habitat
   }
   if (habitat == CreatureHabitat::Aerial)
   {
-    return true;
+    return perception.BlocksClearAt(probe_origin, bounds_size);
   }
   return perception.HabitatAllowsMovementAt(habitat, probe_origin, bounds_size);
 }
@@ -121,6 +121,15 @@ std::mt19937 &ActivitySteeringRng()
 {
   static std::mt19937 rng{std::random_device{}()};
   return rng;
+}
+
+glm::vec3 SidestepDirection(const glm::vec3 &blocked_dir)
+{
+  std::mt19937 &rng = ActivitySteeringRng();
+  const float side = rng() % 2 == 0 ? 1.0f : -1.0f;
+  return RotateYawXZ(
+      blocked_dir,
+      side * std::uniform_real_distribution<float>(1.3f, 2.3f)(rng));
 }
 
 glm::vec3 RandomLocomotionDirection(CreatureHabitat habitat)

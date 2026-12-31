@@ -1,0 +1,68 @@
+{
+  "id": "copper_hoe",
+  "displayName": "Copper Hoe",
+  "types": [
+    "utility"
+  ],
+  "stack_max": 1,
+  "wear_end": "destroy",
+  "repair": {
+    "materials": [
+      "copper_ingot"
+    ],
+    "amount": 0.25
+  },
+  "tool": {
+    "full_punch_interval": 1.0,
+    "damage": {
+      "melee": 1,
+      "fleshy": 1
+    },
+    "punch_attack_uses": 60,
+    "groupcaps": {
+      "crumbly": {
+        "maxlevel": 1,
+        "uses": 20,
+        "times": {
+          "1": 1.6,
+          "2": 1.2,
+          "3": 0.9
+        }
+      }
+    }
+  },
+  "model": "models/items/copper_hoe/model.gltf",
+  "visual": {
+    "wield_scale": 1.45,
+    "fit_axis": "y",
+    "wield_euler_deg": [
+      -6,
+      0,
+      90
+    ],
+    "wield_offset": [
+      0,
+      -0.08,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 2.2,
+    "size": [
+      0.2975,
+      0.725,
+      0.06
+    ],
+    "hardness": 1
+  },
+  "use": {
+    "interaction": "till"
+  },
+  "throw_category": "tool"
+}

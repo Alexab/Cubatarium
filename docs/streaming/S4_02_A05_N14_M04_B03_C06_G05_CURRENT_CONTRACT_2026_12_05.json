@@ -1,0 +1,42 @@
+{
+  "schema":"s4.02.b03.c06.g05-current-contract.v1",
+  "status":"REGISTERED_BEFORE_CURRENT32_POSITIVES_AND_CONDITIONAL777_REFUSALS",
+  "date":"2026-12-05",
+  "baseline_head":"6e140ec86942a30e09876eaca1185800c1052816",
+  "source_sha256":"8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "parent_contract":"docs/streaming/S4_02_A05_N14_M04_B03_C06_CURRENT_DEPENDENCIES_CONTRACT_2026_12_05.json",
+  "accepted_G04":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g04-current-r1/checkpoint-r1/g04-acceptance.json",
+  "scope":"Original G05 eight kinds xStandard/Consume xFull/Flat,32 actual unit GL cases. Retain every original positive ID and777 original allocation-refusal positions at current renderer dependency. Full must use real GPU greedy compute/SSBO/queued pipeline/current live GPU successor;Flat retains original real current no-work counterpart. No source mutation,fresh build,synthetic owner flags or replacement fixture.",
+  "original_case_order":"For each row below,standard-full,standard-flat,consume-full,consume-flat;original U16..U47 IDs and exact ordered request arrays come from pinned original membership/raw before execution.",
+  "kind_counts":[
+    {"kind":"queued","standard_full":30,"standard_flat":12,"consume_full":43,"consume_flat":17},
+    {"kind":"stall-first","standard_full":30,"standard_flat":12,"consume_full":43,"consume_flat":17},
+    {"kind":"stall-limit","standard_full":29,"standard_flat":9,"consume_full":35,"consume_flat":9},
+    {"kind":"stall-kick","standard_full":30,"standard_flat":9,"consume_full":36,"consume_flat":9},
+    {"kind":"open-sky","standard_full":39,"standard_flat":11,"consume_full":48,"consume_flat":11},
+    {"kind":"open-sky-repeat","standard_full":33,"standard_flat":11,"consume_full":43,"consume_flat":11},
+    {"kind":"open-sky-live","standard_full":33,"standard_flat":11,"consume_full":43,"consume_flat":11},
+    {"kind":"open-sky-sla","standard_full":36,"standard_flat":11,"consume_full":44,"consume_flat":11}
+  ],
+  "phases":{
+    "P":"Run all original32 positives first with actual original shared Configure/Operation/Inspect/RequirePositive/Consume. Require original functional gates and exact original arrays/counts. Stop affected family before faults on unexpected functional failure or changed membership. Changed membership requires a separate explicit real producer/owner/site disposition before extension.",
+    "F":"Only after all32 exact original current arrays pass,freeze their membership and execute all777 actual original refusal positions,each causing at least one denial with original data/predecessor/owner/retry/equivalent/passive/current-consumer gates. No cutoff aliases or removals.",
+    "R":"Independent actual source/raw/GL/typed-source/retained-owner/refusal/real-consumer verification,receipt,index/ledger/remaining plan,commit and committed witness. Only current G05 unit dependency can complete. All32 original current canonical native cases and full G05/C04/C06/B03 remain OPEN."
+  },
+  "gates":[
+    "Complete source equals8eab3e46 and ordinary restored Release EXE equals accepted G03/G04 archive. Freeze HEAD/source/EXE/driver/contract and exact original membership. Reuse accepted G03/G04/native4/371 proof only at exact unchanged dependencies,no audit restart.",
+    "Actual GL query/probed backend/compute/SSBO and backend factory. Full force_cpu=false and original gpu_greedy backend;Flat original CPU backend/force_cpu=true. Actual initial Full GPU queue is ready,Flat current successor needs no worker or GPU queue. No active/completed CPU worker during measured operation;foreign allocation requests0.",
+    "Compare actual invariant physical predecessor fields and within-report identity/revision/token joins. Preserve all setup/raw data,do not compare process-specific GPU tokens,clock/tick counts or corrected published revision hash numerically across processes. Original physical8-second fixture deadline and actual3100ms SLA wait preserved;no new tolerance.",
+    "Typed real source before304-byte node,actual Standard/Consume path,immutable prior CPU/GPU publication and accepted owner/data/field preservation,identical retry/equivalent/passive reads with unchanged source/strong/retained owners. Actual current consumer retires dirty/inflight/pending work;Full requires real live nonzero GPU residency token and newer publication;OpenSky repair must publish its real event and clear pending.",
+    "Positive queued/stall-first/stall-limit/stall-kick retain exact original stall0/1/8/8 and only ninth notification PreferKick. Repeat/live retain actual existing attempt/deadline/progress;SLA remints only after real wait. No direct fixture-set reserve/owner flag.",
+    "All original32/777 retained. G03's7 accepted guarded absence obligations do not apply to G05. Full S0-S6 and all remaining cards/package/stage obligations remain unchanged."
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "run":"build/desktop-msvc/Release/world_owned_storage_test.exe --relit-gpu-repair <original kind> <standard|consume> <full|flat> <-1|all original cutoffs> <fresh raw.json>;CUBATARIUM_FORCE_CPU cleared for Full,set1 only for Flat;original trace/audit flags cleared only for process scope",
+    "driver":"python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g05-current-r1/run_current.py <prepare|positives|prefixes>"
+  },
+  "timeout_seconds":{"each_process":1200,"physical_fixture":8,"outer_frame":10,"real_SLA_wait_ms":3100},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g05-current-r1: immutable source/EXE/driver/contract/original32 memberships,32 positives,conditional777 cutoffs,actual GL/queue/source/consumer raw and logs,independent receipt and committed witness.",
+  "scope_preserved":"Original S0-S6,68 original positive IDs,1150 logical refusal obligations,53 native cases preserved. G03 current unit4/98+7=105 logical and G04 current unit10/250 accepted;all current native53/C04/C06/B03/fullB05 remain open.35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged. Root sequential,Release only,no agents/OS-disk enumeration."
+}

@@ -1,13 +1,17 @@
 #ifndef CREATUREDRAWPASS_H
 #define CREATUREDRAWPASS_H
 
-#include "App/Settings/RenderSettings.h"
-#include "Render/Engine/CreatureLightCache.h"
+#include "Core/Settings/RenderSettings.h"
+#include "Gpu/GlHandle.h"
+#include "Creatures/Diagnostics/CreaturePassTimingProbe.h"
 #include "Creatures/Visual/CreatureDrawContext.h"
 #include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Creatures/Visual/CreatureRenderStats.h"
 #include "Creatures/Visual/Gltf/CreatureGltfTypes.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
+#include "Render/Engine/CaveFog.h"
+#include "Render/Engine/CreatureLightCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include <glm/glm.hpp>
 #include <memory>
@@ -20,12 +24,12 @@ typedef unsigned int GLuint;
 namespace cutum
 {
 
+class IUWorldRenderReadModel;
 class UCreature;
 class UCreatureTextureStorage;
 struct CreatureDefinition;
 class UGeometryEngine;
 class UShaderProgram;
-class UWorld;
 
 class UCreatureDrawPass
 {
@@ -33,8 +37,14 @@ public:
   bool InitBuffers(UShaderManager &shader_manager);
   void DestroyBuffers();
 
-  void Render(UWorld &world, UGeometryEngine &engine,
+  void Render(IUWorldRenderReadModel &world, UGeometryEngine &engine,
               const RenderSettings &render);
+  /// Warm resident creature visual assets (glTF / bone skeletons / textures)
+  /// during world-enter warmup so the first painted frame does not stall on I/O.
+  void WarmupResidentCreatures(IUWorldRenderReadModel &world,
+                               UGeometryEngine &engine);
+  /// Screen-space text stays above the composited water and glass.
+  void DrawCreatureLabels(const glm::mat4 &viewProj, UGeometryEngine &engine);
 
   void DrawTexturedPart(const glm::mat4 &mvp, GLuint texture,
                         CreaturePartMesh mesh = CreaturePartMesh::Box);
@@ -43,6 +53,8 @@ public:
   void DrawSkinnedMesh(
       const glm::mat4 &mvp, GLuint texture, const GltfPrimitiveCpu &mesh,
       const std::shared_ptr<const std::vector<glm::mat4>> &boneMatrices);
+  void DrawItemSurface(const ItemDrawRequest &request,
+                       IUWorldRenderReadModel &world);
   void DrawBillboard(const glm::mat4 &mvp, GLuint texture,
                      const glm::vec4 &tint);
 
@@ -52,31 +64,45 @@ public:
   /// Precomputed distance-fog factor (0..1) for the next draw calls.
   void SetActiveFog(float fogFactor) { ActiveFog = fogFactor; }
 
+  /// When true, skip TP wield on possessed creatures (FP viewmodel owns it).
+  void SetHidePossessedWield(bool hide) { HidePossessedWield = hide; }
+  bool GetHidePossessedWield() const { return HidePossessedWield; }
+
   const CreatureRenderStats &GetStats() const { return Stats; }
   CreatureDrawQueue &GetDrawQueue() { return Queue; }
+  void InspectVisualAssets(VisualAssetCensus &census) const;
+  void InspectGpuBuffers(TerrainGpuBufferCensus &out) const;
 
 private:
-  void SubmitCreatureVisual(UWorld &world, UCreature &creature,
+  friend struct ItemFieldConsumerQaProbe;
+  void FlushDrawQueue(IUWorldRenderReadModel &world, UGeometryEngine &engine,
+                      const glm::mat4 &viewProj);
+  void FinishCreatureFrame(IUWorldRenderReadModel &world, bool lightBench,
+                           int lightSamples, double lightSampleMs,
+                           bool localLight);
+  void SubmitCreatureVisual(IUWorldRenderReadModel &world, UCreature &creature,
                             const CreatureDefinition &def, float dt,
                             const CreatureDrawContext &ctx,
                             const glm::mat4 &viewProj);
   void DrawCreatureHealthBar(const UCreature &creature,
                              const glm::mat4 &viewProj,
                              UGeometryEngine &engine);
-  void DrawCreatureDebugBounds(const UCreature &creature, const UWorld &world,
+  void DrawCreatureDebugBounds(const UCreature &creature,
+                               const IUWorldRenderReadModel &world,
                                const glm::mat4 &viewProj,
                                UGeometryEngine &engine, bool enabled);
 
   /// Sky/block light at the creature's body, cached per creature, refreshed
   /// at a low rate and eased so cell borders do not flicker. Returns full sky
   /// light when local lighting is off or the cell is not loaded.
-  glm::vec2 SampleCreatureLight(UWorld &world, const UCreature &creature,
-                                float dt, bool localLight);
-  void ApplyCreatureLightUniforms(const UWorld &world, bool enabled);
+  glm::vec2 SampleCreatureLight(IUWorldRenderReadModel &world,
+                                const UCreature &creature, float dt,
+                                bool localLight);
+  void ApplyCreatureLightUniforms(const IUWorldRenderReadModel &world,
+                                  bool enabled);
   void ApplyCreatureFogUniforms(const RenderSettings &render,
-                                const glm::vec3 &fogColor);
-  void DrawCreatureLabels(UWorld &world, const glm::mat4 &viewProj,
-                          UGeometryEngine &engine);
+                                const glm::vec3 &fogColor,
+                                float enclosure);
 
   struct PendingLabel
   {
@@ -90,25 +116,34 @@ private:
   bool InitRigidHeadPartBuffers();
   bool InitBillboardBuffers();
 
-  GLuint creaturePartVAO{0};
-  GLuint creaturePartVBO{0};
-  GLuint creaturePartEBO{0};
-  GLuint creatureHeadPartVAO{0};
-  GLuint creatureHeadPartVBO{0};
-  GLuint creatureHeadPartEBO{0};
-  GLuint creatureBodyPartVAO{0};
-  GLuint creatureBodyPartVBO{0};
-  GLuint creatureBodyPartEBO{0};
-  GLuint creatureRigidHeadPartVAO{0};
-  GLuint creatureRigidHeadPartVBO{0};
-  GLuint creatureRigidHeadPartEBO{0};
-  GLuint creatureBillboardVAO{0};
-  GLuint creatureBillboardVBO{0};
-  GLuint creatureBillboardEBO{0};
+  UGlVao creaturePartVAO;
+  UGlBuffer creaturePartVBO;
+  UGlBuffer creaturePartEBO;
+  UGlVao creatureHeadPartVAO;
+  UGlBuffer creatureHeadPartVBO;
+  UGlBuffer creatureHeadPartEBO;
+  UGlVao creatureBodyPartVAO;
+  UGlBuffer creatureBodyPartVBO;
+  UGlBuffer creatureBodyPartEBO;
+  UGlVao creatureRigidHeadPartVAO;
+  UGlBuffer creatureRigidHeadPartVBO;
+  UGlBuffer creatureRigidHeadPartEBO;
+  UGlVao creatureBillboardVAO;
+  UGlBuffer creatureBillboardVBO;
+  UGlBuffer creatureBillboardEBO;
+  bool HidePossessedWield{false};
   std::shared_ptr<UShaderProgram> creatureShader;
   std::shared_ptr<UShaderProgram> creatureSkinnedShader;
   CreatureRenderStats Stats;
+  UCreaturePassTimingProbe TimingProbe;
   CreatureDrawQueue Queue;
+  std::unique_ptr<ItemSurfaceRenderer> ItemRenderer;
+  uint64_t ItemRevision{0};
+  ItemPresentationProfile ItemFrameProfile;
+  float ItemFogStart{0.f}, ItemFogEnd{1.f}, ItemFogDensity{1.f};
+  float ItemDrawDistance{0.f};
+  float ItemFogEnclosure{0.0f};
+  bool ItemFogEnabled{false}, ItemFogHorizontal{false}, ItemLocalLight{true};
   float ActiveHitFlash01{0.f};
   glm::vec2 ActiveLight{1.0f, 0.0f};
   float ActiveFog{0.f};

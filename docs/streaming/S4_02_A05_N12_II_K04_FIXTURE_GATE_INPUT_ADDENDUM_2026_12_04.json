@@ -1,0 +1,27 @@
+{
+  "schema": "s4.02.a05.n12-ii.k04.fixture-gate-input-addendum.v1",
+  "status": "REGISTERED_BEFORE_FIXTURE_CORRECTION_NOT_ACCEPTED",
+  "baseline_head": "378881a07649a04a9a1e1f5e8b8b782226513d95",
+  "historical_failures": [
+    "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r1/control-k04-r1/run/outcome.json",
+    "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r3/positive-k04-r1/outcome.json"
+  ],
+  "observed_failure": "r3 Release build and all four genuine controls passed. Positive K04 returned FAIL: actual worker checkpoint entered. stdout records ObjectFeatureConfig: loaded 0 rules for the authored gate file. Both authored gate rules omitted biomes. ParseRuleArray rejects an empty BiomeKeys vector before rule adoption. No checkpoint timeout increase or production-path change is justified.",
+  "producer_queue_owner_install_consumer_map": [
+    {"stage": "producer input", "actual_path": "CooperativeTerrainWorkerSourceProbe writes gate-features.json and cancel-features.json; UObjectFeatureConfigStorage::LoadFromFile -> ParseAndCloseCatalogFileJson -> ParseRuleArray -> ParseBiomeArray -> BiomeKeys.empty guard -> typed rule adoption", "finding": "The two fixture rules lack the required nonempty biomes array; zero rules are adopted."},
+    {"stage": "admission and queue", "actual_path": "UWorldCooperativeSession::AdvanceParallelGeneration -> GenerationColumnSourceLease::TryCreate -> captured ChunkPopulateRequest content -> EnqueueCooperativePopulate -> CooperativeParallelGenState::Pool", "finding": "The empty captured rule catalog provides no actual FeatureGate invocation. A queue timing adjustment cannot supply missing authored input."},
+    {"stage": "owner and producer", "actual_path": "UPipelineChunkPopulator::Populate binds request.outputSource, declares the genuine prewrite extent, runs the pipeline; TryPlaceDecorationFeatures -> TryPlaceObjectPool -> BiomeMatches -> registered FeatureGate::Place", "finding": "The feature callback can run only after a real rule passes the parser and biome filter. The fixture must check adopted rule count and registered mode before scheduling."},
+    {"stage": "return and install", "actual_path": "EnqueueCooperativePopulate retains the same loan in result and buffer -> actual Completed queue -> RecordWorkerInstallSource -> result.buffer.ApplyTo", "finding": "No K04 acceptance is inferred from this failed checkpoint. Existing output ownership and data checks remain required."},
+    {"stage": "consumer and final retirement", "actual_path": "ReadTerrainWorkerSource uses actual bank.Read; escaped moved/copied buffers retain the loan until the last owner retires. Resume releases the fixture gate and waits for real worker retirement on unwind.", "finding": "All original P1-P8 gates remain mandatory, including active known/preparing rows, captured old content, cancellation, empty-buffer lifetime and exact factory accounting."}
+  ],
+  "finite_correction": "Only the focused fixture: generate each gate JSON with all built-in biome names through BiomeIdToString, spacing1, chance1, weight1; after the actual LoadFromFile require exactly one adopted Decoration rule with the registered mode and nonempty biome keys. Keep actual rich production generation, actual dispatch, 15-second gate deadline and all ownership/source predicates.",
+  "commands": [
+    "LOCAL_ENV.ps1 first",
+    "run_k04.py prepare in a new append-only r4 artifact directory at a committed clean source",
+    "run_k04.py control: all four original genuine controls, independent legacy cold9, exact restore",
+    "run_k04.py positive: the original 18 Release targets and 34 routes, each build/test timeout1200 seconds",
+    "Independent P1-P8 reader; only after PASS receipt/index/ledger/commit and committed witness"
+  ],
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r4; all r1/r2/r3 outcomes immutable",
+  "scope_preserved": "N12 remains OPEN3/8 until complete K04 proof; at most4/8 after committed witness. A05 stays11/32,P2 3/8; accepted K01-K03/N10/N11 retained. Full K05-K08 and S0-S6 remain mandatory. No new tolerances, no full audit restart, no W81 scan, no agents."
+}

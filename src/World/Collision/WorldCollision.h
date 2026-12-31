@@ -4,6 +4,7 @@
 #include "Activity/CreatureActivityTypes.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Collision/IUCreatureCollisionQuery.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Math/CollisionVolume.h"
@@ -21,11 +22,17 @@ struct PhysicsTelemetry;
 
 class UBlockRegistry;
 class UBlockWorld;
-class UWorldEnvironment;
 
 struct BlockPlacementResolve
 {
+  /// Raw first pointable block along the 128-block view ray, unclamped by
+  /// reach: the flight-sim bot and the block inspector target it directly.
   std::optional<BlockRayHit> break_hit;
+  /// `break_hit` lies within reach of the player's eye (eye -> hit point).
+  /// Player input, the selection outline and DelObjectByView use only this.
+  bool break_in_reach{false};
+  /// Placement cell; only set when the anchor hit is within reach and the
+  /// block would not overlap the player's body or a creature.
   std::optional<glm::ivec3> place_block_pos;
 };
 
@@ -42,8 +49,9 @@ struct SampledFluidState
 class UWorldCollision
 {
 public:
-  explicit UWorldCollision(UBlockWorld &blockWorld,
-                           UWorldEnvironment *environment = nullptr);
+  explicit UWorldCollision(
+      UBlockWorld &blockWorld,
+      const IUCreatureCollisionQuery *creatureQuery = nullptr);
 
   void SetBlockRegistry(UBlockRegistry *registry) { BlockRegistry = registry; }
   void SetEntityCollisionEnabled(bool enabled)
@@ -80,6 +88,10 @@ public:
                              float feetY) const;
 
   bool CheckBlockCollisionVolume(const CollisionVolume &vol) const;
+  /// false proves known clear space, true proves a solid overlap; nullopt
+  /// means some overlapping terrain is unavailable (never assumed AIR).
+  std::optional<bool>
+  QueryKnownBlockCollisionVolume(const CollisionVolume &vol) const;
   bool CheckCreatureCollisionVolume(const CollisionVolume &vol,
                                     CreatureId skipCreatureId) const;
   bool CheckCollisionVolume(const CollisionVolume &vol,
@@ -124,28 +136,21 @@ public:
                  const PlayerCapsule &cap, float maxTriggerDistance) const;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0f) const;
+  /// `reach` is measured from the eye to the hit point (InteractionReach.h).
   BlockPlacementResolve ResolveBlockPlacement(const glm::vec3 &eye,
                                               const glm::vec3 &front,
                                               const PlayerCapsule &cap,
-                                              float max_distance = 8.0f) const;
-  /// Ray from `ray_origin`; self/pit checks use `player_eye` (iso elevated cam).
+                                              float reach = 5.0f) const;
+  /// Ray from `ray_origin` (camera in F5 / iso); reach and the body-overlap
+  /// check use `player_eye`.
   BlockPlacementResolve ResolveBlockPlacement(const glm::vec3 &ray_origin,
                                               const glm::vec3 &front,
                                               const PlayerCapsule &cap,
-                                              float max_distance,
+                                              float reach,
                                               const glm::vec3 &player_eye) const;
   std::optional<glm::vec3>
   FindNearestFreeCubePosition(const glm::vec3 &position, const glm::vec3 &front,
                               const PlayerCapsule &cap) const;
-
-  bool CheckRayIntersection(
-      const glm::vec3 &position, const glm::vec3 &front,
-      std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-          &distance_map) const;
-  bool CheckRayIntersection(const glm::vec3 &position, const glm::vec3 &front,
-                            glm::vec3 &intersection, float &distance,
-                            size_t &cube_index, int &cube_side,
-                            size_t &object_index) const;
 
   SampledFluidState SampleFluidPhysicsVolume(const CollisionVolume &vol) const;
   FluidColumnSurface FindFluidColumnSurfaceAt(int bx, int bz, int hintY) const;
@@ -158,13 +163,12 @@ public:
 private:
   bool IsPlaceableForSolidBlock(glm::ivec3 pos) const;
   bool CanPlaceClassic(glm::ivec3 place_pos, const glm::vec3 &eye,
-                       const glm::vec3 &front, const PlayerCapsule &cap,
-                       float max_distance) const;
+                       const PlayerCapsule &cap) const;
   bool QueryChunkMovementSolid(glm::ivec3 chunk_coord) const;
   uint64_t QueryChunkOccupancyMask(glm::ivec3 chunk_coord) const;
   bool MayContainSolid(const CollisionVolume &vol) const;
   UBlockWorld &BlockWorld;
-  UWorldEnvironment *Environment{nullptr};
+  const IUCreatureCollisionQuery *CreatureQuery{nullptr};
   UBlockRegistry *BlockRegistry{nullptr};
   PhysicsTelemetry *Telemetry{nullptr};
   bool EntityCollisionEnabled{true};

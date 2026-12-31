@@ -1,0 +1,37 @@
+{
+  "status": "PASS_SCOPED_M05_NG02_FOCUS_ENVELOPE_AND_RELEASE9",
+  "path": "S4.02/A05/N14/M05/C02/NG02",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_FOCUS_ENVELOPE_CONTRACT_2026_12_11.json",
+    "sha256": "b42d768cd7c0860e2ece9b9a0554f6cf25275c36589fa3b5669c89746786d1b3",
+    "bytes": 2173
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-focus-envelope-r1\\independent-verification.json",
+    "sha256": "12f9ac10e6581ceddffd76459e2beb76e855218c39562982b974665f434653e6",
+    "bytes": 124664
+  },
+  "source_sha256": "3c1abbf5c2b84cf412fa4f0d23a5090be21d5ee7eaaee210aaa2c4c92d86a609",
+  "implementation_commit": "bd6c6ab98a223509543fa57e358d866dad5a558d",
+  "envelope_cases": 5746,
+  "current_Release_routes": 9,
+  "canonical_Release_compilation": true,
+  "negative_controls": 4,
+  "verified_reference_count": 457,
+  "NG02_complete": true,
+  "remaining_numeric_work": [
+    "NG03 combined original R01-R07 C02 numeric and source-identity acceptance"
+  ],
+  "combined_closure_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json",
+    "sha256": "e162a898a38a3565c9cb425c3f1b9c7f6080fd87b18129f33c10dd0bdc82928a",
+    "bytes": 7497
+  },
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-focus-envelope-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02 -> NG03. NG01 and NG02 complete. Actual focus ingress now derives exact requested radius/diameter/cells/reserve from wide checked index/key envelope before SetMeshRebuildFocus;unsupported requests retain pending owners without radius clamping or a new memory quota.5746 envelope cases,all retained domains,9 current Release routes,canonical provenance and independent exact-source reader PASS. Next execute registered S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json:7 original R01-R07 source families,all numeric/identity receipts,source-bound cy/face/halo/focus proofs,current refs and negative controls. No new code/build needed unless proof finds a specific gap;no accepted full audit restart. C02 stays OPEN until aggregate committed acceptance;then M05 becomes2/8 only. C03-C08 remain mandatory;N14 4/8,A05 13/32,35/42 packages,23 cards and full S0-S6 scope/exits preserved. No OS/disk enumeration,Debug,new agents or unsupported native PASS."
+}

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/View/WorldViewSettings.h"
 
 #include <cmath>
@@ -6,14 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "world_view_settings_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"world_view_settings_test"};
 
 int main()
 {

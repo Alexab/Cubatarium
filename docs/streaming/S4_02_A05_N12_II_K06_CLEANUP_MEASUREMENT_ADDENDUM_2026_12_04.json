@@ -1,0 +1,8 @@
+{
+  "schema":"s4.02.a05.n12-ii.k06.cleanup-measurement-addendum.v1",
+  "status":"REGISTERED_BEFORE_FIXTURE_CORRECTION_NOT_ACCEPTED",
+  "observed":"R6 Release build PASS;unchanged explicit-release refusal control PASS;exact formerly fatal actual destructor command PASS with0 allocation attempts and metadata restored1240bytes. The new rollback fixture fails its first combined measurement predicate before running refusal prefixes. No production rollback failure is inferred from this initial fixture gate.",
+  "owner_map":"The prepared containers are allocated in the measured scope,then swapped into the still-live scratch manager as its new empty baseline. They are genuine manager-owned backing after population-scope retirement. An ordinary-new live0 assertion before the manager retires therefore uses the wrong owner boundary. This does not imply leaked temporary storage or permit omitting fixed backing from the real metadata resource.",
+  "change":"Only the measurement exemplar:construct and retire its own actual manager inside the ordinary-new observation epoch. Measure scope-construction request count by before/after differences,then require all observed allocations0 only after that manager's actual last retirement. Keep the separately retried scratch manager outside refusal observation,all constructor prefixes,metadata baseline,8 denied cleanup cycles,quota limits,data and strong-owner predicates unchanged.",
+  "finite_validation":"Fresh Release R1/R2 and all39 original routes plus K06 control/exact restore and independent witness. All previous artifacts retained,including R6 rollback FAIL. No source/control reuse claimed for changed production dependencies. N12 remains5/8,K06 unaccepted,A05 11/32 until complete acceptance."
+}

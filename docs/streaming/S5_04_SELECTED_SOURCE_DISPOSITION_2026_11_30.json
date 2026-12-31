@@ -1,0 +1,130 @@
+{
+  "schema": "s5.04.selected-source-disposition-checkpoint.v1",
+  "status": "SCOPED_SOURCE_DELTAS_REVIEWED_PARENT_PENDING_MATERIAL_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "parent": {
+    "path": "docs/streaming/S5_04_ORIGINAL_ROW_RECONCILIATION_2026_11_30.json",
+    "size_bytes": 50891,
+    "sha256": "dc74b37c2e20bd949e57f215f70c2e6e0422995c4b19b9a8080d6275cc5229e2"
+  },
+  "review": {
+    "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/source-disposition-r1.json",
+    "size_bytes": 98376,
+    "sha256": "7c5e5a4b357ce4170e13b9fd5b177dd4fa7f6cd61db27a00f62f7bc0daebfb58"
+  },
+  "root_validation": {
+    "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/source-disposition-root-validation-r1.json",
+    "size_bytes": 418,
+    "sha256": "551b7f660a33040870450cfdaf6a94f3ac446421c000565863b2aaf243e96737"
+  },
+  "fixed_scope": {
+    "changed_leaf_file_pairs": 54,
+    "old_git_blob_groups": 37,
+    "changed_source_files": 10,
+    "absent_old_file_pairs": 1,
+    "named_changed_or_absent_filenames": 11,
+    "pair_raw_provenance_summary": {
+      "GIT_COMPARISON_NO_COMPILED_RAW_PIN": 2,
+      "COMPILED_BYTES_HASH_MATCHED_GIT_OR_EXACT_EOL_VARIANT": 52
+    },
+    "mixed_eol_joined_pairs": 5,
+    "other_selected_leaf_pairs_remain_in_parent_scope": true
+  },
+  "source_checkpoint": {
+    "source_commit": "33fdad63010c751eeb8cfbe554d04b0377281d56",
+    "source_snapshot_sha256": "0f7d68ae75b167cc26824101c32ee4b08a880cfbd0453b5e52afb891bd13310b",
+    "exe_sha256": "de4619d5816f9d842bec43b464690f4cb04ccf161e2fece62a9ca0fae1b8eeab"
+  },
+  "function_review": "37 grouped historical Git variants cover the existing54 changed leaf/file pairs in10 files plus one later-created legacy FP shader. The selected draw/light/pose functions are compared explicitly. Own-cell legacy loose/cargo, legacy FP and gameplay arm/block/procedural behavior changes are linked to later actual affected receipts. Optional observation callbacks are covered by the current material transport and legacy regression fixtures; actual native pending optical acceptance is still required.",
+  "mixed_eol_resolution": {
+    "path": "src/Creatures/Visual/CreatureTextureStorage.cpp",
+    "status": "EXACT_RETAINED_MIXED_EOL_RAW_JOIN_VERIFIED",
+    "method": "The independent five old Release manifests and current 33fd manifest all match the actual retained 4,927-byte raw file at SHA e43d9427…. Its single CRLF normalization yields exactly the old and current 4,926-byte Git blobs at SHA 2401ec8a…. Raw hash identity and normalized Git identity are independently recorded.",
+    "checked_leaves": [
+      {
+        "leaf": "modern_worn_bone",
+        "old_source_commit": "4c9c7e5daea3bc3aeedb88c7562aa5cbcabf168e",
+        "compiled_and_current_exact_raw_sha256": "e43d94272f8619c2189f0336d5268bde43579997894a68c1af2e14c0b6b6c1cc",
+        "git_blob_sha256": "2401ec8af3a02f0a6529aa499b188f29bbdb55c989afe3352a59e19d485a5eb5",
+        "raw_bytes": 4927,
+        "git_bytes": 4926,
+        "single_CRLF_raw_offset": 4925,
+        "join": "Direct hash match with retained current mixed-EOL raw bytes and independent older Release manifests. Exact raw comparison and normalized Git comparison are separate.",
+        "old_release_manifest": {
+          "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/release-provenance.json",
+          "size_bytes": 317711,
+          "sha256": "c82dc5ac432aed28d2667edb27054005df2f163a60b08b63613ab87e8dbaba9b"
+        }
+      },
+      {
+        "leaf": "legacy_worn",
+        "old_source_commit": "b7ef987494e796dd7260553d8a8464c88e6f4d67",
+        "compiled_and_current_exact_raw_sha256": "e43d94272f8619c2189f0336d5268bde43579997894a68c1af2e14c0b6b6c1cc",
+        "git_blob_sha256": "2401ec8af3a02f0a6529aa499b188f29bbdb55c989afe3352a59e19d485a5eb5",
+        "raw_bytes": 4927,
+        "git_bytes": 4926,
+        "single_CRLF_raw_offset": 4925,
+        "join": "Direct hash match with retained current mixed-EOL raw bytes and independent older Release manifests. Exact raw comparison and normalized Git comparison are separate.",
+        "old_release_manifest": {
+          "path": "build/desktop-msvc/s5-legacy-natural-worn/native-r1/release-provenance.json",
+          "size_bytes": 317964,
+          "sha256": "10ee07341deb3224511885596237589bad51703dab97eb479aff4e6e9feae9aa"
+        }
+      },
+      {
+        "leaf": "fp_arm",
+        "old_source_commit": "af757c4d7baf209481a7eb931fce1fd14342fa1a",
+        "compiled_and_current_exact_raw_sha256": "e43d94272f8619c2189f0336d5268bde43579997894a68c1af2e14c0b6b6c1cc",
+        "git_blob_sha256": "2401ec8af3a02f0a6529aa499b188f29bbdb55c989afe3352a59e19d485a5eb5",
+        "raw_bytes": 4927,
+        "git_bytes": 4926,
+        "single_CRLF_raw_offset": 4925,
+        "join": "Direct hash match with retained current mixed-EOL raw bytes and independent older Release manifests. Exact raw comparison and normalized Git comparison are separate.",
+        "old_release_manifest": {
+          "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/release-provenance.json",
+          "size_bytes": 318826,
+          "sha256": "70a7d9eb3bc0633cbc0af8afa99f1239a2d16de3ea89caf33822cbf06ded1f4c"
+        }
+      },
+      {
+        "leaf": "skinned_rat",
+        "old_source_commit": "043023823887b4d2b9282117646d42f57d06886c",
+        "compiled_and_current_exact_raw_sha256": "e43d94272f8619c2189f0336d5268bde43579997894a68c1af2e14c0b6b6c1cc",
+        "git_blob_sha256": "2401ec8af3a02f0a6529aa499b188f29bbdb55c989afe3352a59e19d485a5eb5",
+        "raw_bytes": 4927,
+        "git_bytes": 4926,
+        "single_CRLF_raw_offset": 4925,
+        "join": "Direct hash match with retained current mixed-EOL raw bytes and independent older Release manifests. Exact raw comparison and normalized Git comparison are separate.",
+        "old_release_manifest": {
+          "path": "build/desktop-msvc/s5-skinned-rat/native-r1/release-provenance.json",
+          "size_bytes": 320152,
+          "sha256": "a7b7e25335db9f1c05a9c933205d291f5c2b5bc359b2e0baa342c02a2774a1c5"
+        }
+      },
+      {
+        "leaf": "rigid_walker",
+        "old_source_commit": "60252206f84b28f938db74f95a47ff792d81214c",
+        "compiled_and_current_exact_raw_sha256": "e43d94272f8619c2189f0336d5268bde43579997894a68c1af2e14c0b6b6c1cc",
+        "git_blob_sha256": "2401ec8af3a02f0a6529aa499b188f29bbdb55c989afe3352a59e19d485a5eb5",
+        "raw_bytes": 4927,
+        "git_bytes": 4926,
+        "single_CRLF_raw_offset": 4925,
+        "join": "Direct hash match with retained current mixed-EOL raw bytes and independent older Release manifests. Exact raw comparison and normalized Git comparison are separate.",
+        "old_release_manifest": {
+          "path": "build/desktop-msvc/s5-rigid-walker/native-r1/release-provenance.json",
+          "size_bytes": 320887,
+          "sha256": "9ae2c3da39c30928d90983bcb3e0bebb73bf3c0bffebe78d082ad1b9bd44098d"
+        }
+      }
+    ]
+  },
+  "retained_limits": [
+    "Cross/World.cpp and effect/CreatureDrawPass.cpp use the archived receipt's declared old Git source and individually scoped actual output; per-file old compiled raw hash is unavailable in those two pairs. Function comparison and newer direct receipts support the reported behavior scope.",
+    "Scene-specific native material evidence keeps its exact source, executable, framebuffer and world recipe. Original requested-2k profile, full S0–S6 scenario/performance/memory and any reviewed parent acceptance gates retain their existing status."
+  ],
+  "new_delta_after_review": "af2e41545 corrects only source float32 FPS camera reconstruction in the optical Python tool and its unit test. It changes no production C++/shader geometry/light function reviewed here. Native R1 remains pinned to33fd.",
+  "next_required": "The original selected Pending to fresh real computation/certificate to Computed material RGB/D24 join. Do not close S5.04 from source review or causal authority alone.",
+  "final_stage_reconciliation": "OPEN",
+  "full_S0_S6_complete": false
+}

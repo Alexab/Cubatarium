@@ -1,0 +1,97 @@
+{
+  "status": "PASS_W67_READY_MEMBERSHIP_AND_GL_MATRIX_ONLY_P_GL_RESOURCE_INCOMPLETE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_BATCH_MEMBERSHIP_2026_12_13.json",
+    "sha256": "3c2a19041eed20c20f5cadb883d0863724ed2dfa0fffdd661d0cb031dc5a460d",
+    "bytes": 1188
+  },
+  "result": {
+    "release_bytes": [
+      [
+        1440,
+        1568,
+        1832,
+        1816
+      ],
+      [
+        1440,
+        1568,
+        1832,
+        1816
+      ]
+    ],
+    "ready_column_replacement_verified": true,
+    "old_x": 0,
+    "new_x": 16,
+    "revision": 7,
+    "primitives": 12
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GeometryGpuStorageFixture.h",
+      "sha256": "76285bebe409043390071370bbb95be6eb1954a8140b0f13c809a932c3842e34",
+      "bytes": 14392
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.h",
+      "sha256": "9b0c4e3a78f3a091e45a007d2dcd450a8bc9c0707c4e85d0794e13131e067279",
+      "bytes": 19816
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "625774d661bf7eae1c48e040090de590b8f99454ad9e46b87b1458e03016e8f4",
+      "bytes": 457601
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkDimensions.h",
+      "sha256": "ef018d1a3f31f8c19d0eeb1024d1dec2e6b467fd31ac887f3fca59967675029a",
+      "bytes": 158
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "8ec85558118c174311767a63ea495f402a3f13f2d0b802662ca6ae0b8da88c39",
+      "bytes": 664157
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.cpp",
+      "sha256": "bdaaa001a8ef630c31b45d34b2ec4bef7b0f73b92060fa201be45c100b9f735b",
+      "bytes": 54329
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-batch-membership-r1\\build.log",
+      "sha256": "fe8a688bfea017b7e41fd8c4e82a95d6225f23ae3653659a9196541e3afb3a30",
+      "bytes": 20362
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-batch-membership-r1\\first.log",
+      "sha256": "f351e65dea2284a971a407e7be487734a6105b1bf144ced34b29fd74d7e3a873",
+      "bytes": 83531
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-batch-membership-r1\\repeat.log",
+      "sha256": "d5c6049269d8f646087d7f3ab21b18ecae0d49c68cfcff28053ee0b15ab8b52c",
+      "bytes": 83542
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-batch-membership-r1\\first.json",
+      "sha256": "b40efa008f3716acba1e769dc7f00f7f4a858db7f0c8f822cdc00359ea601248",
+      "bytes": 120298
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-batch-membership-r1\\repeat.json",
+      "sha256": "7353dadc67e1f73714b3050dcee6954aaa3f7afc92c6d6b45b4c852015d2a463",
+      "bytes": 120300
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "a4a7f79133c01ce9aa4a11e97ba5c519bba43e7b381aed45ee69d434034c7eb5",
+      "bytes": 15705600
+    }
+  ],
+  "scope": "Two Release trials using controlled ready inputs and actual GL readback. Equal count and mesh revision do not guarantee equal visibility. Compare each material payload and texture before reuse. No second visibility preparation or full instance copy. Selection pointers live only within fallback frame. Retained batch cardinality is the number of selected instances with a resolved material, no more than 4096 per legacy source chunk. Previous GPU store bytes can remain when no draw occurs. No native route, whole-process ceiling or performance claim.",
+  "next_action": "S4.02 A09/A10: connect retained capacity to production descriptors. W67 fallback membership fixed, logical counts bounded by selected input; retained capacity after empty selection still separate. W66 queued aliases and unique generation counts remain. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

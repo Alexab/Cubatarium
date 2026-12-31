@@ -1,0 +1,159 @@
+{
+  "head": "c68a268329d15ddabd09c74378e7b31d9c87a10e",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-main-log-r1\\postcommit-witness.json",
+    "sha256": "bdd1558433e1ba70af0102a3d9f0c316c8943854e149c538705894edad165b8a",
+    "bytes": 2625
+  },
+  "source": "061a34c82daa68a174334f1a3b8a75a0987beffaac29d7d74e423892dc8ba99f",
+  "jobs": [
+    [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\CubatariumObjects_world_streaming.vcxproj",
+        "sha256": "c8bbad86a3c80ee51da8230f024236aae9a09566f62cc8c6f7a162058664925b",
+        "bytes": 20424
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRecordCoordinator.cpp",
+        "sha256": "5fecbac6cda70e755820382b7e6b7f1ef49f1309a514507e51bdb80afa624670",
+        "bytes": 10378
+      }
+    ],
+    [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\CubatariumObjects_render_engine.vcxproj",
+        "sha256": "db84c0cc452446cd6360703d82a7e6fa12cef5b41499f824d872df39533a5213",
+        "bytes": 21174
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\MdiVertexPoolStore.cpp",
+        "sha256": "b03b6bb143a0b0d7aa99860c58b6bae462bf1b0d88827898737dc96bb9293c0a",
+        "bytes": 40957
+      }
+    ],
+    [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-build\\glog_internal.vcxproj",
+        "sha256": "8669e832beaaee16666d3c795febf2728904f0ff839d1be01bfdc66107f7773f",
+        "bytes": 16889
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\logging.cc",
+        "sha256": "373e4553e2a17ee5e839d45852aa4c28c7e0d0e67c4e904065f9171b8c9d696c",
+        "bytes": 108727
+      }
+    ],
+    [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-build\\glog_internal.vcxproj",
+        "sha256": "8669e832beaaee16666d3c795febf2728904f0ff839d1be01bfdc66107f7773f",
+        "bytes": 16889
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\utilities.cc",
+        "sha256": "c4df4314ae5a26ef78ed61b40bf8693e2b4e1a9a1de44ef5832dfa5d79a78f1c",
+        "bytes": 9501
+      }
+    ],
+    [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-build\\glog_internal.vcxproj",
+        "sha256": "8669e832beaaee16666d3c795febf2728904f0ff839d1be01bfdc66107f7773f",
+        "bytes": 16889
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\signalhandler.cc",
+        "sha256": "8ae833608822f9481d8f826e3999565f984eb8f127c37f358678f9bb529a6ffd",
+        "bytes": 12976
+      }
+    ],
+    [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-build\\glog_internal.vcxproj",
+        "sha256": "8669e832beaaee16666d3c795febf2728904f0ff839d1be01bfdc66107f7773f",
+        "bytes": 16889
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\raw_logging.cc",
+        "sha256": "da511a369ffe0050c00765d7d20db9e60fa285d97766ec091845ce8972b8206c",
+        "bytes": 7259
+      }
+    ],
+    [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-build\\glog_internal.vcxproj",
+        "sha256": "8669e832beaaee16666d3c795febf2728904f0ff839d1be01bfdc66107f7773f",
+        "bytes": 16889
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\symbolize.cc",
+        "sha256": "4ca9d97de09d478826f89c5bffcb0287edcfb25c0f193befe090c8408412c7da",
+        "bytes": 33730
+      }
+    ],
+    [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-build\\glog_internal.vcxproj",
+        "sha256": "8669e832beaaee16666d3c795febf2728904f0ff839d1be01bfdc66107f7773f",
+        "bytes": 16889
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\vlog_is_on.cc",
+        "sha256": "4b3a02ed437c76f34cff2ad090fc7a70ec4936dfab8ca57df638377232954012",
+        "bytes": 9739
+      }
+    ]
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\glog-source.json",
+      "sha256": "62f83dcacf9834461b9b2ebebe4787149ae260d9e7900c92dd1b6267dcc51e05",
+      "bytes": 2499
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\runtime-inline.json",
+      "sha256": "ea4d6991d67451420fd0d734aac3e8fee7f34957a29ab219181a623cba1c863b",
+      "bytes": 1187
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\glog-resources.json",
+      "sha256": "50014cc38d7483dd427888c03815bfb468c72800278f693405df88bc8127868b",
+      "bytes": 8218
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\release-provenance.json",
+      "sha256": "02125212eecc45609db988345fb0a7800b2eba87fe537116f8af1244ff425f20",
+      "bytes": 362545
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\verification.json",
+      "sha256": "8bb44a70237c5a5f62cec88f4ac865061567adedb91b38e202c6a43fc84af64e",
+      "bytes": 5396
+    }
+  ],
+  "adapter": {
+    "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\Log.cpp",
+    "sha256": "616c10a2370b205509c3df5d56c34e56c590652d0ea3f1df1ed51aff2e95064e",
+    "bytes": 17027
+  },
+  "command": "python -B docs/streaming/readers/a09_sites.py",
+  "steps": [
+    "MSVC cl /MT /O2 /P for 8 Release units using generated project include paths and definitions",
+    "MSVC cl /MT /O2 /Zs for appended width assertions on utilities, signalhandler, raw_logging",
+    "verify active paths, source guard, previous profiles and negative controls"
+  ],
+  "timeout_seconds": 180,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1",
+  "outputs": [
+    "compiler logs",
+    "preprocessed units",
+    "verification.json"
+  ],
+  "cases": [
+    "MSVC VLOG direct FLAGS_v and no site cache, desktop MDI fallback exclusion",
+    "cleaner default off and no project activation, flag setter and logger site inventory",
+    "name process-lifetime utility, signal and raw storage widths, isolate username backing and borrowed argv",
+    "join W02/W03/W04 sample without duplicate fixed or TLS terms, controls for changed path, missing profile and wrong counts"
+  ],
+  "scope": "Desktop MSVC Release named objects and active site profile. Static widths exclude linker padding. No full heap, platform, crash execution or global thread-count claim."
+}

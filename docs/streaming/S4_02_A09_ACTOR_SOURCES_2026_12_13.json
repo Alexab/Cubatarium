@@ -1,0 +1,48 @@
+{
+  "base": "5cf268e67",
+  "headers": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\algorithm",
+      "sha256": "413212405b19ee1868472fba5492eb4e8f8708ea01b3e9972cc9ea1cd3c17100",
+      "bytes": 577377
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\xmemory",
+      "sha256": "e35ef7c550113f2c529a9df7fca9cb6e1d90d9f9c1cb9c2967d15aa54fc509c7",
+      "bytes": 115040
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\vector",
+      "sha256": "429fc180f95877f1fbfeffd4f0d1142544e0bd47a110e6828697205ba773606e",
+      "bytes": 168967
+    }
+  ],
+  "build": "cmake --build build/desktop-msvc --config Release --target creature_draw_queue_test --parallel 8",
+  "build_timeout": 900,
+  "test": "ctest --test-dir build/desktop-msvc -C Release -R ^creature_draw_queue_test$ --no-tests=error --output-on-failure --timeout 120 -V",
+  "test_timeout": 180,
+  "artifacts": "build\\desktop-msvc\\a09-actor-sources-r1",
+  "cases": [
+    "rigid",
+    "sprite",
+    "gltf",
+    "bone",
+    "worn",
+    "held",
+    "world",
+    "discard and reuse",
+    "unbound push",
+    "overflow",
+    "underestimate"
+  ],
+  "modes": [
+    "Release source accounting",
+    "Release queue regressions"
+  ],
+  "gates": [
+    "Declare bounds before producer loops including overlays, wear attachments and world items. Preserve discarded contributions and capacity after Clear. Reject overflow, excess pushes and untracked requests. No gameplay cap.",
+    "Checked MSVC projection from initial capacity through all possible appends then flush. Validate actual queue operations and prior growth and sort cases. Desktop Release compile. Native producer coverage still required."
+  ],
+  "desktop": "python -B tools/release_build_with_provenance.py",
+  "desktop_timeout": 1800
+}

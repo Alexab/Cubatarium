@@ -1,0 +1,10 @@
+{
+  "status": "REGISTERED_BEFORE_ADDITIONAL_PUBLIC_CONTEXT_WITNESSES",
+  "completed_pilot": "n14-m06-k02-creator-context-r1:core/state/layout,actual AddObject context,raw geometry/AIR controls,current6 public admission cases and original N13 common/direct routes PASS;canonical Release current",
+  "additional_case": "A05 real immutable ObjectLibrary default prefab through PUBLIC PlaceObject with actual before-allocation context witness and input lifetime check;actual no-streamer AddObject keeps its original accepted behavior while emitting Unsupported context before cold allocation",
+  "fresh_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-context-r2",
+  "source_change": "Test fixture only;production remains exact pilot source. Run current context+layout and canonical Release. Reuse pilot public/common/direct routes only with exact production/unchanged route dependencies verified;do not replay accepted audit.",
+  "C03_complete_only_after_actual_prefab_and_unsupported_witnesses": true,
+  "K02_complete": false,
+  "M06_complete": false
+}

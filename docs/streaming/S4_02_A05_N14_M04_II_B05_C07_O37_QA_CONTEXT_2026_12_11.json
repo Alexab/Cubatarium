@@ -1,0 +1,9 @@
+{
+  "status": "REGISTERED_BEFORE_QA_CONTEXT_CHANGE",
+  "case": "coordinator-O37",
+  "baseline_head": "dc39e53d336cf810e04e16e69ee8583344ed81a6",
+  "rule": "Only nonempty explicit CUBA_FLIGHT_QA_RECORD_WRITERS plus exact CUBA_FLIGHT_QA_RECORD_WRITER_CASE=coordinator-O37 request4.3 Core. Other paths keep3.3. Never fallback to3.3 for this QA case;actual queried GL/limits remain required.",
+  "checks": "Canonical Release provenance build,real isolated O37 native mandatory components and config/world restoration. No native PASS inferred from source.",
+  "B05_complete": false,
+  "remaining_original_positions": 245
+}

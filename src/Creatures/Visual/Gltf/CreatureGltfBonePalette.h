@@ -3,6 +3,7 @@
 
 #include "Creatures/Visual/Gltf/CreatureGltfTypes.h"
 #include <glm/glm.hpp>
+#include <memory>
 #include <vector>
 
 namespace cutum
@@ -42,6 +43,13 @@ void ComputeGltfSkinMatricesInto(const CreatureGltfMeshAsset &asset,
                                  float fadeClipTimeSec, float fadeWeight,
                                  GltfSkinScratch &scratch,
                                  std::vector<glm::mat4> &palette);
+
+// Queued draws keep their immutable pose until the queue releases it.
+void UpdateGltfDrawPalette(const CreatureGltfMeshAsset &asset,
+                           const GltfAnimationCpu *animation, float time,
+                           const GltfAnimationCpu *fade, float fadeTime, float weight,
+                           GltfSkinScratch &scratch,
+                           std::shared_ptr<std::vector<glm::mat4>> &current);
 
 } // namespace cutum
 

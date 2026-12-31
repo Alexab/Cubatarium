@@ -1,0 +1,106 @@
+{
+  "schema":"s4.02.a05.n14-ii-m03-retry-sample-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"0688565e3d3a31c21748048c014bb6c8f4682a66",
+  "parent_contract":"docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
+  "accepted_predecessor":{
+    "receipt":"docs/streaming/S4_02_A05_N14_II_M02_METADATA_SOURCE_2026_12_04.json",
+    "committed_witness":"build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/checkpoint-r1/n14-m02-acceptance.json",
+    "scope":"M01 and M02 accepted2/8,phases1/3;A05 remains13/32,P2 5/8. Reuse accepted N13/M01/M02 and qualified original light-field/install/lease controls."
+  },
+  "objective":"Complete original M03 actual retry jobs and known-AIR/light-sample render-demand epoch/frame/lifetime protection through completion,refusal,cancel,overflow and clear. No stale or missing sample guard may qualify as supported zero.",
+  "actual_source_map":[
+    {
+      "producer":"UWorld::EnqueueAsyncTerrainColumnRelight",
+      "input":"actual resident geometry or codec AIR,actual GetRenderDemandStore::RequestLightSample/current epoch/frame",
+      "owner":"real RelightJobSpec created by UWorld;block_positions,known_air_output_sections,light_sample_output_sections,band/channels/flags/ID"
+    },
+    {
+      "producer":"UAsyncRelightBuilder::EnqueueJob/SubmitDeferredJob",
+      "queue":"RetryObligations,InFlight,DiscardedJobs,OverflowJobs,Completed",
+      "transfer":"CancelPending and RecordOverflowLocked splice exact real requests;TransferDiscardedJobs/TransferOverflowJobs splice into real world DeferredRelightRetries"
+    },
+    {
+      "producer":"UWorld::CancelAsyncRelightWork,DrainAsyncRelightResults,QuiesceBackgroundWork",
+      "owner":"actual world DeferredRelightRetries;Suspend/Resume do not erase or submit requests during quiesce",
+      "install":"real SubmitDeferredJob/MarkRelit install retains or transfers the exact accepted obligation"
+    },
+    {
+      "consumer":"UWorldStreaming::RetireUnownedColumnRecords -> RelightRetryQueue::RetireTerrainColumns",
+      "guards":"follows_terrain_column_lifetime,nonempty block_positions,coarse actual owner,metadata actual owner,actual mesh/cache epoch,known_air_output_sections and light_sample_output_sections via HasLightSampleDemand(section,actual epoch,actual frame)",
+      "order":"retry pass precedes marker and record sweeps. Inspect retry,PendingLight and shared column record independently;column-record retirement alone is not proof that the retry owner is gone."
+    },
+    {
+      "producer":"UChunkRenderDemandStore::RequestLightSample/BindIdentity/Remove/RemoveGeometry/DrainLightSampleDemands/Clear",
+      "owner":"actual record world_epoch and LightSampleLease.id/through_frame plus executable fair/fresh queue identity",
+      "consumer":"HasLightSampleDemand requires matching epoch,nonzero lease ID and frame<=through_frame;renewal/removal/recreation and saturation remain distinct transitions"
+    }
+  ],
+  "implementation_limits":[
+    "Use the same actual retirement evaluator for normal consumer and current source. A source must bind actual retry membership/job identity,real submitting world/service and current cache/epoch/frame;no source assembled from a fabricated list of RelightJobSpec values.",
+    "Observe immutable actual accepted job shape through a borrowed read-only view. New same-call classification is not a numeric producer ceiling,global N or a retained lease. No owning vector copies during passive queries,new world/per-record fields or stronger lifetime pins.",
+    "Create new integration jobs through actual UWorld enqueue methods. Known AIR comes from real codec/known-absence authority;reuse already qualified solver/install helpers when a complete AIR calculation is required. Do not edit captured job output vectors,IDs or private owner maps to force a desired branch.",
+    "Missing actual known-AIR or light-sample guard row must reject source qualification and conservatively preserve the request in its actual owner. Two genuine omitted-row controls are required,each with independent physical/ownership/source boundary[true,true,false].",
+    "Observe exact retry,PendingLight and column-record transitions. If a real accepted obligation loses its required owner,prove the dependency and fix that path before acceptance;do not alter the case to accept loss. Preserve separate accepted non-terrain explicit requests.",
+    "Temporary refusal/overflow controls may lower actual admission/completed capacity and restore it with RAII. Never raise original ceilings,change immutable content/parity fixtures,weaken original retry/lifecycle/maintenance criteria or replace producer bounds with current counts/history peaks.",
+    "After two unsuccessful hypotheses first map producer->queue->owner->install->consumer for the failing exact route. Preserve every failed attempt and use a new source freeze after source changes."
+  ],
+  "cases":[
+    {
+      "id":"R01",
+      "gate":"Actual UWorld-created terrain job reaches actual world DeferredRelightRetries through real builder cancellation/transfer. Borrowed current source covers all real lifetime/coarse/metadata/known-AIR/light-sample guards and rejects foreign/nonmember packets. Actual accepted request shape and independently observed owner/data survive both genuine omitted sample-row controls;source qualification alone fails with boundary[true,true,false]."
+    },
+    {
+      "id":"R02",
+      "gate":"Actual geometry sample and actual codec AIR sample jobs,including known-AIR and light-sample overlap and a complete AIR calculation where needed to isolate the AIR branch. Current sample demand protects after otherwise removable terrain ownership retires;real coarse and metadata owners protect independently. After real last sample/coarse/metadata removal,no remaining accepted terrain retry is silently retained as a fictitious owner or discarded while still owned. No fabricated job shape."
+    },
+    {
+      "id":"R03",
+      "gate":"Real slot refusal preserves original exact request at builder/world owner;actual allocation refusal while resubmitting preserves it and releases only failed-attempt credits. Restore real capacity,then successful real resubmit/compute/install transfers the original accepted band/channels/output/flags with original caller semantics. Reuse original retry-pressure proof;no manual player retry or transient error UI."
+    },
+    {
+      "id":"R04",
+      "gate":"Actual cancellation before start and real completed overflow/resize transfer exact requests once into world retry ownership. Repeated transfer cannot duplicate them. Current sample guards survive the real owner changes;real last owner retirement/clear releases payloads and physical credits. Original completed-slot and overflow-refusal criteria remain unchanged."
+    },
+    {
+      "id":"R05",
+      "gate":"Actual sample lease at frame0,exact through_frame endpoint,next expired frame,renewal,Remove/RemoveGeometry and same-coordinate recreation with fresh lease identity. Actual BindIdentity/cache WorldEpoch change cannot inherit old-world demand;old source packet rejects. Foreign/forged epoch/frame/row/job/membership controls and actual saturating through_frame input are explicit. No fake sample record or fabricated maximum job ID."
+    },
+    {
+      "id":"R06",
+      "gate":"Actual suspend/quiesce prevents retry drain and retirement while preserving exact obligations;actual resume retries through real producer. Real world replacement/clear retires old jobs,demand and PendingLight in correct order;destroyed/same-address world source rejects. Actual non-terrain explicit player/chunk requests are preserved by their own lifetime. Eight current/stale/empty/unknown passive source queries allocate0 under persistent ordinary refusal and preserve strong counts;original304-byte column node/sentinel unchanged."
+    },
+    {
+      "id":"R07",
+      "gate":"All15 current Release routes below at identical frozen source,each terminal/no timeout. Fresh positive and two expected actual row-omission binaries,exact restoration and restored rebuild. Original consumers retain precise own success predicates;unsupported coarse reports never become global qualification. Final canonical/native qualification remains M07 of the parent N14 contract."
+    },
+    {
+      "id":"R08",
+      "gate":"Independent source/raw/binary/job-shape/currentness/control/restoration reader maps R01-R08,then M03 receipt->index/ledger/plan->commit->committed witness. Only after that N14 becomes3/8,phases remains1/3,A05 stays13/32,P2 5/8. M04-M08 and complete original S0-S6 remain OPEN."
+    }
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_flow_scheduler_test chunk_render_demand_test async_relight_lifecycle_test relight_result_install_test --parallel 8",
+    "routes":[
+      "world_owned_storage_test.exe --column-retry-sample-source <fresh-report>",
+      "world_owned_storage_test.exe --column-retention-owner-source <fresh-report>",
+      "world_owned_storage_test.exe --column-metadata-owner-source <fresh-report>",
+      "world_owned_storage_test.exe <fresh-original-world-report>",
+      "root_storage_source_test.exe <fresh-report>",
+      "column_flow_scheduler_test.exe",
+      "chunk_render_demand_test.exe",
+      "async_relight_lifecycle_test.exe --retry-pressure",
+      "async_relight_lifecycle_test.exe --retry-retirement",
+      "async_relight_lifecycle_test.exe --overflow-refusal",
+      "async_relight_lifecycle_test.exe --resize",
+      "async_relight_lifecycle_test.exe --air-field-install",
+      "relight_result_install_test.exe --demand-air",
+      "relight_result_install_test.exe --light-proof",
+      "async_relight_lifecycle_test.exe --catalog-queue-owners <fresh-report>"
+    ]
+  },
+  "timeouts_seconds":{"each_build_test_or_reader":1200,"worker_park":15,"worker_ready":5,"real_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r1;append-only new attempt after source changes;freeze/build/positive/known-air-control/light-sample-control/exact-restoration/current15-routes/independent/checkpoint/commit witness",
+  "remaining_scope":"M04 record-only births/flow/publish/debt;M05 boundary/envelope/lifecycle;M06 all finite producer/transient bounds;M07-M08 final full N14. All N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No W81/OS scan,audit restart,new tolerances,or parallel agents without acute necessity. All builds/native/GL serial;Release only."
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "s4.02.a05.n10-iii.exact-seed-oracle-qualification.v1",
+  "status": "PASS_INDEPENDENT_COLD9_REFERENCE_AND_PROVEN_LEGACY_COLLISION",
+  "date": "2026-12-04",
+  "source_commit": "26fad6e9d6ab6e77262168bfd6182711518848a1",
+  "source_sha256": "308553d4b1664351cc93b8dad8f1b257d3692ebe7cf27b00a700899fc150afa8",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N10_III_PARITY_ORACLE_CONTRACT_2026_12_04.json",
+    "size_bytes": 3758,
+    "sha256": "499b82bd777edc85fe6da736068b64da00cba3aa2ae7e17d7ff2f73ca3580ce8"
+  },
+  "historical_baseline": {
+    "path": "src/Test/Data/WorldGenPopulateParityBaseline.json",
+    "size_bytes": 5535,
+    "sha256": "1f72aa6d6c4fac5c9dc28472f671ed4a30eae86ff0b850b6236480f567eed6c7"
+  },
+  "historical_baseline_immutable": true,
+  "original_cases": 9,
+  "original_fields": 10,
+  "exact_cold_warm_values_equal": 90,
+  "cold_fresh_threads": 9,
+  "causal_legacy_control_exact_historical_values_equal": 90,
+  "legacy_collision": "777003 XOR(false<<1) == 777001 XOR(true<<1);all other old-key inputs equal. Old branch reused previous seed777003 sampler while refreshing context to777001. Actual temporary source control reproduces historical hybrid row;exact-input fix5a14a15314778037f14d083549231dce876ffc42 remains unchanged.",
+  "qualified_case_correction": {
+    "case": 6,
+    "profile": "mountain_caves",
+    "seed": 777001,
+    "old": {
+      "block_hash": "45ceff4e6dc2c805",
+      "nonempty_blocks": 29667
+    },
+    "new": {
+      "block_hash": "609cd24b9d3ba63b",
+      "nonempty_blocks": 31947
+    }
+  },
+  "all_other88_compared_values_unchanged": true,
+  "qualification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-parity-cold-reference-execution-r1/qualification.json",
+    "size_bytes": 2997,
+    "sha256": "5073a7b61a973ad3f823ad8267b7293826344bb4fb2da355928b07a4cf30d0bc"
+  },
+  "protected_refs_count": 25,
+  "N10_complete": false,
+  "whole_N_qualified": false,
+  "final_gates_required": "New versioned oracle must pass original warm9 and independent cold9;genuine old cache equality must fail only corrected case6 and cold still pass;all original26 routes,producer/metadata controls and committed full8 witness remain required.",
+  "agent_count_launched": 0
+}

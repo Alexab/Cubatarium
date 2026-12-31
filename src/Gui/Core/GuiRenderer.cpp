@@ -1,8 +1,9 @@
 #include "Gui/Core/GuiRenderer.h"
 #include "Render/Engine/ShaderManager.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Engine/TextRenderer.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <algorithm>
 
 namespace cutum
@@ -46,6 +47,14 @@ void UGuiRenderer::Shutdown()
   QuadBatch.Shutdown();
   TextRenderer.reset();
   ClipStack.clear();
+}
+
+void UGuiRenderer::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  out.Add(TerrainGpuBufferRole::GuiColored, QuadBatch.Vbo);
+  out.Add(TerrainGpuBufferRole::GuiTextured, TexturedQuadBatch.Vbo);
+  if (TextRenderer)
+    TextRenderer->InspectGpuBuffers(out);
 }
 
 void UGuiRenderer::BeginFrame(int window_width, int window_height)
@@ -97,12 +106,14 @@ void UGuiRenderer::ApplyClipStack()
 
 void UGuiRenderer::PushClipRect(const GuiRect &rect)
 {
+  QuadBatch.Flush();
   ClipStack.push_back(rect);
   ApplyClipStack();
 }
 
 void UGuiRenderer::PopClipRect()
 {
+  QuadBatch.Flush();
   if (!ClipStack.empty())
   {
     ClipStack.pop_back();
@@ -173,7 +184,13 @@ int UGuiRenderer::MeasureTextHeight(const std::string &text) const
 void UGuiRenderer::DrawText(const std::string &text, int x, int yTop,
                             const glm::vec3 &color)
 {
-  if (!TextRenderer || text.empty() || WindowHeight <= 0)
+  DrawTextAlpha(text, x, yTop, glm::vec4(color, 1.0f));
+}
+
+void UGuiRenderer::DrawTextAlpha(const std::string &text, int x, int yTop,
+                                 const glm::vec4 &color)
+{
+  if (!TextRenderer || text.empty() || WindowHeight <= 0 || color.a <= 0.001f)
   {
     return;
   }

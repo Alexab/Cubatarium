@@ -1,0 +1,41 @@
+{
+  "base": "94e50314784000c8c521f0202237d0ce16e728bb",
+  "candidate": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "inputs": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_INPUT_JOIN_PROGRESS_2026_12_13.json",
+    "sha256": "fcb4c2927dda1d1940382222b99cd255d77b69b0f49cff7eb4181423830a2596",
+    "bytes": 21892
+  },
+  "qhd": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R9_RESULT_2026_12_16.json",
+    "sha256": "df29c2427db71801f762549938dc8e2600d68a6672d4c935f1db7a322494836c",
+    "bytes": 17427
+  },
+  "runner": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "sha256": "caddf32e2f11f55f6c203027386ee6acb99f1e7fefe598874ca24fb2b24e6af5",
+    "bytes": 91514
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_launch.py"
+  ],
+  "generate": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_launch.py",
+    "--generate"
+  ],
+  "manifest": "docs/streaming/S6_V01_LAUNCH_MANIFEST_2026_12_16.json",
+  "timeout_seconds": 180,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r1\\reserved",
+  "gates": [
+    "All 50 rows, 84 functional phases and four performance positions. Preserve all references, phases and blockers via candidate digest. No membership approval or native execution.",
+    "Both sealed and runtime saves byte-exact. Validate 12 explicit producer calls and two QHD R9 commands via real CLI parser with run intercepted. Reject altered save, backend, timeout, and missing phase. Preserve unbound cases."
+  ]
+}

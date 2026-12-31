@@ -2,13 +2,14 @@
 #define GUI_WIDGET_H
 
 #include "Gui/Core/GuiTypes.h"
+#include <cstddef>
 #include <memory>
 #include <vector>
 
 namespace cutum
 {
 
-class UGuiRenderer;
+class IUGuiRenderer;
 
 class UGuiWidget
 {
@@ -41,7 +42,7 @@ public:
 
   virtual void UpdateLayout(const GuiRect &parentClientArea);
   virtual void Update(double dt);
-  virtual void Draw(UGuiRenderer &renderer);
+  virtual void Draw(IUGuiRenderer &renderer);
 
   /// Tab-stop widget (buttons, inputs, checkboxes, lists, …).
   virtual bool CanFocus() const { return false; }
@@ -58,6 +59,10 @@ public:
   {
     return Children;
   }
+  std::vector<std::unique_ptr<UGuiWidget>> &GetChildrenMutable()
+  {
+    return Children;
+  }
 
   /// Route mouse wheel to widget under cursor (depth-first).
   virtual bool ScrollAtPoint(int x, int y, const GuiScrollEvent &event);
@@ -66,11 +71,13 @@ public:
   virtual bool ConsumesScrollDragAt(int x, int y) const { return false; }
 
   UGuiWidget *AddChild(std::unique_ptr<UGuiWidget> child);
+  void ReserveChildren(std::size_t capacity) { Children.reserve(capacity); }
   void ClearChildren();
 
   virtual bool OnMouseDown(const GuiMouseEvent &event);
   virtual bool OnMouseUp(const GuiMouseEvent &event);
   virtual bool OnMouseMove(const GuiMouseEvent &event);
+  virtual void OnMouseLeave() {}
   virtual bool OnKey(const GuiKeyEvent &event);
   virtual bool OnChar(const GuiCharEvent &event);
   virtual bool OnScroll(const GuiScrollEvent &event);

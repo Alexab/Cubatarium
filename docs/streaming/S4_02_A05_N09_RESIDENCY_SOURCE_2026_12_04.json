@@ -1,0 +1,285 @@
+{
+  "schema": "s4.02.a05.n09.residency-source.v1",
+  "status": "PASS_SCOPED_A05_N09_RESIDENCY_AND_ADMISSION_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "3772b99d4cb36b118cca7bd59298f06342acdd9c",
+  "source_sha256": "c2a9abb4fd0f0f097a3083eafae9dbf33712a97c55f6c48e5cccd04dae791e4f",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 4812,
+    "sha256": "1e38b0c673a0199e987a3eca55a379e1476604695ea0a417262ee08de0ee313c"
+  },
+  "full_A05_contract": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/checkpoint-r1/n09-acceptance.json",
+    "schema": "a05-n09-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
+  },
+  "acceptance_precondition": "This N09 contribution is accepted only with its required committed witness linking all8 N09 subcases,actual7-cell source,real admission consumer,2 unchanged fresh original Release consumers,unchanged tested source and saved plan/index/ledger. N09 is one of32 original A05 cases;no global N/package/card completion follows.",
+  "accepted_increment": "Actual manager current fixed7-cell facts distinguish geometry,loaded AIR,decoded authority,horizontal terrain/geometry,field-only storage and free-list. Existing weak input clock rejects mutation/foreign/replacement/expiry without a strong payload lease. Checked ordinary threshold derives from the exact real streamer operands and feeds its real admission getter. Complete source requires every row;unknown/duplicate/missing/overflow does not qualify. No new manager/streamer instance fields. Default/valid ordinary admission values and gameplay behavior retained.",
+  "actual_residency_cells": [
+    "GeometryChunks",
+    "LoadedAirSlices",
+    "DecodedSlices",
+    "TerrainColumns",
+    "GeometryColumns",
+    "LightFields",
+    "FreeList"
+  ],
+  "actual_cell_mask": 127,
+  "original_A05_case": "N09",
+  "N09_subcases_complete": 8,
+  "N09_subcases_total": 8,
+  "cases": [
+    {
+      "id": "N09.01",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "N09.02",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "N09.03",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "N09.04",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "N09.05",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "N09.06",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "N09.07",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "N09.08",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json + original-streamer-r1/outcome.json + original-storage-r1/outcome.json"
+    }
+  ],
+  "A05_cases_complete": 9,
+  "A05_cases_total": 32,
+  "P2_cases_complete": 1,
+  "P2_cases_total": 8,
+  "phase_steps_complete": 1,
+  "phase_steps_total": 4,
+  "remaining_A05_cases": [
+    {
+      "id": "N10",
+      "gate": "Admitted generation requested/active/ready/returned counts and supported maximum output footprint"
+    },
+    {
+      "id": "N11",
+      "gate": "Cold IO result/plan/retry/save-veto cardinality and resident overlap"
+    },
+    {
+      "id": "N12",
+      "gate": "Startup/cooperative/handoff/retarget/preexisting terrain/write domain"
+    },
+    {
+      "id": "N13",
+      "gate": "Direct edits/prefabs/physics/material transitions including no-streaming handoff"
+    },
+    {
+      "id": "N14",
+      "gate": "Record-only light/marker/flow/boundary owners and all actual retention guards"
+    },
+    {
+      "id": "N15",
+      "gate": "Checked complete numeric union N,producer/source omission/unknown/overflow/stale epoch rejects"
+    },
+    {
+      "id": "N16",
+      "gate": "Actual frame/entry/quiesce/world replacement associations and transient overlap;default supported domain must qualify"
+    },
+    {
+      "id": "R17",
+      "gate": "304*(N+1) current record node/sentinel source;no per-record metadata expansion or double charge"
+    },
+    {
+      "id": "R18",
+      "gate": "At capacity retain actual accepted intent;new refusal remains on authoritative current producer without overflow queue"
+    },
+    {
+      "id": "R19",
+      "gate": "Bounded readmission/coalescing and exact current successor without fresh ingress"
+    },
+    {
+      "id": "R20",
+      "gate": "All live retention owner classes protected;unowned/orphan/history bounded under sustained distinct-key births"
+    },
+    {
+      "id": "R21",
+      "gate": "Complete before/after sweep/transient numerical bound,no sample peak or count-fitting"
+    },
+    {
+      "id": "R22",
+      "gate": "Actual stage/intent/retirement/cooldown stores and pressure backing joined once"
+    },
+    {
+      "id": "R23",
+      "gate": "Remove/clear/world retirement/stale generation and same-coordinate replacement"
+    },
+    {
+      "id": "R24",
+      "gate": "Reuse original Q01 refusal/lifecycle receipts at exact dependencies,close all remaining guards"
+    },
+    {
+      "id": "J25",
+      "gate": "Dirty coordinate cardinality and all12-cell capacity histories bounded by supported source domain"
+    },
+    {
+      "id": "J26",
+      "gate": "Actual deferred ring/set and RAA backing/count/transfer joined;256 is not global Dirty cap"
+    },
+    {
+      "id": "J27",
+      "gate": "Pressure/readmission/coalescing/current publication and exact retirement without lost demand"
+    },
+    {
+      "id": "J28",
+      "gate": "Actual cross-owner and world lifecycle/old-new successor controls;all needed Q02 lifecycle receipts reused"
+    },
+    {
+      "id": "J29",
+      "gate": "Fresh affected Release tests,source/body layout and all original memory/lifecycle criteria retained"
+    },
+    {
+      "id": "J30",
+      "gate": "Canonical exact Windows Release/provenance and original consumers"
+    },
+    {
+      "id": "J31",
+      "gate": "Final actual native signed-slice saturation/current successor and retained accepted lease/eviction/reentry controls;original full S6 matrix remains mandatory"
+    },
+    {
+      "id": "J32",
+      "gate": "Independent full32 mapping,receipt,index,ledger,commit and required committed witness;only then A05 card closes"
+    }
+  ],
+  "P1_accepted_receipt": {
+    "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
+    "size_bytes": 12001,
+    "sha256": "1fd955a83236dfcb7b58664a01b3044611d5bfde751bcd14df39c0b118e90c80"
+  },
+  "P1_required_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-p1-dirty-backing-execution-r2/checkpoint-r1/p1-acceptance.json",
+    "schema": "a05-p1-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
+  },
+  "P1_reuse": "Exact accepted P1 witness and unchanged six relevant Dirty/cache source/fixture sites. No re-audit or rerun of already accepted P1. New manager methods do not add instance fields.",
+  "acceptance": {
+    "actual_signed_AIR_and_geometry": "PASS",
+    "materialization_removal_clear": "PASS",
+    "field_only_and_free_list_separate": "PASS",
+    "ordinary_at_capacity_cold_requests": 0,
+    "ordinary_threshold": 50,
+    "required_entry_terrain_columns": 51,
+    "ordinary_threshold_is_global_bound": false,
+    "actual_retarget_and_entry_operands": "PASS",
+    "actual_large_keep_radius_overflow": "PASS_UNSUPPORTED_WITH_SATURATED_LEGACY_RETURN",
+    "metadata_queries": 8,
+    "metadata_requests": 0,
+    "no_strong_lease": true,
+    "genuine_omission": "actual resident-terrain index source row omitted;values and threshold stay correct,complete source rejects;exact restoration",
+    "original_consumers": [
+      {
+        "target": "chunk_streamer_committed_column_test",
+        "status": "PASS",
+        "outcome": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/original-streamer-r1/outcome.json",
+          "size_bytes": 660392,
+          "sha256": "260f4c91685374fefc0fccaf88a367d61b50b42c41999d6238c8f6593ad5fffa"
+        }
+      },
+      {
+        "target": "negative_height_storage_test",
+        "status": "PASS",
+        "outcome": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/original-storage-r1/outcome.json",
+          "size_bytes": 660364,
+          "sha256": "bcc4576c301645b8aee524d1db26a97df641b10689cda4d06f0ef3ee73fe144d"
+        }
+      }
+    ]
+  },
+  "historical_fixture_failure": {
+    "kind": "UNVALIDATED_PARTIAL_FIXTURE_CLAIMED_LOADED",
+    "attempt": "execution-r1",
+    "engine_behavior": "correctly rejected partial data",
+    "map": "fixture single raw voxel -> callback Loaded -> real completeness fails -> partial column retired -> expected retained-data assertion FAIL",
+    "correction": "actual CCHK4 Serialize/Deserialize and ApplyTerrainSliceLoad supplies complete validated entry frame;production and assertions unchanged",
+    "failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r1/positive-focused-r1/raw.json",
+      "size_bytes": 2275,
+      "sha256": "15717db91092f4077419fe5f68e0433ff13625128d8fd5abe1e18ae0e4cf22f7"
+    },
+    "fixture_only_delta": true,
+    "failed_fixture_hypotheses": 1,
+    "failed_engine_hypotheses": 0
+  },
+  "prior_reader_stop": "recursive replay of P1 historical live control EXE reference;P1 is reused by exact sealed witness and unchanged source sites,not re-audited;no new tests",
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/independent-verification.json",
+    "size_bytes": 18046,
+    "sha256": "60c91cd5daccec414cee9f5a168ec7ad791f3964d42dd22df4e47ed537d48596"
+  },
+  "protected_refs_count": 58,
+  "N10_next_source_map": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/n10-producer-map.json",
+    "size_bytes": 2620,
+    "sha256": "0f615d02ed39515f1700fc652616b07c416784be333286cc25c810f1f32c837d"
+  },
+  "metrics": {
+    "scope": "Measured N09 attempts only;P1 reused,no forecast",
+    "coding_active_seconds": null,
+    "case_count_expected": 8,
+    "case_count_pass": 8,
+    "final_expected_fail_controls": 1,
+    "historical_expected_fail_controls": 1,
+    "case_count_N09_untested": 0,
+    "A05_cases_complete": 9,
+    "A05_cases_total": 32,
+    "A05_cases_remaining": 23,
+    "build_seconds": 119.79511909978464,
+    "verification_seconds": 1.3346103003714234,
+    "failed_fixture_hypotheses": 1,
+    "failed_engine_hypotheses": 0,
+    "readback_protocol_stops": 1,
+    "agent_count_launched": 0
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 23,
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "Current counts and ordinary T are source facts,not a full resident/record/Dirty cap. N10-N16 and preexisting/cooperative/entry/direct-edit/record-only/boundary contributions remain required before full N. All R17-R24/J25-J32,A03/A04 actual18/default/C05/C06/E12/LIMIT and full A/V/S0-S6/stage exits remain OPEN. No W81/OS scan,audit restart,new tolerances or reduced admission criteria. Canonical exact Release/provenance remains required before later native/final acceptance.",
+  "next_action": "A05.P2_FULL_N N10:bind actual per-request maximum supported generation output footprint and actual requested/active/ready/returned owner counts. Use preserved original settings plus the actual scheduled content/configured pipeline,not current world-only settings or RuntimeText storage versions. Carry and validate source proof through ready/pressure-return/retry/install/cancel/retire;recaptured content invalidates old extent proof. Unknown/unmodeled strategy and overflow remain unsupported. Request1024/result8/metadata configured caps are not output-footprint bounds. Then N11-N16 full owner union/epoch/entry/direct-edit/record-only/boundary;P3 record304*(N+1) and P4 full Dirty/deferred/RAA/Release/native/full32 remain required.",
+  "agent_policy": "Sequential root,no agents launched,no parallel agents without acute necessity"
+}

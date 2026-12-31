@@ -1,0 +1,101 @@
+{
+  "schema": "s5.04.original-row-reconciliation-slice.v1",
+  "status": "NEXT_ORIGINAL_BOUNDED_ACCEPTANCE_STEP_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_acceptance": {
+    "path": "docs/streaming/S5_04_RIGID_WALKER_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 30087,
+    "sha256": "ae93e59a7a1c643e20ce9f0c2d3d1d1f377d905ecec3568160d2c619897bda00"
+  },
+  "authority": [
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    },
+    {
+      "path": "docs/streaming/S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+      "size_bytes": 16130,
+      "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+    },
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 123249,
+      "sha256": "fe68bece580967330cedb8f045f1493acb72aec79c69ee0bf5f8217888c2cc8c"
+    },
+    {
+      "path": "build/desktop-msvc/s5-rigid-walker/baseline-masters-2e2f709a8/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 183865,
+      "sha256": "1fa20b674930ac203e0e935105fe6e8b27ba65d86e26c48eb4336f12ee5e2317"
+    }
+  ],
+  "original_criteria": {
+    "execution_contract_items": [
+      26,
+      27
+    ],
+    "checklist_pointer": "/work_sequence/17/done",
+    "consumer_families": [
+      "cross/decor",
+      "items",
+      "creatures",
+      "transparent",
+      "explicit UI/static semantics"
+    ],
+    "backend_separate": "OriginalS5.05 items28/29: actualMDI,CPUconstruction/draw,GLESfallback. Desktopconsumerleaves cannot replace it."
+  },
+  "finite_steps": [
+    "Map each of the five original consumer families to its existing immutable scoped source/sample-or-explicit-policy, actualbinding, independentframebuffer, negativecontrol and restoration leaves. Start from the existing full_s5_04_ledger; include the newly sealed rigid leaf. No new consumer/model/clip/texture matrix from missing unrequested variants.",
+    "Join each applicable production contract to the latest exact source freeze and already-required affected Release receipts. Keep every archived native source/exe limitation explicit; reuse sufficient evidence and run another check only for a specific changed or uncovered original criterion. No default fresh combined native scene or global re-audit.",
+    "Place the original nine historical pending frames in the reconciliation as an OPEN causal-recovery requirement with the exact archived raw references. Current-only field PASS or another Ready actor does not reproduce or repair those frames. Do not erase this debt or declare it optional by relabeling the scope.",
+    "Issue one bounded original-row reconciliation receipt with row verdicts, fixed hashes, source/exe applicability and all unresolved original dependencies. Close S5.04 only if its actual original requirements are met; otherwise retain OPEN and name the exact existing uncovered criterion. Preserve older sealed leaves and their failures.",
+    "Proceed with originalS5.05 mandatory three backend paths using existing receipts first and new runs only for a missing backend claim. Identify unavailable environment as a dependency. S5.06 zero mesh jobs/vertex uploads on emission change and S5.07 removal/halo/reuse/reload remain original open gates."
+  ],
+  "historical_nine_pending": {
+    "status": "OPEN_NOT_REPRODUCED_NOT_REPAIRED",
+    "original_frames": [
+      1177,
+      1185
+    ],
+    "world_epoch": 4,
+    "item_instance": 117625122491269154,
+    "cell": [
+      -326,
+      -60,
+      51
+    ],
+    "reference": {
+      "path": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/fixture-world-item-reference.json",
+      "sha256": "352bc7d0275d165309a346f9b49a3693b65602dcf6c1008d8a4ea5b4bf01da51"
+    },
+    "log": {
+      "path": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/logs/Cubatarium.exe.TIMLENOVO.Bakhshiev.log.INFO.20261118-003500.42240",
+      "sha256": "6ea7e7d086e7b03615d5ed813d68e481c8ba7e995967b7a632e0116f57108c70"
+    },
+    "criterion": "Actualpendinguniform and joinedmaterialframebuffer/currentordinary samecamera-input reachability and causal recovery, as original retained requirement. No hiding items or weakening the verifier."
+  },
+  "independent_S4_02_boundary": {
+    "status": "OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+      "size_bytes": 10662,
+      "sha256": "4c9c9e969363d5095227c443ecb78230c3bea7d6da7dfe11d6785eaa102ef41f"
+    },
+    "scope": "Accepted engine/STL buffers/lifetime/W83 bounds preserved. Provider bytes remain unattributed; process totals do not supply ownership attribution. No directory/OS-object enumeration, assumed locks or invented caps.",
+    "existing_runnable_dependency": "Matched frozenfrontier Releasebaseline with host/cache/power/storage/actualbackend/save/config/route provenance; prelaunch approved baseline hash/minimumsteadyperiods/absolute ms/relative ratio required before candidate. Not closure of whole-runtime memory."
+  },
+  "full_scope_retained": "OriginalS0-S6, CPU/GPU/backend/native/RGB/wet/transparency/performance/memory/scenario requirements and requested2k/actual1924x1055 distinction remain. Refresh full matrix once at final source freeze.",
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "reviewed_input_draft": {
+    "path": "build/desktop-msvc/s5-rigid-walker/s5-04-original-row-reconciliation-reviewed-input.json",
+    "size_bytes": 92432,
+    "sha256": "82452d009eb892b173bbf1f80d85f3385bc9097c4e54e52a6824ebc2dc84ba2a"
+  },
+  "reviewed_input_scope": "Five original rows,20 immutable acceptance leaves; source applicability and historical9pending parent-blocker disposition still require root reconciliation. This draft is not package acceptance."
+}

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Chunks/BlockQuery.h"
 #include "World/Streaming/ColumnRecord.h"
 #include "World/Streaming/ColumnRecordCoordinator.h"
@@ -10,16 +11,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -83,6 +75,38 @@ int main()
   UColumnRecordCoordinator::SyncFromWorldTruth(shadow_rec, truth);
   Expect(shadow_rec.published.gpu_handle == 42, "real gpu handle wired");
   Expect(!shadow_rec.published.shadow_synthetic, "real handle clears shadow");
+
+  // A retained resource and current completion are separate projections. Real
+  // queue facts do not need a fabricated legacy ticket token to be observed.
+  ColumnRecord retained{};
+  retained.published.gpu_handle = 42;
+  ColumnWorldTruth queued{};
+  queued.has_chunk = true;
+  queued.lit_ready = true;
+  queued.gpu_pending = true;
+  Expect(UColumnRecordCoordinator::SyncFromWorldTruth(retained, queued) ==
+             ColumnJobStage::GpuPending,
+         "actual GPU queue outranks retained publication without a legacy token");
+  Expect(retained.pending.token == 0 && retained.published.gpu_handle == 42,
+         "observing queue facts neither invents a token nor destroys predecessor");
+  queued.gpu_pending = false;
+  Expect(UColumnRecordCoordinator::SyncFromWorldTruth(retained, queued) ==
+             ColumnJobStage::LitReady,
+         "retained predecessor alone cannot certify current publication");
+  ColumnRecord cpu_only{};
+  ColumnWorldTruth cpu_current{};
+  cpu_current.has_chunk = true;
+  cpu_current.lit_ready = true;
+  cpu_current.render_ready = true;
+  Expect(UColumnRecordCoordinator::SyncFromWorldTruth(cpu_only, cpu_current) ==
+             ColumnJobStage::RenderReady,
+         "current CPU publication needs no synthetic GPU or mesh version");
+  Expect(cpu_only.published.gpu_handle == 0 && cpu_only.published.mesh_version == 0,
+         "CPU current projection does not mint resource versions");
+  cpu_current.render_ready = false;
+  Expect(UColumnRecordCoordinator::SyncFromWorldTruth(cpu_only, cpu_current) ==
+             ColumnJobStage::LitReady,
+         "current completion projection closes when actual publication loses validity");
 
   UColumnRecordCoordinator::ResetShadowMismatchCount();
   UColumnRecordCoordinator::SetCutoverStage(ColumnCutoverStage::ShadowCompare);
@@ -182,6 +206,8 @@ int main()
   Expect(!UColumnRecordCoordinator::RecordWantsFirstMeshEnqueue(pending_mesh),
          "Meshing pending still rejects FirstMesh");
   // Stage shadow disagree is a per-pass gauge, not the Decide* counter.
+  Expect(UColumnRecordCoordinator::ShadowStageDisagreeFocusN() == -1,
+         "no comparison is distinct from observed agreement");
   UColumnRecordCoordinator::SetShadowStageDisagreeFocusN(0);
   Expect(UColumnRecordCoordinator::ShadowStageDisagreeFocusN() == 0,
          "stage disagree gauge reset");
@@ -206,9 +232,9 @@ int main()
   UColumnRecordCoordinator::SetShadowStageDisagreeFocusN(0);
   UColumnRecordCoordinator::SetCutoverStage(ColumnCutoverStage::ShadowCompare);
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " failures\n";
+    std::cerr << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "CruiseSoTPhaseTest OK\n";

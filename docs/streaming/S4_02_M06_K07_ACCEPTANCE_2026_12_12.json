@@ -1,0 +1,254 @@
+{
+  "status": "PASS_ORIGINAL_K07_SWEEP_AND_INGRESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K07_INGRESS_2026_12_12.json",
+    "sha256": "90ff3f88c215342db9f38a72b2f9c4ebb3c9a0f7ee3fc9c9e9e867d5d407aa1a",
+    "bytes": 2174
+  },
+  "prior_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K07_SWEEP_2026_12_12.json",
+    "sha256": "0833dcb3a0cf74a43bc0efd7ada0209dc8ad2fa5b18b81f1cb9b81d60dfe5993",
+    "bytes": 1753
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k07-ingress-r1\\verification.json",
+    "sha256": "d538dfb7de3e7351b6795e156dcd30a5fd36f0440acdadd4b61a53e663d56439",
+    "bytes": 9751
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k07_sweep.py",
+    "sha256": "639a8d0dcf28325e71700fea7d97ee390d786705b80bd542a91c372a9283108f",
+    "bytes": 5768
+  },
+  "source_sha256": "de6b43c389378524940fa53c8b3a329711580c579949a94c8ffe1b2a47a7f96b",
+  "fields": [
+    "coarse",
+    "indexed",
+    "deferred",
+    "markers",
+    "retry",
+    "record_reservations",
+    "boundary",
+    "ingress",
+    "total"
+  ],
+  "cases": {
+    "cap": {
+      "after": [
+        4126,
+        648,
+        33,
+        49,
+        0,
+        49,
+        766,
+        75,
+        5746
+      ],
+      "before": [
+        4126,
+        648,
+        80,
+        80,
+        0,
+        82,
+        766,
+        75,
+        5857
+      ],
+      "limits": [
+        33,
+        49
+      ],
+      "live": 19,
+      "returned": true,
+      "tightened": true,
+      "visits": 64
+    },
+    "complete": {
+      "after": [
+        4126,
+        648,
+        5,
+        9,
+        0,
+        9,
+        766,
+        75,
+        5638
+      ],
+      "before": [
+        4126,
+        648,
+        80,
+        80,
+        0,
+        78,
+        766,
+        75,
+        5853
+      ],
+      "limits": [
+        5,
+        9
+      ],
+      "live": 6,
+      "returned": true,
+      "tightened": true,
+      "visits": 72
+    },
+    "failed": {
+      "after": [
+        4126,
+        648,
+        80,
+        80,
+        0,
+        82,
+        766,
+        75,
+        5857
+      ],
+      "before": [
+        4126,
+        648,
+        80,
+        80,
+        0,
+        82,
+        766,
+        75,
+        5857
+      ],
+      "limits": [
+        0,
+        0
+      ],
+      "live": 82,
+      "returned": false,
+      "tightened": false,
+      "visits": 0
+    },
+    "partial": {
+      "after": [
+        4126,
+        648,
+        80,
+        80,
+        0,
+        81,
+        766,
+        75,
+        5856
+      ],
+      "before": [
+        4126,
+        648,
+        80,
+        80,
+        0,
+        81,
+        766,
+        75,
+        5856
+      ],
+      "limits": [
+        18446744073709551615,
+        18446744073709551615
+      ],
+      "live": 78,
+      "returned": true,
+      "tightened": false,
+      "visits": 4
+    },
+    "zero": {
+      "after": [
+        4126,
+        648,
+        80,
+        80,
+        0,
+        81,
+        766,
+        75,
+        5856
+      ],
+      "before": [
+        4126,
+        648,
+        80,
+        80,
+        0,
+        81,
+        766,
+        75,
+        5856
+      ],
+      "limits": [
+        1,
+        81
+      ],
+      "live": 81,
+      "returned": true,
+      "tightened": false,
+      "visits": 0
+    }
+  },
+  "retries": [
+    [
+      0,
+      0,
+      120
+    ],
+    [
+      1,
+      0,
+      120
+    ],
+    [
+      1,
+      0,
+      120
+    ],
+    [
+      1,
+      1,
+      120
+    ]
+  ],
+  "transient": {
+    "alias_rejected": true,
+    "base": [
+      4126,
+      648,
+      33,
+      49,
+      48000,
+      19,
+      766,
+      75,
+      53716
+    ],
+    "birth_expired": true,
+    "direct": 251,
+    "joined": [
+      4126,
+      648,
+      33,
+      49,
+      48000,
+      19,
+      766,
+      512674,
+      566315
+    ],
+    "omission_rejected": true,
+    "phase": 512348,
+    "retry_count": 96
+  },
+  "scope": "Per-sweep source projection. Limited completed lanes conditionally tighten only after the actual policy postconditions. Disabled, zero and throwing passes retain the predecessor plus ingress. Retained retry inputs cover suspension, live samples, expiry and saturation. Additional coordinator/mesh/install and direct increments are scoped to one supplied phase, invalidated on new admissions. No gameplay policy change, global N15, M06 aggregate or desktop smoke claim.",
+  "build_history": "Original fixture compile failures retained in sweep-r1 and ingress-r1 unit-build logs. Corrected counter and local name, then included existing callback context fixture. Both final Release builds passed.",
+  "K07_complete": true,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K08. Independently map K01-K07, freeze Release source and verify affected admission/lifecycle and source omission controls with exact restoration. Require committed witness before M06 acceptance. M07 original Release/native, M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open."
+}

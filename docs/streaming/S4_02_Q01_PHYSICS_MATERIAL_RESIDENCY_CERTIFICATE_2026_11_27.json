@@ -1,0 +1,92 @@
+{
+  "schema": "s4-q01-physics-contact-residency.v1",
+  "status": "SCOPED_Q01_L2_PHYSICS_MATERIAL_RESIDENCY_PASS_Q01_L2_OPEN",
+  "baseline_commit": "87e12eae84d205fd94bc21617e39ad6d0060f6a0",
+  "scope": "World block events and liquid updates publish applied material reactions through the same edit path. Water and lava materialize stone only in a known AIR voxel. At the configured 50-column limit a block event creates no cold contact columns. After loading one decoded AIR slice, the next block event changes exactly that slice and queues mesh and collision rebuilds. Visual rebuild dependencies add no save obligations. The ordinary unload save acknowledges the edit and a fresh disk read recovers the stone.",
+  "remaining": "Account for pre-existing terrain at the streaming handoff, deferred relight, record-only owners, the live disk index and registry. Verify fluid frontier wake on normal terrain arrival across the original routes. The isolated material fixture explicitly republishes the water block event after the disk read. Complete the original S0-S6 native, visual, performance and memory matrix. Package count remains 23 of 42.",
+  "source_sha256": "bcc153c49ea29f0af0d970d49b2377c4134a4e23d80153d573b79d15cb83581c",
+  "desktop_exe_sha256": "e1bde47395f00073a756154278b680361449a9d1d38bb9fda75db9357a0afcae",
+  "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "release_ctest": [
+    "ready_data_admission_test",
+    "chunk_buffer_capture_test",
+    "chunk_streamer_committed_column_test",
+    "decor_mesh_integration_test",
+    "resident_generation_progress_test",
+    "normal_shutdown_test",
+    "fluid_chunk_io_test",
+    "material_reaction_rules_test"
+  ],
+  "focused_control": {
+    "old_reactions": 2,
+    "old_columns": 4,
+    "new_reactions": 0,
+    "new_columns": 2
+  },
+  "native_profiles": {
+    "flat": {
+      "runtime": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "generation_shutdown": "PASS",
+      "build_provenance": "PASS",
+      "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "aggregate_status": "UNTESTED",
+      "diagnostic_relocations": 0,
+      "visual": "UNTESTED",
+      "performance": "UNTESTED"
+    },
+    "full": {
+      "runtime": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "generation_shutdown": "PASS",
+      "build_provenance": "PASS",
+      "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "aggregate_status": "UNTESTED",
+      "diagnostic_relocations": 0,
+      "visual": "UNTESTED",
+      "performance": "UNTESTED"
+    }
+  },
+  "native_fixture": {
+    "adjacent_save_obligations": 0,
+    "cold_contacts_refused": 2,
+    "collision_rebuilt": true,
+    "decoded_air_materialized": true,
+    "fresh_disk_read": true,
+    "mesh_revision_advanced": true,
+    "new_columns_from_reaction": 0,
+    "status": "PASS",
+    "terrain_limit": 50,
+    "unload_save_acknowledged": true
+  },
+  "evidence_sha256": {
+    "build/desktop-msvc/s4-q01-physics-contact-provenance.json": "1c31dd1e1c67d185cface9d22524fd17b1979e4c51282ed611a582f1170ecdd3",
+    "build/desktop-msvc/s4-q01-physics-contact-ctest.log": "adaf594ce1caccac2c90d7c458c6cdc959113696c9db075a90c6ce2a185b4a2a",
+    "build/desktop-msvc/s4-q01-physics-contact-before.log": "e8d68332285e0eba808169a24751db6827fbe15f8a749ea8dd34162b19495e7e",
+    "build/desktop-msvc/s4-q01-physics-contact-after.log": "ffd22ca3cd9c84060049b63700fd96716325af0ddca7c8a50ba52f24ba603c7e",
+    "build/desktop-msvc/s4-q01-physics-contact-build.log": "c93e83d9eb661596d7b745b7ebf924f4f80b49d998ad61d34c5e48831e742fcf",
+    "build/desktop-msvc/s4-q01-physics-contact-unit-build.log": "ee28b7ff6ab37a2e2d1b75af60bef405bb4ee6d7b533a0e32bff1c6e78eb4b76",
+    "build/desktop-msvc/s4-q01-physics-contact-before-build.log": "8da2d485c4a5e1969fcda89609bbc29810063b28aa92e5fb9236bf1c7fd9d398",
+    "build/desktop-msvc/s4-q01-physics-contact-before-recheck.log": "25859f461c074af62712246e6f6082ea2486834767fccc7ce94e7334da62dec0",
+    "build/desktop-msvc/s4-q01-physics-contact-before.exe": "efd9f9d0e6da28a845bc2c929ad0fea7a30a4a93f3be5e5b7e5890623ab74426",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat/route.json": "b81823ddaece34ac2c8db37e90976213558664ae132fd62abddc46e67655db00",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat/smoke-verdict.json": "410b36d68a4a1ffc01b4ff7a083827b01fb592221d512ea0a7567795bc1c2f27",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat/flight_sim_report.json": "e9f13225c3e3f392a704dd50cfd14321301c144402d1bbd4892366c5abd74833",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat/desktop-normal-shutdown.json": "6a6bd9ab14849ca9f98f583c4673b61e235303a6810a7988966ab955af11c808",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat/legacy-gates.json": "992fd0b51a834e59d140f47e11ca59e5051ffe78788aa13adecccf0a52883d0f",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat.log": "48fdc24ce9961ee3cc2cd8072569f8da87da15ba97b91fb40b61f0959b2f05d5",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-physics-contact-final-flat/terrain-save-probe/report.json": "74484fd56b269c3ae1f304c8db7f592051ece8f36eb06ddf35e89af041e57890",
+    "build/desktop-msvc/s4-q01-physics-contact-final-full/route.json": "40822528e1f4aeb80107e3aaa11d6215490a71f57e0efc3b87638011fc8e5628",
+    "build/desktop-msvc/s4-q01-physics-contact-final-full/smoke-verdict.json": "1104f97d88748f416e553ded164f69139faa92efcd1eda4aad9abe64aeb0a06b",
+    "build/desktop-msvc/s4-q01-physics-contact-final-full/flight_sim_report.json": "0110ddbec2f2f281ceb9f0cfd6cb2eb7cfb14eb991c96da06215178c444f51f8",
+    "build/desktop-msvc/s4-q01-physics-contact-final-full/desktop-normal-shutdown.json": "baf57533609a1f50bed05a961887300c29af351e7cfb780c0619d5567a067b10",
+    "build/desktop-msvc/s4-q01-physics-contact-final-full/generation-shutdown.json": "4f07ea290b16e0cf3d2928ad9e5d5db1245535331db8439a56f1df544ebd2f60",
+    "build/desktop-msvc/s4-q01-physics-contact-final-full/legacy-gates.json": "8fa22ae6b6b8759aee85209ed29e052b461318aeff5b67f05ada80268b2bb565",
+    "build/desktop-msvc/s4-q01-physics-contact-final-full.log": "bdd1291d9a1d1e4e66b1ed7ad2ca00df5ed369a255f818eb9f00ccce3d3943ab",
+    "build/desktop-msvc/s4-q01-physics-contact-final-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  }
+}

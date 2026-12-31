@@ -19,6 +19,23 @@ SCREEN_ROW_FRACTIONS = {
     4: 0.875,
 }
 EVENT_PIXEL_FLAG = 1 << 5
+
+
+def has_coverage_witness_fields(event: dict[str, Any]) -> bool:
+    return "near_mesh_repair_pressure" in event or any(
+        "visual_hole_c" + axis in event for axis in "xyz"
+    )
+
+
+def hole_witness(event: dict[str, Any]) -> tuple[int, int, int] | None:
+    """Use the repair target only for logs predating separate coverage data."""
+    prefix = "visual_hole_c" if has_coverage_witness_fields(event) else "miss_c"
+    x, y, z = (event.get(prefix + axis) for axis in "xyz")
+    if not all(type(value) is int for value in (x, y, z)):
+        return None
+    return x, y, z
+
+
 PIXEL_CONTEXT_FIELDS = {
     "shader_min_ambient": "renderer_pixel_shader_min_ambient",
     "shader_day_factor": "renderer_pixel_shader_day_factor",
@@ -192,7 +209,7 @@ def analyze(path: Path) -> dict[str, Any]:
     events: list[dict[str, Any]] = []
     rays_by_epoch: dict[int, list[dict[str, Any]]] = defaultdict(list)
     event_pixels_by_epoch: dict[int, list[dict[str, Any]]] = defaultdict(list)
-    event_pixels_by_capture_epoch: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    event_pixels_by_capture: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for row in iter_rows(path):
         kind = row.get("kind")
         if kind == "visual_holes_enter":
@@ -225,7 +242,7 @@ def analyze(path: Path) -> dict[str, Any]:
                 except (TypeError, ValueError):
                     source_epoch = epoch
                 event_pixels_by_epoch[source_epoch].append(row)
-                event_pixels_by_capture_epoch[epoch].append(row)
+                event_pixels_by_capture[source_epoch, epoch].append(row)
 
     output_events: list[dict[str, Any]] = []
     matched_samples: list[dict[str, Any]] = []
@@ -239,11 +256,17 @@ def analyze(path: Path) -> dict[str, Any]:
     missing_query_but_screen_ray_candidate = 0
     for event in events:
         epoch = int(event["frame_epoch"])
-        coords = (
-            event.get("miss_cx"),
-            event.get("miss_cy"),
-            event.get("miss_cz"),
-        )
+        coords = hole_witness(event)
+        repair_coords = tuple(event.get("miss_c" + axis) for axis in "xyz")
+        # A selected ray may be refreshing a drawable predecessor elsewhere.
+        # Keep its coordinates separate from the independent coverage scan.
+        witness_details = {}
+        if has_coverage_witness_fields(event):
+            witness_details = {
+                "miss_chunk_source": "visual_hole" if coords is not None else "unavailable",
+                "repair_miss_chunk": list(repair_coords),
+                "near_mesh_repair_pressure": event.get("near_mesh_repair_pressure"),
+            }
         ray_rows = rays_by_epoch.get(epoch, [])
         exact_selected = [
             ray
@@ -278,18 +301,14 @@ def analyze(path: Path) -> dict[str, Any]:
             capture_ray_events += 1
         if capture_exact_selected:
             capture_selected_ray_events += 1
-        if event.get("near_focus_hole_probe_result") == 1 and event.get(
-            "miss_screen_ray_candidate"
-        ) == 1:
+        if (coords == repair_coords and event.get("near_focus_hole_probe_result") == 1
+                and event.get("miss_screen_ray_candidate") == 1):
             missing_query_but_screen_ray_candidate += 1
 
         samples = []
-        for ray in exact_selected:
-            selected_ray_count += 1
+        selected_ray_count += len(exact_selected)
         for capture_epoch in capture_epochs:
-            capture_pixels = event_pixels_by_capture_epoch.get(
-                capture_epoch, []
-            )
+            capture_pixels = event_pixels_by_capture[epoch, capture_epoch]
             for ray in rays_by_epoch.get(capture_epoch, []):
                 if ray.get("screen_ray_selected") != 1 or (
                     ray.get("cx"), ray.get("cy"), ray.get("cz")
@@ -330,7 +349,8 @@ def analyze(path: Path) -> dict[str, Any]:
                     event.get("player_y"),
                     event.get("player_z"),
                 ],
-                "miss_chunk": list(coords),
+                "miss_chunk": list(coords) if coords is not None else None,
+                **witness_details,
                 "query_probe_result": event.get("near_focus_hole_probe_result"),
                 "query_witness": [
                     event.get("near_focus_hole_probe_witness_cx"),

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Physics/FallingBlockRules.h"
@@ -7,14 +8,7 @@
 #include <iostream>
 #include <unordered_map>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "falling_blocks_stability_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"falling_blocks_stability_test"};
 
 static cutum::UBlockDefinitionStorage MakeDefinitions(cutum::BlockId falling_id)
 {

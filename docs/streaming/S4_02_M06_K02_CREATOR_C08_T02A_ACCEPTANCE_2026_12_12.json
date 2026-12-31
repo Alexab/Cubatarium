@@ -1,0 +1,128 @@
+{
+  "status": "PASS_C08_T02A_DECLARED_PHYSICAL_OUTPUT_PREREQUISITE_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02/a",
+  "source_sha256": "c5937fe4dd9341a2e8c5bf573ae91458c5c2a1c8710938078da3d605d4280c08",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_T02A_DECLARED_OUTPUT_CONTRACT_2026_12_12.json",
+    "bytes": 4629,
+    "sha256": "e414eba37092a2fe46d21cccc46d87814393f2a309d100556866da54089a9ac0"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02a-r1\\verification.json",
+    "bytes": 7650,
+    "sha256": "340d3f1b260c26a3bcb93c5c6422208c71d511da77d026d1267be489fc74ba27"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02a-r1\\unit-build.outcome.json",
+    "bytes": 279,
+    "sha256": "1556cbe8d1bdc4adf550499b00af8df52464323c23623a5d11e3bbfaed5f4b98"
+  },
+  "cases": [
+    {
+      "id": "F01",
+      "verdict": "PASS",
+      "evidence": "Actual original worker route: eight completed Flat physical outputs,strict footprint8,original data checks PASS."
+    },
+    {
+      "id": "F02",
+      "verdict": "PASS",
+      "evidence": {
+        "actual_workers": 4,
+        "actual_known": 6,
+        "actual_preparing": 2,
+        "legacy_current_columns": 6,
+        "strict_future_declared_columns": "UNQUALIFIED_EXPECTED",
+        "passive_queries": 8,
+        "ordinary_allocations": 0
+      }
+    },
+    {
+      "id": "F03",
+      "verdict": "PASS",
+      "evidence": "Same original queued requests finish after real settings/content replacement and then strict declared source reports8."
+    },
+    {
+      "id": "F04",
+      "verdict": "PASS",
+      "evidence": "Actual copied payload writes beyond birth footprint; both sources reject while modified block remains present."
+    },
+    {
+      "id": "F05",
+      "verdict": "PASS",
+      "evidence": "Actual explicit empty result/move/copy retains known zero; later write makes strict source unknown until last payload release."
+    },
+    {
+      "id": "F06",
+      "verdict": "PASS",
+      "evidence": "Actual installed rectangle remains when all physical outputs retire; new operation/currentness and eight known-zero passive queries PASS."
+    },
+    {
+      "id": "F07",
+      "verdict": "PASS",
+      "evidence": {
+        "actual_commit_retirement": true,
+        "actual_scheduler_columns": 1,
+        "queries": 8,
+        "query_allocations": 0,
+        "snapshot_rejection_controls": 6,
+        "whole_terrain_bound_qualified": false
+      }
+    },
+    {
+      "id": "F08",
+      "verdict": "PASS",
+      "evidence": "Both original routes PASS;27 independent references;exact source projections prove only added methods in two production headers,0 fields;canonical Release source/EXE provenance PASS."
+    }
+  ],
+  "production_changes": [
+    "UChunkLoadScheduler::GenerationOwnerSource::DeclaredOutputColumnsUpper rejects Preparing,unknown,missing physical reservation and malformed known/empty cardinality;returns original actual declared physical sum.",
+    "CooperativeTerrainWorkerSource::DeclaredOutputColumnsUpper rejects Preparing then uses existing checked installed+declared-output union. Existing current-output methods unchanged."
+  ],
+  "runtime_scope": "Physical already-admitted output footprints only. Neither method bounds unscheduled grid inputs or supplies the full numeric Terrain/five-source union;later production join remains unimplemented.",
+  "layout_and_behavior": {
+    "production_method_only_projections": true,
+    "new_fields": 0,
+    "new_queues": 0,
+    "quota_changes": 0,
+    "admission_or_retirement_changes": 0
+  },
+  "checks": {
+    "worker": {
+      "command": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--cooperative-terrain-worker-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02a-r1\\worker.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4590103000009549
+    },
+    "handoff": {
+      "command": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--cooperative-terrain-handoff-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02a-r1\\handoff.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13090930000180379
+    },
+    "desktop": {
+      "command": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "exit_code": 0,
+      "seconds": 17.545755300001474
+    }
+  },
+  "historical_preservation": "C01-C07 retained;no prior receipt/FAIL/artifact overwritten. C08 source-map r1-r3 remain separate registration artifacts.",
+  "T02a_complete": true,
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02 remaining: derive checked real prewrite predecessor+admitted-input expression across twelve producer entries,including queued grid plan and retained old outputs. Declared physical-output prerequisite T02a/F01-F08 is accepted at frozen Release: preparing/unknown/reservation-gap reject,actual completed/empty/installed outputs qualify only their physical-output scope. New strict methods must be used by the later numeric join;legacy current-output methods remain unchanged. Then T03 actual numeric prewrite binding,T04-T06 runtime/lifecycle/controls,T07 complete five-source binding,T08 C08 acceptance. Preserve accepted C01-C07,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no audit restart."
+}

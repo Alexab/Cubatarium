@@ -1,0 +1,149 @@
+{
+  "status": "PASS_ORIGINAL_N14_M01_M08",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M08_AGGREGATE_2026_12_12.json",
+    "sha256": "a105b051e1a48b0f09601fba52b887092a0b6f6a06a2680b551fe4a1835e966b",
+    "bytes": 6035
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m08_verify.py",
+    "sha256": "82e36101f0775884bd4683276bf59fba3c7448e985a7bb16a2faa790ea5abadc",
+    "bytes": 6535
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m08-aggregate-r1\\verification.json",
+    "sha256": "a83b0e09815ad591ae43eac7b2274c79d2c0564ee8aa0614a63593d5de832c8f",
+    "bytes": 24233
+  },
+  "mapping": [
+    {
+      "id": "M01",
+      "gate": "All five actual coarse guard rows use the same production evaluator as HasColumnWorkRetentionOwner. Preserve original short-circuit order. Actual interest,geometry/decoded AIR,pending generation,accepted relight and IO each retain;actual last owner removal permits retirement. Passive source reads allocate0;stale/foreign/missing row rejects qualification and unknown guard conservatively retains.",
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N14_I_COARSE_GUARD_SOURCE_2026_12_04.json",
+        "size_bytes": 7393,
+        "sha256": "f4ef96c96ddafadfb152832a4a952c8c6fb5242db4f29b847ee50228376688f2"
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "M02",
+      "gate": "Actual IO read/save/veto,deferred relight,FIFO and visible reservations,markers and their overlap/transfer/retirement all have current source/cardinality and protect records;no omitted HasTerrainColumnMetadataOwner path.",
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N14_II_M02_METADATA_SOURCE_2026_12_04.json",
+        "size_bytes": 10319,
+        "sha256": "96350d45b83d84e65c2944e1eb69a7921ef21922e7ac10047768229e09bceade"
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "M03",
+      "gate": "Actual retry jobs and known-AIR/light-sample render demand carry exact epoch/frame/lifetime protection through completion/refusal/cancel/overflow/clear;no stale sample lease or missing guard becomes a supported zero.",
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_SOURCE_2026_12_04.json",
+        "size_bytes": 13127,
+        "sha256": "4dcee0760869b3273a5b9f1d72d9984de019259d3daf24447aac65832cb55d73"
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "M04",
+      "gate": "All actual record-only births/flow intent/stage/emerge/publish/debt/marker/face-boundary writers carry producer source before insertion;refused accepted work remains on its real producer. No per-record metadata expansion;retain original304*(N+1) formula and existing actual backing.",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_COMMITTED_ACCEPTANCE_2026_12_11.json",
+        "sha256": "53c246088a09f9d77e0b7462072fcc42a9d9cda6c53ba305e310b07b455e1f2e",
+        "bytes": 3670
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "M05",
+      "gate": "Actual neighbor/boundary signed coordinate envelope and all old/new source owners across remove,world clear/replacement,retarget,entry/quiesce,cancel,retry and last retirement. Do not lose accepted current successor or restart accepted lifecycle audit.",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_COMMITTED_ACCEPTANCE_2026_12_12.json",
+        "sha256": "d36b841a1fa1d57580e457e5dae79790457677a1bb2603a6990a4e9f0921f656",
+        "bytes": 5075
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "M06",
+      "gate": "Finite checked producer upper bounds for all record-only and boundary contributions and actual protection guards,including pre/post sweep and transient ingress. Current counts or history peaks are not a complete supported producer bound. Default supported domain and global union remain required with N15/N16/P3/P4.",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_COMMITTED_ACCEPTANCE_2026_12_12.json",
+        "sha256": "9b36605af3500897ae88cd27c81756a093686934226405e0503084e6281c4e99",
+        "bytes": 1130
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "M07",
+      "gate": "Fresh affected original Release controls at frozen final source,exact seeds/layout/lifecycle/admission criteria preserved,current canonical/native when dependencies require. No partial guard/query test substitutes for full N14.",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M07_ACCEPTANCE_2026_12_12.json",
+        "sha256": "c9b47c4bb91c64e5ccf84f2d2d8d6a390fa681fbfc483e86004499bc1e05a433",
+        "bytes": 5522
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "M08",
+      "gate": "Independent full M01-M08 mapping,required expected failure controls and exact restoration;full N14 receipt->index/ledger/plan->commit->committed witness. Only then N14 accepted,A05 14/32,P2 6/8;all full S0-S6 remains mandatory.",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M08_AGGREGATE_2026_12_12.json",
+        "sha256": "a105b051e1a48b0f09601fba52b887092a0b6f6a06a2680b551fe4a1835e966b",
+        "bytes": 6035
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "source_sha256": "de6b43c389378524940fa53c8b3a329711580c579949a94c8ffe1b2a47a7f96b",
+  "controls": [
+    {
+      "case": "M01",
+      "name": "only",
+      "expected": "actual resident retention guard boundary",
+      "restored": "2d750a082e9c5397da56d043b48bc871e308ad1d52c7fff2c97af25f7cb3b0b8",
+      "original": "2d750a082e9c5397da56d043b48bc871e308ad1d52c7fff2c97af25f7cb3b0b8"
+    },
+    {
+      "case": "M02",
+      "name": "only",
+      "expected": "actual visible metadata guard boundary",
+      "restored": "72a9be658b9d28b2b25702170f4efa0a82bf7bcbd8b3bca081324f6193727900",
+      "original": "72a9be658b9d28b2b25702170f4efa0a82bf7bcbd8b3bca081324f6193727900"
+    },
+    {
+      "case": "M03",
+      "name": "air",
+      "expected": "actual retry sample guard boundary",
+      "restored": "3060ab294b94f59a22140de0323d7a3f2bb77294e7cf10dce88c29d6fc4ac6d8",
+      "original": "3060ab294b94f59a22140de0323d7a3f2bb77294e7cf10dce88c29d6fc4ac6d8"
+    },
+    {
+      "case": "M03",
+      "name": "sample",
+      "expected": "actual retry sample guard boundary",
+      "restored": "3060ab294b94f59a22140de0323d7a3f2bb77294e7cf10dce88c29d6fc4ac6d8",
+      "original": "3060ab294b94f59a22140de0323d7a3f2bb77294e7cf10dce88c29d6fc4ac6d8"
+    }
+  ],
+  "negative_reader_controls": [
+    "missing M03",
+    "wrong restoration",
+    "wrong node price",
+    "stale source"
+  ],
+  "M07_refs": 1134,
+  "M08_complete": true,
+  "N14_complete": true,
+  "A05_cases": "14/32",
+  "P2_cases": "6/8",
+  "whole_N_qualified": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m08-aggregate-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_N14_M01_M08"
+  },
+  "reader_history": "Two preliminary checks read precommit verdicts as final. Require M04 B08 and M05 C08 committed witnesses explicitly against the same aggregate results.",
+  "next_action": "S4.02 -> A05 -> P2 -> N15. Bind N09-N14 producer domains to one checked numeric union. Reject omitted or unknown producer inputs, stale epochs and arithmetic overflow. N16 actual frame/entry/quiesce/world replacement and supported default, P3-P4, all remaining A/V and S0-S6 exits stay open."
+}

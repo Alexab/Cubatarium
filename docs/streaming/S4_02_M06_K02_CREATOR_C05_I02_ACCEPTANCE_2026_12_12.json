@@ -1,0 +1,200 @@
+{
+  "status": "PASS_C05_I02_INSTALL_REFUSAL_AND_EDIT_CONSERVATION_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C05/I02",
+  "baseline_commit": "7c8d1008baf5d20679d960de5bf37b968c7d1ba3",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I02_PREFIX_CONTRACT_2026_12_12.json",
+    "bytes": 2376,
+    "sha256": "0da4fb9ceccd4a0c5dbc0d25d6377a66288cf6c6df15823003fc32abdd933070"
+  },
+  "transaction_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I02_INSTALL_TRANSACTION_2026_12_12.json",
+    "bytes": 2172,
+    "sha256": "c26b17fa8b3efd4c62ebb67a95ad72ecb542ef6704e4622aa948203589dee72e"
+  },
+  "postinstall_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I02_POSTINSTALL_CONTRACT_2026_12_12.json",
+    "bytes": 2155,
+    "sha256": "775bc386a4d8e0a073b39722b989a3188ab7db1f5530011c70544da90a96c81b"
+  },
+  "absent_completion_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I02_ABSENT_COMPLETION_ADDENDUM_2026_12_12.json",
+    "bytes": 1425,
+    "sha256": "bc33bba98cdee5fb5d10bfec4429cb4bccab19eedf5ca0ba7d42913292ff8681"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-prefix-fixed-r3\\verification.json",
+    "bytes": 27804,
+    "sha256": "f19fbe18c8993d5674e36b4846ba35d453495aa1dfe73e470fd2c2832155336f"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c05_i02_verify.py",
+    "bytes": 9015,
+    "sha256": "a8ba33125a2430f3016c5c7e54083d1b0cbf4c7e022e14636e21e9ba58486945"
+  },
+  "source_sha256": "7cb8c0383f985b11b2baae74b02ae188d72726ee4d2ea360ae6c0a3fc27dff1a",
+  "verified_references": 97,
+  "actual_original": {
+    "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-prefix-baseline-r1",
+    "allocation_counts": [
+      7,
+      7,
+      9,
+      7
+    ],
+    "prefixes": 30,
+    "failed_prefixes": 15,
+    "failures_per_family": [
+      3,
+      3,
+      5,
+      4
+    ]
+  },
+  "actual_current": {
+    "allocation_counts": [
+      7,
+      7,
+      9,
+      7
+    ],
+    "prefixes": 30,
+    "failed_prefixes": 0,
+    "pending_decoded_metadata_control": {
+      "actual_absent_owner_preserved": true,
+      "materialized_edit_preserved": true,
+      "prepared_metadata_unqualified": true,
+      "real_retry_decoded": true
+    },
+    "postinstall": {
+      "C05_complete": false,
+      "cases": [
+        {
+          "actual_postinstall_refusal": true,
+          "air_receipts_before_retry": 0,
+          "decoded_authority": true,
+          "family": 0,
+          "newer_edit_preserved": true,
+          "original_credit_retired": true,
+          "pending_completion": false,
+          "physical_after_retry": 0,
+          "same_result_retained": true
+        },
+        {
+          "actual_postinstall_refusal": true,
+          "air_receipts_before_retry": 1,
+          "decoded_authority": true,
+          "family": 1,
+          "newer_edit_preserved": true,
+          "original_credit_retired": true,
+          "pending_completion": false,
+          "physical_after_retry": 0,
+          "same_result_retained": true
+        },
+        {
+          "actual_postinstall_refusal": true,
+          "air_receipts_before_retry": 1,
+          "decoded_authority": false,
+          "family": 2,
+          "newer_edit_preserved": true,
+          "original_credit_retired": true,
+          "pending_completion": true,
+          "physical_after_retry": 1,
+          "same_result_retained": true
+        }
+      ],
+      "retry_diagnostics": {
+        "cell_after_retry": 7,
+        "decoded_authority": false,
+        "family": 2,
+        "original_credit_retired": true,
+        "pending_completion": true,
+        "physical_after_retry": 1
+      },
+      "status": "PASS_IO_POSTINSTALL_RETRY_EDIT_CONSERVATION_ONLY"
+    }
+  },
+  "production_changes": [
+    "GetOrCreateChunk stages original field/chunk/resident-counter nodes in existing allocator node handles;old AIR/weather/light data retires only after preparations succeed. No partially published fresh geometry/counters on ordinary allocation refusal.",
+    "InstallLoadedAirSlice stages original field/AIR/decoded/counter nodes and scan entry before publishing new terrain. Exact same existing owners/containers,not a replacement world or new quota.",
+    "ApplyToChunk prepares original decoded metadata before EnsureChunk. Pending geometry incarnation0 is never a full decoded certificate;failed new preparation is removed. Successful input completion assigns actual incarnation after existing voxel/light/weather writes.",
+    "AIR cancellation receipt uses the existing vector growth before manager install;finish or cancel its pending entry without allocation on all exits,including an exception after complete manager publication.",
+    "Whole-profile completion/absence semantics and existing finalizer retries unchanged. The known-absent materialized edit retains7 and pending completion read;it is not promoted to full decoded data."
+  ],
+  "layout": {
+    "air_node_handle_bytes": 24,
+    "air_ownership_bytes": 40,
+    "base": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1608,
+      "manager_bytes": 1056,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 40,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19744
+    },
+    "chunk_node_handle_bytes": 24,
+    "counter_node_handle_bytes": 24,
+    "decoded_node_handle_bytes": 24,
+    "field_node_handle_bytes": 24,
+    "new_persistent_owner_fields": 0,
+    "new_queues": 0
+  },
+  "bounded_automatic_value_extents": {
+    "geometry_four_node_handles_bytes": 96,
+    "AIR_four_node_handles_bytes": 96,
+    "compiler_stack_frame_or_padding_bytes_claimed": false
+  },
+  "new_persistent_owner_fields": 0,
+  "new_queues": 0,
+  "new_quotas": 0,
+  "successful_ordinary_allocation_counts_increased": false,
+  "fresh_Release_routes": [
+    "postinstall",
+    "prefixes",
+    "recovery",
+    "original-io",
+    "original-join",
+    "generation",
+    "context",
+    "original-creation",
+    "original-direct"
+  ],
+  "canonical_Release_current": true,
+  "desktop_native_run": false,
+  "native_requalification": "Affected original/native final reconciliation remains required by M07;typed I02 PASS does not replace it.",
+  "reader_mutations_rejected": 10,
+  "historical_attempts": [
+    {
+      "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-prefix-fixed-r1",
+      "status": "PASS_ORIGINAL30_PREFIXES_AND_ORIGINAL_ROUTES_PENDING_PREPARATION_AUTHORITY_CONTROL",
+      "note": "Before final control,source review identified ambiguous pending decoded-AIR flag;current pending geometry incarnation0 and real known-absence refusal/retry control resolve it."
+    },
+    {
+      "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-prefix-fixed-r2",
+      "status": "POSTINSTALL_ABSENT_COMBINED_FIXTURE_EXPECTATION_FAIL",
+      "note": "Geometry/decoded AIR postinstall cases passed. Fixture wrongly required global outstanding0 for known absence despite unchanged incomplete-profile retry policy. Final case proves cell7 and expiration of exact original credit;new pending completion read explicitly retained,not whole-profile PASS."
+    }
+  ],
+  "C05_cases_complete": 2,
+  "C05_cases_total": 8,
+  "C05_complete": false,
+  "context_phases_complete": 4,
+  "context_phases_total": 8,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I03: real stored synchronous binary/JSON/known-absent load scopes with exact world/manager/storage and checked one-column ingress binding;then I04 async demand/cancel/token/output context,I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05. I01 packet recovery and I02 install transaction are accepted only in their saved scopes. Preserve C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart."
+}

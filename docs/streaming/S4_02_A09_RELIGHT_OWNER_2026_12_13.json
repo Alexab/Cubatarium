@@ -1,0 +1,24 @@
+{
+  "base": "952f78267",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_FRONTIER_PROGRESS_2026_12_13.json",
+    "sha256": "2cfa1c312a00b02d3f5e169d20e85f3b6f0d8063eb6e60f35709181c05163e25",
+    "bytes": 17210
+  },
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+    "sha256": "fbe7010ab7800424f992a82ecea3801889964d0d7841f88fe2bc09f4e1de912f",
+    "bytes": 680017
+  },
+  "command": "python -B docs/streaming/readers/a09_relight_owner.py",
+  "timeout_seconds": 60,
+  "artifact": "build\\desktop-msvc\\a09-epoch-r1\\owners.json",
+  "cases": [
+    "8 stock and 16 cpu frontier coordinates",
+    "CPU -17,-4,7"
+  ],
+  "gates": [
+    "Match same incarnation and coordinates, reject conflicting epochs. Window from one 24-frame sample interval before earliest observation through publication. Explicit gaps.",
+    "Verify deferred far and visible without keyed queue on reference column. Reject altered coordinate, incarnation, epoch and out-of-window frames. Preserve missing worker spans and both motion failures."
+  ]
+}

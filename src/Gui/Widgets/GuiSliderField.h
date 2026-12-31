@@ -20,7 +20,10 @@ class UGuiButton;
 class UGuiSliderField : public UGuiWidget
 {
 public:
-  explicit UGuiSliderField(const GuiTheme *theme);
+  explicit UGuiSliderField(const GuiTheme *theme,
+                           std::string resetLabel = "Reset");
+
+  void SetResetLabel(const std::string &label);
 
   /// `decimals` is the number of fractional digits shown (0 for integers).
   void Configure(float min, float max, float step, int decimals);
@@ -33,10 +36,15 @@ public:
   {
     OnChanged = std::move(handler);
   }
+  const GuiTheme *GetTheme() const { return Theme; }
+  const UGuiSlider *GetSlider() const { return Slider; }
+  const UGuiTextInput *GetInput() const { return Input; }
+  const UGuiButton *GetResetButton() const { return Reset; }
+  const std::function<void(float)> &GetOnChanged() const { return OnChanged; }
 
   void SetBounds(const GuiRect &bounds) override;
   int GetPreferredHeight() const override;
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool ConsumesScrollDragAt(int x, int y) const override;
 
   /// Value as shown in the text box (exposed for tests / tooling).

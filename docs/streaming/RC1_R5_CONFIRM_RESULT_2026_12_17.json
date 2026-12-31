@@ -1,0 +1,502 @@
+{
+  "contract": {
+    "path": "docs/streaming/RC1_R5_CONFIRM_2026_12_17.json",
+    "sha256": "c94740b7809b6eb3c149b440f30bee9a8f17a6805be2265e53164922c6a35c3a"
+  },
+  "run": {
+    "exit": 2,
+    "seconds": 685.5297687000129,
+    "log": {
+      "path": "build/desktop-msvc/rc1-r5-confirm-17/cycles.log",
+      "sha256": "35914a59b8ddf025e1a8110f8704aa8d5899409afe2308572ecd149306022379"
+    }
+  },
+  "components": {
+    "runtime": "PASS",
+    "startup": "UNTESTED",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS"
+  },
+  "observed": {
+    "raw": {
+      "path": "build/desktop-msvc/rc1-r5-confirm-17/cycles/menu-cycles.jsonl",
+      "sha256": "d68f3c37d8630aa1f07e965d0535ab1286b12aa714dc5af18c9489e7371c32c3"
+    },
+    "observations": [
+      {
+        "phase": "world",
+        "pid": 7844,
+        "cycle": 0,
+        "hold": 2.0102098000000126,
+        "complete": true,
+        "private": 744411136,
+        "0_70932_0_local": 363737088,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 363737088,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 2110,
+        "light_fields": 2122,
+        "vertices": 378076,
+        "buffers": 165,
+        "images": 2077,
+        "buffer_bytes": 173664676,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 7844,
+        "cycle": 0,
+        "hold": 5.0002343999999965,
+        "complete": true,
+        "private": 744411136,
+        "0_70932_0_local": 363737088,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 363737088,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 2110,
+        "light_fields": 2122,
+        "vertices": 378076,
+        "buffers": 165,
+        "images": 2077,
+        "buffer_bytes": 173664820,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 7844,
+        "cycle": 1,
+        "hold": 2.004409200000026,
+        "complete": true,
+        "private": 711798784,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1118,
+        "vertices": 228504,
+        "buffers": 165,
+        "images": 2077,
+        "buffer_bytes": 173659140,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 7844,
+        "cycle": 1,
+        "hold": 5.000318199999981,
+        "complete": true,
+        "private": 711798784,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1118,
+        "vertices": 228504,
+        "buffers": 165,
+        "images": 2077,
+        "buffer_bytes": 173659284,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 7844,
+        "cycle": 2,
+        "hold": 2.02171850000002,
+        "complete": true,
+        "private": 741363712,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1116,
+        "vertices": 228736,
+        "buffers": 197,
+        "images": 2077,
+        "buffer_bytes": 173669300,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 7844,
+        "cycle": 2,
+        "hold": 5.000183100000015,
+        "complete": true,
+        "private": 741363712,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1116,
+        "vertices": 228736,
+        "buffers": 197,
+        "images": 2077,
+        "buffer_bytes": 173669444,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 7844,
+        "cycle": 3,
+        "hold": 2.000966099999971,
+        "complete": true,
+        "private": 766074880,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1120,
+        "vertices": 228472,
+        "buffers": 197,
+        "images": 2077,
+        "buffer_bytes": 173669300,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 7844,
+        "cycle": 3,
+        "hold": 5.000243000000012,
+        "complete": true,
+        "private": 766074880,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1120,
+        "vertices": 228472,
+        "buffers": 197,
+        "images": 2077,
+        "buffer_bytes": 173669444,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 7844,
+        "cycle": 4,
+        "hold": 2.0297405000000026,
+        "complete": true,
+        "private": 770412544,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1115,
+        "vertices": 228364,
+        "buffers": 197,
+        "images": 2077,
+        "buffer_bytes": 173669300,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 7844,
+        "cycle": 4,
+        "hold": 5.000155000000063,
+        "complete": true,
+        "private": 770412544,
+        "0_70932_0_local": 375275520,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 375275520,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1115,
+        "vertices": 228364,
+        "buffers": 197,
+        "images": 2077,
+        "buffer_bytes": 173669444,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 7844,
+        "cycle": 5,
+        "hold": 2.029012499999908,
+        "complete": true,
+        "private": 777216000,
+        "0_70932_0_local": 379469824,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 379469824,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1119,
+        "vertices": 228288,
+        "buffers": 197,
+        "images": 2077,
+        "buffer_bytes": 173669476,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 7844,
+        "cycle": 5,
+        "hold": 5.0002629000000525,
+        "complete": true,
+        "private": 777216000,
+        "0_70932_0_local": 379469824,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 379469824,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1119,
+        "vertices": 228288,
+        "buffers": 197,
+        "images": 2077,
+        "buffer_bytes": 173669620,
+        "image_bytes": 62492668
+      }
+    ],
+    "range_last_four": {
+      "private": {
+        "span_bytes": 35852288,
+        "threshold_bytes": 38412185.6,
+        "in_range": true,
+        "increasing": true
+      },
+      "0_70932_0_local": {
+        "span_bytes": 4194304,
+        "threshold_bytes": 33554432,
+        "in_range": true,
+        "increasing": false
+      },
+      "0_70932_0_non_local": {
+        "span_bytes": 0,
+        "threshold_bytes": 33554432,
+        "in_range": true,
+        "increasing": false
+      },
+      "0_39030_0_local": {
+        "span_bytes": 4194304,
+        "threshold_bytes": 33554432,
+        "in_range": true,
+        "increasing": false
+      },
+      "0_39030_0_non_local": {
+        "span_bytes": 0,
+        "threshold_bytes": 33554432,
+        "in_range": true,
+        "increasing": false
+      },
+      "0_42790_0_local": {
+        "span_bytes": 0,
+        "threshold_bytes": 33554432,
+        "in_range": true,
+        "increasing": false
+      },
+      "0_42790_0_non_local": {
+        "span_bytes": 0,
+        "threshold_bytes": 33554432,
+        "in_range": true,
+        "increasing": false
+      }
+    },
+    "sessions": [
+      {
+        "cycle": 0,
+        "phase": "begin",
+        "schema": "flight-menu-cycles.v1",
+        "warmup": true,
+        "world": "EngineSmoke_1b1df2268dec485fb1c1c6213fe6f295"
+      },
+      {
+        "cycle": 0,
+        "eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "load_seconds": 91.4504894,
+        "phase": "entered",
+        "warmup": true
+      },
+      {
+        "cycle": 0,
+        "eye": [
+          20.887855529785156,
+          74.31869506835938,
+          51.20017623901367
+        ],
+        "frames": 772,
+        "max_gap_ms": 223.95530000000008,
+        "minimum_x": -25.93667221069336,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 21.2373111,
+        "warmup": true,
+        "waypoints": 3
+      },
+      {
+        "cycle": 1,
+        "eye": [
+          20.887855529785156,
+          74.31869506835938,
+          51.20017623901367
+        ],
+        "load_seconds": 87.2191942,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 1,
+        "eye": [
+          20.9381103515625,
+          74.31869506835938,
+          51.20021438598633
+        ],
+        "frames": 957,
+        "max_gap_ms": 53.766600000017206,
+        "minimum_x": -25.910974502563477,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.07338299999998,
+        "warmup": false,
+        "waypoints": 3
+      },
+      {
+        "cycle": 2,
+        "eye": [
+          20.9381103515625,
+          74.31869506835938,
+          51.20021438598633
+        ],
+        "load_seconds": 82.06270640000002,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 2,
+        "eye": [
+          20.93781852722168,
+          74.31869506835938,
+          51.20008850097656
+        ],
+        "frames": 816,
+        "max_gap_ms": 49.82099999995171,
+        "minimum_x": -25.996707916259766,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.40101169999997,
+        "warmup": false,
+        "waypoints": 3
+      },
+      {
+        "cycle": 3,
+        "eye": [
+          20.93781852722168,
+          74.31869506835938,
+          51.20008850097656
+        ],
+        "load_seconds": 82.62269709999998,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 3,
+        "eye": [
+          21.042455673217773,
+          74.31869506835938,
+          51.19993209838867
+        ],
+        "frames": 799,
+        "max_gap_ms": 189.7843999999509,
+        "minimum_x": -25.927038192749023,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.504726800000014,
+        "warmup": false,
+        "waypoints": 3
+      },
+      {
+        "cycle": 4,
+        "eye": [
+          21.042455673217773,
+          74.31869506835938,
+          51.19993209838867
+        ],
+        "load_seconds": 83.14352960000002,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 4,
+        "eye": [
+          21.042510986328125,
+          74.31869506835938,
+          51.19997024536133
+        ],
+        "frames": 831,
+        "max_gap_ms": 45.52430000001095,
+        "minimum_x": -25.89228057861328,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.404521299999942,
+        "warmup": false,
+        "waypoints": 3
+      },
+      {
+        "cycle": 5,
+        "eye": [
+          21.042510986328125,
+          74.31869506835938,
+          51.19997024536133
+        ],
+        "load_seconds": 82.63714049999999,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 5,
+        "eye": [
+          20.887243270874023,
+          74.31869506835938,
+          51.19987869262695
+        ],
+        "frames": 873,
+        "max_gap_ms": 44.06040000003486,
+        "minimum_x": -25.892343521118164,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.365214000000037,
+        "warmup": false,
+        "waypoints": 3
+      }
+    ]
+  },
+  "decision": "Open. Original five cycles repeated. The last four private samples are within the noise band, but all four rise again. Fixed-cost follow-up is three further visits in the same process, in addition to the required five."
+}

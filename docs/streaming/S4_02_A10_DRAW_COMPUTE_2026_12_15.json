@@ -1,0 +1,86 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PREVIEW_LIMITS_PROGRESS_2026_12_15.json",
+    "sha256": "19d2e3fb23b1e15caaa44984d460e319e1df73621b26e6fbc93fdb3790a2a865",
+    "bytes": 7476
+  },
+  "window": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RENDER_OVERLAP_PROGRESS_2026_12_13.json",
+    "sha256": "96d2b6856fe248c5297994c39518a8cbadbe3a6ded14e2996f10d80a21672a7b",
+    "bytes": 4295
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakFxPass.cpp",
+      "sha256": "27e982a070d49fd3a070fc46caa71f9320dd9c470e2aec13dfed8dc483665934",
+      "bytes": 8416
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakParticleSystem.h",
+      "sha256": "fc2a7115179b8cd7f2bf1e016ac189accf03c2d394cd774c43b4117f18feb069",
+      "bytes": 1697
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakParticleSystem.cpp",
+      "sha256": "e4ee00509934762b96f03bd533cf343cdcd669a26d271845f8a1b591c134e359",
+      "bytes": 4913
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "fdf3c7139292095c5039a1da331861c664f05602178919ed3e57101846369aed",
+      "bytes": 7414
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\EffectsGpuStorageFixture.h",
+      "sha256": "fcb2a80d6cef9a5d874745f6f2ad89a05ab6e6a4defdc64e568eacc781156efa",
+      "bytes": 14064
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ComputeGpuStorageFixture.h",
+      "sha256": "cb2564e87d508a8ecb8a75ef35f60f1449a5f13292702e267815029e7bb41675",
+      "bytes": 17253
+    }
+  ],
+  "cases": [
+    "W67-69 preserve A09 draw and compute overlap",
+    "debris directly upload fixed pool, recycle above 256 and cap growth, retry",
+    "light transport maximum 1048576 cells, reject excess before GL, verify four buffers, same context recovery and retirement",
+    "transparent sort reject 4097 keys before dispatch"
+  ],
+  "gates": [
+    "driver and two storage fixtures PASS, native startup and shutdown PASS"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a10-preview-limits-r1/trial1.json",
+    "ctest --test-dir build/desktop-msvc -C Release --timeout 120 --output-on-failure --no-tests=error -R ^gpu_light_transport_driver_test$"
+  ],
+  "timeout_seconds": [
+    1200,
+    180,
+    180
+  ],
+  "desktop": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "native": [
+    "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "tools/engine_smoke_run.py",
+    "--world",
+    "World_261",
+    "--artifacts",
+    "build/desktop-msvc/a10-preview-limits-r1/native",
+    "--startup-only",
+    "--normal-shutdown",
+    "--process-timeout",
+    "300"
+  ],
+  "timeouts_extra": [
+    1800,
+    420
+  ],
+  "artifacts": "build\\desktop-msvc\\a10-draw-compute-r1"
+}

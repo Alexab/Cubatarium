@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GreedyMeshVertex.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"

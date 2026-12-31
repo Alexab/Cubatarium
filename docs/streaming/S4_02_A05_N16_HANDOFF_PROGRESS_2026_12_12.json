@@ -1,0 +1,450 @@
+{
+  "status": "PASS_N16_TERRAIN_HANDOFF_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N16_HANDOFF_2026_12_12.json",
+    "sha256": "49aaa204c105a1e52087e5acf2cc063977b0715a9d173ebb8c73a9c78033156c",
+    "bytes": 1950
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n16_handoff.py",
+    "sha256": "6dbd9ff356308066a6217ab4c6c8765e9d3c2f401681fefaf0c862aef0df3666",
+    "bytes": 3797
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-handoff-r1\\verification.json",
+    "sha256": "6f0596f40c6e43a4ec0ffde6e51bdc1867748c1958e6321a805c4173e01c3f3a",
+    "bytes": 17944
+  },
+  "source_sha256": "5694d30834fad6002c5ae55a7ddc38a348de0a312194c82ffb32cf1a1a65aa75",
+  "seconds": {
+    "build": 138.607871900007,
+    "union": 0.7561879999993835,
+    "terrain": 0.4742754999897443,
+    "lifecycle": 0.24608869999065064,
+    "protocol": 0.2720373999909498,
+    "five": 0.31020279999938793,
+    "desktop": 19.863449999989825
+  },
+  "handoffs": 27,
+  "phases": [
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "before-frame",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 0,
+      "frame": 1,
+      "label": "frame",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 1,
+      "frame": 1,
+      "label": "entry",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 2,
+      "frame": 1,
+      "label": "warmup",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "entered",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "paused",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 4,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "resumed",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 5,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "retired",
+      "parts": [
+        123,
+        0,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 6,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 3499
+    }
+  ],
+  "worker": [
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "terrain",
+      "parts": [
+        99,
+        2048,
+        1824,
+        172,
+        98,
+        785,
+        774
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        98,
+        1452,
+        25,
+        49,
+        0,
+        0
+      ],
+      "total": 5800
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "terrain",
+      "parts": [
+        99,
+        2048,
+        1824,
+        190,
+        98,
+        785,
+        774
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        98,
+        1458,
+        25,
+        49,
+        0,
+        12
+      ],
+      "total": 5818
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "terrain",
+      "parts": [
+        99,
+        2048,
+        1824,
+        188,
+        98,
+        785,
+        774
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        98,
+        1460,
+        25,
+        49,
+        0,
+        8
+      ],
+      "total": 5816
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "terrain",
+      "parts": [
+        99,
+        2048,
+        1824,
+        188,
+        98,
+        785,
+        774
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        98,
+        1460,
+        25,
+        49,
+        0,
+        8
+      ],
+      "total": 5816
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "terrain",
+      "parts": [
+        99,
+        2048,
+        1824,
+        172,
+        98,
+        785,
+        774
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        98,
+        1452,
+        25,
+        49,
+        0,
+        0
+      ],
+      "total": 5800
+    }
+  ],
+  "scheduler": [
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "terrain",
+      "parts": [
+        51,
+        2050,
+        1824,
+        148,
+        98,
+        785,
+        774
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        98,
+        1429,
+        1,
+        49,
+        1,
+        0
+      ],
+      "total": 5730
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "terrain",
+      "parts": [
+        51,
+        2048,
+        1824,
+        149,
+        50,
+        786,
+        774
+      ],
+      "quiesced": false,
+      "records": 1,
+      "revision": 2,
+      "streaming_revision": 1,
+      "terrain": [
+        50,
+        1429,
+        1,
+        49,
+        0,
+        0
+      ],
+      "total": 5682
+    }
+  ],
+  "scope": "Current terrain handoffs before flow dispatch, not a future flow reservation. Existing lifecycle route covers separate budgeted quiesce and same-address expired bank, not yet joined to complete numeric domain. No default live frame claim.",
+  "N16_complete": false,
+  "A05_cases": "15/32",
+  "P2_cases": "7/8",
+  "whole_N_qualified": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-handoff-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_N16_HANDOFF_ONLY"
+  },
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Preserve accepted terrain handoffs. Bind remaining live interval to actual default coordinator drain/recovery, mesh delivery/schedule, light and face budgets. Verify budgeted quiesce and same-address world transition with old/new overlap on seven-part union before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open."
+}

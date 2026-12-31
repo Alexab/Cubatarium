@@ -1,0 +1,68 @@
+{
+  "schema": "s5.04.explicit-effect-field-acceptance.v1",
+  "status": "PASS_SCOPED_NORMAL_GL_HELPER",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "source": "4f0473256ebd8d62e00e06e98c53897f52d4865b",
+  "source_prereg": {
+    "path": "build/desktop-msvc/s5-effect-billboard/source-prereg.json",
+    "size_bytes": 1792,
+    "sha256": "5d7e26b719e9b46e35139427ba3b90d955797c7de77beff6f95fc462905b5a85"
+  },
+  "driver": {
+    "path": "build/desktop-msvc/s5-effect-billboard/driver-r1.json",
+    "size_bytes": 20701,
+    "sha256": "6c8a8c267fb06dee448d75d26dc099f0d8b71a0d1562de7e190b89d000665574"
+  },
+  "reference": {
+    "path": "build/desktop-msvc/s5-effect-billboard/reference-r1.json",
+    "size_bytes": 16776,
+    "sha256": "49b3948f7c7f40eb39c508d6e505981273a1eab245940203524a8d75494efb1d"
+  },
+  "negative_controls": {
+    "path": "build/desktop-msvc/s5-effect-billboard/actual-copy-controls-r1/summary.json",
+    "size_bytes": 4895,
+    "sha256": "b9a0aad78b683b2d581556fc3dc1530b3dfa52adaa5ae7b1b40d531f8df85f30"
+  },
+  "driver_executable": {
+    "path": "build/desktop-msvc/s5-effect-billboard/verified-driver.exe",
+    "size_bytes": 11072000,
+    "sha256": "fbc136913f43bf958b3178828a4216ba7b4c55c00471377c84f9681a7559107a"
+  },
+  "driver_log": {
+    "path": "build/desktop-msvc/s5-effect-billboard/driver-r1.log",
+    "size_bytes": 91,
+    "sha256": "87f185bf925ba42263afd0d25f4d4ab726f13f1c38fddb3400c7020d9c87ced8"
+  },
+  "observed": {
+    "phases": 4,
+    "actual_draws": 12,
+    "strict_RGB_probes": 36,
+    "effect_lit_enabled": 0,
+    "following_world_lit_enabled": 1,
+    "effect_RGBA": [
+      96,
+      96,
+      64,
+      255
+    ],
+    "all_field_pairs_unchanged_at_issue": true,
+    "whole_RGBA_restore_bytes": 262144,
+    "copied_negatives": 12,
+    "pristine_receipt_exact": true
+  },
+  "limits": [
+    "Explicit production billboard helper material only; no natural runtime effect admission or full UI/static family.",
+    "Controlled world sky/block pair inputs; no physical provider/readiness acceptance inferred.",
+    "Actual lighting and blend-disabled restoration plus full output equality; no full GL blend/cull/depth state snapshot proof.",
+    "The wrong-lit discriminant is calculated; separate changed-copy controls reject actual shader metadata and PNG faults.",
+    "Native/body/worn/backend/fog/full S0-S6 criteria remain separate and open."
+  ],
+  "full_S0_S6_complete": false,
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s5-effect-billboard/acceptance-proposal.json",
+    "size_bytes": 2498,
+    "sha256": "84d53d9bc5d90edf186d10ced5b134515553a425e736424c9a91fac2478bd96a"
+  },
+  "final_stage_reconciliation": "OPEN"
+}

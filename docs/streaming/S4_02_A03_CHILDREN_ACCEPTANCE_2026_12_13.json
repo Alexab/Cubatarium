@@ -1,0 +1,178 @@
+{
+  "status": "PASS_A03_CHILDREN",
+  "previous_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r1\\failure.json",
+    "sha256": "6ac5ddab6f631f9959fc54d1777f09d3d439e5a6027d58096d5a1ac5a5d530fd",
+    "bytes": 7031
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CHILDREN_R2_2026_12_13.json",
+    "sha256": "a72b7e0e0ac898981280be78263d2c9122749c84ba3a593fe3a36c55f261e520",
+    "bytes": 4787
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\verification.json",
+    "sha256": "84fb01c8f38bc441274c884a568e80e6ddbaeaf4b2b70099fb43fa52d04cff91",
+    "bytes": 11106
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_children.py",
+    "sha256": "b494ad5c77895634b18dd389cac9586baa1b122828f204ba572673c8e581ea99",
+    "bytes": 4015
+  },
+  "result": {
+    "queue_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "sha256": "2857755f408177efc7157b5622bb50fdc8dd97959459f84293efabf994827a02",
+      "bytes": 1909248
+    },
+    "times": {
+      "build": 51.35703210000065,
+      "history": 1.8533220999961486,
+      "repeat2": 1.8840376000007382,
+      "composition": 2.819385000009788,
+      "pack": 2.1092418000043835,
+      "weak": 1.946816800002125,
+      "queued1": 1.9900434999872232,
+      "queued2": 1.9372422000014922,
+      "cooperative": 1.822496399996453
+    },
+    "reports": {
+      "history": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 96,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 680,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false,
+        "diagnostics": {
+          "capacity": 8,
+          "child_bytes": 322,
+          "child_overflow": true,
+          "independent_retirement": true,
+          "inline_bytes": 2048,
+          "observer_bytes": 16,
+          "overflow_refused": true,
+          "pairs": 2,
+          "retired_bytes": 0,
+          "two_children": 644,
+          "weak_reserve": 10944
+        }
+      },
+      "repeat2": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 96,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 680,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false,
+        "diagnostics": {
+          "capacity": 8,
+          "child_bytes": 322,
+          "child_overflow": true,
+          "independent_retirement": true,
+          "inline_bytes": 2048,
+          "observer_bytes": 16,
+          "overflow_refused": true,
+          "pairs": 2,
+          "retired_bytes": 0,
+          "two_children": 644,
+          "weak_reserve": 10944
+        }
+      },
+      "composition": "PASS",
+      "pack": "PASS_SCOPED_PACK_REGISTRY_INPUT_SOURCE",
+      "weak": "PASS",
+      "queued1": {
+        "after_pack": 3128,
+        "after_pair": 940,
+        "cancel_retired": true,
+        "completed": 4,
+        "expected": 25562,
+        "features": 3,
+        "initial_pair": 9123,
+        "pack": 7279,
+        "packs": 2,
+        "pair": 25562,
+        "refs": 3,
+        "second_pair": 17315,
+        "status": "PASS",
+        "whole": false
+      },
+      "queued2": {
+        "after_pack": 3128,
+        "after_pair": 940,
+        "cancel_retired": true,
+        "completed": 4,
+        "expected": 25562,
+        "features": 3,
+        "initial_pair": 9123,
+        "pack": 7279,
+        "packs": 2,
+        "pair": 25562,
+        "refs": 3,
+        "second_pair": 17315,
+        "status": "PASS",
+        "whole": false
+      },
+      "cooperative": {
+        "cancelled_payloads": 0,
+        "completed_catalog_payloads": 0,
+        "completed_results": 8,
+        "content_roots_per_request": 4,
+        "queued_requests": 8,
+        "schema": "catalog-cooperative-dispatch-owners.v1",
+        "scope": "Production dispatch callable and pool,deterministic populator using actual TLS pin;not full procedural pipeline or cooperative scheduling acceptance",
+        "status": "PASS",
+        "unrelated_global_slots_held": 8,
+        "workers": 4
+      }
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "sha256": "955159800338c4a455656583a39e9dc9cc48d6fbcff5ccd8e2313c6252cd0641",
+      "bytes": 3458560
+    },
+    "source": "456dfdbe170424d3f9fc0b9f0c2076b66dce5ee9c73d11fa1ad9a53e1da5fb94"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\postcommit-witness.json",
+    "sha256": "0f08ea27b083163c61f80fca8e387e0a97c60c0e3717e042d3c0a5a05dd6d336",
+    "bytes": 3936
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_CHILDREN"
+  },
+  "next_action": "S4.02 -> A03 P01. Join actual non-job callback and construction lifetimes, observer metadata and weak reserves with real world projection. Refresh at stable admission and reconcile all 18 rows together before A04. S4.02, S6 and exits remain open.",
+  "argument": [
+    "r1 failed because of missing biome keys. Both decoration and previously empty queue vegetation fixtures now assert real compiled rules. Combined maximum exceeds each actual pair.",
+    "Weak diagnostic records follow compiled feature swaps. Detached revisions add one factory and three backing arrays per live child outside the family maximum and outside root multiplication. Expired parent aliases are cleared at the owner boundary. Aliases and live parents add no detached term.",
+    "Observer stack and static bytes are separate from expired-only control capacity between samples. No claim for custom factories, detached world input builders, unobserved callback domains, full admission or joint row coverage. Release unit integration only."
+  ],
+  "A03_complete": false
+}

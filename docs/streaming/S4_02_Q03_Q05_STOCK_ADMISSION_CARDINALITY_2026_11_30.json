@@ -1,0 +1,79 @@
+{
+  "schema": "s4.02.stock-admission-source-binding.acceptance-proposal.v1",
+  "status": "PASS_SCOPED_STABLE_ADMISSION_SOURCE_BINDING",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "scope": "Stable initialized supplied mesh pool identities and the single shared admission policy. Named stock geometry plus same-epoch retained/render terms for the one accepted dense fixture. No new native measurement.",
+  "proof": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/admission-cardinality-proof.json",
+    "size_bytes": 11035,
+    "sha256": "444eb13756144ce5cccbbfc402ac052e167179caacffbedb7c1f05641f5f75a5"
+  },
+  "reproducer": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/admission-cardinality-proof.py",
+    "size_bytes": 23391,
+    "sha256": "ce1686f7bfd08d4bcb35cf898f347295ad817677a64b1cb0383b4bbc1fd4b24e"
+  },
+  "exact_independent_replay_bytes_match": true,
+  "verified_input_hashes": 20,
+  "copy_controls_passed": 18,
+  "checked_multiplication_overflow": true,
+  "dense_fixture": {
+    "worker_source_cardinality": 1,
+    "worker_source_upper_bytes": 38345857,
+    "observed_named_max_bytes": 3623293,
+    "separate_source_named_upper_bytes": 38741351,
+    "scope": "Experimental configured one-slot builder; its explicit positive worker override resolves consistently and the held task owns one acquired lease in the measured stable cap-eight epoch. This is not the archived default eight-worker pool."
+  },
+  "supplied_GT01_default_source": {
+    "one_recorded_pool_workers": 8,
+    "stable_default_shared_cap": 8,
+    "named_stock_geometry_source_component_bytes": 306766856,
+    "two_declared_pools_one_cap_component_bytes": 306766856,
+    "current_or_cross_world_occupancy_claimed": false
+  },
+  "stop_disposition": "The preregistered source-only stable-cardinality replay is complete at the named boundary. Preserve original dense/native proofs. No additional 3/4/5-worker ladder or live run follows from this proof.",
+  "source_model_boundary": "Use actual unique pool widths and one shared cap under stable full lease-lifetime assumptions. A coherent current acquired count is a tighter integer upper only. Historical separate 4,815,312-byte peak is not added. No new runtime policy or quota.",
+  "remaining_open": [
+    "actual simultaneous cross-world builders and nondeclared/escaped/detached owner multiplicity",
+    "C06/E11 current shared pointee and unknown owner composition",
+    "E12 and per-process/driver/WDDM/whole-runtime and performance evidence",
+    "other backends and original full S0-S6 matrix; S4.02 status unchanged"
+  ],
+  "root_accepted": true,
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/admission-cardinality-acceptance-proposal.json",
+    "size_bytes": 2572,
+    "sha256": "7bd749ac24792420f40bc671677a9a1e5d514038c48dbb855ae2c24bde239043"
+  },
+  "preregistration": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/next-admission-cardinality-plan.json",
+    "size_bytes": 12894,
+    "sha256": "80c219a399cb0e029572f9599c4c36add6d336433647095a26fabfc3882a547d"
+  },
+  "canonical_source_compile": {
+    "status": "PASS_COMPILE_AND_SOURCE_EXE_IDENTITY",
+    "application_scene_run_performed_this_slice": false,
+    "record": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/desktop-release-provenance-r1.json",
+      "size_bytes": 314045,
+      "sha256": "a360bcf7d9896102f30f2c20b4498a07ff6c3d7dda66d2b3edf9ca4460363363"
+    },
+    "retained_executable": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/verified-Cubatarium-r1.exe",
+      "size_bytes": 20189696,
+      "sha256": "0211d0ca3c8d0adf4051cfcd15f360dc11b6db9ff4b2002abee740e244be7dc1"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/desktop-release-build-r1.log",
+      "size_bytes": 20959,
+      "sha256": "3e505f44ad87c194493b34a461c0650e8f6b3893952e81ae7dbd432c423f2784"
+    },
+    "preservation": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/runtime-preservation-final-r1.json",
+      "size_bytes": 8170,
+      "sha256": "7a7c4e0f22b73fbcba35cfc578c253273923264598ef276547e6f91e62ef337f"
+    }
+  }
+}

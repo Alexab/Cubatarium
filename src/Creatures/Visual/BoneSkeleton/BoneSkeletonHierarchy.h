@@ -10,6 +10,7 @@ namespace cutum
 
 class BoneSkeletonHierarchy
 {
+  friend class ActorStorageCensus;
 public:
   explicit BoneSkeletonHierarchy(const CreatureBoneSkeletonGeometry &geometry);
 
