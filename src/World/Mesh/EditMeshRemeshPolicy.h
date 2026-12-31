@@ -80,6 +80,10 @@ struct EditMeshRemeshInput
   int ImmediateChunkCap{9};
   /// When true (GPU store bind): center + face-adjacent Immediate; light ring Dirty.
   bool PreferGpuStorePatch{false};
+  /// When true (PhysicalField): include depth-2 boundary neighbors matching
+  /// UChunk::kGeometryBoundaryDepth so BoundaryContentRevisions never stalls
+  /// RefreshSurfaceLight on adjacent retained meshes.
+  bool GeometryBoundaryDepth2{false};
 };
 
 namespace detail
@@ -117,6 +121,12 @@ CollectEditRemeshChunkCoords(const std::vector<glm::ivec3> &block_positions,
 /// Face neighbors whose exposed geometry changes at an edited chunk boundary.
 std::unordered_set<glm::ivec3, detail::EditIVec3Hash>
 CollectEditBoundaryNeighborChunks(
+    const std::vector<glm::ivec3> &block_positions);
+
+/// Face neighbors whose BoundaryContentRevisions (depth kGeometryBoundaryDepth)
+/// change for the edited blocks, invalidating PhysicalField geometry stamps.
+std::unordered_set<glm::ivec3, detail::EditIVec3Hash>
+CollectEditGeometryBoundaryNeighborChunks(
     const std::vector<glm::ivec3> &block_positions);
 
 } // namespace cutum

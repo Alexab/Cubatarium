@@ -12,16 +12,25 @@ namespace
 // Offset the section, never the signed block at the edge of the world.
 // A face crosses a section only at local coordinate 0 or CHUNK_SIZE-1.
 template<class Visit>
-void VisitEditFaces(glm::ivec3 block, Visit visit)
+void VisitEditFaces(glm::ivec3 block, Visit visit, int boundary_depth = 1)
 {
   const auto center = detail::EditWorldToChunk(block);
   const auto local = block - center * CHUNK_SIZE;
+  const int depth = std::max(1, boundary_depth);
   for (int axis = 0; axis < 3; ++axis)
   {
-    if (local[axis] != 0 && local[axis] != CHUNK_SIZE - 1) continue;
-    auto peer = center;
-    peer[axis] += local[axis] == 0 ? -1 : 1;
-    if (RepairChunkBlockOrigin(peer[axis])) visit(peer);
+    if (local[axis] < depth)
+    {
+      auto peer = center;
+      peer[axis] -= 1;
+      if (RepairChunkBlockOrigin(peer[axis])) visit(peer);
+    }
+    if (local[axis] >= CHUNK_SIZE - depth)
+    {
+      auto peer = center;
+      peer[axis] += 1;
+      if (RepairChunkBlockOrigin(peer[axis])) visit(peer);
+    }
   }
 }
 }
@@ -62,7 +71,20 @@ CollectEditBoundaryNeighborChunks(
   std::unordered_set<glm::ivec3, detail::EditIVec3Hash> out;
   for (const glm::ivec3 &block_pos : block_positions)
   {
-    VisitEditFaces(block_pos, [&](glm::ivec3 peer) { out.insert(peer); });
+    VisitEditFaces(block_pos, [&](glm::ivec3 peer) { out.insert(peer); }, 1);
+  }
+  return out;
+}
+
+std::unordered_set<glm::ivec3, detail::EditIVec3Hash>
+CollectEditGeometryBoundaryNeighborChunks(
+    const std::vector<glm::ivec3> &block_positions)
+{
+  std::unordered_set<glm::ivec3, detail::EditIVec3Hash> out;
+  for (const glm::ivec3 &block_pos : block_positions)
+  {
+    VisitEditFaces(block_pos, [&](glm::ivec3 peer) { out.insert(peer); },
+                   UChunk::kGeometryBoundaryDepth);
   }
   return out;
 }
@@ -84,6 +106,12 @@ EvaluateEditMeshRemesh(const EditMeshRemeshInput &input)
 
   auto chunk_coords = CollectEditRemeshChunkCoords(
       input.BlockPositions, input.SyncNeighborChunks, input.SyncLightRing);
+  if (input.GeometryBoundaryDepth2 && input.SyncNeighborChunks)
+  {
+    const auto depth2_peers =
+        CollectEditGeometryBoundaryNeighborChunks(input.BlockPositions);
+    chunk_coords.insert(depth2_peers.begin(), depth2_peers.end());
+  }
 
   // PreferGpuStorePatch: always consider face-adjacent chunk coords for
   // Immediate (seam faces), even when the edit block is interior to a chunk.
@@ -117,7 +145,9 @@ EvaluateEditMeshRemesh(const EditMeshRemeshInput &input)
   const glm::ivec3 focus =
       detail::EditWorldToChunk(input.BlockPositions.front());
   const auto boundary_neighbors =
-      CollectEditBoundaryNeighborChunks(input.BlockPositions);
+      input.GeometryBoundaryDepth2
+          ? CollectEditGeometryBoundaryNeighborChunks(input.BlockPositions)
+          : CollectEditBoundaryNeighborChunks(input.BlockPositions);
   std::vector<glm::ivec3> ordered(chunk_coords.begin(), chunk_coords.end());
   std::sort(ordered.begin(), ordered.end(),
             [&](const glm::ivec3 &a, const glm::ivec3 &b)

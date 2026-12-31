@@ -1686,6 +1686,64 @@ int main(int argc, char **argv)
     }
   }
   cutum::SetTestSkylightSeedAvailable(false);
+  {
+    using namespace cutum;
+    // Stage 2 regression: bounded edit relight refreshes both the local
+    // vertical band and already-recorded known-absent AIR receipts in one pass.
+    UBlockWorld bounded;
+    bounded.SetVerticalProfile(WorldVerticalProfile{0, 63, 16, 0, 0});
+    bounded.SetLightingConfigurationIdentity(1);
+    bounded.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    for (int cx = -2; cx <= 2; ++cx)
+      for (int cz = -2; cz <= 2; ++cz)
+        for (int y = 0; y < 32; ++y)
+          for (int lx = 0; lx < CHUNK_SIZE; ++lx)
+            for (int lz = 0; lz < CHUNK_SIZE; ++lz)
+              bounded.SetBlock({cx * CHUNK_SIZE + lx, y, cz * CHUNK_SIZE + lz},
+                               kStone);
+    const auto catalog = registry->GetDefinitionsCatalogSnapshot();
+    const glm::ivec3 air_coord(1, 2, 0);
+    {
+      RelightJobSpec air_spec;
+      air_spec.min_world_y = 0;
+      air_spec.max_world_y = 63;
+      air_spec.include_skylight = true;
+      air_spec.include_block_light = true;
+      air_spec.include_known_air_outputs = true;
+      auto snap = UChunkRelightSnapshot::CaptureSections(bounded, air_spec,
+                                                         {air_coord});
+      snap.SetInputCatalog(catalog);
+      const auto computed = snap.Compute(*registry);
+      Expect(computed.chunks.size() == 1 && computed.inputs_complete,
+             "known-air receipt produces one complete computed chunk");
+      (void)InstallComputedLight(bounded, computed.chunks[0], true, true);
+      const size_t recorded = bounded.RecordLightCalculation(computed, catalog);
+      if (recorded != 1 ||
+          !bounded.HasCompleteLightSamplingCalculation(air_coord, catalog))
+      {
+        std::cerr << "bounded debug: recorded=" << recorded
+                  << " complete=" << computed.inputs_complete
+                  << " padded=" << bool(computed.chunks[0].padded_light)
+                  << " has_field="
+                  << bool(bounded.GetChunkManager().GetSectionLightField(air_coord))
+                  << " has_sampling="
+                  << bounded.HasCompleteLightSamplingCalculation(air_coord, catalog)
+                  << "\n";
+      }
+      Expect(recorded == 1 &&
+                 bounded.HasCompleteLightSamplingCalculation(air_coord, catalog),
+             "known-air receipt seeds cleanly before bounded edit");
+    }
+    bounded.SetBlock({8, 31, 8}, BLOCK_AIR);
+    Expect(!bounded.HasCompleteLightSamplingCalculation(air_coord, catalog),
+           "surface break invalidates adjacent known-air receipt");
+    RelightBlocksAroundEditBounded(bounded, *registry, {{8, 31, 8}}, 16,
+                                   /*include_known_air_receipts=*/true);
+    Expect(bounded.HasCompleteLightSamplingCalculation({0, 1, 0}, catalog),
+           "bounded edit relight certifies edited surface chunk");
+    Expect(bounded.HasCompleteLightSamplingCalculation(air_coord, catalog),
+           "bounded edit relight re-certifies adjacent known-air receipt");
+  }
 
   std::cout << "chunk_lighting_propagation_test: OK" << std::endl;
   return 0;

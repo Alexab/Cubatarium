@@ -351,9 +351,12 @@ bool TryDenseLightTransport(ChunkRelightSnapshotData &data,
                             GpuLightTransportExecutor gpu,
                             RelightComputeResult &result)
 {
-  if (!gpu || data.Light.empty())
+  const bool fast_sky_rows =
+      ScopedPhysicsLight::Active() || ScopedEditFastLight::Active();
+  if ((!gpu && !(fast_sky_rows && !has_block_frontier)) || data.Light.empty())
     return false;
-  result.transport = RelightComputeResult::Transport::CpuFallback;
+  if (gpu)
+    result.transport = RelightComputeResult::Transport::CpuFallback;
   auto low = data.Light.begin()->first;
   auto high = low;
   for (const auto &entry : data.Light)
@@ -366,15 +369,13 @@ bool TryDenseLightTransport(ChunkRelightSnapshotData &data,
   const uint64_t depth = (int64_t(high.z) - low.z + 1) * CHUNK_SIZE;
   constexpr uint64_t max_cells = 1u << 20;
   const uint64_t max_height = max_cells / width / depth;
-  const bool gpu_admitted = full_height <= max_height;
-  if (!gpu_admitted)
+  const bool gpu_admitted = gpu && full_height <= max_height;
+  if (gpu && !gpu_admitted)
   {
     result.transport_fallback_reason = "snapshot_dense_domain_over_budget";
     if (flight_timing::Active && ScopedPhysicsLight::Active())
       ++flight_timing::Active->physics_light_over_budget;
   }
-  const bool fast_sky_rows =
-      ScopedPhysicsLight::Active() || ScopedEditFastLight::Active();
   if (gpu_admitted || (fast_sky_rows && !has_block_frontier &&
                        max_height >= CHUNK_SIZE))
   {
@@ -494,7 +495,7 @@ bool TryDenseLightTransport(ChunkRelightSnapshotData &data,
     result.transport_fallback_reason.clear();
     return true;
   }
-  if (result.transport_fallback_reason.empty())
+  if (gpu && result.transport_fallback_reason.empty())
     result.transport_fallback_reason = "invalid_or_incomplete_gpu_readback";
   return false;
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Blocks/BlockRegistry.h"
+#include "World/Lighting/DenseSkyRows.h"
 #include "World/Lighting/RelightInputValidation.h"
 #include "World/Lighting/RelightResultInstall.h"
 #include <array>
@@ -71,7 +72,11 @@ public:
     auto snapshot =
         UChunkRelightSnapshot::CaptureSections(world, spec, {coord});
     snapshot.SetInputCatalog(catalog);
-    const auto computed = snapshot.Compute(registry);
+    const auto computed = [&]()
+    {
+      ScopedEditFastLight fast_light;
+      return snapshot.Compute(registry);
+    }();
     Result result;
     if (computed.chunks.size() == 1 &&
         ValidateRelightInputs(computed, world,
