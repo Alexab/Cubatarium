@@ -3896,10 +3896,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       }
       // Lit remesh-only idle (SoT unfinished=0, no holes): cap schedule so
       // spawn Dirty≈250 remesh does not pin wall≈85 for ~40s and dominate ARCH
-      // wall_med.
-      if (!moving && pending_focus_count == 0 && !missing_visible_mesh &&
-          black_sticky == 0 && not_ready_early == 0 && pending_dirty > 128 &&
-          !world.NeedsSpawnRingCatchUp())
+      // wall_med. Never throttle while on the modal enter loading gate.
+      if (!world.IsEnterLitGateActive() && !moving && pending_focus_count == 0 &&
+          !missing_visible_mesh && black_sticky == 0 && not_ready_early == 0 &&
+          pending_dirty > 128 && !world.NeedsSpawnRingCatchUp())
       {
         mesh_schedule = std::min(mesh_schedule, 6);
         mesh_drain = std::min(mesh_drain, 14);
@@ -4214,7 +4214,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   // Lit remesh wall clamp AFTER SoT floors (ARCH_D3): dirty≫0 && no missing/UV.
   // Soft enough to keep mesh_async_med_when_dirty≥4 — schedule=2 starved async
   // (era13_01 wall≈48 / async=2). Prefer snapshot clamp + mild schedule cap.
-  if (!phase_abort_heavy && !fov_unfinished && !missing_visible_mesh &&
+  if (!world.IsEnterLitGateActive() && !phase_abort_heavy && !fov_unfinished &&
+      !missing_visible_mesh &&
       world.GetPhysicsTelemetry().UnfinishedVisual == 0 &&
       pending_dirty > 280 && last_frame_ms > 28.0)
   {
@@ -4224,7 +4225,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   }
   // Phase C snapshot budget when healed+backlog (schedule hard-cap →
   // Admission).
-  if (!phase_abort_heavy && !fov_unfinished && !missing_visible_mesh &&
+  if (!world.IsEnterLitGateActive() && !phase_abort_heavy && !fov_unfinished &&
+      !missing_visible_mesh &&
       world.GetPhysicsTelemetry().UnfinishedVisual == 0 &&
       pending_gpu_n >= 12 && last_frame_ms > 24.0)
   {
@@ -5236,6 +5238,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   const bool rim_only_visible_miss = missing_visible_mesh &&
                                      nearest_miss_h >= 3 && !visual_holes &&
                                      !missing_underfeet;
+  if (!world.IsEnterLitGateActive())
   {
     const auto calm_cap = EvaluateIdleMeshDrainCap(IdleMeshDrainCapInput{
         moving, missing_visible_mesh, rim_only_visible_miss,
@@ -5661,7 +5664,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
   }
   // I4b: re-assert calm dirty_tick caps after Finalize — admission floors must
-  // not restore drain/schedule/emerge budget on clean stand.
+  // not restore drain/schedule/emerge budget on clean stand. Skip during the
+  // modal enter loading gate so required meshes finish without idle throttling.
+  if (!world.IsEnterLitGateActive())
   {
     const auto calm_cap = EvaluateIdleMeshDrainCap(IdleMeshDrainCapInput{
         moving, missing_visible_mesh, rim_only_visible_miss,
@@ -5789,6 +5794,33 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   // RebuildChunkImmediate (PlayerRelightMeshBurst); SyncRebuild was still
   // burning 100–200ms whenever burst frames were non-zero on cruise.
   sync_cap = 0;
+  // Modal enter loading gate: keep full snapshot, emerge, and remesh
+  // throughput until RequiredPresentation clears rather than letting gameplay
+  // idle clamps trickle required sections at 1 per tick.
+  if (world.IsEnterLitGateActive())
+  {
+    mesh_service.SetMeshSnapshotBudgetMs(
+        std::max(mesh_service.GetCache().GetMeshSnapshotBudgetMs(), 12.0));
+    mesh_service.SetMeshEmergeTotalBudgetMs(
+        static_cast<float>(std::max<double>(
+            mesh_service.GetMeshEmergeTotalBudgetMs(), 24.0)));
+    mesh_schedule = std::max(mesh_schedule, 16);
+    mesh_drain = std::max(mesh_drain, 24);
+    LastBudget.MaxMeshSchedule = mesh_schedule;
+    LastBudget.MaxMeshDrain = mesh_drain;
+    if (!found_nearest_missing && mesh_service.GetLastDirtyRemeshN() > 0)
+    {
+      mesh_service.SetStarveRemeshForHoles(false);
+      MeshWorkAdmission enter_adm = mesh_service.GetMeshWorkAdmission();
+      enter_adm.remesh_schedule = std::max(enter_adm.remesh_schedule, 16);
+      enter_adm.max_schedule = std::max(
+          enter_adm.max_schedule,
+          enter_adm.first_mesh_schedule + enter_adm.remesh_schedule);
+      mesh_service.SetMeshWorkAdmission(enter_adm);
+      auto &pt_enter = world.GetPhysicsTelemetryMutable();
+      pt_enter.RemeshScheduleCap = enter_adm.remesh_schedule;
+    }
+  }
   UFrameStageWatchdog::MarkCurrentStage("mesh_emerge.output_backpressure");
   // Final output-pipeline backpressure fence. ComputeMeshWorkAdmission is
   // followed by miss, coverage, abort and underfeet floors above; those may
@@ -5922,9 +5954,21 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       // backlog, starving columns that had never acquired a drawable mesh.
       if (lane_in.fm_demand && lane_in.remesh_lit_demand)
       {
-        lane_in.prior_first_mesh_schedule =
-            std::max(0, available_schedule_cap - 1);
-        lane_in.prior_remesh_schedule = 1;
+        if (world.IsEnterLitGateActive() &&
+            mesh_service.GetLastMeshDirtyScheduleOkFmN() == 0 && remesh_n > 0)
+        {
+          lane_in.prior_first_mesh_schedule =
+              std::min(available_schedule_cap, 2);
+          lane_in.prior_remesh_schedule =
+              std::max(0, available_schedule_cap -
+                              lane_in.prior_first_mesh_schedule);
+        }
+        else
+        {
+          lane_in.prior_first_mesh_schedule =
+              std::max(0, available_schedule_cap - 1);
+          lane_in.prior_remesh_schedule = 1;
+        }
       }
       else if (lane_in.fm_demand)
       {

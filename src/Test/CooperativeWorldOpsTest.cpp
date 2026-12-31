@@ -15,6 +15,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <thread>
 
 namespace cutum_test
 {
@@ -174,6 +175,115 @@ void TestSaveAndLoadAndCancelLifecycle()
         "Cancel deactivates session and unblocks streaming");
 }
 
+void PopulateCompleteColumn(cutum::UWorld &world, int cx, int cz,
+                            cutum::BlockId fill_id)
+{
+  auto &blocks = world.GetBlockWorld();
+  const int base_x = cx * cutum::CHUNK_SIZE;
+  const int base_z = cz * cutum::CHUNK_SIZE;
+  for (int y = 0; y <= 31; ++y)
+  {
+    for (int lx = 0; lx < cutum::CHUNK_SIZE; ++lx)
+    {
+      for (int lz = 0; lz < cutum::CHUNK_SIZE; ++lz)
+      {
+        const cutum::BlockId id = (y <= 8) ? fill_id : cutum::BLOCK_AIR;
+        blocks.SetBlock({base_x + lx, y, base_z + lz}, id);
+      }
+    }
+  }
+}
+
+void TestIncrementalSkipAndParallelBulkSave()
+{
+  TempWorldDir dir("incremental_parallel");
+  auto world = CreateCoopTestWorld();
+  world->SetWorldFolderPath(dir.Path.string());
+
+  constexpr int kCols = 6;
+  for (int cx = 0; cx < kCols; ++cx)
+  {
+    PopulateCompleteColumn(*world, cx, 0, /*fill_id=*/1);
+  }
+
+  auto run_save = [&](cutum::UWorldCooperativeSession &session, int budget)
+  {
+    cutum::ULatestProgressSink sink;
+    session.BeginSave(*world, dir.Path.string(),
+                      /*resume_streaming_after_save=*/true);
+    int ticks = 0;
+    bool done = false;
+    while (!done && ticks < 200)
+    {
+      done = session.Tick(*world, sink, budget);
+      ++ticks;
+    }
+    Check(done && !session.Active && session.SaveError().empty(),
+          "Bulk cooperative save completes cleanly");
+  };
+
+  // 1) Initial parallel bulk save (budget=8 -> column 0 serial, columns 1..5 parallel)
+  {
+    cutum::UWorldCooperativeSession session;
+    run_save(session, /*budget=*/8);
+    Check(session.LastSaveUnchangedSkippedCount() == 0,
+          "Initial bulk save writes all columns without skipping");
+    Check(session.LastSaveWrittenColumnCount() == kCols,
+          "Initial bulk save records all written columns");
+  }
+
+  // 2) Immediate second in-place save must skip all unchanged columns
+  {
+    cutum::UWorldCooperativeSession session;
+    run_save(session, /*budget=*/8);
+    Check(session.LastSaveUnchangedSkippedCount() == kCols,
+          "Second in-place save skips all unchanged persisted columns");
+    Check(session.LastSaveScheduledColumnCount() == 0,
+          "Second in-place save enqueues zero columns for rewrite");
+  }
+
+  // 3) Mutating one column causes only that column to rewrite
+  world->GetBlockWorld().SetBlock({2 * cutum::CHUNK_SIZE + 3, 12, 4}, 1);
+  {
+    cutum::UWorldCooperativeSession session;
+    run_save(session, /*budget=*/8);
+    Check(session.LastSaveUnchangedSkippedCount() == kCols - 1,
+          "Post-edit save skips all unchanged columns except the edited one");
+    Check(session.LastSaveScheduledColumnCount() == 1,
+          "Post-edit save rewrites only the mutated column");
+  }
+
+  // 4) Reload into a fresh UWorld and verify parallel-saved + edited blocks roundtrip
+  {
+    auto reloaded = CreateCoopTestWorld();
+    cutum::UWorldCooperativeSession load_session;
+    cutum::ULatestProgressSink sink;
+    load_session.BeginLoad(*reloaded, dir.Path.string());
+    int ticks = 0;
+    bool done = false;
+    while (!done && ticks < 500)
+    {
+      done = load_session.Tick(*reloaded, sink, /*chunkBudget=*/8);
+      if (!done)
+      {
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+      }
+      ++ticks;
+    }
+    Check(done && !load_session.Active && !load_session.HasFailed(),
+          "Reloading parallel-saved world finishes cleanly");
+    for (int cx = 0; cx < kCols; ++cx)
+    {
+      const cutum::BlockId surface =
+          reloaded->GetBlockWorld().GetBlock({cx * cutum::CHUNK_SIZE + 1, 8, 1});
+      Check(surface == 1, "Reloaded parallel-saved column preserves terrain block");
+    }
+    const cutum::BlockId edited =
+        reloaded->GetBlockWorld().GetBlock({2 * cutum::CHUNK_SIZE + 3, 12, 4});
+    Check(edited == 1, "Reloaded world preserves edited block after incremental save");
+  }
+}
+
 } // namespace
 
 int RunCooperativeWorldOpsTests()
@@ -182,6 +292,7 @@ int RunCooperativeWorldOpsTests()
   TestStrategyRegistryAndQaHook();
   TestQuarantineServiceRules();
   TestSaveAndLoadAndCancelLifecycle();
+  TestIncrementalSkipAndParallelBulkSave();
   return Failures;
 }
 

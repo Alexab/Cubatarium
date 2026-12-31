@@ -97,6 +97,29 @@ public:
                                    int minWorldY = 0,
                                    const IoCodecProbe *probe = nullptr) const;
 
+  /// Immutable main-thread snapshot of one terrain column ready for parallel
+  /// serialization and atomic disk writes without touching UBlockWorld/UBlockRegistry.
+  struct PreparedTerrainColumnSave
+  {
+    glm::ivec3 groundCoord{0};
+    int minCy{0};
+    int maxCy{-1};
+    int highestOnDisk{kNoChunkSliceOnDisk};
+    int highestToSave{kNoChunkSliceOnDisk};
+    bool fieldOnly{false};
+    std::shared_ptr<const PersistedColumnLight> light;
+    std::vector<std::shared_ptr<const UChunk>> slices;
+  };
+  bool PrepareTerrainColumnSave(glm::ivec3 groundCoord, const UBlockWorld &world,
+                                const std::string &worldFolder,
+                                UBlockRegistry &registry, int maxWorldY,
+                                int minWorldY,
+                                PreparedTerrainColumnSave &out) const;
+  bool WritePreparedTerrainColumn(const PreparedTerrainColumnSave &prepared,
+                                  const std::string &worldFolder,
+                                  std::error_code *failure = nullptr,
+                                  bool verify_staged = false) const;
+
   /// Refuse unknown slices before any metadata/terrain write; false also
   /// reports a filesystem write failure. Existing disk height is mandatory.
   bool SaveTerrainColumn(glm::ivec3 groundCoord, const UBlockWorld &world,

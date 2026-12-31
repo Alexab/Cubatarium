@@ -101,6 +101,10 @@ public:
   bool ForceCapEnterGameVisual(UWorld &world, IUProgressSink &sink);
   const std::string &SaveError() const { return ErrorMessage; }
   std::error_code SaveErrorCode() const { return SaveFailureCode; }
+  bool HasFailed() const noexcept { return Failed; }
+  size_t LastSaveUnchangedSkippedCount() const noexcept { return Save.UnchangedSkippedCount; }
+  size_t LastSaveScheduledColumnCount() const noexcept { return Save.SaveChunkCoords.size(); }
+  size_t LastSaveWrittenColumnCount() const noexcept { return Save.WrittenColumns.size(); }
   std::optional<glm::ivec3> UnreadableColumnForQuarantine(const std::string &folder) const
   {
     if (!Active && Failed && Kind == WorldCoopKind::Save && Save.HasUnreadableColumn &&
@@ -384,6 +388,8 @@ private:
     std::vector<glm::ivec3> SaveChunkCoords;
     std::unordered_map<glm::ivec3, TerrainColumnSaveStamp, IVec3Hash>
         WrittenColumns;
+    std::unordered_map<glm::ivec3, bool, IVec3Hash> WrittenColumnDurable;
+    size_t UnchangedSkippedCount{0};
     std::shared_ptr<const BlockDefinitionCatalog> Catalog;
     int MinY{0}, MaxY{-1};
     size_t SaveChunkIndex{0};

@@ -52,6 +52,7 @@
 #include "glog/logging.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <climits>
 #include <cmath>
@@ -157,6 +158,8 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
   (void)LoadOwnershipBundle(FolderPath);
   Save.SaveChunkCoords.clear();
   Save.WrittenColumns.clear();
+  Save.WrittenColumnDurable.clear();
+  Save.UnchangedSkippedCount = 0;
   Save.MinY = world.ProceduralTemplate.MinHeight;
   Save.MaxY = world.ProceduralTemplate.MaxHeight;
   Save.Catalog = world.BlockRegistry
@@ -165,6 +168,7 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
   Save.SaveChunkIndex = 0;
   Save.SaveUsesTerrainColumns = true;
   std::unordered_set<glm::ivec3, IVec3Hash> grounds;
+  std::unordered_set<glm::ivec3, IVec3Hash> modified_grounds;
   world.BlockWorld.GetChunkManager().ForEachTerrainDataColumn(
       [&](glm::ivec3 column)
       {
@@ -175,14 +179,36 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
       });
   for (const glm::ivec3 &modified : world.ModifiedChunks)
   {
-    grounds.insert(glm::ivec3(modified.x, 0, modified.z));
+    const glm::ivec3 g(modified.x, 0, modified.z);
+    grounds.insert(g);
+    modified_grounds.insert(g);
   }
+  const bool can_skip_unchanged =
+      StagedSaveSource.empty() && world.Persistence != nullptr &&
+      Save.Catalog != nullptr && !FolderPath.empty();
+  const bool require_durable =
+      TerrainFileDurability() == WorldFileDurability::Flushed;
   Save.SaveChunkCoords.reserve(grounds.size());
   for (const glm::ivec3 &ground : grounds)
   {
     // Quarantined columns have no files left and no complete resident data.
-    if (!UWorldQuarantineService::IsColumnQuarantined(world, ground))
-      Save.SaveChunkCoords.push_back(ground);
+    if (UWorldQuarantineService::IsColumnQuarantined(world, ground))
+      continue;
+    if (can_skip_unchanged && !modified_grounds.count(ground))
+    {
+      TerrainColumnSaveStamp matched_stamp;
+      bool matched_durable = false;
+      if (world.Persistence->HasCurrentPersistedColumnSave(
+              world, ground, FolderPath, Save.MinY, Save.MaxY, Save.Catalog,
+              require_durable, &matched_stamp, &matched_durable))
+      {
+        Save.WrittenColumns.insert_or_assign(ground, std::move(matched_stamp));
+        Save.WrittenColumnDurable[ground] = matched_durable;
+        ++Save.UnchangedSkippedCount;
+        continue;
+      }
+    }
+    Save.SaveChunkCoords.push_back(ground);
   }
   // With no terrain, metadata is the first write. Otherwise the first
   // publishable column prepares the ID table after validation and staging.
@@ -200,8 +226,17 @@ void UWorldCooperativeSession::HandlePhaseDrainAsyncIo(UWorld &world,
       world.Streaming->CancelChunkGeneration();
     CubatariumLogInfo("Save", "drain_async_io begin");
   }
-  const bool drained = !world.Persistence || world.Persistence->TickDrainAsyncChunkIo(
-      world, std::max(budget * 2, 8), ChunkIoDrainIntent::SessionSave);
+  // Live in-game autosave (ResumeStreamingAfterSave) must stay frame-bounded so
+  // draining pending disk loads never stalls gameplay into single-digit FPS.
+  const bool drained =
+      !world.Persistence ||
+      ((ResumeStreamingAfterSave && budget <= 1)
+           ? world.Persistence->TickDrainAsyncChunkIoBounded(
+                 world, /*max_slice_applies=*/4, /*max_apply_ms=*/2.5,
+                 ChunkIoDrainIntent::SessionSave)
+           : world.Persistence->TickDrainAsyncChunkIo(
+                 world, std::max(budget * 2, 8),
+                 ChunkIoDrainIntent::SessionSave));
   ++Save.SaveDrainIoFrames;
   if (!drained)
   {
@@ -250,7 +285,115 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
     return;
   }
   const bool save_by_ground_column = Save.SaveUsesTerrainColumns;
+  const bool write_durable =
+      TerrainFileDurability() == WorldFileDurability::Flushed;
   int saved = 0;
+
+  // After column 0 has staged and prepared the block ID table on the main
+  // thread, non-interactive bulk saves (PostCreateSave, ExitSave, ExplicitSave,
+  // Relocation — all passing budget >= 2; live gameplay autosave passes 1)
+  // snapshot up to max(budget, 16) columns on the main thread and execute
+  // their independent file serialization + atomic flushes in parallel.
+  if (save_by_ground_column &&
+      Save.SaveChunkIndex > 0 && budget >= 2 &&
+      Save.SaveChunkCoords.size() - Save.SaveChunkIndex >= 2)
+  {
+    struct ParallelSaveItem
+    {
+      size_t index{0};
+      glm::ivec3 coord{0};
+      TerrainColumnSaveStamp stamp;
+      UChunkStorageService::PreparedTerrainColumnSave prepared;
+      std::error_code failure;
+      bool ok{false};
+    };
+    const size_t max_batch = std::min<size_t>(
+        std::max<size_t>(static_cast<size_t>(budget), 16),
+        Save.SaveChunkCoords.size() - Save.SaveChunkIndex);
+    std::vector<ParallelSaveItem> items;
+    items.reserve(max_batch);
+    auto &storage = world.GetChunkStorage();
+    for (size_t k = 0; k < max_batch; ++k)
+    {
+      const size_t idx = Save.SaveChunkIndex + k;
+      const glm::ivec3 coord = Save.SaveChunkCoords[idx];
+      if (world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(
+              coord))
+      {
+        break;
+      }
+      if (!IsTerrainChunkComplete(world.BlockWorld, coord,
+                                  world.ProceduralTemplate.MaxHeight,
+                                  kNoTerrainChunkSlice,
+                                  world.ProceduralTemplate.MinHeight))
+      {
+        break;
+      }
+      ParallelSaveItem item;
+      item.index = idx;
+      item.coord = coord;
+      item.stamp = TerrainColumnSaveStamp(world.BlockWorld.GetChunkManager(),
+                                          coord, Save.MinY, Save.MaxY);
+      if (!storage.PrepareTerrainColumnSave(
+              coord, world.BlockWorld, FolderPath, *world.BlockRegistry,
+              world.ProceduralTemplate.MaxHeight,
+              world.ProceduralTemplate.MinHeight, item.prepared))
+      {
+        break;
+      }
+      items.push_back(std::move(item));
+    }
+    if (items.size() >= 2)
+    {
+      const bool verify_staged = !StagedSaveSource.empty();
+      const size_t hw = std::max<size_t>(2, std::thread::hardware_concurrency());
+      const size_t worker_count = std::min<size_t>(items.size(), std::min<size_t>(hw, 8));
+      std::atomic<size_t> next_item{0};
+      const auto run_worker = [&]()
+      {
+        for (;;)
+        {
+          const size_t i = next_item.fetch_add(1, std::memory_order_relaxed);
+          if (i >= items.size())
+            break;
+          auto &it = items[i];
+          it.ok = storage.WritePreparedTerrainColumn(it.prepared, FolderPath,
+                                                     &it.failure, verify_staged);
+        }
+      };
+      if (auto shared_pool = world.EnsureSharedCpuJobPool())
+      {
+        UJobThreadPool save_pool(shared_pool, JobPriority::ChunkGeneration,
+                                 worker_count - 1, "SaveColumn");
+        for (size_t w = 1; w < worker_count; ++w)
+        {
+          save_pool.Enqueue(run_worker);
+        }
+        run_worker();
+        save_pool.WaitIdle();
+      }
+      else
+      {
+        run_worker();
+      }
+      for (auto &it : items)
+      {
+        if (!it.ok)
+        {
+          Save.SaveChunkIndex = it.index;
+          SaveFailureCode = it.failure;
+          FailSave(world, sink,
+                   "Terrain save failed. Local edits remain in memory; retry saving before leaving.");
+          return;
+        }
+        Save.WrittenColumns.insert_or_assign(it.coord, std::move(it.stamp));
+        Save.WrittenColumnDurable[it.coord] = write_durable;
+        Save.SaveChunkIndex = it.index + 1;
+        ++saved;
+      }
+    }
+  }
+
   while (Save.SaveChunkIndex < Save.SaveChunkCoords.size() && saved < budget)
   {
     const glm::ivec3 coord = Save.SaveChunkCoords[Save.SaveChunkIndex++];
@@ -324,6 +467,7 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
         return;
       }
       Save.WrittenColumns.insert_or_assign(coord, std::move(stamp));
+      Save.WrittenColumnDurable[coord] = write_durable;
     }
     else
     {
@@ -467,7 +611,9 @@ void UWorldCooperativeSession::HandleInitSave(UWorld &world,
     Report(sink, "scan", 0.02f, "Collecting chunks...");
     CubatariumLogInfo("Save",
                       std::string("scan_save_chunks end count=") +
-                          std::to_string(Save.SaveChunkCoords.size()));
+                          std::to_string(Save.SaveChunkCoords.size()) +
+                          " unchanged_skipped=" +
+                          std::to_string(Save.UnchangedSkippedCount));
   }
   else
   {
@@ -490,7 +636,9 @@ void UWorldCooperativeSession::HandlePhaseSaveScan(UWorld &world,
   CurrentPhase = Phase::SaveChunks;
   Report(sink, "scan", 0.02f, "Collecting chunks...");
   CubatariumLogInfo("Save", std::string("scan_save_chunks end count=") +
-                                std::to_string(Save.SaveChunkCoords.size()));
+                                std::to_string(Save.SaveChunkCoords.size()) +
+                                " unchanged_skipped=" +
+                                std::to_string(Save.UnchangedSkippedCount));
 }
 
 void UWorldCooperativeSession::HandlePhaseSaveMetadataUsers(
@@ -536,8 +684,19 @@ void UWorldCooperativeSession::HandlePhaseSaveMetadataDiag(
   for (const auto &[ground, stamp] : Save.WrittenColumns)
   {
     if (stamp.Matches(manager))
+    {
       AcknowledgeTerrainColumnEdits(manager, world.ModifiedChunks, ground,
                                     stamp, Save.MinY, Save.MaxY);
+      if (world.Persistence)
+      {
+        const auto dur_it = Save.WrittenColumnDurable.find(ground);
+        const bool durable =
+            dur_it != Save.WrittenColumnDurable.end() && dur_it->second;
+        world.Persistence->RecordPersistedColumnSave(
+            ground, FolderPath, Save.MinY, Save.MaxY, Save.Catalog, stamp,
+            durable);
+      }
+    }
     else
       world.ModifiedChunks.insert(
           {ground.x, FloorDiv(Save.MinY, CHUNK_SIZE), ground.z});

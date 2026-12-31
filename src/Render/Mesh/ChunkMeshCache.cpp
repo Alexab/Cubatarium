@@ -6452,6 +6452,33 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         return std::next(it);
       }
       const uint64_t source_revision = MeshRevisions.Current(*it);
+      if (CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField)
+      {
+        uint8_t missing_faces = 0;
+        for (int axis = 0; axis < 3; ++axis)
+        {
+          for (int sign = -1; sign <= 1; sign += 2)
+          {
+            const int face = axis * 2 + (sign > 0 ? 1 : 0);
+            glm::ivec3 neighbor_coord = *it;
+            neighbor_coord[axis] += sign;
+            if (!world.GetChunkManager().GetChunk(neighbor_coord) &&
+                !ChunkMeshSnapshot::IsKnownAirAbsentFaceNeighbor(
+                    world, neighbor_coord, axis, sign))
+            {
+              missing_faces = static_cast<uint8_t>(missing_faces | (1u << face));
+            }
+          }
+        }
+        if (missing_faces != 0)
+        {
+          NoteFaceDebtOverlayMask(*it, missing_faces);
+          note_snapshot_defer(SnapshotAcquireDeferReason::MissingNeighborFaces);
+          ++LastMeshDirtyScheduleSkipN;
+          ++LastMeshDirtyScheduleSkipSnapshotN;
+          return std::next(it);
+        }
+      }
       const auto snap_t0 = std::chrono::high_resolution_clock::now();
       const SnapshotAcquireResult acquire =
           TryAcquireSnapshotForSchedule(world, registry, *it, source_revision);
@@ -6494,6 +6521,10 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       if (snapshot.lightInputs == MeshLightInputs::PhysicalField &&
           snapshot.boundaryOverlay.missingNeighborFaces != 0)
       {
+        LastMeshSnapshotMs +=
+            std::chrono::duration<double, std::milli>(
+                std::chrono::high_resolution_clock::now() - snap_t0)
+                .count();
         NoteFaceDebtOverlayMask(*it,
                                 snapshot.boundaryOverlay.missingNeighborFaces);
         note_snapshot_defer(SnapshotAcquireDeferReason::MissingNeighborFaces);
@@ -6946,7 +6977,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
              remesh_debt_proxy)) ||
         (focus_missing_for_schedule && remesh_cap > 0 &&
          Dirty.GetRemeshCount() > 0);
-    const bool light_repair_only_under_miss =
+    bool light_repair_only_under_miss =
         miss_or_holes_starve && remesh_cap > 0;
     // The miss-path capture split above protects FM refreshes from the earlier
     // LightRepair snapshot slice. Keep the pass order stable; the FirstMesh
@@ -6964,16 +6995,14 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       const bool fm_starved =
           IsFmConsumerStarved(dirty_fm_n, prior_mesh_dirty_schedule_ok_fm_n);
       const double slice_budget_anchor = LastMeshSnapshotMs;
-      MeshScheduleBudget::Walk snapshot_walk(Pass::Snapshot, Dirty.GetCount());
-      for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end() && snapshot_walk.Next() &&
-                                    scheduled < pre_first_mesh_schedule_limit &&
-                                    remesh_scheduled < remesh_cap;)
+      const auto remesh_slice_lane = Dirty.PendingLane(false);
+      MeshScheduleBudget::Walk snapshot_walk(Pass::Snapshot,
+                                             remesh_slice_lane.size());
+      for (auto it = remesh_slice_lane.begin();
+           it != remesh_slice_lane.end() && snapshot_walk.Next() &&
+           scheduled < pre_first_mesh_schedule_limit &&
+           remesh_scheduled < remesh_cap;)
       {
-        if (Dirty.IsFirstMesh(*it))
-        {
-          ++it;
-          continue;
-        }
         // A42c: miss floor is LightRepair / FullyDark Published remesh only —
         // do not reopen A29 U1 hinterland (stale-lit hinterland remesh).
         if (light_repair_only_under_miss && !has_baked_geometry_debt(*it) &&
@@ -7260,6 +7289,19 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       }
     }
 
+    // If Pass 1 (FirstMesh) had zero schedulable chunks (e.g. only outer-ring
+    // missing neighbors remained) while WorkAdmission allowed remesh work, do
+    // not leave required remeshes starved at remesh_cap == 0.
+    if (LastMeshDirtyScheduleOkFmN == 0 && scheduled < max_schedule_per_frame &&
+        remesh_cap < remesh_cap_from_admission && Dirty.GetRemeshCount() > 0)
+    {
+      remesh_cap = std::max(remesh_cap, remesh_cap_from_admission);
+      if (!StarveRemeshForHoles)
+      {
+        light_repair_only_under_miss = false;
+      }
+    }
+
     RequeueDeferredRemesh(remesh_cap);
     const auto coord_horiz = [this](const glm::ivec3 &c) -> int
     {
@@ -7284,27 +7326,55 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     };
     // Phase 5.7R7: cap remesh candidate walk — stop after scan_cap probes so
     // Dirty~500 cannot burn dirty_tick when schedule already progressing.
-    size_t remesh_scanned = 0;
     const size_t remesh_scan_cap = DirtyRemeshScanCap(max_schedule_per_frame);
     // G1-P1: remesh snapshot slice already spent — skip remesh suffix walk that
     // would thrash FirstMesh prefix and inflate skip_snapshot.
     const bool remesh_slice_done =
         reserve_remesh_snap && remesh_scheduled >= remesh_cap &&
         LastMeshSnapshotMs >= kSnapshotBudgetMs * 0.5;
+    // Walk RemeshQ directly when Pass 1 already handled in-focus FirstMeshQ so
+    // blocked outer-halo FirstMesh entries cannot exhaust remesh_scan_cap
+    // before Pass 2 ever reaches RemeshQ.
+    const bool walk_remesh_first = MeshFocusValid && first_mesh_cap > 0;
+    const std::array<bool, 2> pass2_lanes =
+        walk_remesh_first ? std::array<bool, 2>{false, true}
+                          : std::array<bool, 2>{true, false};
     MeshScheduleBudget::Walk remesh_walk(Pass::Remesh, Dirty.GetCount());
-    for (auto it = Dirty.Pending().begin(); !remesh_slice_done && it != Dirty.Pending().end() && remesh_walk.Next() &&
-                                  scheduled < max_schedule_per_frame;)
+    for (const bool lane_is_first_mesh : pass2_lanes)
     {
-      if (reserve_remesh_snap && Dirty.IsFirstMesh(*it))
-      {
-        ++it;
-        continue;
-      }
-      if (++remesh_scanned > remesh_scan_cap && scheduled > 0 &&
-          !StarveRemeshForHoles && !focus_missing_for_schedule)
+      if (remesh_slice_done || scheduled >= max_schedule_per_frame ||
+          AsyncBuilder->GetInFlightCount() >= max_pipeline ||
+          LastMeshSnapshotMs >= kSnapshotBudgetMs)
       {
         break;
       }
+      if (lane_is_first_mesh &&
+          (reserve_remesh_snap ||
+           (walk_remesh_first && outside_focus_scheduled >= outside_focus_cap)))
+      {
+        continue;
+      }
+      if (!lane_is_first_mesh && remesh_scheduled >= remesh_cap &&
+          CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField)
+      {
+        continue;
+      }
+      size_t remesh_scanned = 0;
+      const auto pass2_lane = Dirty.PendingLane(lane_is_first_mesh);
+      for (auto it = pass2_lane.begin();
+           it != pass2_lane.end() && remesh_walk.Next() &&
+           scheduled < max_schedule_per_frame;)
+      {
+        if (reserve_remesh_snap && Dirty.IsFirstMesh(*it))
+        {
+          ++it;
+          continue;
+        }
+        if (++remesh_scanned > remesh_scan_cap && scheduled > 0 &&
+            !StarveRemeshForHoles && !focus_missing_for_schedule)
+        {
+          break;
+        }
       if (AsyncBuilder->GetInFlightCount() >= max_pipeline)
       {
         break;
@@ -7594,6 +7664,34 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         continue;
       }
       const uint64_t source_revision = MeshRevisions.Current(*it);
+      if (CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField)
+      {
+        uint8_t missing_faces = 0;
+        for (int axis = 0; axis < 3; ++axis)
+        {
+          for (int sign = -1; sign <= 1; sign += 2)
+          {
+            const int face = axis * 2 + (sign > 0 ? 1 : 0);
+            glm::ivec3 neighbor_coord = *it;
+            neighbor_coord[axis] += sign;
+            if (!world.GetChunkManager().GetChunk(neighbor_coord) &&
+                !ChunkMeshSnapshot::IsKnownAirAbsentFaceNeighbor(
+                    world, neighbor_coord, axis, sign))
+            {
+              missing_faces = static_cast<uint8_t>(missing_faces | (1u << face));
+            }
+          }
+        }
+        if (missing_faces != 0)
+        {
+          NoteFaceDebtOverlayMask(*it, missing_faces);
+          note_snapshot_defer(SnapshotAcquireDeferReason::MissingNeighborFaces);
+          ++LastMeshDirtyScheduleSkipN;
+          ++LastMeshDirtyScheduleSkipSnapshotN;
+          ++it;
+          continue;
+        }
+      }
       const bool count_as_remesh = HasDrawableGreedyMesh(*it);
       const auto snap_t0 = std::chrono::high_resolution_clock::now();
       const SnapshotAcquireResult acquire =
@@ -7629,6 +7727,10 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       if (snapshot.lightInputs == MeshLightInputs::PhysicalField &&
           snapshot.boundaryOverlay.missingNeighborFaces != 0)
       {
+        LastMeshSnapshotMs +=
+            std::chrono::duration<double, std::milli>(
+                std::chrono::high_resolution_clock::now() - snap_t0)
+                .count();
         NoteFaceDebtOverlayMask(*it,
                                 snapshot.boundaryOverlay.missingNeighborFaces);
         note_snapshot_defer(SnapshotAcquireDeferReason::MissingNeighborFaces);
@@ -7692,6 +7794,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       if (outside_focus)
       {
         ++outside_focus_scheduled;
+      }
       }
     }
     const int retry_scheduled = RetryPendingCaptures(
