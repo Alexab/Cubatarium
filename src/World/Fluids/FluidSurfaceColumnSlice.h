@@ -125,7 +125,8 @@ uint8_t FluidSurfaceIndexForBlock(BlockId id, const UBlockRegistry &registry);
 
 FluidSurfaceColumnSlice
 BuildFluidSurfaceColumnSlice(const UBlockWorld &world, UBlockRegistry &registry,
-                             glm::ivec3 groundChunkCoord, int scanHintY);
+                             glm::ivec3 groundChunkCoord, int scanHintY,
+                             bool allow_over_deadline = false);
 
 /// Pack-hash cache hits (skip GPU scan and full rebuild when slice unchanged).
 uint64_t FluidSurfacePackCacheHits();

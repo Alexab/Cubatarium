@@ -172,6 +172,16 @@ bool UBlockCrackOverlayPass::InitShader(
   return true;
 }
 
+void UBlockCrackOverlayPass::Preload()
+{
+  if (!Shader || !Shader->IsValid())
+  {
+    return;
+  }
+  (void)EnsureTextures();
+  (void)EnsureCube();
+}
+
 void UBlockCrackOverlayPass::DestroyGpuResources()
 {
   for (GLuint &texture : StageTextures)

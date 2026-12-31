@@ -2247,6 +2247,8 @@ private:
     bool valid{false};
     glm::ivec3 focus{0};
     int radius{-1};
+    int band_cy0{0};
+    int band_cy1{-1};
     int count{0};
     FocusRingVisualCensus readiness{};
     std::unordered_map<uint64_t, FocusColumnVisualClass> readiness_by_column;

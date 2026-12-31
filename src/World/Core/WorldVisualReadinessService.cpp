@@ -3687,7 +3687,29 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
       UJobStageTrace::NoteVisualBlack(trace);
     }
   };
-  if (cache.valid && cache.focus == focus_ground_chunk &&
+  const glm::ivec3 focus_block = GetPreferredLoadFocusBlock();
+  const int max_cy_band = FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE);
+  int band_min_y =
+      std::max(ProceduralTemplate.MinHeight, focus_block.y - CHUNK_SIZE);
+  int band_max_y =
+      std::min(ProceduralTemplate.MaxHeight, focus_block.y + CHUNK_SIZE * 2);
+  if (ProceduralTemplate.FillWater)
+  {
+    const int sea = ProceduralTemplate.SeaLevel;
+    band_min_y = std::min(
+        band_min_y, std::max(ProceduralTemplate.MinHeight, sea - CHUNK_SIZE * 4));
+    band_max_y = std::max(
+        band_max_y, std::min(ProceduralTemplate.MaxHeight, sea + CHUNK_SIZE * 2));
+  }
+  const int current_band_cy0 =
+      std::max(FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE),
+               FloorDiv(band_min_y, CHUNK_SIZE));
+  const int current_band_cy1 =
+      std::min(max_cy_band, FloorDiv(band_max_y, CHUNK_SIZE));
+  const bool band_matches =
+      cache.band_cy0 == current_band_cy0 && cache.band_cy1 == current_band_cy1;
+
+  if (cache.valid && band_matches && cache.focus == focus_ground_chunk &&
       cache.radius == radius_chunks && cache.dirty_cols.empty())
   {
     refresh_data_mesh_census();
@@ -3699,7 +3721,7 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
     return cache.count;
   }
   // Recheck the dirty neighborhoods without discarding the readiness map.
-  if (cache.valid && cache.focus == focus_ground_chunk &&
+  if (cache.valid && band_matches && cache.focus == focus_ground_chunk &&
       cache.radius == radius_chunks && !cache.dirty_cols.empty())
   {
     const std::size_t dirty_source_n = cache.dirty_cols.size();
@@ -3749,6 +3771,176 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
                       dirty_source_n);
     return cache.count;
   }
+  // Sliding-window reuse when moving focus or resizing with significant
+  // overlap: ClassifyFocusColumnVisual depends only on (cx, cz), the shared
+  // vertical band [band_cy0, band_cy1], and whether horiz_from_focus <= 1.
+  if (cache.valid && band_matches && cache.radius >= 0)
+  {
+    const int old_min_x = cache.focus.x - cache.radius;
+    const int old_max_x = cache.focus.x + cache.radius;
+    const int old_min_z = cache.focus.z - cache.radius;
+    const int old_max_z = cache.focus.z + cache.radius;
+    const int new_min_x = focus_ground_chunk.x - radius_chunks;
+    const int new_max_x = focus_ground_chunk.x + radius_chunks;
+    const int new_min_z = focus_ground_chunk.z - radius_chunks;
+    const int new_max_z = focus_ground_chunk.z + radius_chunks;
+    const int ov_x =
+        std::max(0, std::min(old_max_x, new_max_x) - std::max(old_min_x, new_min_x) + 1);
+    const int ov_z =
+        std::max(0, std::min(old_max_z, new_max_z) - std::max(old_min_z, new_min_z) + 1);
+    const int new_ring_cols = (2 * radius_chunks + 1) * (2 * radius_chunks + 1);
+    if (ov_x * ov_z * 4 >= new_ring_cols)
+    {
+      const glm::ivec3 old_focus = cache.focus;
+      const int old_radius = cache.radius;
+      int count = cache.count;
+      std::size_t work_n = 0;
+      const std::size_t dirty_source_n = cache.dirty_cols.size();
+      auto reclassify_col = [&](int cx, int cz)
+      {
+        const int rdx = cx - focus_ground_chunk.x;
+        const int rdz = cz - focus_ground_chunk.z;
+        if (std::abs(rdx) > radius_chunks || std::abs(rdz) > radius_chunks)
+        {
+          return;
+        }
+        const uint64_t key = PackUnfinishedColKey(cx, cz);
+        const FocusColumnVisualClass visual_class =
+            ClassifyFocusColumnVisual(*this, focus_ground_chunk, rdx, rdz);
+        ++work_n;
+        const auto old_it = cache.readiness_by_column.find(key);
+        if (old_it != cache.readiness_by_column.end())
+        {
+          const FocusColumnVisualClass was_class = old_it->second;
+          if (was_class != FocusColumnVisualClass::Count)
+          {
+            int &old_count = cache.readiness.counts[static_cast<size_t>(was_class)];
+            old_count = std::max(0, old_count - 1);
+          }
+          old_it->second = visual_class;
+        }
+        else
+        {
+          cache.readiness_by_column.emplace(key, visual_class);
+        }
+        ++cache.readiness.counts[static_cast<size_t>(visual_class)];
+        const bool now = IsUnfinishedFocusColumnVisual(visual_class);
+        const bool was = cache.unfinished_keys.count(key) != 0;
+        if (now != was)
+        {
+          if (now)
+          {
+            cache.unfinished_keys.insert(key);
+            ++count;
+          }
+          else
+          {
+            cache.unfinished_keys.erase(key);
+            --count;
+          }
+        }
+      };
+
+      for (auto it = cache.readiness_by_column.begin();
+           it != cache.readiness_by_column.end();)
+      {
+        const int cx = static_cast<int>(static_cast<uint32_t>(it->first >> 32));
+        const int cz = static_cast<int>(static_cast<uint32_t>(it->first));
+        if (cx < new_min_x || cx > new_max_x || cz < new_min_z || cz > new_max_z)
+        {
+          const FocusColumnVisualClass was_class = it->second;
+          if (was_class != FocusColumnVisualClass::Count)
+          {
+            int &old_count = cache.readiness.counts[static_cast<size_t>(was_class)];
+            old_count = std::max(0, old_count - 1);
+          }
+          if (cache.unfinished_keys.erase(it->first) > 0)
+          {
+            --count;
+          }
+          it = cache.readiness_by_column.erase(it);
+        }
+        else
+        {
+          ++it;
+        }
+      }
+
+      if (!cache.dirty_cols.empty())
+      {
+        visual_cache::VisitChanges(
+            cache.dirty_cols, focus_ground_chunk.x, focus_ground_chunk.z,
+            radius_chunks, [&](int rdx, int rdz)
+        {
+          const int cx = focus_ground_chunk.x + rdx;
+          const int cz = focus_ground_chunk.z + rdz;
+          if (std::abs(cx - old_focus.x) <= old_radius &&
+              std::abs(cz - old_focus.z) <= old_radius)
+          {
+            reclassify_col(cx, cz);
+          }
+        });
+      }
+
+      // Columns entering or leaving the inner 3x3 around focus may switch
+      // between full-column and camera-band height checks.
+      if (old_focus.x != focus_ground_chunk.x ||
+          old_focus.z != focus_ground_chunk.z)
+      {
+        for (int oz = -1; oz <= 1; ++oz)
+        {
+          for (int ox = -1; ox <= 1; ++ox)
+          {
+            const int ocx = old_focus.x + ox;
+            const int ocz = old_focus.z + oz;
+            if (std::abs(ocx - old_focus.x) <= old_radius &&
+                std::abs(ocz - old_focus.z) <= old_radius)
+            {
+              reclassify_col(ocx, ocz);
+            }
+            const int ncx = focus_ground_chunk.x + ox;
+            const int ncz = focus_ground_chunk.z + oz;
+            if (std::abs(ncx - old_focus.x) <= old_radius &&
+                std::abs(ncz - old_focus.z) <= old_radius &&
+                (std::abs(ncx - old_focus.x) > 1 ||
+                 std::abs(ncz - old_focus.z) > 1))
+            {
+              reclassify_col(ncx, ncz);
+            }
+          }
+        }
+      }
+
+      for (int dz = -radius_chunks; dz <= radius_chunks; ++dz)
+      {
+        for (int dx = -radius_chunks; dx <= radius_chunks; ++dx)
+        {
+          const int cx = focus_ground_chunk.x + dx;
+          const int cz = focus_ground_chunk.z + dz;
+          if (std::abs(cx - old_focus.x) <= old_radius &&
+              std::abs(cz - old_focus.z) <= old_radius)
+          {
+            continue;
+          }
+          reclassify_col(cx, cz);
+        }
+      }
+
+      cache.focus = focus_ground_chunk;
+      cache.radius = radius_chunks;
+      cache.band_cy0 = current_band_cy0;
+      cache.band_cy1 = current_band_cy1;
+      cache.count = std::max(0, count);
+      cache.dirty_cols.clear();
+      ++cache.prep_incremental_n;
+      refresh_data_mesh_census();
+      LastUnfinishedVisualSample = cache.count;
+      LastUnfinishedVisualSampleValid = true;
+      note_detail_trace("slide", work_n, static_cast<std::size_t>(new_ring_cols),
+                        dirty_source_n);
+      return cache.count;
+    }
+  }
   int unfinished = 0;
   cache.unfinished_keys.clear();
   cache.readiness.counts = {};
@@ -3779,6 +3971,8 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
   cache.valid = true;
   cache.focus = focus_ground_chunk;
   cache.radius = radius_chunks;
+  cache.band_cy0 = current_band_cy0;
+  cache.band_cy1 = current_band_cy1;
   cache.count = unfinished;
   cache.dirty_cols.clear();
   ++cache.prep_full_n;
@@ -5421,6 +5615,21 @@ void UWorld::CountUnfinishedVisualByFacing(glm::ivec3 focus_ground_chunk,
   out_behind = 0;
   if (radius_chunks < 0)
   {
+    return;
+  }
+  if (UnfinishedVisualCache.valid &&
+      UnfinishedVisualCache.focus.x == focus_ground_chunk.x &&
+      UnfinishedVisualCache.focus.z == focus_ground_chunk.z &&
+      UnfinishedVisualCache.radius == radius_chunks &&
+      UnfinishedVisualCache.dirty_cols.empty())
+  {
+    for (const uint64_t key : UnfinishedVisualCache.unfinished_keys)
+    {
+      const int cx = static_cast<int>(static_cast<uint32_t>(key >> 32));
+      const int cz = static_cast<int>(static_cast<uint32_t>(key));
+      CountColumnByFacing(cx - focus_ground_chunk.x, cz - focus_ground_chunk.z,
+                          forward_xz, out_ahead, out_behind);
+    }
     return;
   }
   for (int dz = -radius_chunks; dz <= radius_chunks; ++dz)

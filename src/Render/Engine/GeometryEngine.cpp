@@ -1303,6 +1303,11 @@ void UGeometryEngine::WarmupGreedyGpuFromWorld()
   TerrainPass_.WarmupGreedyGpuFromWorld(
       TextureCubeStorageInstance->GetTextures(), CachedInstanceCount,
       CachedMeshRevision, BlockBatchesValid);
+  BlockCrackPass.Preload();
+  if (WorldRenderReadModel)
+  {
+    CreatureDraw_.WarmupResidentCreatures(*WorldRenderReadModel, *this);
+  }
 }
 
 void UGeometryEngine::PrepareTransparent(

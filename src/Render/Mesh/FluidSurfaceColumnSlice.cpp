@@ -98,8 +98,8 @@ uint64_t ContentRevOf(const UBlockWorld &world, glm::ivec3 groundChunkCoord,
 {
   // A31-02: stamp all Y slices in the scanned band (not only ground cy=0).
   uint64_t h = 14695981039346656037ull;
-  const int cy0 = y_min / CHUNK_SIZE;
-  const int cy1 = y_max / CHUNK_SIZE;
+  const int cy0 = FloorDiv(y_min, CHUNK_SIZE);
+  const int cy1 = FloorDiv(y_max, CHUNK_SIZE);
   for (int cy = cy0; cy <= cy1; ++cy)
   {
     uint64_t rev = 0;
@@ -115,7 +115,8 @@ uint64_t ContentRevOf(const UBlockWorld &world, glm::ivec3 groundChunkCoord,
 
 bool TryBuildSliceGpu(const UBlockWorld &world, UBlockRegistry &registry,
                       glm::ivec3 groundChunkCoord, int scanHintY,
-                      FluidSurfaceColumnSlice &slice, bool *out_deferred)
+                      FluidSurfaceColumnSlice &slice, bool *out_deferred,
+                      bool allow_over_deadline)
 {
   if (out_deferred)
   {
@@ -170,9 +171,29 @@ bool TryBuildSliceGpu(const UBlockWorld &world, UBlockRegistry &registry,
       }
     }
   }
+  const int cy0 = FloorDiv(y_min, CHUNK_SIZE);
+  const int cy1 = FloorDiv(y_max, CHUNK_SIZE);
+  bool any_non_air_section = false;
+  for (int cy = cy0; cy <= cy1; ++cy)
+  {
+    const UChunk *chunk = world.GetChunkManager().GetChunk(
+        glm::ivec3(groundChunkCoord.x, cy, groundChunkCoord.z));
+    if (chunk && !chunk->IsAirOnly())
+    {
+      any_non_air_section = true;
+      break;
+    }
+  }
+  if (!any_non_air_section)
+  {
+    cache.erase(groundChunkCoord);
+    return true; // empty slice already initialized by caller
+  }
+
   // A25 R5 / A37 H5: defer only under real main-thread budget pressure.
   // Static hitch estimate alone must not force PreferGpu off the cold build
   // path (flags+GPU); hitch reject lives on the sync fallthrough below.
+  if (!allow_over_deadline)
   {
     const bool defer = ShouldDeferFluidFullColumnScan(
         height, /*has_usable_incomplete=*/false,
@@ -222,24 +243,40 @@ bool TryBuildSliceGpu(const UBlockWorld &world, UBlockRegistry &registry,
   uint64_t scan_fluid_id_hash = 14695981039346656037ull;
   BlockId scan_representative = BLOCK_AIR;
   bool any_fluid = false;
-  for (int ly = 0; ly < height; ++ly)
+  for (int cy = cy0; cy <= cy1; ++cy)
   {
-    const int wy = y_min + ly;
-    for (int lz = 0; lz < n; ++lz)
+    const UChunk *chunk = world.GetChunkManager().GetChunk(
+        glm::ivec3(groundChunkCoord.x, cy, groundChunkCoord.z));
+    if (!chunk || chunk->IsAirOnly())
     {
-      for (int lx = 0; lx < n; ++lx)
+      continue;
+    }
+    const auto &data = chunk->GetData();
+    const int sec_y0 = std::max(y_min, cy * CHUNK_SIZE);
+    const int sec_y1 = std::min(y_max, (cy + 1) * CHUNK_SIZE - 1);
+    for (int wy = sec_y0; wy <= sec_y1; ++wy)
+    {
+      const int ly = wy - y_min;
+      const int local_y = wy - cy * CHUNK_SIZE;
+      const int y_stride = local_y * CHUNK_SIZE;
+      uint8_t *flag_row = flags.data() + static_cast<size_t>(ly * n * n);
+      for (int lz = 0; lz < n; ++lz)
       {
-        const BlockId id =
-            world.GetBlock(glm::ivec3(origin.x + lx, wy, origin.z + lz));
-        if (IsFluidSurfaceBlock(id, registry))
+        const int z_base = y_stride + lz * (CHUNK_SIZE * CHUNK_SIZE);
+        uint8_t *flag_z = flag_row + static_cast<size_t>(lz * n);
+        for (int lx = 0; lx < n; ++lx)
         {
-          flags[static_cast<size_t>((ly * n + lz) * n + lx)] = 1;
-          any_fluid = true;
-          scan_fluid_id_hash ^= static_cast<uint64_t>(id);
-          scan_fluid_id_hash *= 1099511628211ull;
-          if (scan_representative == BLOCK_AIR)
+          const BlockId id = data[static_cast<size_t>(z_base + lx)];
+          if (id != BLOCK_AIR && IsFluidSurfaceBlock(id, registry))
           {
-            scan_representative = id;
+            flag_z[lx] = 1;
+            any_fluid = true;
+            scan_fluid_id_hash ^= static_cast<uint64_t>(id);
+            scan_fluid_id_hash *= 1099511628211ull;
+            if (scan_representative == BLOCK_AIR)
+            {
+              scan_representative = id;
+            }
           }
         }
       }
@@ -572,7 +609,8 @@ const FluidSurfaceColumnSlice *FluidSurfaceCpuBuild::Step(
 
 FluidSurfaceColumnSlice
 BuildFluidSurfaceColumnSlice(const UBlockWorld &world, UBlockRegistry &registry,
-                             glm::ivec3 groundChunkCoord, int scanHintY)
+                             glm::ivec3 groundChunkCoord, int scanHintY,
+                             bool allow_over_deadline)
 {
   FluidSurfaceColumnSlice slice;
   for (int lz = 0; lz < CHUNK_SIZE; ++lz)
@@ -587,7 +625,7 @@ BuildFluidSurfaceColumnSlice(const UBlockWorld &world, UBlockRegistry &registry,
 
   bool deferred = false;
   if (TryBuildSliceGpu(world, registry, groundChunkCoord, scanHintY, slice,
-                       &deferred))
+                       &deferred, allow_over_deadline))
   {
     return slice;
   }

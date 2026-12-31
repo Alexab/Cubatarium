@@ -7063,7 +7063,13 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       Dirty.PrioritizeAgedNearHorizontal(
           MeshFocusGroundChunk, MeshFocusRadiusChunks, kFirstMeshFairAgeFrames);
     }
-    if (MeshFocusValid && first_mesh_cap > 0)
+    const auto can_schedule_more = [&]() -> bool
+    {
+      return scheduled < max_schedule_per_frame &&
+             AsyncBuilder->GetInFlightCount() < max_pipeline &&
+             LastMeshSnapshotMs < kSnapshotBudgetMs;
+    };
+    if (MeshFocusValid && first_mesh_cap > 0 && can_schedule_more())
     {
       // A concrete ray hit must also be serviced before its first publication.
       // ColumnFlow admission is not an executor for an already-queued slice.
@@ -7105,7 +7111,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       // inside the current cap; try_schedule still owns every admission budget.
       const float forward_length = std::sqrt(MeshForwardXz.x * MeshForwardXz.x +
                                              MeshForwardXz.y * MeshForwardXz.y);
-      if (forward_length >= 0.01f && scheduled < max_schedule_per_frame &&
+      if (forward_length >= 0.01f && can_schedule_more() &&
           reserved_focus_scheduled < first_mesh_cap)
       {
         const float forward_x = MeshForwardXz.x / forward_length;
@@ -7168,7 +7174,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       constexpr int kMaxOuterSoftDeferSkips = 32;
       MeshScheduleBudget::Walk first_walk(Pass::First, Dirty.GetCount());
       for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end() && first_walk.Next() &&
-                                    scheduled < max_schedule_per_frame &&
+                                    can_schedule_more() &&
                                     reserved_focus_scheduled < first_mesh_cap;)
       {
         if (!Dirty.IsFirstMesh(*it))
@@ -7245,7 +7251,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
 
     // Pass 1b: reserved rear-hemisphere focus slots so MeshForwardBias cannot
     // leave unfinished columns behind the camera (manual 220707).
-    if (MeshFocusValid && rear_focus_cap > 0 && MeshForwardBiasK > 0.0f)
+    if (MeshFocusValid && rear_focus_cap > 0 && MeshForwardBiasK > 0.0f &&
+        can_schedule_more())
     {
       const float flen = std::sqrt(MeshForwardXz.x * MeshForwardXz.x +
                                    MeshForwardXz.y * MeshForwardXz.y);

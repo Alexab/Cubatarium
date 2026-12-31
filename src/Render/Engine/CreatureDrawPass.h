@@ -39,6 +39,10 @@ public:
 
   void Render(IUWorldRenderReadModel &world, UGeometryEngine &engine,
               const RenderSettings &render);
+  /// Warm resident creature visual assets (glTF / bone skeletons / textures)
+  /// during world-enter warmup so the first painted frame does not stall on I/O.
+  void WarmupResidentCreatures(IUWorldRenderReadModel &world,
+                               UGeometryEngine &engine);
   /// Screen-space text stays above the composited water and glass.
   void DrawCreatureLabels(const glm::mat4 &viewProj, UGeometryEngine &engine);
 

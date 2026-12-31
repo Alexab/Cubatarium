@@ -1717,6 +1717,12 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
           ++world.PhysicsTelemetryData.SoftDeferWitnessRetarget;
           world.PhysicsTelemetryData.SoftDeferWitnessHoriz =
               world.PhysicsTelemetryData.MissHoriz;
+          world.NoteUnfinishedColumnDirty(repair_xz);
+          if (SoftDeferCapturePinValid)
+          {
+            world.NoteUnfinishedColumnDirty(
+                glm::ivec2(SoftDeferCapturePinCx, SoftDeferCapturePinCz));
+          }
         }
       }
       else
@@ -2159,6 +2165,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
             ++world.PhysicsTelemetryData.SoftDeferCaptureRetargetN;
             ++world.PhysicsTelemetryData.SoftDeferWitnessRetarget;
             world.PhysicsTelemetryData.SoftDeferWitnessHoriz = repair_horiz;
+            world.NoteUnfinishedColumnDirty(repair_xz);
           }
           ColumnWorkItem item{};
           item.column = repair_xz;
