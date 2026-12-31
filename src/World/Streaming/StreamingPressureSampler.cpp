@@ -1883,7 +1883,8 @@ void UWorldStreaming::RefreshStreamingPressure(
   const auto unfinished_t0 = std::chrono::high_resolution_clock::now();
   if (unfinished_focus_jumped)
   {
-    world.InvalidateUnfinishedVisualCache();
+    // Keep UnfinishedVisualCache intact so CountUnfinishedVisualNear can slide
+    // the overlapping ring instead of reclassifying all (2R+1)^2 columns.
     unfinished_census_invalidated = true;
     rp.last_unfinished_focus = focus_horiz;
     rp.last_unfinished_radius = focus_radius;
@@ -1895,9 +1896,18 @@ void UWorldStreaming::RefreshStreamingPressure(
   bool rim_hole_pressure = ShouldComputeRimHolePressure(
       miss_horiz, last_unfinished_hint, focus_dirty_chunks, column_no_mesh_hint,
       missing_near);
-  if (witness_retarget_delta > 0 || pt.FocusDirtyReconcileDelta > 0)
+  if (pt.FocusDirtyReconcileDelta > 0)
   {
     world.InvalidateUnfinishedVisualCache();
+    unfinished_census_invalidated = true;
+    rp.unfinished_sample_cd = 0;
+    rp.unfinished_reuse_age = 0;
+  }
+  else if (witness_retarget_delta > 0)
+  {
+    // Retarget sites already marked the 1-2 affected columns dirty in
+    // UnfinishedVisualCache; trigger an immediate incremental refresh instead
+    // of discarding all (2R+1)^2 cached columns every frame.
     unfinished_census_invalidated = true;
     rp.unfinished_sample_cd = 0;
     rp.unfinished_reuse_age = 0;
@@ -2476,10 +2486,29 @@ void UWorldStreaming::RefreshStreamingPressure(
     const bool facing_rim_cadence =
         !stand_miss_dense && (rim_hole_pressure || rim_miss_heal_band) &&
         !in.underfeet_need && !(missing_near && miss_horiz <= 1);
-    if (stream_deadline_hit && !stand_miss_dense)
+    const bool unfinished_cache_same_ring =
+        world.UnfinishedVisualCache.valid &&
+        world.UnfinishedVisualCache.focus.x == focus_horiz.x &&
+        world.UnfinishedVisualCache.focus.z == focus_horiz.z &&
+        world.UnfinishedVisualCache.radius == focus_radius;
+    if (stream_deadline_hit && !stand_miss_dense && !unfinished_cache_same_ring)
     {
       ahead = rp.last_ahead;
       behind = rp.last_behind;
+    }
+    else if (unfinished_cache_same_ring)
+    {
+      const auto facing_t0 = std::chrono::high_resolution_clock::now();
+      if (!world.UnfinishedVisualCache.dirty_cols.empty())
+      {
+        (void)world.CountUnfinishedVisualNear(focus_horiz, focus_radius);
+      }
+      world.CountUnfinishedVisualByFacing(focus_horiz, focus_radius, fwd, ahead,
+                                          behind);
+      pt.PrepRefreshFacingMs = lap_ms(facing_t0);
+      rp.last_ahead = ahead;
+      rp.last_behind = behind;
+      rp.facing_sample_cd = 0;
     }
     else if (!diet_cruise_cadence_final &&
              (!facing_rim_cadence || stand_miss_dense))

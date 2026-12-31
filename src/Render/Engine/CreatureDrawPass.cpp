@@ -755,6 +755,47 @@ void UCreatureDrawPass::FinishCreatureFrame(
   TimingProbe.EndFrame(Stats);
 }
 
+void UCreatureDrawPass::WarmupResidentCreatures(IUWorldRenderReadModel &world,
+                                                UGeometryEngine &engine)
+{
+  CreatureDrawQueue warmupQueue;
+  CreatureDrawContext warmupCtx;
+  warmupCtx.Queue = &warmupQueue;
+  warmupCtx.Textures = engine.GetCreatureTextureStorage().get();
+  warmupCtx.Settings = &engine.GetRenderSettings();
+  warmupCtx.Items = world.GetItemDefinitionStorage();
+  if (auto camera = world.GetCurrentUserCamera())
+  {
+    warmupCtx.CameraPosition = camera->GetRenderPosition();
+  }
+  const glm::mat4 identity(1.0f);
+  world.ForEachCreature(
+      [&](UCreature &creature)
+      {
+        auto *visual = creature.GetVisual();
+        if (!visual)
+        {
+          return;
+        }
+        const std::string animType = world.ResolveAnimationTypeId(creature);
+        const CreatureDefinition *def = world.GetCreatureDefinition(animType);
+        CreatureDefinition fallback;
+        if (!def)
+        {
+          fallback.Id = animType;
+          def = &fallback;
+        }
+        visual->SetAppearanceShared(world.GetResolvedAppearanceShared(creature));
+        glm::vec3 low(0.0f);
+        glm::vec3 high(0.0f);
+        (void)visual->GetConservativeWorldBounds(creature, *def, low, high);
+        visual->UpdatePose(creature, CreatureLocomotionFacts{},
+                           CreaturePoseParams{}, *def, 0.0f);
+        visual->SubmitDraw(warmupCtx, identity);
+        warmupQueue.Clear();
+      });
+}
+
 void UCreatureDrawPass::Render(IUWorldRenderReadModel &world,
                                UGeometryEngine &engine,
                                const RenderSettings &render)

@@ -40,13 +40,16 @@ void UChunkMeshCache::InvalidateFluidSurfaceForColumn(
 void UChunkMeshCache::RebuildFluidSurfaceSlice(const UBlockWorld &world,
                                                UBlockRegistry &registry,
                                                glm::ivec3 groundChunkCoord,
-                                               int scanHintY)
+                                               int scanHintY,
+                                               bool allow_over_deadline)
 {
-  FluidSurfaceCache[groundChunkCoord] = BuildFluidSurfaceColumnSlice(
-      world, registry, groundChunkCoord, scanHintY);
+  FluidSurfaceColumnSlice built = BuildFluidSurfaceColumnSlice(
+      world, registry, groundChunkCoord, scanHintY, allow_over_deadline);
   // A39 P4: keep dirty while PreferGpu Pending incomplete — cold frame Install.
+  // Never overwrite cache with an empty sentinel when deferred without a slice.
   if (!IsFluidPackPendingPreferGpuRetry(groundChunkCoord))
   {
+    FluidSurfaceCache[groundChunkCoord] = std::move(built);
     FluidSurfaceDirty.erase(groundChunkCoord);
   }
 }
@@ -67,7 +70,8 @@ const FluidSurfaceColumnSlice *UChunkMeshCache::GetFluidSurfaceSlice(
 
 FluidSurfaceSliceStep UChunkMeshCache::AdvanceFluidSurfaceSlice(
     const UBlockWorld &world, UBlockRegistry &registry,
-    glm::ivec3 groundChunkCoord, int scanHintY, FluidSurfaceCpuBudget &budget)
+    glm::ivec3 groundChunkCoord, int scanHintY, FluidSurfaceCpuBudget &budget,
+    bool allow_over_deadline)
 {
   if (PreferGpuFluidColumnScan())
   {
@@ -76,7 +80,12 @@ FluidSurfaceSliceStep UChunkMeshCache::AdvanceFluidSurfaceSlice(
     if (FluidSurfaceDirty.count(groundChunkCoord) ||
         !FluidSurfaceCache.count(groundChunkCoord))
     {
-      RebuildFluidSurfaceSlice(world, registry, groundChunkCoord, scanHintY);
+      RebuildFluidSurfaceSlice(world, registry, groundChunkCoord, scanHintY,
+                               allow_over_deadline);
+    }
+    if (IsFluidPackPendingPreferGpuRetry(groundChunkCoord))
+    {
+      return {};
     }
     const auto it = FluidSurfaceCache.find(groundChunkCoord);
     return it != FluidSurfaceCache.end()
@@ -222,6 +231,34 @@ void UChunkMeshCache::CancelCpuFluidSurfaceBuild()
     CpuFluidSurfaceBuild.Reset();
     if (auto *row = west_wet_progress::ForGround(*ground))
       ++row->Cancellations;
+  }
+}
+
+void UChunkMeshCache::PruneFluidSurfaceDirtyOutsideWindow(
+    glm::ivec2 originBlock, int sizeBlocks)
+{
+  if (sizeBlocks <= 0 || FluidSurfaceDirty.empty())
+  {
+    return;
+  }
+  const int windowMaxX = originBlock.x + sizeBlocks;
+  const int windowMaxZ = originBlock.y + sizeBlocks;
+  for (auto it = FluidSurfaceDirty.begin(); it != FluidSurfaceDirty.end();)
+  {
+    const int chunkMinX = it->x * CHUNK_SIZE;
+    const int chunkMinZ = it->z * CHUNK_SIZE;
+    const bool inside = chunkMinX + CHUNK_SIZE > originBlock.x &&
+                        chunkMinX < windowMaxX &&
+                        chunkMinZ + CHUNK_SIZE > originBlock.y &&
+                        chunkMinZ < windowMaxZ;
+    if (!inside)
+    {
+      it = FluidSurfaceDirty.erase(it);
+    }
+    else
+    {
+      ++it;
+    }
   }
 }
 

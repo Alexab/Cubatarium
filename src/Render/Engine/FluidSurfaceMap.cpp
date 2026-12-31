@@ -339,6 +339,10 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
 
   auto finish_cpu = [&]()
   {
+    if (SizeBlocks > 0)
+    {
+      cache.PruneFluidSurfaceDirtyOutsideWindow(WindowOriginBlock, SizeBlocks);
+    }
     LastFrameStats.CpuMs =
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - cpu_begin)
@@ -357,14 +361,17 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
         static_cast<int>(PendingRebuildGroundChunks.size());
   };
 
+  int gpuProgressThisFrame = 0;
   auto patch_one = [&](glm::ivec3 groundChunk, int hintY) -> bool
   {
+    const bool allowOverDeadline = !cooperativeCpu && gpuProgressThisFrame == 0;
     const auto step = cache.AdvanceFluidSurfaceSlice(
-        world, registry, groundChunk, hintY, cpuBudget);
+        world, registry, groundChunk, hintY, cpuBudget, allowOverDeadline);
     if (!step.Slice)
     {
       return false;
     }
+    ++gpuProgressThisFrame;
     // A refused upload-debt allocation must leave the CPU result retryable.
     try
     {

@@ -1431,7 +1431,8 @@ public:
                        glm::ivec3 groundChunkCoord, int scanHintY);
   FluidSurfaceSliceStep AdvanceFluidSurfaceSlice(
       const UBlockWorld &world, UBlockRegistry &registry,
-      glm::ivec3 groundChunkCoord, int scanHintY, FluidSurfaceCpuBudget &budget);
+      glm::ivec3 groundChunkCoord, int scanHintY, FluidSurfaceCpuBudget &budget,
+      bool allow_over_deadline = false);
   // The platform clears the lease at the next logic frame, including Loading.
   void ResetEarlyFluidSurfaceBudget() { EarlyFluidSurfaceBudget.reset(); }
   int ResumePendingCpuFluidSurfaceScan(const UBlockWorld &world,
@@ -1445,6 +1446,8 @@ public:
     return CpuFluidSurfaceBuild.Ground();
   }
   void CancelCpuFluidSurfaceBuild();
+  void PruneFluidSurfaceDirtyOutsideWindow(glm::ivec2 originBlock,
+                                           int sizeBlocks);
   const std::unordered_set<glm::ivec3, IVec3Hash> &
   GetFluidSurfaceDirtyGroundChunks() const
   {
@@ -2240,7 +2243,8 @@ private:
   bool HasAnyValidatedDrawRefs() const;
   void RebuildFluidSurfaceSlice(const UBlockWorld &world,
                                 UBlockRegistry &registry,
-                                glm::ivec3 groundChunkCoord, int scanHintY);
+                                glm::ivec3 groundChunkCoord, int scanHintY,
+                                bool allow_over_deadline = false);
   size_t TotalCrossCenterCount() const;
   bool TrySkipFlatRebuildForVisibleChunks(const Frustum *frustum,
                                           const glm::vec3 *cameraPos,
