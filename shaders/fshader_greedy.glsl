@@ -143,32 +143,76 @@ void main()
 #else
     highp vec3 fragmentWorldPos = vWorldPos;
 #endif
-    // Derivatives must be taken before any non-uniform discard.
+    // Derivatives must be taken in uniform control flow before any discard.
     highp vec3 mediumPoint = fluidRayEndpoint(fragmentWorldPos);
-    highp vec3 mediumDx = dFdx(mediumPoint);
-    highp vec3 mediumDy = dFdy(mediumPoint);
-    vec2 uv;
-    vec2 materialPlane = vec2(0.0);
-    vec4 materialFields = vec4(0.5);
-    if (vFaceIndex != kCrossFaceIndex && uTextureVariation > 0.001) {
-        materialPlane = materialPlanePosition(vFaceIndex, fragmentWorldPos);
-        materialFields = materialVariation(materialPlane);
+    highp vec3 mediumDx = vec3(0.0);
+    highp vec3 mediumDy = vec3(0.0);
+    if (uFluidMediumPathMode != 0 && uUnderwaterFogSubmerged > 0.5) {
+        mediumDx = dFdx(mediumPoint);
+        mediumDy = dFdy(mediumPoint);
     }
+    ivec2 rawAtlasSize = textureSize(texture0, 0);
+    vec2 atlasSize = vec2(max(rawAtlasSize.x, 1), max(rawAtlasSize.y, 1));
+    vec2 uv;
     if (vFaceIndex == kCrossFaceIndex) {
-        uv = crossAtlasUV(vUV);
+        uv = crossAtlasUVWithSize(vUV, atlasSize);
     } else {
-        uv = atlasUVFromWorldPos(vFaceIndex, fragmentWorldPos);
+        uv = atlasUVFromWorldPosWithSize(vFaceIndex, fragmentWorldPos, atlasSize);
     }
     if (uAnimFrameCount > 1) {
         float frameH = 1.0 / float(uAnimFrameCount);
         uv.y = uv.y * frameH + float(uAnimFrame) * frameH;
     }
     FragColor = texture(texture0, uv);
+#if !defined(CUBA_WEST_TRANSPARENT_PACKET) && !defined(CUBA_WEST_WET_PACKET) && !defined(CUBA_QHD_FRAGMENT) && !defined(CUBA_QHD_OWNER)
+    // Early coverage/discard fast-path: skip RGB-only procedural noise and
+    // lighting on discarded cutout/depth-guarded fragments and shell-depth.
+    if (uDebugFluidFragmentMarker <= 0.5) {
+        if (uAlphaCutout != 0 && FragColor.a * uFluidAlpha < 0.1) {
+            discard;
+        }
+        if (uGreedyShaderMode == kGreedyModeShellDepth &&
+            FragColor.a * uFluidAlpha < uShellAlphaThreshold) {
+            discard;
+        }
+#ifdef CUBA_GREEDY_SURFACE_POINT
+        if (uWaterMaterial != 0 && vUV != vec2(0.0)) {
+            highp vec3 roof = mediumPoint + vec3(0.0, 0.5, 0.0);
+            highp vec3 from = roof - vec3(vUV.x, 0.0, vUV.y);
+            if (uFluidMediumPathMode == 0 || uFluidMediumTag == 0u ||
+                !fluidSolidFace(from, roof, vUV.x != 0.0 ? 0 : 2))
+                discard;
+        }
+#endif
+        if (uWaterMaterial != 0 && uUnderwaterFogSubmerged > 0.5 &&
+            uCameraColumnFluidIndex == 1.0 && uCameraColumnSurfaceY < 1e8 &&
+            vFaceIndex >= 0 && vFaceIndex < 6 && vFaceIndex != 4 &&
+            fragmentWorldPos.y < uCameraColumnSurfaceY - 0.125) {
+            discard;
+        }
+        if (uOpaqueDepthGuard > 0.5 && uGreedyShaderMode != kGreedyModeShellDepth &&
+            uOpaqueDepthScreenSize.x > 0.0) {
+            vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
+            float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
+            if (behindOpaqueDepth(gl_FragCoord.z, opaqueDepth)) {
+                discard;
+            }
+        }
+    }
+#endif
+    float sky01 = clamp(vSkyLight, 0.0, 1.0);
+    float block01 = clamp(vBlockLight, 0.0, 1.0);
+#ifdef CUBA_QHD_FRAGMENT
+    uint probeLightCode = 0u;
+#endif
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
     if (vFaceIndex != kCrossFaceIndex && uTextureVariation > 0.001) {
+        vec2 materialPlane = materialPlanePosition(vFaceIndex, fragmentWorldPos);
         float variation = clamp(uTextureVariation, 0.0, 1.0);
         bool waterSurface = variation >= 0.34 && variation <= 0.40;
         if (waterSurface) {
-            float waterLight = waterSurfaceLight(materialPlane);
+            vec2 waterZW = materialVariationWater(materialPlane);
+            float waterLight = waterSurfaceLightWithSize(materialPlane, atlasSize);
             FragColor.rgb *= waterLight;
             vec2 glintPlane = vec2(
                 materialPlane.x * 0.86 - materialPlane.y * 0.51,
@@ -176,22 +220,23 @@ void main()
             );
             float glintField = materialNoise(
                 glintPlane * 2.65 + vec2(17.8, 9.3)
-                + (materialFields.zw - 0.5) * 0.44
+                + (waterZW - 0.5) * 0.44
                 + vec2(sin(uMaterialTimePhase * 18.8495559),
                        cos(uMaterialTimePhase * 12.5663706)) * 0.8
             );
             float glint = smoothstep(0.80, 0.97, glintField);
             FragColor.rgb = mix(FragColor.rgb, vec3(0.30, 0.66, 0.91), glint * 0.26);
         } else {
-            float spatialTone = mix(materialFields.x, materialFields.w, 0.26);
+            vec3 landXZW = materialVariationLand(materialPlane);
+            float spatialTone = mix(landXZW.x, landXZW.z, 0.26);
             float fineTone = materialNoise(
                 materialPlane * 7.5 + vec2(13.1, 5.7)
-                + (materialFields.zw - 0.5) * 0.68
+                + (landXZW.yz - 0.5) * 0.68
             );
             bool naturalSurface = variation >= 0.75;
             spatialTone = mix(spatialTone, fineTone, naturalSurface ? 0.36 : 0.72);
             float fineGrain = naturalSurface
-                ? worldGrainNoise(materialPlane)
+                ? worldGrainNoiseWithSize(materialPlane, atlasSize)
                 : materialNoise(materialPlane * 15.0 + vec2(7.3, 29.1));
             float broadAmplitude = (naturalSurface ? 0.20 : 0.30) * variation;
             float grainAmplitude = (naturalSurface ? 0.22 : 0.18) * variation;
@@ -199,13 +244,7 @@ void main()
                              + (fineGrain - 0.5) * grainAmplitude;
         }
     }
-#ifdef CUBA_WEST_TRANSPARENT_PACKET
     uint wtSlot=wtBegin(fragmentWorldPos,uv,FragColor);
-#endif
-    float sky01 = clamp(vSkyLight, 0.0, 1.0);
-    float block01 = clamp(vBlockLight, 0.0, 1.0);
-#ifdef CUBA_QHD_FRAGMENT
-    uint probeLightCode = 0u;
 #endif
     if (uUseSurfaceSectionLight) {
         highp uint physicalLight;
@@ -223,6 +262,68 @@ void main()
         sky01 = float(physicalLight & 15u) / 15.0;
         block01 = float((physicalLight >> 4u) & 15u) / 15.0;
     }
+#if !defined(CUBA_WEST_TRANSPARENT_PACKET) && !defined(CUBA_WEST_WET_PACKET) && !defined(CUBA_QHD_FRAGMENT) && !defined(CUBA_QHD_OWNER)
+    if (uGreedyShaderMode == kGreedyModeShellDepth) {
+        return;
+    }
+#endif
+#ifndef CUBA_WEST_TRANSPARENT_PACKET
+    if (vFaceIndex != kCrossFaceIndex && uTextureVariation > 0.001) {
+        vec2 materialPlane = materialPlanePosition(vFaceIndex, fragmentWorldPos);
+        float variation = clamp(uTextureVariation, 0.0, 1.0);
+        bool waterSurface = variation >= 0.34 && variation <= 0.40;
+        if (waterSurface) {
+            vec2 waterZW = materialVariationWater(materialPlane);
+            float waterLight = waterSurfaceLightWithSize(materialPlane, atlasSize);
+            FragColor.rgb *= waterLight;
+            vec2 glintPlane = vec2(
+                materialPlane.x * 0.86 - materialPlane.y * 0.51,
+                materialPlane.x * 0.51 + materialPlane.y * 0.86
+            );
+            float glintField = materialNoise(
+                glintPlane * 2.65 + vec2(17.8, 9.3)
+                + (waterZW - 0.5) * 0.44
+                + vec2(sin(uMaterialTimePhase * 18.8495559),
+                       cos(uMaterialTimePhase * 12.5663706)) * 0.8
+            );
+            float glint = smoothstep(0.80, 0.97, glintField);
+            FragColor.rgb = mix(FragColor.rgb, vec3(0.30, 0.66, 0.91), glint * 0.26);
+        } else {
+            vec3 dCam = fragmentWorldPos - uCameraPos;
+            float distSq = dot(dCam, dCam);
+            bool naturalSurface = variation >= 0.75;
+            float fineWeight = 1.0 - smoothstep(1600.0, 3600.0, distSq);
+            float grainWeight = 1.0 - smoothstep(1024.0, 2500.0, distSq);
+            float spatialTone;
+            if (fineWeight > 0.001) {
+                vec3 landXZW = materialVariationLand(materialPlane);
+                spatialTone = mix(landXZW.x, landXZW.z, 0.26);
+                float fineTone = materialNoise(
+                    materialPlane * 7.5 + vec2(13.1, 5.7)
+                    + (landXZW.yz - 0.5) * 0.68
+                );
+                spatialTone = mix(spatialTone, mix(0.5, fineTone, fineWeight),
+                                  naturalSurface ? 0.36 : 0.72);
+            } else {
+                float coarseA = materialNoise(materialPlane * 0.16 + vec2(13.7, 3.1));
+                float coarseB = materialNoise(materialPlane * 0.43 + vec2(18.4, 7.7));
+                spatialTone = mix(mix(coarseA, coarseB, 0.26), 0.5,
+                                  naturalSurface ? 0.36 : 0.72);
+            }
+            float fineGrain = 0.5;
+            if (grainWeight > 0.001) {
+                float rawGrain = naturalSurface
+                    ? worldGrainNoiseWithSize(materialPlane, atlasSize)
+                    : materialNoise(materialPlane * 15.0 + vec2(7.3, 29.1));
+                fineGrain = mix(0.5, rawGrain, grainWeight);
+            }
+            float broadAmplitude = (naturalSurface ? 0.20 : 0.30) * variation;
+            float grainAmplitude = (naturalSurface ? 0.22 : 0.18) * variation;
+            FragColor.rgb *= 1.0 + (spatialTone - 0.5) * broadAmplitude
+                             + (fineGrain - 0.5) * grainAmplitude;
+        }
+    }
+#endif
     float envFogMultiplier = uEnvFogMultiplier;
     float envSkyLightScale = uEnvSkyLightScale;
     float envPrecipIntensity = uEnvPrecipIntensity;
@@ -410,16 +511,27 @@ void main()
     // Above the water a walk without a wet part leaves the colour alone. The
     // packets record the walk itself and need it for every fragment.
     if (uFluidMediumPathMode != 0 && uUnderwaterFogSubmerged <= 0.5)
-        fluidCanMatter = rayMayMeetFluid(uCameraPos, mediumPoint);
+        fluidCanMatter = fluidMediumSegmentCanBeWet(uCameraPos, mediumPoint) &&
+                         rayMayMeetFluid(uCameraPos, mediumPoint);
 #endif
     if (uFluidMediumPathMode != 0 && fluidCanMatter) {
         bool submergedFace = uUnderwaterFogSubmerged > 0.5 && vFaceIndex >= 0 && vFaceIndex < 6;
         int faceAxis = !submergedFace ? -1 : (vFaceIndex == 1 || vFaceIndex == 3) ? 0
                      : (vFaceIndex >= 4 ? 1 : 2);
-        mediumComplete = traceFluidPixel(uCameraPos, mediumPoint, mediumDx, mediumDy,
-                                         faceAxis, mediumWet, mediumDry, mediumFull,
-                                         mediumKind, mediumStartsWet, mediumVisits,
-                                         mediumSignature, mediumPagePending);
+        if (submergedFace) {
+            mediumComplete = traceFluidPixel(uCameraPos, mediumPoint, mediumDx, mediumDy,
+                                             faceAxis, mediumWet, mediumDry, mediumFull,
+                                             mediumKind, mediumStartsWet, mediumVisits,
+                                             mediumSignature, mediumPagePending);
+        } else {
+            bool mediumBlocked;
+            highp ivec3 mediumBlocker;
+            mediumComplete = traceFluidMedium(uCameraPos, mediumPoint,
+                                              mediumWet, mediumDry, mediumFull,
+                                              mediumKind, mediumStartsWet, mediumVisits,
+                                              mediumSignature, mediumPagePending,
+                                              mediumBlocked, mediumBlocker);
+        }
         bool emergedBeforeMissingPage = !mediumComplete && submergedFace &&
             mediumStartsWet && mediumDry > 0.0;
         if ((mediumComplete || emergedBeforeMissingPage) && mediumWet > 0.0 &&

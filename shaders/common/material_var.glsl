@@ -39,6 +39,15 @@ uint hashMix32(uint value)
     return value ^ (value >> 16u);
 }
 
+uvec4 hashMix32x4(uvec4 value)
+{
+    value = value ^ (value >> 16u);
+    value *= 0x7feb352du;
+    value = value ^ (value >> 15u);
+    value *= 0x846ca68bu;
+    return value ^ (value >> 16u);
+}
+
 uint hashVoxelCell(ivec3 cell, uint salt)
 {
     uint value = uint(cell.x) * 0x8da6b343u;
@@ -58,12 +67,12 @@ float materialHash(vec2 p)
     return hashUnit(hashVoxelCell(ivec3(cell, 0), 0x68bc21ebu));
 }
 
-vec2 atlasUVFromWorldPos(int faceIndex, vec3 worldPos)
+vec2 atlasUVFromWorldPosWithSize(int faceIndex, vec3 worldPos, vec2 atlasSize)
 {
     const float kCubeShift = 1.0 / 6.0;
     float u0 = float(faceIndex) * kCubeShift;
     float u1 = float(faceIndex + 1) * kCubeShift;
-    vec2 inset = atlasHalfTexelInset();
+    vec2 inset = 0.5 / atlasSize;
     vec2 tile;
     if (faceIndex == 0) {
         tile = vec2(blockTileCoord(worldPos.x), blockTileCoord(worldPos.y));
@@ -93,27 +102,11 @@ vec2 atlasUVFromWorldPos(int faceIndex, vec3 worldPos)
     // Keep one continuous, unmodified tile as the seam-safe fallback for the
     // randomized interior region below.
     vec2 seamlessTile = tile;
-    // Per-block discrete tile transforms break large repeated ground and rock
-    // patterns. Blend them back to the continuous tile at face boundaries so
-    // randomized rotations and phase shifts cannot create a block-sized seam.
-    // Structured blocks may still use safe rotations on their isotropic top
-    // and bottom tiles. On directional side faces, vary only the horizontal
-    // phase so bark, grass layers, and masonry keep their intended orientation.
-    // Water already receives continuous world-space UV warping and lighting
-    // below. Independent per-voxel transforms leave square brightness seams
-    // on lakes, so keep its atlas coordinates continuous across block edges.
     bool canTransformTile = uTextureVariation >= 0.75 ||
                             (uTextureVariation >= 0.45 && faceIndex >= 4);
-    // Bark uses the 0.52-0.74 range: keep its vertical grain unrotated, while
-    // allowing both-axis texel phase changes so stacked logs do not form the
-    // same horizontal bands at every block boundary. Grass-side layers stay
-    // below 0.52 and only shift horizontally, preserving their top edge.
     bool directionalPhaseOnly = uTextureVariation >= 0.45 &&
                                  uTextureVariation < 0.75 && faceIndex < 4;
     if (canTransformTile || directionalPhaseOnly) {
-        // A face lies exactly between two cells, where interpolation error
-        // used to pick either of them, a different one after each remesh. The
-        // offset along the normal keeps the cell that exact arithmetic gives.
         vec3 cellPos = worldPos + vec3(0.5);
         cellPos[faceIndex >= 4 ? 1 : (faceIndex & 1) == 1 ? 0 : 2] += 0.05;
         ivec3 cell = ivec3(floor(cellPos));
@@ -134,7 +127,7 @@ vec2 atlasUVFromWorldPos(int faceIndex, vec3 worldPos)
                 randomizedTile.x = 1.0 - randomizedTile.x;
             }
         }
-        vec2 tileResolution = vec2(textureSize(texture0, 0));
+        vec2 tileResolution = atlasSize;
         tileResolution.x /= 6.0;
         tileResolution.y /= max(1.0, float(uAnimFrameCount));
         vec2 offsetRandom = vec2(
@@ -144,14 +137,10 @@ vec2 atlasUVFromWorldPos(int faceIndex, vec3 worldPos)
         if (directionalPhaseOnly && uTextureVariation < 0.52) {
             offsetRandom.y = 0.0;
         }
-        // Keep randomized offsets on texel boundaries so nearest-filtered
-        // 16px materials do not become subpixel-blurred or unevenly tiled.
         vec2 offset = floor(offsetRandom * tileResolution * clamp(uTextureVariation, 0.0, 1.0)) / tileResolution;
         randomizedTile = fract(randomizedTile + offset);
         vec2 edgeTexels = min(localTile, vec2(1.0) - localTile) * tileResolution;
         float edgeDistanceTexels = min(edgeTexels.x, edgeTexels.y);
-        // Preserve crisp pixel art: reserve the outer texel for the shared
-        // tile, then switch to the deterministic transform without blending.
         float transformWeight = step(1.0, edgeDistanceTexels);
         tile = mix(seamlessTile, randomizedTile, transformWeight);
     }
@@ -161,12 +150,19 @@ vec2 atlasUVFromWorldPos(int faceIndex, vec3 worldPos)
                 insetMix(v0, v1, tile.y, inset.y));
 }
 
-vec2 crossAtlasUV(vec2 meshUV)
+vec2 atlasUVFromWorldPos(int faceIndex, vec3 worldPos)
+{
+    ivec2 rawSize = textureSize(texture0, 0);
+    return atlasUVFromWorldPosWithSize(faceIndex, worldPos,
+                                       vec2(max(rawSize.x, 1), max(rawSize.y, 1)));
+}
+
+vec2 crossAtlasUVWithSize(vec2 meshUV, vec2 atlasSize)
 {
     const float kCubeShift = 1.0 / 6.0;
     float u0 = 0.0;
     float u1 = kCubeShift;
-    vec2 inset = atlasHalfTexelInset();
+    vec2 inset = 0.5 / atlasSize;
     vec2 tile = meshUV;
     if (uTextureVariation >= 0.75) {
         ivec3 cell = ivec3(floor(vInstanceCell + vec3(0.5)));
@@ -187,31 +183,58 @@ vec2 crossAtlasUV(vec2 meshUV)
     return vec2(insetMix(u0, u1, tile.x, inset.x), insetMix(1.0, 0.0, tile.y, inset.y));
 }
 
+vec2 crossAtlasUV(vec2 meshUV)
+{
+    ivec2 rawSize = textureSize(texture0, 0);
+    return crossAtlasUVWithSize(meshUV, vec2(max(rawSize.x, 1), max(rawSize.y, 1)));
+}
+
 float materialNoise(vec2 p)
 {
     vec2 cell = floor(p);
-    vec2 f = fract(p);
+    vec2 f = p - cell;
     f = f * f * (3.0 - 2.0 * f);
-    float n00 = materialHash(cell);
-    float n10 = materialHash(cell + vec2(1.0, 0.0));
-    float n01 = materialHash(cell + vec2(0.0, 1.0));
-    float n11 = materialHash(cell + vec2(1.0, 1.0));
-    return mix(mix(n00, n10, f.x), mix(n01, n11, f.x), f.y);
+    ivec2 c = ivec2(cell);
+    uint hx0 = uint(c.x) * 0x8da6b343u;
+    uint hx1 = hx0 + 0x8da6b343u;
+    uint hy0 = (uint(c.y) * 0xd8163841u) ^ 0x68bc21ebu;
+    uint hy1 = (uint(c.y) * 0xd8163841u + 0xd8163841u) ^ 0x68bc21ebu;
+    uvec4 mixed = hashMix32x4(uvec4(hx0 ^ hy0, hx1 ^ hy0, hx0 ^ hy1, hx1 ^ hy1));
+    vec4 n = vec4(mixed >> 8u) * (1.0 / 16777216.0);
+    return mix(mix(n.x, n.y, f.x), mix(n.z, n.w, f.x), f.y);
 }
 
-vec4 materialVariation(vec2 planePosition)
+vec3 materialVariationLand(vec2 planePosition)
 {
-    return vec4(
+    return vec3(
         materialNoise(planePosition * 0.16 + vec2(13.7, 3.1)),
-        materialNoise(planePosition * 0.16 + vec2(27.2, 11.3)),
         materialNoise(planePosition * 0.43 + vec2(4.9, 23.1)),
         materialNoise(planePosition * 0.43 + vec2(18.4, 7.7))
     );
 }
 
-float worldGrainNoise(vec2 planePosition)
+vec2 materialVariationWater(vec2 planePosition)
 {
-    vec2 texelResolution = vec2(textureSize(texture0, 0));
+    return vec2(
+        materialNoise(planePosition * 0.43 + vec2(4.9, 23.1)),
+        materialNoise(planePosition * 0.43 + vec2(18.4, 7.7))
+    );
+}
+
+vec4 materialVariation(vec2 planePosition)
+{
+    vec3 land = materialVariationLand(planePosition);
+    return vec4(
+        land.x,
+        materialNoise(planePosition * 0.16 + vec2(27.2, 11.3)),
+        land.y,
+        land.z
+    );
+}
+
+float worldGrainNoiseWithSize(vec2 planePosition, vec2 atlasSize)
+{
+    vec2 texelResolution = atlasSize;
     texelResolution.x /= 6.0;
     texelResolution.y /= max(1.0, float(uAnimFrameCount));
     // A two-texel lattice makes small coherent grain patches instead of
@@ -219,31 +242,30 @@ float worldGrainNoise(vec2 planePosition)
     // matches across neighboring block faces.
     vec2 latticePosition = (planePosition + vec2(0.5)) * texelResolution * 0.5;
     vec2 cell = floor(latticePosition);
-    vec2 f = fract(latticePosition);
+    vec2 f = latticePosition - cell;
     f = f * f * (3.0 - 2.0 * f);
     uint materialSalt = uint(uMaterialSeed) * 0x9e3779b9u;
     materialSalt ^= uint(vFaceIndex + 1) * 0x85ebca6bu;
+    uint hz = (uint(vFaceIndex) * 0xcb1ab31fu) ^ materialSalt ^ 0x68bc21ebu;
     ivec2 cellCoord = ivec2(cell);
-    float n00 = hashUnit(hashVoxelCell(
-        ivec3(cellCoord, vFaceIndex), materialSalt ^ 0x68bc21ebu
-    ));
-    float n10 = hashUnit(hashVoxelCell(
-        ivec3(cellCoord + ivec2(1, 0), vFaceIndex), materialSalt ^ 0x68bc21ebu
-    ));
-    float n01 = hashUnit(hashVoxelCell(
-        ivec3(cellCoord + ivec2(0, 1), vFaceIndex), materialSalt ^ 0x68bc21ebu
-    ));
-    float n11 = hashUnit(hashVoxelCell(
-        ivec3(cellCoord + ivec2(1, 1), vFaceIndex), materialSalt ^ 0x68bc21ebu
-    ));
-    return mix(mix(n00, n10, f.x), mix(n01, n11, f.x), f.y);
+    uint hx0 = uint(cellCoord.x) * 0x8da6b343u;
+    uint hx1 = hx0 + 0x8da6b343u;
+    uint hy0 = (uint(cellCoord.y) * 0xd8163841u) ^ hz;
+    uint hy1 = (uint(cellCoord.y) * 0xd8163841u + 0xd8163841u) ^ hz;
+    uvec4 mixed = hashMix32x4(uvec4(hx0 ^ hy0, hx1 ^ hy0, hx0 ^ hy1, hx1 ^ hy1));
+    vec4 n = vec4(mixed >> 8u) * (1.0 / 16777216.0);
+    return mix(mix(n.x, n.y, f.x), mix(n.z, n.w, f.x), f.y);
 }
 
-float waterSurfaceLight(vec2 planePosition)
+float worldGrainNoise(vec2 planePosition)
 {
-    // Use a warped, multi-scale world-space field. Independent smooth fields
-    // at rotated scales break the large patches into irregular ripples while
-    // keeping the result continuous across neighboring fluid blocks.
+    ivec2 rawSize = textureSize(texture0, 0);
+    return worldGrainNoiseWithSize(planePosition,
+                                   vec2(max(rawSize.x, 1), max(rawSize.y, 1)));
+}
+
+float waterSurfaceLightWithSize(vec2 planePosition, vec2 atlasSize)
+{
     float phase = uMaterialTimePhase * 6.28318530718;
     vec2 slowFlow = vec2(cos(phase * 0.31), sin(phase * 0.23)) * 0.38;
     vec2 fastFlow = vec2(sin(phase * 0.73), cos(phase * 0.59)) * 0.19;
@@ -264,10 +286,7 @@ float waterSurfaceLight(vec2 planePosition)
     float current = materialNoise(rotatedB * 0.245 + vec2(21.4, 4.8) + slowFlow + fastFlow);
     float ripple = materialNoise(rotatedA * 0.61 + vec2(3.2, 29.6) + fastFlow * 2.1);
     float microRipple = materialNoise(rotatedB * 1.34 + vec2(19.3, 2.1) + fastFlow * 2.8);
-    float grain = worldGrainNoise(planePosition * 0.45 + slowFlow * 0.22);
-    // Thresholded highlights are broken up by both the fine animated field
-    // and a small world-aligned grain layer; this avoids parallel wave bands
-    // and a visible one-tile motif over broad water surfaces.
+    float grain = worldGrainNoiseWithSize(planePosition * 0.45 + slowFlow * 0.22, atlasSize);
     float crest = smoothstep(0.74, 0.96, ripple)
                   * smoothstep(0.22, 0.82, current);
     float grainCrest = smoothstep(0.79, 0.98, mix(microRipple, grain, 0.34))
@@ -276,5 +295,12 @@ float waterSurfaceLight(vec2 planePosition)
                  + (current - 0.5) * 0.28 + (ripple - 0.5) * 0.20
                  + (microRipple - 0.5) * 0.12 + (grain - 0.5) * 0.12
                  + crest * 0.12 + grainCrest * 0.06, 0.68, 1.32);
+}
+
+float waterSurfaceLight(vec2 planePosition)
+{
+    ivec2 rawSize = textureSize(texture0, 0);
+    return waterSurfaceLightWithSize(planePosition,
+                                     vec2(max(rawSize.x, 1), max(rawSize.y, 1)));
 }
 

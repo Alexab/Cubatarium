@@ -557,6 +557,43 @@ public:
   {
     return Ready(index) ? Tag | PublishedSources[index].Flags : 0u;
   }
+  /// Highest local Y cell layer (in [0, Extent.y * 16]) that may contain fluid
+  /// across all tagged pages in the domain, or -1.0f if every tagged page is
+  /// verified dry. Untagged pages always abort traceFluidMedium, so an above-
+  /// water ray strictly above this ceiling can never complete with wet > 0.
+  float MaxWetLocalY() const
+  {
+    if (Tag == 0 || Domain.Count <= 0)
+    {
+      return static_cast<float>(Domain.Extent.y * CHUNK_SIZE);
+    }
+    int maxLocalY = -1;
+    const int extentX = Domain.Extent.x;
+    const int extentY = Domain.Extent.y;
+    for (int i = 0; i < Domain.Count; ++i)
+    {
+      if (!Ready(i))
+      {
+        continue;
+      }
+      const uint32_t flags = PublishedSources[i].Flags;
+      const int layers = static_cast<int>(flags >> kMediumPageTopShift) - 1;
+      if (layers == 0)
+      {
+        continue;
+      }
+      const int py = (i / extentX) % extentY;
+      if (layers < 0)
+      {
+        maxLocalY = std::max(maxLocalY, (py + 1) * CHUNK_SIZE);
+      }
+      else
+      {
+        maxLocalY = std::max(maxLocalY, py * CHUNK_SIZE + layers);
+      }
+    }
+    return static_cast<float>(maxLocalY);
+  }
   static size_t PageMetadataBytes() { return sizeof(FluidMediumPageSource); }
 
 private:

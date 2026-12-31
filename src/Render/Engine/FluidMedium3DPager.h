@@ -56,6 +56,7 @@ private:
   std::array<GLuint, 2> MediumPrior{};
   GLsync MediumRetirementFence{nullptr};
   glm::ivec3 MediumExtent{0};
+  float MediumMaxWetLocalY{-1.0f};
   int MediumTextureEdge{-1};
   bool MediumMode{false};
   bool MediumQualified{false};
