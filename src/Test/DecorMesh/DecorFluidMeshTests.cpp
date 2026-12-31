@@ -1636,6 +1636,101 @@ void TestFluidMapMutationDelivery(
                {chunk.x, 0, chunk.z}) && modified.count(chunk),
            "batch seam mutation retains both fluid-map and dirty-save obligations without immediate meshing");
   }
+  {
+    // Stage 2 regression: breaking a boundary/depth-2 block with vegetation
+    // above (multi-block batch) must keep center + affected boundary neighbor
+    // in ImmediateChunks, and PhysicalField CPU immediate meshes must not
+    // produce false baked-zero dark-face telemetry.
+    UBlockWorld pf_world;
+    pf_world.SetFluidDefinitions(definitions);
+    pf_world.SetLightingConfigurationIdentity(
+        static_cast<uint64_t>(LightingMode::Full));
+    pf_world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    for (int cx = -1; cx <= 2; ++cx)
+      for (int cz = -1; cz <= 1; ++cz)
+        for (int cy = 0; cy <= 1; ++cy)
+          pf_world.SetBlock({cx * CHUNK_SIZE + 8, cy * CHUNK_SIZE + 1,
+                             cz * CHUNK_SIZE + 8},
+                            kStone);
+    pf_world.SetBlock({15, 4, 8}, kStone);
+    pf_world.SetBlock({16, 4, 8}, kStone);
+    pf_world.SetBlock({15, 5, 8}, kStone);
+    const auto relight_pair = [&]()
+    {
+      RelightJobSpec spec;
+      spec.min_world_y = pf_world.GetVerticalProfile().MinY;
+      spec.max_world_y = pf_world.GetVerticalProfile().MaxY;
+      const auto computed = UChunkRelightSnapshot::CaptureSections(
+                                pf_world, spec, {{0, 0, 0}, {1, 0, 0}})
+                                .Compute(registry);
+      Expect(computed.inputs_complete && computed.chunks.size() == 2,
+             "fast-break fixture computes physical light pair");
+      for (const auto &data : computed.chunks)
+      {
+        pf_world.GetChunkManager().ReplaceComputedSectionLightVolume(
+            data.coord, *data.padded_light, true, true);
+      }
+      Expect(pf_world.RecordLightCalculation(
+                 computed, registry.GetDefinitionsCatalogSnapshot()) == 2,
+             "fast-break fixture records physical light certificates");
+    };
+    relight_pair();
+
+    UWorldMeshService pf_service;
+    RenderSettings pf_settings = pf_service.GetCache().GetRenderSettings();
+    pf_settings.Lighting = LightingMode::Full;
+    pf_settings.AsyncMeshing = true;
+    pf_settings.GreedyMeshing = true;
+    pf_service.GetCache().SetPrepareRenderLightFn(
+        [](uint64_t epoch, const SectionGeometryRenderInputs &geom,
+           const SectionRenderLightSnapshot &light)
+        {
+          return std::make_shared<TestRenderLightBinding>(epoch, geom, light);
+        });
+    pf_service.GetCache().SetRenderSettings(pf_settings);
+    pf_service.GetCache().DrainPendingGpuMeshes(pf_world, registry, 0, 0);
+    Expect(pf_service.GetCache().GetCaptureStore().LightInputsPolicy() ==
+               MeshLightInputs::PhysicalField,
+           "fast-break regression fixture runs in PhysicalField mode");
+    pf_service.RebuildChunkImmediate(pf_world, registry, {0, 0, 0});
+    pf_service.RebuildChunkImmediate(pf_world, registry, {1, 0, 0});
+    const uint32_t neighbor_pub_before =
+        pf_service.GetCache().GetPublishCount({1, 0, 0});
+
+    // Simulate breaking (15,4,8) + vegetation above (15,5,8) -> 2 blocks in
+    // mesh_touch_blocks touching the +X chunk seam.
+    pf_world.SetBlock({15, 4, 8}, BLOCK_AIR);
+    pf_world.SetBlock({15, 5, 8}, BLOCK_AIR);
+    relight_pair();
+    std::unordered_set<glm::ivec3, IVec3Hash> pf_mod;
+    pf_service.MarkBlocksChunkDirtyBatchFromEdit(
+        pf_world, &registry, {{15, 4, 8}, {15, 5, 8}}, pf_mod, true, false);
+    Expect(pf_service.GetCache().GetPublishCount({1, 0, 0}) > neighbor_pub_before,
+           "boundary break with vegetation above rebuilds seam neighbor immediately");
+
+    // Depth-2 interior break (local x == 14) bumps BoundaryContentRevisions
+    // and must also rebuild seam neighbor {1,0,0} immediately.
+    const uint32_t neighbor_pub_before_d2 =
+        pf_service.GetCache().GetPublishCount({1, 0, 0});
+    pf_world.SetBlock({14, 4, 8}, kStone);
+    relight_pair();
+    pf_service.MarkBlocksChunkDirtyBatchFromEdit(
+        pf_world, &registry, {{14, 4, 8}}, pf_mod, true, false);
+    Expect(pf_service.GetCache().GetPublishCount({1, 0, 0}) >
+               neighbor_pub_before_d2,
+           "depth-2 PhysicalField edit rebuilds boundary neighbor immediately");
+
+    // PhysicalField CPU immediate batches must not report false dark faces.
+    UChunkMeshCache::DarkFaceHit hit{};
+    int dark_near = -1;
+    int dark_stale = -1;
+    int dark_void = -1;
+    const bool found_dark = pf_service.GetCache().FindNearestDarkFaceNear(
+        glm::vec3(15.5f, 4.5f, 8.5f), 24.0f, 2, hit, &dark_near, &pf_world,
+        &dark_stale, &dark_void);
+    Expect(!found_dark && dark_near == 0 && dark_stale == 0 && dark_void == 0,
+           "PhysicalField immediate CPU meshes report zero false dark faces");
+  }
   SetPreferGpuFluidColumnScan(false);
 }
 

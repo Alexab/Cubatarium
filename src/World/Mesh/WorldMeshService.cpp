@@ -1750,13 +1750,34 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
   const RenderSettings &render = Cache.GetRenderSettings();
   policy_in.AsyncMeshing = render.AsyncMeshing;
   policy_in.GreedyMeshing = render.GreedyMeshing;
-  const auto boundary_neighbors =
-      CollectEditBoundaryNeighborChunks(block_positions);
+  const bool physical_field =
+      Cache.GetCaptureStore().LightInputsPolicy() ==
+      MeshLightInputs::PhysicalField;
+  policy_in.GeometryBoundaryDepth2 = physical_field;
+
+  std::unordered_set<glm::ivec3, IVec3Hash> center_chunks;
+  for (const glm::ivec3 &block_pos : block_positions)
+  {
+    center_chunks.insert(detail::EditWorldToChunk(block_pos));
+  }
+  auto boundary_neighbors =
+      physical_field ? CollectEditGeometryBoundaryNeighborChunks(block_positions)
+                     : CollectEditBoundaryNeighborChunks(block_positions);
+  for (const glm::ivec3 &c : center_chunks)
+  {
+    boundary_neighbors.erase(c);
+  }
+  // Single-block edits and localized vegetation/snow cascades (block +
+  // unsupported grass/flowers above) must rebuild center chunks and their
+  // affected geometry-boundary neighbors atomically in the same frame. In
+  // PhysicalField mode, deferring a neighbor whose BoundaryContentRevisions
+  // changed blocks RefreshSurfaceLight and briefly exposes pitch-black faces.
+  const size_t total_atomic = center_chunks.size() + boundary_neighbors.size();
   const bool atomic_boundary_edit =
-      block_positions.size() == 1 && !boundary_neighbors.empty();
+      (!boundary_neighbors.empty() || center_chunks.size() == 2) &&
+      center_chunks.size() <= 2 && total_atomic <= 6;
   policy_in.ImmediateChunkCap =
-      atomic_boundary_edit ? 1 + static_cast<int>(boundary_neighbors.size())
-                           : 2;
+      atomic_boundary_edit ? static_cast<int>(total_atomic) : 2;
   policy_in.PreferGpuStorePatch = PreferGpuStorePatch;
 
   const EditMeshRemeshDecision decision = EvaluateEditMeshRemesh(policy_in);
@@ -1793,17 +1814,6 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
     }
   };
 
-  // C1/P2: keep one Immediate for ordinary edits and bursts. A single block
-  // on a chunk boundary is the exception: removing the center before its real
-  // seam neighbors publishes exposes a one-frame hole
-  // (mesh_break_boundary_v16). The exception is bounded to center + 1..3
-  // boundary neighbors; multi-block bursts retain the original cap and time
-  // budget.
-  std::unordered_set<glm::ivec3, IVec3Hash> center_chunks;
-  for (const glm::ivec3 &block_pos : block_positions)
-  {
-    center_chunks.insert(detail::EditWorldToChunk(block_pos));
-  }
   auto is_face_adj = [&](const glm::ivec3 &chunk_coord) -> bool
   {
     for (const glm::ivec3 &c : center_chunks)
@@ -1880,19 +1890,29 @@ void UWorldMeshService::TickDigSeamDrain(UBlockWorld &block_world,
   {
     return;
   }
-  // Never stack a second Immediate on the dig/edit hot frame.
+  // Never stack a second Immediate on a frame that already ran edit rebuilds.
   if (GetLastMeshImmediateCount() > 0)
   {
     return;
   }
-  if (frame_tele &&
-      (frame_tele->BreakCompleteN > 0 || frame_tele->PlaceCompleteN > 0))
-  {
-    return;
-  }
+  (void)frame_tele;
 
-  while (!DigSeam.Empty())
+  const auto drain_t0 = std::chrono::steady_clock::now();
+  constexpr int kMaxDigSeamPerFrame = 2;
+  constexpr double kMaxDigSeamBudgetMs = 4.0;
+  while (!DigSeam.Empty() && LastDigSeamRemeshN < kMaxDigSeamPerFrame)
   {
+    if (LastDigSeamRemeshN > 0)
+    {
+      const double elapsed_ms =
+          std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - drain_t0)
+              .count();
+      if (elapsed_ms >= kMaxDigSeamBudgetMs)
+      {
+        break;
+      }
+    }
     glm::ivec3 coord;
     if (!DigSeam.TryPop(coord))
     {
@@ -1903,8 +1923,7 @@ void UWorldMeshService::TickDigSeamDrain(UBlockWorld &block_world,
     // Era23 I-P1: !drawable underfeet/near is a hole — remesh Immediate, do not
     // treat SoftDefer empty as "already ok".
     RebuildChunkImmediate(block_world, registry, coord);
-    LastDigSeamRemeshN = 1;
-    break;
+    ++LastDigSeamRemeshN;
   }
 }
 

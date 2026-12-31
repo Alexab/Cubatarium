@@ -36,7 +36,8 @@ std::vector<glm::ivec3>
 RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
                    const std::vector<glm::ivec3> &coords,
                    bool include_block_light, bool include_skylight,
-                   bool clear_first = true, bool filter_edit_targets = false)
+                   bool clear_first = true, bool filter_edit_targets = false,
+                   bool include_known_air_outputs = false)
 {
   // Scratch computation always starts from geometry. The historical clear flag
   // no longer exposes a half-cleared live field or changes the result.
@@ -64,6 +65,7 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
   spec.max_world_y = world.GetVerticalProfile().MaxY;
   spec.include_skylight = include_skylight;
   spec.include_block_light = include_block_light;
+  spec.include_known_air_outputs = include_known_air_outputs;
   auto captured_at = capture_started;
   auto computed_at = capture_started;
   size_t requested = coords.size();
@@ -106,10 +108,20 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
     return {};
   std::vector<glm::ivec3> changed;
   for (const auto &data : result.chunks)
+  {
     if (auto *chunk = world.GetChunkManager().GetChunk(data.coord))
+    {
       if (InstallComputedLight(*chunk, data, include_skylight,
                                include_block_light))
         changed.push_back(data.coord);
+    }
+    else if (include_known_air_outputs && result.inputs_complete &&
+             InstallComputedLight(world, data, include_skylight,
+                                  include_block_light))
+    {
+      changed.push_back(data.coord);
+    }
+  }
   world.RecordLightCalculation(result,
                                registry.GetDefinitionsCatalogSnapshot());
   if (auto *timing = flight_timing::Active; timing && ScopedPhysicsLight::Active())
@@ -161,7 +173,8 @@ namespace
 
 void CollectColumnChunkCoords(const UBlockWorld &world, int world_x,
                               int world_z, int min_y, int max_y,
-                              std::unordered_set<glm::ivec3, IVec3Hash> &out)
+                              std::unordered_set<glm::ivec3, IVec3Hash> &out,
+                              bool include_known_air_receipts = false)
 {
   const glm::ivec3 base =
       UChunkManager::WorldToChunk(glm::ivec3(world_x, min_y, world_z));
@@ -174,7 +187,11 @@ void CollectColumnChunkCoords(const UBlockWorld &world, int world_x,
       for (int cy = base.y; cy <= top.y; ++cy)
       {
         const glm::ivec3 coord(base.x + dx, cy, base.z + dz);
-        if (world.GetChunkManager().HasChunk(coord))
+        if (world.GetChunkManager().HasChunk(coord) ||
+            (include_known_air_receipts &&
+             world.IsKnownAbsentAirChunk(coord) &&
+             world.GetRecordedLightInputContext(coord, LightDomain::Sky) !=
+                 nullptr))
         {
           out.insert(coord);
         }
@@ -318,12 +335,15 @@ std::unordered_set<glm::ivec3, IVec3Hash> RelightChunkSetWithFrontier(
 
 size_t CollectEditNeighborhoodChunkCoords(
     const UBlockWorld &world, const std::vector<glm::ivec3> &block_positions,
-    std::unordered_set<glm::ivec3, IVec3Hash> &out)
+    std::unordered_set<glm::ivec3, IVec3Hash> &out, int min_world_y,
+    bool include_known_air_receipts = false)
 {
   // Block light has finite radius, but opening a sky shaft can affect every
-  // lower loaded slice. Include its horizontal influence halo and all lower
-  // geometry; do not rely on whichever neighboring light happens to be ready.
+  // lower loaded slice. Callers pass min_world_y = profile.MinY for full-column
+  // sync solves or a traced opaque-floor bound when deeper unchanged slices are
+  // refreshed asynchronously.
   const auto &profile = world.GetVerticalProfile();
+  const int effective_min_y = std::max(profile.MinY, min_world_y);
   const auto top_for = [&](int y)
   {
     return static_cast<int>(std::min<int64_t>(
@@ -336,22 +356,23 @@ size_t CollectEditNeighborhoodChunkCoords(
     for (const auto pos : block_positions)
     {
       const int top = top_for(pos.y);
-      if (top >= profile.MinY)
+      if (top >= effective_min_y)
       {
-        CollectColumnChunkCoords(world, pos.x, pos.z, profile.MinY, top, out);
+        CollectColumnChunkCoords(world, pos.x, pos.z, effective_min_y, top, out,
+                                 include_known_air_receipts);
         ++scans;
       }
     }
     return scans;
   }
 
-  // All edits in one source column scan the same horizontal halo from the
-  // world bottom. The highest requested endpoint covers their union.
+  // All edits in one source column scan the same horizontal halo from
+  // effective_min_y. The highest requested endpoint covers their union.
   std::unordered_map<glm::ivec3, int, IVec3Hash> column_tops;
   for (const auto pos : block_positions)
   {
     const int top = top_for(pos.y);
-    if (top < profile.MinY)
+    if (top < effective_min_y)
       continue;
     auto column = UChunkManager::WorldToChunk(pos);
     column.y = 0;
@@ -361,7 +382,8 @@ size_t CollectEditNeighborhoodChunkCoords(
   }
   for (const auto &[column, top] : column_tops)
     CollectColumnChunkCoords(world, column.x * CHUNK_SIZE, column.z * CHUNK_SIZE,
-                             profile.MinY, top, out);
+                             effective_min_y, top, out,
+                             include_known_air_receipts);
   return column_tops.size();
 }
 
@@ -391,7 +413,9 @@ void RelightBlocksAroundLocal(UBlockWorld &world, UBlockRegistry &registry,
 {
   const auto batch = [&] {
     std::unordered_set<glm::ivec3, IVec3Hash> coords;
-    const size_t scans = CollectEditNeighborhoodChunkCoords(world, block_positions, coords);
+    const size_t scans = CollectEditNeighborhoodChunkCoords(
+        world, block_positions, coords, world.GetVerticalProfile().MinY,
+        /*include_known_air_receipts=*/true);
     if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
     {
       CubatariumLogInfo("RelightAudit", "sync_edit event=select input_positions=" +
@@ -402,13 +426,38 @@ void RelightBlocksAroundLocal(UBlockWorld &world, UBlockRegistry &registry,
   }();
   TraceRelightStoragePhase("selected");
   RelightChunkCoords(world, registry, batch, true, true, clear_first,
-                     /*filter_edit_targets=*/true);
+                     /*filter_edit_targets=*/true,
+                     /*include_known_air_outputs=*/true);
 }
 
 void RelightBlocksAroundEdit(UBlockWorld &world, UBlockRegistry &registry,
                              const std::vector<glm::ivec3> &block_positions)
 {
   RelightBlocksAroundLocal(world, registry, block_positions);
+}
+
+void RelightBlocksAroundEditBounded(
+    UBlockWorld &world, UBlockRegistry &registry,
+    const std::vector<glm::ivec3> &block_positions, int min_world_y,
+    bool include_known_air_receipts)
+{
+  const auto batch = [&] {
+    std::unordered_set<glm::ivec3, IVec3Hash> coords;
+    const size_t scans = CollectEditNeighborhoodChunkCoords(
+        world, block_positions, coords, min_world_y,
+        include_known_air_receipts);
+    if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
+    {
+      CubatariumLogInfo("RelightAudit", "sync_edit event=select input_positions=" +
+          std::to_string(block_positions.size()) + " column_scans=" +
+          std::to_string(scans) + " targets=" + std::to_string(coords.size()));
+    }
+    return std::vector<glm::ivec3>(coords.begin(), coords.end());
+  }();
+  TraceRelightStoragePhase("selected");
+  RelightChunkCoords(world, registry, batch, true, true, /*clear_first=*/true,
+                     /*filter_edit_targets=*/true,
+                     include_known_air_receipts);
 }
 
 void RelightChunksAround(UBlockWorld &world, UBlockRegistry &registry,

@@ -523,8 +523,73 @@ void UAsyncRelightDriver::ApplyEditFastRelight(
   const auto t0 = Clock::now();
   {
     ScopedEditFastLight edit_fast_light;
-    world.GetLightingPipeline().RelightBlocksAroundEdit(
-        world.BlockWorld, *world.BlockRegistry, block_positions);
+    const auto &profile = world.BlockWorld.GetVerticalProfile();
+    if (world.GetLightingPipeline().GetMode() == LightingMode::Full &&
+        world.ProceduralTemplate.AsyncRelight && profile.IsValid())
+    {
+      // Trace downward through each edited column until the first opaque block
+      // to find the lowest world Y optically reachable by direct skylight or
+      // 15-block flood. Recompute that active band synchronously (including
+      // recorded known-absent AIR receipts so SceneLightRefresh stays current)
+      // and refresh unaffected deep underground certificates asynchronously.
+      int sync_min_y = profile.MaxY;
+      std::unordered_map<glm::ivec2, int, IVec2Hash> lowest_edit_y;
+      for (const glm::ivec3 &pos : block_positions)
+      {
+        const glm::ivec2 xz(pos.x, pos.z);
+        auto [it, inserted] = lowest_edit_y.try_emplace(xz, pos.y);
+        if (!inserted)
+        {
+          it->second = std::min(it->second, pos.y);
+        }
+      }
+      for (const auto &[xz, edit_y] : lowest_edit_y)
+      {
+        int y = edit_y - 1;
+        while (y >= profile.MinY &&
+               IsLightTransparent(
+                   *world.BlockRegistry,
+                   world.BlockWorld.GetBlock(glm::ivec3(xz.x, y, xz.y))))
+        {
+          --y;
+        }
+        const int local_min = std::max(profile.MinY, y - kMaxLightLevel);
+        sync_min_y = std::min(sync_min_y, local_min);
+      }
+      // Align sync_min_y down to the chunk boundary so every slice touched by
+      // the active band is included cleanly, while strictly lower slices stay
+      // in the background certificate refresh band.
+      const int sync_min_chunk_y = FloorDiv(sync_min_y, CHUNK_SIZE);
+      const int sync_band_min_y =
+          std::max(profile.MinY, sync_min_chunk_y * CHUNK_SIZE);
+      RelightBlocksAroundEditBounded(world.BlockWorld, *world.BlockRegistry,
+                                     block_positions, sync_band_min_y,
+                                     /*include_known_air_receipts=*/true);
+      if (sync_band_min_y > profile.MinY && HasAsyncRelightAdmissionRoom(world))
+      {
+        EnsureAsyncRelightBuilder(world);
+        RelightJobSpec deep_spec;
+        deep_spec.block_positions = block_positions;
+        deep_spec.min_world_y = profile.MinY;
+        deep_spec.max_world_y = sync_band_min_y - 1;
+        deep_spec.include_skylight = true;
+        deep_spec.include_block_light = true;
+        deep_spec.frontier_iterations = 0;
+        deep_spec.job_id = ++world.NextAsyncRelightJobId;
+        deep_spec.Admission = MakeRelightAdmission(
+            world, deep_spec, deep_spec.job_id, nullptr,
+            RelightRequestAdmission::Path::NewWorld);
+        AccumulateRelightEnqueueTimings(
+            world.PhysicsTelemetryData,
+            world.AsyncRelight->EnqueueWorldJob(
+                world.BlockWorld, std::move(deep_spec), *world.BlockRegistry));
+      }
+    }
+    else
+    {
+      world.GetLightingPipeline().RelightBlocksAroundEdit(
+          world.BlockWorld, *world.BlockRegistry, block_positions);
+    }
   }
   world.PhysicsTelemetryData.FastRelightMs = ElapsedMs(t0, Clock::now());
 }

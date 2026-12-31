@@ -53,6 +53,13 @@ void RelightBlocksAroundLocal(UBlockWorld &world, UBlockRegistry &registry,
 /// Call after SetBlock, before Immediate mesh so faces sample correct light.
 void RelightBlocksAroundEdit(UBlockWorld &world, UBlockRegistry &registry,
                              const std::vector<glm::ivec3> &block_positions);
+/// Bounded synchronous relight for the optically affected vertical band of an
+/// edit (`[min_world_y, edit_y + kMaxLightLevel]`), optionally refreshing
+/// already-recorded known-absent AIR sampling receipts in the same batch.
+void RelightBlocksAroundEditBounded(
+    UBlockWorld &world, UBlockRegistry &registry,
+    const std::vector<glm::ivec3> &block_positions, int min_world_y,
+    bool include_known_air_receipts = true);
 std::vector<glm::ivec3>
 RelightBlocksAroundAll(UBlockWorld &world, UBlockRegistry &registry,
                        const std::vector<glm::ivec3> &block_positions,

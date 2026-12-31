@@ -1204,76 +1204,82 @@ bool UChunkMeshCache::FindNearestDarkFaceNear(
     {
       continue;
     }
-    for (const GreedyMeshBatch &batch : entry.second.batches)
+    // PhysicalField CPU meshes (including RebuildChunkImmediate) intentionally
+    // write zero baked vertex light because the fragment shader samples the 3D
+    // SectionLightAtlas. Never classify baked-zero CPU vertices as dark faces.
+    if (CaptureStore.LightInputsPolicy() != MeshLightInputs::PhysicalField)
     {
-      for (const GreedyMeshVertex &v : batch.vertices)
+      for (const GreedyMeshBatch &batch : entry.second.batches)
       {
-        // Skip −Y bottoms — same as BatchesHaveFullyDarkFace.
-        if (v.faceIndex >= 4.5f && v.faceIndex < 5.5f)
+        for (const GreedyMeshVertex &v : batch.vertices)
         {
-          continue;
-        }
-        if (v.skyLight > 0.0f || v.blockLight > 0.0f)
-        {
-          continue;
-        }
-        const float ddx = v.px - camera_pos.x;
-        const float ddy = v.py - camera_pos.y;
-        const float ddz = v.pz - camera_pos.z;
-        const float d2 = ddx * ddx + ddy * ddy + ddz * ddz;
-        if (d2 > max_dist2)
-        {
-          continue;
-        }
-        bool is_void_edge = false;
-        bool is_stale = false;
-        if (world)
-        {
-          const int fi = static_cast<int>(v.faceIndex + 0.5f);
-          const glm::ivec3 off = face_air_offset(fi);
-          const glm::ivec3 solid(
-              WorldCoordToBlockIndex(v.px - 0.5f * static_cast<float>(off.x)),
-              WorldCoordToBlockIndex(v.py - 0.5f * static_cast<float>(off.y)),
-              WorldCoordToBlockIndex(v.pz - 0.5f * static_cast<float>(off.z)));
-          const glm::ivec3 air = solid + off;
-          if (SampleLightPacked(*world, air) != 0 ||
-              SampleLightPacked(*world, solid) != 0)
+          // Skip −Y bottoms — same as BatchesHaveFullyDarkFace.
+          if (v.faceIndex >= 4.5f && v.faceIndex < 5.5f)
           {
-            is_stale = true;
+            continue;
           }
-          else
+          if (v.skyLight > 0.0f || v.blockLight > 0.0f)
           {
-            is_void_edge = true;
+            continue;
           }
-        }
-        // Era52: terminal / gate-Done / LitReady void-edge — not unfinished
-        // void.
-        if (EnterVoidTelemFaceExcludedBridge(
-                chunk_terminal, col_done, is_void_edge, EnterGpuQuiesceDrain,
-                EnterVoidTelemLitReadyFn && EnterVoidTelemLitReadyFn(col_xz)))
-        {
-          continue;
-        }
-        ++count;
-        if (is_stale)
-        {
-          ++stale_n;
-        }
-        else if (is_void_edge)
-        {
-          ++void_n;
-        }
-        if (d2 < best_d2)
-        {
-          best_d2 = d2;
-          best.block = glm::ivec3(WorldCoordToBlockIndex(v.px),
-                                  WorldCoordToBlockIndex(v.py),
-                                  WorldCoordToBlockIndex(v.pz));
-          best.chunk = cc;
-          best.blockId = batch.blockId;
-          best.faceIndex = static_cast<int>(v.faceIndex);
-          best.dist = std::sqrt(d2);
-          found = true;
+          const float ddx = v.px - camera_pos.x;
+          const float ddy = v.py - camera_pos.y;
+          const float ddz = v.pz - camera_pos.z;
+          const float d2 = ddx * ddx + ddy * ddy + ddz * ddz;
+          if (d2 > max_dist2)
+          {
+            continue;
+          }
+          bool is_void_edge = false;
+          bool is_stale = false;
+          if (world)
+          {
+            const int fi = static_cast<int>(v.faceIndex + 0.5f);
+            const glm::ivec3 off = face_air_offset(fi);
+            const glm::ivec3 solid(
+                WorldCoordToBlockIndex(v.px - 0.5f * static_cast<float>(off.x)),
+                WorldCoordToBlockIndex(v.py - 0.5f * static_cast<float>(off.y)),
+                WorldCoordToBlockIndex(v.pz - 0.5f * static_cast<float>(off.z)));
+            const glm::ivec3 air = solid + off;
+            if (SampleLightPacked(*world, air) != 0 ||
+                SampleLightPacked(*world, solid) != 0)
+            {
+              is_stale = true;
+            }
+            else
+            {
+              is_void_edge = true;
+            }
+          }
+          // Era52: terminal / gate-Done / LitReady void-edge — not unfinished
+          // void.
+          if (EnterVoidTelemFaceExcludedBridge(
+                  chunk_terminal, col_done, is_void_edge, EnterGpuQuiesceDrain,
+                  EnterVoidTelemLitReadyFn && EnterVoidTelemLitReadyFn(col_xz)))
+          {
+            continue;
+          }
+          ++count;
+          if (is_stale)
+          {
+            ++stale_n;
+          }
+          else if (is_void_edge)
+          {
+            ++void_n;
+          }
+          if (d2 < best_d2)
+          {
+            best_d2 = d2;
+            best.block = glm::ivec3(WorldCoordToBlockIndex(v.px),
+                                    WorldCoordToBlockIndex(v.py),
+                                    WorldCoordToBlockIndex(v.pz));
+            best.chunk = cc;
+            best.blockId = batch.blockId;
+            best.faceIndex = static_cast<int>(v.faceIndex);
+            best.dist = std::sqrt(d2);
+            found = true;
+          }
         }
       }
     }
