@@ -597,10 +597,16 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
                   settings.MinHeight, dirty_min - 1 /* air-neighbor pad */);
               const int enqueue_relight_max = std::min(
                   settings.MaxHeight, dirty_max + 1 /* air-neighbor pad */);
-              if (world.Persistence &&
-                  ShouldDeferFarRelightEnqueueOnFifoPressure(
-                      horiz, RelightMissPinMaxHoriz(), fifo_n, soft_cap,
-                      fifo_frac))
+              const bool enter_gate_fifo_full =
+                  world.IsEnterLitGateActive() &&
+                  fifo_n >= UTerrainRelightQueue::kTerrainRelightFifoCapacity - 4;
+              const bool defer_far =
+                  world.IsEnterLitGateActive()
+                      ? enter_gate_fifo_full
+                      : ShouldDeferFarRelightEnqueueOnFifoPressure(
+                            horiz, RelightMissPinMaxHoriz(), fifo_n, soft_cap,
+                            fifo_frac);
+              if (world.Persistence && defer_far)
               {
                 world.Persistence->DeferFarRelightColumn(
                     glm::ivec2(ground.x, ground.z), enqueue_relight_min,
@@ -1331,9 +1337,16 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks10(UWorld &world)
         const int relight_min =
             std::max(settings.MinHeight, settings.SeaLevel - CHUNK_SIZE * 2);
         const int relight_max = settings.MaxHeight;
-        if (world.Persistence &&
-            ShouldDeferFarRelightEnqueueOnFifoPressure(
-                horiz, RelightMissPinMaxHoriz(), fifo_n, soft_cap, fifo_frac))
+        const bool enter_gate_fifo_full =
+            world.IsEnterLitGateActive() &&
+            fifo_n >= UTerrainRelightQueue::kTerrainRelightFifoCapacity - 4;
+        const bool defer_far =
+            world.IsEnterLitGateActive()
+                ? enter_gate_fifo_full
+                : ShouldDeferFarRelightEnqueueOnFifoPressure(
+                      horiz, RelightMissPinMaxHoriz(), fifo_n, soft_cap,
+                      fifo_frac);
+        if (world.Persistence && defer_far)
         {
           world.Persistence->DeferFarRelightColumn(
               glm::ivec2(ground.x, ground.z), relight_min, relight_max,

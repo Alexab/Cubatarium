@@ -826,7 +826,7 @@ void UApplication::TickLoadingState(double dt)
 {
   if (WarmupCoordinator.IsPendingFirstWorldPaint() && World)
   {
-    WarmupCoordinator.TickFirstPaintBarrier(*World, dt);
+    WarmupCoordinator.TickFirstPaintBarrier(*World, ProgressSink, dt);
     if (ProgressScreen)
     {
       ProgressScreen->ApplySnapshot(ProgressSink.Get());

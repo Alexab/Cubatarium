@@ -638,9 +638,11 @@ bool UWorld::ValidateRequiredEnterPresentation(double elapsed_ms)
   auto &cache = mesh.GetCache();
   const auto world_epoch = cache.GetCaptureStore().WorldEpoch();
   int admitted = 0;
+  const int admit_cap = IsEnterLitGateActive() ? 24 : 4;
   RequiredPublicationRepairScan.Drain(
       center, radius, FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE),
-      FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE), 256,
+      FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE),
+      IsEnterLitGateActive() ? 512 : 256,
       [&](glm::ivec3 coord)
       {
         const auto *chunk = BlockWorld.GetChunkManager().GetChunk(coord);
@@ -700,7 +702,7 @@ bool UWorld::ValidateRequiredEnterPresentation(double elapsed_ms)
           if (HasCurrentChunkSlicePublication(coord))
             return;
         }
-        if (admitted < 4 && !HasStablePublishedFaceDebt(coord))
+        if (admitted < admit_cap && !HasStablePublishedFaceDebt(coord))
         {
           EnsureVisualRepairDirtyPriority(coord);
           if (mesh.IsChunkMeshDirty(coord) ||

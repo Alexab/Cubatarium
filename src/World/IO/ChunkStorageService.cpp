@@ -419,6 +419,162 @@ UChunkStorageService::ReadColumnLight(const std::string &worldFolder,
   return UChunkCodec::ReadColumnLight(worldFolder, column, probe);
 }
 
+bool UChunkStorageService::PrepareTerrainColumnSave(
+    glm::ivec3 groundCoord, const UBlockWorld &world,
+    const std::string &worldFolder, UBlockRegistry &registry, int maxWorldY,
+    int minWorldY, PreparedTerrainColumnSave &out) const
+{
+  out = {};
+  if (world.GetChunkManager().HasUnresolvedTerrainColumnRead(groundCoord))
+    return false;
+  groundCoord.y = 0;
+  if (maxWorldY < minWorldY)
+    return false;
+  const int minCy = FloorDiv(minWorldY, CHUNK_SIZE);
+  const int maxCy = FloorDiv(maxWorldY, CHUNK_SIZE);
+  const int highestOnDisk =
+      GetHighestChunkSliceOnDisk(worldFolder, groundCoord);
+  const int highestData =
+      GetHighestTerrainSliceForSave(world, groundCoord, maxWorldY, minWorldY);
+  int highestToSave = highestData;
+  if (highestOnDisk != kNoChunkSliceOnDisk)
+  {
+    highestToSave = highestToSave == kNoTerrainChunkSlice
+                        ? highestOnDisk
+                        : (std::max)(highestOnDisk, highestToSave);
+  }
+  out.groundCoord = groundCoord;
+  out.minCy = minCy;
+  out.maxCy = maxCy;
+  out.highestOnDisk = highestOnDisk;
+  if (highestToSave == kNoTerrainChunkSlice)
+  {
+    out.highestToSave = kNoChunkSliceOnDisk;
+    out.fieldOnly = true;
+    out.light = CaptureColumnLight(groundCoord, world, registry);
+    return static_cast<bool>(out.light);
+  }
+  highestToSave = std::clamp(highestToSave, minCy, maxCy);
+  UBlockWorld::InputStampValidationBatch batch;
+  for (int cy = minCy; cy <= highestToSave; ++cy)
+  {
+    const glm::ivec3 slice(groundCoord.x, cy, groundCoord.z);
+    if (!world.GetChunkManager().HasLoadedTerrainSlice(slice) &&
+        !world.IsKnownAbsentAirChunk(slice, &batch))
+      return false;
+  }
+  out.highestToSave = highestToSave;
+  out.light = CaptureColumnLight(groundCoord, world, registry);
+  if (!out.light)
+    return false;
+  out.slices.reserve(static_cast<size_t>(highestToSave - minCy + 1));
+  for (int cy = minCy; cy <= highestToSave; ++cy)
+  {
+    const glm::ivec3 slice(groundCoord.x, cy, groundCoord.z);
+    out.slices.push_back(world.GetChunkManager().MakeTerrainSaveSnapshot(slice));
+  }
+  return true;
+}
+
+bool UChunkStorageService::WritePreparedTerrainColumn(
+    const PreparedTerrainColumnSave &prepared, const std::string &worldFolder,
+    std::error_code *failure, bool verify_staged) const
+{
+  if (failure)
+    *failure = std::make_error_code(std::errc::state_not_recoverable);
+  if (!prepared.light)
+    return false;
+  const glm::ivec3 groundCoord = prepared.groundCoord;
+  if (prepared.fieldOnly)
+  {
+    return WriteColumnLight(worldFolder, groundCoord, *prepared.light, failure,
+                            nullptr, verify_staged, {});
+  }
+  const bool grows = prepared.highestOnDisk == kNoChunkSliceOnDisk ||
+                     prepared.highestToSave > prepared.highestOnDisk;
+  const auto prepare_growth = [&]()
+  {
+    std::error_code ec;
+    if (!BeginColumnCommit(worldFolder, groundCoord, prepared.highestOnDisk, &ec))
+      throw std::filesystem::filesystem_error("Cannot record column growth", ec);
+  };
+  if (!WriteColumnLight(worldFolder, groundCoord, *prepared.light, failure,
+                        nullptr, verify_staged,
+                        grows ? std::function<void()>(prepare_growth)
+                              : std::function<void()>{}))
+    return false;
+
+  const auto write_slice = [&](glm::ivec3 sliceCoord, const UChunk &chunk) -> bool
+  {
+    const SerializedChunk serialized = SerializeChunk(sliceCoord, chunk);
+    const std::string filePath =
+        ChunkFilePath(worldFolder, sliceCoord, serialized.format);
+    if (!WriteBytesAtomically(filePath, serialized.bytes, failure,
+                              TerrainFileDurability()))
+      return false;
+    if (verify_staged)
+    {
+      if (!UChunkCodec::VerifyPublishedBytes(filePath, serialized.bytes, failure))
+        return false;
+      if (serialized.format == ChunkDiskFormat::Json)
+      {
+        std::error_code error;
+        std::filesystem::remove(
+            ChunkFilePath(worldFolder, sliceCoord, ChunkDiskFormat::Binary),
+            error);
+        if (error)
+        {
+          if (failure)
+            *failure = error;
+          return false;
+        }
+      }
+    }
+    if (Settings.writeFormat == ChunkWriteFormat::Binary &&
+        Settings.deleteLegacyJsonOnBinarySave)
+    {
+      std::error_code ec;
+      std::filesystem::remove(
+          ChunkFilePath(worldFolder, sliceCoord, ChunkDiskFormat::Json), ec);
+    }
+    RecordChunkSliceSaved(worldFolder, sliceCoord);
+    return true;
+  };
+
+  for (int cy = prepared.minCy; cy <= prepared.highestToSave; ++cy)
+  {
+    const glm::ivec3 slice(groundCoord.x, cy, groundCoord.z);
+    const auto &snapshot =
+        prepared.slices[static_cast<size_t>(cy - prepared.minCy)];
+    if (snapshot)
+    {
+      if (!write_slice(slice, *snapshot))
+        return false;
+    }
+    else
+    {
+      const UChunk empty_slice(slice);
+      if (!write_slice(slice, empty_slice))
+        return false;
+    }
+  }
+  if (prepared.highestOnDisk != kNoChunkSliceOnDisk &&
+      prepared.highestToSave < prepared.highestOnDisk)
+  {
+    for (int cy = prepared.highestToSave + 1; cy <= prepared.maxCy; ++cy)
+    {
+      if (!RemoveChunkSliceFromDisk(
+              worldFolder, glm::ivec3(groundCoord.x, cy, groundCoord.z)))
+      {
+        if (failure)
+          *failure = std::make_error_code(std::errc::io_error);
+        return false;
+      }
+    }
+  }
+  return CompleteColumnCommit(worldFolder, groundCoord, failure);
+}
+
 bool UChunkStorageService::SaveTerrainColumn(
     glm::ivec3 groundCoord, const UBlockWorld &world,
     const std::string &worldFolder, UBlockRegistry &registry, int maxWorldY,

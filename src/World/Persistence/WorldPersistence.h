@@ -179,6 +179,23 @@ public:
   void FlushAsyncChunkIo(UWorld &world);
   bool TickDrainAsyncChunkIo(UWorld &world, int max_iterations,
                              ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
+  bool TickDrainAsyncChunkIoBounded(UWorld &world,
+                                    std::size_t max_slice_applies,
+                                    double max_apply_ms,
+                                    ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
+  void RecordPersistedColumnSave(
+      glm::ivec3 ground_coord, const std::string &folder, int min_y, int max_y,
+      const std::shared_ptr<const BlockDefinitionCatalog> &catalog,
+      TerrainColumnSaveStamp stamp, bool durable);
+  bool HasCurrentPersistedColumnSave(
+      const UWorld &world, glm::ivec3 ground_coord, const std::string &folder,
+      int min_y, int max_y,
+      const std::shared_ptr<const BlockDefinitionCatalog> &catalog,
+      bool require_durable,
+      TerrainColumnSaveStamp *out_stamp = nullptr,
+      bool *out_durable = nullptr) const;
+  void ClearPersistedColumnSave(glm::ivec3 ground_coord);
+  void ClearAllPersistedColumnSaves();
   bool IsAsyncChunkIoQuiescent(ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary) const;
   void TraceAsyncChunkIoShutdownState() const;
   void AbortAsyncChunkIo(UWorld &world);
@@ -480,6 +497,19 @@ private:
     std::chrono::steady_clock::time_point retryAfter{};
   };
   std::unordered_map<glm::ivec3, UnloadSaveReceipt, IVec3Hash> UnloadSaveReceipts;
+  struct PersistedColumnSaveRecord
+  {
+    TerrainColumnSaveStamp stamp;
+    std::shared_ptr<const BlockDefinitionCatalog> catalog;
+    std::string folder;
+    int minY{0}, maxY{-1};
+    bool durable{false};
+  };
+  std::unordered_map<glm::ivec3, PersistedColumnSaveRecord, IVec3Hash>
+      PersistedColumnSaveReceipts;
+  std::unordered_map<glm::ivec3, std::chrono::steady_clock::time_point,
+                     IVec3Hash>
+      IncompleteUnloadRetryAfter;
   UTerrainRelightQueue RelightQueue;
   /// Columns whose disk lightmap is trusted (lighting_complete).
   UColumnLightFlagStore LightFlagStore;

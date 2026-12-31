@@ -1415,9 +1415,16 @@ int UTerrainRelightQueue::AdmitDeferredFarRelightColumns(UWorld &world,
     // Use the same live-FIFO predicate as EnqueueTerrainColumnRelightImpl.
     // The wider retry radius is a service horizon, not the
     // FIFO's tighter nh<=1 pressure admission rule.
+    // During the loading/enter gate there is no interactive gameplay frame to
+    // protect from far relight work: fill the FIFO directly instead of
+    // throttling outer required-ring columns to 4/sec via the aged timer.
     const int fifo_n = GetPendingTerrainColumnRelightCount();
     const bool queued_before = IsTerrainColumnRelightQueued(world_key);
-    if (!queued_before && !ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
+    const bool enter_gate_admit =
+        world.IsEnterLitGateActive() &&
+        fifo_n < kTerrainRelightFifoCapacity - 4;
+    if (!queued_before && !enter_gate_admit &&
+        !ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
     {
       ++fifo_blocked;
       if (entry.first_deferred_at != std::chrono::steady_clock::time_point{} &&
@@ -3919,9 +3926,14 @@ void UTerrainRelightQueue::DrainTerrainColumnRelights(UWorld &world,
     RelightFifoTrimFocusCx = focus_chunk.x;
     RelightFifoTrimFocusCz = focus_chunk.z;
     const glm::ivec3 focus_horiz(focus_chunk.x, 0, focus_chunk.z);
-    AdmitDeferredFarRelightColumns(
-        world, focus_horiz,
-        DeferredRelightServiceRadius(world.GetStreamingFocusRadius()));
+    int service_radius =
+        DeferredRelightServiceRadius(world.GetStreamingFocusRadius());
+    if (world.IsEnterLitGateActive())
+    {
+      service_radius = std::max(service_radius,
+                                world.GetRequiredPresentationRadius() + 2);
+    }
+    AdmitDeferredFarRelightColumns(world, focus_horiz, service_radius);
   }
   {
     const auto &phys = world.GetPhysicsTelemetry();

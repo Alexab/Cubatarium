@@ -25,7 +25,10 @@ void UEnterGameWarmupCoordinator::ResetFirstPaintBarrier() noexcept
 {
   PendingFirstWorldPaint = false;
   FirstWorldPaintWaitMs = 0.0;
+  LastFirstPaintProgressMs = -1000.0;
   FirstWorldPaintRepairFrames = 0;
+  FirstPaintPeakDebt = 0;
+  FirstPaintDisplayProgress = 0.0f;
 }
 
 void UEnterGameWarmupCoordinator::ArmFirstPaintBarrier(UWorld &world)
@@ -84,11 +87,14 @@ void UEnterGameWarmupCoordinator::ArmFirstPaintBarrier(UWorld &world)
   }
   PendingFirstWorldPaint = true;
   FirstWorldPaintWaitMs = 0.0;
+  LastFirstPaintProgressMs = -1000.0;
   FirstWorldPaintRepairFrames = 0;
+  FirstPaintPeakDebt = 0;
+  FirstPaintDisplayProgress = 0.0f;
 }
 
-void UEnterGameWarmupCoordinator::TickFirstPaintBarrier(UWorld &world,
-                                                        double dt)
+void UEnterGameWarmupCoordinator::TickFirstPaintBarrier(
+    UWorld &world, ULatestProgressSink &progressSink, double dt)
 {
   FirstWorldPaintWaitMs += dt * 1000.0;
   if (!world
@@ -104,7 +110,52 @@ void UEnterGameWarmupCoordinator::TickFirstPaintBarrier(UWorld &world,
     world.ValidateRequiredEnterPresentation(FirstWorldPaintWaitMs);
     world.TickEnterWarmupDrainFrame(
         EnterWarmupMeshBudgetDefault(),
-        std::max(1, URuntimeTuning::Get().EnterGateMeshDrainIterations), 12.0);
+        std::max(4, URuntimeTuning::Get().EnterGateMeshDrainIterations), 28.0);
+    if (FirstWorldPaintRepairFrames == 1 ||
+        FirstWorldPaintWaitMs - LastFirstPaintProgressMs >= 150.0)
+    {
+      LastFirstPaintProgressMs = FirstWorldPaintWaitMs;
+      const auto cov = world.SampleRequiredPresentationCoverage(
+          RequiredPresentationProbeMode::FullCensus);
+      const int terrainDebt =
+          cov.missing_data_columns + cov.unknown_sections;
+      const int lightDebt = cov.light_unready_sections;
+      const int meshDebt = cov.publication_unready_sections;
+      const int totalDebt = terrainDebt + lightDebt + meshDebt;
+      if (totalDebt > FirstPaintPeakDebt)
+      {
+        FirstPaintPeakDebt = totalDebt;
+      }
+      const float rawProg =
+          FirstPaintPeakDebt > 0
+              ? std::clamp(1.0f - static_cast<float>(totalDebt) /
+                                      static_cast<float>(FirstPaintPeakDebt),
+                           0.02f, 0.99f)
+              : 0.99f;
+      FirstPaintDisplayProgress =
+          std::max(FirstPaintDisplayProgress, rawProg);
+      std::string message;
+      if (terrainDebt > 0)
+      {
+        message = "Preparing terrain (" + std::to_string(terrainDebt) +
+                  " left)...";
+      }
+      else if (lightDebt > 0)
+      {
+        message = "Lighting world (" + std::to_string(lightDebt) +
+                  " sections left)...";
+      }
+      else if (meshDebt > 0)
+      {
+        message = "Building terrain meshes (" + std::to_string(meshDebt) +
+                  " left)...";
+      }
+      else
+      {
+        message = "Entering world...";
+      }
+      progressSink.Report("prepare_view", FirstPaintDisplayProgress, message);
+    }
   }
 }
 
@@ -140,7 +191,7 @@ void UEnterGameWarmupCoordinator::TickEnterGameGpuWarmup(
   constexpr int kGpuWarmupMinFrames = 3;
   constexpr int kGpuWarmupMeshBudget = EnterWarmupMeshBudgetDefault();
   const int gateIterations =
-      std::max(1, URuntimeTuning::Get().EnterGateMeshDrainIterations);
+      std::max(4, URuntimeTuning::Get().EnterGateMeshDrainIterations);
   const int remaining = runner.EnterGameGpuWarmupFramesRemaining();
   const int frame = kGpuWarmupMaxFrames - remaining;
   EnterWarmupStepSample stepSample{};
@@ -175,7 +226,7 @@ void UEnterGameWarmupCoordinator::TickEnterGameGpuWarmup(
     {
       const auto t0 = std::chrono::high_resolution_clock::now();
       world.TickEnterWarmupDrainFrame(kGpuWarmupMeshBudget, gateIterations,
-                                      12.0);
+                                      28.0);
       const double drainFrameMs = std::chrono::duration<double, std::milli>(
                                       std::chrono::high_resolution_clock::now() -
                                       t0)

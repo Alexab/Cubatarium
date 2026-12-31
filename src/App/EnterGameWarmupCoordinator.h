@@ -21,7 +21,8 @@ public:
   }
 
   void ArmFirstPaintBarrier(UWorld &world);
-  void TickFirstPaintBarrier(UWorld &world, double dt);
+  void TickFirstPaintBarrier(UWorld &world, ULatestProgressSink &progressSink,
+                             double dt);
   bool TryCompleteFirstPaintBeforeRender(UWorld &world,
                                          UGeometryEngine &geometry);
 
@@ -32,7 +33,10 @@ public:
 private:
   bool PendingFirstWorldPaint{false};
   double FirstWorldPaintWaitMs{0.0};
+  double LastFirstPaintProgressMs{-1000.0};
   unsigned FirstWorldPaintRepairFrames{0};
+  int FirstPaintPeakDebt{0};
+  float FirstPaintDisplayProgress{0.0f};
 };
 
 } // namespace cutum

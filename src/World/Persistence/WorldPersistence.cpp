@@ -237,6 +237,8 @@ void UWorldPersistence::SetWorldFolderPath(const std::string &path)
   ReadFailureRecoverySaveRequested = false;
   FailedColumnRetryAfter.clear();
   UnloadSaveReceipts.clear();
+  PersistedColumnSaveReceipts.clear();
+  IncompleteUnloadRetryAfter.clear();
   PendingSectionLightRestores.Clear();
   LightFlagStore.ResetForFolderChange();
   DiskIndexWarmupPending = false;
@@ -260,6 +262,8 @@ void UWorldPersistence::ActivateRelocatedFolder(std::string folder) noexcept
   ReadFailureRecoverySaveRequested = false;
   FailedColumnRetryAfter.clear();
   UnloadSaveReceipts.clear();
+  PersistedColumnSaveReceipts.clear();
+  IncompleteUnloadRetryAfter.clear();
   PendingSectionLightRestores.Clear();
   DiskIndexWarmupPending = true;
 }
@@ -808,8 +812,21 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
                         state.demand_id, &world.BlockWorld.GetChunkManager());
 
   if (has_disk && !state.had_disk_read_failure && !state.had_invalid_token)
+  {
     TraceChunkResidency("disk_column_complete", ground_coord, ground_coord,
                         state.demand_id, &world.BlockWorld.GetChunkManager());
+    if (world.BlockRegistry && !WorldFolderPath.empty())
+    {
+      const auto catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
+      const auto &settings = world.GetProceduralSettings();
+      TerrainColumnSaveStamp disk_stamp(world.BlockWorld.GetChunkManager(),
+                                        ground_coord, settings.MinHeight,
+                                        settings.MaxHeight);
+      RecordPersistedColumnSave(ground_coord, WorldFolderPath,
+                                settings.MinHeight, settings.MaxHeight,
+                                catalog, std::move(disk_stamp), /*durable=*/true);
+    }
+  }
   LogWorldColumnSource(
       has_disk ? "disk" : "empty-disk-column", "complete", ground_coord,
       "highest_cy=" + std::to_string(state.highest_cy_on_disk) +
@@ -882,8 +899,13 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
       const int fifo_n = GetPendingTerrainColumnRelightCount();
       const int soft_cap = URuntimeTuning::Get().RelightFifoSoftCap;
       const float fifo_frac = URuntimeTuning::Get().RelightFifoAdmitFrac;
-      if (ShouldDeferFarRelightEnqueueOnFifoPressure(
-              horiz, RelightMissPinMaxHoriz(), fifo_n, soft_cap, fifo_frac))
+      const bool defer_far =
+          world.IsEnterLitGateActive()
+              ? (fifo_n >= UTerrainRelightQueue::kTerrainRelightFifoCapacity - 4)
+              : ShouldDeferFarRelightEnqueueOnFifoPressure(
+                    horiz, RelightMissPinMaxHoriz(), fifo_n, soft_cap,
+                    fifo_frac);
+      if (defer_far)
       {
         DeferFarRelightColumn(col_xz, dirty_min, dirty_max, near_focus,
                               "disk_load_commit_fifo_pressure");
@@ -1956,6 +1978,83 @@ bool UWorldPersistence::TickDrainAsyncChunkIo(UWorld &world, int max_iterations,
   return IsAsyncChunkIoQuiescent(intent);
 }
 
+bool UWorldPersistence::TickDrainAsyncChunkIoBounded(
+    UWorld &world, std::size_t max_slice_applies, double max_apply_ms,
+    ChunkIoDrainIntent intent)
+{
+  TickAsyncChunkIo(world, max_slice_applies, max_apply_ms, std::nullopt,
+                   nullptr, intent);
+  return IsAsyncChunkIoQuiescent(intent);
+}
+
+void UWorldPersistence::RecordPersistedColumnSave(
+    glm::ivec3 ground_coord, const std::string &folder, int min_y, int max_y,
+    const std::shared_ptr<const BlockDefinitionCatalog> &catalog,
+    TerrainColumnSaveStamp stamp, bool durable)
+{
+  ground_coord.y = 0;
+  if (folder.empty() || !catalog || max_y < min_y)
+    return;
+  auto &rec = PersistedColumnSaveReceipts[ground_coord];
+  rec.stamp = std::move(stamp);
+  rec.catalog = catalog;
+  rec.folder = folder;
+  rec.minY = min_y;
+  rec.maxY = max_y;
+  rec.durable = durable;
+  IncompleteUnloadRetryAfter.erase(ground_coord);
+}
+
+bool UWorldPersistence::HasCurrentPersistedColumnSave(
+    const UWorld &world, glm::ivec3 ground_coord, const std::string &folder,
+    int min_y, int max_y,
+    const std::shared_ptr<const BlockDefinitionCatalog> &catalog,
+    bool require_durable, TerrainColumnSaveStamp *out_stamp,
+    bool *out_durable) const
+{
+  ground_coord.y = 0;
+  if (folder.empty() || !catalog || !ChunkStorage)
+    return false;
+  const auto it = PersistedColumnSaveReceipts.find(ground_coord);
+  if (it == PersistedColumnSaveReceipts.end())
+    return false;
+  const auto &rec = it->second;
+  if (rec.folder != folder || rec.minY != min_y || rec.maxY != max_y ||
+      rec.catalog != catalog || (require_durable && !rec.durable))
+    return false;
+  const auto &manager = world.BlockWorld.GetChunkManager();
+  if (manager.HasUnresolvedTerrainColumnRead(ground_coord) ||
+      ChunkStorage->IsColumnSavePending(ground_coord) ||
+      ChunkStorage->HasPendingColumnCommit(folder, ground_coord))
+    return false;
+  if (!rec.stamp.Covers(ground_coord, min_y, max_y) ||
+      !rec.stamp.Matches(manager))
+    return false;
+  const int highest_data =
+      GetHighestTerrainSliceForSave(world.BlockWorld, ground_coord, max_y, min_y);
+  if (highest_data == kNoTerrainChunkSlice ||
+      ChunkStorage->GetHighestChunkSliceOnDisk(folder, ground_coord) <
+          highest_data)
+    return false;
+  if (out_stamp)
+    *out_stamp = rec.stamp;
+  if (out_durable)
+    *out_durable = rec.durable;
+  return true;
+}
+
+void UWorldPersistence::ClearPersistedColumnSave(glm::ivec3 ground_coord)
+{
+  ground_coord.y = 0;
+  PersistedColumnSaveReceipts.erase(ground_coord);
+}
+
+void UWorldPersistence::ClearAllPersistedColumnSaves()
+{
+  PersistedColumnSaveReceipts.clear();
+  IncompleteUnloadRetryAfter.clear();
+}
+
 void UWorldPersistence::FlushAsyncChunkIo(UWorld &world)
 {
   if (AsyncChunkIo)
@@ -1997,6 +2096,8 @@ bool UWorldPersistence::TryRetireTerrainWritesForWorldReplace(UWorld &world)
   // Completed receipts can only authorize eviction of the old resident
   // terrain. Reloading the same folder skips SetWorldFolderPath's cleanup.
   UnloadSaveReceipts.clear();
+  PersistedColumnSaveReceipts.clear();
+  IncompleteUnloadRetryAfter.clear();
   return true;
 }
 
@@ -2494,6 +2595,13 @@ bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
   {
     return false;
   }
+  if (const auto cooldown = IncompleteUnloadRetryAfter.find(ground_coord);
+      cooldown != IncompleteUnloadRetryAfter.end())
+  {
+    if (request_started < cooldown->second)
+      return false;
+    IncompleteUnloadRetryAfter.erase(cooldown);
+  }
   const int max_height = world.ProceduralTemplate.MaxHeight;
   const int min_height = world.ProceduralTemplate.MinHeight;
   const auto completeness_started = std::chrono::steady_clock::now();
@@ -2506,6 +2614,8 @@ bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
           .count();
   if (!complete)
   {
+    IncompleteUnloadRetryAfter[ground_coord] =
+        std::chrono::steady_clock::now() + std::chrono::seconds(2);
     LogWorldColumnSave("blocked_incomplete_terrain", ground_coord,
                        "world_folder=" + WorldFolderPath, true);
     return false; // Incompleteness is never deletion authority.
@@ -3223,6 +3333,7 @@ std::error_code UWorldPersistence::TickWorldMetadataSave(
 void UWorldPersistence::ResetBlockIdTable()
 {
   MetadataStore.ResetBlockIdTable(ChunkStorage.get());
+  ClearAllPersistedColumnSaves();
 }
 
 void UWorldPersistence::ApplyBlockIdTable(UWorld &world)
