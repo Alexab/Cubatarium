@@ -468,8 +468,20 @@ void TestWorldAtmosphere()
   h.World->TickEnvironment(0.016f);
   const auto midnightState = h.World->GetEnvironmentState();
   Check(h.World->IsNightTime(), "midnight (0.75) is nighttime");
-  Check(midnightState.DayNightFactor < noonState.DayNightFactor,
-        "midnight DayNightFactor is lower than midday");
+  Check(midnightState.DayNightFactor < noonState.DayNightFactor &&
+            midnightState.DayNightFactor < 0.01f,
+        "midnight DayNightFactor drops to deep night with classic sun/moon pair");
+  Check(midnightState.CelestialBodies.size() == 2,
+        "default celestial setup uses classic single sun and single moon");
+
+  // DayCount advances cleanly across midnight wrap.
+  h.World->SetTimeFrozen(false);
+  h.World->SetDayLengthMinutes(1.0f);
+  h.World->SetTimeOfDayNormalized(0.95f);
+  const uint64_t dayBeforeWrap = h.World->GetEnvironmentState().DayCount;
+  h.World->TickEnvironment(6.0f); // +0.10 -> wraps to 0.05 on next day
+  Check(h.World->GetEnvironmentState().DayCount == dayBeforeWrap + 1,
+        "DayCount increments when time wraps across 1.0");
 
   // Frozen time does not advance; unfrozen time advances
   h.World->SetDayLengthMinutes(1.0f);
@@ -672,6 +684,59 @@ void TestWorldItemSystem()
   Check(items.Count() == 0, "Clear empties active & dormant items");
   items.Deserialize(serialized);
   Check(items.Count() == 2, "Deserialize restores both loose items");
+
+  // Dropped block profile uses compact 0.25 scale, merges within 1 block up to
+  // 64, and despawns after 300s.
+  {
+    InventoryEntryRef stoneRef{};
+    stoneRef.empty = false;
+    stoneRef.kind = InventoryEntryKind::Block;
+    stoneRef.Id = "stone";
+    stoneRef.count = 1;
+    const auto blockProf = items.Profile(*h.World, stoneRef);
+    CheckNear(blockProf.size.x, 0.25f, 1e-4f,
+              "dropped block physical size is 0.25");
+
+    items.Clear();
+    json twoBlocks = {{"world_physical_v2",
+                       json::array({
+                           {{"id", 101},
+                            {"item", "stone"},
+                            {"kind", 0},
+                            {"count", 40},
+                            {"position", {0.2f, 0.625f, 0.2f}},
+                            {"velocity", {0.f, 0.f, 0.f}},
+                            {"size", {0.25f, 0.25f, 0.25f}},
+                            {"flying", false},
+                            {"age", 1.0f}},
+                           {{"id", 102},
+                            {"item", "stone"},
+                            {"kind", 0},
+                            {"count", 40},
+                            {"position", {0.8f, 0.625f, 0.2f}},
+                            {"velocity", {0.f, 0.f, 0.f}},
+                            {"size", {0.25f, 0.25f, 0.25f}},
+                            {"flying", false},
+                            {"age", 1.0f}},
+                       })}};
+    items.Deserialize(twoBlocks);
+    items.Tick(*h.World, 0.05f);
+    const auto merged = items.GetItems();
+    int totalCount = 0;
+    int maxStack = 0;
+    for (const auto &entry : merged)
+    {
+      totalCount += entry.stack.count;
+      maxStack = std::max(maxStack, entry.stack.count);
+    }
+    Check(merged.size() == 2 && totalCount == 80 && maxStack == 64,
+          "nearby matching block drops merge within 1 block up to stack cap 64");
+
+    // Despawn after 300 seconds.
+    items.Tick(*h.World, 305.0f);
+    Check(items.Count() == 0,
+          "loose non-pinned drops despawn after 300 seconds");
+  }
 
   // Two distinct UWorld instances own isolated UWorldItemSystem stores.
   HeadlessHarness isolated;

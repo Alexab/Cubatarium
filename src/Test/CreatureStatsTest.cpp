@@ -33,7 +33,7 @@ int main()
         CreatureHabitat::Terrestrial, "human");
     Expect(player.needsTick, "player needs tick");
     Expect(player.vitals.maxHealth == 100.f, "player hp 100");
-    Expect(player.vitals.maxFatalWounds == 3, "player fatal 3");
+    Expect(player.vitals.maxFatalWounds == 1, "player fatal 1");
     Expect(player.attributes.strength == 10, "player str 10");
   }
 
@@ -41,7 +41,7 @@ int main()
     const auto bot = CreatureStatsDefaults::For(
         CreatureRole::Bot, {"bot"}, CreatureHabitat::Terrestrial, "bot");
     Expect(bot.needsTick, "bot needs tick");
-    Expect(bot.vitals.maxFatalWounds == 3, "bot fatal 3");
+    Expect(bot.vitals.maxFatalWounds == 1, "bot fatal 1");
   }
 
   {
@@ -169,6 +169,24 @@ int main()
           ReadWorldDeathState(nlohmann::json::object());
       Expect(!legacyDeath.PlayerDead && !legacyDeath.HardcoreCompleted,
              "old world save does not restore a false hardcore death");
+      WriteAllowCheats(worldData, true);
+      Expect(ReadAllowCheats(worldData, WorldGameMode::Survival),
+             "allow_cheats persists true for survival");
+      WriteAllowCheats(worldData, false);
+      Expect(!ReadAllowCheats(worldData, WorldGameMode::Survival),
+             "allow_cheats persists false for survival");
+      Expect(ReadAllowCheats(nlohmann::json::object(), WorldGameMode::Creative) &&
+                 !ReadAllowCheats(nlohmann::json::object(),
+                                  WorldGameMode::Survival),
+             "missing allow_cheats defaults to true in creative and false in survival");
+      WriteKeepInventory(worldData, false);
+      Expect(!ReadKeepInventory(worldData), "keep_inventory persists false");
+      Expect(ReadKeepInventory(nlohmann::json::object()),
+             "missing keep_inventory defaults true");
+      WritePlayerDeadState(worldData, true);
+      Expect(ReadWorldDeathState(worldData).PlayerDead &&
+                 !ReadWorldDeathState(worldData).HardcoreCompleted,
+             "normal survival death state persists independently of hardcore");
     }
     const auto peacefulProfile =
         WorldDifficultyProfileFor(WorldDifficulty::Peaceful);

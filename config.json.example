@@ -103,6 +103,7 @@
         "show_performance": false,
         "perf_log_interval_sec": 2.0,
         "console_key": "grave",
+        "chat_key": "t",
         "palette_key": "b"
     },
     "audio": {
@@ -121,8 +122,8 @@
         "placeholder": { "tile_size": 16, "background": "#6b4a9e", "max_entries": 256 }
     },
     "environment": {
-        "time_of_day": 0.35,
-        "day_length_minutes": 10,
+        "time_of_day": 0.08,
+        "day_length_minutes": 20,
         "lighting": { "min_ambient": 0.12 },
         "celestial": {
             "horizon_fade": 0.15,
@@ -153,15 +154,15 @@
         },
         "weather": {
             "auto_change": true,
-            "dry_fraction": 0.7,
-            "precip_fraction": 0.3,
-            "dry_clear_fraction": 0.55,
-            "min_precip_minutes": 2.0,
-            "min_dry_minutes": 1.0,
+            "dry_fraction": 0.78,
+            "precip_fraction": 0.22,
+            "dry_clear_fraction": 0.65,
+            "min_precip_minutes": 3.0,
+            "min_dry_minutes": 8.0,
             "transition_seconds": 45.0,
-            "episode_min_minutes": 3.0,
-            "episode_max_minutes": 12.0,
-            "precip_heavy_fraction": 0.35
+            "episode_min_minutes": 4.0,
+            "episode_max_minutes": 10.0,
+            "precip_heavy_fraction": 0.3
         }
     }
 }

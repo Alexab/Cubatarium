@@ -184,8 +184,22 @@ int UWorldItemSystem::SpawnStack(glm::vec3 position, InventoryEntryRef e,
   WorldItem i;
   i.stack = std::move(e);
   i.position = position + (i.stack.kind == InventoryEntryKind::Block
-                               ? glm::vec3(0)
+                               ? glm::vec3(0.f, .25f, 0.f)
                                : glm::vec3(0, .2f, 0));
+  if (i.stack.kind == InventoryEntryKind::Block && thrower == 0)
+  {
+    const uint32_t h1 =
+        static_cast<uint32_t>(NextId) * 2654435761u ^
+        static_cast<uint32_t>(std::floor(position.x * 16.f)) * 2246822519u ^
+        static_cast<uint32_t>(std::floor(position.z * 16.f)) * 3266489917u;
+    const uint32_t h2 = h1 * 668265263u ^ (h1 >> 13);
+    const float u1 = static_cast<float>(h1 & 0xFFFFu) / 65535.f;
+    const float u2 = static_cast<float>(h2 & 0xFFFFu) / 65535.f;
+    const float angle = u1 * 6.2831853f;
+    const float horiz = 0.55f + u2 * 0.55f;
+    i.velocity = glm::vec3(std::cos(angle) * horiz, 1.85f + u2 * 0.45f,
+                           std::sin(angle) * horiz);
+  }
   i.flying = true;
   i.domain = domain;
   i.ActionDomain = domain;
@@ -211,15 +225,19 @@ PhysicalProfile UWorldItemSystem::Profile(const UWorld &world,
     }
   }
   PhysicalProfile p;
-  p.size = glm::vec3(1);
+  p.size = glm::vec3(.25f);
   p.mass = e.Id.find("wood") != std::string::npos ||
-                   e.Id.find("log") != std::string::npos
-               ? 4.f
-               : 12.f;
+                   e.Id.find("log") != std::string::npos ||
+                   e.Id.find("dirt") != std::string::npos ||
+                   e.Id.find("sand") != std::string::npos ||
+                   e.Id.find("leaves") != std::string::npos
+               ? .8f
+               : 1.5f;
   if (e.Id.find("steel") != std::string::npos ||
-      e.Id.find("metal") != std::string::npos)
+      e.Id.find("metal") != std::string::npos ||
+      e.Id.find("iron") != std::string::npos)
   {
-    p.mass = 40.f;
+    p.mass = 3.f;
   }
   return p;
 }
@@ -619,6 +637,7 @@ void UWorldItemSystem::Deserialize(const nlohmann::json &root)
       }
       i.physical.hardness = std::clamp(j.value("hardness", 1.f), 0.f, 4.f);
       i.physical.mass = std::clamp(j.value("mass", 1.f), .01f, 100000.f);
+      i.physicalInitialized = true;
       i.lastContact = j.value("last_contact", uint64_t{0});
       i.contactCooldown = j.value("contact_cooldown", 0.f);
       i.age = j.value("age", 0.f);

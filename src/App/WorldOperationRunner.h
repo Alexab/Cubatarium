@@ -43,6 +43,7 @@ struct WorldRunnerRequest
   WorldViewSettings view;
   WorldGameMode gameMode{WorldGameMode::Creative};
   WorldDifficulty difficulty{WorldDifficulty::Normal};
+  bool allowCheats{true};
   bool enterGameAfter{false};
   bool saveConfigAfter{true};
   bool shutdownSaveSession{false};

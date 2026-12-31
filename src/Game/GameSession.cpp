@@ -62,6 +62,89 @@ void UGameSession::RegisterCommands()
   RegisterWorldCommands(*this, Commands.GetRegistry());
 }
 
+CommandCallerRights UGameSession::GetCommandCallerRights() const
+{
+  CommandCallerRights rights;
+  rights.GameMode = GetWorldGameMode();
+  rights.AllowCheats = World ? World->GetAllowCheats()
+                             : (rights.GameMode == WorldGameMode::Creative);
+  rights.DebugTools =
+      Application ? Application->GetUiSettings().DebugTools : true;
+  return rights;
+}
+
+bool UGameSession::CanExecuteCommand(CommandPermission perm) const
+{
+  const auto rights = GetCommandCallerRights();
+  return ModePolicy::AllowsCommand(rights.GameMode, rights.AllowCheats,
+                                   rights.DebugTools, perm);
+}
+
+void UGameSession::SubmitChatOrCommand(const std::string &rawLine)
+{
+  size_t start = 0;
+  while (start < rawLine.size() &&
+         (rawLine[start] == ' ' || rawLine[start] == '\t' ||
+          rawLine[start] == '\r' || rawLine[start] == '\n'))
+  {
+    ++start;
+  }
+  size_t end = rawLine.size();
+  while (end > start &&
+         (rawLine[end - 1] == ' ' || rawLine[end - 1] == '\t' ||
+          rawLine[end - 1] == '\r' || rawLine[end - 1] == '\n'))
+  {
+    --end;
+  }
+  if (start >= end)
+  {
+    return;
+  }
+  const std::string trimmed = rawLine.substr(start, end - start);
+  Commands.GetHistory().Append(trimmed);
+  if (trimmed.front() == '/')
+  {
+    Commands.AddChatLine(trimmed, ChatLineKind::CommandEcho);
+    const CommandResult result = ExecuteCommandLine(trimmed);
+    if (!result.text.empty())
+    {
+      const ChatLineKind kind = result.success ? ChatLineKind::CommandSuccess
+                                               : ChatLineKind::CommandError;
+      size_t lineStart = 0;
+      while (lineStart <= result.text.size())
+      {
+        const size_t nl = result.text.find('\n', lineStart);
+        const size_t len = (nl == std::string::npos) ? (result.text.size() - lineStart)
+                                                     : (nl - lineStart);
+        if (len > 0)
+        {
+          Commands.AddChatLine(result.text.substr(lineStart, len), kind);
+        }
+        if (nl == std::string::npos)
+        {
+          break;
+        }
+        lineStart = nl + 1;
+      }
+    }
+    return;
+  }
+
+  std::string speaker = "Player";
+  if (World && !World->GetCurrentUserName().empty())
+  {
+    speaker = World->GetCurrentUserName();
+  }
+  Commands.AddChatLine("<" + speaker + "> " + trimmed,
+                       ChatLineKind::PlayerChat);
+}
+
+std::vector<std::string>
+UGameSession::CompleteCommand(const std::string &line) const
+{
+  return Commands.GetRegistry().Complete(line, GetCommandCallerRights());
+}
+
 void UGameSession::LoadLastWorld()
 {
   if (Application)
@@ -305,18 +388,37 @@ InventoryMode UGameSession::GetInventoryMode() const
 void UGameSession::SyncToWorldGameMode(WorldGameMode mode)
 {
   CancelDrag();
+  ClearPendingAssignment();
   const WorldGameMode previous = ActiveWorldGameMode;
   ActiveWorldGameMode = mode;
   if (World)
   {
+    World->CancelBreakSession();
     World->SetGameMode(mode);
     if (UCreature *creature = World->GetControlledCreature())
     {
+      creature->GetIntent().Influence = {};
       auto &inv = creature->GetInventory();
       inv.SetItemDefinitions(World->GetItemDefinitionStorage());
       inv.SetCreative(mode == WorldGameMode::Creative);
+      if (mode == WorldGameMode::Creative)
+      {
+        inv.EnsureDefaultHotbar();
+        auto &v = creature->GetVitals();
+        v.breath = v.maxBreath;
+        v.fatigue = 0.0f;
+        creature->GetStatusEffects().clear();
+        if (World->IsPlayerDead() && !World->IsHardcoreDead())
+        {
+          v.FillFull();
+          v.fatalWounds = 0;
+          World->SetPlayerDead(false);
+          World->SetLastDeathCause({});
+        }
+      }
     }
     World->ApplyGameModeLocomotionPolicy();
+    World->PersistWorldMetadata();
   }
   if (Application && previous != mode &&
       !ModePolicy::AllowsCreativePalette(mode))

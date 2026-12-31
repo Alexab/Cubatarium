@@ -41,7 +41,6 @@ struct InfluenceCapability
     cap.Effects.Source.FlashStrength = 0.15f;
     cap.Effects.Path.DurationSec = 0.18f;
     cap.Effects.Path.FlashStrength = 0.5f;
-    cap.OnHitStatusIds.push_back("bleed");
     return cap;
   }
 };

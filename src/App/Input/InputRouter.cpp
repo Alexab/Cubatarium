@@ -112,6 +112,23 @@ bool RouteInGamePressKey(IUApplicationState &app, int key, int mods,
 
   if (key == GLFW_KEY_ESCAPE)
   {
+    // If spectating after a non-Hardcore Survival death, Esc brings back the
+    // DeathScreen so the player can respawn instead of being soft-locked (S-3).
+    if (overlays.IsDeathSpectating() && world && world->IsPlayerDead() &&
+        !world->IsHardcoreDead())
+    {
+      overlays.SetDeathSpectating(false);
+      bool syncCursor = false;
+      overlays.UpdateDeathOverlay(world, syncCursor);
+      app.ClearGameplayKeyboard();
+      app.SyncCursorVisibility();
+      return true;
+    }
+    if (overlays.IsOpen(OverlayId::Death))
+    {
+      app.OpenMenuFromGame();
+      return true;
+    }
     const OverlayEscapeResult escape = overlays.HandleEscapeKey();
     if (escape.ClearGameplayKeys)
     {
@@ -173,10 +190,48 @@ bool RouteInGamePressKey(IUApplicationState &app, int key, int mods,
     return true;
   }
 
-  if (KeyNameIs(ui.ConsoleKey, key))
+  // DeathScreen blocks all other in-game hotkeys & overlays (closes Hardcore bypass S-5).
+  if (overlays.IsOpen(OverlayId::Death))
+  {
+    return true;
+  }
+
+  if (!consoleOpen && key == GLFW_KEY_F1)
+  {
+    overlays.ToggleControlsHelp();
+    return true;
+  }
+
+  // Open Console/Chat only when closed: never close while typing inside so
+  // physical 'grave' ('Ё'/'ё' on Russian layout), 'T', and '/' type normally!
+  if (!consoleOpen && KeyNameIs(ui.ConsoleKey, key))
   {
     bool clearKeys = false;
     overlays.ToggleConsole(app.GetGuiPtr(), clearKeys);
+    if (clearKeys)
+    {
+      app.ClearGameplayKeyboard();
+    }
+    app.SyncCursorVisibility();
+    return true;
+  }
+
+  if (!consoleOpen && KeyNameIs(ui.ChatKey, key))
+  {
+    bool clearKeys = false;
+    overlays.OpenConsoleWithPrefix(app.GetGuiPtr(), "", true, clearKeys);
+    if (clearKeys)
+    {
+      app.ClearGameplayKeyboard();
+    }
+    app.SyncCursorVisibility();
+    return true;
+  }
+
+  if (!consoleOpen && key == GLFW_KEY_SLASH)
+  {
+    bool clearKeys = false;
+    overlays.OpenConsoleWithPrefix(app.GetGuiPtr(), "/", true, clearKeys);
     if (clearKeys)
     {
       app.ClearGameplayKeyboard();
@@ -284,9 +339,18 @@ bool RouteInGamePressKey(IUApplicationState &app, int key, int mods,
     return true;
   }
 
-  if (consoleOpen && key == GLFW_KEY_ENTER && overlays.Console())
+  if (consoleOpen && (key == GLFW_KEY_ENTER || key == GLFW_KEY_KP_ENTER) &&
+      overlays.Console())
   {
+    const bool closeAfter = overlays.Console()->ShouldCloseAfterSubmit();
     overlays.Console()->SubmitCommand();
+    if (closeAfter)
+    {
+      overlays.CloseOverlay(OverlayId::Console);
+      app.GetGuiPtr()->ClearInputState();
+      app.ClearGameplayKeyboard();
+      app.SyncCursorVisibility();
+    }
     return true;
   }
 
@@ -537,9 +601,11 @@ bool UInputRouter::RouteKey(IUApplicationState &app, int key, int action,
   if (app.GetState() == AppState::InGame &&
       overlays.IsOpen(OverlayId::Console) && overlays.Console())
   {
-    if (KeyNameIs(app.GetUiSettings().ConsoleKey, key))
+    // Clear stale toggle-char suppression on subsequent key presses so dead
+    // keys never swallow the first character typed into the console.
+    if (action == GLFW_PRESS)
     {
-      return true;
+      overlays.SetSuppressConsoleToggleChar(false);
     }
     overlays.Console()->RouteKey(event);
     return true;

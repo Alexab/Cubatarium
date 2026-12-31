@@ -436,6 +436,26 @@ int main()
   Expect(!ModePolicy::ShouldInitCreativeDefaults(survival),
          "survival no init defaults");
 
+  using cutum::CommandPermission;
+  Expect(ModePolicy::AllowsCommand(survival, false, false,
+                                   CommandPermission::General),
+         "survival without cheats allows general commands");
+  Expect(!ModePolicy::AllowsCommand(survival, false, false,
+                                    CommandPermission::CreativeOrCheats),
+         "survival without cheats denies cheat commands");
+  Expect(!ModePolicy::AllowsCommand(survival, false, false,
+                                    CommandPermission::Debug),
+         "survival without debug denies debug commands");
+  Expect(ModePolicy::AllowsCommand(survival, true, false,
+                                   CommandPermission::CreativeOrCheats),
+         "survival with allow_cheats enables cheat commands");
+  Expect(ModePolicy::AllowsCommand(creative, false, false,
+                                   CommandPermission::CreativeOrCheats),
+         "creative mode enables cheat commands");
+  Expect(ModePolicy::AllowsCommand(survival, false, true,
+                                   CommandPermission::Debug),
+         "debug tools flag enables debug commands");
+
   if (Failures != 0)
   {
     std::cerr << "mode_policy_test: " << Failures << " failure(s)" << std::endl;

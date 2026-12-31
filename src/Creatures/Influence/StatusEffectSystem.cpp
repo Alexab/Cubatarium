@@ -102,7 +102,8 @@ void StatusEffectSystem::Tick(UWorld &world, WorldGameMode mode, float dt)
           }
           inst.RemainingSec -= dt;
           if (def->TickIntervalSec > 0.f && def->HealthPerTick != 0.f &&
-              ModePolicy::AllowsStatusDot(mode))
+              (ModePolicy::AllowsStatusDot(mode) ||
+               !creature.IsPlayerCharacter()))
           {
             inst.TickAccumulator += dt;
             while (inst.TickAccumulator >= def->TickIntervalSec)

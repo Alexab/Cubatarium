@@ -18,16 +18,19 @@ void TestAllWorldCommandsRegistered(cutum::test::Expectations &expect)
   session.RegisterCommands();
 
   const std::vector<std::string> expected = {
-      "apply_skin",        "block",     "cheat",      "craft",
-      "creature_diag",     "depossess", "difficulty", "fly",
-      "gamemode",          "give",      "help",       "light",
-      "possess",           "repair",    "select_appearance",
-      "select_skin",       "sky",       "spawn",      "time",
-      "tp",                "weather",   "worldgen"};
+      "apply_skin",        "block",          "cheat",      "clear",
+      "clearlog",          "craft",          "creature_diag", "depossess",
+      "difficulty",        "feed",           "fly",        "gamemode",
+      "gamerule",          "give",           "heal",       "help",
+      "kill",              "light",          "me",         "pos",
+      "possess",           "repair",         "say",        "seed",
+      "select_appearance", "select_skin",    "setworldspawn", "sky",
+      "spawn",             "spawnpoint",     "speed",      "time",
+      "tp",                "weather",        "worldgen"};
   const std::vector<std::string> actual =
       session.GetCommandRegistry().GetCommandNames();
   expect(actual == expected,
-         "RegisterCommands registers all 22 world commands");
+         "RegisterCommands registers all 35 world commands");
 
   const CommandResult helpRes = session.Execute({"help"});
   expect(helpRes.success && helpRes.text.find("worldgen") != std::string::npos &&
@@ -40,35 +43,29 @@ void TestInventoryAndModeCommands(cutum::test::Expectations &expect)
   UGameSession session(nullptr, nullptr);
   session.RegisterCommands();
 
-  expect(!session.Execute({"gamemode"}).success, "gamemode requires argument");
+  const CommandResult gmQuery = session.Execute({"gamemode"});
+  expect(gmQuery.success && gmQuery.text.find("creative") != std::string::npos,
+         "gamemode with no argument queries current mode");
   expect(!session.Execute({"gamemode", "bogus"}).success,
          "gamemode rejects unknown mode");
 
-  const CommandResult survRes = session.Execute({"gamemode", "survival"});
-  expect(survRes.success &&
-             session.GetWorldGameMode() == WorldGameMode::Survival,
-         "gamemode survival updates session mode");
-
-  expect(!session.Execute({"cheat"}).success, "cheat requires arguments");
-  expect(!session.Execute({"cheat", "inventory", "bogus"}).success,
-         "cheat rejects unknown subcommand");
   const CommandResult cheatOn =
       session.Execute({"cheat", "inventory", "creative", "on"});
   expect(cheatOn.success && session.GetCheatCreativeInventory() &&
              session.GetInventoryMode() == InventoryMode::Creative,
-         "cheat inventory creative on overrides survival inventory mode");
+         "cheat inventory creative on succeeds in creative mode");
   const CommandResult cheatOff =
       session.Execute({"cheat", "inventory", "creative", "off"});
   expect(cheatOff.success && !session.GetCheatCreativeInventory(),
          "cheat inventory creative off disables cheat flag");
+  expect(!session.Execute({"cheat"}).success, "cheat requires arguments");
+  expect(!session.Execute({"cheat", "inventory", "bogus"}).success,
+         "cheat rejects unknown subcommand");
 
-  const CommandResult creativeRes = session.Execute({"gamemode", "creative"});
-  expect(creativeRes.success &&
-             session.GetWorldGameMode() == WorldGameMode::Creative,
-         "gamemode creative restores creative mode");
-
-  expect(!session.Execute({"difficulty"}).success,
-         "difficulty requires argument");
+  const CommandResult diffQuery = session.Execute({"difficulty"});
+  expect(diffQuery.success &&
+             diffQuery.text.find("normal") != std::string::npos,
+         "difficulty with no argument queries current difficulty");
   expect(!session.Execute({"difficulty", "nightmare"}).success,
          "difficulty rejects unknown value");
   const CommandResult hardRes = session.Execute({"difficulty", "hard"});
@@ -90,6 +87,65 @@ void TestInventoryAndModeCommands(cutum::test::Expectations &expect)
          "craft without controlled creature fails cleanly");
   expect(!session.Execute({"repair"}).success,
          "repair without world fails cleanly");
+
+  // Switching to Survival without cheats enforces permission separation.
+  const CommandResult survRes = session.Execute({"gamemode", "survival"});
+  expect(survRes.success &&
+             session.GetWorldGameMode() == WorldGameMode::Survival,
+         "gamemode survival updates session mode");
+  expect(!session.Execute({"gamemode", "creative"}).success,
+         "survival without cheats cannot switch back to creative");
+  expect(!session.Execute({"cheat", "inventory", "creative", "on"}).success,
+         "survival without cheats cannot run /cheat");
+  expect(!session.Execute({"tp", "1", "2", "3"}).success,
+         "survival without cheats cannot run /tp");
+  expect(!session.Execute({"give", "stone"}).success,
+         "survival without cheats cannot run /give");
+  expect(!session.Execute({"fly", "on"}).success,
+         "survival without cheats cannot run /fly");
+  expect(!session.Execute({"time", "set", "day"}).success,
+         "survival without cheats cannot mutate /time");
+  expect(!session.Execute({"weather", "set", "rain"}).success,
+         "survival without cheats cannot mutate /weather");
+  expect(session.Execute({"gamemode"}).success,
+         "survival without cheats can still query /gamemode");
+  expect(session.Execute({"difficulty"}).success,
+         "survival without cheats can still query /difficulty");
+  expect(session.Execute({"say", "hello"}).success,
+         "survival without cheats can run /say");
+  expect(session.Execute({"me", "waves"}).success,
+         "survival without cheats can run /me");
+}
+
+void TestChatAndSlashSubmit(cutum::test::Expectations &expect)
+{
+  UGameSession session(nullptr, nullptr);
+  session.RegisterCommands();
+
+  const std::string russianChat =
+      "\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82, "
+      "\xD0\xBC\xD0\xB8\xD1\x80!"; // Привет, мир!
+  session.SubmitChatOrCommand(russianChat);
+  expect(session.GetChatLog().size() == 1 &&
+             session.GetChatLog().back() == "<Player> " + russianChat,
+         "plain UTF-8 text submits as player chat");
+  expect(session.GetChatMetaCount() == 1 &&
+             session.GetChatMeta()[0].Kind == ChatLineKind::PlayerChat,
+         "player chat records PlayerChat metadata");
+
+  session.SubmitChatOrCommand("/help");
+  expect(session.GetChatLog().size() >= 2 &&
+             session.GetChatLog()[1] == "/help",
+         "slash input dispatches as command");
+
+  const auto completions = session.CompleteCommand("/game");
+  expect(completions.size() == 2 && completions[0] == "/gamemode" &&
+             completions[1] == "/gamerule",
+         "CompleteCommand suggests matching slash commands");
+
+  session.SubmitChatOrCommand("/clearlog");
+  expect(session.GetChatLog().empty(),
+         "/clearlog clears the chat log");
 }
 
 void TestWorldGenAndDiagnosticsCommands(cutum::test::Expectations &expect)
@@ -238,6 +294,7 @@ int main()
   cutum::test::Expectations expect;
   TestAllWorldCommandsRegistered(expect);
   TestInventoryAndModeCommands(expect);
+  TestChatAndSlashSubmit(expect);
   TestWorldGenAndDiagnosticsCommands(expect);
   TestEnvironmentAndCreatureNullWorldGuards(expect);
   TestSessionServiceDelegation(expect);

@@ -345,7 +345,7 @@ void main()
     float skyMix = clamp(sky01 * daySky + sky01 * 0.18 * (1.0 - daySky), 0.0, 1.0);
     float skyLit = mix(skyAmbient, 1.0, skyMix);
     float blockAmbientFloor = clamp(uEnvMinAmbient * 0.04, 0.005, 0.1);
-    float blockStrength = mix(0.9, 0.35, daySky);
+    float blockStrength = mix(0.9, 0.35, daySky * sky01);
     float blockLit = mix(blockAmbientFloor, blockStrength, block01);
     float lit = clamp(max(skyLit, blockLit), 0.0, 1.0);
     // Unsettled first meshes use an explicitly marked ambient presentation

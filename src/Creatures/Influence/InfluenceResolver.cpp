@@ -336,7 +336,7 @@ InfluenceResolver::Resolve(UWorld &world, UCreature &source, WorldGameMode mode,
     {
       if (const ItemDefinition *bow = items->Get(cap.Id))
       {
-        if (!bow->Ranged.AmmoId.empty())
+        if (!bow->Ranged.AmmoId.empty() && !source.GetInventory().IsCreative())
         {
           const auto &storage = source.GetInventory().GetStorage();
           const auto it = storage.find(bow->Ranged.AmmoId);

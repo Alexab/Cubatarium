@@ -4,6 +4,7 @@
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "World/Math/GridMath.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <glm/glm.hpp>
@@ -29,10 +30,25 @@ public:
   void SetCapabilities(const CreatureLocomotionCapabilities &caps);
   void SetCollisionProfile(const glm::vec3 &sizeBlocks, float eyeHeight);
 
-  float GetWalkSpeed() const { return Caps.walkSpeed; }
+  float GetWalkSpeed() const { return Caps.walkSpeed * WalkSpeedScale; }
   float GetFlySpeed() const
   {
-    return Caps.walkSpeed * Caps.flySpeedMultiplier;
+    return Caps.walkSpeed * Caps.flySpeedMultiplier * FlySpeedScale;
+  }
+  void SetWalkSpeedScale(float scale)
+  {
+    WalkSpeedScale = std::clamp(scale, 0.25f, 5.0f);
+  }
+  void SetFlySpeedScale(float scale)
+  {
+    FlySpeedScale = std::clamp(scale, 0.25f, 5.0f);
+  }
+  float GetWalkSpeedScale() const { return WalkSpeedScale; }
+  float GetFlySpeedScale() const { return FlySpeedScale; }
+  void ResetSpeedScales()
+  {
+    WalkSpeedScale = 1.0f;
+    FlySpeedScale = 1.0f;
   }
   const CreatureLocomotionCapabilities &GetCapabilities() const { return Caps; }
 
@@ -111,6 +127,8 @@ private:
   bool BodySupportMode{false};
   CreatureId MountSupportId{0};
   float MountSupportBackY{0.f};
+  float WalkSpeedScale{1.0f};
+  float FlySpeedScale{1.0f};
 
   // UpdateLocomotion mode branches (audit 4.2 tail).
   void UpdateFlight(const UWorld *world, glm::vec3 &eyePos,

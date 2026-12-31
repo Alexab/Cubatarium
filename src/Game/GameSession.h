@@ -216,21 +216,40 @@ public:
   bool ApplyHumanAppearance(const HumanAppearance &,
                             const std::string &) override;
 
+  CommandCallerRights GetCommandCallerRights() const;
+  bool CanExecuteCommand(CommandPermission perm) const;
+
   CommandResult Execute(const std::vector<std::string> &args) override
   {
-    return Commands.Execute(args);
+    return Commands.Execute(args, GetCommandCallerRights());
   }
   CommandResult ExecuteCommandLine(const std::string &line) override
   {
-    return Commands.GetRegistry().ExecuteLine(line);
+    return Commands.GetRegistry().ExecuteLine(line, GetCommandCallerRights());
   }
+  void SubmitChatOrCommand(const std::string &rawLine) override;
+  std::vector<std::string>
+  CompleteCommand(const std::string &line) const override;
   void AddChatLine(const std::string &line) override
   {
-    Commands.AddChatLine(line);
+    Commands.AddChatLine(line, ChatLineKind::System);
   }
+  void AddChatLine(const std::string &line, ChatLineKind kind)
+  {
+    Commands.AddChatLine(line, kind);
+  }
+  void ClearChatLog() { Commands.ClearChatLog(); }
   const std::vector<std::string> &GetChatLog() const override
   {
     return Commands.GetChatLog();
+  }
+  const ChatEntryMeta *GetChatMeta() const override
+  {
+    return Commands.GetChatMeta();
+  }
+  size_t GetChatMetaCount() const override
+  {
+    return Commands.GetChatLog().size();
   }
 
   UConsoleCommandHistory &GetCommandHistory() override

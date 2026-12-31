@@ -3,6 +3,7 @@
 
 #include "Creatures/Stats/CreatureVitals.h"
 #include "Game/Inventory/SlotInteraction.h"
+#include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
 #include "Gui/Interfaces/IUHotbarViewModel.h"
 #include <optional>
@@ -49,6 +50,10 @@ public:
   ~IUHudViewModel() override = default;
   virtual size_t GetActiveHotbarRow() const = 0;
   virtual WorldGameMode GetWorldGameMode() const = 0;
+  virtual WorldDifficulty GetWorldDifficulty() const
+  {
+    return WorldDifficulty::Normal;
+  }
   virtual InventoryEntryRef GetHotbarEntryRef(size_t barIndex,
                                               size_t slotIndex) const = 0;
   virtual void BeginDragFromSlot(const SlotAddress &source,

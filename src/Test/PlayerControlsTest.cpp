@@ -70,12 +70,12 @@ int main()
 
   constexpr auto survival = WorldGameMode::Survival;
   check(ProtectEdge(survival, true, true, false, false) &&
-            !ProtectEdge(WorldGameMode::Creative, true, true, false, false) &&
+            ProtectEdge(WorldGameMode::Creative, true, true, false, false) &&
             !ProtectEdge(survival, false, true, false, false) &&
             !ProtectEdge(survival, true, false, false, false) &&
             !ProtectEdge(survival, true, true, true, false) &&
             !ProtectEdge(survival, true, true, false, true),
-        "only crouched walking in survival triggers the edge guard");
+        "crouched walking on foot triggers the edge guard in survival and creative");
   Settings().SneakEdgeProtection = false;
   check(!ProtectEdge(survival, true, true, false, false), "disabled edge guard");
   const auto supported = [](glm::vec3 eye) { return eye.x < 1.f; };

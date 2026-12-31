@@ -12,7 +12,7 @@ int BareHandFleshyDamage(const CreatureAttributes &attrs)
 {
   return std::max(
       1, static_cast<int>(std::lround(
-             8.f * (0.5f + static_cast<float>(attrs.strength) / 20.f))));
+             3.f * (0.5f + static_cast<float>(attrs.strength) / 20.f))));
 }
 
 bool IsToolWearEnabled(WorldGameMode mode, WorldDifficulty difficulty)
@@ -119,6 +119,7 @@ DigParams ResolveDigParams(const ItemDefinition *tool_or_null,
   if (mode == WorldGameMode::Creative)
   {
     result.Effective = true;
+    result.HarvestAllowed = false;
     result.DurationSec = 0.f;
     result.WearDelta = 0.f;
     result.MainGroup = "creative";
@@ -127,6 +128,7 @@ DigParams ResolveDigParams(const ItemDefinition *tool_or_null,
   if (!(block.Hardness > 0.f))
   {
     result.Effective = false;
+    result.HarvestAllowed = false;
     result.DurationSec = -1.f;
     result.WearDelta = 0.f;
     result.MainGroup = "unbreakable";
@@ -179,12 +181,18 @@ DigParams ResolveDigParams(const ItemDefinition *tool_or_null,
     }
   }
 
+  bool matchedTool = found;
   if (!found)
   {
     // Bare-hand / wrong tool: hardness baseline (block agent DigRules).
     best_time =
         BlockDigRules::DigDurationSeconds(block.Hardness, mode);
     best_wear = 0.f;
+    if (tool && tool->Id != "hand" && !tool->Tool.GroupCaps.empty())
+    {
+      // Wrong non-hand tool still incurs a small durability penalty.
+      best_wear = 1.0f / 60.0f;
+    }
     best_group = "hand";
     found = best_time >= 0.f;
   }
@@ -192,12 +200,21 @@ DigParams ResolveDigParams(const ItemDefinition *tool_or_null,
   if (!found || best_time < 0.f)
   {
     result.Effective = false;
+    result.HarvestAllowed = false;
     result.DurationSec = -1.f;
     return result;
   }
 
+  const auto crackyIt = groups.find("cracky");
+  const bool handFriendly = groups.count("oddly_breakable_by_hand") > 0;
+  const bool requiresTool =
+      (level > 0) ||
+      (!handFriendly && crackyIt != groups.end() && crackyIt->second <= 2 &&
+       block.Hardness >= 1.5f);
+
   const float strength_mul = StrengthDigMultiplier(attrs);
   result.Effective = true;
+  result.HarvestAllowed = matchedTool || !requiresTool;
   result.DurationSec = std::max(0.05f, best_time / std::max(0.25f, strength_mul));
   result.WearDelta = best_wear;
   result.MainGroup = best_group;

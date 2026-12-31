@@ -625,11 +625,11 @@ UWorldEnvironment::GetCreatureSpawnBlockedHint(const std::string &speciesId)
       CreatureDefinitions ? CreatureDefinitions->Get(speciesId) : nullptr;
   if (!def)
   {
-    return u8"Неизвестный вид";
+    return "Unknown species";
   }
   if (!def->catalog.spawnable && def->role != CreatureRole::ControlledDefault)
   {
-    return u8"Нельзя спавнить";
+    return "Cannot spawn this species";
   }
   const glm::vec3 baseOrigin = ComputeSpawnProbeOrigin(Owner, *def);
   for (const glm::vec3 &probe :

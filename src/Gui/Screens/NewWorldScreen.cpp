@@ -9,6 +9,7 @@
 #include "Gui/Interfaces/IUGuiMenuHost.h"
 #include "Gui/Layout/GuiLayout.h"
 #include "Gui/Widgets/GuiButton.h"
+#include "Gui/Widgets/GuiCheckbox.h"
 #include "Gui/Widgets/GuiDialogFrame.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiListView.h"
@@ -60,6 +61,7 @@ void CreateWorldMenuAction::operator()() const
   request.View = view;
   request.GameMode = gameMode;
   request.Difficulty = difficulty;
+  request.AllowCheats = allowCheats;
   owner->CreateNewWorld(request);
 }
 
@@ -73,7 +75,15 @@ void UNewWorldScreen::OnCreate()
   const WorldViewSettings view =
       ViewForm ? ViewForm->ReadSettings() : WorldViewSettings{};
   const WorldGameMode gameMode = ReadSelectedGameMode();
-  const WorldDifficulty difficulty = ReadSelectedDifficulty();
+  // Creative worlds always use Peaceful difficulty so hidden Hardcore/Normal
+  // selections from Survival cannot leak into Creative (audit S-7).
+  const WorldDifficulty difficulty = gameMode == WorldGameMode::Creative
+                                         ? WorldDifficulty::Peaceful
+                                         : ReadSelectedDifficulty();
+  const bool allowCheats =
+      gameMode == WorldGameMode::Creative
+          ? true
+          : (AllowCheatsCheckbox && AllowCheatsCheckbox->IsChecked());
   ResourcePackSelection packs =
       PackForm ? PackForm->ReadSelection() : ResourcePackSelection{};
   if (!PackForm && packs.Primary.empty())
@@ -97,8 +107,8 @@ void UNewWorldScreen::OnCreate()
   {
     packs.WorldgenOwner = packs.Primary.front();
   }
-  auto create =
-      CreateWorldMenuAction{Host, settings, packs, view, gameMode, difficulty};
+  auto create = CreateWorldMenuAction{Host,       settings, packs,      view,
+                                      gameMode,   difficulty, allowCheats};
   Host->SaveIfNeededAndProceed(create);
 }
 
@@ -205,6 +215,13 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   DifficultyList->SetVisibleRowCount(5);
   DifficultyList->SetVisible(false);
   general.AddChild(std::move(difficultyList));
+
+  auto allowCheats =
+      std::make_unique<UGuiCheckbox>(&theme, Tr("Allow commands (cheats)"));
+  allowCheats->SetChecked(false);
+  allowCheats->SetVisible(false);
+  AllowCheatsCheckbox = allowCheats.get();
+  general.AddChild(std::move(allowCheats));
 
   // ---- Page 1: Worldgen customization ----------------------------------
   UGuiPanel &worldgen = frame->AddScrollPage();
@@ -363,6 +380,10 @@ void UNewWorldScreen::OnGameModeChanged(int /*index*/)
   {
     DifficultyList->SetVisible(survival);
   }
+  if (AllowCheatsCheckbox)
+  {
+    AllowCheatsCheckbox->SetVisible(survival);
+  }
   RequestBodyRelayout();
 }
 
@@ -439,6 +460,10 @@ int UNewWorldScreen::MeasureGeneralPageHeight(const GuiRect &area) const
       height += labelH + DifficultyList->GetPreferredHeight() + gap;
     }
   }
+  if (AllowCheatsCheckbox && AllowCheatsCheckbox->IsVisible())
+  {
+    height += AllowCheatsCheckbox->GetPreferredHeight() + gap;
+  }
   if (WorldForm)
   {
     height += WorldForm->MeasureBasicGridHeight(area, spec);
@@ -508,6 +533,12 @@ void UNewWorldScreen::LayoutGeneralPage(const GuiRect &area) const
   {
     placeRow(DifficultySectionLabel, DifficultyList,
              DifficultyList->GetPreferredHeight());
+  }
+  if (AllowCheatsCheckbox && AllowCheatsCheckbox->IsVisible())
+  {
+    const int boxH = AllowCheatsCheckbox->GetPreferredHeight();
+    AllowCheatsCheckbox->SetBounds({area.X, y, area.W, boxH});
+    y += boxH + gap;
   }
   if (WorldForm)
   {

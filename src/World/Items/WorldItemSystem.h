@@ -32,7 +32,8 @@ struct WorldItem
   /// Impact speed multiplier fixed at release (ThrowTuning
   /// NormalizeImpactDamage); 1 for anything not thrown.
   float impactSpeedScale{1.f};
-  bool flying{false}, arrow{false}, pickupSeparated{true};
+  bool flying{false}, arrow{false}, pickupSeparated{true},
+      physicalInitialized{false};
   InventoryDomain domain{InventoryDomain::Survival};
   InventoryDomain ActionDomain{InventoryDomain::Survival},
       CarrierDomain{InventoryDomain::Survival};

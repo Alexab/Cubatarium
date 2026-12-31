@@ -107,7 +107,8 @@ public:
       const ResourcePackSelection &selection,
       const WorldViewSettings &view = {},
       WorldGameMode gameMode = WorldGameMode::Creative,
-      WorldDifficulty difficulty = WorldDifficulty::Normal);
+      WorldDifficulty difficulty = WorldDifficulty::Normal,
+      bool allowCheats = true);
   void RefreshWorldListAfterSave(const WorldLifecycleDeps &deps);
 
 private:
@@ -118,6 +119,7 @@ private:
   WorldViewSettings PendingNewWorldViewSettings;
   WorldGameMode PendingNewWorldGameMode{WorldGameMode::Creative};
   WorldDifficulty PendingNewWorldDifficulty{WorldDifficulty::Normal};
+  bool PendingNewWorldAllowCheats{true};
 
   /// UX U4: directory scan cache - the worlds dir (hundreds of folders)
   /// was iterated on every menu open; reuse the list within the TTL.

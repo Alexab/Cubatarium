@@ -149,7 +149,17 @@ void UWorldItemDrawPass::Draw(IUWorldRenderReadModel &world,
       }
       if (!i.flying && !i.carrierId)
       {
-        model = glm::rotate(model, i.age * .4f, glm::vec3(0, 1, 0));
+        if (i.stack.kind == InventoryEntryKind::Block)
+        {
+          const float bob = 0.055f + 0.055f * std::sin(i.age * 2.4f +
+                                                       static_cast<float>(i.id));
+          model = glm::translate(model, glm::vec3(0.f, bob, 0.f));
+          model = glm::rotate(model, i.age * 1.1f, glm::vec3(0, 1, 0));
+        }
+        else
+        {
+          model = glm::rotate(model, i.age * .4f, glm::vec3(0, 1, 0));
+        }
       }
       if (defs)
       {
@@ -223,7 +233,26 @@ void UWorldItemDrawPass::Draw(IUWorldRenderReadModel &world,
       distance_culled_items += outside_distance ? 1 : 0;
       return;
     }
-    if (submitted == 0 || (item.carrierId && !legacy) ||
+    if (submitted == 0)
+    {
+      return;
+    }
+    if (item.stack.kind == InventoryEntryKind::Block)
+    {
+      if (local_light)
+      {
+        const WorldItemDrawLight light =
+            RequestDrawLight(world, item.position, item.stack.instanceId);
+        glm::vec2 presentation(0.f);
+        if (light.Sample.IsReady())
+        {
+          presentation = UnpackSceneLightNormalized(*light.Sample.packed);
+        }
+        queue.StampLight(first, presentation);
+      }
+      return;
+    }
+    if ((item.carrierId && !legacy) ||
         item.stack.kind != InventoryEntryKind::Item)
     {
       return;

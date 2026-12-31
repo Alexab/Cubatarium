@@ -11,6 +11,7 @@ namespace cutum
 
 class IUGuiMenuHost;
 class UGuiButton;
+class UGuiCheckbox;
 class UGuiDialogFrame;
 class UGuiLabel;
 class UGuiListView;
@@ -68,6 +69,7 @@ private:
   UGuiLabel *GameModeDescLabel{nullptr};
   UGuiLabel *DifficultySectionLabel{nullptr};
   UGuiListView *DifficultyList{nullptr};
+  UGuiCheckbox *AllowCheatsCheckbox{nullptr};
   UGuiLabel *PackErrorLabel{nullptr};
 
   std::unique_ptr<UWorldGenSettingsForm> WorldForm;

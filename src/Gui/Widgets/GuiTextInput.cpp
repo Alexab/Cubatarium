@@ -6,6 +6,7 @@
 #include "android_soft_keyboard.h"
 #endif
 
+#include "Core/Utf8Util.h"
 #include "Gui/Core/GuiKeyCodes.h"
 #include <algorithm>
 #include <glm/glm.hpp>
@@ -81,70 +82,74 @@ std::string SanitizeUtf8Input(std::string_view input, size_t maxBytes)
 {
   std::string out;
   out.reserve(std::min(input.size(), maxBytes));
-  size_t i = 0;
-  while (i < input.size() && out.size() < maxBytes)
+  std::string_view rest = input;
+  while (!rest.empty() && out.size() < maxBytes)
   {
-    const unsigned char b0 = static_cast<unsigned char>(input[i]);
-    if (b0 >= 32 && b0 < 127)
-    {
-      out.push_back(static_cast<char>(b0));
-      ++i;
-      continue;
-    }
+    const unsigned char b0 = static_cast<unsigned char>(rest.front());
     if (b0 == '\t')
     {
       if (!out.empty() && out.back() != ' ')
       {
         out.push_back(' ');
       }
-      ++i;
+      rest.remove_prefix(1);
       continue;
     }
-    if (b0 < 0x80u)
+    const std::string_view before = rest;
+    char32_t cp = 0;
+    const bool valid = Utf8::DecodeNext(rest, cp);
+    const size_t seqLen = before.size() - rest.size();
+    if (!valid || !Utf8::IsPrintableCodepoint(cp))
     {
-      ++i;
-      continue;
-    }
-    size_t seqLen = 0;
-    if ((b0 & 0xe0u) == 0xc0u)
-    {
-      seqLen = 2;
-    }
-    else if ((b0 & 0xf0u) == 0xe0u)
-    {
-      seqLen = 3;
-    }
-    else if ((b0 & 0xf8u) == 0xf0u)
-    {
-      seqLen = 4;
-    }
-    if (seqLen == 0 || i + seqLen > input.size())
-    {
-      ++i;
-      continue;
-    }
-    bool valid = true;
-    for (size_t k = 1; k < seqLen; ++k)
-    {
-      if (!IsUtf8Continuation(static_cast<unsigned char>(input[i + k])))
-      {
-        valid = false;
-        break;
-      }
-    }
-    if (!valid)
-    {
-      ++i;
       continue;
     }
     if (out.size() + seqLen > maxBytes)
     {
       break;
     }
-    out.append(input.data() + i, seqLen);
-    i += seqLen;
+    out.append(before.data(), seqLen);
   }
   return out;
+}
+
+bool IsWordBreakChar(unsigned char c)
+{
+  return c == ' ' || c == '\t' || c == '/' || c == '\\' || c == '.' ||
+         c == ',' || c == ':' || c == ';' || c == '-' || c == '_';
+}
+
+size_t PrevWordBoundary(const std::string &s, size_t pos)
+{
+  size_t i = std::min(pos, s.size());
+  while (i > 0)
+  {
+    const size_t prev = PrevUtf8Boundary(s, i);
+    if (!IsWordBreakChar(static_cast<unsigned char>(s[prev])))
+      break;
+    i = prev;
+  }
+  while (i > 0)
+  {
+    const size_t prev = PrevUtf8Boundary(s, i);
+    if (IsWordBreakChar(static_cast<unsigned char>(s[prev])))
+      break;
+    i = prev;
+  }
+  return i;
+}
+
+size_t NextWordBoundary(const std::string &s, size_t pos)
+{
+  size_t i = std::min(pos, s.size());
+  while (i < s.size() && !IsWordBreakChar(static_cast<unsigned char>(s[i])))
+  {
+    i = NextUtf8Boundary(s, i);
+  }
+  while (i < s.size() && IsWordBreakChar(static_cast<unsigned char>(s[i])))
+  {
+    i = NextUtf8Boundary(s, i);
+  }
+  return i;
 }
 
 } // namespace
@@ -503,8 +508,7 @@ bool UGuiTextInput::OnChar(const GuiCharEvent &event)
   {
     return false;
   }
-  if (event.Codepoint >= 32 && event.Codepoint != 127 &&
-      event.Codepoint <= 0x10ffffu)
+  if (Utf8::IsPrintableCodepoint(static_cast<char32_t>(event.Codepoint)))
   {
     const std::string encoded = EncodeUtf8Codepoint(event.Codepoint);
     if (encoded.empty())
@@ -543,6 +547,7 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
     return false;
   }
   const bool shift = (event.Mods & GuiKey::ModShift) != 0;
+  const bool ctrl = (event.Mods & GuiKey::ModControl) != 0;
 
   if (event.KeyCode == GuiKey::Enter || event.KeyCode == GuiKey::KpEnter)
   {
@@ -561,7 +566,8 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
     }
     else if (CaretPos < Buffer.size())
     {
-      const size_t next = NextUtf8Boundary(Buffer, CaretPos);
+      const size_t next = ctrl ? NextWordBoundary(Buffer, CaretPos)
+                               : NextUtf8Boundary(Buffer, CaretPos);
       Buffer.erase(CaretPos, next - CaretPos);
     }
     NotifyEdited();
@@ -575,7 +581,8 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
     }
     else if (CaretPos > 0)
     {
-      const size_t prev = PrevUtf8Boundary(Buffer, CaretPos);
+      const size_t prev = ctrl ? PrevWordBoundary(Buffer, CaretPos)
+                               : PrevUtf8Boundary(Buffer, CaretPos);
       Buffer.erase(prev, CaretPos - prev);
       CaretPos = prev;
       ClearSelection();
@@ -587,7 +594,8 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
   {
     if (CaretPos > 0)
     {
-      CaretPos = PrevUtf8Boundary(Buffer, CaretPos);
+      CaretPos = ctrl ? PrevWordBoundary(Buffer, CaretPos)
+                      : PrevUtf8Boundary(Buffer, CaretPos);
     }
     if (shift)
     {
@@ -603,7 +611,8 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
   {
     if (CaretPos < Buffer.size())
     {
-      CaretPos = NextUtf8Boundary(Buffer, CaretPos);
+      CaretPos = ctrl ? NextWordBoundary(Buffer, CaretPos)
+                      : NextUtf8Boundary(Buffer, CaretPos);
     }
     if (shift)
     {

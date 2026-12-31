@@ -26,6 +26,7 @@ struct UiSettings
   /// Seconds between periodic [Perf] / perf_*.jsonl aggregates (InGame).
   float PerfLogIntervalSec{2.0f};
   std::string ConsoleKey{"grave"};
+  std::string ChatKey{"t"};
   std::string PaletteKey{"b"};   // creative palette, Blocks tab
   std::string WorldGenKey{"g"};  // world generation sets
   std::string InventoryKey{"e"}; // player window: backpack

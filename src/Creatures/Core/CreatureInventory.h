@@ -86,6 +86,12 @@ public:
   void EnsureHotbarCount(size_t) {} // HUD settings never change capacity
   bool AssignToHotbar(size_t bar, size_t slot, const InventoryEntryRef &entry);
   void ClearHotbarSlot(size_t bar, size_t slot);
+  /// Clears all active-domain slots (4 hotbars, armor, offhand). Returns count of removed items.
+  int ClearAll();
+  /// Clears items matching @p id across active-domain slots, up to @p maxCount (<0 = all).
+  int ClearMatching(const std::string &id, int maxCount = -1);
+  /// Removes and returns all owned (Survival) finite items, armor, offhand (used on death when keepInventory=false).
+  std::vector<InventoryEntryRef> ExtractAllOwnedEntries();
   bool SetActiveSlot(size_t bar, size_t slot);
   size_t GetActiveSlotIndex(size_t bar) const;
   const std::string &GetActiveBlockTypeName() const;

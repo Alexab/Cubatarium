@@ -1881,23 +1881,26 @@ void UWorld::ApplyGameModeLocomotionPolicy()
         }
         creature.SetCapabilities(caps);
       });
-  if (GameMode == WorldGameMode::Survival)
+  if (auto camera = GetCurrentCameraView())
   {
-    if (auto camera = GetCurrentCameraView())
+    CreatureHabitat habitat = CreatureHabitat::Terrestrial;
+    CreatureLocomotionCapabilities camCaps =
+        camera->GetLocomotionController().GetCapabilities();
+    if (UCreature *controlled = GetControlledCreature())
     {
-      CreatureHabitat habitat = CreatureHabitat::Terrestrial;
-      if (UCreature *controlled = GetControlledCreature())
+      if (const CreatureDefinition *def =
+              GetCreatureDefinition(controlled->GetTypeId()))
       {
-        if (const CreatureDefinition *def =
-                GetCreatureDefinition(controlled->GetTypeId()))
-        {
-          habitat = def->habitat;
-        }
+        habitat = def->habitat;
+        camCaps = def->locomotion;
       }
-      if (!ModePolicy::AllowsFlight(GameMode, habitat))
-      {
-        camera->SetFreeMove(false);
-      }
+    }
+    const bool allowFlight = ModePolicy::AllowsFlight(GameMode, habitat);
+    camCaps.canFly = allowFlight;
+    camera->GetLocomotionController().SetCapabilities(camCaps);
+    if (!allowFlight)
+    {
+      camera->SetFreeMove(false);
     }
   }
 }

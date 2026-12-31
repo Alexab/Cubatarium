@@ -4,6 +4,7 @@
 #include "App/Platform/IUPlatformWindow.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Core/UiPump.h"
+#include "Core/Utf8Util.h"
 #include "Gpu/GlIncludes.h"
 #include "Render/Engine/TextRenderer.h"
 #if !defined(__ANDROID__)
@@ -40,7 +41,8 @@ class StartupProgress final
     const float h = static_cast<float>(size.y);
     renderer.RenderTextCentered("Cubatarium", h * 0.58f, 1.6f);
     const std::string_view text = label ? label : "Loading";
-    line.assign(text.data(), (std::min)(text.size(), size_t{48}));
+    const std::string_view clipped = Utf8::TruncateBytes(text, size_t{48});
+    line.assign(clipped.data(), clipped.size());
     if (fraction >= 0)
     {
       char digits[4];

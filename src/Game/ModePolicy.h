@@ -9,9 +9,31 @@
 namespace cutum
 {
 
+enum class CommandPermission : uint8_t
+{
+  General = 0,          // Allowed in both Survival and Creative
+  CreativeOrCheats = 1, // Creative mode, or Survival when world allow_cheats == true
+  Debug = 2,            // Debug / developer commands (ui.debug_tools or Creative)
+};
+
 /// Single gate table for dig / combat / vitals / wear / aggro / economy / UI.
 struct ModePolicy
 {
+  static bool AllowsCommand(WorldGameMode mode, bool allowCheats,
+                            bool debugTools, CommandPermission perm)
+  {
+    switch (perm)
+    {
+    case CommandPermission::General:
+      return true;
+    case CommandPermission::CreativeOrCheats:
+      return mode == WorldGameMode::Creative || allowCheats;
+    case CommandPermission::Debug:
+      return debugTools || mode == WorldGameMode::Creative;
+    }
+    return false;
+  }
+
   static bool AllowsNeedsTick(WorldGameMode mode)
   {
     return mode == WorldGameMode::Survival;

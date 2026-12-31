@@ -186,6 +186,7 @@ set(CUBATARIUM_GUI_SOURCES
     src/Gui/Screens/CreativePaletteGrid.cpp
     src/Gui/Screens/CreativePaletteScreen.cpp
     src/Gui/Screens/DeathScreen.cpp
+    src/Gui/Screens/HudOverlayExtras.cpp
     src/Gui/Screens/InGameHudScreen.cpp
     src/Gui/Screens/InGameHudStatus.cpp
     src/Gui/Screens/ItemLabScreen.cpp

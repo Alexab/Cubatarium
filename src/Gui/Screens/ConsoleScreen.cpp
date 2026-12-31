@@ -57,11 +57,32 @@ void UConsoleScreen::SetVisible(bool visible)
   {
     HistoryBrowseFromEnd = -1;
     DraftValid = false;
+    CloseOnSubmit = false;
     if (Popup)
     {
       Popup->Close();
     }
   }
+  else if (LogView && Session)
+  {
+    LogView->RefreshItems();
+    LogView->ScrollToEnd();
+    LastObservedLogSize = Session->GetChatLog().size();
+  }
+}
+
+void UConsoleScreen::OpenWithPrefix(const std::string &prefix,
+                                    bool closeOnSubmit)
+{
+  CloseOnSubmit = closeOnSubmit;
+  if (Input)
+  {
+    Input->SetText(prefix);
+    Input->ClearSelection();
+  }
+  HistoryBrowseFromEnd = -1;
+  DraftValid = false;
+  SetVisible(true);
 }
 
 void UConsoleScreen::SetKeyboardInsetBottom(int bottom)
@@ -284,11 +305,81 @@ void UConsoleScreen::Update(double /*dt*/)
   if (Session && LogView)
   {
     LogView->RefreshItems();
-    if (KeyboardInsetBottom > 0)
+    const size_t currentSize = Session->GetChatLog().size();
+    if (KeyboardInsetBottom > 0 || currentSize != LastObservedLogSize)
     {
       LogView->ScrollToEnd();
+      LastObservedLogSize = currentSize;
     }
   }
+}
+
+bool UConsoleScreen::HandleTabCompletion()
+{
+  if (!Session || !Input)
+  {
+    return false;
+  }
+  const std::string current = Input->GetText();
+  if (current.empty() || current.front() != '/')
+  {
+    return false;
+  }
+  const auto matches = Session->CompleteCommand(current);
+  if (matches.empty())
+  {
+    return true;
+  }
+  if (matches.size() == 1)
+  {
+    std::string completed = matches[0];
+    if (completed.find(' ') == std::string::npos)
+    {
+      completed.push_back(' ');
+    }
+    Input->SetText(completed);
+    Input->ClearSelection();
+    return true;
+  }
+  // Compute longest common prefix across all matches.
+  std::string common = matches[0];
+  for (size_t i = 1; i < matches.size(); ++i)
+  {
+    size_t k = 0;
+    while (k < common.size() && k < matches[i].size() &&
+           common[k] == matches[i][k])
+    {
+      ++k;
+    }
+    common.resize(k);
+  }
+  if (common.size() > current.size())
+  {
+    Input->SetText(common);
+    Input->ClearSelection();
+  }
+  else
+  {
+    std::string list = "Matches:";
+    const size_t cap = std::min<size_t>(matches.size(), 12);
+    for (size_t i = 0; i < cap; ++i)
+    {
+      list.push_back(' ');
+      list += matches[i];
+    }
+    if (matches.size() > cap)
+    {
+      list += " (+" + std::to_string(matches.size() - cap) + ")";
+    }
+    Session->AddChatLine(list);
+    if (LogView)
+    {
+      LogView->RefreshItems();
+      LogView->ScrollToEnd();
+      LastObservedLogSize = Session->GetChatLog().size();
+    }
+  }
+  return true;
 }
 
 bool UConsoleScreen::HandleHistoryNavigation(const GuiKeyEvent &event)
@@ -356,6 +447,21 @@ bool UConsoleScreen::RouteKey(const GuiKeyEvent &event)
   {
     return true;
   }
+  if ((event.Action == GuiKeyAction::Press ||
+       event.Action == GuiKeyAction::Repeat) &&
+      event.KeyCode == GuiKey::Tab)
+  {
+    return HandleTabCompletion();
+  }
+  if ((event.Action == GuiKeyAction::Press ||
+       event.Action == GuiKeyAction::Repeat) &&
+      LogView &&
+      (event.KeyCode == GuiKey::PageUp || event.KeyCode == GuiKey::PageDown))
+  {
+    LogView->OnScroll(GuiScrollEvent{
+        0.0, event.KeyCode == GuiKey::PageUp ? 4.0 : -4.0});
+    return true;
+  }
   if (HandleHistoryNavigation(event))
   {
     return true;
@@ -380,10 +486,10 @@ void UConsoleScreen::OpenContextMenu(int x, int y)
     return;
   }
   Popup->SetItems({
-      {"Copy", PopupEditAction<&UGuiTextInput::CopySelectionToClipboard>{this}},
-      {"Paste", PopupEditAction<&UGuiTextInput::PasteFromClipboard>{this}},
-      {"Cut", PopupEditAction<&UGuiTextInput::CutSelectionToClipboard>{this}},
-      {"Select all", PopupEditAction<&UGuiTextInput::SelectAll>{this}},
+      {Tr("Copy"), PopupEditAction<&UGuiTextInput::CopySelectionToClipboard>{this}},
+      {Tr("Paste"), PopupEditAction<&UGuiTextInput::PasteFromClipboard>{this}},
+      {Tr("Cut"), PopupEditAction<&UGuiTextInput::CutSelectionToClipboard>{this}},
+      {Tr("Select all"), PopupEditAction<&UGuiTextInput::SelectAll>{this}},
   });
   Popup->OpenAt(x, y, ViewportW, ViewportH);
 }
@@ -464,13 +570,16 @@ void UConsoleScreen::SubmitCommand()
   {
     return;
   }
-  Session->GetCommandHistory().Append(line);
-  Session->AddChatLine("> " + line);
-  const auto result = Session->ExecuteCommandLine(line);
-  Session->AddChatLine(result.text);
+  Session->SubmitChatOrCommand(line);
   Input->SetText("");
   HistoryBrowseFromEnd = -1;
   DraftValid = false;
+  if (LogView)
+  {
+    LogView->RefreshItems();
+    LogView->ScrollToEnd();
+    LastObservedLogSize = Session->GetChatLog().size();
+  }
 }
 
 } // namespace cutum

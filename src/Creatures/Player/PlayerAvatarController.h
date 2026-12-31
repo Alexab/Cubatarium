@@ -93,6 +93,7 @@ public:
   int LastMoveBlockedZSubsteps{0};
   int LastFlightGroundContacts{0};
   bool LastFreeMoveAtStart{false};
+  mutable bool FatigueSprintBlocked{false};
 };
 
 } // namespace cutum

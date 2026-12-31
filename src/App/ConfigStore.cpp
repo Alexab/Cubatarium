@@ -270,8 +270,8 @@ void UConfigStore::ApplyDefaults(EngineConfigData &out)
   out.RenderDistanceChunks = 4;
   out.StreamingEnabled = true;
   out.ChunkStorageFormat = "binary";
-  out.DefaultTimeOfDay = 0.35f;
-  out.DefaultDayLengthMinutes = 10.0f;
+  out.DefaultTimeOfDay = 0.08f;
+  out.DefaultDayLengthMinutes = 20.0f;
   out.DefaultWeather = "clear";
   out.DefaultLightingMinAmbient = 0.12f;
   out.DefaultEnvironmentConfig = EnvironmentConfig{};

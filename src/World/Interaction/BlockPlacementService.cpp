@@ -213,36 +213,19 @@ bool UBlockPlacementService::PlaceActiveObjectByView(UWorld &world,
   {
     return false;
   }
+  const ActiveSlotsTrial trial{world.GetGameMode(), controlled->GetInventory(),
+                               InventoryEntryKind::Object, prefabName, 1};
+  if (!trial.CanCommit())
+  {
+    return false;
+  }
   if (world.PlaceObject(prefabName, anchor.value()))
   {
+    trial.Commit();
     world.UpdateIntersection(position, front);
     return true;
   }
   return false;
 }
-
-/// Zero-copy trial for block/item placement consumption: validates availability
-/// on the active inventory without cloning UCreatureInventory, and commits the
-/// consumption in-place only after world placement succeeds.
-struct ActiveSlotsTrial
-{
-  WorldGameMode Mode;
-  UCreatureInventory &Inventory;
-  InventoryEntryKind Kind;
-  std::string Id;
-  int Units{1};
-
-  bool CanCommit() const
-  {
-    return ResourceEconomyService::CanConsumeUnits(Mode, Inventory, Kind, Id,
-                                                   Units);
-  }
-
-  bool Commit() const
-  {
-    return ResourceEconomyService::ConsumeUnits(Mode, Inventory, Kind, Id,
-                                                Units);
-  }
-};
 
 } // namespace cutum

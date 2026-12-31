@@ -25,6 +25,11 @@ public:
                                 const glm::vec4 &tint = glm::vec4(1.0f)) = 0;
   virtual void DrawText(const std::string &text, int x, int yTop,
                         const glm::vec3 &color) = 0;
+  virtual void DrawTextAlpha(const std::string &text, int x, int yTop,
+                             const glm::vec4 &color)
+  {
+    DrawText(text, x, yTop, glm::vec3(color.r, color.g, color.b));
+  }
   virtual void DrawTextCenteredInRect(const GuiRect &rect,
                                       const std::string &text,
                                       const glm::vec3 &color) = 0;

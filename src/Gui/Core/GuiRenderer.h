@@ -38,6 +38,8 @@ public:
   /// @p yTop — отступ сверху (как в GUI), не baseline FreeType.
   void DrawText(const std::string &text, int x, int yTop,
                 const glm::vec3 &color) override;
+  void DrawTextAlpha(const std::string &text, int x, int yTop,
+                     const glm::vec4 &color) override;
   void DrawTextCenteredInRect(const GuiRect &rect, const std::string &text,
                               const glm::vec3 &color) override;
   int MeasureTextWidth(const std::string &text) const override;

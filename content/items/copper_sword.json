@@ -15,8 +15,8 @@
   "tool": {
     "full_punch_interval": 1.0,
     "damage": {
-      "melee": 3,
-      "fleshy": 3
+      "melee": 6,
+      "fleshy": 6
     },
     "punch_attack_uses": 90
   },

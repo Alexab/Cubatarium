@@ -10,6 +10,7 @@
 #include "Core/Platform/Log.h"
 #include "Core/StallTimer.h"
 #include "Creatures/Core/Creature.h"
+#include "Creatures/Player/User.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Stats/CreatureVitals.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
@@ -241,6 +242,19 @@ void UApplication::Startup(const std::string &configPath)
     CubatariumLogError("App", "GuiContext init failed (shaders/GUI)");
     return;
   }
+#ifndef __ANDROID__
+  if (Window && !Clipboard)
+  {
+    Clipboard = std::make_unique<UGlfwClipboard>(Window);
+    GuiContext->SetClipboard(Clipboard.get());
+  }
+#else
+  if (!Clipboard)
+  {
+    Clipboard = std::make_unique<UNullClipboard>();
+    GuiContext->SetClipboard(Clipboard.get());
+  }
+#endif
   if (!GuiContext->SetLanguage(Ui.Language))
   {
     CubatariumLogInfo("App", "Russian glyphs unavailable, using English");
@@ -503,11 +517,26 @@ void UApplication::ScheduleShowMainMenu()
 
 void UApplication::CloseCreativePalette()
 {
-  if (!Overlays.IsOpen(OverlayId::Palette))
+  bool closedAny = false;
+  if (Overlays.IsOpen(OverlayId::Palette))
+  {
+    Overlays.CloseOverlay(OverlayId::Palette);
+    closedAny = true;
+  }
+  if (Overlays.IsOpen(OverlayId::WorldGen) && !Ui.DebugTools)
+  {
+    Overlays.CloseOverlay(OverlayId::WorldGen);
+    closedAny = true;
+  }
+  if (Overlays.IsOpen(OverlayId::ItemLab) && !Ui.DebugTools)
+  {
+    Overlays.CloseOverlay(OverlayId::ItemLab);
+    closedAny = true;
+  }
+  if (!closedAny)
   {
     return;
   }
-  Overlays.CloseOverlay(OverlayId::Palette);
   if (GuiContext)
   {
     GuiContext->ClearInputState();
@@ -569,12 +598,22 @@ void UApplication::RespawnPlayerFromDeathScreen()
     return;
   }
   World->SetPlayerDead(false);
+  World->SetLastDeathCause({});
+  glm::vec3 spawn = World->GetSpawnPoint();
+  if (auto user = World->GetCurrentUser())
+  {
+    if (user->GetPersonalSpawnPoint().has_value())
+    {
+      spawn = *user->GetPersonalSpawnPoint();
+    }
+    user->SetPosition(spawn);
+  }
   if (UCreature *player = World->GetPlayerCreature())
   {
     CreatureVitals &v = player->GetVitals();
     v.FillFull();
     v.fatalWounds = 0;
-    const glm::vec3 spawn = World->GetSpawnPoint();
+    player->GetStatusEffects().clear();
     player->SetBodyOrigin(
         glm::vec3(spawn.x, spawn.y - player->GetEyeOffset().y, spawn.z));
     player->GetLocomotion().SetMode(CreatureMovementMode::Walking);
@@ -582,7 +621,11 @@ void UApplication::RespawnPlayerFromDeathScreen()
   if (auto camera = World->GetCurrentUserCamera())
   {
     camera->SetFreeMove(false);
+    camera->SetPosition(spawn);
+    camera->ResetVerticalPhysics();
+    camera->SuspendFallThroughUnloadedChunks();
   }
+  World->PersistWorldMetadata();
   Overlays.SetDeathSpectating(false);
   Overlays.SetDeathOverlayVisible(false);
   SyncCursorVisibility();
@@ -1122,7 +1165,8 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
 
   Overlays.RenderAll(*GuiContext, Geometry.get(), width, height,
                      ViewportInsetLeft, ViewportInsetTop, ViewportInsetRight,
-                     ViewportInsetBottom, MinimalOverlayForBench);
+                     ViewportInsetBottom, MinimalOverlayForBench,
+                     GameSession.get(), World.get(), &Ui);
   if (State == AppState::InGame)
   {
     DragController.DrawDragGhost(GameSession.get(), IconSource.get(),

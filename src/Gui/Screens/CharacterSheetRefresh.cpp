@@ -1,4 +1,5 @@
 #include "Gui/Screens/CharacterSheetScreen.h"
+#include "Core/Utf8Util.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiContext.h"
@@ -268,7 +269,7 @@ void UCharacterSheetScreen::RefreshLabels() try
     if (snap.gameMode == WorldGameMode::Creative)
     {
       Widgets.ModeLabel->SetText(
-          "Creative: instant mining + loot; no wear; vitals frozen");
+          "Creative: instant mining (no drops); no wear; vitals frozen");
     }
     else
     {
@@ -372,11 +373,15 @@ void UCharacterSheetScreen::RefreshLabels() try
         Widgets.ToolSlots[i]->SetDimmed(false);
       }
     }
-    const std::string_view query =
-        Widgets.Search ? std::string_view(Widgets.Search->GetText())
-                       : std::string_view{};
-    const auto folded = [](unsigned char c)
-    { return c == '_' ? ' ' : std::tolower(c); };
+    auto normalizeSearch = [](std::string_view text)
+    {
+      std::string out = Utf8::ToLower(text);
+      std::replace(out.begin(), out.end(), '_', ' ');
+      return out;
+    };
+    const std::string queryNorm =
+        Widgets.Search ? normalizeSearch(Widgets.Search->GetText())
+                       : std::string{};
     for (size_t i = 0; i < Widgets.BagSlots.size(); ++i)
     {
       const InventoryEntryRef empty;
@@ -397,12 +402,8 @@ void UCharacterSheetScreen::RefreshLabels() try
                              ? ""
                              : std::to_string(entry.count));
       slot->SetDimmed(
-          !query.empty() &&
-          std::search(entry.Id.begin(), entry.Id.end(), query.begin(),
-                      query.end(),
-                      [&](unsigned char left, unsigned char right)
-                      { return folded(left) == folded(right); }) ==
-              entry.Id.end());
+          !queryNorm.empty() &&
+          normalizeSearch(entry.Id).find(queryNorm) == std::string::npos);
       slot->SetSelected(!RecoveryMode && i / 10 == snap.activeRow &&
                         i % 10 == snap.activeSlot);
       slot->SetVisible(true);

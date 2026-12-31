@@ -288,8 +288,7 @@ void UBlockInputController::TryUseActiveSlot(const BlockInputContext &ctx)
   switch (Active->kind)
   {
   case InventoryEntryKind::Object:
-    ctx.World->PlaceActiveObjectByView();
-    placed = true;
+    placed = ctx.World->PlaceActiveObjectByView();
     break;
   case InventoryEntryKind::UCreature:
     if (ctx.World->SpawnCreatureByView(Active->Id))
@@ -382,8 +381,7 @@ void UBlockInputController::TryUseActiveSlot(const BlockInputContext &ctx)
   }
   case InventoryEntryKind::Block:
   default:
-    ctx.World->AddObjectByView();
-    placed = true;
+    placed = ctx.World->AddObjectByView();
     break;
   }
   if (placed && ctx.App)
@@ -403,7 +401,10 @@ void UBlockInputController::TryInstantBreak(const BlockInputContext &ctx)
     return;
   }
   ctx.World->CancelBreakSession();
-  ctx.World->DelObjectByView();
+  if (ctx.World->DelObjectByView() && ctx.App)
+  {
+    ctx.App->NotifyFpSwing(FpSwingKind::Dig);
+  }
 }
 
 void UBlockInputController::ClearUseVisual()
@@ -629,7 +630,13 @@ void UBlockInputController::HandleRightPress(glm::vec2 pos,
   RightLookActive = false;
 
   // Food held out to an animal is not for the player's own mouth, and a pet
-  // takes orders whatever is in the hand. Done on release, like other uses.
+  // takes orders whatever is in the hand. Also allow opening workstations
+  // (crafting table, furnace, anvil) directly even while holding food/bow.
+  if (TryOpenWorkstationUi(ctx))
+  {
+    RightPressed = false;
+    return;
+  }
   const bool forCreature = CreatureAwaitingUse(ctx) != nullptr;
   if (ctx.World)
     if (auto *c = ctx.World->GetControlledCreature())
@@ -986,7 +993,9 @@ void UBlockInputController::Tick(float dt, const BlockInputContext &ctx)
   }
 
   // Iso / Cubatarium: hold LMB past breakMin to start break (any hotbar slot).
-  if (UsesHoldToBreak(ctx))
+  // In Creative mode, instant break does not wait for BreakHoldMinSeconds.
+  if (UsesHoldToBreak(ctx) &&
+      !ModePolicy::IsCreativeInstantDig(ctx.World->GetGameMode()))
   {
     if (ShouldBlockBreakByMovement(ctx))
     {

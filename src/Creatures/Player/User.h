@@ -4,6 +4,7 @@
 #include "Creatures/Core/HumanAppearance.h"
 
 #include <glm/glm.hpp>
+#include <optional>
 #include <string>
 
 namespace cutum
@@ -42,10 +43,21 @@ public:
   const HumanAppearance &GetHumanAppearance() const { return HumanLook; }
   void SetHumanAppearance(HumanAppearance value) { value.Normalize(); HumanLook = std::move(value); }
 
+  const std::optional<glm::vec3> &GetPersonalSpawnPoint() const
+  {
+    return PersonalSpawnPoint;
+  }
+  void SetPersonalSpawnPoint(const glm::vec3 &value)
+  {
+    PersonalSpawnPoint = value;
+  }
+  void ClearPersonalSpawnPoint() { PersonalSpawnPoint.reset(); }
+
 private:
   HumanAppearance HumanLook;
 
   glm::vec3 Position{};
+  std::optional<glm::vec3> PersonalSpawnPoint;
   glm::vec3 ViewDirection{};
   float CameraYaw{-90.0f};
   float CameraPitch{0.0f};

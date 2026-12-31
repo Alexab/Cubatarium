@@ -1,4 +1,5 @@
 #include "Gui/Screens/CraftingScreen.h"
+#include "Core/Utf8Util.h"
 #include "Audio/AudioApi.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
@@ -362,15 +363,21 @@ void UCraftingScreen::RebuildList()
   std::vector<std::unique_ptr<UGuiWidget>> rows;
   const int slotSize = Theme->HotbarSlotSize;
   const int height = std::max(slotSize + 12, Scaled(88));
-  const auto &query = Search->GetText();
-  const auto fold = [](unsigned char c) { return c == '_' ? ' ' : std::tolower(c); };
+  const std::string queryLower = Utf8::ToLower(Search->GetText());
+  auto normalizeSearch = [](std::string s)
+  {
+    std::replace(s.begin(), s.end(), '_', ' ');
+    return s;
+  };
+  const std::string queryNorm = normalizeSearch(queryLower);
   const bool hasActor = ViewModel && ViewModel->HasControlledActor();
   for (const RecipeDefinition &recipe : Recipes.GetRecipes())
   {
     if (Category > 0 && recipe.Category != CategoriesText[Category])
       continue;
-    if (!query.empty() && std::search(recipe.Id.begin(), recipe.Id.end(), query.begin(), query.end(),
-        [&](unsigned char a, unsigned char b) { return fold(a) == fold(b); }) == recipe.Id.end())
+    if (!queryNorm.empty() &&
+        normalizeSearch(Utf8::ToLower(recipe.Id)).find(queryNorm) ==
+            std::string::npos)
       continue;
 
     auto row = std::make_unique<RecipeRow>(Theme, recipe, height, slotSize, Scaled(82));

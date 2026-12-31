@@ -9,6 +9,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 #include FT_FREETYPE_H
 
@@ -42,13 +43,20 @@ public:
   // Render text
   void RenderText(const std::string &text, float x, float y, float scale,
                   const glm::vec3 &color = glm::vec3(1.0f));
+  void RenderText(const std::string &text, float x, float y, float scale,
+                  const glm::vec4 &color);
 
   // Render centered text
   void RenderTextCentered(const std::string &text, float y, float scale,
                           const glm::vec3 &color = glm::vec3(1.0f));
+  void RenderTextCentered(const std::string &text, float y, float scale,
+                          const glm::vec4 &color);
 
   // Get text size
   glm::vec2 GetTextSize(const std::string &text, float scale);
+
+  // Font-wide ascent in pixels at given scale (for stable vertical alignment).
+  float GetFontAscent(float scale) const;
 
   // Set window size
   void SetWindowSize(int width, int height);
@@ -56,15 +64,19 @@ public:
 private:
   GLuint TextShader;
   GLuint VAO, VBO;
-  std::map<char32_t, Character> characters;
+  mutable std::map<char32_t, Character> characters;
+  mutable std::unordered_set<char32_t> missingGlyphs;
+  std::string LoadedFontPath;
   int FontSize{0};
+  float FontAscentPx{0.0f};
   const Character *NextGlyph(std::string_view &text) const;
+  bool EnsureGlyphLoaded(char32_t code) const;
   int WindowWidth, WindowHeight;
 
-  // FreeType
-  FT_Library ft;
-  FT_Face face;
-  bool ftInitialized;
+  // FreeType (lazily reopened on-demand when a non-ASCII glyph is needed)
+  mutable FT_Library ft;
+  mutable FT_Face face;
+  mutable bool ftInitialized;
 
   // Cached uniform locations for performance
   GLint textColorLocation;
@@ -79,8 +91,8 @@ private:
   bool InitializeResources(const std::string &fontPath, int fontSize, GlyphUpload upload);
   bool LoadCharacters(const std::string &fontPath, int fontSize,
                       GlyphUpload upload, bool russianOnly = false);
-  bool InitializeFreeType();
-  void CleanupFreeType();
+  bool InitializeFreeType() const;
+  void CleanupFreeType() const;
 
   // Font management methods
   std::string FindAvailableFont();

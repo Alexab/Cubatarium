@@ -23,12 +23,16 @@ struct CreatureVitalsSystem
   /// Apply damage; returns true if the creature should be removed (permadeath).
   /// `reason` is a tag for logs / Influence (e.g. "influence", "starve").
   /// `attackerId` feeds the victim's AI damage memory (flee / aggro).
+  /// `forceBypassCreative` allows `/kill` to slay even a Creative player.
   static bool ApplyDamage(UWorld &world, UCreature &target, float amount,
                           WorldGameMode mode, const char *reason = nullptr,
-                          CreatureId attackerId = 0);
+                          CreatureId attackerId = 0,
+                          bool forceBypassCreative = false);
 
   /// Handle health<=0: fatal wound / respawn / despawn. Returns true if removed.
-  static bool HandleLethal(UWorld &world, UCreature &target, WorldGameMode mode);
+  static bool HandleLethal(UWorld &world, UCreature &target, WorldGameMode mode,
+                           const char *reason = nullptr,
+                           bool forceBypassCreative = false);
 };
 
 } // namespace cutum

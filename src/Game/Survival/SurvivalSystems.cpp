@@ -117,7 +117,8 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
         reason = "Bucket is already full";
         return true;
       }
-      if (e->Id == "bucket" && !w.ReplaceBlockAt(*water, "air"))
+      if (e->Id == "bucket" && !inv.IsCreative() &&
+          !w.ReplaceBlockAt(*water, "air"))
       {
         reason = "Water is unavailable";
         return true;
@@ -190,9 +191,12 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
         reason = "Fleece is regrowing";
         return true;
       }
-      w.GetItemSystem().SpawnStack(
-          c->GetBodyOrigin() + glm::vec3(0, .5f, 0), Entry("wool", 3),
-          DomainForMode(w.GetGameMode()));
+      if (ModePolicy::DropsBlocksOnBreak(w.GetGameMode()))
+      {
+        w.GetItemSystem().SpawnStack(
+            c->GetBodyOrigin() + glm::vec3(0, .5f, 0), Entry("wool", 3),
+            DomainForMode(w.GetGameMode()));
+      }
       Sheared.push_back({*target, 300});
     }
     else if (hit)
@@ -211,9 +215,12 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
         reason = "Harvest failed";
         return true;
       }
-      w.GetItemSystem().SpawnStack(glm::vec3(hit->blockPos),
-                                   Entry("plant_fiber", 2),
-                                   DomainForMode(w.GetGameMode()));
+      if (ModePolicy::DropsBlocksOnBreak(w.GetGameMode()))
+      {
+        w.GetItemSystem().SpawnStack(glm::vec3(hit->blockPos),
+                                     Entry("plant_fiber", 2),
+                                     DomainForMode(w.GetGameMode()));
+      }
     }
     else
     {

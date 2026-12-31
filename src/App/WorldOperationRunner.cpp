@@ -393,7 +393,7 @@ void UWorldOperationRunner::PrepareCreateWorld()
 {
   Core.ApplyNewWorldCreationRequest(Request.settings, Request.packs,
                                     Request.view, Request.gameMode,
-                                    Request.difficulty);
+                                    Request.difficulty, Request.allowCheats);
   PendingWorldName = Core.SetupNewWorldForCreation();
 }
 

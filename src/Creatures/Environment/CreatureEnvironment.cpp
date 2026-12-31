@@ -732,17 +732,17 @@ std::string HabitatRequirementLabel(CreatureHabitat habitat)
   switch (habitat)
   {
   case CreatureHabitat::Aquatic:
-    return u8"Нужна вода";
+    return "Requires water";
   case CreatureHabitat::Aerial:
-    return u8"Нужно открытое небо";
+    return "Requires open sky";
   case CreatureHabitat::Terrestrial:
-    return u8"Нужна суша";
+    return "Requires solid ground";
   case CreatureHabitat::Amphibious:
-    return u8"Нужна суша или вода";
+    return "Requires ground or water";
   case CreatureHabitat::Lava:
-    return u8"Нужна лава";
+    return "Requires lava";
   }
-  return u8"Здесь нельзя заспавнить";
+  return "Cannot spawn here";
 }
 
 std::string GetCreatureSpawnBlockedHint(const UWorld &world,
@@ -754,7 +754,7 @@ std::string GetCreatureSpawnBlockedHint(const UWorld &world,
   const EnvironmentSample env = ProbeEnvironmentAt(world, adjusted, size);
   if (def.habitat == CreatureHabitat::Terrestrial && !env.onSolidGround)
   {
-    return u8"Нужна суша (моб в воздухе)";
+    return "Requires solid ground (cannot spawn in air)";
   }
   if (def.habitat == CreatureHabitat::Aquatic)
   {
@@ -763,15 +763,15 @@ std::string GetCreatureSpawnBlockedHint(const UWorld &world,
         !FindNearestFluidColumn(world, column.x, column.y, false,
                                 kFluidColumnSearchRadius))
     {
-      return u8"Нужна вода (на траве/суше не получится)";
+      return "Requires water (cannot spawn on land)";
     }
     if (!env.inWater)
     {
       if (!FindAquaticSpawnFeetY(world, column.x, column.y, false, size.y))
       {
-        return u8"Слишком мелкая вода";
+        return "Water is too shallow";
       }
-      return u8"Нужна вода";
+      return "Requires water";
     }
   }
   if (def.habitat == CreatureHabitat::Lava)
@@ -781,11 +781,11 @@ std::string GetCreatureSpawnBlockedHint(const UWorld &world,
         !FindNearestFluidColumn(world, column.x, column.y, true,
                                 kFluidColumnSearchRadius))
     {
-      return u8"Нужна лава (на траве/суше не получится)";
+      return "Requires lava (cannot spawn on land)";
     }
     if (!env.inLava)
     {
-      return u8"Нужна лава (на траве/суше не получится)";
+      return "Requires lava (cannot spawn on land)";
     }
   }
   if (def.habitat == CreatureHabitat::Aerial)
@@ -793,12 +793,12 @@ std::string GetCreatureSpawnBlockedHint(const UWorld &world,
     const CollisionVolume vol = CollisionVolumeFromBody(adjusted, size);
     if (world.CheckCollisionVolume(vol, 0))
     {
-      return u8"Нет места (коллизия)";
+      return "Not enough space (blocked)";
     }
     if (!HabitatAllowsMovementAt(world, CreatureHabitat::Aerial, adjusted,
                                  size))
     {
-      return u8"Нужно открытое пространство";
+      return "Requires open space";
     }
   }
   if (!HabitatMatches(def.habitat, env))
@@ -808,7 +808,7 @@ std::string GetCreatureSpawnBlockedHint(const UWorld &world,
   const CollisionVolume vol = CollisionVolumeFromBody(adjusted, size);
   if (world.CheckCollisionVolume(vol, 0))
   {
-    return u8"Нет места (коллизия)";
+    return "Not enough space (blocked)";
   }
   return {};
 }

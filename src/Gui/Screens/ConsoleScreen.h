@@ -37,6 +37,8 @@ public:
 
   void SetVisible(bool visible);
   bool IsVisible() const { return Visible; }
+  void OpenWithPrefix(const std::string &prefix, bool closeOnSubmit);
+  bool ShouldCloseAfterSubmit() const { return CloseOnSubmit; }
   void SetKeyboardInsetBottom(int bottom);
   void Toggle();
   void SubmitCommand();
@@ -56,6 +58,7 @@ private:
   void Relayout();
   void OnInputEdited();
   bool HandleHistoryNavigation(const GuiKeyEvent &event);
+  bool HandleTabCompletion();
   void OpenContextMenu(int x, int y);
 
   IUConsoleSession *Session{nullptr};
@@ -64,8 +67,10 @@ private:
   UGuiPopupMenu *Popup{nullptr};
   GuiTheme ConsoleTheme{};
   bool Visible{false};
+  bool CloseOnSubmit{false};
   int KeyboardInsetBottom{0};
   int HistoryBrowseFromEnd{-1};
+  size_t LastObservedLogSize{0};
   std::string DraftLine;
   bool DraftValid{false};
 };

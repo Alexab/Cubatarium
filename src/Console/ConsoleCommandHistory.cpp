@@ -43,9 +43,11 @@ bool UConsoleCommandHistory::Load()
   }
   std::vector<std::string> entries;
   std::string line;
+  ConsoleUtf8Sanitizer sanitizer;
   size_t oldest = 0;
   const auto finishLine = [&]()
   {
+    sanitizer.Reset();
     if (line.empty())
     {
       return;
@@ -73,7 +75,7 @@ bool UConsoleCommandHistory::Load()
       }
       else
       {
-        AppendSanitizedConsoleByte(
+        sanitizer.FeedByte(
             line, static_cast<unsigned char>(buffer[static_cast<size_t>(i)]));
       }
     }

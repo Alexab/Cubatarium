@@ -79,6 +79,13 @@ void ReadCharacterPage(const UWorld &world, const UCreature &creature,
   ReadCharacterLook(world, creature, snap);
   snap.displayName = ControlledDisplayName(world, creature);
   snap.vitals = creature.GetVitals();
+  const int fleshyRating =
+      creature.GetInventory().GetEquippedArmorGroups().Get("fleshy");
+  const float equippedMitigationPct =
+      fleshyRating > 0 && fleshyRating < 100
+          ? static_cast<float>(100 - fleshyRating)
+          : 0.f;
+  snap.vitals.armor = std::max(snap.vitals.armor, equippedMitigationPct);
   snap.attributes = StatusEffectSystem::GetEffectiveAttributes(creature);
   snap.effects = creature.GetStatusEffects();
   snap.movementMultiplier = StatusEffectSystem::GetMoveSpeedMultiplier(creature);

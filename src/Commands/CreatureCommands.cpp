@@ -3,22 +3,52 @@
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Definition/CreatureDefinition.h"
+#include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Environment/CreatureSpawnPlacement.h"
+#include "Creatures/Locomotion/CreatureLocomotionController.h"
 #include "Creatures/Player/User.h"
+#include "Creatures/Stats/CreatureVitalsSystem.h"
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Game/GameSession.h"
 #include "Game/ModePolicy.h"
 #include "Render/Camera/Camera.h"
 #include "World/Core/World.h"
+#include "World/Items/WorldItemSystem.h"
 
 #include <algorithm>
+#include <iomanip>
+#include <sstream>
 
 namespace cutum
 {
 
 namespace
 {
+
+bool ParseCoordinateToken(const std::string &token, float base, float &out)
+{
+  if (token.empty())
+  {
+    return false;
+  }
+  try
+  {
+    if (token[0] == '~')
+    {
+      const float offset =
+          token.size() > 1 ? std::stof(token.substr(1)) : 0.0f;
+      out = base + offset;
+      return true;
+    }
+    out = std::stof(token);
+    return true;
+  }
+  catch (...)
+  {
+    return false;
+  }
+}
 
 CommandResult HandleTpCommand(const std::shared_ptr<UWorld> &world,
                               const std::vector<std::string> &args)
@@ -27,10 +57,6 @@ CommandResult HandleTpCommand(const std::shared_ptr<UWorld> &world,
   {
     return {false, "No world"};
   }
-  if (args.size() < 4)
-  {
-    return {false, "Usage: tp <x> <y> <z>"};
-  }
   auto user = world->GetCurrentUser();
   auto camera = world->GetCurrentUserCamera();
   UCreature *controlled = world->GetControlledCreature();
@@ -38,23 +64,53 @@ CommandResult HandleTpCommand(const std::shared_ptr<UWorld> &world,
   {
     return {false, "No user/camera"};
   }
-  try
+
+  glm::vec3 eye = camera->GetPosition();
+  if (args.size() == 2 && commands_detail::Lower(args[1]) == "spawn")
   {
-    const glm::vec3 eye{std::stof(args[1]), std::stof(args[2]),
-                        std::stof(args[3])};
-    user->SetPosition(eye);
-    camera->SetPosition(eye);
-    if (controlled)
+    eye = user->GetPersonalSpawnPoint().value_or(world->GetSpawnPoint());
+  }
+  else
+  {
+    if (args.size() < 4)
     {
-      controlled->SetBodyOrigin(glm::vec3(
-          eye.x, FeetYFromEye(eye, controlled->GetEyeOffset().y), eye.z));
+      return {false, "Usage: /tp <x|~dx> <y|~dy> <z|~dz> [yaw pitch] | /tp spawn"};
     }
-    return {true, "Teleported"};
+    if (!ParseCoordinateToken(args[1], eye.x, eye.x) ||
+        !ParseCoordinateToken(args[2], eye.y, eye.y) ||
+        !ParseCoordinateToken(args[3], eye.z, eye.z))
+    {
+      return {false, "Invalid coordinates"};
+    }
+    if (args.size() >= 6)
+    {
+      try
+      {
+        const float yaw = std::stof(args[4]);
+        const float pitch = std::clamp(std::stof(args[5]), -89.0f, 89.0f);
+        camera->SetOrientation(yaw, pitch);
+        user->SetCameraOrientation(yaw, pitch);
+      }
+      catch (...)
+      {
+        return {false, "Invalid orientation"};
+      }
+    }
   }
-  catch (...)
+
+  user->SetPosition(eye);
+  camera->SetPosition(eye);
+  camera->ResetVerticalPhysics();
+  camera->SuspendFallThroughUnloadedChunks();
+  if (controlled)
   {
-    return {false, "Invalid coordinates"};
+    controlled->SetBodyOrigin(glm::vec3(
+        eye.x, FeetYFromEye(eye, controlled->GetEyeOffset().y), eye.z));
   }
+  std::ostringstream oss;
+  oss << std::fixed << std::setprecision(1) << "Teleported to (" << eye.x
+      << ", " << eye.y << ", " << eye.z << ")";
+  return {true, oss.str()};
 }
 
 CommandResult HandleFlyCommand(const std::shared_ptr<UWorld> &world,
@@ -73,19 +129,21 @@ CommandResult HandleFlyCommand(const std::shared_ptr<UWorld> &world,
       habitat = def->habitat;
     }
   }
-  if (!ModePolicy::AllowsFlight(world->GetGameMode(), habitat))
+  if (!ModePolicy::AllowsFlight(world->GetGameMode(), habitat) &&
+      !world->GetAllowCheats())
   {
-    return {false, "Creative fly disabled in Survival mode"};
+    return {false, "Flight is disabled in Survival mode without cheats"};
   }
   auto camera = world->GetCurrentUserCamera();
   if (!camera)
   {
     return {false, "No camera"};
   }
-  bool enable = true;
+  bool enable = !camera->GetFreeMove();
   if (args.size() >= 2)
   {
-    enable = args[1] == "on" || args[1] == "1" || args[1] == "true";
+    const std::string token = commands_detail::Lower(args[1]);
+    enable = token == "on" || token == "1" || token == "true";
   }
   camera->SetFreeMove(enable);
   if (UCreature *c = world->GetControlledCreature())
@@ -94,6 +152,264 @@ CommandResult HandleFlyCommand(const std::shared_ptr<UWorld> &world,
                                       : CreatureMovementMode::Walking);
   }
   return {true, enable ? "Flight on" : "Flight off"};
+}
+
+CommandResult HandleSpeedCommand(const std::shared_ptr<UWorld> &world,
+                                 const std::vector<std::string> &args)
+{
+  if (!world)
+  {
+    return {false, "No world"};
+  }
+  auto camera = world->GetCurrentUserCamera();
+  UCreature *controlled = world->GetControlledCreature();
+  if (!camera && !controlled)
+  {
+    return {false, "No active player"};
+  }
+  if (args.size() < 2)
+  {
+    const float walk = camera ? camera->GetLocomotionController().GetWalkSpeedScale()
+                              : controlled->GetLocomotion().GetWalkSpeedScale();
+    const float fly = camera ? camera->GetLocomotionController().GetFlySpeedScale()
+                             : controlled->GetLocomotion().GetFlySpeedScale();
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(2) << "Speed scales: walk=" << walk
+        << "x, fly=" << fly << "x";
+    return {true, oss.str()};
+  }
+
+  const std::string first = commands_detail::Lower(args[1]);
+  if (first == "reset")
+  {
+    if (camera)
+      camera->GetLocomotionController().ResetSpeedScales();
+    if (controlled)
+      controlled->GetLocomotion().ResetSpeedScales();
+    return {true, "Movement speed scales reset to 1.0x"};
+  }
+
+  bool setWalk = true;
+  bool setFly = true;
+  size_t valueIdx = 1;
+  if (first == "walk")
+  {
+    setFly = false;
+    valueIdx = 2;
+  }
+  else if (first == "fly")
+  {
+    setWalk = false;
+    valueIdx = 2;
+  }
+  if (args.size() <= valueIdx)
+  {
+    return {false, "Usage: /speed [walk|fly] <0.25..5.0|reset>"};
+  }
+  float scale = 1.0f;
+  if (commands_detail::Lower(args[valueIdx]) != "reset")
+  {
+    try
+    {
+      scale = std::stof(args[valueIdx]);
+    }
+    catch (...)
+    {
+      return {false, "Invalid speed multiplier"};
+    }
+    if (scale < 0.25f || scale > 5.0f)
+    {
+      return {false, "Speed multiplier must be between 0.25 and 5.0"};
+    }
+  }
+  if (setWalk)
+  {
+    if (camera)
+      camera->GetLocomotionController().SetWalkSpeedScale(scale);
+    if (controlled)
+      controlled->GetLocomotion().SetWalkSpeedScale(scale);
+  }
+  if (setFly)
+  {
+    if (camera)
+      camera->GetLocomotionController().SetFlySpeedScale(scale);
+    if (controlled)
+      controlled->GetLocomotion().SetFlySpeedScale(scale);
+  }
+  std::ostringstream oss;
+  oss << std::fixed << std::setprecision(2) << "Speed set: "
+      << (setWalk && setFly ? "all" : (setWalk ? "walk" : "fly")) << "="
+      << scale << "x";
+  return {true, oss.str()};
+}
+
+CommandResult HandleHealCommand(const std::shared_ptr<UWorld> &world,
+                                const std::vector<std::string> &args)
+{
+  if (!world)
+  {
+    return {false, "No world"};
+  }
+  UCreature *controlled = world->GetControlledCreature();
+  if (!controlled)
+  {
+    return {false, "No controlled creature"};
+  }
+  auto &vitals = controlled->GetVitals();
+  if (args.size() >= 2)
+  {
+    try
+    {
+      const float amount = std::stof(args[1]);
+      if (amount <= 0.0f)
+      {
+        return {false, "Heal amount must be > 0"};
+      }
+      vitals.health = std::min(vitals.maxHealth, vitals.health + amount);
+      return {true, "Healed +" + std::to_string(static_cast<int>(amount)) +
+                        " HP"};
+    }
+    catch (...)
+    {
+      return {false, "Usage: /heal [amount]"};
+    }
+  }
+  vitals.FillFull();
+  vitals.fatalWounds = 0;
+  controlled->GetStatusEffects().clear();
+  return {true, "Restored full health, vitals and cleared effects"};
+}
+
+CommandResult HandleFeedCommand(const std::shared_ptr<UWorld> &world)
+{
+  if (!world)
+  {
+    return {false, "No world"};
+  }
+  UCreature *controlled = world->GetControlledCreature();
+  if (!controlled)
+  {
+    return {false, "No controlled creature"};
+  }
+  auto &vitals = controlled->GetVitals();
+  vitals.satiety = vitals.maxSatiety;
+  vitals.thirst = vitals.maxThirst;
+  vitals.fatigue = 0.0f;
+  return {true, "Restored food, water and stamina"};
+}
+
+CommandResult HandleKillCommand(const std::shared_ptr<UWorld> &world,
+                                const std::vector<std::string> &args)
+{
+  if (!world)
+  {
+    return {false, "No world"};
+  }
+  const std::string target =
+      args.size() >= 2 ? commands_detail::Lower(args[1]) : "self";
+  if (target == "items")
+  {
+    world->GetItemSystem().Clear();
+    return {true, "Cleared all dropped world items"};
+  }
+  if (target == "hostiles" || target == "mobs")
+  {
+    std::vector<CreatureId> ids;
+    world->ForEachCreature(
+        [&](const UCreature &c)
+        {
+          if (c.IsPlayerCharacter() || c.IsPossessed())
+            return;
+          if (target == "hostiles")
+          {
+            const auto *def = world->GetCreatureDefinition(c.GetTypeId());
+            if (!def || !HasCreatureTag(def->catalog.tags, "hostile"))
+              return;
+          }
+          ids.push_back(c.GetId());
+        });
+    for (CreatureId id : ids)
+    {
+      world->RemoveCreature(id);
+    }
+    return {true, "Removed " + std::to_string(ids.size()) + " " + target};
+  }
+  if (target == "self" || target == "player")
+  {
+    UCreature *player = world->GetControlledCreature();
+    if (!player)
+    {
+      return {false, "No controlled creature"};
+    }
+    CreatureVitalsSystem::ApplyDamage(
+        *world, *player, player->GetVitals().maxHealth * 10.0f,
+        world->GetGameMode(), "command", 0, /*forceBypassCreative=*/true);
+    return {true, "Killed player"};
+  }
+  try
+  {
+    const CreatureId id = static_cast<CreatureId>(std::stoull(args[1]));
+    UCreature *c = world->GetCreature(id);
+    if (!c)
+    {
+      return {false, "Creature not found: " + args[1]};
+    }
+    if (c->IsPlayerCharacter())
+    {
+      CreatureVitalsSystem::ApplyDamage(
+          *world, *c, c->GetVitals().maxHealth * 10.0f, world->GetGameMode(),
+          "command", 0, /*forceBypassCreative=*/true);
+    }
+    else
+    {
+      world->RemoveCreature(id);
+    }
+    return {true, "Killed creature Id=" + std::to_string(id)};
+  }
+  catch (...)
+  {
+    return {false, "Usage: /kill [self|hostiles|mobs|items|<creature_id>]"};
+  }
+}
+
+CommandResult HandleSpawnPointCommand(const std::shared_ptr<UWorld> &world,
+                                      const std::vector<std::string> &args,
+                                      bool worldWide)
+{
+  if (!world)
+  {
+    return {false, "No world"};
+  }
+  auto user = world->GetCurrentUser();
+  auto camera = world->GetCurrentUserCamera();
+  glm::vec3 point = camera ? camera->GetPosition() : world->GetSpawnPoint();
+  if (args.size() >= 4)
+  {
+    if (!ParseCoordinateToken(args[1], point.x, point.x) ||
+        !ParseCoordinateToken(args[2], point.y, point.y) ||
+        !ParseCoordinateToken(args[3], point.z, point.z))
+    {
+      return {false, "Invalid coordinates"};
+    }
+  }
+  if (worldWide)
+  {
+    world->SetSpawnPoint(point);
+    world->PersistWorldMetadata();
+  }
+  else
+  {
+    if (!user)
+    {
+      return {false, "No active user"};
+    }
+    user->SetPersonalSpawnPoint(point);
+  }
+  std::ostringstream oss;
+  oss << std::fixed << std::setprecision(1)
+      << (worldWide ? "World spawn set to (" : "Personal spawn point set to (")
+      << point.x << ", " << point.y << ", " << point.z << ")";
+  return {true, oss.str()};
 }
 
 CommandResult HandleSpawnCommand(const std::shared_ptr<UWorld> &world,
@@ -105,7 +421,7 @@ CommandResult HandleSpawnCommand(const std::shared_ptr<UWorld> &world,
   }
   if (args.size() < 2)
   {
-    return {false, "Usage: spawn <species> [skin]"};
+    return {false, "Usage: /spawn <species> [skin]"};
   }
   const std::string &species = args[1];
   const CreatureDefinition *def = world->GetCreatureDefinition(species);
@@ -135,7 +451,9 @@ CommandResult HandleSpawnCommand(const std::shared_ptr<UWorld> &world,
       *world, SpawnAheadDistance(0.5f * std::max(viewerSize.x, viewerSize.z),
                                  def->bounds.restSizeBlocks));
   const CreatureId id = world->SpawnCreature(
-      species, bodyOrigin, skin, CreatureSpawnSource::DebugCommand);
+      species, bodyOrigin, skin,
+      world->GetAllowCheats() ? CreatureSpawnSource::Kept
+                              : CreatureSpawnSource::DebugCommand);
   if (id == 0)
   {
     return {false, "Spawn failed"};
@@ -149,18 +467,131 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
 {
   const std::shared_ptr<UWorld> world = session.GetWorld();
 
-  registry.Register("tp",
-                    [world](const std::vector<std::string> &args)
-                    { return HandleTpCommand(world, args); });
-  registry.Register("fly",
-                    [world](const std::vector<std::string> &args)
-                    { return HandleFlyCommand(world, args); });
-  registry.Register("spawn",
-                    [world](const std::vector<std::string> &args)
-                    { return HandleSpawnCommand(world, args); });
+  registry.Register(CommandSpec{
+      "tp",
+      {"teleport"},
+      "/tp <x|~dx> <y|~dy> <z|~dz> [yaw pitch] | /tp spawn",
+      "Teleport the player to coordinates or spawn",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleTpCommand(world, args); },
+      [](const std::vector<std::string> &args) -> std::vector<std::string>
+      {
+        if (args.size() == 2)
+          return {"spawn", "~"};
+        return {};
+      }});
 
-  registry.Register(
+  registry.Register(CommandSpec{
+      "fly",
+      {},
+      "/fly [on|off]",
+      "Toggle or set flight mode",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleFlyCommand(world, args); },
+      [](const std::vector<std::string> &args) -> std::vector<std::string>
+      {
+        if (args.size() == 2)
+          return {"on", "off"};
+        return {};
+      }});
+
+  registry.Register(CommandSpec{
+      "speed",
+      {},
+      "/speed [walk|fly] <0.25..5.0|reset>",
+      "Query or set player walk/fly speed multiplier",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleSpeedCommand(world, args); },
+      [](const std::vector<std::string> &args) -> std::vector<std::string>
+      {
+        if (args.size() == 2)
+          return {"walk", "fly", "reset"};
+        if (args.size() == 3)
+          return {"1.0", "1.5", "2.0", "reset"};
+        return {};
+      }});
+
+  registry.Register(CommandSpec{
+      "heal",
+      {},
+      "/heal [amount]",
+      "Restore health (and all vitals/effects when amount omitted)",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleHealCommand(world, args); },
+      {}});
+
+  registry.Register(CommandSpec{
+      "feed",
+      {},
+      "/feed",
+      "Restore food, water and stamina",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &)
+      { return HandleFeedCommand(world); },
+      {}});
+
+  registry.Register(CommandSpec{
+      "kill",
+      {},
+      "/kill [self|hostiles|mobs|items|<creature_id>]",
+      "Kill player/creature or clear hostiles/mobs/dropped items",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleKillCommand(world, args); },
+      [](const std::vector<std::string> &args) -> std::vector<std::string>
+      {
+        if (args.size() == 2)
+          return {"self", "hostiles", "mobs", "items"};
+        return {};
+      }});
+
+  registry.Register(CommandSpec{
+      "spawnpoint",
+      {},
+      "/spawnpoint [x y z]",
+      "Set personal respawn point",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleSpawnPointCommand(world, args, false); },
+      {}});
+
+  registry.Register(CommandSpec{
+      "setworldspawn",
+      {},
+      "/setworldspawn [x y z]",
+      "Set world spawn point",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleSpawnPointCommand(world, args, true); },
+      {}});
+
+  registry.Register(CommandSpec{
+      "spawn",
+      {},
+      "/spawn <species> [skin]",
+      "Spawn a creature in front of the player",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleSpawnCommand(world, args); },
+      [world](const std::vector<std::string> &args) -> std::vector<std::string>
+      {
+        if (args.size() == 2 && world && world->GetCreatureDefinitionStorage())
+        {
+          return world->GetCreatureDefinitionStorage()->ListAllIds();
+        }
+        return {};
+      }});
+
+  registry.Register(CommandSpec{
       "select_skin",
+      {},
+      "/select_skin <skin_id>",
+      "Apply a skin to the controlled creature",
+      CommandPermission::Debug,
       [world](const std::vector<std::string> &args) -> CommandResult
       {
         if (!world)
@@ -169,7 +600,7 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
         }
         if (args.size() < 2)
         {
-          return {false, "Usage: select_skin <skin_id>"};
+          return {false, "Usage: /select_skin <skin_id>"};
         }
         auto user = world->GetCurrentUser();
         UCreature *controlled = world->GetControlledCreature();
@@ -184,10 +615,15 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
         }
         user->SetSelectedSkinId(args[1]);
         return {true, "Skin set to " + args[1]};
-      });
+      },
+      {}});
 
-  registry.Register(
+  registry.Register(CommandSpec{
       "apply_skin",
+      {},
+      "/apply_skin <skin_id>",
+      "Apply a skin to the creature under crosshair",
+      CommandPermission::Debug,
       [world](const std::vector<std::string> &args) -> CommandResult
       {
         if (!world)
@@ -196,7 +632,7 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
         }
         if (args.size() < 2)
         {
-          return {false, "Usage: apply_skin <skin_id>"};
+          return {false, "Usage: /apply_skin <skin_id>"};
         }
         auto camera = world->GetCurrentUserCamera();
         if (!camera)
@@ -215,10 +651,15 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
           return {false, error};
         }
         return {true, "Applied skin " + args[1]};
-      });
+      },
+      {}});
 
-  registry.Register(
+  registry.Register(CommandSpec{
       "possess",
+      {},
+      "/possess [creature_id]",
+      "Take control of a creature",
+      CommandPermission::Debug,
       [world](const std::vector<std::string> &args) -> CommandResult
       {
         if (!world)
@@ -262,10 +703,15 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
           }
         }
         return {true, "Possessing Id=" + std::to_string(target)};
-      });
+      },
+      {}});
 
-  registry.Register(
+  registry.Register(CommandSpec{
       "depossess",
+      {},
+      "/depossess",
+      "Return control to the player creature",
+      CommandPermission::Debug,
       [world](const std::vector<std::string> &) -> CommandResult
       {
         if (!world)
@@ -287,10 +733,15 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
           }
         }
         return {true, "Returned to player"};
-      });
+      },
+      {}});
 
-  registry.Register(
+  registry.Register(CommandSpec{
       "select_appearance",
+      {},
+      "/select_appearance <skin_id>",
+      "Apply appearance/skin to controlled creature",
+      CommandPermission::Debug,
       [world](const std::vector<std::string> &args) -> CommandResult
       {
         if (!world)
@@ -300,7 +751,7 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
         if (args.size() < 2)
         {
           return {false,
-                  "Usage: select_appearance <skin_id> (alias: select_skin)"};
+                  "Usage: /select_appearance <skin_id> (alias: /select_skin)"};
         }
         auto user = world->GetCurrentUser();
         UCreature *controlled = world->GetControlledCreature();
@@ -316,7 +767,8 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
         user->SetSelectedSkinId(args[1]);
         user->SetSelectedAppearanceTypeId(args[1]);
         return {true, "Appearance set to " + args[1]};
-      });
+      },
+      {}});
 }
 
 } // namespace cutum

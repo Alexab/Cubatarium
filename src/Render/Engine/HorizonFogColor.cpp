@@ -42,17 +42,18 @@ AtmosphericSkyColors ComputeAtmosphericSkyColors(const HorizonFogColorInput &in)
     for (const WorldCelestialBodyVisual &body : *in.celestial_bodies)
     {
       const float elev = body.DirectionWorld.y;
-      const float above_horizon = Smoothstep(0.0f, 0.08f, elev);
       const glm::vec3 lit = body.Color * std::max(body.Intensity, 0.0f);
 
       if (body.Type == WorldCelestialBodyType::Sun)
       {
+        const float above_horizon = Smoothstep(-0.10f, 0.12f, elev);
         const float twilight =
-            above_horizon * (1.0f - Smoothstep(0.12f, 0.42f, elev));
+            above_horizon * (1.0f - Smoothstep(0.10f, 0.36f, elev));
         color = glm::mix(color, lit, twilight * day * 0.42f);
       }
       else
       {
+        const float above_horizon = Smoothstep(0.0f, 0.08f, elev);
         color = glm::mix(color, lit * 0.35f, above_horizon * moon * 0.38f);
       }
     }

@@ -146,7 +146,7 @@ set(CMAKE_CXX_STANDARD 17)
 
 # Multi-config generators select the active configuration at build time.
 if(MSVC)
-    add_compile_options("$<$<CONFIG:Debug>:/Zi;/Od>")
+    add_compile_options(/utf-8 "$<$<CONFIG:Debug>:/Zi;/Od>")
 else()
     add_compile_options("$<$<CONFIG:Debug>:-g;-O0>")
 endif()

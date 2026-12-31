@@ -184,7 +184,13 @@ int UGuiRenderer::MeasureTextHeight(const std::string &text) const
 void UGuiRenderer::DrawText(const std::string &text, int x, int yTop,
                             const glm::vec3 &color)
 {
-  if (!TextRenderer || text.empty() || WindowHeight <= 0)
+  DrawTextAlpha(text, x, yTop, glm::vec4(color, 1.0f));
+}
+
+void UGuiRenderer::DrawTextAlpha(const std::string &text, int x, int yTop,
+                                 const glm::vec4 &color)
+{
+  if (!TextRenderer || text.empty() || WindowHeight <= 0 || color.a <= 0.001f)
   {
     return;
   }

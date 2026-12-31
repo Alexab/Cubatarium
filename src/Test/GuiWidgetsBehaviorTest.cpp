@@ -62,6 +62,11 @@ void UGuiRenderer::DrawText(const std::string &, int, int,
 {
   gLastTextColor = color;
 }
+void UGuiRenderer::DrawTextAlpha(const std::string &, int, int,
+                                 const glm::vec4 &color)
+{
+  gLastTextColor = glm::vec3(color.r, color.g, color.b);
+}
 void UGuiRenderer::DrawTextCenteredInRect(const GuiRect &rect,
                                           const std::string &,
                                           const glm::vec3 &color)
@@ -266,6 +271,15 @@ void TestTextInputShiftDigitUtf8AndClipboard()
                cutum::GuiKey::ModControl});
   Expect(input.GetText() == std::string("!") + "\xD0\x9F",
          "Ctrl+V pastes UTF-8 text from clipboard");
+
+  // Ctrl+Backspace deletes the last UTF-8 word cleanly.
+  input.SetText(std::string("\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82 ") +
+                "\xD0\xBC\xD0\xB8\xD1\x80");
+  input.OnKey({cutum::GuiKey::Backspace, cutum::GuiKeyAction::Press,
+               cutum::GuiKey::ModControl});
+  Expect(input.GetText() ==
+             std::string("\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82 "),
+         "Ctrl+Backspace deletes trailing UTF-8 word");
 
   // Disabled input blocks edits.
   input.SetEnabled(false);
