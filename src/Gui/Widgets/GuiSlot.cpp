@@ -1,4 +1,5 @@
 #include "Gui/Widgets/GuiSlot.h"
+#include "Core/Utf8Util.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"
 
@@ -53,9 +54,9 @@ void UGuiSlot::Draw(IUGuiRenderer &renderer)
   {
     const int maxW = std::max(4, Bounds.W - std::min(4, Theme->Padding));
     std::string text = Label;
-    while (text.size() > 1 && renderer.MeasureTextWidth(text) > maxW)
+    while (Utf8::CountCodepoints(text) > 1 && renderer.MeasureTextWidth(text) > maxW)
     {
-      text.pop_back();
+      Utf8::PopLastCodepoint(text);
     }
     renderer.DrawTextCenteredInRect(Bounds, text, Theme->TextSecondary);
   }
@@ -78,9 +79,9 @@ void UGuiSlot::Draw(IUGuiRenderer &renderer)
         Selected ? glm::vec3(0.95f, 0.95f, 0.95f) : Theme->TextSecondary;
     const int maxW = std::max(4, Bounds.W - Theme->Padding);
     std::string hint = CornerHint;
-    while (hint.size() > 1 && renderer.MeasureTextWidth(hint) > maxW)
+    while (Utf8::CountCodepoints(hint) > 1 && renderer.MeasureTextWidth(hint) > maxW)
     {
-      hint.pop_back();
+      Utf8::PopLastCodepoint(hint);
     }
     renderer.DrawText(hint, Bounds.X + Theme->Padding / 2,
                       Bounds.Y + Theme->Padding / 4, textColor);

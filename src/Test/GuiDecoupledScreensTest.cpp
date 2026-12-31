@@ -1,3 +1,4 @@
+#include "App/Settings/UiSettings.h"
 #include "Content/IUContentCatalog.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiKeyCodes.h"
@@ -13,6 +14,7 @@
 #include "Gui/Screens/ConsoleScreen.h"
 #include "Gui/Screens/CraftingScreen.h"
 #include "Gui/Screens/DeathScreen.h"
+#include "Gui/Screens/HudOverlayExtras.h"
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
 #include "Gui/Widgets/GuiButton.h"
@@ -474,17 +476,40 @@ void TestConsoleScreenWithMockRenderer(cutum::test::Expectations &expect)
   screen.SetVisible(true);
 
   auto &input = static_cast<UGuiTextInput &>(*screen.GetRoot()->GetChildren()[1]);
-  input.SetText("help");
+  input.SetText("/help");
   screen.SubmitCommand();
   screen.Update(0.016);
   ctx.RenderOverlay(*screen.GetRoot(), 1280, 720, false);
 
-  expect(session.ExecutedLines.size() == 1 && session.ExecutedLines[0] == "help",
-         "ConsoleScreen executes commands through IUConsoleSession");
-  expect(session.Log.size() == 2 && session.Log[1] == "ran:help",
+  expect(session.ExecutedLines.size() == 1 && session.ExecutedLines[0] == "/help",
+         "ConsoleScreen executes slash commands through IUConsoleSession");
+  expect(session.Log.size() == 2 && session.Log[1] == "ran:/help",
          "ConsoleScreen appends command output to IUConsoleSession log");
-  expect(renderer.ContainsDrawnText("ran:help"),
+  expect(renderer.ContainsDrawnText("ran:/help"),
          "ConsoleScreen draws borrowed session log via mock renderer");
+
+  const std::string russianMsg =
+      "\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82 "
+      "\xD0\xBC\xD0\xB8\xD1\x80"; // Привет мир
+  input.SetText(russianMsg);
+  screen.SubmitCommand();
+  expect(session.ExecutedLines.size() == 1,
+         "Plain chat message does not invoke command execution");
+  expect(session.Log.size() == 3 &&
+             session.Log.back() == "<Player> " + russianMsg,
+         "Plain UTF-8 message appends as player chat");
+
+  // F1 help overlay & bottom hint render cleanly via mock renderer.
+  renderer.ResetCounters();
+  UiSettings ui;
+  HudOverlayExtras::RenderBottomF1Hint(ctx, 1280, 720, 0);
+  expect(renderer.ContainsDrawnText("Press F1 for help"),
+         "Bottom F1 hint renders English prompt");
+  renderer.ResetCounters();
+  HudOverlayExtras::RenderControlsHelpOverlay(ctx, &ui, nullptr, 1280, 720);
+  expect(renderer.ContainsDrawnText("Controls") &&
+             renderer.ContainsDrawnText("Press F1 or Esc to close"),
+         "Controls help overlay renders header and dismiss hint");
 }
 
 void TestHudAndWorldGenScreensWithMockRenderer(cutum::test::Expectations &expect)

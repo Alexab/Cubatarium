@@ -267,10 +267,11 @@ void UInventorySessionService::DeleteCreativeAssignment(UWorld *world)
 bool UInventorySessionService::PickBlockUnderCrosshair(
     UWorld *world, const SessionFeedbackSink &feedback) const
 {
-  if (!world || world->GetGameMode() != WorldGameMode::Creative)
+  if (!world)
   {
     return false;
   }
+  const bool creative = world->GetGameMode() == WorldGameMode::Creative;
   auto *actor = world->GetControlledCreature();
   PlayerAimRay aim;
   if (!actor || actor->CarryHandCount || !world->GetPlayerAimRay(aim))
@@ -286,14 +287,28 @@ bool UInventorySessionService::PickBlockUnderCrosshair(
   const auto id = world->GetBlockRegistry().GetTypeNameById(
       world->GetBlockWorld().GetBlock(hit->blockPos));
   auto &inv = actor->GetInventory();
+  // In both Creative and Survival, pick an already-owned matching block slot.
   for (size_t i = 0; i < 40; ++i)
   {
     if (!inv.GetSlot(i).empty && inv.GetSlot(i).Id == id &&
         inv.GetSlot(i).kind == InventoryEntryKind::Block)
     {
-      inv.SetActiveSlot(i / 10, i % 10);
+      if (i < 10 || creative)
+      {
+        inv.SetActiveSlot(i / 10, i % 10);
+      }
+      else
+      {
+        const size_t active =
+            inv.GetActiveBarIndex() * 10 + inv.GetActiveSlotIndex();
+        inv.Move(i, active);
+      }
       return true;
     }
+  }
+  if (!creative)
+  {
+    return false;
   }
   InventoryEntryRef ref;
   ref.empty = false;

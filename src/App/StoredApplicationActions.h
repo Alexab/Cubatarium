@@ -22,6 +22,7 @@ struct ApplicationShutdownCompleteAction {UApplication *owner;void operator()() 
 struct CreateWorldMenuAction {
   IUGuiMenuHost *owner;const ProceduralSettings settings;ResourcePackSelection packs;
   const WorldViewSettings view;const WorldGameMode gameMode;const WorldDifficulty difficulty;
+  const bool allowCheats{true};
   void operator()() const;
 };
 struct LoadWorldMenuAction {IUGuiMenuHost *owner;const std::string worldName;void operator()() const;};

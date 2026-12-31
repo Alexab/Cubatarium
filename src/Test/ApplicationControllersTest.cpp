@@ -105,6 +105,23 @@ void TestOverlayManagerStateAndEscape()
   Check(mgr.IsOpen(OverlayId::Console) && !mgr.IsOpen(OverlayId::Palette) &&
             mgr.IsSuppressConsoleToggleChar(),
         "RestoreProbeSnapshot restores saved overlay flags");
+
+  // ControlsHelp (F1) toggle and Escape dismissal before Pause Menu.
+  mgr.CloseWorldMenuOverlays();
+  mgr.ToggleControlsHelp();
+  Check(mgr.IsControlsHelpVisible(), "ControlsHelp opens cleanly");
+  const OverlayEscapeResult helpEsc = mgr.HandleEscapeKey();
+  Check(helpEsc.Handled && !helpEsc.OpenMainMenu &&
+            !mgr.IsControlsHelpVisible(),
+        "Escape dismisses F1 ControlsHelp before opening Pause Menu");
+
+  // DeathSpectating flag round-trip (non-hardcore Escape restoration happens in
+  // InputRouter where World->IsHardcoreDead() is known).
+  mgr.SetDeathSpectating(true);
+  Check(mgr.IsDeathSpectating(), "SetDeathSpectating sets spectate flag");
+  mgr.SetDeathSpectating(false);
+  Check(!mgr.IsDeathSpectating(), "SetDeathSpectating clears spectate flag");
+  mgr.SetDeathOverlayVisible(false);
 }
 
 void TestInventoryDragControllerHeadless()

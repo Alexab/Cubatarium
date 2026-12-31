@@ -13,6 +13,7 @@
 #include "Gui/Screens/CraftingScreen.h"
 #include "Gui/Screens/CreativePaletteScreen.h"
 #include "Gui/Screens/DeathScreen.h"
+#include "Gui/Screens/HudOverlayExtras.h"
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Gui/Screens/PlayerWindowScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
@@ -230,6 +231,12 @@ OverlayEscapeResult UOverlayManager::HandleEscapeKey()
     result.SyncCursor = true;
     return result;
   }
+  if (ControlsHelpVisible)
+  {
+    ControlsHelpVisible = false;
+    result.Handled = true;
+    return result;
+  }
   if (IsOpen(OverlayId::Palette))
   {
     CloseOverlay(OverlayId::Palette, true);
@@ -386,6 +393,7 @@ void UOverlayManager::ToggleConsole(UGuiContext *gui,
   }
   if (next)
   {
+    ControlsHelpVisible = false;
     needsClearGameplayKeys = true;
     SuppressConsoleToggleChar = true;
   }
@@ -397,6 +405,28 @@ void UOverlayManager::ToggleConsole(UGuiContext *gui,
       gui->ClearInputState();
     }
   }
+}
+
+void UOverlayManager::OpenConsoleWithPrefix(UGuiContext *gui,
+                                            const std::string &prefix,
+                                            bool closeOnSubmit,
+                                            bool &needsClearGameplayKeys)
+{
+  SetOpen(OverlayId::Console, true);
+  ControlsHelpVisible = false;
+#if defined(__ANDROID__)
+  if (HudScreen)
+  {
+    HudScreen->ReleaseTouchCaptures();
+  }
+#endif
+  if (ConsoleScreen)
+  {
+    ConsoleScreen->OpenWithPrefix(prefix, closeOnSubmit);
+  }
+  needsClearGameplayKeys = true;
+  SuppressConsoleToggleChar = true;
+  (void)gui;
 }
 
 void UOverlayManager::SetDeathOverlayVisible(bool visible)
@@ -425,7 +455,7 @@ void UOverlayManager::UpdateDeathOverlay(UWorld *world, bool &needsSyncCursor)
     return;
   }
   DeathScreen->SetHardcore(world->IsHardcoreDead());
-  DeathScreen->SetCause({});
+  DeathScreen->SetCause(world->GetLastDeathCause());
   SetDeathOverlayVisible(true);
   needsSyncCursor = true;
 }
@@ -692,7 +722,9 @@ void UOverlayManager::UpdateAll(double dt, UWorld *world, const UiSettings &ui,
 void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
                                 int width, int height, int insetL, int insetT,
                                 int insetR, int insetB,
-                                bool minimalOverlayForBench)
+                                bool minimalOverlayForBench,
+                                const UGameSession *session,
+                                const UWorld *world, const UiSettings *ui)
 {
   const auto notifyViewport = [&](UGuiScreenBase *screen)
   {
@@ -712,18 +744,15 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
     HudScreen->SyncSlotIcons();
     notifyViewport(HudScreen.get());
     gui.RenderOverlay(*HudScreen->GetRoot(), width, height, false);
-  }
-  if (IsOpen(OverlayId::Console) && ConsoleScreen && ConsoleScreen->GetRoot())
-  {
-    notifyViewport(ConsoleScreen.get());
-    gui.RenderOverlay(*ConsoleScreen->GetRoot(), width, height, false);
-  }
-  if (OverlayPopup && OverlayPopup->IsOpen())
-  {
-    auto &renderer = gui.GetRenderer();
-    renderer.BeginFrame(width, height);
-    OverlayPopup->Draw(renderer);
-    renderer.EndFrame();
+    if (!IsOpen(OverlayId::Console) && !IsOpen(OverlayId::Death))
+    {
+      HudOverlayExtras::RenderHudChatFeed(gui, session, width, height, insetL,
+                                          insetB);
+      if (!ControlsHelpVisible)
+      {
+        HudOverlayExtras::RenderBottomF1Hint(gui, width, height, insetB);
+      }
+    }
   }
   if ((IsOpen(OverlayId::Palette) || IsOpen(OverlayId::CharacterSheet)) &&
       PlayerWindowScreen)
@@ -750,17 +779,34 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
     notifyViewport(AnvilScreen.get());
     gui.RenderOverlay(*AnvilScreen->GetRoot(), width, height, false);
   }
-  if (IsOpen(OverlayId::Death) && DeathScreen && DeathScreen->GetRoot())
-  {
-    notifyViewport(DeathScreen.get());
-    gui.RenderOverlay(*DeathScreen->GetRoot(), width, height, false);
-  }
   if (IsOpen(OverlayId::WorldGen) && WorldGenScreen &&
       WorldGenScreen->GetRoot())
   {
     notifyViewport(WorldGenScreen.get());
     WorldGenScreen->RenderPreview();
     gui.RenderOverlay(*WorldGenScreen->GetRoot(), width, height, false);
+  }
+  if (ControlsHelpVisible && !minimalOverlayForBench &&
+      !IsOpen(OverlayId::Death) && !IsOpen(OverlayId::Console))
+  {
+    HudOverlayExtras::RenderControlsHelpOverlay(gui, ui, world, width, height);
+  }
+  if (IsOpen(OverlayId::Console) && ConsoleScreen && ConsoleScreen->GetRoot())
+  {
+    notifyViewport(ConsoleScreen.get());
+    gui.RenderOverlay(*ConsoleScreen->GetRoot(), width, height, false);
+  }
+  if (OverlayPopup && OverlayPopup->IsOpen())
+  {
+    auto &renderer = gui.GetRenderer();
+    renderer.BeginFrame(width, height);
+    OverlayPopup->Draw(renderer);
+    renderer.EndFrame();
+  }
+  if (IsOpen(OverlayId::Death) && DeathScreen && DeathScreen->GetRoot())
+  {
+    notifyViewport(DeathScreen.get());
+    gui.RenderOverlay(*DeathScreen->GetRoot(), width, height, false);
   }
 #if defined(__ANDROID__)
   if (HudScreen &&

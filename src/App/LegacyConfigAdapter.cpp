@@ -23,6 +23,7 @@ void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out)
   out.PerfLogIntervalSec =
       std::clamp(ui.value("perf_log_interval_sec", 2.0f), 0.25f, 60.0f);
   out.ConsoleKey = ui.value("console_key", "grave");
+  out.ChatKey = ui.value("chat_key", "t");
   out.PaletteKey = ui.value("palette_key", "b");
   out.WorldGenKey = ui.value("worldgen_key", "g");
   out.InventoryKey = ui.value("inventory_key", "e");
@@ -84,6 +85,7 @@ void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings)
   ui["show_performance"] = settings.ShowPerformance;
   ui["perf_log_interval_sec"] = settings.PerfLogIntervalSec;
   ui["console_key"] = settings.ConsoleKey;
+  ui["chat_key"] = settings.ChatKey;
   ui["palette_key"] = settings.PaletteKey;
   ui["worldgen_key"] = settings.WorldGenKey;
   ui["inventory_key"] = settings.InventoryKey;

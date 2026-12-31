@@ -139,7 +139,8 @@ inline float ItemWorldLightIntensity(glm::vec2 light, float day, float night,
       std::clamp(light.x * daySky + light.x * .18f * (1 - daySky), 0.f, 1.f);
   const float sky = ambient + (1 - ambient) * skyMix;
   const float floor = std::clamp(minAmbient * .04f, .005f, .1f);
-  const float blockStrength = .9f * (1 - daySky) + .35f * daySky;
+  const float skyDay = daySky * std::clamp(light.x, 0.f, 1.f);
+  const float blockStrength = .9f * (1 - skyDay) + .35f * skyDay;
   const float block =
       floor + (blockStrength - floor) * std::clamp(light.y, 0.f, 1.f);
   return std::pow(std::clamp(std::max(sky, block), 0.f, 1.f), 2.2f);

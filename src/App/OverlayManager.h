@@ -102,6 +102,15 @@ public:
   {
     DeathSpectating = spectating;
   }
+  bool IsControlsHelpVisible() const noexcept { return ControlsHelpVisible; }
+  void SetControlsHelpVisible(bool visible) noexcept
+  {
+    ControlsHelpVisible = visible;
+  }
+  void ToggleControlsHelp() noexcept
+  {
+    ControlsHelpVisible = !ControlsHelpVisible;
+  }
   bool IsSuppressConsoleToggleChar() const noexcept
   {
     return SuppressConsoleToggleChar;
@@ -125,6 +134,8 @@ public:
   void OpenWorldGen();
   void ToggleCharacterSheet(UGuiContext *gui);
   void ToggleConsole(UGuiContext *gui, bool &needsClearGameplayKeys);
+  void OpenConsoleWithPrefix(UGuiContext *gui, const std::string &prefix,
+                             bool closeOnSubmit, bool &needsClearGameplayKeys);
 
   void SetDeathOverlayVisible(bool visible);
   void UpdateDeathOverlay(UWorld *world, bool &needsSyncCursor);
@@ -142,7 +153,10 @@ public:
                  bool &needsSyncCursor);
   void RenderAll(UGuiContext &gui, UGeometryEngine *geometry, int width,
                  int height, int insetL, int insetT, int insetR, int insetB,
-                 bool minimalOverlayForBench);
+                 bool minimalOverlayForBench,
+                 const UGameSession *session = nullptr,
+                 const UWorld *world = nullptr,
+                 const UiSettings *ui = nullptr);
 
   int NormalizePointer(int pointerId) const noexcept;
   bool HasAnyCapture() const noexcept;
@@ -232,6 +246,7 @@ private:
 
   std::array<bool, kOverlayCount> OpenFlags{};
   bool DeathSpectating{false};
+  bool ControlsHelpVisible{false};
   bool SuppressConsoleToggleChar{false};
 
 #if defined(__ANDROID__)

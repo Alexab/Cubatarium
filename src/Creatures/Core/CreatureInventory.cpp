@@ -477,6 +477,137 @@ bool UCreatureInventory::IsPrimaryHotbarEmpty() const
       return false;
   return true;
 }
+
+int UCreatureInventory::ClearAll()
+{
+  int removed = 0;
+  for (auto &row : GetHotbarsMutable())
+  {
+    for (auto &slot : row.slots)
+    {
+      if (!slot.empty && !slot.entry.empty)
+      {
+        removed += std::max(1, slot.entry.count);
+        slot = {};
+      }
+    }
+  }
+  for (auto &armor : Armor())
+  {
+    if (!armor.empty)
+    {
+      removed += std::max(1, armor.count);
+      armor = {};
+    }
+  }
+  if (!Offhand().empty)
+  {
+    removed += std::max(1, Offhand().count);
+    Offhand() = {};
+  }
+  if (Items)
+    RefreshEquipment(*Items);
+  return removed;
+}
+
+int UCreatureInventory::ClearMatching(const std::string &id, int maxCount)
+{
+  if (id.empty() || maxCount == 0)
+    return 0;
+  int removed = 0;
+  auto consumeEntry = [&](InventoryEntryRef &entry, bool *slotEmpty)
+  {
+    if (entry.empty || entry.Id != id)
+      return;
+    if (maxCount < 0)
+    {
+      removed += std::max(1, entry.count);
+      entry = {};
+      if (slotEmpty)
+        *slotEmpty = true;
+      return;
+    }
+    const int remaining = maxCount - removed;
+    if (remaining <= 0)
+      return;
+    const int available = std::max(1, entry.count);
+    if (entry.IsCatalogReference() || available <= remaining)
+    {
+      removed += available;
+      entry = {};
+      if (slotEmpty)
+        *slotEmpty = true;
+    }
+    else
+    {
+      entry.count -= remaining;
+      removed += remaining;
+    }
+  };
+
+  for (auto &row : GetHotbarsMutable())
+  {
+    for (auto &slot : row.slots)
+    {
+      if (!slot.empty)
+        consumeEntry(slot.entry, &slot.empty);
+      if (maxCount > 0 && removed >= maxCount)
+        break;
+    }
+    if (maxCount > 0 && removed >= maxCount)
+      break;
+  }
+  if (maxCount < 0 || removed < maxCount)
+  {
+    for (auto &armor : Armor())
+    {
+      consumeEntry(armor, nullptr);
+      if (maxCount > 0 && removed >= maxCount)
+        break;
+    }
+  }
+  if (maxCount < 0 || removed < maxCount)
+  {
+    consumeEntry(Offhand(), nullptr);
+  }
+  if (removed > 0 && Items)
+    RefreshEquipment(*Items);
+  return removed;
+}
+
+std::vector<InventoryEntryRef> UCreatureInventory::ExtractAllOwnedEntries()
+{
+  std::vector<InventoryEntryRef> out;
+  for (auto &row : Hotbars)
+  {
+    for (auto &slot : row.slots)
+    {
+      if (!slot.empty && !slot.entry.empty && !slot.entry.IsCatalogReference() &&
+          slot.entry.count > 0)
+      {
+        out.push_back(slot.entry);
+      }
+      slot = {};
+    }
+  }
+  for (auto &armor : EquippedArmor)
+  {
+    if (!armor.empty && !armor.IsCatalogReference() && armor.count > 0)
+    {
+      out.push_back(armor);
+    }
+    armor = {};
+  }
+  if (!EquippedOffhand.empty && !EquippedOffhand.IsCatalogReference() &&
+      EquippedOffhand.count > 0)
+  {
+    out.push_back(EquippedOffhand);
+  }
+  EquippedOffhand = {};
+  if (Items)
+    RefreshEquipment(*Items);
+  return out;
+}
 void UCreatureInventory::SetObjectHotbar(const std::vector<std::string> &names)
 {
   for (size_t i = 0; i < std::min(size_t{10}, names.size()); ++i)

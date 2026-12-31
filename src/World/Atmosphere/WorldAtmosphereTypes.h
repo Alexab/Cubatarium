@@ -58,8 +58,9 @@ struct WorldCelestialBodyVisual
 
 struct WorldEnvironmentState
 {
-  float TimeOfDayNormalized{0.35f};
-  float DayLengthMinutes{10.0f};
+  float TimeOfDayNormalized{0.08f};
+  float DayLengthMinutes{20.0f};
+  uint64_t DayCount{0};
   bool TimeFrozen{false};
   WorldWeatherType Weather{WorldWeatherType::Clear};
   WorldWeatherType TargetWeather{WorldWeatherType::Clear};

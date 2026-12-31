@@ -22,6 +22,10 @@ namespace cutum
 namespace
 {
 
+constexpr float kDropDespawnSeconds = 300.f;
+constexpr float kSelfPickupTimeoutSeconds = 1.5f;
+constexpr float kMergeRadiusBlocks = 1.0f;
+
 void PostItemAudio(AudioEventKind kind, const glm::vec3 &position,
                    float strength, std::uint64_t source)
 {
@@ -160,8 +164,16 @@ void UWorldItemPhysics::Step(UWorldItemSystem &system, UWorld &world, float dt)
   {
     i.age += dt;
     i.contactCooldown = std::max(0.f, i.contactCooldown - dt);
-    if (actor &&
-        glm::distance(actor->GetCollisionVolume().center, i.position) > 1.85f)
+    if (!i.creatureId && !i.carrierId && !i.stack.pinned &&
+        i.age >= kDropDespawnSeconds)
+    {
+      i.id = 0;
+      continue;
+    }
+    if (!i.pickupSeparated &&
+        (i.age > kSelfPickupTimeoutSeconds ||
+         (actor && glm::distance(actor->GetCollisionVolume().center,
+                                 i.position) > 1.85f)))
     {
       i.pickupSeparated = true;
     }
@@ -344,9 +356,33 @@ void UWorldItemPhysics::Step(UWorldItemSystem &system, UWorld &world, float dt)
         }
         i.lastContact = hit.Creature;
         i.contactCooldown = .25f;
-        if (creature || hit.Normal.y > .5f)
+        if (creature)
         {
           Settle(world, i);
+        }
+        else if (hit.Normal.y > .5f)
+        {
+          if (!i.arrow && -i.velocity.y > 1.2f)
+          {
+            i.velocity.y = -i.velocity.y * .28f;
+            i.velocity.x *= .65f;
+            i.velocity.z *= .65f;
+            i.flying = true;
+          }
+          else
+          {
+            Settle(world, i);
+          }
+        }
+        else if (!i.arrow)
+        {
+          const float vn = glm::dot(i.velocity, hit.Normal);
+          if (vn < 0.f)
+          {
+            i.velocity -= 1.3f * vn * hit.Normal;
+          }
+          i.velocity *= .6f;
+          i.flying = true;
         }
         else
         {
@@ -381,7 +417,9 @@ void UWorldItemPhysics::Step(UWorldItemSystem &system, UWorld &world, float dt)
         }
       }
     }
-    if (!i.creatureId && !i.carrierId && !i.flying && i.age > .7f && actor &&
+    const bool readyForPickup =
+        (!i.flying && i.age > .7f) || (i.throwerId == 0 && i.age > .35f);
+    if (!i.creatureId && !i.carrierId && readyForPickup && actor &&
         glm::distance(actor->GetBodyOrigin(), i.position) < 1.75f)
     {
       auto &inv = actor->GetInventory();
@@ -492,10 +530,23 @@ void UWorldItemPhysics::Tick(UWorldItemSystem &system, UWorld &world, float dt)
   for (auto it = system.Dormant.begin(); it != system.Dormant.end();)
   {
     it->age += std::max(0.f, dt);
-    if (actor &&
-        glm::distance(actor->GetCollisionVolume().center, it->position) > 1.85f)
+    if (!it->creatureId && !it->carrierId && !it->stack.pinned &&
+        it->age >= kDropDespawnSeconds)
+    {
+      it = system.Dormant.erase(it);
+      continue;
+    }
+    if (!it->pickupSeparated &&
+        (it->age > kSelfPickupTimeoutSeconds ||
+         (actor && glm::distance(actor->GetCollisionVolume().center,
+                                 it->position) > 1.85f)))
     {
       it->pickupSeparated = true;
+    }
+    if (it->throwerId != 0 && it->age > 2.f)
+    {
+      it->throwerId = 0;
+      system.DormantDirty = true;
     }
     if (actor && !it->flying && !it->carrierId && it->age > .7f &&
         it->domain == DomainForMode(world.GetGameMode()) &&
@@ -560,9 +611,10 @@ void UWorldItemPhysics::Tick(UWorldItemSystem &system, UWorld &world, float dt)
   }
   for (auto &i : system.Items)
   {
-    if (!i.creatureId && i.physical.size == glm::vec3(.25f))
+    if (!i.creatureId && !i.physicalInitialized)
     {
       i.physical = system.Profile(world, i.stack);
+      i.physicalInitialized = true;
     }
   }
   system.Accumulator = std::min(.15f, system.Accumulator + std::max(0.f, dt));
@@ -599,42 +651,76 @@ void UWorldItemPhysics::Tick(UWorldItemSystem &system, UWorld &world, float dt)
 void UWorldItemPhysics::CoalesceDormant(UWorldItemSystem &system, UWorld &world)
 {
   system.DormantDirty = false;
-  std::unordered_map<std::string, size_t> groups;
   std::vector<WorldItem> compact;
   compact.reserve(system.Dormant.size());
   const auto *defs = world.GetItemDefinitionStorage();
+  const auto stackLimit = [&](const InventoryEntryRef &stack) -> int
+  {
+    if (stack.kind == InventoryEntryKind::Block)
+    {
+      return 64;
+    }
+    if (stack.kind == InventoryEntryKind::Item && defs)
+    {
+      if (const auto *def = defs->Get(stack.Id))
+      {
+        return def->StackMax;
+      }
+    }
+    return 1;
+  };
+  const auto canMergeInto = [](const WorldItem &target,
+                               const WorldItem &incoming, int limit) -> bool
+  {
+    if (target.creatureId || target.carrierId || target.throwerId ||
+        target.stack.pinned || target.velocity != glm::vec3(0))
+    {
+      return false;
+    }
+    if (target.stack.count >= limit || target.domain != incoming.domain ||
+        target.ActionDomain != incoming.ActionDomain)
+    {
+      return false;
+    }
+    if (target.stack.kind != incoming.stack.kind ||
+        target.stack.Id != incoming.stack.Id ||
+        target.stack.broken != incoming.stack.broken ||
+        std::abs(target.stack.wear - incoming.stack.wear) > 1e-4f ||
+        target.stack.contentsId != incoming.stack.contentsId ||
+        target.stack.contentsUnits != incoming.stack.contentsUnits)
+    {
+      return false;
+    }
+    return glm::distance(target.position, incoming.position) <=
+           kMergeRadiusBlocks;
+  };
   for (auto &body : system.Dormant)
   {
-    const auto *def = body.stack.kind == InventoryEntryKind::Item && defs
-                          ? defs->Get(body.stack.Id)
-                          : nullptr;
-    const int limit = body.stack.kind == InventoryEntryKind::Block ? 64
-                      : def ? def->StackMax
-                            : 1;
+    const int limit = stackLimit(body.stack);
     if (body.creatureId || body.carrierId || body.throwerId ||
         body.stack.pinned || limit <= 1 || body.velocity != glm::vec3(0))
     {
       compact.push_back(std::move(body));
       continue;
     }
-    auto keyRow = UWorldItemSystem::SerializeBody(body);
-    for (const char *key :
-         {"id", "instance", "count", "age", "held_time", "charge", "motion"})
+    for (auto &target : compact)
     {
-      keyRow.erase(key);
-    }
-    const auto key = keyRow.dump();
-    const auto found = groups.find(key);
-    if (found != groups.end() &&
-        compact[found->second].stack.count <= INT_MAX - body.stack.count)
-    {
-      auto &target = compact[found->second];
-      target.stack.count += body.stack.count;
+      if (body.stack.count <= 0)
+      {
+        break;
+      }
+      if (!canMergeInto(target, body, limit))
+      {
+        continue;
+      }
+      const int room = limit - target.stack.count;
+      const int take = std::min(room, body.stack.count);
+      target.stack.count += take;
+      body.stack.count -= take;
       target.age = std::min(target.age, body.age);
     }
-    else
+    if (body.stack.count > 0)
     {
-      groups[key] = compact.size();
       compact.push_back(std::move(body));
     }
   }

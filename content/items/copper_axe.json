@@ -15,17 +15,17 @@
   "tool": {
     "full_punch_interval": 1.0,
     "damage": {
-      "melee": 3,
-      "fleshy": 3
+      "melee": 5,
+      "fleshy": 5
     },
     "groupcaps": {
       "choppy": {
         "maxlevel": 2,
         "uses": 80,
         "times": {
-          "1": 1.6,
-          "2": 1.0,
-          "3": 0.7
+          "1": 1.3,
+          "2": 0.75,
+          "3": 0.45
         }
       }
     },

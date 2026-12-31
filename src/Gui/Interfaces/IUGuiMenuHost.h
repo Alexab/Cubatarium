@@ -25,6 +25,7 @@ struct NewWorldRequest
   WorldViewSettings View;
   WorldGameMode GameMode{WorldGameMode::Creative};
   WorldDifficulty Difficulty{WorldDifficulty::Normal};
+  bool AllowCheats{true};
 };
 
 class IUGuiMenuHost

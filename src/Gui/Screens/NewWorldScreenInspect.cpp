@@ -234,7 +234,8 @@ bool UNewWorldScreen::InspectCallbacks(const UGuiContext &ctx,
     }
     ++boxes;
     const auto &box = static_cast<const UGuiCheckbox &>(node);
-    if (&box == ViewForm->GetShowFpWieldCheckbox())
+    if (&box == ViewForm->GetShowFpWieldCheckbox() ||
+        &box == AllowCheatsCheckbox)
     {
       return !box.GetOnChanged() && !box.GetOnDescriptionHover();
     }
@@ -250,7 +251,7 @@ bool UNewWorldScreen::InspectCallbacks(const UGuiContext &ctx,
       return false;
     }
   }
-  if (sliders != 22 || boxes != 16 || lists != 8 || packs != 2 ||
+  if (sliders != 22 || boxes != 17 || lists != 8 || packs != 2 ||
       buttons != 1 || inputs != 2)
   {
     return false;

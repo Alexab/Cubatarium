@@ -1,4 +1,5 @@
 #include "Gui/Screens/CharacterSheetScreen.h"
+#include "Core/Utf8Util.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiKeyCodes.h"
@@ -115,7 +116,7 @@ void UCharacterSheetScreen::BuildEquipmentPanel(PageWidgets &page, UGuiPanel &bo
     for (int i = 0; i < 4; ++i)
     {
       auto slot = std::make_unique<UGuiSlot>(&theme);
-      slot->SetLabel(std::string(armorNames[i]).substr(0, 1));
+      slot->SetLabel(Utf8::FirstCodepoint(Tr(armorNames[i])));
       slot->SetIconTexture(0);
       const size_t armorIndex = static_cast<size_t>(i);
       SlotAddress address;

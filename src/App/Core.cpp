@@ -286,13 +286,8 @@ void UCore::SaveSystem(const std::string &configFileName)
     Config.DefaultUserName = WorldInstance->GetCurrentUserName();
   }
   Config.WorldSeed = Config.ProceduralTemplate.Seed;
-  Config.DefaultEnvironmentConfig = WorldInstance->GetEnvironmentConfig();
-  Config.DefaultTimeOfDay = Config.DefaultEnvironmentConfig.TimeOfDay;
-  Config.DefaultDayLengthMinutes =
-      Config.DefaultEnvironmentConfig.DayLengthMinutes;
-  Config.DefaultWeather = WorldInstance->GetWeatherName();
-  Config.DefaultLightingMinAmbient =
-      WorldInstance->GetLightingSettings().MinAmbient;
+  // Keep global template environment defaults intact instead of overwriting
+  // config.json with the currently open world's live runtime time/weather.
 
   if (ConfigFilePath.empty())
   {

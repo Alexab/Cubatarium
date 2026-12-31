@@ -52,7 +52,7 @@ void TestCommandRegistry(cutum::test::Expectations &expect)
 
   const CommandResult unknown_res = registry.ExecuteLine("NoSuchCmd 1 2");
   expect(!unknown_res.success &&
-             unknown_res.text == "Unknown command: nosuchcmd",
+             unknown_res.text == "Unknown command: /nosuchcmd",
          "unknown command lowercases name");
 
   const CommandResult tp_res = registry.ExecuteLine("  TP  10 20 30 ");
@@ -67,7 +67,7 @@ void TestCommandRegistry(cutum::test::Expectations &expect)
   expect(names.size() == 3 && names[0] == "help" && names[1] == "tp" &&
              names[2] == "worldgen",
          "GetCommandNames returns sorted command list");
-  expect(registry.FormatHelpText() == "Commands: help tp worldgen",
+  expect(registry.FormatHelpText() == "Commands: /help /tp /worldgen",
          "FormatHelpText formats sorted commands");
 
   // Regression coverage for WorldCommands.cpp worldgen args[1]/args[2] fix.
@@ -93,19 +93,91 @@ void TestCommandRegistry(cutum::test::Expectations &expect)
   expect(!registry.ExecuteLine("worldgen bogus").success &&
              registry.ExecuteLine("worldgen bogus").text == "unknown",
          "unknown worldgen subcommand rejected");
+
+  // Slash prefix, quoted tokens, aliases, permissions, and tab completion.
+  const CommandResult slashTp = registry.ExecuteLine("/tp 1 2 3");
+  expect(slashTp.success && captured_args.size() == 4 &&
+             captured_args[0] == "tp" && captured_args[3] == "3",
+         "leading slash is stripped before dispatch");
+
+  std::vector<std::string> quotedArgs;
+  registry.Register(CommandSpec{
+      "say",
+      {"echo"},
+      "/say <message>",
+      "Broadcast chat message",
+      CommandPermission::General,
+      [&quotedArgs](const std::vector<std::string> &args)
+      {
+        quotedArgs = args;
+        return CommandResult{true, args.size() > 1 ? args[1] : ""};
+      },
+      {}});
+  registry.Register(CommandSpec{
+      "admin_only",
+      {},
+      "/admin_only",
+      "Cheat command",
+      CommandPermission::CreativeOrCheats,
+      [](const std::vector<std::string> &)
+      { return CommandResult{true, "allowed"}; },
+      {}});
+
+  const CommandResult quoted = registry.ExecuteLine("/echo \"hello world\"");
+  expect(quoted.success && quotedArgs.size() == 2 &&
+             quotedArgs[1] == "hello world",
+         "aliases resolve and quoted strings stay as one token");
+
+  CommandCallerRights survivalNoCheats;
+  survivalNoCheats.GameMode = WorldGameMode::Survival;
+  survivalNoCheats.AllowCheats = false;
+  survivalNoCheats.DebugTools = false;
+  expect(!registry.ExecuteLine("/admin_only", survivalNoCheats).success,
+         "CreativeOrCheats command denied in survival without cheats");
+  expect(registry.ExecuteLine("/say hi", survivalNoCheats).success,
+         "General command allowed in survival without cheats");
+
+  CommandCallerRights survivalWithCheats = survivalNoCheats;
+  survivalWithCheats.AllowCheats = true;
+  expect(registry.ExecuteLine("/admin_only", survivalWithCheats).success,
+         "CreativeOrCheats command allowed when cheats enabled");
+
+  const auto survCompletions = registry.Complete("/a", survivalNoCheats);
+  expect(survCompletions.empty(),
+         "tab-completion hides commands outside caller permissions");
+  const auto cheatCompletions = registry.Complete("/a", survivalWithCheats);
+  expect(cheatCompletions.size() == 1 && cheatCompletions[0] == "/admin_only",
+         "tab-completion suggests permitted slash commands");
 }
 
 void TestConsoleSanitize(cutum::test::Expectations &expect)
 {
   expect(SanitizeConsoleLine("abc\x01\x7f\xfe"
                              "123") == "abc123",
-         "control and non-ASCII bytes stripped");
+         "control and invalid UTF-8 bytes stripped");
+  const std::string russian =
+      "\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82 "
+      "\xD0\xBC\xD0\xB8\xD1\x80 \xD0\x81\xD1\x91"; // Привет мир Ёё
+  expect(SanitizeConsoleLine(russian) == russian,
+         "valid UTF-8 Cyrillic survives SanitizeConsoleLine");
+  expect(SanitizeConsolePaste(russian, 0) == russian,
+         "valid UTF-8 Cyrillic survives SanitizeConsolePaste");
   expect(SanitizeConsoleLine("\thello\t\tworld") == "hello world",
          "leading tab stripped and consecutive tabs collapse to one space");
 
   const std::string long_input(kConsoleMaxLineLength + 40, 'x');
   expect(SanitizeConsoleLine(long_input).size() == kConsoleMaxLineLength,
          "SanitizeConsoleLine caps length at kConsoleMaxLineLength");
+
+  // Multi-byte UTF-8 truncation never splits a 2-byte character across 256 bytes.
+  std::string long_cyrillic = "a"; // 1 byte + 150 * 2 bytes = 301 bytes
+  for (int i = 0; i < 150; ++i)
+  {
+    long_cyrillic += "\xD0\xAF"; // Я
+  }
+  const std::string truncated = SanitizeConsoleLine(long_cyrillic);
+  expect(truncated.size() == 255 && (truncated.size() % 2) == 1,
+         "UTF-8 truncation stops cleanly on codepoint boundary");
 
   expect(SanitizeConsolePaste("abcdef", kConsoleMaxLineLength) == "",
          "SanitizeConsolePaste returns empty when line already full");
@@ -139,6 +211,11 @@ void TestConsoleHistory(cutum::test::Expectations &expect)
     history.Append("help");
     history.Append("help");
     expect(history.Size() == 1, "consecutive duplicate skipped");
+    const std::string utf8Cmd =
+        "/say \xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82";
+    history.Append(utf8Cmd);
+    expect(history.Size() == 2 && history.GetFromEnd(0) == utf8Cmd,
+           "UTF-8 history entry preserved");
     expect(history.IsDirty(), "Append marks history dirty without sync disk IO");
     expect(!std::filesystem::exists(file_path),
            "Append defers disk write until Save or destructor");

@@ -3,6 +3,7 @@
 #include "Core/Platform/GameAssets.h"
 #include "Core/Platform/IUPlatformPaths.h"
 #include "Core/Platform/Log.h"
+#include "Core/Utf8Util.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Textures/GlTextureOwner.h"
@@ -117,7 +118,11 @@ bool UTextRenderer::InitializeWithUpload(const std::string &fontPath, int fontSi
   std::swap(VAO, pending.VAO);
   std::swap(VBO, pending.VBO);
   characters.swap(pending.characters);
+  missingGlyphs.clear();
+  CleanupFreeType();
+  LoadedFontPath = fontPath;
   FontSize = fontSize;
+  FontAscentPx = pending.FontAscentPx;
   std::swap(textColorLocation, pending.textColorLocation);
   std::swap(projectionLocation, pending.projectionLocation);
   std::swap(textSamplerLocation, pending.textSamplerLocation);
@@ -175,7 +180,7 @@ bool UTextRenderer::InitializeResources(const std::string &fontPath, int fontSiz
   return true;
 }
 
-bool UTextRenderer::InitializeFreeType()
+bool UTextRenderer::InitializeFreeType() const
 {
   if (ftInitialized)
   {
@@ -194,7 +199,7 @@ bool UTextRenderer::InitializeFreeType()
   return true;
 }
 
-void UTextRenderer::CleanupFreeType()
+void UTextRenderer::CleanupFreeType() const
 {
   if (face)
   {
@@ -240,6 +245,10 @@ void UTextRenderer::Shutdown()
     }
   }
   characters.clear();
+  missingGlyphs.clear();
+  LoadedFontPath.clear();
+  FontSize = 0;
+  FontAscentPx = 0.0f;
 
   // Cleanup FreeType
   CleanupFreeType();
@@ -275,11 +284,11 @@ precision mediump float;
 in vec2 TexCoords;
 out vec4 color;
 uniform sampler2D text;
-uniform vec3 textColor;
+uniform vec4 textColor;
 void main()
 {
     float alpha = texture(text, TexCoords).r;
-    color = vec4(textColor, alpha);
+    color = vec4(textColor.rgb, textColor.a * alpha);
 }
 )";
 #else
@@ -302,12 +311,12 @@ out vec4 color;
 in vec2 TexCoords;
 
 uniform sampler2D text;
-uniform vec3 textColor;
+uniform vec4 textColor;
 
 void main()
 {    
     float alpha = texture(text, TexCoords).r;
-    color = vec4(textColor, alpha);
+    color = vec4(textColor.rgb, textColor.a * alpha);
 }
 )";
 #endif
@@ -398,6 +407,12 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize,
   if (fontSize <= 0 || FT_Set_Pixel_Sizes(face, 0, fontSize))
     return false;
 
+  if (!russianOnly && face->size)
+  {
+    const float ascender = static_cast<float>(face->size->metrics.ascender >> 6);
+    FontAscentPx = ascender > 0.0f ? ascender : static_cast<float>(fontSize);
+  }
+
   const UGlPixelUnpackScope unpack;
   struct TextureBinding
   {
@@ -473,45 +488,126 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize,
 
 bool UTextRenderer::EnsureRussianGlyphs()
 {
-  if (characters.count(0x0401))
+  bool allLoaded = true;
+  for (char32_t c = 0x0401; c <= 0x0451; ++c)
+  {
+    if (c != 0x0401 && c != 0x0451 && (c < 0x0410 || c > 0x044f))
+      continue;
+    if (characters.find(c) == characters.end())
+    {
+      allLoaded = false;
+      break;
+    }
+  }
+  if (allLoaded)
     return true;
   if (!TextShader || FontSize <= 0)
     return false;
 
   // Keep the active ASCII textures alive until every Russian glyph has
   // uploaded. A failed candidate owns and retires its partial texture set.
+  const std::string fontPath =
+      !LoadedFontPath.empty() ? LoadedFontPath : FindAvailableFont();
   UTextRenderer pending;
   if (!pending.InitializeFreeType() ||
-      !pending.LoadCharacters(FindAvailableFont(), FontSize, UploadGlyphBitmap, true))
+      !pending.LoadCharacters(fontPath, FontSize, UploadGlyphBitmap, true))
     return false;
   characters.merge(pending.characters);
   return true;
 }
 
-// All supported non-ASCII glyphs use two UTF-8 bytes. Consume other complete
-// sequences as a single replacement so measurement and drawing stay aligned.
-const Character *UTextRenderer::NextGlyph(std::string_view &text) const
+bool UTextRenderer::EnsureGlyphLoaded(char32_t code) const
 {
-  const auto lead = static_cast<unsigned char>(text.front());
-  text.remove_prefix(1);
-  char32_t code = lead;
-  if (lead >= 0x80)
+  if (code < 0x80u || !TextShader || FontSize <= 0)
+    return false;
+  if (characters.find(code) != characters.end())
+    return true;
+  if (missingGlyphs.find(code) != missingGlyphs.end())
+    return false;
+  if (LoadedFontPath.empty())
+    return false;
+
+  if (!ftInitialized && !InitializeFreeType())
+    return false;
+  if (!face)
   {
-    code = '?';
-    if (lead >= 0xc2 && lead <= 0xf4)
+    if (FT_New_Face(ft, LoadedFontPath.c_str(), 0, &face))
     {
-      const size_t count = lead < 0xe0 ? 1 : lead < 0xf0 ? 2 : 3;
-      for (size_t i = 0; i < count; ++i)
-      {
-        if (text.empty() || (text.front() & 0xc0) != 0x80)
-          break;
-        if (count == 1)
-          code = ((lead & 0x1f) << 6) | (text.front() & 0x3f);
-        text.remove_prefix(1);
-      }
+      face = nullptr;
+      return false;
+    }
+    if (FT_Set_Pixel_Sizes(face, 0, FontSize))
+    {
+      FT_Done_Face(face);
+      face = nullptr;
+      return false;
     }
   }
+
+  if (FT_Get_Char_Index(face, code) == 0)
+  {
+    missingGlyphs.insert(code);
+    return false;
+  }
+  if (FT_Load_Char(face, code, FT_LOAD_RENDER))
+  {
+    missingGlyphs.insert(code);
+    return false;
+  }
+
+  GLint maxSide{};
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSide);
+  const auto bitmapWidth = static_cast<int>(face->glyph->bitmap.width);
+  const auto bitmapRows = static_cast<int>(face->glyph->bitmap.rows);
+  if (maxSide <= 0 || bitmapWidth > maxSide || bitmapRows > maxSide)
+  {
+    missingGlyphs.insert(code);
+    return false;
+  }
+
+  Character ch{0, glm::ivec2(bitmapWidth, bitmapRows),
+               glm::ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
+               static_cast<GLuint>(face->glyph->advance.x)};
+
+  if (bitmapWidth > 0 && bitmapRows > 0)
+  {
+    const UGlPixelUnpackScope unpack;
+    GLint previous{};
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
+
+    glGenTextures(1, &ch.textureID);
+    if (!ch.textureID)
+    {
+      glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previous));
+      return false;
+    }
+    glBindTexture(GL_TEXTURE_2D, ch.textureID);
+    if (!UploadGlyphBitmap(bitmapWidth, bitmapRows, face->glyph->bitmap.buffer))
+    {
+      glDeleteTextures(1, &ch.textureID);
+      glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previous));
+      return false;
+    }
+    ConfigureGlyphTextureParameters();
+    glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previous));
+  }
+
+  characters.emplace(code, ch);
+  return true;
+}
+
+const Character *UTextRenderer::NextGlyph(std::string_view &text) const
+{
+  char32_t code = U'?';
+  Utf8::DecodeNext(text, code);
   auto it = characters.find(code);
+  if (it == characters.end() && code >= 0x80u)
+  {
+    if (EnsureGlyphLoaded(code))
+    {
+      it = characters.find(code);
+    }
+  }
   if (it == characters.end())
     it = characters.find('?');
   return it == characters.end() ? nullptr : &it->second;
@@ -519,6 +615,12 @@ const Character *UTextRenderer::NextGlyph(std::string_view &text) const
 
 void UTextRenderer::RenderText(const std::string &text, float x, float y,
                                float scale, const glm::vec3 &color)
+{
+  RenderText(text, x, y, scale, glm::vec4(color, 1.0f));
+}
+
+void UTextRenderer::RenderText(const std::string &text, float x, float y,
+                               float scale, const glm::vec4 &color)
 {
   if (!TextShader)
   {
@@ -550,7 +652,7 @@ void UTextRenderer::RenderText(const std::string &text, float x, float y,
   }
 
   glUniform1i(textSamplerLocation, 0);
-  glUniform3f(textColorLocation, color.x, color.y, color.z);
+  glUniform4f(textColorLocation, color.x, color.y, color.z, color.w);
   glBindVertexArray(VAO);
 
   // Orthographic projection for 2D text
@@ -605,9 +707,21 @@ void UTextRenderer::RenderText(const std::string &text, float x, float y,
 void UTextRenderer::RenderTextCentered(const std::string &text, float y,
                                        float scale, const glm::vec3 &color)
 {
+  RenderTextCentered(text, y, scale, glm::vec4(color, 1.0f));
+}
+
+void UTextRenderer::RenderTextCentered(const std::string &text, float y,
+                                       float scale, const glm::vec4 &color)
+{
   glm::vec2 textSize = GetTextSize(text, scale);
   float x = (WindowWidth - textSize.x) / 2.0f;
   RenderText(text, x, y, scale, color);
+}
+
+float UTextRenderer::GetFontAscent(float scale) const
+{
+  return (FontAscentPx > 0.0f ? FontAscentPx : static_cast<float>(FontSize)) *
+         scale;
 }
 
 glm::vec2 UTextRenderer::GetTextSize(const std::string &text, float scale)

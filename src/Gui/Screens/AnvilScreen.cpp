@@ -28,7 +28,8 @@ struct UAnvilScreen::RepairAction
 
 namespace
 {
-std::string FormatItem(const InventoryEntryRef &entry, const ItemDefinition *definition)
+std::string FormatItem(const InventoryEntryRef &entry,
+                       const ItemDefinition *definition, bool creative)
 {
   std::string out = entry.Id;
   out += "  wear ";
@@ -38,13 +39,20 @@ std::string FormatItem(const InventoryEntryRef &entry, const ItemDefinition *def
     out += " (broken)";
   if (definition && !definition->Repair.Materials.empty())
   {
-    out += "\nCost: 1 x ";
-    const auto &materials = definition->Repair.Materials;
-    for (size_t i = 0; i < materials.size(); ++i)
+    if (creative)
     {
-      if (i)
-        out += " or ";
-      out += materials[i];
+      out += "\nCost: Free (Creative)";
+    }
+    else
+    {
+      out += "\nCost: 1 x ";
+      const auto &materials = definition->Repair.Materials;
+      for (size_t i = 0; i < materials.size(); ++i)
+      {
+        if (i)
+          out += " or ";
+        out += materials[i];
+      }
     }
     out += "\nWear after: ";
     out += std::to_string(int(std::max(0.f, entry.wear - definition->Repair.Amount) * 100.f));
@@ -250,7 +258,7 @@ void UAnvilScreen::Refresh()
   }
 
   auto id = entry->Id;
-  auto label = FormatItem(*entry, snap.Definition);
+  auto label = FormatItem(*entry, snap.Definition, snap.Creative);
   const auto texture = Icons ? Icons->GetEntryIcon(*entry) : 0;
   ItemLabel->SwapText(label);
   DisplayedId.swap(id);

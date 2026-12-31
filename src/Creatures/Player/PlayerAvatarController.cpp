@@ -1,4 +1,6 @@
 #include "Creatures/Player/PlayerAvatarController.h"
+#include "Creatures/Core/Creature.h"
+#include "Creatures/Influence/StatusEffectSystem.h"
 
 #include "Core/Diagnostics/DiagnosticCameraStep.h"
 #include "Creatures/Locomotion/CreatureMotor.h"
@@ -291,7 +293,32 @@ bool UPlayerAvatarController::ApplyHorizontalMovement(UCamera &camera,
 
   UpdateMoveIntentFromKeys(camera);
 
-  const PlayerInput stepInput = BuildPlayerInput(false);
+  PlayerInput stepInput = BuildPlayerInput(false);
+  float statusSpeedMul = 1.0f;
+  if (world)
+  {
+    if (const UCreature *controlled = world->GetControlledCreature())
+    {
+      statusSpeedMul = StatusEffectSystem::GetMoveSpeedMultiplier(*controlled);
+      if (world->GetGameMode() == WorldGameMode::Survival)
+      {
+        const float fatigue = controlled->GetVitals().fatigue;
+        if (fatigue >= 98.0f)
+        {
+          FatigueSprintBlocked = true;
+        }
+        else if (fatigue <= 80.0f)
+        {
+          FatigueSprintBlocked = false;
+        }
+        stepInput.allowSprint = !FatigueSprintBlocked;
+      }
+      else
+      {
+        FatigueSprintBlocked = false;
+      }
+    }
+  }
   const bool moving = stepInput.MoveForward || stepInput.MoveBack ||
                       stepInput.MoveLeft || stepInput.MoveRight;
   glm::vec3 wish(0.0f);
@@ -299,7 +326,7 @@ bool UPlayerAvatarController::ApplyHorizontalMovement(UCamera &camera,
   if (moving)
   {
     wish = GetMoveIntentDir(camera);
-    speed = Locomotion.ResolveHorizontalSpeed(stepInput);
+    speed = Locomotion.ResolveHorizontalSpeed(stepInput) * statusSpeedMul;
   }
 
   const glm::vec3 requested(wish.x * speed * deltaTime, 0.0f,
@@ -466,7 +493,8 @@ bool UPlayerAvatarController::DoMovement(UCamera &camera, const UWorld *world)
       const float dt = kFixedPhysicsDt;
       const auto tgs0 = std::chrono::high_resolution_clock::now();
       const bool groundedInFlight =
-          world && world->HasGroundSupport(camera.GetPosition(), flightCap);
+          world && !world->IsPlayerDead() &&
+          world->HasGroundSupport(camera.GetPosition(), flightCap);
       LastGroundSupportMs += std::chrono::duration<double, std::milli>(
                                  std::chrono::high_resolution_clock::now() -
                                  tgs0)

@@ -636,7 +636,7 @@ void UWorldLifecycleFacade::CreateNewWorldWithSettings(
 void UWorldLifecycleFacade::ApplyNewWorldCreationRequest(
     const WorldLifecycleDeps &deps, const ProceduralSettings &settings,
     const ResourcePackSelection &resourcePacks, const WorldViewSettings &view,
-    WorldGameMode gameMode, WorldDifficulty difficulty)
+    WorldGameMode gameMode, WorldDifficulty difficulty, bool allowCheats)
 {
   PendingNewWorldSettings = settings;
   deps.Config.WorldSeed = settings.Seed;
@@ -652,7 +652,11 @@ void UWorldLifecycleFacade::ApplyNewWorldCreationRequest(
   PendingNewWorldViewSettings = view;
   PendingNewWorldViewSettings.Validate();
   PendingNewWorldGameMode = gameMode;
-  PendingNewWorldDifficulty = difficulty;
+  PendingNewWorldDifficulty =
+      gameMode == WorldGameMode::Creative ? WorldDifficulty::Peaceful
+                                          : difficulty;
+  PendingNewWorldAllowCheats =
+      gameMode == WorldGameMode::Creative ? true : allowCheats;
 }
 
 std::string
@@ -772,9 +776,12 @@ UWorldLifecycleFacade::SetupNewWorldForCreation(const WorldLifecycleDeps &deps)
   deps.World->SetViewSettings(PendingNewWorldViewSettings);
   deps.World->SetGameMode(PendingNewWorldGameMode);
   deps.World->SetDifficulty(PendingNewWorldDifficulty);
+  deps.World->SetAllowCheats(PendingNewWorldAllowCheats);
+  deps.World->SetKeepInventory(true);
   PendingNewWorldViewSettings = WorldViewSettings{};
   PendingNewWorldGameMode = WorldGameMode::Creative;
   PendingNewWorldDifficulty = WorldDifficulty::Normal;
+  PendingNewWorldAllowCheats = true;
   return newWorldName;
 }
 
@@ -854,7 +861,7 @@ bool UWorldLifecycleFacade::CreateWorldHeadless(const WorldLifecycleDeps &deps,
                                     : (deps.ExeDir / args.OutputRoot);
   std::error_code ec;
   std::filesystem::create_directories(outputRoot, ec);
-  deps.ActiveWorldFolder = outputRoot / args.WorldName;
+  deps.ActiveWorldFolder = outputRoot / std::filesystem::u8path(args.WorldName);
   std::filesystem::create_directories(deps.ActiveWorldFolder, ec);
   std::filesystem::create_directories(deps.ActiveWorldFolder / "chunks", ec);
   deps.Config.DefaultWorldName = args.WorldName;

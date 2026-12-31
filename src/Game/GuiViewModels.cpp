@@ -47,6 +47,7 @@ AnvilActiveItemSnapshot UWorldAnvilViewModel::QueryActiveItem() const
   out.Definition = defs ? defs->Get(entry->Id) : nullptr;
   out.DefinitionsToken = defs;
   out.DefinitionsRevision = UItemDefinitionStorage::ContentRevision();
+  out.Creative = World->GetGameMode() == WorldGameMode::Creative;
   return out;
 }
 
@@ -229,8 +230,12 @@ HudDebugSnapshot QueryHudDebugInfo(const UWorld *world)
 HudCarryPrompt QueryHudCarryPrompt(UWorld *world)
 {
   HudCarryPrompt out;
-  UCreature *actor = world ? world->GetControlledCreature() : nullptr;
-  auto camera = world ? world->GetCurrentUserCamera() : nullptr;
+  if (!world)
+  {
+    return out;
+  }
+  UCreature *actor = world->GetControlledCreature();
+  auto camera = world->GetCurrentUserCamera();
   if (actor && camera)
   {
     if (actor->CarryHandCount)

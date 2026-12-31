@@ -23,8 +23,10 @@ inline Options &Settings()
 inline bool ProtectEdge(WorldGameMode mode, bool crouchHeld, bool grounded,
                         bool swimming, bool riding)
 {
-  return Settings().SneakEdgeProtection && mode == WorldGameMode::Survival &&
-         crouchHeld && grounded && !swimming && !riding;
+  const bool knownMode =
+      mode == WorldGameMode::Survival || mode == WorldGameMode::Creative;
+  return Settings().SneakEdgeProtection && knownMode && crouchHeld &&
+         grounded && !swimming && !riding;
 }
 
 // Keep the motor's collision-resolved movement on supported terrain. Allow

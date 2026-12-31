@@ -682,7 +682,8 @@ void UInGameHudScreen::UpdateVitalBars()
                         {.08f, .32f, .55f});
   FatigueLabel->SetValue(Tr("Fatigue"), vitals->fatigue, vitals->maxFatigue,
                          {.48f, .29f, .08f});
-  if (Session->IsControlledHeadSubmerged())
+  if (Session->IsControlledHeadSubmerged() ||
+      vitals->breath < vitals->maxBreath - 0.5f)
     BreathLabel->SetValue(Tr("Breath"), vitals->breath, vitals->maxBreath,
                           {.06f, .40f, .43f});
   else

@@ -295,6 +295,8 @@ public:
   void SetSpawnPoint(glm::vec3 value);
   bool IsPlayerDead() const { return PlayerDead; }
   void SetPlayerDead(bool dead) { PlayerDead = dead; }
+  const std::string &GetLastDeathCause() const { return LastDeathCause; }
+  void SetLastDeathCause(std::string cause) { LastDeathCause = std::move(cause); }
   bool IsHardcoreDead() const { return HardcoreDead; }
   void SetHardcoreDead(bool dead)
   {
@@ -323,6 +325,10 @@ public:
   void SetGameMode(WorldGameMode mode);
   WorldDifficulty GetDifficulty() const { return Difficulty; }
   void SetDifficulty(WorldDifficulty difficulty) { Difficulty = difficulty; }
+  bool GetAllowCheats() const { return AllowCheats; }
+  void SetAllowCheats(bool allow) { AllowCheats = allow; }
+  bool GetKeepInventory() const { return KeepInventory; }
+  void SetKeepInventory(bool keep) { KeepInventory = keep; }
   /// Survival: disable creative double-space fly for non-aerial species.
   void ApplyGameModeLocomotionPolicy();
 
@@ -2014,6 +2020,9 @@ private:
   bool OwnershipRecoveryNotice{false};
   bool PlayerDead{false};
   bool HardcoreDead{false};
+  std::string LastDeathCause;
+  bool AllowCheats{true};
+  bool KeepInventory{true};
   std::string CurrentUserName;
   uint32_t WorldSeed{12345};
   std::string TerrainType{"heightmap"};

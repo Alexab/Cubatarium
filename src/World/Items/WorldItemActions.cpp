@@ -88,7 +88,9 @@ bool UWorldItemActions::DropFromActor(UWorldItemSystem &system, UWorld &world,
   WorldItem item;
   item.stack = entry;
   item.position = origin + movement * std::max(0.f, path.Time - .005f);
+  item.velocity = direction * 3.5f + glm::vec3(0.f, 1.4f, 0.f);
   item.physical = profile;
+  item.physicalInitialized = true;
   item.flying = true;
   item.domain = DomainForMode(world.GetGameMode());
   item.ActionDomain = item.domain;
@@ -173,6 +175,7 @@ bool UWorldItemActions::Grab(UWorldItemSystem &system, UWorld &world,
     i.carrierId = actor.GetId();
     i.CarrierDomain = DomainForMode(world.GetGameMode());
     i.physical = p;
+    i.physicalInitialized = true;
     i.position = target->GetCollisionVolume().center;
     const auto path = UWorldItemPhysics::Sweep(
         system, world, eye, i.position - eye, glm::vec3(.02f), actor.GetId(),
@@ -230,6 +233,7 @@ bool UWorldItemActions::Grab(UWorldItemSystem &system, UWorld &world,
     return false;
   }
   nearest->physical = system.Profile(world, nearest->stack);
+  nearest->physicalInitialized = true;
   const int hands =
       CarryHands(nearest->physical,
                  StatusEffectSystem::GetEffectiveAttributes(actor).strength,
@@ -573,6 +577,7 @@ bool UWorldItemActions::FireArrow(UWorldItemSystem &system, UWorld &world,
   i.stack = projectile;
   i.physical = system.Profile(world, i.stack);
   i.physical.size = glm::vec3(.08f);
+  i.physicalInitialized = true;
   i.throwerId = actor.GetId();
   i.position = eye + direction * .65f;
   i.velocity = direction * (12.f + charge * 22.f);

@@ -92,7 +92,28 @@ bool UBlockBreakService::Complete(UWorld &world)
       });
     }
   }
-  const bool drops = !blockTypeName.empty() &&
+  bool harvestAllowed = true;
+  if (world.GetGameMode() == WorldGameMode::Survival)
+  {
+    if (const auto *bdefs = world.GetBlockRegistry().GetDefinitions())
+    {
+      if (const BlockDefinition *bdef = bdefs->GetById(removedId))
+      {
+        const ItemDefinition *usedTool = nullptr;
+        if (auto *items = world.GetItemDefinitionStorage();
+            items && !tool_id.empty())
+        {
+          usedTool = items->Get(tool_id);
+        }
+        const CreatureAttributes attrs =
+            actor ? actor->GetAttributes() : CreatureAttributes{};
+        const DigParams check =
+            ResolveDigParams(usedTool, *bdef, attrs, world.GetGameMode());
+        harvestAllowed = check.HarvestAllowed;
+      }
+    }
+  }
+  const bool drops = !blockTypeName.empty() && harvestAllowed &&
                      ModePolicy::DropsBlocksOnBreak(world.GetGameMode());
   if (drops && !world.GetItemSystem().ReserveDrops(3))
     return false;

@@ -1,4 +1,5 @@
 #include "Gui/Layout/GuiTooltipLayout.h"
+#include "Core/Utf8Util.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Widgets/GuiLabel.h"
@@ -21,7 +22,8 @@ constexpr int kViewportMargin = 8;
 
 int EstimateTextWidth(const std::string &text, const GuiTheme &theme)
 {
-  return static_cast<int>(text.size()) * (theme.FontSizeBody * 3 / 5);
+  return static_cast<int>(Utf8::CountCodepoints(text)) *
+         (theme.FontSizeBody * 3 / 5);
 }
 
 int CountTooltipLines(const std::string &text)

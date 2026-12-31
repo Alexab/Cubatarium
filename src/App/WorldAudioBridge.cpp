@@ -135,7 +135,7 @@ void UWorldAudioBridge::PublishAmbience(UWorld &world, bool inGame) const
   ambience.Storm =
       world.IsWeatherAutoEnabled() &&
               !environmentConfig.WeatherRuntime.ManualOverride
-          ? weather.PrecipitationIntensity >= .75f && weather.SnowFraction < .5f
+          ? weather.PrecipitationIntensity >= .72f && weather.SnowFraction < .5f
           : world.GetWeatherName() == "storm";
   if (const auto *actor = world.GetControlledCreature())
   {

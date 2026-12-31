@@ -242,7 +242,7 @@ void UInGameHudScreen::LayoutModeBadge()
   }
   const int line = Theme->FontSizeBody + Theme->Padding;
   const int pad = Theme->Padding;
-  const int w = std::max(Theme->FontSizeBody * 8, 88);
+  const int w = std::max(Theme->FontSizeBody * 14, 160);
   const int x = GetContentOffsetX() + ViewportW - pad - w;
   const int y = pad + GetContentOffsetY();
   ModeBadge->SetBounds({x, y, w, line});
@@ -263,7 +263,34 @@ void UInGameHudScreen::UpdateModeBadge()
     return;
   }
   const bool survival = Session->GetWorldGameMode() == WorldGameMode::Survival;
-  ModeBadge->SetText(survival ? Tr("Survival") : Tr("Creative"));
+  if (survival)
+  {
+    const WorldDifficulty diff = Session->GetWorldDifficulty();
+    const char *diffKey = "Normal";
+    switch (diff)
+    {
+    case WorldDifficulty::Peaceful:
+      diffKey = "Peaceful";
+      break;
+    case WorldDifficulty::Easy:
+      diffKey = "Easy";
+      break;
+    case WorldDifficulty::Normal:
+      diffKey = "Normal";
+      break;
+    case WorldDifficulty::Hard:
+      diffKey = "Hard";
+      break;
+    case WorldDifficulty::Hardcore:
+      diffKey = "Hardcore";
+      break;
+    }
+    ModeBadge->SetText(std::string(Tr("Survival")) + " · " + Tr(diffKey));
+  }
+  else
+  {
+    ModeBadge->SetText(Tr("Creative"));
+  }
   ModeBadge->SetVisible(true);
   if (CarryHint)
   {

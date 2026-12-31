@@ -349,11 +349,12 @@ public:
       const ResourcePackSelection &selection,
       const WorldViewSettings &view = {},
       WorldGameMode gameMode = WorldGameMode::Creative,
-      WorldDifficulty difficulty = WorldDifficulty::Normal)
+      WorldDifficulty difficulty = WorldDifficulty::Normal,
+      bool allowCheats = true)
   {
     WorldLifecycle.ApplyNewWorldCreationRequest(
         MakeWorldLifecycleDeps(), settings, selection, view, gameMode,
-        difficulty);
+        difficulty, allowCheats);
   }
   bool NeedsCreateWorldOnStartup() const
   {

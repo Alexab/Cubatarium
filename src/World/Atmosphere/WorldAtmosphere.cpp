@@ -58,10 +58,12 @@ std::string NormalizeToken(std::string value)
 
 glm::mat3 BuildCelestialFrameRotation(float periodDays, float phase,
                                       float inclinationDeg, float longitudeDeg,
-                                      float timeNorm)
+                                      double totalDays)
 {
-  const float period = std::max(0.01f, periodDays);
-  const float theta = (timeNorm / period + phase) * 6.28318530718f;
+  const double period = std::max(0.01, static_cast<double>(periodDays));
+  const double turns =
+      std::fmod(totalDays / period + static_cast<double>(phase), 1.0);
+  const float theta = static_cast<float>(turns * 6.283185307179586);
   const float c = std::cos(theta);
   const float s = std::sin(theta);
   // R_z(theta): XY phase (column-major)
@@ -85,11 +87,11 @@ glm::mat3 BuildCelestialFrameRotation(float periodDays, float phase,
 }
 
 glm::vec3 ComputeCelestialDirection(const WorldCelestialBodyVisual &body,
-                                    float timeNorm)
+                                    double totalDays)
 {
   const glm::mat3 rot = BuildCelestialFrameRotation(
       body.OrbitPeriodDays, body.OrbitPhase, body.OrbitInclinationDeg,
-      body.OrbitLongitudeDeg, timeNorm);
+      body.OrbitLongitudeDeg, totalDays);
   glm::vec3 out = rot * glm::vec3(1.0f, 0.0f, 0.0f);
   if (!std::isfinite(out.x) || !std::isfinite(out.y) || !std::isfinite(out.z))
   {
@@ -222,18 +224,23 @@ void UWorldAtmosphere::SetTimeOfDayNormalized(float value)
 void UWorldAtmosphere::UpdateCelestialLightingFactors()
 {
   EnsureDefaultCelestialBodies();
+  const double totalDays = static_cast<double>(State.DayCount) +
+                           static_cast<double>(State.TimeOfDayNormalized);
   float sunDay = 0.0f;
   float moonNight = 0.0f;
+  const float sunTopEdge = std::max(0.25f, GetCelestialHorizonFade());
   for (CelestialBodyVisual &body : State.CelestialBodies)
   {
     if (body.Id.empty())
     {
       body.Id = body.Type == WorldCelestialBodyType::Moon ? "moon_auto" : "sun_auto";
     }
-    body.DirectionWorld =
-        ComputeCelestialDirection(body, State.TimeOfDayNormalized);
+    body.DirectionWorld = ComputeCelestialDirection(body, totalDays);
     const float elev = body.DirectionWorld.y;
-    const float aboveHorizon = Smoothstep(0.0f, GetCelestialHorizonFade(), elev);
+    const float aboveHorizon =
+        body.Type == WorldCelestialBodyType::Sun
+            ? Smoothstep(-0.10f, sunTopEdge, elev)
+            : Smoothstep(0.0f, GetCelestialHorizonFade(), elev);
     const float lit = aboveHorizon * std::max(body.Intensity, 0.0f);
     if (body.Type == WorldCelestialBodyType::Sun)
     {
@@ -272,14 +279,29 @@ void UWorldAtmosphere::UpdateCelestialLightingFactors()
   State.StarOrbitPhase = kStarOrbitPhase;
   const glm::mat3 starFrame = BuildCelestialFrameRotation(
       State.StarOrbitPeriodDays, State.StarOrbitPhase,
-      State.StarOrbitInclinationDeg, State.StarOrbitLongitudeDeg,
-      State.TimeOfDayNormalized);
+      State.StarOrbitInclinationDeg, State.StarOrbitLongitudeDeg, totalDays);
   State.StarCelestialInv = glm::transpose(starFrame);
 }
 
 void UWorldAtmosphere::AddTimeOfDayNormalized(float delta)
 {
-  SetTimeOfDayNormalized(State.TimeOfDayNormalized + delta);
+  if (!std::isfinite(delta))
+  {
+    return;
+  }
+  const double sum =
+      static_cast<double>(State.TimeOfDayNormalized) + static_cast<double>(delta);
+  const double dayDelta = std::floor(sum);
+  if (dayDelta > 0.0)
+  {
+    State.DayCount += static_cast<uint64_t>(dayDelta);
+  }
+  else if (dayDelta < 0.0)
+  {
+    const uint64_t sub = static_cast<uint64_t>(-dayDelta);
+    State.DayCount = State.DayCount > sub ? (State.DayCount - sub) : 0;
+  }
+  SetTimeOfDayNormalized(static_cast<float>(sum - dayDelta));
 }
 
 void UWorldAtmosphere::SetDayLengthMinutes(float minutes)
@@ -472,16 +494,6 @@ void UWorldAtmosphere::EnsureDefaultCelestialBodies()
   sunMain.OrbitPhase = 0.0f;
   sunMain.OrbitLongitudeDeg = 0.0f;
 
-  CelestialBodyVisual sunSecondary = sunMain;
-  sunSecondary.Id = "sun_secondary";
-  sunSecondary.Color = glm::vec3(1.0f, 0.8f, 0.62f);
-  sunSecondary.Intensity = 0.52f;
-  sunSecondary.AngularSizeDeg = 3.8f;
-  sunSecondary.OrbitInclinationDeg = 37.0f;
-  sunSecondary.OrbitPeriodDays = 1.6f;
-  sunSecondary.OrbitPhase = 0.22f;
-  sunSecondary.OrbitLongitudeDeg = 48.0f;
-
   CelestialBodyVisual moonMain;
   moonMain.Id = "moon_main";
   moonMain.Type = WorldCelestialBodyType::Moon;
@@ -493,17 +505,7 @@ void UWorldAtmosphere::EnsureDefaultCelestialBodies()
   moonMain.OrbitPhase = 0.5f;
   moonMain.OrbitLongitudeDeg = 8.0f;
 
-  CelestialBodyVisual moonSecondary = moonMain;
-  moonSecondary.Id = "moon_secondary";
-  moonSecondary.Color = glm::vec3(0.64f, 0.72f, 0.88f);
-  moonSecondary.Intensity = 0.22f;
-  moonSecondary.AngularSizeDeg = 3.2f;
-  moonSecondary.OrbitInclinationDeg = 29.0f;
-  moonSecondary.OrbitPeriodDays = 1.9f;
-  moonSecondary.OrbitPhase = 0.08f;
-  moonSecondary.OrbitLongitudeDeg = -34.0f;
-
-  State.CelestialBodies = {sunMain, sunSecondary, moonMain, moonSecondary};
+  State.CelestialBodies = {sunMain, moonMain};
   RefreshSkyVisualStateForRender();
 }
 
@@ -632,7 +634,9 @@ void UWorldAtmosphere::SyncRegionalWeather(UWorld &world, float dtSeconds)
         (localWeather.SurfaceWetness - State.SurfaceWetness) * wetnessLerp;
     if (localWeather.PrecipitationIntensity <= 0.05f)
     {
-      State.Weather = WeatherType::Clear;
+      State.Weather = localWeather.CloudCoverage >= 0.45f
+                          ? WeatherType::Cloudy
+                          : WeatherType::Clear;
     }
     else if (localWeather.SnowFraction >= 0.5f)
     {
@@ -640,8 +644,9 @@ void UWorldAtmosphere::SyncRegionalWeather(UWorld &world, float dtSeconds)
     }
     else
     {
-      State.Weather = localWeather.WindStrength > 0.82f ? WeatherType::Storm
-                                                        : WeatherType::Rain;
+      State.Weather = localWeather.PrecipitationIntensity >= 0.72f
+                          ? WeatherType::Storm
+                          : WeatherType::Rain;
     }
     State.TargetWeather = State.Weather;
   }

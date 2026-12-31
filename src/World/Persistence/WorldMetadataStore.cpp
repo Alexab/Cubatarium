@@ -186,6 +186,7 @@ void UWorldMetadataStore::ApplyLoadedEnvironmentJson(const json &env,
     world.SetWeatherParticlesEnabled(lighting.value("weather_particles", true));
   }
   auto &state = world.GetAtmosphere().GetStateMutable();
+  state.DayCount = env.value("day_count", uint64_t{0});
   if (env.contains("star_visibility"))
     state.StarVisibility =
         std::clamp(env.value("star_visibility", 0.0f), 0.0f, 1.0f);
@@ -199,6 +200,7 @@ void UWorldMetadataStore::ApplyLoadedEnvironmentJson(const json &env,
     state.CloudCoverageOverride =
         std::clamp(env.value("cloud_coverage_override", -1.0f), -1.0f, 1.0f);
   world.EnsureDefaultCelestialBodies();
+  world.GetAtmosphere().RefreshSkyVisualStateForRender();
 }
 
 void UWorldMetadataStore::LoadUsers(UWorld &world, const std::string &file_name,
@@ -266,6 +268,19 @@ void UWorldMetadataStore::LoadUsers(UWorld &world, const std::string &file_name,
       if (user_data.contains("human_appearance"))
         user->SetHumanAppearance(
             user_data["human_appearance"].get<HumanAppearance>());
+      if (user_data.contains("personal_spawn_point") &&
+          user_data["personal_spawn_point"].is_array() &&
+          user_data["personal_spawn_point"].size() == 3)
+      {
+        const auto &sp = user_data["personal_spawn_point"];
+        user->SetPersonalSpawnPoint(
+            glm::vec3(sp[0].get<float>(), sp[1].get<float>(),
+                      sp[2].get<float>()));
+      }
+      else
+      {
+        user->ClearPersonalSpawnPoint();
+      }
       if (user_data.contains("selected_skin_id"))
       {
         user->SetSelectedSkinId(
@@ -377,6 +392,10 @@ void UWorldMetadataStore::SaveUsers(UWorld &world, const std::string &file_name)
     user_json["pitch"] = pitch;
     user_json["player_creature_id"] = user->GetPlayerCreatureId();
     user_json["human_appearance"] = user->GetHumanAppearance();
+    if (const auto &sp = user->GetPersonalSpawnPoint())
+    {
+      user_json["personal_spawn_point"] = json::array({sp->x, sp->y, sp->z});
+    }
     if (!user->GetSelectedSkinId().empty())
     {
       user_json["selected_skin_id"] = user->GetSelectedSkinId();
@@ -508,6 +527,8 @@ void UWorldMetadataStore::LoadWorldData(UWorld &world,
       world.SetGameMode(WorldGameMode::Creative);
 
     world.SetDifficulty(ReadWorldDifficulty(d));
+    world.SetAllowCheats(ReadAllowCheats(d, world.GetGameMode()));
+    world.SetKeepInventory(ReadKeepInventory(d));
     const WorldDeathState deathState = ReadWorldDeathState(d);
     world.SetHardcoreDead(deathState.HardcoreCompleted);
     world.SetPlayerDead(deathState.PlayerDead);
@@ -568,6 +589,7 @@ void UWorldMetadataStore::SaveWorldData(UWorld &world,
   config.TimeOfDay = world.GetEnvironmentState().TimeOfDayNormalized;
   config.DayLengthMinutes = world.GetEnvironmentState().DayLengthMinutes;
   json env = config.ToJson();
+  env["day_count"] = world.GetEnvironmentState().DayCount;
   env["time_frozen"] = world.GetEnvironmentState().TimeFrozen;
   env["weather"] =
       UWorld::WeatherTypeToString(world.GetEnvironmentState().Weather);
@@ -593,7 +615,10 @@ void UWorldMetadataStore::SaveWorldData(UWorld &world,
   world_data["throw_settings"] = world.GetThrowSettings();
   world_data["game_mode"] = WorldGameModeToString(world.GetGameMode());
   WriteWorldDifficulty(world_data, world.GetDifficulty());
+  WriteAllowCheats(world_data, world.GetAllowCheats());
+  WriteKeepInventory(world_data, world.GetKeepInventory());
   WriteHardcoreWorldCompleted(world_data, world.IsHardcoreDead());
+  WritePlayerDeadState(world_data, world.IsPlayerDead());
 
   const auto text = world_data.dump(4);
   std::error_code failure;

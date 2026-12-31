@@ -13,8 +13,9 @@ struct Binding
   std::string UiSettings::*key;
 };
 
-inline constexpr std::array<Binding, 9> Bindings{{
+inline constexpr std::array<Binding, 10> Bindings{{
     {"Console", &UiSettings::ConsoleKey},
+    {"Chat", &UiSettings::ChatKey},
     {"Palette", &UiSettings::PaletteKey},
     {"World generation", &UiSettings::WorldGenKey},
     {"Inventory", &UiSettings::InventoryKey},

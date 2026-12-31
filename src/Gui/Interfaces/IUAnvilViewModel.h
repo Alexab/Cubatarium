@@ -26,6 +26,7 @@ struct AnvilActiveItemSnapshot
   const ItemDefinition *Definition{nullptr};
   const void *DefinitionsToken{nullptr};
   uint64_t DefinitionsRevision{0};
+  bool Creative{false};
 };
 
 struct AnvilRepairTarget

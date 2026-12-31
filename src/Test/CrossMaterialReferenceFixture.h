@@ -169,8 +169,8 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
   static constexpr const char *fields[]{"direct_sky", "roofed_zero", "roofed_block13"};
   static constexpr uint8_t packed_reference[]{15, 0, 13 << 4};
   // At day=skyScale=1, night=ambient=0: sky15 gives intensity1;
-  // zero gives .005; block13 gives .005+(.35-.005)*13/15=.304.
-  static constexpr std::array<uint8_t, 3> rgb_reference[]{{192,128,64}, {1,1,0}, {58,39,19}};
+  // zero gives .005; roofed (sky0) block13 gives .005+(.9-.005)*13/15=.7807.
+  static constexpr std::array<uint8_t, 3> rgb_reference[]{{192,128,64}, {1,1,0}, {150,100,50}};
   const glm::ivec3 cell(4, 4, 4), root(0);
   const char *backend_name = gles ? "gles" : "desktop";
   if (gles)

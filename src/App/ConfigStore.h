@@ -42,8 +42,8 @@ struct EngineConfigData
   bool CreatureBondsEnabled{true};
   bool CreatureMovementDiagEnabled{false};
 
-  float DefaultTimeOfDay{0.35f};
-  float DefaultDayLengthMinutes{10.0f};
+  float DefaultTimeOfDay{0.08f};
+  float DefaultDayLengthMinutes{20.0f};
   std::string DefaultWeather{"clear"};
   float DefaultLightingMinAmbient{0.12f};
   EnvironmentConfig DefaultEnvironmentConfig{};

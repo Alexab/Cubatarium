@@ -167,7 +167,8 @@ void UDeathScreen::SetCause(const std::string &cause)
   if (CauseLabel)
   {
     const std::string fallback = Tr("Fatal wounds");
-    CauseLabel->SetText(cause.empty() ? fallback : cause);
+    CauseLabel->SetText(cause.empty() ? fallback
+                                      : std::string(Tr(cause.c_str())));
   }
 }
 

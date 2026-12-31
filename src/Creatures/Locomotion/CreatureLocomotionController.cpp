@@ -57,18 +57,22 @@ bool UCreatureLocomotionController::IsSprinting(
 float UCreatureLocomotionController::ResolveHorizontalSpeed(
     const CreatureInput &input) const
 {
-  float speed = Caps.walkSpeed;
+  float speed = Caps.walkSpeed * WalkSpeedScale;
   if (Mode == CreatureMovementMode::Flying)
   {
-    speed = Caps.walkSpeed * Caps.flySpeedMultiplier;
+    speed = Caps.walkSpeed * Caps.flySpeedMultiplier * FlySpeedScale;
+    if (Caps.canSprint && input.sprintHeld && IsMovingInput(input))
+    {
+      speed *= 1.8f;
+    }
   }
   else if (Caps.canCrouch && input.crouchHeld)
   {
-    speed = Caps.walkSpeed * Caps.crouchSpeedMultiplier;
+    speed = Caps.walkSpeed * Caps.crouchSpeedMultiplier * WalkSpeedScale;
   }
   else if (IsSprinting(input))
   {
-    speed = Caps.walkSpeed * Caps.sprintSpeedMultiplier;
+    speed = Caps.walkSpeed * Caps.sprintSpeedMultiplier * WalkSpeedScale;
   }
   speed *= CreatureMoveSpeedScaleOverride();
   return speed;

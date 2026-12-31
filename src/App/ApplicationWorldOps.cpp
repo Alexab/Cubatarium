@@ -381,6 +381,10 @@ void UApplication::SaveAppAndTemplateSettings(
   Core->SetProceduralTemplate(procedural);
   Core->SaveConfigFile();
   Ui = Core->GetUiSettings();
+  if (GuiContext)
+  {
+    GuiContext->SetLanguage(Ui.Language);
+  }
   UpdateUiScale(LastFramebufferWidth, LastFramebufferHeight,
                 LastPlatformMetrics);
   if (Geometry)
@@ -413,6 +417,7 @@ void UApplication::CreateNewWorld(const NewWorldRequest &newWorld)
   request.view = newWorld.View;
   request.gameMode = newWorld.GameMode;
   request.difficulty = newWorld.Difficulty;
+  request.allowCheats = newWorld.AllowCheats;
   request.enterGameAfter = true;
   request.saveConfigAfter = true;
   BeginWorldOperation(std::move(request));
