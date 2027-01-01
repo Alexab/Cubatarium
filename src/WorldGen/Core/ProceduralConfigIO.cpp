@@ -497,6 +497,10 @@ ProceduralSettings ParseProceduralSettings(const nlohmann::json &root)
       settings.EnableStructures = p["structures"].get<bool>();
       hasStructures = true;
     }
+    if (p.contains("structure_grid_v2") && p["structure_grid_v2"].is_boolean())
+    {
+      settings.StructureGridV2 = p["structure_grid_v2"].get<bool>();
+    }
     if (hasTrees && !hasDecoration)
     {
       settings.EnableDecoration = settings.EnableTrees;
@@ -680,6 +684,10 @@ void WriteProceduralSettings(nlohmann::json &root,
   procedural["ground_cover"] = settings.EnableGroundCover;
   procedural["decoration"] = settings.EnableDecoration;
   procedural["structures"] = settings.EnableStructures;
+  if (settings.StructureGridV2)
+  {
+    procedural["structure_grid_v2"] = true;
+  }
   procedural["flat_surface_y"] = settings.FlatSurfaceY;
   procedural["fill_water"] = settings.FillWater;
   procedural["fill_lava"] = settings.FillLava;
@@ -732,6 +740,10 @@ void WriteProceduralTemplateConfig(nlohmann::json &root,
   procedural["ground_cover"] = settings.EnableGroundCover;
   procedural["decoration"] = settings.EnableDecoration;
   procedural["structures"] = settings.EnableStructures;
+  if (settings.StructureGridV2)
+  {
+    procedural["structure_grid_v2"] = true;
+  }
   nlohmann::json tuning;
   WriteTuning(settings.Tuning, tuning);
   procedural["tuning"] = tuning;

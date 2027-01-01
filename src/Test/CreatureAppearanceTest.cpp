@@ -284,6 +284,16 @@ int main()
     Expect(ResolveCreatureAppearance(species,skins,"human","",look).geometryFileOverride.empty(),"missing atlas falls back with matching base geometry",failures);
   }
 
+  {
+    Expect(species.LoadFile(catalog.WriteCreature("bot",R"({"id":"bot","role":"bot","visual":{"backend":"bone_skeleton","geometry":"geometry.zombie.v1.8"}})")),"bot fixture",failures);
+    catalog.WriteSkin("human_guard",R"({"id":"human_guard","creature_id":"human","visual":{"texture":"diffuse"}})");
+    skins.Load((catalog.Root/"skins").string());
+    Expect(FindCreatureVisualSkin(&skins,"bot","human_guard")!=nullptr,"human skins resolve on bot species",failures);
+    Expect(FindCreatureVisualSkin(&skins,"bot","skin_other")==nullptr,"non-human foreign skins are still rejected on bot",failures);
+    const auto botSkinned=ResolveCreatureAppearance(species,skins,"bot","human_guard");
+    Expect(botSkinned.effectiveSkinId=="human_guard"&&botSkinned.skinTextureOverrides.at("diffuse")=="skin/human_guard/diffuse","bot applies compatible human skin diffuse override",failures);
+  }
+
   if (failures != 0)
   {
     return 1;

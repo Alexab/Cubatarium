@@ -28,12 +28,14 @@ const std::string &RequestedCreatureSkin(const UCreature &creature,
 } // namespace
 
 std::string UCreatureAppearanceCache::ResolveAnimationTypeId(
-    const UCreature &creature, const UUser *currentUser) const
+    const UCreature &creature, const UUser *currentUser,
+    const UCreatureDefinitionStorage *creatureDefs) const
 {
   if (creature.IsPlayerCharacter() && currentUser)
   {
     const std::string &appearance = currentUser->GetSelectedAppearanceTypeId();
-    if (!appearance.empty())
+    if (!appearance.empty() &&
+        (!creatureDefs || creatureDefs->Get(appearance) != nullptr))
     {
       return appearance;
     }

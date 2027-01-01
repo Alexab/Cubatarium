@@ -24,6 +24,12 @@ public:
   bool EatPlant(CreatureId Id, const ForageSpot &spot) override;
   bool IsPrey(CreatureId hunter, CreatureId other) const override;
   bool MayFight(CreatureId self, CreatureId other) const override;
+  bool IsHostileTarget(CreatureId self, CreatureId other) const override;
+  glm::vec3 SteerAlongPath(CreatureNavigationState &nav, CreatureId id,
+                           const std::string &typeId,
+                           const glm::vec3 &bodyOrigin, const glm::vec3 &goal,
+                           const NavigationQuery &query, float dt,
+                           float arriveRadius = 0.45f) const override;
   bool BondsEnabled() const override;
   bool SeesTreat(CreatureId Id) const override;
   CreatureId GuardTarget() const override;

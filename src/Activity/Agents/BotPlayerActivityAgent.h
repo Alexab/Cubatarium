@@ -21,6 +21,8 @@ public:
             float dt) override;
   void TickCreature(CreatureId Id, IUWorldPerception &perception,
                     IUCreatureActivitySink &sink, float dt) override;
+  /// Read-only inspection of the FSM state for diagnostics and unit tests.
+  std::optional<CreatureFsmState> GetCreatureState(CreatureId Id) const;
 
 private:
   template <typename Ids>

@@ -135,6 +135,15 @@ cubatarium_add_test(NAME wander_interval_test
 add_test(NAME wander_interval_test COMMAND $<TARGET_FILE:wander_interval_test>)
 set_tests_properties(wander_interval_test PROPERTIES LABELS "unit;creatures")
 
+cubatarium_add_test(NAME bot_player_activity_agent_test
+    SOURCES
+        src/Activity/Agents/BotPlayerActivityAgent.cpp
+        src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Test/BotPlayerActivityAgentTest.cpp
+    LIBRARIES glm::glm)
+add_test(NAME bot_player_activity_agent_test COMMAND $<TARGET_FILE:bot_player_activity_agent_test>)
+set_tests_properties(bot_player_activity_agent_test PROPERTIES LABELS "unit;creatures")
+
 cubatarium_add_test(NAME creature_stats_test
     SOURCES
         src/Creatures/Visual/CreatureRigidModelLoader.cpp

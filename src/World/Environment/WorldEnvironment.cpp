@@ -472,7 +472,8 @@ UWorldEnvironment::ResolveAnimationTypeId(const UCreature &creature) const
 {
   const auto user = creature.IsPlayerCharacter() ? Owner.GetCurrentUser()
                                                  : nullptr;
-  return AppearanceCache.ResolveAnimationTypeId(creature, user.get());
+  return AppearanceCache.ResolveAnimationTypeId(creature, user.get(),
+                                                CreatureDefinitions.get());
 }
 
 const CreatureDefinition *

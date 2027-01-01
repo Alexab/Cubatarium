@@ -15,6 +15,16 @@ class UCreature;
 
 struct CreatureVitalsSystem
 {
+  /// Autonomous (non-player, non-possessed) bots suffer fatigue/regen penalties
+  /// at empty satiety/thirst rather than silently dying off-screen; players and
+  /// possessed creatures take lethal starvation/dehydration damage.
+  static constexpr float kAutonomousStarveFatigueFloorRatio = 0.5f;
+  static constexpr bool TakesLethalNeedDamage(bool isPlayerCharacter,
+                                              bool isPossessed) noexcept
+  {
+    return isPlayerCharacter || isPossessed;
+  }
+
   /// Survival-only needs/breath/fatigue tick for creatures with NeedsNeedsTick.
   /// Difficulty scales drain rates (ignored in Creative — Tick no-ops).
   static void Tick(UWorld &world, WorldGameMode mode, WorldDifficulty difficulty,

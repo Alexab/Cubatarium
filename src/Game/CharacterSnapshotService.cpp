@@ -266,7 +266,7 @@ bool UCharacterSnapshotService::ApplyHumanAppearance(
   actor->SetSkinId(skin);
   user->SetHumanAppearance(value);
   user->SetSelectedSkinId(skin);
-  user->SetSelectedAppearanceTypeId(skin);
+  user->SetSelectedAppearanceTypeId("");
   return true;
 }
 

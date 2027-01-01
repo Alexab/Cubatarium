@@ -8,6 +8,7 @@
 #include "WorldGen/Core/WorldGenPlacementTuning.h"
 #include "WorldGen/Features/ObjectFeaturePlacerInternal.h"
 #include "WorldGen/Features/ObjectPlacementConstraints.h"
+#include "WorldGen/Features/StructureGridRules.h"
 #include "WorldGen/Sampling/ClimateSampler.h"
 #include <algorithm>
 #include <array>
@@ -708,7 +709,8 @@ bool TryPlaceStructureFeatures(WorldGenContext &ctx, int x, int z, int surfaceY,
 
   const int spacingCells =
       std::max(1, cfg.structureMinSpacing / std::max(1, cellSize));
-  if ((cellX / spacingCells) != (cellZ / spacingCells))
+  if (!ShouldEvaluateStructureCell(cellX, cellZ, spacingCells,
+                                   ctx.Settings.StructureGridV2))
   {
     return false;
   }

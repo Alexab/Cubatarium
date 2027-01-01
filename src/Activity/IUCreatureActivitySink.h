@@ -13,6 +13,8 @@ namespace cutum
 
 class UWorld;
 class UCreatureGroupRegistry;
+struct CreatureNavigationState;
+struct NavigationQuery;
 
 struct CreatureBehaviorSnapshot
 {
@@ -48,6 +50,25 @@ public:
   virtual bool MayFight(CreatureId /*self*/, CreatureId /*other*/) const
   {
     return false;
+  }
+  /// Whether `other` is an active hostile engagement target for `self`
+  /// (e.g. hostile species or recent player attacker for companion bots).
+  virtual bool IsHostileTarget(CreatureId /*self*/, CreatureId /*other*/) const
+  {
+    return false;
+  }
+  /// Terrestrial A* steering toward `goal`; returns zero vector when no path is
+  /// available (caller falls back to local obstacle-avoidance steering).
+  virtual glm::vec3 SteerAlongPath(CreatureNavigationState & /*nav*/,
+                                   CreatureId /*id*/,
+                                   const std::string & /*typeId*/,
+                                   const glm::vec3 & /*bodyOrigin*/,
+                                   const glm::vec3 & /*goal*/,
+                                   const NavigationQuery & /*query*/,
+                                   float /*dt*/,
+                                   float /*arriveRadius*/ = 0.45f) const
+  {
+    return glm::vec3(0.0f);
   }
   /// Trust, luring, pets and young.
   virtual bool BondsEnabled() const { return false; }
