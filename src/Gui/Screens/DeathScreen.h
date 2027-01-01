@@ -31,12 +31,14 @@ public:
 
   void SetVisible(bool visible);
   void SetCause(const std::string &cause);
+  void SetCauseWithCoords(const std::string &cause, int x, int y, int z);
   void SetHardcore(bool hardcore);
   DeathScreenStorage InspectOwnedStorage(const UGuiContext &context,
                                          const IUDeathActions &actions) const noexcept;
 
 private:
   template<void (IUDeathActions::*Action)()> struct ButtonAction;
+  void RelayoutOnMetricsChange() override;
   void Relayout();
 
   IUDeathActions &Actions;

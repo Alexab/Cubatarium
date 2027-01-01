@@ -15,6 +15,8 @@
 #include "Gui/Widgets/GuiWidget.h"
 #include "World/Core/World.h"
 
+#include <cstdio>
+
 namespace cutum
 {
 
@@ -194,11 +196,29 @@ void UInventoryDragController::DrawDragGhost(const UGameSession *session,
   {
     return;
   }
-  const int size = gui->GetTheme().HotbarSlotSize;
+  const GuiTheme &theme = gui->GetTheme();
+  const int size = theme.HotbarSlotSize;
   const GuiRect rect{CursorX - size / 2, CursorY - size / 2, size, size};
   IUGuiRenderer &renderer = gui->GetRenderer();
   renderer.BeginFrame(width, height);
   renderer.DrawTexturedRect(rect, tex);
+  if (drag.entry.broken)
+  {
+    renderer.DrawFilledRect(rect, glm::vec4(0.85f, 0.12f, 0.1f, 0.45f));
+  }
+  if (!drag.entry.IsCatalogReference() && drag.entry.count > 1)
+  {
+    char countBuf[16];
+    std::snprintf(countBuf, sizeof(countBuf), "%d", drag.entry.count);
+    const std::string countText(countBuf);
+    const int textW = renderer.MeasureTextWidth(countText);
+    const int textH = renderer.MeasureTextHeight(countText);
+    const int tx = rect.X + rect.W - textW - 3;
+    const int ty = rect.Y + rect.H - textH - 4;
+    renderer.DrawFilledRect({tx - 1, ty, textW + 2, textH},
+                            glm::vec4(0.f, 0.f, 0.f, 0.72f));
+    renderer.DrawText(countText, tx, ty, theme.TextPrimary);
+  }
   renderer.EndFrame();
 }
 

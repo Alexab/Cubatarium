@@ -21,6 +21,12 @@ void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out)
   out.LegacyHud = ui.value("legacy_hud", false);
   out.ShowFps = ui.value("show_fps", true);
   out.ShowPerformance = ui.value("show_performance", false);
+  out.ShowF1Hint = ui.value("show_f1_hint", true);
+  out.ShowHudWorldMeta = ui.value("show_hud_world_meta", true);
+  out.VitalsLayout =
+      HudVitalsLayoutFromString(ui.value("hud_vitals_layout", "bottom_center"));
+  out.VitalsStyle =
+      HudVitalsStyleFromString(ui.value("hud_vitals_style", "bars"));
   out.PerfLogIntervalSec =
       std::clamp(ui.value("perf_log_interval_sec", 2.0f), 0.25f, 60.0f);
   out.ConsoleKey = ui.value("console_key", "grave");
@@ -85,6 +91,10 @@ void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings)
   ui["legacy_hud"] = settings.LegacyHud;
   ui["show_fps"] = settings.ShowFps;
   ui["show_performance"] = settings.ShowPerformance;
+  ui["show_f1_hint"] = settings.ShowF1Hint;
+  ui["show_hud_world_meta"] = settings.ShowHudWorldMeta;
+  ui["hud_vitals_layout"] = HudVitalsLayoutToString(settings.VitalsLayout);
+  ui["hud_vitals_style"] = HudVitalsStyleToString(settings.VitalsStyle);
   ui["perf_log_interval_sec"] = settings.PerfLogIntervalSec;
   ui["console_key"] = settings.ConsoleKey;
   ui["chat_key"] = settings.ChatKey;

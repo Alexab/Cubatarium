@@ -43,6 +43,9 @@ public:
   uint64_t GetControlledActorId() const override;
   bool IsControlledActorCreative() const override;
   bool IsItemId(const std::string &id) const override;
+  std::string GetDisplayName(const std::string &id) const override;
+  int GetMaxCraftableBatch(const URecipeRegistry &recipes,
+                           const RecipeDefinition &recipe) const override;
   bool CanCraftBatch(const URecipeRegistry &recipes,
                      const RecipeDefinition &recipe, int batch,
                      std::string *reasonOut) const override;
@@ -76,6 +79,7 @@ namespace gui_view_models
 {
 
 bool IsControlledHeadSubmerged(const UWorld *world);
+HudVitalsStatusSnapshot QueryHudVitalsStatus(const UWorld *world);
 HudDebugSnapshot QueryHudDebugInfo(const UWorld *world);
 HudCarryPrompt QueryHudCarryPrompt(UWorld *world);
 const ItemDefinition *FindItemDefinition(const UWorld *world,

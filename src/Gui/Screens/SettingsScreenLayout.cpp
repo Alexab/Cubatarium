@@ -78,11 +78,16 @@ USettingsScreen::BuildGeneralGridItems(const GuiGridSpec &spec) const
     items.push_back({HotbarCountValueLabel, row++, 0, 1, 1, fieldH});
   }
 
+  addLabeledField(HudPresetLabelWidget, HudPresetButton);
+  addLabeledField(VitalsLayoutLabelWidget, VitalsLayoutButton);
+  addLabeledField(VitalsStyleLabelWidget, VitalsStyleButton);
   addLabeledField(DefaultUserLabel, DefaultUserInput);
   addLabeledField(DefaultWorldLabel, DefaultWorldInput);
   items.push_back({ShowFpsBox, row++, 0, 1, cols, checkH});
   items.push_back({ShowPerformanceBox, row++, 0, 1, cols, checkH});
   items.push_back({CreatureNamesBox, row++, 0, 1, cols, checkH});
+  items.push_back({ShowF1HintBox, row++, 0, 1, cols, checkH});
+  items.push_back({ShowHudWorldMetaBox, row++, 0, 1, cols, checkH});
   items.push_back({LegacyHudBox, row++, 0, 1, cols, checkH});
   return items;
 }

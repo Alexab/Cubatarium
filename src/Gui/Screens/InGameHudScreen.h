@@ -1,8 +1,10 @@
 #ifndef IN_GAME_HUD_SCREEN_H
 #define IN_GAME_HUD_SCREEN_H
 
+#include "App/Settings/UiSettings.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiScreenBase.h"
+#include "Gui/Core/GuiTypes.h"
 #include "Gui/Interfaces/IUHotbarViewModel.h"
 #include <array>
 #include <memory>
@@ -21,6 +23,7 @@ class IUGuiIconSource;
 class UGuiSlot;
 class UGuiPanel;
 class UGuiLabel;
+class UHudVitalsWidget;
 class IUGuiRenderer;
 struct GuiTheme;
 class UGuiContext;
@@ -47,6 +50,20 @@ public:
   void OnViewportChanged(int width, int height) override;
   void OnMetricsChanged(const GuiMetrics &metrics) override;
   void SetPointerPosition(int x, int y);
+  void SetInteractivePointer(bool interactive) noexcept
+  {
+    InteractivePointer = interactive;
+  }
+  void SetHudSettings(HudVitalsLayout layout, HudVitalsStyle style,
+                      bool showWorldMeta) noexcept;
+  int GetChatAnchorY() const noexcept;
+  const UHudVitalsWidget *GetVitalsWidgetForTest() const noexcept
+  {
+    return VitalsWidget;
+  }
+  GuiRect GetHotbarRectForTest() const noexcept { return HotbarRect; }
+  GuiRect GetCarryHintBoundsForTest() const noexcept;
+  GuiRect GetCoordsBoundsForTest() const noexcept;
   void InvalidateIconCache() noexcept { IconsSyncedOnce = false; }
   size_t GetLayoutPassCountForTest() const noexcept { return LayoutPassCount; }
   size_t GetSlotSyncPassCountForTest() const noexcept
@@ -102,9 +119,9 @@ private:
   void UpdateDebugInfo();
   size_t ComputeHudSlotsSignature() const;
   void UpdateSlotData(size_t slotsSignature);
-  void UpdateVitalBars();
+  void UpdateVitalBars(double dt);
   void UpdateModeBadge();
-  void UpdateTooltips(size_t slotsSignature);
+  void UpdateTooltips(size_t slotsSignature, double dt);
   UGuiSlot &HotbarSlot(size_t bar, size_t index) const;
   std::string FormatHotbarTooltip(const HotbarSlotView &slot) const;
 
@@ -119,14 +136,17 @@ private:
   UGuiLabel *ModeBadge{nullptr};
   UGuiLabel *CarryHint{nullptr};
   float CarryHintDebt{0};
-  class VitalBar;
-  VitalBar *HealthLabel{nullptr};
-  VitalBar *SatietyLabel{nullptr};
-  VitalBar *ThirstLabel{nullptr};
-  VitalBar *FatigueLabel{nullptr};
-  VitalBar *BreathLabel{nullptr};
-  float LastHealth{-1.f};
-  float DamageFlashSeconds{0.f};
+  UHudVitalsWidget *VitalsWidget{nullptr};
+  HudVitalsLayout VitalsLayout{HudVitalsLayout::BottomCenter};
+  HudVitalsStyle VitalsStyle{HudVitalsStyle::Bars};
+  bool ShowWorldMeta{true};
+  bool InteractivePointer{true};
+  bool LastVitalsVisible{false};
+  bool LastVitalsSubmerged{false};
+  bool LastVitalsHasArmor{false};
+  size_t LastVitalsEffectCount{0};
+  GuiRect HotbarRect{};
+  int SecondaryLeftEdge{0};
   UGuiLabel *WorldNameInfo{nullptr};
   UGuiLabel *VersionInfo{nullptr};
   UGuiLabel *CoordsInfo{nullptr};
@@ -155,7 +175,12 @@ private:
   int LastTooltipPointerX{-2};
   int LastTooltipPointerY{-2};
   int LastTooltipGameMode{-1};
+  bool LastTooltipInteractive{true};
   bool TooltipSyncedOnce{false};
+  bool TooltipShowingBanner{false};
+  float ActiveBannerSeconds{0.f};
+  size_t LastBannerKeyHash{0};
+  bool BannerInitialized{false};
   size_t LastWorldNameHash{0};
   bool WorldNameCached{false};
   int LastCoordX{0};

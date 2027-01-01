@@ -7,6 +7,8 @@
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
+#include <algorithm>
+#include <cstdio>
 #include <type_traits>
 #include <typeinfo>
 
@@ -32,7 +34,9 @@ void UDeathScreen::Build(UGuiContext &ctx)
   panel->ReserveChildren(5);
 
   auto title = std::make_unique<UGuiLabel>(theme, Hardcore ? Tr("Hardcore World Lost") : Tr("You Died"));
+  title->SetTextAlign(GuiTextAlign::Center);
   auto cause = std::make_unique<UGuiLabel>(theme, CauseLabel ? CauseLabel->GetText() : std::string{});
+  cause->SetTextAlign(GuiTextAlign::Center);
   cause->SetUseSecondaryColor(true);
   auto respawn = std::make_unique<UGuiButton>(theme, Tr("Respawn"));
   respawn->SetVisible(!Hardcore);
@@ -128,6 +132,11 @@ void UDeathScreen::OnViewportChanged(int width, int height)
   Relayout();
 }
 
+void UDeathScreen::RelayoutOnMetricsChange()
+{
+  Relayout();
+}
+
 void UDeathScreen::SetVisible(bool visible)
 {
   if (visible && Title)
@@ -169,6 +178,23 @@ void UDeathScreen::SetCause(const std::string &cause)
     const std::string fallback = Tr("Fatal wounds");
     CauseLabel->SetText(cause.empty() ? fallback
                                       : std::string(Tr(cause.c_str())));
+    Relayout();
+  }
+}
+
+void UDeathScreen::SetCauseWithCoords(const std::string &cause, int x, int y,
+                                      int z)
+{
+  if (CauseLabel)
+  {
+    const std::string base =
+        cause.empty() ? std::string(Tr("Fatal wounds"))
+                      : std::string(Tr(cause.c_str()));
+    char coords[96];
+    std::snprintf(coords, sizeof(coords), "\n%s: X %d  Y %d  Z %d",
+                  Tr("Death location"), x, y, z);
+    CauseLabel->SetText(base + coords);
+    Relayout();
   }
 }
 
@@ -178,31 +204,55 @@ void UDeathScreen::Relayout()
   {
     return;
   }
-  const int w = 360;
-  const int h = Hardcore ? 250 : 220;
-  const int x = (ViewportW - w) / 2;
-  const int y = (ViewportH - h) / 2;
+  const GuiTheme *theme = Context ? &Context->GetTheme() : nullptr;
+  const int pad = theme ? std::max(Scaled(14), theme->Padding * 2) : Scaled(16);
+  const int gap = theme ? std::max(Scaled(8), theme->Padding) : Scaled(8);
+  const int btnH =
+      theme ? std::max(Scaled(32), theme->MenuButtonHeight) : Scaled(36);
+  const int titleH =
+      theme ? std::max(Scaled(28), theme->TitleBarHeight + theme->Padding)
+            : Scaled(32);
+  const int causePreferred =
+      CauseLabel ? std::max(Scaled(24), CauseLabel->GetPreferredHeight())
+                 : Scaled(24);
+  const int buttonsH = btnH * 2 + gap;
+  const int maxW = std::max(Scaled(220), ViewportW - Scaled(32));
+  const int w = std::min(Scaled(390), maxW);
+  const int contentH = pad + titleH + gap + causePreferred + pad + buttonsH + pad;
+  const int maxH = std::max(Scaled(180), ViewportH - Scaled(32));
+  const int h = std::min(contentH, maxH);
+  const int x = ContentOffsetX + (ViewportW - w) / 2;
+  const int y = ContentOffsetY + (ViewportH - h) / 2;
   Panel->SetBounds({x, y, w, h});
+
+  const int titleY = y + pad;
   if (Title)
   {
-    Title->SetBounds({x + 24, y + 24, w - 48, 32});
+    Title->SetBounds({x + pad, titleY, w - pad * 2, titleH});
   }
+
+  const int btnY = y + h - pad - buttonsH;
+  const int causeY = titleY + titleH + gap;
+  const int causeH = std::max(Scaled(20), std::min(causePreferred, btnY - gap - causeY));
   if (CauseLabel)
   {
-    CauseLabel->SetBounds({x + 24, y + 64, w - 48, 24});
+    CauseLabel->SetBounds({x + pad, causeY, w - pad * 2, causeH});
   }
+
+  const int btnInset = pad + Scaled(12);
+  const int btnX = x + btnInset;
+  const int btnW = std::max(Scaled(120), w - btnInset * 2);
   if (RespawnBtn)
   {
-    RespawnBtn->SetBounds({x + 40, y + 105, w - 80, 36});
+    RespawnBtn->SetBounds({btnX, btnY, btnW, btnH});
   }
   if (SpectateBtn)
   {
-    SpectateBtn->SetBounds(
-        {x + 40, y + (Hardcore ? 112 : 151), w - 80, 36});
+    SpectateBtn->SetBounds({btnX, Hardcore ? btnY : btnY + btnH + gap, btnW, btnH});
   }
   if (ReturnToMenuBtn)
   {
-    ReturnToMenuBtn->SetBounds({x + 40, y + 158, w - 80, 36});
+    ReturnToMenuBtn->SetBounds({btnX, btnY + btnH + gap, btnW, btnH});
   }
 }
 

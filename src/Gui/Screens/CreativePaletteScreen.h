@@ -26,6 +26,7 @@ class UGuiPanel;
 class UGuiSlot;
 class UGuiLabel;
 class UGuiButton;
+class UGuiTextInput;
 class IUGuiRenderer;
 struct GuiTheme;
 
@@ -52,6 +53,12 @@ public:
   bool PickGridSlot(int x, int y, SlotAddress &out) const;
 
   void OnViewportChanged(int width, int height) override;
+
+  bool IsSearchFocused() const;
+  bool RouteTextKey(const GuiKeyEvent &event);
+  bool RouteTextChar(const GuiCharEvent &event);
+  void SetSearchQuery(const std::string &query);
+  const std::string &GetSearchQuery() const;
 
   void Build(UGuiContext &ctx) override;
   void Update(double dt) override;
@@ -85,6 +92,7 @@ public:
 
 private:
   friend struct PaletteGridSourceProbe;
+  void RelayoutOnMetricsChange() override;
   void ApplyMainTab(int tab);
   void UpdateTooltip();
   void RebuildGrid();
@@ -132,6 +140,7 @@ private:
   UGuiPanel *Panel{nullptr};
   UGuiTabBar *PlayerTabs{nullptr};
   UGuiTabBar *MainTabs{nullptr};
+  UGuiTextInput *SearchInput{nullptr};
   UGuiTabBar *SubTabs{nullptr};
   UGuiButton *CatalogButton{nullptr};
   UGuiButton *BackpackButton{nullptr};

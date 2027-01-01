@@ -126,6 +126,16 @@ void USettingsScreen::OnSave()
   {
     app.Ui.ShowPerformance = ShowPerformanceBox->IsChecked();
   }
+  if (ShowF1HintBox)
+  {
+    app.Ui.ShowF1Hint = ShowF1HintBox->IsChecked();
+  }
+  if (ShowHudWorldMetaBox)
+  {
+    app.Ui.ShowHudWorldMeta = ShowHudWorldMetaBox->IsChecked();
+  }
+  app.Ui.VitalsLayout = SelectedVitalsLayout;
+  app.Ui.VitalsStyle = SelectedVitalsStyle;
   if (CreatureNamesBox)
   {
     app.Render.CreatureNameLabels = CreatureNamesBox->IsChecked();
@@ -228,6 +238,8 @@ void USettingsScreen::Build(UGuiContext &ctx)
   const ProceduralSettings procSnap =
       Host ? Host->LoadProceduralTemplate() : ProceduralSettings{};
   HotbarCount = std::clamp(appSnap.Ui.HotbarCount, 1, 4);
+  SelectedVitalsLayout = appSnap.Ui.VitalsLayout;
+  SelectedVitalsStyle = appSnap.Ui.VitalsStyle;
   UiScaleUser =
       std::clamp(appSnap.Ui.UiScaleUser, kGuiMinUserScale, kGuiMaxUserScale);
   InitialUiScaleUser = UiScaleUser;

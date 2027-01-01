@@ -50,6 +50,7 @@ private:
   friend struct AnvilStorageProbe;
   struct RepairAction;
   enum class ItemDisplay { Initial, NoWorld, NoActor, NoItem, Item };
+  void RelayoutOnMetricsChange() override;
   void Refresh();
   void Relayout();
   void RequestRepair();

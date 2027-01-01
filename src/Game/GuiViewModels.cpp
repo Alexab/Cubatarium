@@ -3,18 +3,22 @@
 #include "Creatures/Bonds/CreatureBonds.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
+#include "Creatures/Influence/StatusEffectCatalog.h"
 #include "Creatures/Influence/StatusEffectSystem.h"
 #include "Creatures/Player/User.h"
+#include "Game/CharacterSnapshotService.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemVisualInputs.h"
 #include "Render/Camera/Camera.h"
+#include "ResourcePacks/BlockNameUtil.h"
 #include "World/Core/World.h"
 #include "World/Interaction/InteractionReach.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Persistence/WorldPersistence.h"
 
 #include <cmath>
+#include <cstring>
 #include <fstream>
 #include <nlohmann/json.hpp>
 
@@ -131,6 +135,68 @@ bool UWorldCraftingViewModel::IsItemId(const std::string &id) const
   return items && items->Get(id) != nullptr;
 }
 
+std::string UWorldCraftingViewModel::GetDisplayName(const std::string &id) const
+{
+  if (World)
+  {
+    if (const UItemDefinitionStorage *items = World->GetItemDefinitionStorage())
+    {
+      if (const ItemDefinition *def = items->Get(id);
+          def && !def->DisplayName.empty())
+      {
+        return def->DisplayName;
+      }
+    }
+    if (const auto catalog = World->GetBlockRegistry().GetDefinitionsCatalogSnapshot())
+    {
+      if (const auto it = catalog->NameToId.find(id); it != catalog->NameToId.end())
+      {
+        if (const auto defIt = catalog->ById.find(it->second);
+            defIt != catalog->ById.end() && !defIt->second.DisplayName.empty())
+        {
+          return defIt->second.DisplayName;
+        }
+      }
+    }
+  }
+  return HumanizeBlockName(id);
+}
+
+int UWorldCraftingViewModel::GetMaxCraftableBatch(
+    const URecipeRegistry &recipes, const RecipeDefinition &recipe) const
+{
+  const UCreature *actor = World ? World->GetControlledCreature() : nullptr;
+  if (!actor)
+  {
+    return 0;
+  }
+  if (actor->GetInventory().IsCreative())
+  {
+    return 8;
+  }
+  const bool near = USurvivalSystems::Instance().NearStation(
+      *World, actor->GetBodyOrigin(), recipe.Station);
+  if (!recipes.CanCraftBatch(actor->GetInventory(), recipe, 1, near, nullptr))
+  {
+    return 0;
+  }
+  int lo = 1;
+  int hi = 64;
+  while (lo < hi)
+  {
+    const int mid = lo + (hi - lo + 1) / 2;
+    if (recipes.CanCraftBatch(actor->GetInventory(), recipe, mid, near, nullptr))
+    {
+      lo = mid;
+    }
+    else
+    {
+      hi = mid - 1;
+    }
+  }
+  return lo;
+}
+
 bool UWorldCraftingViewModel::CanCraftBatch(const URecipeRegistry &recipes,
                                             const RecipeDefinition &recipe,
                                             int batch,
@@ -205,6 +271,70 @@ bool IsControlledHeadSubmerged(const UWorld *world)
 {
   const UCreature *actor = world ? world->GetControlledCreature() : nullptr;
   return actor && actor->GetLocomotionFacts().headSubmerged;
+}
+
+HudVitalsStatusSnapshot QueryHudVitalsStatus(const UWorld *world)
+{
+  HudVitalsStatusSnapshot out;
+  if (!world)
+  {
+    return out;
+  }
+  const UCreature *actor = world->GetControlledCreature();
+  if (!actor)
+  {
+    return out;
+  }
+  const std::string_view name =
+      UCharacterSnapshotService::GetControlledDisplayName(world);
+  const size_t nameLen = std::min(name.size(), out.PlayerName.size() - 1);
+  if (nameLen > 0)
+  {
+    std::memcpy(out.PlayerName.data(), name.data(), nameLen);
+  }
+  out.PlayerName[nameLen] = '\0';
+
+  const CreatureVitals &v = actor->GetVitals();
+  const WorldDifficulty diff = world->GetDifficulty();
+  if (world->GetGameMode() == WorldGameMode::Survival && v.health > 0.f &&
+      v.health < v.maxHealth - 0.1f)
+  {
+    out.WellFedRegen =
+        diff == WorldDifficulty::Peaceful ||
+        (v.satiety >= 75.f && v.thirst >= 75.f);
+  }
+
+  const auto &effects = actor->GetStatusEffects();
+  if (!effects.empty())
+  {
+    const auto &catalog = UStatusEffectCatalog::Get();
+    for (const auto &effect : effects)
+    {
+      if (out.EffectCount >= HudVitalsStatusSnapshot::kMaxEffects)
+      {
+        break;
+      }
+      auto &slot = out.Effects[out.EffectCount++];
+      const size_t idLen = std::min(effect.DefId.size(), slot.Id.size() - 1);
+      if (idLen > 0)
+      {
+        std::memcpy(slot.Id.data(), effect.DefId.data(), idLen);
+      }
+      slot.Id[idLen] = '\0';
+      slot.Stacks = effect.Stacks;
+      slot.RemainingSec = effect.RemainingSec;
+      if (const StatusEffectDef *def = catalog.Find(effect.DefId))
+      {
+        slot.Harmful = def->HealthPerTick < 0.f || def->MoveSpeedMul < 0.99f ||
+                       def->StrengthDelta < 0 || def->AgilityDelta < 0;
+      }
+      else
+      {
+        slot.Harmful = true;
+      }
+    }
+  }
+  return out;
 }
 
 HudDebugSnapshot QueryHudDebugInfo(const UWorld *world)

@@ -13,9 +13,11 @@ namespace HudOverlayExtras
 {
 
 /// Renders fading recent chat/command lines in the bottom-left HUD area when
-/// the console overlay is closed.
+/// the console overlay is closed. Optional bottomAnchorY clamps the lowest
+/// chat line above bottom-anchored HUD panels (vitals / carry hints).
 void RenderHudChatFeed(UGuiContext &gui, const IUConsoleSession *session,
-                       int width, int height, int insetL, int insetB);
+                       int width, int height, int insetL, int insetB,
+                       int bottomAnchorY = -1);
 
 /// Renders a compact FPS-only badge in the top-right HUD area (below the mode
 /// badge) when ui.show_fps is enabled and the full debug overlay is off.

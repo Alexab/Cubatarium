@@ -134,12 +134,13 @@ void UPlayerWindowScreen::Build(UGuiContext &ctx)
   auto root = std::make_unique<UGuiPanel>(&ctx.GetTheme());
   root->SetDrawBackground(false);
   root->ReserveChildren(1);
-  auto window = std::make_unique<UGuiWindow>(&ctx.GetTheme(), "Player");
+  auto window = std::make_unique<UGuiWindow>(&ctx.GetTheme(), Tr("Player"));
   auto *nextWindow = window.get();
   window->ReserveChildren(2 + Slots.size());
   auto tabs = std::make_unique<UGuiTabBar>(&ctx.GetTheme());
   auto *nextTabs = tabs.get();
-  tabs->SetTabs({"Backpack", "Catalog", "Equipment", "Status", "Appearance"});
+  tabs->SetTabs({Tr("Backpack"), Tr("Catalog"), Tr("Equipment"), Tr("Status"),
+                 Tr("Appearance")});
   tabs->SetOnTabChanged(TabAction{this});
   window->AddChild(std::move(tabs));
   auto host = std::make_unique<UPlayerSectionHost>();
@@ -335,10 +336,10 @@ void UPlayerWindowScreen::SelectSection(int section)
 }
 void UPlayerWindowScreen::Update(double)
 {
-  Relayout();
   Window->SetTitle(Session->GetControlledDisplayName(),
                    Session->GetWorldGameMode() == WorldGameMode::Creative
-                       ? " | Creative (vitals frozen)" : " | Survival");
+                       ? Tr(" | Creative (vitals frozen)")
+                       : Tr(" | Survival"));
   const auto views = Session->GetBarSlots(Session->GetActiveHotbarRow());
   for (size_t i = 0; i < Slots.size(); ++i)
   {

@@ -17,6 +17,15 @@ public:
   virtual uint64_t GetControlledActorId() const = 0;
   virtual bool IsControlledActorCreative() const = 0;
   virtual bool IsItemId(const std::string &id) const = 0;
+  virtual std::string GetDisplayName(const std::string &id) const
+  {
+    return id;
+  }
+  virtual int GetMaxCraftableBatch(const URecipeRegistry &recipes,
+                                   const RecipeDefinition &recipe) const
+  {
+    return CanCraftBatch(recipes, recipe, 1, nullptr) ? 1 : 0;
+  }
   virtual bool CanCraftBatch(const URecipeRegistry &recipes,
                              const RecipeDefinition &recipe, int batch,
                              std::string *reasonOut) const = 0;

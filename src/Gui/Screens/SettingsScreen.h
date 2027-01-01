@@ -81,6 +81,10 @@ private:
   void LayoutPacksPage(const GuiRect &area) const;
 
   std::string RenderDistanceLabel(float value) const;
+  const char *HudPresetLabel() const;
+  const char *VitalsLayoutLabel() const;
+  const char *VitalsStyleLabel() const;
+  void SyncHudOptionButtons();
 
   IUGuiMenuHost *Host{nullptr};
   UGuiWindow *Window{nullptr};
@@ -110,6 +114,16 @@ private:
   UGuiCheckbox *ShowPerformanceBox{nullptr};
   UGuiCheckbox *CreatureNamesBox{nullptr};
   UGuiCheckbox *LegacyHudBox{nullptr};
+  UGuiCheckbox *ShowF1HintBox{nullptr};
+  UGuiCheckbox *ShowHudWorldMetaBox{nullptr};
+  UGuiLabel *HudPresetLabelWidget{nullptr};
+  UGuiButton *HudPresetButton{nullptr};
+  UGuiLabel *VitalsLayoutLabelWidget{nullptr};
+  UGuiButton *VitalsLayoutButton{nullptr};
+  UGuiLabel *VitalsStyleLabelWidget{nullptr};
+  UGuiButton *VitalsStyleButton{nullptr};
+  HudVitalsLayout SelectedVitalsLayout{HudVitalsLayout::BottomCenter};
+  HudVitalsStyle SelectedVitalsStyle{HudVitalsStyle::Bars};
   int HotbarCount{1};
   float UiScaleUser{1.f};
   float InitialUiScaleUser{1.f};

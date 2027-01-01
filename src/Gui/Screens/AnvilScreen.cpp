@@ -10,8 +10,10 @@
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Items/ItemDefinition.h"
+#include "ResourcePacks/BlockNameUtil.h"
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <new>
 #include <type_traits>
@@ -29,33 +31,55 @@ struct UAnvilScreen::RepairAction
 namespace
 {
 std::string FormatItem(const InventoryEntryRef &entry,
-                       const ItemDefinition *definition, bool creative)
+                       const ItemDefinition *definition, bool creative,
+                       const UGuiContext *ctx)
 {
-  std::string out = entry.Id;
-  out += "  wear ";
-  out += std::to_string(static_cast<int>(entry.wear * 100.f));
+  auto tr = [ctx](const char *label) -> const char * {
+    return ctx ? ctx->Tr(label) : label;
+  };
+  std::string out = (definition && !definition->DisplayName.empty())
+                        ? definition->DisplayName
+                        : HumanizeBlockName(entry.Id);
+  const int durPct = std::clamp(
+      static_cast<int>(std::round((1.f - entry.wear) * 100.f)), 0, 100);
+  out += '\n';
+  out += tr("Durability");
+  out += ": ";
+  out += std::to_string(durPct);
   out += '%';
   if (entry.broken)
-    out += " (broken)";
+  {
+    out += " (";
+    out += tr("broken");
+    out += ')';
+  }
   if (definition && !definition->Repair.Materials.empty())
   {
     if (creative)
     {
-      out += "\nCost: Free (Creative)";
+      out += '\n';
+      out += tr("Cost: ");
+      out += tr("Free (Creative)");
     }
     else
     {
-      out += "\nCost: 1 x ";
+      out += '\n';
+      out += tr("Cost: ");
+      out += "1 x ";
       const auto &materials = definition->Repair.Materials;
       for (size_t i = 0; i < materials.size(); ++i)
       {
         if (i)
-          out += " or ";
-        out += materials[i];
+          out += tr(" or ");
+        out += HumanizeBlockName(materials[i]);
       }
     }
-    out += "\nWear after: ";
-    out += std::to_string(int(std::max(0.f, entry.wear - definition->Repair.Amount) * 100.f));
+    const float nextWear = std::max(0.f, entry.wear - definition->Repair.Amount);
+    const int afterDurPct = std::clamp(
+        static_cast<int>(std::round((1.f - nextWear) * 100.f)), 0, 100);
+    out += '\n';
+    out += tr("After repair: ");
+    out += std::to_string(afterDurPct);
     out += '%';
   }
   return out;
@@ -78,7 +102,7 @@ void UAnvilScreen::Build(UGuiContext &ctx)
   panel->SetVisible(Visible);
   panel->ReserveChildren(5);
 
-  auto title = std::make_unique<UGuiLabel>(theme, "Anvil");
+  auto title = std::make_unique<UGuiLabel>(theme, Tr("Anvil"));
   auto *nextTitle = title.get();
   panel->AddChild(std::move(title));
 
@@ -92,7 +116,8 @@ void UAnvilScreen::Build(UGuiContext &ctx)
   }
   panel->AddChild(std::move(slot));
 
-  auto item = std::make_unique<UGuiLabel>(theme, ItemLabel ? ItemLabel->GetText() : "No item");
+  auto item = std::make_unique<UGuiLabel>(
+      theme, ItemLabel ? ItemLabel->GetText() : std::string(Tr("No item")));
   auto *nextItem = item.get();
   item->SetUseSecondaryColor(true);
   panel->AddChild(std::move(item));
@@ -102,8 +127,12 @@ void UAnvilScreen::Build(UGuiContext &ctx)
   status->SetUseSecondaryColor(true);
   panel->AddChild(std::move(status));
 
-  auto repair = std::make_unique<UGuiButton>(theme, "Repair");
+  auto repair = std::make_unique<UGuiButton>(theme, Tr("Repair"));
   auto *nextRepair = repair.get();
+  if (RepairBtn)
+  {
+    repair->SetEnabled(RepairBtn->IsEnabled());
+  }
   repair->SetOnClick(RepairAction{this});
   panel->AddChild(std::move(repair));
 
@@ -121,6 +150,11 @@ void UAnvilScreen::Build(UGuiContext &ctx)
 void UAnvilScreen::OnViewportChanged(int width, int height)
 {
   UGuiScreenBase::OnViewportChanged(width, height);
+  Relayout();
+}
+
+void UAnvilScreen::RelayoutOnMetricsChange()
+{
   Relayout();
 }
 
@@ -183,33 +217,46 @@ void UAnvilScreen::Relayout()
   {
     return;
   }
-  const int w = std::min(ViewportW - 16, Scaled(620));
-  const int h = std::min(ViewportH - 16, Scaled(330));
-  const int x = (ViewportW - w) / 2;
-  const int y = (ViewportH - h) / 2;
+  const int pad = std::max(Scaled(10), Theme->Padding * 2);
+  const int outerMargin = Scaled(16);
+  const int w = std::max(Scaled(300), std::min(ViewportW - outerMargin, Scaled(600)));
+  const int titleH = std::max(Scaled(26), Theme->TitleBarHeight + Theme->Padding);
+  const int slotSize = Theme->HotbarSlotSize;
+  const int lineH = Theme->FontSizeBody + std::max(2, Theme->Padding / 2);
+  const int infoH = std::max(slotSize + Scaled(8), lineH * 4 + Theme->Padding * 2);
+  const int statusH = std::max(Scaled(26), lineH + Theme->Padding * 2);
+  const int btnH = std::max(Scaled(34), Theme->MenuButtonHeight);
+  const int desiredH = pad + titleH + pad + infoH + pad / 2 + statusH + pad + btnH + pad;
+  const int h = std::max(Scaled(220), std::min(ViewportH - outerMargin, desiredH));
+  const int x = ContentOffsetX + (ViewportW - w) / 2;
+  const int y = ContentOffsetY + (ViewportH - h) / 2;
   Panel->SetBounds({x, y, w, h});
+
+  int curY = y + pad;
   if (Title)
   {
-    Title->SetBounds({x + 16, y + 12, w - 32, 28});
+    Title->SetBounds({x + pad, curY, w - pad * 2, titleH});
   }
-  const int slotSize = Theme->HotbarSlotSize;
+  curY += titleH + pad;
   if (ItemSlot)
   {
-    ItemSlot->SetBounds({x + 24, y + 56, slotSize, slotSize});
+    ItemSlot->SetBounds({x + pad, curY, slotSize, slotSize});
   }
   if (ItemLabel)
   {
-    ItemLabel->SetBounds(
-        {x + 24 + slotSize + 12, y + 56, w - slotSize - 60, Scaled(80)});
+    ItemLabel->SetBounds({x + pad + slotSize + pad, curY,
+                          std::max(Scaled(100), w - slotSize - pad * 3), infoH});
   }
+  curY += infoH + pad / 2;
   if (Status)
   {
-    Status->SetBounds({x + 24, y + 56 + std::max(slotSize + 12, Scaled(90)),
-                       w - 48, Scaled(30)});
+    Status->SetBounds({x + pad, curY, w - pad * 2, statusH});
   }
   if (RepairBtn)
   {
-    RepairBtn->SetBounds({x + 40, y + h - 52, w - 80, 36});
+    const int btnInset = pad + Scaled(16);
+    RepairBtn->SetBounds(
+        {x + btnInset, y + h - pad - btnH, std::max(Scaled(120), w - btnInset * 2), btnH});
   }
 }
 
@@ -231,9 +278,9 @@ void UAnvilScreen::Refresh()
   {
     if (next == Display)
       return;
-    std::string text = next == ItemDisplay::NoWorld ? "No world"
-                     : next == ItemDisplay::NoActor ? "No controlled creature"
-                     : "Hold a repairable item";
+    std::string text = next == ItemDisplay::NoWorld ? Tr("No world")
+                     : next == ItemDisplay::NoActor ? Tr("No controlled creature")
+                     : Tr("Hold a repairable item");
     ItemLabel->SwapText(text);
     std::string{}.swap(DisplayedId);
     DisplayedDefinitions = nullptr;
@@ -242,6 +289,8 @@ void UAnvilScreen::Refresh()
     ItemSlot->SetIconTexture(0);
     ItemSlot->SetBroken(false);
     ItemSlot->SetWearProgress(0.f);
+    if (RepairBtn)
+      RepairBtn->SetEnabled(false);
     Display = next;
     return;
   }
@@ -258,7 +307,7 @@ void UAnvilScreen::Refresh()
   }
 
   auto id = entry->Id;
-  auto label = FormatItem(*entry, snap.Definition, snap.Creative);
+  auto label = FormatItem(*entry, snap.Definition, snap.Creative, Context);
   const auto texture = Icons ? Icons->GetEntryIcon(*entry) : 0;
   ItemLabel->SwapText(label);
   DisplayedId.swap(id);
@@ -269,6 +318,13 @@ void UAnvilScreen::Refresh()
   ItemSlot->SetIconTexture(texture);
   ItemSlot->SetBroken(DisplayedBroken);
   ItemSlot->SetWearProgress(DisplayedWear);
+  if (RepairBtn)
+  {
+    const bool canRepairItem =
+        snap.Definition && !snap.Definition->Repair.Materials.empty() &&
+        entry->wear > 0.001f;
+    RepairBtn->SetEnabled(canRepairItem);
+  }
   Display = next;
 }
 
@@ -278,13 +334,13 @@ void UAnvilScreen::RequestRepair() try
     return;
   if (!ViewModel || !ViewModel->HasActiveWorld())
   {
-    Status->SetText("No world");
+    Status->SetText(Tr("No world"));
     return;
   }
   const AnvilRepairTarget target = ViewModel->CaptureRepairTarget();
   if (!target.Valid)
   {
-    Status->SetText("Cannot repair");
+    Status->SetText(Tr("Cannot repair"));
     return;
   }
   PendingRepair = target;
@@ -302,7 +358,12 @@ void UAnvilScreen::FinishRepair()
     return;
   const auto request = *PendingRepair;
   std::string result =
-      ViewModel ? ViewModel->ExecuteRepair(request) : std::string("Cannot repair");
+      ViewModel ? ViewModel->ExecuteRepair(request) : std::string(Tr("Cannot repair"));
+  if (Context && Context->GetLanguage() != UiLanguage::English)
+  {
+    std::string translated(Tr(result.c_str()));
+    result.swap(translated);
+  }
   PendingRepair.reset();
   Status->SwapText(result);
 }

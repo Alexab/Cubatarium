@@ -2,6 +2,7 @@
 #include "Content/IUContentCatalog.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
+#include "Core/Utf8Util.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
@@ -16,11 +17,13 @@
 #include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiTabBar.h"
+#include "Gui/Widgets/GuiTextInput.h"
 #include "Items/ItemDefinition.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include <algorithm>
 #include <new>
 #include <typeinfo>
+#include <unordered_set>
 
 namespace cutum
 {
@@ -135,10 +138,12 @@ void UCreativePaletteScreen::UpdateTooltip()
       const auto &slot = GridSlotAt(index);
       text = slot.GetLabel().empty() ? HumanizeBlockName(id) : slot.GetLabel();
       if (!slot.SpawnHint.empty())
-        text += "\n" + slot.SpawnHint;
+        text += "\n" + std::string(Tr(slot.SpawnHint.c_str()));
       if (GridKind == ContentKind::Item && Session)
       {
-        text = BuildItemTooltipText(text, Session->GetPaletteItemDefinition(id));
+        text = BuildItemTooltipText(
+            text, Session->GetPaletteItemDefinition(id), 0.f, false,
+            Context ? Context->GetLanguage() : UiLanguage::English);
       }
       if (tipX < 0 || tipY < 0)
       {
@@ -260,8 +265,43 @@ void UCreativePaletteScreen::RebuildGrid()
   if (!Scroll || !Catalog || !Session || !Theme)
     return;
 
-  const std::string groupId = ActiveTypeId.empty() ? "misc" : ActiveTypeId;
-  auto views = Session->GetEntries(Kind, groupId, CurrentListingMode());
+  std::vector<InventoryEntryView> views;
+  if (SearchInput && !SearchInput->GetText().empty())
+  {
+    auto normalizeSearch = [](std::string s)
+    {
+      std::replace(s.begin(), s.end(), '_', ' ');
+      return s;
+    };
+    const std::string queryNorm =
+        normalizeSearch(Utf8::ToLower(SearchInput->GetText()));
+    auto types = Catalog->GetTypeIds(Kind);
+    if (types.empty())
+      types.push_back("misc");
+    std::unordered_set<std::string> seen;
+    const InventoryMode mode = CurrentListingMode();
+    for (const std::string &typeId : types)
+    {
+      auto groupViews = Session->GetEntries(Kind, typeId, mode);
+      for (auto &v : groupViews)
+      {
+        if (!seen.insert(v.ref.Id).second)
+          continue;
+        if (normalizeSearch(Utf8::ToLower(v.ref.Id)).find(queryNorm) !=
+                std::string::npos ||
+            normalizeSearch(Utf8::ToLower(v.label)).find(queryNorm) !=
+                std::string::npos)
+        {
+          views.push_back(std::move(v));
+        }
+      }
+    }
+  }
+  else
+  {
+    const std::string groupId = ActiveTypeId.empty() ? "misc" : ActiveTypeId;
+    views = Session->GetEntries(Kind, groupId, CurrentListingMode());
+  }
   auto widgets = BuildGridChunk(views, 0, Kind);
   GridViews.swap(views);
   Scroll->Content().GetChildrenMutable().swap(widgets);
