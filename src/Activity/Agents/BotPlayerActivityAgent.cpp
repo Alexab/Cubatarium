@@ -1,16 +1,11 @@
 #include "Activity/Agents/BotPlayerActivityAgent.h"
-#include "Creatures/Influence/InfluenceIntentUtil.h"
-#include "Creatures/Core/Creature.h"
 #include "Activity/Helpers/CreatureActivityNavigation.h"
 #include "Activity/Helpers/CreatureActivitySteering.h"
-#include "Activity/Helpers/CreatureHostility.h"
 #include "Activity/IUWorldPerception.h"
-#include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
-#include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Core/CreatureIntent.h"
+#include "Creatures/Influence/InfluenceIntentUtil.h"
 #include "Navigation/NavigationTypes.h"
-#include "World/Core/World.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -84,13 +79,6 @@ void UBotPlayerActivityAgent::TickIds(const Ids &ids, IUWorldPerception &percept
     // frames when brains are gated).
     intent.clearOnApply = false;
 
-    const UWorld &world = sink.GetWorld();
-    const UCreature *self = world.GetCreature(Id);
-    if (!self)
-    {
-      continue;
-    }
-
     // Prefer the sticky target while it stays a valid hostile in aggro
     // range; otherwise take the nearest (same anti-flap rule as the mob↔mob
     // fallback brain, audit M3).
@@ -104,7 +92,7 @@ void UBotPlayerActivityAgent::TickIds(const Ids &ids, IUWorldPerception &percept
       const float d = HorizontalDistanceXZ(view->bodyOrigin, n.bodyOrigin);
       if (n.Id == bb.targetId)
       {
-        if (IsHostileEngagementTarget(world, Id, n.Id))
+        if (sink.IsHostileTarget(Id, n.Id))
         {
           stickyValid = true;
           hostileId = n.Id;
@@ -112,8 +100,7 @@ void UBotPlayerActivityAgent::TickIds(const Ids &ids, IUWorldPerception &percept
         }
         continue;
       }
-      if (!stickyValid && d < hostileDist &&
-          IsHostileEngagementTarget(world, Id, n.Id))
+      if (!stickyValid && d < hostileDist && sink.IsHostileTarget(Id, n.Id))
       {
         hostileDist = d;
         hostileId = n.Id;
@@ -123,8 +110,11 @@ void UBotPlayerActivityAgent::TickIds(const Ids &ids, IUWorldPerception &percept
 
     if (hostileId != 0)
     {
+      const auto bodyOpt = perception.GetCreatureBodyOrigin(hostileId);
+      const glm::vec3 goal = bodyOpt ? *bodyOpt : view->bodyOrigin;
       const float attackRange = std::max(1.2f, behavior.attackRange);
-      if (hostileDist <= attackRange)
+      const float verticalGap = std::abs(goal.y - view->bodyOrigin.y);
+      if (hostileDist <= attackRange && verticalGap <= 1.5f)
       {
         bb.state = CreatureFsmState::Attack;
         // Strike only off cooldown; attackCooldown from the catalog paces
@@ -141,9 +131,6 @@ void UBotPlayerActivityAgent::TickIds(const Ids &ids, IUWorldPerception &percept
       }
 
       bb.state = CreatureFsmState::Chase;
-      const auto bodyOpt = perception.GetCreatureBodyOrigin(hostileId);
-      const glm::vec3 goal =
-          bodyOpt ? *bodyOpt : view->bodyOrigin;
       NavigationQuery query;
       query.search_distance = 32;
       query.body_height =
@@ -154,10 +141,9 @@ void UBotPlayerActivityAgent::TickIds(const Ids &ids, IUWorldPerception &percept
       // strand them at the shore).
       query.reject_fluid_nodes =
           snapshot->habitat == CreatureHabitat::Terrestrial;
-      const CreatureNavigationSteerResult steer = SteerCreatureAlongPath(
-          bb.navigation, world, view->bodyOrigin, goal, query, dt, 0.45f, Id,
-          view->typeId);
-      glm::vec3 move_dir = steer.move_dir;
+      glm::vec3 move_dir = sink.SteerAlongPath(
+          bb.navigation, Id, view->typeId, view->bodyOrigin, goal, query, dt,
+          0.45f);
       if (glm::length(move_dir) < 1e-4f)
       {
         move_dir = XzDirectionFromTo(view->bodyOrigin, goal);
@@ -174,6 +160,7 @@ void UBotPlayerActivityAgent::TickIds(const Ids &ids, IUWorldPerception &percept
       continue;
     }
 
+    bb.state = CreatureFsmState::Idle;
     const std::optional<ControlledCreatureInfo> controlled =
         perception.QueryControlledCreatureInfo();
     if (controlled)
@@ -193,10 +180,9 @@ void UBotPlayerActivityAgent::TickIds(const Ids &ids, IUWorldPerception &percept
         // Land bots must not path across water (see the chase site above).
         query.reject_fluid_nodes =
             snapshot->habitat == CreatureHabitat::Terrestrial;
-        const CreatureNavigationSteerResult steer = SteerCreatureAlongPath(
-            bb.navigation, world, view->bodyOrigin, goal, query, dt, 0.45f, Id,
-            view->typeId);
-        glm::vec3 move_dir = steer.move_dir;
+        glm::vec3 move_dir = sink.SteerAlongPath(
+            bb.navigation, Id, view->typeId, view->bodyOrigin, goal, query, dt,
+            0.45f);
         if (glm::length(move_dir) < 1e-4f)
         {
           move_dir = XzDirectionFromTo(view->bodyOrigin, goal);
@@ -257,6 +243,17 @@ void UBotPlayerActivityAgent::TickCreature(CreatureId Id, IUWorldPerception &per
     const CreatureId one[] = {Id};
     TickIds(one, perception, sink, dt);
   }
+}
+
+std::optional<CreatureFsmState>
+UBotPlayerActivityAgent::GetCreatureState(CreatureId Id) const
+{
+  const auto it = State.find(Id);
+  if (it == State.end())
+  {
+    return std::nullopt;
+  }
+  return it->second.state;
 }
 
 } // namespace cutum

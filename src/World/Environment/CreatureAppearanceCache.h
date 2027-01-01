@@ -23,8 +23,9 @@ class UCreatureAppearanceCache
   friend class ActorStorageCensus;
 
 public:
-  std::string ResolveAnimationTypeId(const UCreature &creature,
-                                     const UUser *currentUser) const;
+  std::string ResolveAnimationTypeId(
+      const UCreature &creature, const UUser *currentUser,
+      const UCreatureDefinitionStorage *creatureDefs = nullptr) const;
   std::string GetEffectiveAppearanceSkinId(
       const UCreature &creature,
       const UCreatureDefinitionStorage *creatureDefs,

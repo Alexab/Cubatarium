@@ -109,6 +109,7 @@ struct ProceduralSettings
   bool EnableGroundCover{true};
   bool EnableDecoration{true};
   bool EnableStructures{true};
+  bool StructureGridV2{false};
   bool EnableOres{false};
   bool AsyncChunkGeneration{true};
   bool AsyncChunkIo{true};

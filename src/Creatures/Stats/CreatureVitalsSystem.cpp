@@ -223,6 +223,10 @@ void CreatureVitalsSystem::Tick(UWorld &world, WorldGameMode mode,
               std::min(v.maxBreath, v.breath + kBreathRecoverPerSec * dt);
         }
 
+        const bool starving = scale.NeedsDrain > 0.f &&
+                              (v.satiety <= 0.f || v.thirst <= 0.f);
+        const bool lethalNeeds = TakesLethalNeedDamage(
+            creature.IsPlayerCharacter(), creature.IsPossessed());
         if (fatigueGain > 0.f && scale.FatigueGain > 0.f)
         {
           v.fatigue = std::min(v.maxFatigue, v.fatigue + fatigueGain *
@@ -231,25 +235,50 @@ void CreatureVitalsSystem::Tick(UWorld &world, WorldGameMode mode,
         }
         else if (fatigueGain <= 0.f)
         {
-          v.fatigue = std::max(0.f, v.fatigue - kFatigueRecoverPerSec * dt);
+          const float floorFatigue =
+              (!lethalNeeds && starving)
+                  ? v.maxFatigue * kAutonomousStarveFatigueFloorRatio
+                  : 0.f;
+          v.fatigue = std::max(floorFatigue,
+                               v.fatigue - kFatigueRecoverPerSec * dt);
         }
 
         if (scale.NeedsDrain > 0.f)
         {
           if (v.satiety <= 0.f)
           {
-            if (ApplyDamage(world, creature, kStarveDamagePerSec * dt, mode,
-                            "starve"))
+            if (lethalNeeds)
             {
-              toRemove.push_back(creature.GetId());
+              if (ApplyDamage(world, creature, kStarveDamagePerSec * dt, mode,
+                              "starve"))
+              {
+                toRemove.push_back(creature.GetId());
+              }
+            }
+            else if (v.fatigue <
+                     v.maxFatigue * kAutonomousStarveFatigueFloorRatio)
+            {
+              v.fatigue = std::min(
+                  v.maxFatigue * kAutonomousStarveFatigueFloorRatio,
+                  v.fatigue + kFatigueRecoverPerSec * dt);
             }
           }
           else if (v.thirst <= 0.f)
           {
-            if (ApplyDamage(world, creature, kStarveDamagePerSec * dt, mode,
-                            "dehydrate"))
+            if (lethalNeeds)
             {
-              toRemove.push_back(creature.GetId());
+              if (ApplyDamage(world, creature, kStarveDamagePerSec * dt, mode,
+                              "dehydrate"))
+              {
+                toRemove.push_back(creature.GetId());
+              }
+            }
+            else if (v.fatigue <
+                     v.maxFatigue * kAutonomousStarveFatigueFloorRatio)
+            {
+              v.fatigue = std::min(
+                  v.maxFatigue * kAutonomousStarveFatigueFloorRatio,
+                  v.fatigue + kFatigueRecoverPerSec * dt);
             }
           }
           else if (v.health > 0.f && v.health < v.maxHealth &&

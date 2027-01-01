@@ -765,7 +765,7 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
           return {false, error};
         }
         user->SetSelectedSkinId(args[1]);
-        user->SetSelectedAppearanceTypeId(args[1]);
+        user->SetSelectedAppearanceTypeId("");
         return {true, "Appearance set to " + args[1]};
       },
       {}});

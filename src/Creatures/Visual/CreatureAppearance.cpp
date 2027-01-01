@@ -75,8 +75,14 @@ const SkinDefinition *FindCreatureVisualSkin(const USkinDefinitionStorage *skins
     const std::string &speciesId, const std::string &skinId)
 {
   const auto *skin = skins && !skinId.empty() ? skins->Get(skinId) : nullptr;
-  return skin && (skin->creatureId.empty() || skin->creatureId == speciesId)
-             ? skin : nullptr;
+  if (!skin)
+  {
+    return nullptr;
+  }
+  const bool compatible =
+      skin->creatureId.empty() || skin->creatureId == speciesId ||
+      (skin->creatureId == "human" && speciesId == "bot");
+  return compatible ? skin : nullptr;
 }
 
 ResolvedCreatureAppearance

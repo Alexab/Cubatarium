@@ -30,7 +30,7 @@ strength, agility, endurance, accuracy, intelligence, luck, perception
 
 | Role / tags | max HP | max fatal | needs tick |
 |-------------|--------|-----------|------------|
-| controlled_default / bot | 100 | 3 | yes |
+| controlled_default / bot | 100 | 1 | yes |
 | hostile humanoid | 40–80 | 1 | no |
 | predator | 30 | 1 | no |
 | passive animal | 16–40 | 1 | no |
@@ -58,7 +58,7 @@ Base Survival rates (Normal = ×1):
 | Thirst drain | 0.2 / sec |
 | Breath drain (in water AABB) | 6 / sec |
 | Breath recover (out of water) | 20 / sec |
-| Drown / starve damage | 2 / sec when breath or satiety/thirst ≤ 0 |
+| Drown / starve damage | 2 / sec when breath or satiety/thirst ≤ 0 (autonomous bots take fatigue/regen penalties rather than lethal starvation/dehydration damage) |
 
 | Difficulty | Needs drain | Fatigue gain | Breath drain | Drown |
 |------------|-------------|--------------|--------------|-------|

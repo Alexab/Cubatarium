@@ -1,5 +1,7 @@
 #include "Activity/WorldCreatureActivitySink.h"
 #include "Activity/Groups/CreatureGroupRegistry.h"
+#include "Activity/Helpers/CreatureActivityNavigation.h"
+#include "Activity/Helpers/CreatureHostility.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
@@ -197,6 +199,22 @@ bool UWorldCreatureActivitySink::MayFight(CreatureId self,
                                           World.GetDifficulty());
   }
   return true;
+}
+
+bool UWorldCreatureActivitySink::IsHostileTarget(CreatureId self,
+                                                 CreatureId other) const
+{
+  return IsHostileEngagementTarget(World, self, other);
+}
+
+glm::vec3 UWorldCreatureActivitySink::SteerAlongPath(
+    CreatureNavigationState &nav, CreatureId id, const std::string &typeId,
+    const glm::vec3 &bodyOrigin, const glm::vec3 &goal,
+    const NavigationQuery &query, float dt, float arriveRadius) const
+{
+  return SteerCreatureAlongPath(nav, World, bodyOrigin, goal, query, dt,
+                                arriveRadius, id, typeId)
+      .move_dir;
 }
 
 bool UWorldCreatureActivitySink::BondsEnabled() const

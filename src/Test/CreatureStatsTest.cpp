@@ -482,6 +482,11 @@ int main()
                storage.Get("shark")->ecology.groupMax == 1 &&
                storage.Get("shark")->catalog.spawnGroupMax == 1,
            "trout school, sheep herd, sharks swim alone");
+    const CreatureDefinition *shippedBot = storage.Get("bot");
+    Expect(shippedBot != nullptr &&
+               shippedBot->stats.vitalsTemplate.maxFatalWounds == 1 &&
+               shippedBot->stats.needsTick,
+           "shipped bot definition matches human max_fatal_wounds=1 and needsTick");
   }
 
   std::cout << "creature_stats_test: OK" << std::endl;

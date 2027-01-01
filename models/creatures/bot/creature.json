@@ -57,7 +57,7 @@
     "max_thirst": 100,
     "max_fatigue": 100,
     "max_breath": 100,
-    "max_fatal_wounds": 3,
+    "max_fatal_wounds": 1,
     "armor": 0
   },
   "attributes": {
