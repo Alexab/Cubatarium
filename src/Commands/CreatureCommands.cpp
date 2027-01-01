@@ -19,6 +19,9 @@
 #include "World/Core/World.h"
 #include "World/Environment/BotSpawnService.h"
 #include "World/Items/WorldItemSystem.h"
+#include "World/Poi/ChunkDormantBotStore.h"
+#include "World/Poi/EncounterSpawner.h"
+#include "World/Poi/WorldPoiRegistry.h"
 
 #include <algorithm>
 #include <iomanip>
@@ -473,7 +476,7 @@ CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
   if (args.size() < 2)
   {
     return {false,
-            "Usage: /bot <spawn|list|tp|role|faction|cmd|rep> ..."};
+            "Usage: /bot <spawn|list|poi|dormant|tp|role|faction|cmd|rep> ..."};
   }
   const std::string sub = commands_detail::Lower(args[1]);
   if (sub == "spawn")
@@ -553,6 +556,61 @@ CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
     if (count == 0)
       return {true, "No active bots"};
     return {true, "Bots (" + std::to_string(count) + "):\n" + oss.str()};
+  }
+
+  if (sub == "dormant")
+  {
+    const auto &recs = world->GetDormantBotStore().GetRecords();
+    if (recs.empty())
+      return {true, "No dormant bots"};
+    std::ostringstream oss;
+    for (const auto &r : recs)
+    {
+      oss << "#" << r.OriginalId << " " << r.Profile.DisplayName << " ["
+          << r.Profile.RoleId << "] (" << static_cast<int>(r.LastBodyOrigin.x)
+          << "," << static_cast<int>(r.LastBodyOrigin.y) << ","
+          << static_cast<int>(r.LastBodyOrigin.z) << ")\n";
+    }
+    return {true, "Dormant bots (" + std::to_string(recs.size()) + "):\n" +
+                      oss.str()};
+  }
+
+  if (sub == "poi")
+  {
+    if (args.size() < 3 || commands_detail::Lower(args[2]) == "list")
+    {
+      const auto &pois = world->GetPoiRegistry().GetPois();
+      if (pois.empty())
+        return {true, "No registered POIs"};
+      std::ostringstream oss;
+      for (const auto &p : pois)
+      {
+        oss << "#" << p.Id << " " << p.Name << " [" << PoiKindToString(p.Kind)
+            << "] (" << p.Anchor.x << "," << p.Anchor.y << "," << p.Anchor.z
+            << ") slots=" << p.Slots.size() << (p.Built ? " built" : " planned")
+            << "\n";
+      }
+      return {true, "POIs (" + std::to_string(pois.size()) + "):\n" + oss.str()};
+    }
+    const auto kind = PoiKindFromString(commands_detail::Lower(args[2]));
+    if (!kind)
+      return {false,
+              "Usage: /bot poi <list|village|dock|hunter_lodge|lumber_camp|quarry_camp|bandit_camp>"};
+    const glm::vec3 ahead = ComputeSpawnBodyOriginAhead(*world, 12.0f);
+    const glm::ivec3 anchor(static_cast<int>(std::floor(ahead.x)),
+                            static_cast<int>(std::floor(ahead.y)) - 1,
+                            static_cast<int>(std::floor(ahead.z)));
+    auto poi = UWorldPoiRegistry::CreatePoiTemplate(
+        *kind, anchor, static_cast<uint64_t>(world->GetWorldSeed()) ^
+                           static_cast<uint64_t>(anchor.x * 31 + anchor.z));
+    UWorldPoiRegistry::BuildSettlementInWorld(*world, poi);
+    const uint64_t poiId = world->GetPoiRegistry().RegisterPoi(std::move(poi));
+    const int residents =
+        world->GetEncounterSpawner().PopulatePoiResidents(*world, poiId);
+    const auto *saved = world->GetPoiRegistry().FindPoi(poiId);
+    return {true, "Built POI '" + (saved ? saved->Name : std::string{}) +
+                      "' (" + PoiKindToString(*kind) + ") residents=" +
+                      std::to_string(residents)};
   }
 
   if (sub == "rep")

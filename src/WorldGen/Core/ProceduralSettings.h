@@ -110,6 +110,9 @@ struct ProceduralSettings
   bool EnableDecoration{true};
   bool EnableStructures{true};
   bool StructureGridV2{false};
+  /// Opt-in procedural settlements & POIs (villages, docks, lodges, bandit
+  /// camps). Default false preserves pinned WorldGen fixtures bit-for-bit.
+  bool EnableSettlements{false};
   bool EnableOres{false};
   bool AsyncChunkGeneration{true};
   bool AsyncChunkIo{true};

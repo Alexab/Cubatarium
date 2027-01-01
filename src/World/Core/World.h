@@ -1845,6 +1845,14 @@ public:
   {
     return BlockStates;
   }
+  /// World-owned settlement/POI registry, chunk-dormant bot store, and
+  /// dynamic encounter spawner (MP-0 #1 & #5).
+  class UWorldPoiRegistry &GetPoiRegistry();
+  const class UWorldPoiRegistry &GetPoiRegistry() const;
+  class UChunkDormantBotStore &GetDormantBotStore();
+  const class UChunkDormantBotStore &GetDormantBotStore() const;
+  class UEncounterSpawner &GetEncounterSpawner();
+  const class UEncounterSpawner &GetEncounterSpawner() const;
   void SetBotWorldEditPolicy(BotWorldEditPolicy policy)
   {
     BotWorldEdits = policy;
@@ -2104,6 +2112,9 @@ private:
   UWorldEnvironment Environment;
   std::unique_ptr<class UWorldItemSystem> ItemSystem;
   mutable std::unique_ptr<class UWorldCraftingService> CraftingService;
+  mutable std::unique_ptr<class UWorldPoiRegistry> PoiRegistry;
+  mutable std::unique_ptr<class UChunkDormantBotStore> DormantBotStore;
+  mutable std::unique_ptr<class UEncounterSpawner> EncounterSpawner;
 
   std::shared_ptr<UTextureCubeStorage> TextureCubeInstance;
   std::unique_ptr<UWorldViewBinding> ViewBinding;

@@ -18,7 +18,7 @@ inline auto MakePipelineSettingsKey(const ProceduralSettings &s)
   return std::make_tuple(
       s.Generator,s.Seed,s.SeedKind,s.SeedHashAlgo,s.SeaLevel,s.MinHeight,s.MaxHeight,s.BedrockTopY,
       s.WorldGenProfileVersion,s.EnableCaves,s.EnableTrees,s.EnableGroundCover,s.EnableDecoration,
-      s.EnableStructures,s.StructureGridV2,s.EnableOres,s.AsyncChunkGeneration,s.AsyncChunkIo,s.AsyncRelight,
+      s.EnableStructures,s.StructureGridV2,s.EnableSettlements,s.EnableOres,s.AsyncChunkGeneration,s.AsyncChunkIo,s.AsyncRelight,
       s.RelightThreadCount,s.RingGateEnabled,s.MaxChunkCommitsPerFrame,s.MaxLoadOpsPerFrame,
       s.MaxUnloadOpsPerFrame,s.MaxChunkCommitsPerFrameBoost,s.MaxLoadOpsPerFrameBoost,
       bits(s.MovementSpeedBoostThreshold),bits(s.MovementPrefetchThreshold),s.FlatSurfaceY,

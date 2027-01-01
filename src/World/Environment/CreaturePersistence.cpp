@@ -15,6 +15,8 @@
 #include "World/IO/ChunkStorageService.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Persistence/OwnershipSnapshot.h"
+#include "World/Poi/ChunkDormantBotStore.h"
+#include "World/Poi/WorldPoiRegistry.h"
 #include <cstdint>
 #include <filesystem>
 #include <iostream>
@@ -230,6 +232,8 @@ void UCreaturePersistence::LoadCreatures(UWorld &owner,
     environment.GetCreatureEcology().Load(owner, data);
     environment.GetFactionSystem().Deserialize(data);
     owner.GetBlockStateStore().Deserialize(data);
+    owner.GetPoiRegistry().Deserialize(data);
+    owner.GetDormantBotStore().Deserialize(data);
     environment.SyncCreatureSpatialIndex();
   }
   catch (const std::exception &e)
@@ -301,6 +305,8 @@ void UCreaturePersistence::SaveCreatures(UWorld &owner,
   environment.GetCreatureEcology().Save(owner, root);
   environment.GetFactionSystem().Serialize(root);
   owner.GetBlockStateStore().Serialize(root);
+  owner.GetPoiRegistry().Serialize(root);
+  owner.GetDormantBotStore().Serialize(root);
   owner.GetItemSystem().Serialize(root);
   ownership::Validate(root, json::object(), false);
 

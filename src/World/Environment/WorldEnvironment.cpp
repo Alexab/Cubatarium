@@ -17,6 +17,7 @@
 #include "Pose/CreaturePosePresenterRegistry.h"
 #include "World/Core/World.h"
 #include "World/Environment/CreaturePersistence.h"
+#include "World/Poi/WorldPoiRegistry.h"
 #include "World/Math/CollisionVolume.h"
 #include "World/Math/GridMath.h"
 #include "World/Raycast/BlockRaycast.h"
@@ -35,7 +36,8 @@ namespace
 
 /// Hard ceiling on simultaneously existing creatures, on top of the mode and
 /// population rules in CreaturePopulationRules.h.
-constexpr size_t kAbsoluteCreatureLimit = 128;
+constexpr size_t kAbsoluteCreatureLimit =
+    CreaturePopulationRules::AbsoluteCreatureLimit;
 
 void ResolveSpawnViewer(UWorld &world, glm::vec3 &origin, glm::vec3 &size)
 {
@@ -288,6 +290,8 @@ void UWorldEnvironment::NoteCreatureHurtFactions(CreatureId attackerId,
 void UWorldEnvironment::NoteCreatureKilledFactions(CreatureId killerId,
                                                    const UCreature &victim)
 {
+  Owner.GetBlockStateStore().ReleaseBedsForCreature(victim.GetId());
+  Owner.GetPoiRegistry().MarkCreatureKilled(victim.GetId());
   if (killerId == 0 || killerId == victim.GetId())
     return;
   const UCreature *killer = GetCreature(killerId);

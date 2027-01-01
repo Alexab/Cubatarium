@@ -106,6 +106,8 @@ struct ModePolicy
       return mode == WorldGameMode::Creative;
     case CreatureSpawnSource::NaturalPopulation:
     case CreatureSpawnSource::Kept:
+    case CreatureSpawnSource::Settlement:
+    case CreatureSpawnSource::Encounter:
       return mode == WorldGameMode::Creative || mode == WorldGameMode::Survival;
     case CreatureSpawnSource::Qa:
       return AllowsQaSpawner(mode);

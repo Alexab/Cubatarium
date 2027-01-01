@@ -92,6 +92,9 @@
 #include "World/Objects/ObjectLibrary.h"
 #include "World/Objects/ObjectUtil.h"
 #include "World/Persistence/WorldPersistence.h"
+#include "World/Poi/ChunkDormantBotStore.h"
+#include "World/Poi/EncounterSpawner.h"
+#include "World/Poi/WorldPoiRegistry.h"
 #include "World/Physics/FluidReflowScan.h"
 #include "World/Physics/FluidSpreadSystem.h"
 #include "World/Physics/PhysicsProfileFactory.h"
@@ -319,6 +322,60 @@ const UWorldCraftingService &UWorld::GetCraftingService() const
     CraftingService = std::make_unique<UWorldCraftingService>();
   }
   return *CraftingService;
+}
+
+UWorldPoiRegistry &UWorld::GetPoiRegistry()
+{
+  if (!PoiRegistry)
+  {
+    PoiRegistry = std::make_unique<UWorldPoiRegistry>();
+  }
+  return *PoiRegistry;
+}
+
+const UWorldPoiRegistry &UWorld::GetPoiRegistry() const
+{
+  if (!PoiRegistry)
+  {
+    PoiRegistry = std::make_unique<UWorldPoiRegistry>();
+  }
+  return *PoiRegistry;
+}
+
+UChunkDormantBotStore &UWorld::GetDormantBotStore()
+{
+  if (!DormantBotStore)
+  {
+    DormantBotStore = std::make_unique<UChunkDormantBotStore>();
+  }
+  return *DormantBotStore;
+}
+
+const UChunkDormantBotStore &UWorld::GetDormantBotStore() const
+{
+  if (!DormantBotStore)
+  {
+    DormantBotStore = std::make_unique<UChunkDormantBotStore>();
+  }
+  return *DormantBotStore;
+}
+
+UEncounterSpawner &UWorld::GetEncounterSpawner()
+{
+  if (!EncounterSpawner)
+  {
+    EncounterSpawner = std::make_unique<UEncounterSpawner>();
+  }
+  return *EncounterSpawner;
+}
+
+const UEncounterSpawner &UWorld::GetEncounterSpawner() const
+{
+  if (!EncounterSpawner)
+  {
+    EncounterSpawner = std::make_unique<UEncounterSpawner>();
+  }
+  return *EncounterSpawner;
 }
 
 UChunkRenderDemandStore &UWorld::GetRenderDemandStore()
