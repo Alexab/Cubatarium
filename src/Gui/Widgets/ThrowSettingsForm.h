@@ -95,21 +95,27 @@ public:
   {
     return Theme ? Theme->FontSizeBody + Theme->Padding * 2 : 32;
   }
+  int RowGap() const
+  {
+    return Theme ? std::max(6, Theme->Padding) : 8;
+  }
   int MeasureHeight() const
   {
     const int rows = Settings.preset == ThrowPreset::Custom ? 10 : 1;
-    return RowHeight() * rows;
+    return RowHeight() * rows + RowGap() * (rows - 1);
   }
   void Layout(const GuiRect &area) const
   {
     const int row = RowHeight();
+    const int gap = RowGap();
     if (Preset)
       Preset->SetBounds({area.X, area.Y, area.W, row});
     if (Settings.preset != ThrowPreset::Custom)
       return;
     for (size_t i = 0; i < Boxes.size(); ++i)
       if (Boxes[i])
-        Boxes[i]->SetBounds({area.X, area.Y + row * int(i + 1), area.W, row});
+        Boxes[i]->SetBounds(
+            {area.X, area.Y + (row + gap) * int(i + 1), area.W, row});
   }
 };
 } // namespace cutum

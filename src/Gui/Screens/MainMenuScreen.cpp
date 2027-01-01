@@ -354,10 +354,11 @@ void UMainMenuScreen::RelayoutQuitDialog()
   const int dialogY = oy + (ViewportH - dialogH) / 2;
   QuitDialog->SetBounds({dialogX, dialogY, dialogW, dialogH});
 
-  QuitMessage->SetBounds({dialogX + pad, dialogY + pad,
-                          std::max(1, dialogW - pad * 2), msgH});
-
   const int btnY = dialogY + dialogH - btnH - pad;
+  const int clampedMsgH = std::max(0, std::min(msgH, btnY - Scaled(8) - (dialogY + pad)));
+  QuitMessage->SetBounds({dialogX + pad, dialogY + pad,
+                          std::max(1, dialogW - pad * 2), clampedMsgH});
+
   const int totalBtnW = btnW * 2 + btnGap;
   const int btnStartX = dialogX + (dialogW - totalBtnW) / 2;
   QuitYesButton->SetBounds({btnStartX, btnY, btnW, btnH});
@@ -381,6 +382,7 @@ void UMainMenuScreen::Relayout()
   Root->SetBounds({0, 0, LastFrameWidth > 0 ? LastFrameWidth : ox + ViewportW,
                    LastFrameHeight > 0 ? LastFrameHeight : oy + ViewportH});
 
+  int bandTop = oy + theme->Padding;
   if (Title)
   {
     const int titleW =
@@ -388,38 +390,50 @@ void UMainMenuScreen::Relayout()
     const int titleH = std::max(Scaled(48), Title->GetPreferredHeight());
     Title->SetBounds({0, 0, titleW, titleH});
     UGuiLayout::AnchorChild(full, GuiAnchorKind::TopCenter, Scaled(24), Title);
+    const GuiRect tb = Title->GetBounds();
+    bandTop = tb.Y + tb.H + theme->Padding;
   }
 
+  int bandBottom = oy + ViewportH - theme->Padding;
   if (VersionLabel)
   {
     const int margin = theme->Padding;
-    const int labelH = theme->FontSizeBody + theme->Padding;
+    const int labelH = std::max(theme->FontSizeBody + theme->Padding,
+                                VersionLabel->GetPreferredHeight());
     const int labelW = std::max(1, ViewportW - margin * 2);
-    VersionLabel->SetBounds(
-        {ox + margin, oy + ViewportH - labelH - margin, labelW, labelH});
+    const int verY = oy + ViewportH - labelH - margin;
+    VersionLabel->SetBounds({ox + margin, verY, labelW, labelH});
+    bandBottom = verY - theme->Padding;
   }
 
   if (!Buttons.empty())
   {
-    const int btnW = theme->MenuButtonWidth;
-    const int spacing = theme->MenuButtonSpacing;
-    int stackH = 0;
+    const int btnW =
+        std::min(theme->MenuButtonWidth, std::max(1, ViewportW - theme->DialogMargin));
+    const int count = static_cast<int>(Buttons.size());
+    int spacing = theme->MenuButtonSpacing;
+    int btnH = Buttons.front() ? Buttons.front()->GetPreferredHeight() : Scaled(36);
+    const int availH = std::max(count, bandBottom - bandTop);
+    int stackH = count * btnH + std::max(0, count - 1) * spacing;
+    if (stackH > availH)
+    {
+      spacing = std::min(spacing, std::max(2, availH / std::max(1, count * 6)));
+      btnH = std::max(1, (availH - std::max(0, count - 1) * spacing) / count);
+      stackH = count * btnH + std::max(0, count - 1) * spacing;
+    }
+    const int startX = ox + (ViewportW - btnW) / 2;
+    const int centeredY = oy + (ViewportH - stackH) / 2;
+    const int clampedY =
+        std::clamp(centeredY, bandTop, std::max(bandTop, bandBottom - stackH));
+    int y = clampedY;
     for (UGuiButton *btn : Buttons)
     {
       if (btn)
       {
-        stackH += btn->GetPreferredHeight();
+        btn->SetBounds({startX, y, btnW, btnH});
+        y += btnH + spacing;
       }
     }
-    stackH += static_cast<int>(Buttons.size() - 1) * spacing;
-    GuiRect stackArea{ox + (ViewportW - btnW) / 2, oy + (ViewportH - stackH) / 2,
-                      btnW, stackH};
-    std::vector<UGuiWidget *> children;
-    for (UGuiButton *btn : Buttons)
-    {
-      children.push_back(btn);
-    }
-    UGuiLayout::StackVertical(stackArea, spacing, 0, children);
   }
 
   if (QuitDialogVisible)

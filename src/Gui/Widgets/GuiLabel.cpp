@@ -69,9 +69,23 @@ void UGuiLabel::Draw(IUGuiRenderer &renderer)
   }
   const int lineH = Theme->FontSizeBody + std::max(2, Theme->Padding / 2);
   const int startX = Bounds.X + Theme->Padding;
-  int y = TextAlign == GuiTextAlign::Center
-              ? Bounds.Y + (Bounds.H - lineCount * lineH) / 2
-              : Bounds.Y + Theme->Padding;
+  int y = Bounds.Y;
+  if (TextAlign == GuiTextAlign::Center)
+  {
+    y = Bounds.Y + (Bounds.H - lineCount * lineH) / 2;
+  }
+  else if (lineCount == 1)
+  {
+    const int measuredH = renderer.MeasureTextHeight(Text);
+    const int textH = measuredH > 0 ? measuredH : Theme->FontSizeBody;
+    y = Bounds.Y + std::max(0, (Bounds.H - textH) / 2);
+  }
+  else
+  {
+    const int blockH = lineCount * lineH;
+    const int maxTop = std::max(0, (Bounds.H - blockH) / 2);
+    y = Bounds.Y + std::min(Theme->Padding / 2, maxTop);
+  }
 
   size_t start = 0;
   while (start <= Text.size())

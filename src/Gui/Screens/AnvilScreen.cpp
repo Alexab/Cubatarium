@@ -223,40 +223,47 @@ void UAnvilScreen::Relayout()
   const int titleH = std::max(Scaled(26), Theme->TitleBarHeight + Theme->Padding);
   const int slotSize = Theme->HotbarSlotSize;
   const int lineH = Theme->FontSizeBody + std::max(2, Theme->Padding / 2);
-  const int infoH = std::max(slotSize + Scaled(8), lineH * 4 + Theme->Padding * 2);
+  const int preferredInfoH =
+      std::max(slotSize + Scaled(8), lineH * 4 + Theme->Padding * 2);
   const int statusH = std::max(Scaled(26), lineH + Theme->Padding * 2);
   const int btnH = std::max(Scaled(34), Theme->MenuButtonHeight);
-  const int desiredH = pad + titleH + pad + infoH + pad / 2 + statusH + pad + btnH + pad;
+  const int desiredH =
+      pad + titleH + pad + preferredInfoH + pad / 2 + statusH + pad + btnH + pad;
   const int h = std::max(Scaled(220), std::min(ViewportH - outerMargin, desiredH));
   const int x = ContentOffsetX + (ViewportW - w) / 2;
   const int y = ContentOffsetY + (ViewportH - h) / 2;
   Panel->SetBounds({x, y, w, h});
 
+  const int btnY = y + h - pad - btnH;
+  const int statusY = std::max(y + pad, btnY - pad - statusH);
   int curY = y + pad;
   if (Title)
   {
     Title->SetBounds({x + pad, curY, w - pad * 2, titleH});
   }
   curY += titleH + pad;
+  const int infoH = std::max(
+      0, std::min(preferredInfoH, statusY - pad / 2 - curY));
+  const int clampedSlot = std::min(slotSize, infoH);
   if (ItemSlot)
   {
-    ItemSlot->SetBounds({x + pad, curY, slotSize, slotSize});
+    ItemSlot->SetBounds({x + pad, curY, clampedSlot, clampedSlot});
   }
   if (ItemLabel)
   {
-    ItemLabel->SetBounds({x + pad + slotSize + pad, curY,
-                          std::max(Scaled(100), w - slotSize - pad * 3), infoH});
+    const int labelX = x + pad + clampedSlot + pad;
+    ItemLabel->SetBounds({labelX, curY,
+                          std::max(0, x + w - pad - labelX), infoH});
   }
-  curY += infoH + pad / 2;
   if (Status)
   {
-    Status->SetBounds({x + pad, curY, w - pad * 2, statusH});
+    Status->SetBounds({x + pad, statusY, w - pad * 2, statusH});
   }
   if (RepairBtn)
   {
     const int btnInset = pad + Scaled(16);
     RepairBtn->SetBounds(
-        {x + btnInset, y + h - pad - btnH, std::max(Scaled(120), w - btnInset * 2), btnH});
+        {x + btnInset, btnY, std::max(Scaled(120), w - btnInset * 2), btnH});
   }
 }
 

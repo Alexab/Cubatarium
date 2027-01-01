@@ -20,6 +20,7 @@ public:
 
   const GuiTheme *GetTheme() const { return Theme; }
   int GetRowHeight() const { return RowHeight; }
+  static int ComputeRowHeightForTheme(const GuiTheme *theme);
   void SetVisibleRowCount(int rows);
   void ScrollToEnd();
 

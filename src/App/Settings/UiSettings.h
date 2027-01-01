@@ -42,7 +42,7 @@ struct UiSettings
   bool ShowF1Hint{true};
   bool ShowHudWorldMeta{true};
   HudVitalsLayout VitalsLayout{HudVitalsLayout::BottomCenter};
-  HudVitalsStyle VitalsStyle{HudVitalsStyle::Bars};
+  HudVitalsStyle VitalsStyle{HudVitalsStyle::Segments};
   /// Seconds between periodic [Perf] / perf_*.jsonl aggregates (InGame).
   float PerfLogIntervalSec{2.0f};
   std::string ConsoleKey{"grave"};

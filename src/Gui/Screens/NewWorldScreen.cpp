@@ -430,7 +430,12 @@ int UNewWorldScreen::MeasureGeneralPageHeight(const GuiRect &area) const
   }
   const GuiTheme *theme = GetMetrics().Theme;
   const int gap = Scaled(8);
-  const int labelH = theme ? theme->FontSizeBody + theme->Padding : 28;
+  const int subGap = Scaled(4);
+  const int baseLabelH = theme ? theme->FontSizeBody + theme->Padding : 28;
+  const int labelH =
+      GameModeSectionLabel
+          ? std::max(baseLabelH, GameModeSectionLabel->GetPreferredHeight())
+          : baseLabelH;
   const GuiGridSpec spec = BuildWorldGridSpec(GetMetrics(), area.W);
   int height = 0;
 
@@ -442,7 +447,7 @@ int UNewWorldScreen::MeasureGeneralPageHeight(const GuiRect &area) const
     }
     else
     {
-      height += labelH + GameModeList->GetPreferredHeight() + gap;
+      height += labelH + subGap + GameModeList->GetPreferredHeight() + gap;
     }
   }
   if (GameModeDescLabel)
@@ -457,7 +462,7 @@ int UNewWorldScreen::MeasureGeneralPageHeight(const GuiRect &area) const
     }
     else
     {
-      height += labelH + DifficultyList->GetPreferredHeight() + gap;
+      height += labelH + subGap + DifficultyList->GetPreferredHeight() + gap;
     }
   }
   if (AllowCheatsCheckbox && AllowCheatsCheckbox->IsVisible())
@@ -483,7 +488,12 @@ void UNewWorldScreen::LayoutGeneralPage(const GuiRect &area) const
   }
   const GuiTheme *theme = GetMetrics().Theme;
   const int gap = Scaled(8);
-  const int labelH = theme ? theme->FontSizeBody + theme->Padding : 28;
+  const int subGap = Scaled(4);
+  const int baseLabelH = theme ? theme->FontSizeBody + theme->Padding : 28;
+  const int labelH =
+      GameModeSectionLabel
+          ? std::max(baseLabelH, GameModeSectionLabel->GetPreferredHeight())
+          : baseLabelH;
   const GuiGridSpec spec = BuildWorldGridSpec(GetMetrics(), area.W);
   int y = area.Y;
 
@@ -508,7 +518,7 @@ void UNewWorldScreen::LayoutGeneralPage(const GuiRect &area) const
       if (label)
       {
         label->SetBounds({area.X, y, area.W, labelH});
-        y += labelH;
+        y += labelH + subGap;
       }
       if (control)
       {
@@ -581,15 +591,24 @@ int UNewWorldScreen::MeasureViewPacksPageHeight(const GuiRect &area) const
   }
   const GuiTheme *theme = GetMetrics().Theme;
   const int gap = Scaled(12);
-  const int labelH = theme ? theme->TabBarHeight : 28;
+  const int subGap = Scaled(4);
+  const int baseLabelH = theme ? theme->TabBarHeight : 28;
+  const int viewLabelH =
+      ViewSectionLabel
+          ? std::max(baseLabelH, ViewSectionLabel->GetPreferredHeight())
+          : baseLabelH;
+  const int packLabelH =
+      PackSectionLabel
+          ? std::max(baseLabelH, PackSectionLabel->GetPreferredHeight())
+          : baseLabelH;
   int height = 0;
   if (ViewForm)
   {
-    height += labelH + ViewForm->MeasureHeight(area) + gap;
+    height += viewLabelH + subGap + ViewForm->MeasureHeight(area) + gap;
   }
   if (PackForm)
   {
-    height += labelH + PackForm->MeasureHeight(area);
+    height += packLabelH + subGap + PackForm->MeasureHeight(area);
   }
   return height;
 }
@@ -602,14 +621,23 @@ void UNewWorldScreen::LayoutViewPacksPage(const GuiRect &area) const
   }
   const GuiTheme *theme = GetMetrics().Theme;
   const int gap = Scaled(12);
-  const int labelH = theme ? theme->TabBarHeight : 28;
+  const int subGap = Scaled(4);
+  const int baseLabelH = theme ? theme->TabBarHeight : 28;
+  const int viewLabelH =
+      ViewSectionLabel
+          ? std::max(baseLabelH, ViewSectionLabel->GetPreferredHeight())
+          : baseLabelH;
+  const int packLabelH =
+      PackSectionLabel
+          ? std::max(baseLabelH, PackSectionLabel->GetPreferredHeight())
+          : baseLabelH;
   int y = area.Y;
   if (ViewForm)
   {
     if (ViewSectionLabel)
     {
-      ViewSectionLabel->SetBounds({area.X, y, area.W, labelH});
-      y += labelH;
+      ViewSectionLabel->SetBounds({area.X, y, area.W, viewLabelH});
+      y += viewLabelH + subGap;
     }
     const int viewH = ViewForm->MeasureHeight(area);
     if (ViewPanel)
@@ -623,8 +651,8 @@ void UNewWorldScreen::LayoutViewPacksPage(const GuiRect &area) const
   {
     if (PackSectionLabel)
     {
-      PackSectionLabel->SetBounds({area.X, y, area.W, labelH});
-      y += labelH;
+      PackSectionLabel->SetBounds({area.X, y, area.W, packLabelH});
+      y += packLabelH + subGap;
     }
     const int packH = PackForm->MeasureHeight(area);
     if (PackPanel)

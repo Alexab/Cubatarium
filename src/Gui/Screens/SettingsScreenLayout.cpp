@@ -98,11 +98,12 @@ void USettingsScreen::LayoutHotbarCountControls(const GuiGridSpec &) const
   {
     return;
   }
-  const int btnSize = Scaled(32);
-  const int valueW = Scaled(32);
-  const int gap = Scaled(6);
   const GuiRect cell = HotbarCountValueLabel->GetBounds();
-  const int y = cell.Y + (cell.H - btnSize) / 2;
+  const int gap = Scaled(6);
+  const int maxUnit = std::max(1, (cell.W - gap * 2) / 3);
+  const int btnSize = std::min({Scaled(32), std::max(1, cell.H), maxUnit});
+  const int valueW = std::min(Scaled(32), maxUnit);
+  const int y = cell.Y + std::max(0, (cell.H - btnSize) / 2);
   const int startX = cell.X;
   HotbarMinusButton->SetBounds({startX, y, btnSize, btnSize});
   HotbarCountValueLabel->SetBounds(

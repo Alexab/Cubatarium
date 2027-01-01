@@ -338,7 +338,7 @@ void RenderControlsHelpOverlay(UGuiContext &gui, const UiSettings *ui,
   auto &renderer = gui.GetRenderer();
   const GuiTheme &theme = gui.GetTheme();
   const int pad = std::max(10, theme.Padding);
-  const int rowH = std::max(20, theme.FontSizeBody + 6);
+  const int rowH = std::max(22, theme.FontSizeBody + std::max(8, theme.Padding));
   const int sectionGap = std::max(10, pad);
   const int titleH = rowH + pad;
   const int footerH = rowH + pad / 2;
@@ -396,11 +396,14 @@ void RenderControlsHelpOverlay(UGuiContext &gui, const UiSettings *ui,
       {
         if (y + rowH > cardY + cardH - footerH)
           break;
-        renderer.DrawFilledRect({colX, y, keyColW - 8, rowH - 4},
+        const int badgeH = rowH - 4;
+        const int textH = std::max(theme.FontSizeBody, renderer.MeasureTextHeight());
+        const int textOffsetY = std::max(0, (badgeH - textH) / 2);
+        renderer.DrawFilledRect({colX, y, keyColW - 8, badgeH},
                                 glm::vec4(0.14f, 0.17f, 0.23f, 0.72f));
-        renderer.DrawTextAlpha(row.Key, colX + 6, y + 2,
+        renderer.DrawTextAlpha(row.Key, colX + 6, y + textOffsetY,
                                glm::vec4(1.0f, 0.93f, 0.70f, 0.95f));
-        renderer.DrawTextAlpha(row.Label, colX + keyColW, y + 2,
+        renderer.DrawTextAlpha(row.Label, colX + keyColW, y + textOffsetY,
                                glm::vec4(0.90f, 0.93f, 0.97f, 0.92f));
         y += rowH;
       }

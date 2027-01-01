@@ -61,6 +61,10 @@ void UGuiProgressBar::Draw(IUGuiRenderer &renderer)
     renderer.DrawText(Label, Bounds.X, y, Theme->TextSecondary);
     y += Theme->FontSizeBody + 4;
   }
+  else if (!ShowPercent && Bounds.H > Theme->ProgressBarHeight)
+  {
+    y = Bounds.Y + (Bounds.H - Theme->ProgressBarHeight) / 2;
+  }
 
   const GuiRect track{Bounds.X, y, Bounds.W, Theme->ProgressBarHeight};
   renderer.DrawFilledRect(track, Theme->ProgressTrack);

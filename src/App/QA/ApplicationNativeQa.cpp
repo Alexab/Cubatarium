@@ -533,8 +533,14 @@ void UApplication::RunPlayerWindowQa(const std::string &path)
     PaletteScreen->Update(0);
   const auto gridArea = PlayerWindowScreen->GetLayout().Content;
   const auto &theme = GuiContext->GetTheme();
-  const int gridY = gridArea.Y + theme.Padding * 4 + theme.TabBarHeight * 2 +
-                    theme.FontSizeBody + 4 + theme.Padding / 2;
+  const int searchH = std::max(GuiContext->GetMetrics().Dp(26),
+                               theme.FontSizeBody + theme.Padding * 2);
+  const int hintH = gridArea.W >= GuiContext->GetMetrics().Dp(650)
+                        ? theme.FontSizeBody + theme.Padding
+                        : 0;
+  const int gridY = gridArea.Y + theme.Padding * 3 + theme.TabBarHeight * 2 +
+                    searchH + theme.Padding / 2 + hintH + theme.Padding / 2 +
+                    theme.Padding;
   click({gridArea.X + theme.Padding, gridY, theme.HotbarSlotSize,
          theme.HotbarSlotSize});
   PaletteScreen->Update(0);

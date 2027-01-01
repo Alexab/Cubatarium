@@ -119,6 +119,7 @@ void UConsoleScreen::Build(UGuiContext &ctx)
 
   auto log = std::make_unique<UGuiListView>(&ConsoleTheme);
   log->SetAcceptKeyNavigation(false);
+  log->SetVisibleRowCount(1);
   if (Session)
     log->BorrowItems(Session->GetChatLog());
   auto *log_view = log.get();
@@ -281,18 +282,21 @@ void UConsoleScreen::Relayout()
     return;
   }
 
-  const int panelH = std::max(inputH + 96, ViewportH * 42 / 100);
+  const int gap = std::max(4, padding / 2);
+  const int minPanelH = inputH + padding * 2 + gap + Scaled(72);
+  const int panelH = std::min(ViewportH, std::max(minPanelH, ViewportH * 42 / 100));
   const int panelY = oy + std::max(0, ViewportH - panelH);
+  const int inputY = panelY + panelH - inputH - padding;
+  const int logY = panelY + padding;
+  const int logH = std::max(0, inputY - gap - logY);
   Root->SetBounds({ox, panelY, ViewportW, panelH});
   if (LogView)
   {
-    LogView->SetBounds({ox + padding, panelY + padding, ViewportW - 2 * padding,
-                        std::max(32, panelH - inputH - 20)});
+    LogView->SetBounds({ox + padding, logY, ViewportW - 2 * padding, logH});
   }
   if (Input)
   {
-    Input->SetBounds({ox + padding, panelY + panelH - inputH - padding,
-                      ViewportW - 2 * padding, inputH});
+    Input->SetBounds({ox + padding, inputY, ViewportW - 2 * padding, inputH});
   }
 }
 

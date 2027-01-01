@@ -170,20 +170,30 @@ int UWorldViewSettingsForm::MeasureHeight(const GuiRect &area) const
   {
     return 0;
   }
-  const int row = Theme->FontSizeBody + 8;
-  const int gap = Theme->Padding / 2;
-  int height = row + gap;
-  height += row + gap;
-  height += ProjectionList ? ProjectionList->GetPreferredHeight() : row * 2;
-  height += gap;
-  if (ProjectionList && ProjectionList->GetSelectedIndex() == 1)
+  const int baseLabelH = Theme->FontSizeBody + Theme->Padding;
+  const int baseFieldH = Theme->FontSizeBody + Theme->Padding * 2;
+  const int captionGap = std::max(4, Theme->Padding / 2);
+  const int groupGap = std::max(8, Theme->Padding);
+
+  auto widgetH = [&](const UGuiWidget *w, int fallback)
+  { return w ? std::max(fallback, w->GetPreferredHeight()) : fallback; };
+
+  int height = 0;
+  auto add = [&](const UGuiWidget *w, int h, int gapAfter)
   {
-    height += row + gap;
-    height += row + gap;
-  }
-  height += (ShowFpWieldCheckbox ? ShowFpWieldCheckbox->GetPreferredHeight()
-                                 : row) +
-            gap;
+    if (!w || !w->IsVisible())
+    {
+      return;
+    }
+    height += h + gapAfter;
+  };
+
+  add(SectionLabel, widgetH(SectionLabel, baseLabelH), captionGap);
+  add(ProjectionLabel, widgetH(ProjectionLabel, baseLabelH), captionGap);
+  add(ProjectionList, widgetH(ProjectionList, baseLabelH * 2), groupGap);
+  add(OrthoSizeLabel, widgetH(OrthoSizeLabel, baseLabelH), captionGap);
+  add(OrthoSizeInput, widgetH(OrthoSizeInput, baseFieldH), groupGap);
+  add(ShowFpWieldCheckbox, widgetH(ShowFpWieldCheckbox, baseLabelH), 0);
   return height;
 }
 
@@ -193,30 +203,33 @@ void UWorldViewSettingsForm::Layout(const GuiRect &area) const
   {
     return;
   }
-  const int row = Theme->FontSizeBody + 8;
-  const int gap = Theme->Padding / 2;
+  const int baseLabelH = Theme->FontSizeBody + Theme->Padding;
+  const int baseFieldH = Theme->FontSizeBody + Theme->Padding * 2;
+  const int captionGap = std::max(4, Theme->Padding / 2);
+  const int groupGap = std::max(8, Theme->Padding);
   int y = area.Y;
   const int x = area.X;
   const int w = area.W;
 
-  auto place = [&](UGuiWidget *widget, int height)
+  auto widgetH = [&](const UGuiWidget *widget, int fallback)
+  { return widget ? std::max(fallback, widget->GetPreferredHeight()) : fallback; };
+
+  auto place = [&](UGuiWidget *widget, int height, int gapAfter)
   {
     if (!widget || !widget->IsVisible())
     {
       return;
     }
     widget->SetBounds({x, y, w, height});
-    y += height + gap;
+    y += height + gapAfter;
   };
 
-  place(SectionLabel, row);
-  place(ProjectionLabel, row);
-  place(ProjectionList,
-        ProjectionList ? ProjectionList->GetPreferredHeight() : row * 2);
-  place(OrthoSizeLabel, row);
-  place(OrthoSizeInput, row);
-  place(ShowFpWieldCheckbox,
-        ShowFpWieldCheckbox ? ShowFpWieldCheckbox->GetPreferredHeight() : row);
+  place(SectionLabel, widgetH(SectionLabel, baseLabelH), captionGap);
+  place(ProjectionLabel, widgetH(ProjectionLabel, baseLabelH), captionGap);
+  place(ProjectionList, widgetH(ProjectionList, baseLabelH * 2), groupGap);
+  place(OrthoSizeLabel, widgetH(OrthoSizeLabel, baseLabelH), captionGap);
+  place(OrthoSizeInput, widgetH(OrthoSizeInput, baseFieldH), groupGap);
+  place(ShowFpWieldCheckbox, widgetH(ShowFpWieldCheckbox, baseLabelH), 0);
 }
 
 } // namespace cutum

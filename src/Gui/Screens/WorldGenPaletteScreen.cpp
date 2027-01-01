@@ -244,8 +244,9 @@ void UWorldGenPaletteScreen::RelayoutPanel()
   int y = panelY + pad;
   if (BannerLabel)
   {
-    BannerLabel->SetBounds({panelX + pad, y, panelW - pad * 2, 24});
-    y += 28;
+    const int bannerH = BannerLabel->GetPreferredHeight();
+    BannerLabel->SetBounds({panelX + pad, y, panelW - pad * 2, bannerH});
+    y += bannerH + std::max(4, pad / 2);
   }
   if (MainTabs)
   {
@@ -273,22 +274,28 @@ void UWorldGenPaletteScreen::RelayoutPanel()
       y += tabH + pad;
     }
   }
+  if (PrimaryButton)
+  {
+    SyncPrimaryAction();
+  }
+  const bool showPrimary = PrimaryButton && PrimaryButton->IsVisible();
   const int buttonH = tabH;
-  const int bottomH = buttonH * 2 + pad;
+  const int btnGap = std::max(4, pad / 2);
+  const int bottomH =
+      (showPrimary ? (buttonH + btnGap) : 0) + buttonH + pad;
   if (ContentScroll)
   {
     const int contentH =
-        std::max(120, panelH - (y - panelY) - bottomH - pad);
+        std::max(24, panelH - (y - panelY) - bottomH - pad);
     ContentScroll->SetBounds({panelX + pad, y, panelW - pad * 2, contentH});
     y += contentH + pad;
     ContentScroll->LayoutContent();
   }
   if (PrimaryButton)
   {
-    SyncPrimaryAction();
     PrimaryButton->SetBounds({panelX + pad, y, panelW - pad * 2, buttonH});
-    if (objectsTab || !HasPreviewPane())
-      y += buttonH + pad / 2;
+    if (showPrimary)
+      y += buttonH + btnGap;
   }
   if (ResetButton)
   {
@@ -305,8 +312,10 @@ void UWorldGenPaletteScreen::RelayoutPanel()
     int py = pickY + pad;
     if (PickerTitleLabel)
     {
-      PickerTitleLabel->SetBounds({pickX + pad, py, pickW - pad * 2, 24});
-      py += 28;
+      const int pickerTitleH = PickerTitleLabel->GetPreferredHeight();
+      PickerTitleLabel->SetBounds(
+          {pickX + pad, py, pickW - pad * 2, pickerTitleH});
+      py += pickerTitleH + std::max(4, pad / 2);
     }
     if (PickerCloseButton)
     {
@@ -316,7 +325,8 @@ void UWorldGenPaletteScreen::RelayoutPanel()
     if (PickerScroll)
     {
       PickerScroll->SetBounds(
-          {pickX + pad, py, pickW - pad * 2, pickH - (py - pickY) - pad});
+          {pickX + pad, py, pickW - pad * 2,
+           std::max(0, pickH - (py - pickY) - pad)});
       PickerScroll->LayoutContent();
     }
   }

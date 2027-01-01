@@ -296,7 +296,10 @@ void ULoadWorldScreen::Relayout()
         std::max(theme->FontSizeBody + theme->Padding,
                  PackSubtitle->GetPreferredHeight());
     const int gap = std::max(4, theme->Padding / 2);
-    List->SetBounds({area.X, area.Y, area.W, std::max(0, area.H - subH - gap)});
+    const int listAvailH = std::max(0, area.H - subH - gap);
+    const int rowH = std::max(1, UGuiScrollableListBase::ComputeRowHeightForTheme(theme));
+    List->SetVisibleRowCount(std::clamp(listAvailH / rowH, 1, 5));
+    List->SetBounds({area.X, area.Y, area.W, listAvailH});
     PackSubtitle->SetBounds({area.X, area.Y + area.H - subH, area.W, subH});
     if (EmptyLabel)
     {

@@ -161,8 +161,10 @@ void UGuiPopupMenu::Draw(IUGuiRenderer &renderer)
     }
     const glm::vec3 color =
         Items[i].enabled ? Theme->TextPrimary : Theme->TextSecondary;
-    renderer.DrawText(Items[i].label, row.X + Theme->Padding,
-                      row.Y + Theme->Padding, color);
+    const int measuredH = renderer.MeasureTextHeight(Items[i].label);
+    const int textH = measuredH > 0 ? measuredH : Theme->FontSizeBody;
+    const int textY = row.Y + std::max(0, (rowH - textH) / 2);
+    renderer.DrawText(Items[i].label, row.X + Theme->Padding, textY, color);
     y += rowH;
   }
 }

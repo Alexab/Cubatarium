@@ -45,8 +45,12 @@ void UGuiWindow::Draw(IUGuiRenderer &renderer)
   const int title_h = Theme->TitleBarHeight;
   const GuiRect titleBar{Bounds.X, Bounds.Y, Bounds.W, title_h};
   renderer.DrawFilledRect(titleBar, Theme->ButtonPressed);
-  renderer.DrawText(Title, titleBar.X + Theme->Padding,
-                    titleBar.Y + Theme->Padding / 2, Theme->TextPrimary);
+  const int measuredH = renderer.MeasureTextHeight(Title);
+  const int titleTextH = measuredH > 0 ? measuredH : Theme->FontSizeBody;
+  const int titleTextY =
+      titleBar.Y + std::max(0, (title_h - titleTextH) / 2);
+  renderer.DrawText(Title, titleBar.X + Theme->Padding, titleTextY,
+                    Theme->TextPrimary);
 
   const GuiRect client = GetClientArea();
   const bool clipClient = client.W > 0 && client.H > 0;

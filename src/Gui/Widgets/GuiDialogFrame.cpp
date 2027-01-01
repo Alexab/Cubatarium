@@ -263,14 +263,36 @@ void UGuiDialogFrame::LayoutFrame()
   if (!FooterButtons.empty())
   {
     const int pad = Theme ? Theme->Padding : 8;
-    GuiRect footer{area.X + pad, footerY + pad / 2, area.W - pad * 2,
+    const int gap =
+        Theme ? std::max(8, Theme->Padding + Theme->Padding / 2) : 12;
+    GuiRect footer{area.X + pad, footerY + pad / 2,
+                   std::max(0, area.W - pad * 2),
                    std::max(0, footer_h - pad)};
-    std::vector<UGuiWidget *> btns;
+    std::vector<UGuiButton *> visibleBtns;
+    visibleBtns.reserve(FooterButtons.size());
     for (UGuiButton *btn : FooterButtons)
     {
-      btns.push_back(btn);
+      if (btn && btn->IsVisible())
+      {
+        visibleBtns.push_back(btn);
+      }
     }
-    UGuiLayout::StackHorizontal(footer, 12, 0, btns);
+    if (!visibleBtns.empty())
+    {
+      const int count = static_cast<int>(visibleBtns.size());
+      const int defaultBtnW =
+          Theme ? std::max(100, Theme->FontSizeBody * 7 + Theme->Padding * 2)
+                : 100;
+      const int maxPerBtn =
+          std::max(1, (footer.W - gap * std::max(0, count - 1)) / count);
+      const int btnW = std::min(defaultBtnW, maxPerBtn);
+      int bx = footer.X;
+      for (UGuiButton *btn : visibleBtns)
+      {
+        btn->SetBounds({bx, footer.Y, btnW, footer.H});
+        bx += btnW + gap;
+      }
+    }
   }
 }
 

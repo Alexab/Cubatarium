@@ -18,12 +18,17 @@ constexpr int kVisibleRows = 5;
 
 int HintHeight(const GuiTheme *theme)
 {
-  return theme ? theme->FontSizeBody + std::max(6, theme->Padding) : 22;
+  if (!theme)
+  {
+    return 28;
+  }
+  const int lineH = theme->FontSizeBody + std::max(2, theme->Padding / 2);
+  return lineH + theme->Padding;
 }
 
 int HintListGap(const GuiTheme *theme)
 {
-  return theme ? std::max(4, theme->Padding / 2) : 4;
+  return theme ? std::max(6, theme->Padding / 2) : 6;
 }
 
 int WarnHeight(const GuiTheme *theme)
@@ -57,9 +62,7 @@ UResourcePackPickerForm::UResourcePackPickerForm(const GuiTheme *theme,
 
 int UResourcePackPickerForm::VisibleListHeight(const GuiTheme *theme)
 {
-  const int rowH =
-      theme ? theme->FontSizeBody + std::max(4, theme->Padding / 2) : 20;
-  return kVisibleRows * rowH;
+  return kVisibleRows * UGuiScrollableListBase::ComputeRowHeightForTheme(theme);
 }
 
 std::string
@@ -405,12 +408,12 @@ int UResourcePackPickerForm::MeasureHeight(const GuiRect &area) const
   const int warnExtra =
       (WarningLabel && WarningLabel->IsVisible()) ? warnH : 0;
   const int listH = VisibleListHeight(Theme);
-  const int columnBlockH = hintH + hintGap + listH;
+  const int columnBlockH = hintH + hintGap + listH + pad;
   if (UseHorizontalColumns(Theme, area.W))
   {
-    return hintH + columnBlockH + warnExtra + pad * 2;
+    return hintH + hintGap + columnBlockH + warnExtra;
   }
-  return hintH + columnBlockH + columnBlockH + warnExtra + pad * 2;
+  return hintH + hintGap + columnBlockH * 2 + warnExtra;
 }
 
 void UResourcePackPickerForm::Layout(const GuiRect &area) const
@@ -432,7 +435,7 @@ void UResourcePackPickerForm::Layout(const GuiRect &area) const
   if (PriorityHintLabel)
   {
     PriorityHintLabel->SetBounds({area.X, y, area.W, hintH});
-    y += hintH;
+    y += hintH + hintGap;
   }
 
   if (UseHorizontalColumns(Theme, area.W))
