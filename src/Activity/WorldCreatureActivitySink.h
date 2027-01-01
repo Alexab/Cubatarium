@@ -38,6 +38,24 @@ public:
   UCreatureGroupRegistry *Groups() override;
   std::optional<glm::vec3> LeaderOrigin(CreatureId Id) const override;
 
+  std::optional<NpcProfile> GetNpcProfile(CreatureId Id) const override;
+  FactionId GetCreatureFaction(CreatureId Id) const override;
+  float GetCreatureHealthFraction(CreatureId Id) const override;
+  bool HasReadyRangedWeapon(CreatureId Id) const override;
+  bool SelectCombatWeapon(CreatureId Id, bool preferRanged) override;
+  bool TryEatFoodFromInventory(CreatureId Id) override;
+  bool TryEquipBestGear(CreatureId Id) override;
+  bool TryCraftRoleSupplies(CreatureId Id) override;
+  bool AllowsBotWorldEdits(CreatureId Id, bool autonomous) const override;
+  bool IsFactionHostile(CreatureId self, CreatureId other) const override;
+  std::optional<std::pair<CreatureId, glm::vec3>>
+  FindFactionAlarmTarget(CreatureId self,
+                         const glm::vec3 &origin) const override;
+  std::optional<std::pair<CreatureId, glm::vec3>>
+  FindHuntablePrey(CreatureId self, const glm::vec3 &origin,
+                   float radius) const override;
+  bool TryTendFarmBlock(CreatureId self, const glm::ivec3 &pos) override;
+
 private:
   UWorld &World;
 };

@@ -208,6 +208,87 @@ std::optional<ForageSpot> UWorld::FindForage(const CreatureDiet &diet,
   return GetCreatureEcology().FindForage(*this, diet, position, radius);
 }
 
+float UWorld::GetTimeOfDayNormalized() const
+{
+  return Atmosphere.GetState().TimeOfDayNormalized;
+}
+
+bool UWorld::IsStormyWeather() const
+{
+  const auto weather = Atmosphere.GetState().Weather;
+  return weather == WorldWeatherType::Rain ||
+         weather == WorldWeatherType::Storm ||
+         weather == WorldWeatherType::Snow;
+}
+
+std::optional<glm::vec3>
+UWorld::FindNearestDroppedItem(const glm::vec3 &origin, float radius) const
+{
+  if (radius <= 0.f)
+    return std::nullopt;
+  const float rSq = radius * radius;
+  std::optional<glm::vec3> best;
+  float bestDistSq = rSq;
+  for (const auto &item : GetItemSystem().GetActiveItems())
+  {
+    if (item.carrierId != 0 || item.flying || item.arrow)
+      continue;
+    const glm::vec3 d = item.position - origin;
+    const float distSq = d.x * d.x + d.y * d.y + d.z * d.z;
+    if (distSq <= bestDistSq)
+    {
+      bestDistSq = distSq;
+      best = item.position;
+    }
+  }
+  return best;
+}
+
+std::optional<glm::ivec3> UWorld::FindNearestBlockByName(
+    const glm::vec3 &origin, int radiusXZ, int radiusY,
+    const std::vector<std::string> &blockNames) const
+{
+  if (blockNames.empty() || radiusXZ <= 0)
+    return std::nullopt;
+  std::vector<BlockId> wanted;
+  wanted.reserve(blockNames.size());
+  for (const auto &name : blockNames)
+  {
+    const BlockId id = GetBlockRegistry().GetIdByTypeName(name);
+    if (id != BLOCK_AIR)
+      wanted.push_back(id);
+  }
+  if (wanted.empty())
+    return std::nullopt;
+  const glm::ivec3 center(static_cast<int>(std::floor(origin.x)),
+                          static_cast<int>(std::floor(origin.y)),
+                          static_cast<int>(std::floor(origin.z)));
+  std::optional<glm::ivec3> best;
+  int bestDistSq = (std::numeric_limits<int>::max)();
+  const int rXZ = std::clamp(radiusXZ, 1, 20);
+  const int rY = std::clamp(radiusY, 1, 6);
+  for (int dy = -rY; dy <= rY; ++dy)
+  {
+    for (int dx = -rXZ; dx <= rXZ; ++dx)
+    {
+      for (int dz = -rXZ; dz <= rXZ; ++dz)
+      {
+        const int d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 >= bestDistSq)
+          continue;
+        const glm::ivec3 pos = center + glm::ivec3(dx, dy, dz);
+        const BlockId b = GetBlockWorld().GetBlock(pos);
+        if (std::find(wanted.begin(), wanted.end(), b) != wanted.end())
+        {
+          bestDistSq = d2;
+          best = pos;
+        }
+      }
+    }
+  }
+  return best;
+}
+
 bool UWorld::IsWithinActivityRange(const glm::vec3 &body_origin) const
 {
   const std::optional<ControlledCreatureInfo> controlled =

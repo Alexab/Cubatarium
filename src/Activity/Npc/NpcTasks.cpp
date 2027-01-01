@@ -1,0 +1,808 @@
+#include "Activity/Npc/NpcTasks.h"
+#include "Activity/Helpers/CreatureActivityNavigation.h"
+#include "Activity/Helpers/CreatureActivitySteering.h"
+#include "Creatures/Influence/InfluenceIntentUtil.h"
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <optional>
+#include <utility>
+
+namespace cutum
+{
+
+float NpcBaseMoveSpeed(const CreatureBehaviorSnapshot &snapshot) noexcept
+{
+  return std::max(snapshot.behavior.moveSpeed, snapshot.locomotion.walkSpeed);
+}
+
+glm::vec3 SteerNpcToward(const NpcTickContext &ctx, const glm::vec3 &goal,
+                         float arriveRadius, int searchDistance)
+{
+  NavigationQuery query;
+  query.search_distance = searchDistance;
+  query.body_height = NavigationBodyHeightForBounds(ctx.Snapshot.boundsSize.y);
+  query.body_width = NavigationBodyWidthForBounds(ctx.Snapshot.boundsSize);
+  query.max_jump = ctx.Snapshot.locomotion.jumpHeightBlocks;
+  query.reject_fluid_nodes = ctx.Snapshot.habitat == CreatureHabitat::Terrestrial;
+
+  glm::vec3 dir = ctx.Sink.SteerAlongPath(
+      ctx.Blackboard.Navigation, ctx.SelfId, ctx.View.typeId,
+      ctx.View.bodyOrigin, goal, query, ctx.Dt, arriveRadius);
+  if (glm::length(dir) < 1e-4f)
+  {
+    dir = XzDirectionFromTo(ctx.View.bodyOrigin, goal);
+    PickApproachDirection(ctx.Perception, ctx.Snapshot.habitat,
+                          ctx.View.bodyOrigin, dir, ctx.Snapshot.boundsSize,
+                          ctx.SelfId, dir);
+  }
+  return ApplyWallFeelers(ctx.Perception, ctx.Snapshot.habitat,
+                          ctx.View.bodyOrigin, dir, ctx.Snapshot.boundsSize,
+                          ctx.SelfId);
+}
+
+namespace
+{
+
+struct ThreatQuery
+{
+  CreatureId Id{0};
+  glm::vec3 Pos{0.f};
+  float DistXZ{std::numeric_limits<float>::max()};
+};
+
+std::optional<ThreatQuery> FindNearestHostileThreat(const NpcTickContext &ctx,
+                                                    float aggroRadius)
+{
+  const auto neighbors = ctx.Perception.QueryCreatureNeighborsInRadius(
+      ctx.View.bodyOrigin, aggroRadius, ctx.SelfId);
+  ThreatQuery best;
+  bool stickyFound = false;
+
+  auto consider = [&](CreatureId candId, const glm::vec3 &candPos)
+  {
+    if (candId == 0 || candId == ctx.SelfId)
+      return;
+    const float d = HorizontalDistanceXZ(ctx.View.bodyOrigin, candPos);
+    if (candId == ctx.Blackboard.TargetId &&
+        ctx.Sink.IsFactionHostile(ctx.SelfId, candId))
+    {
+      stickyFound = true;
+      best = {candId, candPos, d};
+      return;
+    }
+    if (!stickyFound && d < best.DistXZ &&
+        ctx.Sink.IsFactionHostile(ctx.SelfId, candId))
+    {
+      best = {candId, candPos, d};
+    }
+  };
+
+  for (const auto &n : neighbors)
+    consider(n.Id, n.bodyOrigin);
+
+  // Multi-player perception check (MP-0 #2): players may be hostile targets
+  // for Bandits or low-reputation Villagers/Guards.
+  for (const auto &p :
+       ctx.Perception.QueryPlayersInRadius(ctx.View.bodyOrigin, aggroRadius))
+  {
+    consider(p.Id, p.bodyOrigin);
+  }
+
+  // Allied faction alarm fallback (within 24..32 blocks).
+  if (best.Id == 0)
+  {
+    if (const auto alarm =
+            ctx.Sink.FindFactionAlarmTarget(ctx.SelfId, ctx.View.bodyOrigin))
+    {
+      const float d = HorizontalDistanceXZ(ctx.View.bodyOrigin, alarm->second);
+      best = {alarm->first, alarm->second, d};
+    }
+  }
+
+  if (best.Id == 0)
+    return std::nullopt;
+  return best;
+}
+
+// ---------------------------------------------------------------------------
+// Base Task 1: EscapeHazard (lava / drowning)
+// ---------------------------------------------------------------------------
+class NpcTaskEscapeHazard final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "escape_hazard"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    const auto surr = ctx.Perception.SampleSurroundings(
+        ctx.View.bodyOrigin, ctx.Snapshot.boundsSize);
+    if (surr.inLava || surr.headInWater)
+      return 100.f;
+    if (surr.inWater && ctx.Snapshot.habitat == CreatureHabitat::Terrestrial)
+      return 70.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const auto refuge = ctx.Perception.FindRefuge(
+        ctx.Snapshot.habitat, ctx.View.bodyOrigin, ctx.Snapshot.boundsSize);
+    if (refuge)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, *refuge, 0.5f, 16);
+    }
+    else
+    {
+      outIntent.moveDirWorld = glm::vec3(1.f, 0.f, 0.f);
+    }
+    outIntent.wantJump = true;
+    outIntent.wantSprint = true;
+    outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 1.15f;
+    outIntent.suggestedAnim = LocomotionState::Swim;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Base Task 2: CombatOrFlee (faction-aware melee + ballistic ranged + flee)
+// ---------------------------------------------------------------------------
+class NpcTaskCombatOrFlee final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "combat_or_flee"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId == "companion" && !ctx.Profile.CombatAssist)
+      return 0.f;
+    const float radius = std::max(14.f, ctx.Snapshot.behavior.aggroRadius);
+    const auto threat = FindNearestHostileThreat(ctx, radius);
+    if (!threat)
+      return 0.f;
+    return IsCombatCapableRole(ctx.Profile.RoleId) ? 90.f : 92.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const float radius = std::max(14.f, ctx.Snapshot.behavior.aggroRadius);
+    const auto threat = FindNearestHostileThreat(ctx, radius);
+    if (!threat)
+    {
+      ctx.Blackboard.TargetId = 0;
+      return false;
+    }
+    ctx.Blackboard.TargetId = threat->Id;
+    const float hpFrac = ctx.Sink.GetCreatureHealthFraction(ctx.SelfId);
+    const bool shouldFlee =
+        IsCivilianRole(ctx.Profile.RoleId) || hpFrac < 0.22f;
+
+    if (shouldFlee)
+    {
+      glm::vec3 goal = ctx.Profile.HasHome ? ctx.Profile.HomePos
+                                           : ctx.View.bodyOrigin;
+      if (!ctx.Profile.HasHome ||
+          HorizontalDistanceXZ(ctx.View.bodyOrigin, goal) < 2.5f)
+      {
+        const glm::vec3 away =
+            XzDirectionFromTo(threat->Pos, ctx.View.bodyOrigin);
+        goal = ctx.View.bodyOrigin +
+               (glm::length(away) > 1e-4f ? away : glm::vec3(1.f, 0.f, 0.f)) *
+                   14.f;
+      }
+      outIntent.moveDirWorld = SteerNpcToward(ctx, goal, 0.6f, 24);
+      outIntent.wantSprint = true;
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 1.15f;
+      outIntent.suggestedAnim = LocomotionState::Run;
+      return true;
+    }
+
+    const bool preferRanged =
+        IsRangedPreferredRole(ctx.Profile.RoleId) &&
+        ctx.Sink.HasReadyRangedWeapon(ctx.SelfId);
+    const float verticalGap = std::abs(threat->Pos.y - ctx.View.bodyOrigin.y);
+
+    // Ballistic ranged engagement (hunter, bandit_archer, or bow-equipped).
+    if (preferRanged && threat->DistXZ >= 4.0f && threat->DistXZ <= 22.0f)
+    {
+      ctx.Sink.SelectCombatWeapon(ctx.SelfId, true);
+      if (threat->DistXZ < 7.5f)
+      {
+        // Backpedal to maintain archery standoff
+        const glm::vec3 away =
+            XzDirectionFromTo(threat->Pos, ctx.View.bodyOrigin);
+        outIntent.moveDirWorld =
+            ApplyWallFeelers(ctx.Perception, ctx.Snapshot.habitat,
+                             ctx.View.bodyOrigin, away, ctx.Snapshot.boundsSize,
+                             ctx.SelfId);
+        outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.75f;
+        outIntent.suggestedAnim = LocomotionState::Walk;
+      }
+      else
+      {
+        outIntent.moveDirWorld = glm::vec3(0.f);
+        outIntent.moveSpeed = 0.f;
+        outIntent.suggestedAnim = LocomotionState::Idle;
+      }
+      if (ctx.Blackboard.AttackCooldownSec <= 0.f)
+      {
+        outIntent.Influence.Channel = InfluenceChannel::Ranged;
+        outIntent.Influence.TargetId = threat->Id;
+        outIntent.Influence.HasTargetPoint = true;
+        outIntent.Influence.TargetPoint = threat->Pos + glm::vec3(0.f, 0.9f, 0.f);
+        outIntent.suggestedAnim = LocomotionState::Action;
+        ctx.Blackboard.AttackCooldownSec = 1.4f;
+      }
+      return true;
+    }
+
+    // Melee engagement
+    ctx.Sink.SelectCombatWeapon(ctx.SelfId, false);
+    const float attackRange = std::max(1.5f, ctx.Snapshot.behavior.attackRange);
+    if (threat->DistXZ <= attackRange && verticalGap <= 1.5f)
+    {
+      outIntent.moveDirWorld = glm::vec3(0.f);
+      outIntent.moveSpeed = 0.f;
+      if (ctx.Blackboard.AttackCooldownSec <= 0.f)
+      {
+        SetMeleeInfluenceIntent(outIntent, threat->Id);
+        outIntent.suggestedAnim = LocomotionState::Action;
+        ctx.Blackboard.AttackCooldownSec =
+            std::max(0.55f, ctx.Snapshot.behavior.attackCooldown);
+      }
+      else if (hpFrac < 0.6f)
+      {
+        outIntent.wantBlocking = true;
+      }
+      return true;
+    }
+
+    outIntent.moveDirWorld = SteerNpcToward(ctx, threat->Pos, 0.5f, 32);
+    outIntent.wantSprint = threat->DistXZ > 5.0f;
+    outIntent.moveSpeed =
+        NpcBaseMoveSpeed(ctx.Snapshot) * (outIntent.wantSprint ? 1.15f : 1.0f);
+    outIntent.suggestedAnim = LocomotionState::Run;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Base Task 3: SelfCare (eat food when hungry or wounded)
+// ---------------------------------------------------------------------------
+class NpcTaskSelfCare final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "self_care"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Blackboard.EatCooldownSec > 0.f)
+      return 0.f;
+    const float hp = ctx.Sink.GetCreatureHealthFraction(ctx.SelfId);
+    if (ctx.View.satiety < 0.55f || hp < 0.65f)
+      return 75.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    ctx.Blackboard.EatCooldownSec = 6.0f;
+    if (ctx.Sink.TryEatFoodFromInventory(ctx.SelfId))
+    {
+      outIntent.suggestedAnim = LocomotionState::Idle;
+      return true;
+    }
+    return false;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Base Task 4: LootAndEquip (auto-equip armor/shield + collect nearby drops)
+// ---------------------------------------------------------------------------
+class NpcTaskLootAndEquip final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "loot_and_equip"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Blackboard.EquipCooldownSec <= 0.f)
+    {
+      ctx.Blackboard.EquipCooldownSec = 4.0f;
+      ctx.Sink.TryEquipBestGear(ctx.SelfId);
+    }
+    if (!ctx.Profile.AutoPickup)
+      return 0.f;
+    if (ctx.Perception.FindNearestDroppedItem(ctx.View.bodyOrigin, 9.0f))
+      return 55.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const auto drop =
+        ctx.Perception.FindNearestDroppedItem(ctx.View.bodyOrigin, 9.0f);
+    if (!drop)
+      return false;
+    outIntent.moveDirWorld = SteerNpcToward(ctx, *drop, 0.5f, 16);
+    outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.9f;
+    outIntent.suggestedAnim = LocomotionState::Walk;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Base Task 5: CraftAndCook (rest/evening opportunistic supply crafting)
+// ---------------------------------------------------------------------------
+class NpcTaskCraftAndCook final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "craft_and_cook"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Blackboard.CraftCooldownSec > 0.f)
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Rest ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 45.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    ctx.Blackboard.CraftCooldownSec = 15.0f;
+    if (ctx.Sink.TryCraftRoleSupplies(ctx.SelfId))
+    {
+      outIntent.suggestedAnim = LocomotionState::Action;
+      return true;
+    }
+    return false;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Base Task 6: ShelterAndSleep (night or storm return to BedPos/HomePos)
+// ---------------------------------------------------------------------------
+class NpcTaskShelterAndSleep final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "shelter_and_sleep"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Schedule == NpcScheduleSlot::Sleep)
+      return 40.f;
+    if (ctx.Schedule == NpcScheduleSlot::Rest &&
+        ctx.Perception.IsStormyWeather() &&
+        IsCivilianRole(ctx.Profile.RoleId))
+      return 38.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 anchor =
+        ctx.Profile.HasBed ? ctx.Profile.BedPos
+                           : (ctx.Profile.HasHome ? ctx.Profile.HomePos
+                                                  : ctx.View.bodyOrigin);
+    const float dist = HorizontalDistanceXZ(ctx.View.bodyOrigin, anchor);
+    if (dist > 2.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, anchor, 0.7f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    outIntent.wantSleep = ctx.Schedule == NpcScheduleSlot::Sleep;
+    outIntent.wantSit = !outIntent.wantSleep;
+    outIntent.moveDirWorld = glm::vec3(0.f);
+    outIntent.moveSpeed = 0.f;
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Base Task 7: SocialInteract (evening mingle around village/home)
+// ---------------------------------------------------------------------------
+class NpcTaskSocialInteract final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "social_interact"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Schedule == NpcScheduleSlot::Socialize &&
+        IsCivilianRole(ctx.Profile.RoleId))
+      return 22.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 center =
+        ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin;
+    const float dist = HorizontalDistanceXZ(ctx.View.bodyOrigin, center);
+    if (dist > 6.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, center, 1.5f, 24);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.75f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    outIntent.moveDirWorld = glm::vec3(0.f);
+    outIntent.moveSpeed = 0.f;
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 1: Companion (Follow / Stay / Patrol / GuardArea)
+// ---------------------------------------------------------------------------
+class NpcTaskCompanion final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_companion"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    return ctx.Profile.RoleId == "companion" ? 35.f : 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    if (ctx.Profile.Order == CompanionOrder::Stay)
+    {
+      outIntent.suggestedAnim = LocomotionState::Idle;
+      return true;
+    }
+
+    if (ctx.Profile.Order == CompanionOrder::Patrol &&
+        !ctx.Profile.PatrolRoute.empty())
+    {
+      const glm::vec3 &wp =
+          ctx.Profile.PatrolRoute[ctx.Blackboard.PatrolIndex %
+                                  ctx.Profile.PatrolRoute.size()];
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, wp) <= 1.8f)
+        ctx.Blackboard.PatrolIndex =
+            (ctx.Blackboard.PatrolIndex + 1) % ctx.Profile.PatrolRoute.size();
+      outIntent.moveDirWorld = SteerNpcToward(ctx, wp, 0.8f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+
+    if (ctx.Profile.Order == CompanionOrder::GuardArea && ctx.Profile.HasHome)
+    {
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, ctx.Profile.HomePos) > 4.0f)
+      {
+        outIntent.moveDirWorld =
+            SteerNpcToward(ctx, ctx.Profile.HomePos, 1.0f, 32);
+        outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+        outIntent.suggestedAnim = LocomotionState::Walk;
+        return true;
+      }
+      outIntent.suggestedAnim = LocomotionState::Idle;
+      return true;
+    }
+
+    // Default: Follow OwnerId (MP-0 #2) or nearest live player
+    std::optional<glm::vec3> ownerPos;
+    if (ctx.Profile.OwnerId != 0)
+    {
+      ownerPos = ctx.Perception.GetCreatureBodyOrigin(ctx.Profile.OwnerId);
+    }
+    if (!ownerPos)
+    {
+      if (const auto nearest =
+              ctx.Perception.QueryNearestPlayer(ctx.View.bodyOrigin, 64.f))
+      {
+        ownerPos = NavigationGoalBodyFromControlled(*nearest);
+      }
+    }
+    if (!ownerPos)
+    {
+      outIntent.suggestedAnim = LocomotionState::Idle;
+      return true;
+    }
+    const float dist = HorizontalDistanceXZ(ctx.View.bodyOrigin, *ownerPos);
+    if (dist > 3.5f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, *ownerPos, 1.2f, 32);
+      outIntent.wantSprint = dist > 10.0f;
+      outIntent.moveSpeed =
+          NpcBaseMoveSpeed(ctx.Snapshot) * (outIntent.wantSprint ? 1.15f : 1.0f);
+      outIntent.suggestedAnim =
+          outIntent.wantSprint ? LocomotionState::Run : LocomotionState::Walk;
+      return true;
+    }
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 2: Farmer (daytime tend crops near WorkPos / HomePos)
+// ---------------------------------------------------------------------------
+class NpcTaskFarmerWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_farmer"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "farmer")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 farmAnchor =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, farmAnchor) > 14.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, farmAnchor, 1.5f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    static const std::vector<std::string> kFarmTargets = {
+        "wheat", "crop", "grass_tall", "tall_grass"};
+    if (const auto blockPos = ctx.Perception.FindNearestBlockByName(
+            farmAnchor, 10, 3, kFarmTargets))
+    {
+      const glm::vec3 blockCenter(static_cast<float>(blockPos->x) + 0.5f,
+                                  static_cast<float>(blockPos->y),
+                                  static_cast<float>(blockPos->z) + 0.5f);
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, blockCenter) > 2.2f)
+      {
+        outIntent.moveDirWorld = SteerNpcToward(ctx, blockCenter, 1.2f, 24);
+        outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+        outIntent.suggestedAnim = LocomotionState::Walk;
+        return true;
+      }
+      if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+      {
+        ctx.Blackboard.WorkCooldownSec = 2.5f;
+        if (ctx.Sink.AllowsBotWorldEdits(ctx.SelfId, false))
+        {
+          ctx.Sink.TryTendFarmBlock(ctx.SelfId, *blockPos);
+        }
+        outIntent.suggestedAnim = LocomotionState::Action;
+        return true;
+      }
+    }
+    // Gentle patrol around farm plot
+    if (ctx.Blackboard.WanderTimerSec <= 0.f)
+    {
+      ctx.Blackboard.WanderTimerSec = 3.5f;
+      ctx.Blackboard.WanderDir = RandomLocomotionDirection(ctx.Snapshot.habitat);
+    }
+    outIntent.moveDirWorld = ApplyWallFeelers(
+        ctx.Perception, ctx.Snapshot.habitat, ctx.View.bodyOrigin,
+        ctx.Blackboard.WanderDir, ctx.Snapshot.boundsSize, ctx.SelfId);
+    outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.6f;
+    outIntent.suggestedAnim = LocomotionState::Walk;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 3: Hunter (stalk & hunt wildlife in outer ring with bow/melee)
+// ---------------------------------------------------------------------------
+class NpcTaskHunterWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_hunter"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "hunter")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    if (const auto prey =
+            ctx.Sink.FindHuntablePrey(ctx.SelfId, ctx.View.bodyOrigin, 28.f))
+    {
+      const float dist = HorizontalDistanceXZ(ctx.View.bodyOrigin, prey->second);
+      const bool hasBow = ctx.Sink.HasReadyRangedWeapon(ctx.SelfId);
+      if (hasBow && dist >= 6.0f && dist <= 18.0f)
+      {
+        ctx.Sink.SelectCombatWeapon(ctx.SelfId, true);
+        outIntent.wantCrouch = true;
+        outIntent.moveDirWorld = glm::vec3(0.f);
+        outIntent.moveSpeed = 0.f;
+        if (ctx.Blackboard.AttackCooldownSec <= 0.f)
+        {
+          outIntent.Influence.Channel = InfluenceChannel::Ranged;
+          outIntent.Influence.TargetId = prey->first;
+          outIntent.Influence.HasTargetPoint = true;
+          outIntent.Influence.TargetPoint = prey->second + glm::vec3(0.f, 0.5f, 0.f);
+          outIntent.suggestedAnim = LocomotionState::Action;
+          ctx.Blackboard.AttackCooldownSec = 1.6f;
+        }
+        return true;
+      }
+      if (!hasBow && dist <= 2.0f)
+      {
+        ctx.Sink.SelectCombatWeapon(ctx.SelfId, false);
+        if (ctx.Blackboard.AttackCooldownSec <= 0.f)
+        {
+          SetMeleeInfluenceIntent(outIntent, prey->first);
+          outIntent.suggestedAnim = LocomotionState::Action;
+          ctx.Blackboard.AttackCooldownSec = 1.0f;
+        }
+        return true;
+      }
+      // Stalk closer
+      outIntent.moveDirWorld = SteerNpcToward(ctx, prey->second, 1.0f, 32);
+      outIntent.wantCrouch = hasBow && dist < 20.0f && dist > 12.0f;
+      outIntent.moveSpeed =
+          NpcBaseMoveSpeed(ctx.Snapshot) * (outIntent.wantCrouch ? 0.5f : 0.95f);
+      outIntent.suggestedAnim =
+          outIntent.wantCrouch ? LocomotionState::Crouch : LocomotionState::Walk;
+      return true;
+    }
+
+    // Patrol hunting ring around HomePos
+    const glm::vec3 home =
+        ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin;
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, home) > 36.f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, home, 3.0f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    if (ctx.Blackboard.WanderTimerSec <= 0.f)
+    {
+      ctx.Blackboard.WanderTimerSec = 4.0f;
+      ctx.Blackboard.WanderDir = RandomLocomotionDirection(ctx.Snapshot.habitat);
+    }
+    outIntent.moveDirWorld = ApplyWallFeelers(
+        ctx.Perception, ctx.Snapshot.habitat, ctx.View.bodyOrigin,
+        ctx.Blackboard.WanderDir, ctx.Snapshot.boundsSize, ctx.SelfId);
+    outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.75f;
+    outIntent.suggestedAnim = LocomotionState::Walk;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 4: Bandit (camp patrol / ambush / raid)
+// ---------------------------------------------------------------------------
+class NpcTaskBanditPatrol final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_bandit"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    return IsBanditRole(ctx.Profile.RoleId) ? 33.f : 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    if (!ctx.Profile.PatrolRoute.empty())
+    {
+      const glm::vec3 &wp =
+          ctx.Profile.PatrolRoute[ctx.Blackboard.PatrolIndex %
+                                  ctx.Profile.PatrolRoute.size()];
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, wp) <= 2.0f)
+        ctx.Blackboard.PatrolIndex =
+            (ctx.Blackboard.PatrolIndex + 1) % ctx.Profile.PatrolRoute.size();
+      outIntent.moveDirWorld = SteerNpcToward(ctx, wp, 0.8f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    const glm::vec3 camp =
+        ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin;
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, camp) > 18.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, camp, 2.0f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    if (ctx.Blackboard.WanderTimerSec <= 0.f)
+    {
+      ctx.Blackboard.WanderTimerSec = 3.5f;
+      ctx.Blackboard.WanderDir = RandomLocomotionDirection(ctx.Snapshot.habitat);
+    }
+    outIntent.moveDirWorld = ApplyWallFeelers(
+        ctx.Perception, ctx.Snapshot.habitat, ctx.View.bodyOrigin,
+        ctx.Blackboard.WanderDir, ctx.Snapshot.boundsSize, ctx.SelfId);
+    outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.7f;
+    outIntent.suggestedAnim = LocomotionState::Walk;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Default fallback wander for roles without an active specialized task yet
+// ---------------------------------------------------------------------------
+class NpcTaskIdleWander final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "idle_wander"; }
+
+  float EvaluateScore(const NpcTickContext &) const override { return 1.f; }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 home =
+        ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin;
+    if (ctx.Profile.HasHome &&
+        HorizontalDistanceXZ(ctx.View.bodyOrigin, home) > 20.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, home, 2.0f, 24);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.75f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    if (ctx.Blackboard.WanderTimerSec <= 0.f)
+    {
+      ctx.Blackboard.WanderTimerSec = 3.0f;
+      ctx.Blackboard.WanderDir = RandomLocomotionDirection(ctx.Snapshot.habitat);
+    }
+    outIntent.moveDirWorld = ApplyWallFeelers(
+        ctx.Perception, ctx.Snapshot.habitat, ctx.View.bodyOrigin,
+        ctx.Blackboard.WanderDir, ctx.Snapshot.boundsSize, ctx.SelfId);
+    outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.65f;
+    outIntent.suggestedAnim = LocomotionState::Walk;
+    return true;
+  }
+};
+
+} // namespace
+
+std::vector<std::unique_ptr<IUNpcTask>> CreateDefaultNpcTasks()
+{
+  std::vector<std::unique_ptr<IUNpcTask>> tasks;
+  tasks.reserve(12);
+  // 7 base tasks
+  tasks.push_back(std::make_unique<NpcTaskEscapeHazard>());
+  tasks.push_back(std::make_unique<NpcTaskCombatOrFlee>());
+  tasks.push_back(std::make_unique<NpcTaskSelfCare>());
+  tasks.push_back(std::make_unique<NpcTaskLootAndEquip>());
+  tasks.push_back(std::make_unique<NpcTaskCraftAndCook>());
+  tasks.push_back(std::make_unique<NpcTaskShelterAndSleep>());
+  tasks.push_back(std::make_unique<NpcTaskSocialInteract>());
+  // 4 live vertical-slice role tasks
+  tasks.push_back(std::make_unique<NpcTaskCompanion>());
+  tasks.push_back(std::make_unique<NpcTaskFarmerWork>());
+  tasks.push_back(std::make_unique<NpcTaskHunterWork>());
+  tasks.push_back(std::make_unique<NpcTaskBanditPatrol>());
+  // Fallback
+  tasks.push_back(std::make_unique<NpcTaskIdleWander>());
+  return tasks;
+}
+
+} // namespace cutum

@@ -119,12 +119,17 @@ void UWorldEnvironment::RegisterDefaultActivityAgents()
       {
         const CreatureDefinition *def =
             GetCreatureDefinition(creature.GetTypeId());
-        if (!def || def->role == CreatureRole::ControlledDefault ||
-            def->behavior.Id.empty() || def->behavior.Id == "none")
+        if (!def || def->role == CreatureRole::ControlledDefault)
         {
           return;
         }
-        rebind.push_back({creature.GetId(), def->behavior.Id, def->behavior});
+        const std::string behaviorId =
+            creature.IsScenarioNpc() ? std::string("npc_role") : def->behavior.Id;
+        if (behaviorId.empty() || behaviorId == "none")
+        {
+          return;
+        }
+        rebind.push_back({creature.GetId(), behaviorId, def->behavior});
       });
   ActivityDirector.Clear();
   RegisterDefaultCreatureActivityAgents(ActivityDirector);
@@ -207,8 +212,128 @@ void UWorldEnvironment::ClearCreatures()
   CreatureGroups.Clear();
   Ecology.Clear();
   Bonds.Clear();
+  Factions.Clear();
   Registry.Clear();
   Population.Reset(Owner.GetWorldSeed());
+}
+
+FactionId UWorldEnvironment::ResolveCreatureFaction(
+    const UCreature &creature) const
+{
+  if (creature.IsPlayerCharacter() || creature.IsPossessed())
+    return FactionId::Player;
+  if (creature.IsScenarioNpc())
+    return creature.GetNpcProfile().Faction;
+  if (creature.GetBond().tame)
+    return FactionId::Player;
+  if (creature.GetTypeId() == "bot")
+    return FactionId::Player;
+  if (const CreatureDefinition *def = GetCreatureDefinition(creature.GetTypeId()))
+  {
+    if (def->role == CreatureRole::Bot)
+      return FactionId::Player;
+    if (def->behavior.Id == "melee_attack" ||
+        HasCreatureTag(def->catalog.tags, "hostile") ||
+        HasCreatureTag(def->catalog.tags, "monster"))
+      return FactionId::Monsters;
+  }
+  return FactionId::Wildlife;
+}
+
+void UWorldEnvironment::NoteCreatureHurtFactions(CreatureId attackerId,
+                                                 const UCreature &victim)
+{
+  if (attackerId == 0 || attackerId == victim.GetId())
+    return;
+  const UCreature *attacker = GetCreature(attackerId);
+  if (!attacker)
+    return;
+  const FactionId attackerFaction = ResolveCreatureFaction(*attacker);
+  const FactionId victimFaction = ResolveCreatureFaction(victim);
+  if (attackerFaction == victimFaction)
+    return;
+
+  // Player attacking villagers/traders lowers per-player reputation (MP-0 #2)
+  // and alerts nearby guards/allies within 28 blocks.
+  if (attacker->IsPlayerCharacter() &&
+      (victimFaction == FactionId::Villagers ||
+       victimFaction == FactionId::Traders))
+  {
+    Factions.AdjustReputation(attackerId, victimFaction, -15);
+    if (victim.IsScenarioNpc() && victim.GetNpcProfile().SettlementId != 0)
+    {
+      Factions.AdjustSettlementReputation(
+          attackerId, victim.GetNpcProfile().SettlementId, -15);
+    }
+    Factions.RaiseAlarm(victimFaction, victim.GetBodyOrigin(), attackerId,
+                        28.f, 25.f);
+    return;
+  }
+
+  // Hostile attack on villagers, traders, player, or bandits raises allied alarm.
+  if (victimFaction == FactionId::Villagers ||
+      victimFaction == FactionId::Traders ||
+      victimFaction == FactionId::Bandits ||
+      victimFaction == FactionId::Player)
+  {
+    const float radius =
+        (victimFaction == FactionId::Villagers || victimFaction == FactionId::Traders)
+            ? 32.f
+            : 28.f;
+    Factions.RaiseAlarm(victimFaction, victim.GetBodyOrigin(), attackerId,
+                        radius, 20.f);
+  }
+}
+
+void UWorldEnvironment::NoteCreatureKilledFactions(CreatureId killerId,
+                                                   const UCreature &victim)
+{
+  if (killerId == 0 || killerId == victim.GetId())
+    return;
+  const UCreature *killer = GetCreature(killerId);
+  if (!killer || !killer->IsPlayerCharacter())
+    return;
+  const FactionId victimFaction = ResolveCreatureFaction(victim);
+  if (victimFaction == FactionId::Villagers || victimFaction == FactionId::Traders)
+  {
+    Factions.AdjustReputation(killerId, victimFaction, -30);
+    if (victim.IsScenarioNpc() && victim.GetNpcProfile().SettlementId != 0)
+    {
+      Factions.AdjustSettlementReputation(
+          killerId, victim.GetNpcProfile().SettlementId, -30);
+    }
+    Factions.RaiseAlarm(victimFaction, victim.GetBodyOrigin(), killerId,
+                        32.f, 30.f);
+  }
+  else if (victimFaction == FactionId::Bandits ||
+           victimFaction == FactionId::Monsters)
+  {
+    // Defending villagers/traders improves reputation with Villagers/settlement.
+    const auto nearby = QueryCreatureNeighborsInRadius(victim.GetBodyOrigin(),
+                                                       32.f, victim.GetId());
+    bool helpedVillagers = false;
+    uint64_t settlementId = 0;
+    for (const auto &n : nearby)
+    {
+      if (const UCreature *c = GetCreature(n.Id))
+      {
+        const FactionId f = ResolveCreatureFaction(*c);
+        if (f == FactionId::Villagers || f == FactionId::Traders)
+        {
+          helpedVillagers = true;
+          if (c->IsScenarioNpc() && c->GetNpcProfile().SettlementId != 0)
+            settlementId = c->GetNpcProfile().SettlementId;
+          break;
+        }
+      }
+    }
+    if (helpedVillagers)
+    {
+      Factions.AdjustReputation(killerId, FactionId::Villagers, 5);
+      if (settlementId != 0)
+        Factions.AdjustSettlementReputation(killerId, settlementId, 5);
+    }
+  }
 }
 
 void UWorldEnvironment::ResetBeforeEntityLoad() { ClearCreatures(); }

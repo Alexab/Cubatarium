@@ -4,9 +4,12 @@
 #include "Activity/CreatureActivityTypes.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Core/CreatureIntent.h"
+#include "Creatures/Core/NpcProfile.h"
 #include "Creatures/Ecology/PlantFood.h"
+#include "Creatures/Factions/FactionTypes.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include <optional>
+#include <utility>
 
 namespace cutum
 {
@@ -85,6 +88,47 @@ public:
   virtual std::optional<glm::vec3> LeaderOrigin(CreatureId) const
   {
     return std::nullopt;
+  }
+
+  // --- Phase 3: Scenario NPC & Faction sink helpers (mockable with defaults) ---
+  virtual std::optional<NpcProfile> GetNpcProfile(CreatureId) const
+  {
+    return std::nullopt;
+  }
+  virtual FactionId GetCreatureFaction(CreatureId) const
+  {
+    return FactionId::Wildlife;
+  }
+  virtual float GetCreatureHealthFraction(CreatureId) const { return 1.0f; }
+  virtual bool HasReadyRangedWeapon(CreatureId) const { return false; }
+  virtual bool SelectCombatWeapon(CreatureId, bool /*preferRanged*/)
+  {
+    return false;
+  }
+  virtual bool TryEatFoodFromInventory(CreatureId) { return false; }
+  virtual bool TryEquipBestGear(CreatureId) { return false; }
+  virtual bool TryCraftRoleSupplies(CreatureId) { return false; }
+  virtual bool AllowsBotWorldEdits(CreatureId, bool /*autonomous*/) const
+  {
+    return false;
+  }
+  virtual bool IsFactionHostile(CreatureId self, CreatureId other) const
+  {
+    return IsHostileTarget(self, other);
+  }
+  virtual std::optional<std::pair<CreatureId, glm::vec3>>
+  FindFactionAlarmTarget(CreatureId, const glm::vec3 &) const
+  {
+    return std::nullopt;
+  }
+  virtual std::optional<std::pair<CreatureId, glm::vec3>>
+  FindHuntablePrey(CreatureId, const glm::vec3 &, float /*radius*/) const
+  {
+    return std::nullopt;
+  }
+  virtual bool TryTendFarmBlock(CreatureId, const glm::ivec3 &)
+  {
+    return false;
   }
 };
 

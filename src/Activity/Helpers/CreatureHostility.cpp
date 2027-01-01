@@ -45,7 +45,11 @@ const UCreature *EngageableOther(const UWorld &world, CreatureId selfId,
   {
     return nullptr;
   }
-  if (other->GetTypeId() == "bot" || other->GetTypeId() == self->GetTypeId())
+  const bool otherIsHostileBandit =
+      other->IsScenarioNpc() &&
+      world.ResolveCreatureFaction(*other) == FactionId::Bandits;
+  if (!otherIsHostileBandit &&
+      (other->GetTypeId() == "bot" || other->GetTypeId() == self->GetTypeId()))
   {
     return nullptr;
   }
@@ -54,7 +58,7 @@ const UCreature *EngageableOther(const UWorld &world, CreatureId selfId,
   {
     return nullptr;
   }
-  if (def->role == CreatureRole::Bot ||
+  if ((!otherIsHostileBandit && def->role == CreatureRole::Bot) ||
       def->role == CreatureRole::ControlledDefault)
   {
     return nullptr;
@@ -91,14 +95,26 @@ bool IsMeleeFallbackTarget(const UWorld &world, CreatureId selfId,
 bool IsHostileEngagementTarget(const UWorld &world, CreatureId selfId,
                                CreatureId candidateId)
 {
-  const UCreature *other = EngageableOther(world, selfId, candidateId);
-  if (!other)
+  const UCreature *self = world.GetCreature(selfId);
+  const UCreature *other = world.GetCreature(candidateId);
+  if (!self || !other || selfId == candidateId)
+  {
+    return false;
+  }
+  const FactionId selfFaction = world.ResolveCreatureFaction(*self);
+  const FactionId otherFaction = world.ResolveCreatureFaction(*other);
+  if (selfFaction == FactionId::Player && otherFaction == FactionId::Bandits)
+  {
+    return true;
+  }
+  const UCreature *engageable = EngageableOther(world, selfId, candidateId);
+  if (!engageable)
   {
     return false;
   }
   // An animal becomes an enemy by biting the player, not by its species.
   const UCreature *player = world.GetPlayerCreature();
-  return IsHostileSpecies(world, other->GetTypeId()) ||
+  return IsHostileSpecies(world, engageable->GetTypeId()) ||
          (player && player->GetDamageMemorySec() > 0.f &&
           player->GetLastAttackerId() == candidateId);
 }
