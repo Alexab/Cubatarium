@@ -327,3 +327,12 @@ cubatarium_add_test(NAME npc_role_activity_agent_test
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME npc_role_activity_agent_test COMMAND $<TARGET_FILE:npc_role_activity_agent_test>)
 set_tests_properties(npc_role_activity_agent_test PROPERTIES LABELS "unit;creatures")
+
+cubatarium_add_test(NAME world_block_state_store_test
+    SOURCES
+        src/World/Interaction/WorldBlockStateStore.cpp
+        src/Creatures/Core/CreatureInventory.cpp
+        src/Test/WorldBlockStateStoreTest.cpp
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME world_block_state_store_test COMMAND $<TARGET_FILE:world_block_state_store_test>)
+set_tests_properties(world_block_state_store_test PROPERTIES LABELS "unit;creatures")

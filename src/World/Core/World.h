@@ -37,6 +37,7 @@
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/Interaction/BlockBreakService.h"
 #include "World/Interaction/InteractionReach.h"
+#include "World/Interaction/WorldBlockStateStore.h"
 #include "World/Lighting/PendingLightCoverage.h"
 #include "World/Lighting/RelightRetryQueue.h"
 #include "World/Math/CollisionVolume.h"
@@ -1837,6 +1838,13 @@ public:
   /// World-owned crafting service (MP-0 #1: no global singleton).
   class UWorldCraftingService &GetCraftingService();
   const class UWorldCraftingService &GetCraftingService() const;
+  /// World-owned sparse interactive block state store (doors, beds, chests,
+  /// campfires; MP-0 #1 & #4).
+  UWorldBlockStateStore &GetBlockStateStore() { return BlockStates; }
+  const UWorldBlockStateStore &GetBlockStateStore() const
+  {
+    return BlockStates;
+  }
   void SetBotWorldEditPolicy(BotWorldEditPolicy policy)
   {
     BotWorldEdits = policy;
@@ -2107,6 +2115,7 @@ private:
   std::shared_ptr<class UBlockMergeRegistry> BlockMergeRegistry;
   std::unique_ptr<UBlockRegistry> BlockRegistry;
   UBlockWorld BlockWorld;
+  UWorldBlockStateStore BlockStates;
   UWorldCollision Collision;
   UBlockCountTracker BlockCounter;
 

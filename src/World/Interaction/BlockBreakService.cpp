@@ -153,6 +153,11 @@ bool UBlockBreakService::CompleteForCreature(UWorld &world, uint64_t actorId)
     world.GetPhysicsTelemetryMutable().BreakCompleteN--;
     return false;
   }
+  world.GetBlockStateStore().RemoveAllAt(pos);
+  if (blockTypeName == "wooden_door_upper")
+  {
+    world.GetBlockStateStore().RemoveDoor(pos - glm::ivec3(0, 1, 0));
+  }
   if (actor && trial)
   {
     actor->GetInventory() = std::move(*trial);

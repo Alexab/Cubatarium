@@ -1,0 +1,474 @@
+{
+  "name": "dock_wood",
+  "version": 2,
+  "displayName": "Wooden Fishing Dock",
+  "source": {
+    "mod": "cubatarium/procedural",
+    "license": "CC0"
+  },
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "placement": {
+    "mode": "surface_layer"
+  },
+  "blocks": [
+    {
+      "dx": -2,
+      "dy": -3,
+      "dz": -4,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": -3,
+      "dz": 0,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": -3,
+      "dz": 4,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": -2,
+      "dz": -4,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": -2,
+      "dz": 0,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": -2,
+      "dz": 4,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": -1,
+      "dz": -4,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": -1,
+      "dz": 0,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": -1,
+      "dz": 4,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": -4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": -4,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": 0,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": 4,
+      "type": "tree_log"
+    },
+    {
+      "dx": -2,
+      "dy": 2,
+      "dz": -4,
+      "type": "torch"
+    },
+    {
+      "dx": -2,
+      "dy": 2,
+      "dz": 4,
+      "type": "torch"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": -4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 1,
+      "dz": -3,
+      "type": "bookshelf"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": -4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": -4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 1,
+      "dz": -3,
+      "type": "crafting_table"
+    },
+    {
+      "dx": 2,
+      "dy": -3,
+      "dz": -4,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": -3,
+      "dz": 0,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": -3,
+      "dz": 4,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": -2,
+      "dz": -4,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": -2,
+      "dz": 0,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": -2,
+      "dz": 4,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": -1,
+      "dz": -4,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": -1,
+      "dz": 0,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": -1,
+      "dz": 4,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": -4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 4,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": -4,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": 0,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": 4,
+      "type": "tree_log"
+    },
+    {
+      "dx": 2,
+      "dy": 2,
+      "dz": -4,
+      "type": "torch"
+    },
+    {
+      "dx": 2,
+      "dy": 2,
+      "dz": 4,
+      "type": "torch"
+    }
+  ],
+  "tags": [
+    "building",
+    "settlement",
+    "dock"
+  ]
+}

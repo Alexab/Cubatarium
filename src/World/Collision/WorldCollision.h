@@ -22,6 +22,7 @@ struct PhysicsTelemetry;
 
 class UBlockRegistry;
 class UBlockWorld;
+class UWorldBlockStateStore;
 
 struct BlockPlacementResolve
 {
@@ -54,6 +55,10 @@ public:
       const IUCreatureCollisionQuery *creatureQuery = nullptr);
 
   void SetBlockRegistry(UBlockRegistry *registry) { BlockRegistry = registry; }
+  void SetBlockStateStore(const UWorldBlockStateStore *store)
+  {
+    BlockStates = store;
+  }
   void SetEntityCollisionEnabled(bool enabled)
   {
     EntityCollisionEnabled = enabled;
@@ -170,6 +175,7 @@ private:
   UBlockWorld &BlockWorld;
   const IUCreatureCollisionQuery *CreatureQuery{nullptr};
   UBlockRegistry *BlockRegistry{nullptr};
+  const UWorldBlockStateStore *BlockStates{nullptr};
   PhysicsTelemetry *Telemetry{nullptr};
   bool EntityCollisionEnabled{true};
   CreatureId RiderMountId{0};

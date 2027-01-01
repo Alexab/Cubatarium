@@ -229,6 +229,7 @@ void UCreaturePersistence::LoadCreatures(UWorld &owner,
     USurvivalSystems::Instance().Deserialize(data);
     environment.GetCreatureEcology().Load(owner, data);
     environment.GetFactionSystem().Deserialize(data);
+    owner.GetBlockStateStore().Deserialize(data);
     environment.SyncCreatureSpatialIndex();
   }
   catch (const std::exception &e)
@@ -299,6 +300,7 @@ void UCreaturePersistence::SaveCreatures(UWorld &owner,
   USurvivalSystems::Instance().Serialize(root);
   environment.GetCreatureEcology().Save(owner, root);
   environment.GetFactionSystem().Serialize(root);
+  owner.GetBlockStateStore().Serialize(root);
   owner.GetItemSystem().Serialize(root);
   ownership::Validate(root, json::object(), false);
 

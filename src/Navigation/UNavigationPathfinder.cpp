@@ -125,7 +125,8 @@ float Heuristic(const NodeKey &a, const NodeKey &b)
   const float dx = static_cast<float>(a.X - b.X);
   const float dy = static_cast<float>(a.GroundY - b.GroundY);
   const float dz = static_cast<float>(a.Z - b.Z);
-  return std::abs(dx) + std::abs(dz) + std::abs(dy) * 1.5f;
+  // Admissible under road StepCostMultiplier (0.72f minimum horizontal step).
+  return (std::abs(dx) + std::abs(dz)) * 0.72f + std::abs(dy) * 1.5f;
 }
 
 NavigationPath ReconstructPath(
@@ -300,10 +301,14 @@ NavigationPath UNavigationPathfinder::FindTerrestrialPath(
           {
             continue;
           }
-          if (!navigation.CanStepTerrestrial(from, to, query.max_jump,
-                                             query.max_drop, query.body_height,
-                                             query.body_width,
-                                             query.reject_fluid_nodes))
+          const bool canStep = navigation.CanStepTerrestrial(
+              from, to, query.max_jump, query.max_drop, query.body_height,
+              query.body_width, query.reject_fluid_nodes);
+          const bool canDoorStep =
+              !canStep && query.can_open_doors &&
+              std::abs(to.ground_y - from.ground_y) <= 1 &&
+              navigation.CanTraverseDoorAt(to, query.body_height);
+          if (!canStep && !canDoorStep)
           {
             continue;
           }
@@ -312,8 +317,12 @@ NavigationPath UNavigationPathfinder::FindTerrestrialPath(
           {
             continue;
           }
-          const float step_cost =
-              1.0f + std::abs(static_cast<float>(dy)) * 0.35f;
+          const float terrainMult =
+              std::clamp(navigation.StepCostMultiplier(to), 0.72f, 4.0f);
+          const float baseCost =
+              1.0f + std::abs(static_cast<float>(dy)) * 0.35f +
+              (canDoorStep ? 0.15f : 0.0f);
+          const float step_cost = baseCost * terrainMult;
           const float tentative = g_score[current] + step_cost;
           if (g_score.find(neighbor) == g_score.end() ||
               tentative < g_score[neighbor])

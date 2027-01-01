@@ -39,6 +39,9 @@ struct NavigationQuery
   /// Terrestrial movers only: A* nodes whose body column touches fluid are
   /// rejected, so chase/flee paths never route across water.
   bool reject_fluid_nodes{false};
+  /// Humanoids/bots capable of opening doors may route through closed door
+  /// and gate blocks (the simulation tick opens doors on approach).
+  bool can_open_doors{false};
 };
 
 } // namespace cutum

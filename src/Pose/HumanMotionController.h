@@ -113,7 +113,29 @@ public:
     const float idle = std::sin(s.idlePhase), cycle = std::sin(s.distancePhase);
     const float move = std::clamp(speed / .6f, 0.f, 1.f);
     float drop = 0.f;
-    if (s.mode == HumanMotionMode::Ground)
+    const bool restingPose = in.sleeping || in.sitting;
+    if (in.sleeping)
+    {
+      set("waist", {-90.f, 0.f, 0.f});
+      target.bones["waist"].offsetBlocks.y = -0.55f / in.scale;
+      set("head", {10.f, 0.f, 0.f});
+      set("rightArm", {6.f, 0.f, -5.f});
+      set("leftArm", {6.f, 0.f, 5.f});
+      set("rightLeg", {2.f, 0.f, -2.f});
+      set("leftLeg", {2.f, 0.f, 2.f});
+    }
+    else if (in.sitting)
+    {
+      target.bones["waist"].offsetBlocks.y = -0.32f / in.scale;
+      set("spine", {-4.f, 0.f, 0.f});
+      set("rightLeg", {-85.f, 0.f, -6.f});
+      set("leftLeg", {-85.f, 0.f, 6.f});
+      set("rightShin", {85.f, 0.f, 0.f});
+      set("leftShin", {85.f, 0.f, 0.f});
+      set("rightArm", {18.f, 0.f, -4.f});
+      set("leftArm", {18.f, 0.f, 4.f});
+    }
+    else if (s.mode == HumanMotionMode::Ground)
     {
       const float crouch = std::clamp(f.stanceBlend, 0.f, 1.f);
       const float gaitDrop =
@@ -208,7 +230,7 @@ public:
       set("rightShin", {jump ? 42.f : 20.f, 0, 0});
       set("leftShin", {jump ? 28.f : 15.f, 0, 0});
     }
-    if (ground)
+    if (ground && !restingPose)
       target.bones["waist"].offsetBlocks.y = -drop / in.scale;
     target.bones["head"].rotation =
         target.bones["head"].rotation *
@@ -292,7 +314,7 @@ public:
       result.bones["waist"].offsetBlocks.y =
           (1.62f - .35f * f.stanceBlend) / in.scale - eye.y;
     }
-    if (ground)
+    if (ground && !restingPose)
     {
       const auto yaw = glm::quat(glm::vec3(0, glm::radians(in.yawDeg), 0));
       glm::vec3 travel = glm::inverse(yaw) * f.actualVelocity;

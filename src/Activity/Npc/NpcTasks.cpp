@@ -25,6 +25,7 @@ glm::vec3 SteerNpcToward(const NpcTickContext &ctx, const glm::vec3 &goal,
   query.body_width = NavigationBodyWidthForBounds(ctx.Snapshot.boundsSize);
   query.max_jump = ctx.Snapshot.locomotion.jumpHeightBlocks;
   query.reject_fluid_nodes = ctx.Snapshot.habitat == CreatureHabitat::Terrestrial;
+  query.can_open_doors = true;
 
   glm::vec3 dir = ctx.Sink.SteerAlongPath(
       ctx.Blackboard.Navigation, ctx.SelfId, ctx.View.typeId,

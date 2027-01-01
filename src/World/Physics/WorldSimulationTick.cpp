@@ -787,6 +787,42 @@ void UWorldSimulationTick::TickNpcCreatureIntents(
         PrepareCreatureQaWorldMotion(creature, stepDt);
         const glm::vec3 bodyBefore = creature.GetBodyOrigin();
         ResolveActorInfluence(world, creature, stepDt);
+        // Auto-open doors/gates ahead for capable actors (bots & NPCs).
+        if (creature.GetActorCapabilities().canOpenDoors)
+        {
+          const glm::vec3 move = creature.GetIntent().moveDirWorld;
+          const glm::vec2 moveXz(move.x, move.z);
+          const float moveLen = glm::length(moveXz);
+          if (moveLen > 0.1f)
+          {
+            const glm::vec2 dir = moveXz / moveLen;
+            auto tryOpenAt = [&](const glm::vec3 &sampleWorld)
+            {
+              const glm::ivec3 cell = WorldPosToBlock(sampleWorld);
+              const BlockId bid = world.GetBlockWorld().GetBlock(cell);
+              if (bid == BLOCK_AIR)
+                return;
+              const std::string &bname =
+                  world.GetBlockRegistry().GetTypeNameById(bid);
+              if (bname == "wooden_door" || bname == "wooden_door_upper" ||
+                  bname == "wooden_gate" || bname == "trapdoor")
+              {
+                const bool doubleTall = bname != "trapdoor";
+                const glm::ivec3 basePos =
+                    (bname == "wooden_door_upper")
+                        ? (cell - glm::ivec3(0, 1, 0))
+                        : cell;
+                world.GetBlockStateStore().SetDoorOpen(
+                    basePos, true, creature.GetId(), 2.5f, doubleTall);
+              }
+            };
+            const glm::vec3 ahead =
+                bodyBefore + glm::vec3(dir.x * 0.8f, 0.4f, dir.y * 0.8f);
+            tryOpenAt(ahead);
+            tryOpenAt(ahead + glm::vec3(0.f, 1.0f, 0.f));
+            tryOpenAt(bodyBefore + glm::vec3(0.f, 0.4f, 0.f));
+          }
+        }
         creature.ExecuteIntent(world, stepDt);
         if (world.GetGameMode() == WorldGameMode::Survival)
         {
@@ -871,6 +907,7 @@ void UWorldSimulationTick::TickSurvivalSystems(UWorld &world, float dt)
     world.GetCreatureBonds().Tick(world, dt);
   }
   world.GetFactionSystem().Tick(dt);
+  world.GetBlockStateStore().Tick(dt);
   const auto tStatus = clock_t::now();
   StatusEffectSystem::Tick(world, world.GetGameMode(), dt);
   world.PhysicsTelemetryData.StatusEffectsTickMs =

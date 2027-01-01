@@ -33,6 +33,21 @@ public:
                                   float body_height,
                                   float body_width = 0.6f,
                                   bool reject_fluid_nodes = false) const = 0;
+  /// True when `node` has solid footing and its body column is blocked only by
+  /// door/gate blocks that a door-capable actor can open on approach.
+  virtual bool CanTraverseDoorAt(const NavigationStandNode &node,
+                                 float body_height) const
+  {
+    (void)node;
+    (void)body_height;
+    return false;
+  }
+  /// Terrain step cost multiplier (e.g. 0.72f on cobble/stone roads, 1.0f default).
+  virtual float StepCostMultiplier(const NavigationStandNode &node) const
+  {
+    (void)node;
+    return 1.0f;
+  }
 };
 
 } // namespace cutum

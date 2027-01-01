@@ -93,4 +93,56 @@ bool UWorldNavigationQueries::CanStepTerrestrial(
   return true;
 }
 
+bool UWorldNavigationQueries::CanTraverseDoorAt(const NavigationStandNode &node,
+                                                float body_height) const
+{
+  const UBlockRegistry &registry = World.GetBlockRegistry();
+  const UBlockWorld &bw = World.GetBlockWorld();
+  const glm::ivec3 ground(node.x, node.ground_y, node.z);
+  const BlockId ground_id = bw.GetBlock(ground);
+  if (!registry.BlocksMovement(ground_id) || ground_id == BLOCK_AIR)
+  {
+    return false;
+  }
+  const int heightCells = std::max(1, static_cast<int>(std::ceil(body_height)));
+  bool sawDoor = false;
+  for (int dy = 1; dy <= heightCells; ++dy)
+  {
+    const glm::ivec3 cell(node.x, node.ground_y + dy, node.z);
+    const BlockId id = bw.GetBlock(cell);
+    if (!registry.BlocksMovement(id))
+    {
+      continue;
+    }
+    const std::string &name = registry.GetTypeNameById(id);
+    if (name == "wooden_door" || name == "wooden_door_upper" ||
+        name == "wooden_gate" || name == "trapdoor")
+    {
+      sawDoor = true;
+      continue;
+    }
+    return false;
+  }
+  return sawDoor;
+}
+
+float UWorldNavigationQueries::StepCostMultiplier(
+    const NavigationStandNode &node) const
+{
+  const BlockId id =
+      World.GetBlockWorld().GetBlock(glm::ivec3(node.x, node.ground_y, node.z));
+  if (id == BLOCK_AIR)
+  {
+    return 1.0f;
+  }
+  const std::string &name = World.GetBlockRegistry().GetTypeNameById(id);
+  if (name == "mtg_cobble" || name == "mtg_mossycobble" ||
+      name == "mtg_desert_cobble" || name == "stone" ||
+      name.rfind("cu_masonry_", 0) == 0)
+  {
+    return 0.72f;
+  }
+  return 1.0f;
+}
+
 } // namespace cutum

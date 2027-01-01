@@ -1,0 +1,210 @@
+{
+  "name": "village_pen",
+  "version": 2,
+  "displayName": "Village Livestock Pen",
+  "source": {
+    "mod": "cubatarium/procedural",
+    "license": "CC0"
+  },
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "placement": {
+    "mode": "surface_layer"
+  },
+  "blocks": [
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": -3,
+      "type": "tree_log"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": 3,
+      "type": "tree_log"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": -3,
+      "type": "torch"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": 3,
+      "type": "torch"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": -2,
+      "type": "wheat"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 1,
+      "dz": -2,
+      "type": "wheat"
+    },
+    {
+      "dx": -1,
+      "dy": 1,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 1,
+      "dz": 3,
+      "type": "wooden_door"
+    },
+    {
+      "dx": 1,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 1,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": -2,
+      "type": "bookshelf"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": -3,
+      "type": "tree_log"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": 3,
+      "type": "tree_log"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": -3,
+      "type": "torch"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": 3,
+      "type": "torch"
+    }
+  ],
+  "tags": [
+    "building",
+    "settlement",
+    "village"
+  ]
+}

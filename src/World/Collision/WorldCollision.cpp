@@ -6,6 +6,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Interaction/InteractionReach.h"
+#include "World/Interaction/WorldBlockStateStore.h"
 #include "World/Math/BlockOverlapRange.h"
 #include "World/Math/CollisionVolume.h"
 #include "World/Math/FluidCellState.h"
@@ -502,6 +503,11 @@ bool UWorldCollision::CheckBlockCollisionVolume(
         {
           continue;
         }
+        if (BlockStates && BlockStates->HasOpenDoors() &&
+            BlockStates->IsDoorOpen(blockPos))
+        {
+          continue;
+        }
         const glm::vec3 blockCenter = BlockCenter(blockPos);
         if (CheckAabbCollisionWithTouchingTolerance(center, half, blockCenter,
                                                     blockHalf))
@@ -546,6 +552,11 @@ std::optional<bool> UWorldCollision::QueryKnownBlockCollisionVolume(
         }
         else if (BlockRegistry->BlocksMovement(block.id))
         {
+          if (BlockStates && BlockStates->HasOpenDoors() &&
+              BlockStates->IsDoorOpen(cell))
+          {
+            continue;
+          }
           return true;
         }
       }
