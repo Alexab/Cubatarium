@@ -5,6 +5,7 @@
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Game/Survival/PlayerMovementSafety.h"
 #include "Test/TestSupport.h"
+#include "World/Interaction/WorldBlockStateStore.h"
 #include "World/Items/BallisticAim.h"
 
 #include <cmath>
@@ -159,6 +160,37 @@ int main()
     Expect(tracker.Step(10.f, 3.f, false, true) == 0.f, "falling 7 blocks");
     const float dmg = tracker.Step(3.f, 3.f, true, true);
     Expect(std::abs(dmg - 20.f) < 1e-4f, "7-block landing deals 20 HP damage");
+  }
+
+  // 7. WorldBlockStateStore player-placed protection, door defer & chest drop.
+  {
+    UWorldBlockStateStore bs;
+    bs.MarkPlayerPlacedBlock({4, 65, 4});
+    Expect(bs.IsPlayerPlacedBlock({4, 65, 4}), "player-placed block tracked");
+    bs.ClearPlayerPlacedBlock({4, 65, 4});
+    Expect(!bs.IsPlayerPlacedBlock({4, 65, 4}), "player-placed block cleared");
+
+    bs.SetDoorOpen({1, 65, 1}, true, 1, 0.2f, true);
+    bs.DeferDoorClose({1, 65, 1}, 1.0f);
+    bs.Tick(0.5f);
+    Expect(bs.IsDoorOpen({1, 65, 1}), "DeferDoorClose prevents premature shut");
+    bs.Tick(0.6f);
+    Expect(!bs.IsDoorOpen({1, 65, 1}), "door closes once deferred timer expires");
+
+    bs.EnsureChest({2, 65, 2}, 10);
+    InventoryEntryRef tool;
+    tool.kind = InventoryEntryKind::Item;
+    tool.Id = "iron_pickaxe";
+    tool.count = 1;
+    tool.wear = 0.4f;
+    tool.instanceId = 777;
+    tool.empty = false;
+    Expect(bs.DepositEntry({2, 65, 2}, tool, 1), "DepositEntry preserves tool metadata");
+    const auto dropped = bs.TakeAllChestItems({2, 65, 2});
+    Expect(dropped.size() == 1 && dropped[0].Id == "iron_pickaxe" &&
+               std::abs(dropped[0].wear - 0.4f) < 1e-4f &&
+               dropped[0].instanceId == 777,
+           "TakeAllChestItems extracts full item metadata for chest break drops");
   }
 
   std::cout << "multi_actor_parity_test: OK\n";

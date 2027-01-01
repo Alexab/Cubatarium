@@ -92,6 +92,13 @@ void UCreatureIntentExecutor::Execute(UCreature &creature,
   creature.SwimUpHeldLastFrame = amphibiousSwimUp;
   verticalInput.jumpHeld = creature.Intent.wantJump || amphibiousSwimUp;
   verticalInput.crouchHeld = creature.Intent.wantCrouch;
+  const bool canSprintNow =
+      creature.Locomotion.GetCapabilities().canSprint &&
+      !verticalInput.crouchHeld &&
+      (creature.Vitals.maxFatigue <= 0.f ||
+       creature.Vitals.fatigue < creature.Vitals.maxFatigue * 0.9f);
+  verticalInput.allowSprint = canSprintNow;
+  verticalInput.sprintHeld = creature.Intent.wantSprint && canSprintNow;
 
   if (creature.Intent.hopHeight > 0.0f && creature.Locomotion.IsOnGround())
   {
@@ -131,9 +138,14 @@ bool UCreatureIntentExecutor::TryIdleIntentFastPath(
     const glm::vec3 &bodyOriginBefore, CreatureHabitat habitat,
     bool airMobility)
 {
+  const bool crouchMismatch =
+      (creature.Intent.wantCrouch &&
+       creature.Locomotion.GetStanceBlend() < 0.99f) ||
+      (!creature.Intent.wantCrouch &&
+       creature.Locomotion.GetStanceBlend() > 0.01f);
   const bool idleIntent = glm::length(creature.Intent.moveDirWorld) < 1e-4f &&
                           creature.Intent.moveSpeed < 1e-4f &&
-                          !creature.Intent.wantJump &&
+                          !creature.Intent.wantJump && !crouchMismatch &&
                           creature.Intent.hopHeight <= 0.0f;
   if (!idleIntent || !creature.Locomotion.IsOnGround() || airMobility ||
       habitat == CreatureHabitat::Aquatic || habitat == CreatureHabitat::Lava ||
@@ -150,6 +162,19 @@ bool UCreatureIntentExecutor::TryIdleIntentFastPath(
   {
     creature.Locomotion.BreakGroundSupport();
     return false;
+  }
+  if (!creature.Possessed && creature.Intent.lookAtWeight > 0.01f)
+  {
+    const glm::vec2 toLook(creature.Intent.lookAtWorld.x - creature.BodyOrigin.x,
+                           creature.Intent.lookAtWorld.z - creature.BodyOrigin.z);
+    if (glm::dot(toLook, toLook) > 1e-6f)
+    {
+      creature.Yaw = ModelYawFromDirection(toLook.x, toLook.y);
+      if (creature.Yaw > 180.0f)
+        creature.Yaw -= 360.0f;
+      else if (creature.Yaw <= -180.0f)
+        creature.Yaw += 360.0f;
+    }
   }
   if (creature.Intent.clearOnApply)
   {
@@ -194,6 +219,15 @@ void UCreatureIntentExecutor::ShapeMovementWishAndSpeed(
           ? (1.f - 0.4f * (creature.Vitals.fatigue / creature.Vitals.maxFatigue))
           : 1.f;
   speed *= agi * std::max(0.4f, fatiguePenalty);
+  if (creature.Intent.wantSprint && !creature.Intent.wantCrouch &&
+      !airMobility && creature.Locomotion.GetCapabilities().canSprint &&
+      (creature.Vitals.maxFatigue <= 0.f ||
+       creature.Vitals.fatigue < creature.Vitals.maxFatigue * 0.9f))
+  {
+    const float mult =
+        std::max(1.0f, creature.Locomotion.GetCapabilities().sprintSpeedMultiplier);
+    speed *= mult;
+  }
   speed *= StatusEffectSystem::GetMoveSpeedMultiplier(creature);
   if (habitat == CreatureHabitat::Terrestrial && !airMobility)
   {
@@ -396,6 +430,20 @@ void UCreatureIntentExecutor::FaceTravelDirection(
       creature.Yaw += 360.0f;
     }
     creature.Pitch = 0.0f;
+  }
+  else if (creature.Intent.lookAtWeight > 0.01f)
+  {
+    const glm::vec2 toLook(creature.Intent.lookAtWorld.x - creature.BodyOrigin.x,
+                           creature.Intent.lookAtWorld.z - creature.BodyOrigin.z);
+    if (glm::dot(toLook, toLook) > 1e-6f)
+    {
+      creature.Yaw = ModelYawFromDirection(toLook.x, toLook.y);
+      if (creature.Yaw > 180.0f)
+        creature.Yaw -= 360.0f;
+      else if (creature.Yaw <= -180.0f)
+        creature.Yaw += 360.0f;
+      creature.Pitch = 0.0f;
+    }
   }
 }
 

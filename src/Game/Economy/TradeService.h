@@ -3,6 +3,7 @@
 #include "Activity/CreatureActivityTypes.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include <cstdint>
+#include <nlohmann/json_fwd.hpp>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -27,6 +28,7 @@ struct MerchantStockState
 {
   std::string RoleId;
   int LastRestockDay{-1};
+  int CoinReserve{40};
   std::vector<TradeOffer> Offers;
 };
 
@@ -79,8 +81,13 @@ public:
                          size_t offerIndex, int count, std::string &outMessage);
   bool ExecuteSellInWorld(UWorld &world, CreatureId playerId, CreatureId npcId,
                           size_t offerIndex, int count, std::string &outMessage);
+  /// Blacksmith service: repairs the player's active worn item/tool for coin.
+  bool RepairActiveItemInWorld(UWorld &world, CreatureId playerId,
+                               CreatureId npcId, std::string &outMessage);
 
   void Clear() { Merchants.clear(); }
+  void Serialize(nlohmann::json &root) const;
+  void Deserialize(const nlohmann::json &root);
 
 private:
   std::unordered_map<CreatureId, MerchantStockState> Merchants;

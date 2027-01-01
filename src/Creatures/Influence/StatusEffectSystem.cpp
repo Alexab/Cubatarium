@@ -137,6 +137,10 @@ void StatusEffectSystem::Tick(UWorld &world, WorldGameMode mode, float dt)
       });
   for (CreatureId id : to_remove)
   {
+    if (UCreature *dead = world.GetCreature(id))
+    {
+      world.NoteCreatureKilled(0, *dead);
+    }
     world.RemoveCreature(id);
   }
 }

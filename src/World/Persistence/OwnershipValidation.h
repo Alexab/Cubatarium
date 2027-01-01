@@ -241,6 +241,78 @@ inline bool Validate(Json &creatures, const Json &users, bool checkLinks = true)
         }
     }
   }
+  if (creatures.contains("block_states"))
+  {
+    const auto &bs = creatures.at("block_states");
+    Check(bs.is_object(), "invalid block_states record");
+    if (bs.contains("chests"))
+    {
+      const auto &chests = bs.at("chests");
+      Check(chests.is_array(), "invalid block_states chests");
+      for (const auto &chest : chests)
+      {
+        Check(chest.is_object(), "invalid chest record");
+        Check(chest.contains("pos") && chest.at("pos").is_array() &&
+                  chest.at("pos").size() == 3 && chest.at("pos")[0].is_number_integer() &&
+                  chest.at("pos")[1].is_number_integer() &&
+                  chest.at("pos")[2].is_number_integer(),
+              "invalid chest coordinates");
+        if (chest.contains("slots"))
+        {
+          const auto &slots = chest.at("slots");
+          Check(slots.is_array(), "invalid chest slot list");
+          for (const auto &slot : slots)
+          {
+            Check(slot.is_object(), "invalid chest slot");
+            Check(slot.contains("slot") && Unsigned(slot.at("slot")) &&
+                      slot.at("slot").get<uint64_t>() < 27,
+                  "invalid chest slot index");
+            Check(slot.contains("id") && slot.at("id").is_string() &&
+                      !slot.at("id").get_ref<const std::string &>().empty(),
+                  "missing chest item type");
+            Check(slot.contains("count") && Number(slot.at("count")) <= INT_MAX,
+                  "invalid chest item count");
+            if (slot.contains("kind"))
+            {
+              const auto &kind = slot.at("kind");
+              Check(kind == "block" || kind == "object" || kind == "item" ||
+                        kind == "skin" || kind == "creature",
+                    "invalid chest item kind");
+            }
+            if (slot.contains("instance_id"))
+            {
+              const auto id = Number(slot.at("instance_id"), true);
+              if (id)
+                Check(instances.insert(id).second, "item instance has multiple owners");
+            }
+            if (slot.contains("contents_units"))
+              Check(Number(slot.at("contents_units"), true) <= INT_MAX,
+                    "invalid chest container amount");
+          }
+        }
+      }
+    }
+  }
+  if (creatures.contains("dormant_bots"))
+  {
+    const auto &dormant = creatures.at("dormant_bots");
+    Check(dormant.is_array(), "invalid dormant_bots list");
+    for (const auto &rec : dormant)
+    {
+      Check(rec.is_object(), "invalid dormant bot record");
+      if (rec.contains("original_id"))
+      {
+        const auto oid = Number(rec.at("original_id"), true);
+        if (oid)
+          Check(entities.insert(oid).second, "duplicate dormant creature identity");
+      }
+      if (rec.contains("inventory") && rec.at("inventory").is_object() &&
+          !rec.at("inventory").empty())
+      {
+        CheckInventory(rec.at("inventory"), instances);
+      }
+    }
+  }
   return repaired;
 }
 } // namespace cutum::ownership

@@ -134,6 +134,8 @@ FactionRelation UFactionSystem::GetRelation(FactionId actorFaction,
     const int rep = GetEffectiveReputation(playerId, npcFaction, settlementId);
     if (rep <= kHostileRepThreshold)
       return FactionRelation::Hostile;
+    if (rep <= -5)
+      return FactionRelation::Wary;
     if (rep >= kAlliedRepThreshold)
       return FactionRelation::Allied;
     return FactionRelation::Friendly;

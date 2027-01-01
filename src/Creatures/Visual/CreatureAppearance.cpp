@@ -1,4 +1,5 @@
 #include "Creatures/Visual/CreatureAppearance.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include <filesystem>
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
@@ -156,7 +157,17 @@ ResolveCreatureAppearance(const UCreatureDefinitionStorage &species,
         geometry = fallbackGeo;
     }
 
-    const auto layersRoot = rigRoot / "layers";
+    auto layersRoot = rigRoot / "layers";
+    if (!UHumanAtlasCompositor::HasModularLayers(layersRoot))
+    {
+      if (const auto *paths = IUPlatformPaths::TryGet())
+      {
+        const auto fallbackLayers =
+            paths->AssetRoot() / "models/creatures/human/layers";
+        if (UHumanAtlasCompositor::HasModularLayers(fallbackLayers))
+          layersRoot = fallbackLayers;
+      }
+    }
     const bool useModular = !look.IsLegacyPrebakedTexture() &&
                             std::filesystem::is_regular_file(rigRoot / geometry) &&
                             UHumanAtlasCompositor::HasModularLayers(layersRoot);

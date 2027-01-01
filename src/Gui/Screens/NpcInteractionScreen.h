@@ -42,6 +42,9 @@ private:
   IUNpcInteractionViewModel *ViewModel{nullptr};
   const GuiTheme *Theme{nullptr};
   bool Visible{false};
+  size_t OfferPageOffset{0};
+  double RefreshAccum{0.0};
+  std::array<size_t, kVisibleOffers> VisibleOfferIndices{};
 
   UGuiPanel *Panel{nullptr};
   UGuiLabel *HeaderLabel{nullptr};
@@ -53,11 +56,15 @@ private:
   std::array<UGuiButton *, kVisibleOffers> BuyButtons{};
   std::array<UGuiButton *, kVisibleOffers> SellButtons{};
 
+  UGuiButton *PrevPageBtn{nullptr};
+  UGuiButton *NextPageBtn{nullptr};
+  UGuiButton *RepairBtn{nullptr};
   UGuiButton *GiftBtn{nullptr};
   UGuiButton *RecruitBtn{nullptr};
   UGuiButton *FollowBtn{nullptr};
   UGuiButton *StayBtn{nullptr};
   UGuiButton *GuardBtn{nullptr};
+  UGuiButton *CombatAssistBtn{nullptr};
   UGuiButton *CloseBtn{nullptr};
 };
 

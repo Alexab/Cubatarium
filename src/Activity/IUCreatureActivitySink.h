@@ -79,6 +79,11 @@ public:
   virtual bool SeesTreat(CreatureId) const { return false; }
   /// Whom pets drive off now, 0 when nobody.
   virtual CreatureId GuardTarget() const { return 0; }
+  /// Per-creature owner guard target (supports bot-owned pets & sheepdogs).
+  virtual CreatureId GuardTargetForCreature(CreatureId) const
+  {
+    return GuardTarget();
+  }
   /// Another one of its kind that is looking too, 0 when there is none.
   virtual CreatureId FindMate(CreatureId) const { return 0; }
   virtual void MeetMate(CreatureId /*self*/, CreatureId /*mate*/) {}
@@ -161,6 +166,51 @@ public:
   /// builder bots (only acted on when AllowsBotWorldEdits(id, true) is true).
   virtual std::optional<std::pair<glm::ivec3, std::string>>
   FindNextBlueprintBlockToPlace(CreatureId, const glm::vec3 & /*anchor*/) const
+  {
+    return std::nullopt;
+  }
+
+  // --- Remediation hooks (mockable with safe defaults) ---
+  virtual bool HasOffhandShield(CreatureId) const { return false; }
+  virtual bool HasLineOfSightTo(CreatureId,
+                                const glm::vec3 & /*targetWorld*/) const
+  {
+    return true;
+  }
+  virtual bool SelectWorkTool(CreatureId, const std::string & /*category*/)
+  {
+    return false;
+  }
+  virtual bool IsProtectedFromHarvest(CreatureId,
+                                      const glm::ivec3 & /*pos*/) const
+  {
+    return false;
+  }
+  virtual std::optional<glm::vec3>
+  GetActiveDialogPartnerPos(CreatureId) const
+  {
+    return std::nullopt;
+  }
+  virtual std::optional<glm::vec3> FindSettlementChestPos(CreatureId) const
+  {
+    return std::nullopt;
+  }
+  virtual bool HasSurplusForChest(CreatureId) const { return false; }
+  virtual bool TryWithdrawRoleSuppliesFromChest(CreatureId) { return false; }
+  virtual bool TryClaimOrOccupyBed(CreatureId, const glm::ivec3 & /*bedPos*/,
+                                   bool /*sleeping*/)
+  {
+    return false;
+  }
+  virtual bool TryTillOrPlantNear(CreatureId, const glm::vec3 & /*farmAnchor*/)
+  {
+    return false;
+  }
+  virtual bool TryPlaceMiningTorch(CreatureId) { return false; }
+  virtual bool TryDrinkOrRefillWater(CreatureId) { return false; }
+  virtual std::optional<glm::vec3>
+  FindNearestFriendlyPoiForRaid(CreatureId,
+                                const glm::vec3 & /*origin*/) const
   {
     return std::nullopt;
   }

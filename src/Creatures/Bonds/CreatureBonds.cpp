@@ -218,21 +218,36 @@ void UCreatureBonds::NoteHurt(UWorld &world, CreatureId attacker,
                               UCreature &victim)
 {
   const CreatureId player = world.GetControlledCreatureId();
-  const auto guard = [&](CreatureId enemy)
+  const auto guard = [&](CreatureId ownerId, CreatureId enemy)
   {
-    Enemy = enemy;
-    GuardSec = kGuardSec;
+    if (ownerId == 0 || enemy == 0 || ownerId == enemy)
+      return;
+    OwnerGuards[ownerId] = OwnerGuardState{enemy, kGuardSec};
+    if (ownerId == player)
+    {
+      Enemy = enemy;
+      GuardSec = kGuardSec;
+    }
   };
-  if (victim.GetId() == player)
+  if (victim.GetId() == player || victim.IsPlayerCharacter() ||
+      victim.IsScenarioNpc())
   {
     const UCreature *enemy = world.GetCreature(attacker);
-    if (enemy && attacker != player && !enemy->GetBond().tame)
+    if (enemy && attacker != victim.GetId() &&
+        (!enemy->GetBond().tame || enemy->GetBond().ownerId != victim.GetId()))
     {
-      guard(attacker);
+      guard(victim.GetId(), attacker);
     }
-    return;
+    if (victim.GetId() == player || victim.IsPlayerCharacter())
+      return;
   }
-  if (attacker != player)
+  const UCreature *attackerCreature =
+      attacker != 0 ? world.GetCreature(attacker) : nullptr;
+  const bool attackerCanOwnPets =
+      attacker == player ||
+      (attackerCreature && (attackerCreature->IsPlayerCharacter() ||
+                            attackerCreature->IsScenarioNpc()));
+  if (!attackerCanOwnPets)
   {
     return;
   }
@@ -240,7 +255,11 @@ void UCreatureBonds::NoteHurt(UWorld &world, CreatureId attacker,
       world.GetCreatureDefinition(victim.GetTypeId());
   if (def && HasCreatureTag(def->catalog.tags, "hostile"))
   {
-    guard(victim.GetId());
+    guard(attacker, victim.GetId());
+    return;
+  }
+  if (attacker != player)
+  {
     return;
   }
   BondRules::Hurt(victim.GetBond(), BondRules::kHurtTrust);
@@ -355,7 +374,8 @@ bool UCreatureBonds::Breed(UWorld &world, UCreature &first, UCreature &second)
     bond.trust = std::max(0.f, std::min(a.trust, b.trust));
     if (a.tame && b.tame)
     {
-      MakePet(world, *young);
+      const CreatureId inheritedOwner = a.ownerId != 0 ? a.ownerId : b.ownerId;
+      MakePet(world, *young, inheritedOwner);
     }
     if (!bond.tame && world.IsCreatureGroupsEnabled())
     {
@@ -447,9 +467,44 @@ void UCreatureBonds::AdvanceGrowth(const UWorld &world, UCreature &creature,
   }
 }
 
+CreatureId UCreatureBonds::GuardTargetForOwner(CreatureId ownerId) const
+{
+  if (ownerId != 0)
+  {
+    if (const auto it = OwnerGuards.find(ownerId);
+        it != OwnerGuards.end() && it->second.RemainingSec > 0.f)
+    {
+      return it->second.Enemy;
+    }
+    return 0;
+  }
+  return GuardTarget();
+}
+
+void UCreatureBonds::RemapOwner(CreatureId oldOwnerId, CreatureId newOwnerId)
+{
+  if (oldOwnerId == 0 || newOwnerId == 0 || oldOwnerId == newOwnerId)
+    return;
+  if (const auto it = OwnerGuards.find(oldOwnerId); it != OwnerGuards.end())
+  {
+    const OwnerGuardState state = it->second;
+    OwnerGuards.erase(it);
+    OwnerGuards[newOwnerId] = state;
+  }
+}
+
 void UCreatureBonds::Tick(UWorld &world, float dt)
 {
-  GuardSec = std::max(0.f, GuardSec - std::max(0.f, dt));
+  const float stepDt = std::max(0.f, dt);
+  GuardSec = std::max(0.f, GuardSec - stepDt);
+  for (auto it = OwnerGuards.begin(); it != OwnerGuards.end();)
+  {
+    it->second.RemainingSec -= stepDt;
+    if (it->second.RemainingSec <= 0.f)
+      it = OwnerGuards.erase(it);
+    else
+      ++it;
+  }
   for (const auto &[one, other] : std::exchange(Meetings, {}))
   {
     UCreature *first = world.GetCreature(one);

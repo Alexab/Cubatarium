@@ -1,4 +1,5 @@
 #include "Creatures/Visual/AppearanceTextureCache.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Textures/VisualTextureUpload.h"
 
@@ -60,6 +61,24 @@ size_t UAppearanceTextureCache::TotalRgbaBytes() const noexcept
   for (const auto &entry : Lru)
     total += entry.Texture.RgbaBytes;
   return total;
+}
+
+void UAppearanceTextureCache::InspectOwnedStorage(
+    StlSourceStorage &table, StlSourceStorage &images,
+    size_t &imageCount) const noexcept
+{
+  table.Add(sizeof(*this));
+  table.Hash(Index);
+  for (const auto &entry : Lru)
+  {
+    table.Add(sizeof(Entry) + 2 * sizeof(void *));
+    table.Text(entry.Key);
+    images.Add(entry.Texture.RgbaBytes);
+    images.bytes.supported &=
+        entry.Texture.Name.IsOwned() && entry.Texture.RgbaBytes > 0;
+  }
+  table.Add(LayerCache.TotalPixelBytes());
+  imageCount += Lru.size();
 }
 
 void UAppearanceTextureCache::InspectRenderImages(RenderImageCensus &out) const

@@ -1,4 +1,5 @@
 #include "World/Environment/WorldEnvironment.h"
+#include "World/Environment/BotSpawnService.h"
 #include "Activity/CreatureActivityRegistry.h"
 #include "Activity/IUWorldPerception.h"
 #include "Activity/WorldCreatureActivitySink.h"
@@ -269,6 +270,8 @@ void UWorldEnvironment::NoteCreatureHurtFactions(CreatureId attackerId,
     }
     Factions.RaiseAlarm(victimFaction, victim.GetBodyOrigin(), attackerId,
                         28.f, 25.f);
+    Owner.PushHudMessage(std::string("Guards alerted! Reputation with ") +
+                         FactionIdToString(victimFaction) + " decreased.");
     return;
   }
 
@@ -336,6 +339,7 @@ void UWorldEnvironment::NoteCreatureKilledFactions(CreatureId killerId,
       Factions.AdjustReputation(killerId, FactionId::Villagers, 5);
       if (settlementId != 0)
         Factions.AdjustSettlementReputation(killerId, settlementId, 5);
+      Owner.PushHudMessage("Villagers thank you! Reputation +5");
     }
   }
 }
@@ -698,8 +702,13 @@ bool UWorldEnvironment::SpawnCreatureByView(const std::string &speciesId)
   {
     return false;
   }
+  const bool isRoleBot =
+      speciesId == "bot" || speciesId.rfind("bot:", 0) == 0;
+  const std::string baseSpecies = isRoleBot ? std::string("bot") : speciesId;
+  const std::string roleId =
+      speciesId.rfind("bot:", 0) == 0 ? speciesId.substr(4) : "companion";
   const CreatureDefinition *def =
-      CreatureDefinitions ? CreatureDefinitions->Get(speciesId) : nullptr;
+      CreatureDefinitions ? CreatureDefinitions->Get(baseSpecies) : nullptr;
   if (!def)
   {
     return false;
@@ -712,6 +721,18 @@ bool UWorldEnvironment::SpawnCreatureByView(const std::string &speciesId)
   for (const glm::vec3 &probe :
        BuildSpawnProbeCandidates(Owner, *def, baseOrigin))
   {
+    if (isRoleBot)
+    {
+      BotSpawnSpec spec;
+      spec.RoleId = roleId;
+      spec.BodyOrigin = probe;
+      if (roleId == "companion")
+        spec.OwnerId = Owner.GetPlayerCreatureId();
+      spec.Source = CreatureSpawnSource::CreativeManual;
+      if (UBotSpawnService::SpawnRoleBot(Owner, spec) != 0)
+        return true;
+      continue;
+    }
     if (SpawnCreature(speciesId, probe, "",
                       CreatureSpawnSource::CreativeManual) != 0)
     {
@@ -732,8 +753,10 @@ bool UWorldEnvironment::CanSpawnCreatureByView(const std::string &speciesId)
   {
     return false;
   }
+  const std::string baseSpecies =
+      speciesId.rfind("bot:", 0) == 0 ? std::string("bot") : speciesId;
   const CreatureDefinition *def =
-      CreatureDefinitions ? CreatureDefinitions->Get(speciesId) : nullptr;
+      CreatureDefinitions ? CreatureDefinitions->Get(baseSpecies) : nullptr;
   if (!def)
   {
     return false;

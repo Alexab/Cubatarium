@@ -4,7 +4,7 @@
   "triangles": 280,
   "sources": {
     "tools/item_designs/copper_axe/design.yaml": "9066aae09060b6b28fc1921c81332e7e124cfa08cc3eb5a1118b5ba09e12e4fc",
-    "tools/item_designs/provenance.json": "021d0a020e5b9e24c0b059ecf54f87f54c3de052b6da214d0ad0687ec9ed2b45",
+    "tools/item_designs/provenance.json": "29be0a006a43bec2a9be640b87978e1be209e358a97e971cab8940c84c92d758",
     "LICENSE": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e"
   },
   "physical_fit": {
@@ -16,7 +16,7 @@
     ]
   },
   "definition": {
-    "content/items/copper_axe.json": "d80d67beb92d69b9de3087d0849a94cb9922bfa60bf570bb65615e3c72066e26"
+    "content/items/copper_axe.json": "8d4f8ecf6606ac57e0dab13eb88b136ca46a65965cd0cf074281b888c0db9b80"
   },
   "generator": {
     "version": 3,

@@ -131,6 +131,12 @@ bool UWorldItemActions::Grab(UWorldItemSystem &system, UWorld &world,
                              UCreature &actor, const PlayerAimRay &ray,
                              std::string &reason)
 {
+  if (!actor.IsPlayerCharacter() &&
+      !actor.GetActorCapabilities().canCarryPhysical)
+  {
+    reason = "Actor cannot carry physical objects";
+    return false;
+  }
   const glm::vec3 eye = ray.Eye;
   const glm::vec3 direction = ray.Dir;
   const float reach = InteractionReach::GrabReach();
@@ -394,7 +400,7 @@ bool UWorldItemActions::BeginThrow(UWorldItemSystem &system, UWorld &world,
     actor.CarryHandCount = hands;
     actor.SetBlocking(false);
   }
-  world.CancelBreakSession();
+  world.CancelBreakSessionForCreature(actor.GetId());
   actor.ClearIntent();
   SetThrowCharge(system, actor, .001f);
   return true;

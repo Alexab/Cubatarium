@@ -106,6 +106,61 @@ std::optional<ThreatQuery> FindNearestHostileThreat(const NpcTickContext &ctx,
   return best;
 }
 
+bool TryDepositSurplusWalk(const NpcTickContext &ctx, CreatureIntent &outIntent)
+{
+  if (!ctx.Sink.HasSurplusForChest(ctx.SelfId))
+    return false;
+  const auto chestPos = ctx.Sink.FindSettlementChestPos(ctx.SelfId);
+  if (!chestPos)
+    return false;
+  if (HorizontalDistanceXZ(ctx.View.bodyOrigin, *chestPos) > 4.5f)
+  {
+    outIntent.moveDirWorld = SteerNpcToward(ctx, *chestPos, 1.5f, 32);
+    outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+    outIntent.suggestedAnim = LocomotionState::Walk;
+    return true;
+  }
+  if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+  {
+    ctx.Blackboard.WorkCooldownSec = 4.0f;
+    ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
+    outIntent.lookAtWorld = *chestPos;
+    outIntent.lookAtWeight = 1.0f;
+    outIntent.suggestedAnim = LocomotionState::Action;
+    return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// Base Task 1b: DialogPause (pause & face player during active trade/dialog)
+// ---------------------------------------------------------------------------
+class NpcTaskDialogPause final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "dialog_pause"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    return ctx.Sink.GetActiveDialogPartnerPos(ctx.SelfId).has_value() ? 85.f
+                                                                      : 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const auto partnerPos = ctx.Sink.GetActiveDialogPartnerPos(ctx.SelfId);
+    if (!partnerPos)
+      return false;
+    outIntent.moveDirWorld = glm::vec3(0.f);
+    outIntent.moveSpeed = 0.f;
+    outIntent.lookAtWorld = *partnerPos + glm::vec3(0.f, 1.3f, 0.f);
+    outIntent.lookAtWeight = 1.0f;
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
 // ---------------------------------------------------------------------------
 // Base Task 1: EscapeHazard (lava / drowning)
 // ---------------------------------------------------------------------------
@@ -206,9 +261,12 @@ public:
     const float verticalGap = std::abs(threat->Pos.y - ctx.View.bodyOrigin.y);
 
     // Ballistic ranged engagement (hunter, bandit_archer, or bow-equipped).
-    if (preferRanged && threat->DistXZ >= 4.0f && threat->DistXZ <= 22.0f)
+    if (preferRanged && threat->DistXZ >= 4.0f && threat->DistXZ <= 22.0f &&
+        ctx.Sink.HasLineOfSightTo(ctx.SelfId, threat->Pos))
     {
       ctx.Sink.SelectCombatWeapon(ctx.SelfId, true);
+      outIntent.lookAtWorld = threat->Pos + glm::vec3(0.f, 0.9f, 0.f);
+      outIntent.lookAtWeight = 1.0f;
       if (threat->DistXZ < 7.5f)
       {
         // Backpedal to maintain archery standoff
@@ -246,6 +304,8 @@ public:
     {
       outIntent.moveDirWorld = glm::vec3(0.f);
       outIntent.moveSpeed = 0.f;
+      outIntent.lookAtWorld = threat->Pos + glm::vec3(0.f, 0.9f, 0.f);
+      outIntent.lookAtWeight = 1.0f;
       if (ctx.Blackboard.AttackCooldownSec <= 0.f)
       {
         SetMeleeInfluenceIntent(outIntent, threat->Id);
@@ -253,7 +313,7 @@ public:
         ctx.Blackboard.AttackCooldownSec =
             std::max(0.55f, ctx.Snapshot.behavior.attackCooldown);
       }
-      else if (hpFrac < 0.6f)
+      else if (hpFrac < 0.6f && ctx.Sink.HasOffhandShield(ctx.SelfId))
       {
         outIntent.wantBlocking = true;
       }
@@ -282,7 +342,7 @@ public:
     if (ctx.Blackboard.EatCooldownSec > 0.f)
       return 0.f;
     const float hp = ctx.Sink.GetCreatureHealthFraction(ctx.SelfId);
-    if (ctx.View.satiety < 0.55f || hp < 0.65f)
+    if (ctx.View.satiety < 0.55f || ctx.View.thirst < 0.45f || hp < 0.65f)
       return 75.f;
     return 0.f;
   }
@@ -291,6 +351,11 @@ public:
                CreatureIntent &outIntent) const override
   {
     ctx.Blackboard.EatCooldownSec = 6.0f;
+    if (ctx.View.thirst < 0.45f && ctx.Sink.TryDrinkOrRefillWater(ctx.SelfId))
+    {
+      outIntent.suggestedAnim = LocomotionState::Idle;
+      return true;
+    }
     if (ctx.Sink.TryEatFoodFromInventory(ctx.SelfId))
     {
       outIntent.suggestedAnim = LocomotionState::Idle;
@@ -357,6 +422,23 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    static const std::vector<std::string> kFire = {"fire"};
+    if (const auto firePos = ctx.Perception.FindNearestBlockByName(
+            ctx.View.bodyOrigin, 14, 3, kFire))
+    {
+      const glm::vec3 fireCenter(static_cast<float>(firePos->x) + 0.5f,
+                                 static_cast<float>(firePos->y),
+                                 static_cast<float>(firePos->z) + 0.5f);
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, fireCenter) <= 3.5f &&
+          ctx.Sink.TryCookAtCampfire(ctx.SelfId, *firePos))
+      {
+        ctx.Blackboard.CraftCooldownSec = 10.0f;
+        outIntent.lookAtWorld = fireCenter;
+        outIntent.lookAtWeight = 1.0f;
+        outIntent.suggestedAnim = LocomotionState::Action;
+        return true;
+      }
+    }
     ctx.Blackboard.CraftCooldownSec = 15.0f;
     if (ctx.Sink.TryCraftRoleSupplies(ctx.SelfId))
     {
@@ -403,6 +485,13 @@ public:
     }
     outIntent.wantSleep = ctx.Schedule == NpcScheduleSlot::Sleep;
     outIntent.wantSit = !outIntent.wantSleep;
+    if (ctx.Profile.HasBed)
+    {
+      const glm::ivec3 bedCell(static_cast<int>(std::floor(anchor.x)),
+                               static_cast<int>(std::floor(anchor.y)),
+                               static_cast<int>(std::floor(anchor.z)));
+      ctx.Sink.TryClaimOrOccupyBed(ctx.SelfId, bedCell, outIntent.wantSleep);
+    }
     outIntent.moveDirWorld = glm::vec3(0.f);
     outIntent.moveSpeed = 0.f;
     outIntent.suggestedAnim = LocomotionState::Idle;
@@ -483,12 +572,15 @@ public:
       return true;
     }
 
-    if (ctx.Profile.Order == CompanionOrder::GuardArea && ctx.Profile.HasHome)
+    if (ctx.Profile.Order == CompanionOrder::GuardArea &&
+        (ctx.Profile.HasWork || ctx.Profile.HasHome))
     {
-      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, ctx.Profile.HomePos) > 4.0f)
+      const glm::vec3 guardAnchor =
+          ctx.Profile.HasWork ? ctx.Profile.WorkPos : ctx.Profile.HomePos;
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, guardAnchor) > 4.0f)
       {
         outIntent.moveDirWorld =
-            SteerNpcToward(ctx, ctx.Profile.HomePos, 1.0f, 32);
+            SteerNpcToward(ctx, guardAnchor, 1.0f, 32);
         outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
         outIntent.suggestedAnim = LocomotionState::Walk;
         return true;
@@ -553,6 +645,8 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    if (TryDepositSurplusWalk(ctx, outIntent))
+      return true;
     const glm::vec3 farmAnchor =
         ctx.Profile.HasWork
             ? ctx.Profile.WorkPos
@@ -565,7 +659,7 @@ public:
       return true;
     }
     static const std::vector<std::string> kFarmTargets = {
-        "wheat", "crop", "grass_tall", "tall_grass"};
+        "cu_crop_ripe", "wheat", "crop", "grass_tall", "tall_grass"};
     if (const auto blockPos = ctx.Perception.FindNearestBlockByName(
             farmAnchor, 10, 3, kFarmTargets))
     {
@@ -586,6 +680,18 @@ public:
         {
           ctx.Sink.TryTendFarmBlock(ctx.SelfId, *blockPos);
         }
+        outIntent.lookAtWorld = blockCenter;
+        outIntent.lookAtWeight = 1.0f;
+        outIntent.suggestedAnim = LocomotionState::Action;
+        return true;
+      }
+    }
+    if (ctx.Blackboard.WorkCooldownSec <= 0.f &&
+        ctx.Sink.AllowsBotWorldEdits(ctx.SelfId, false))
+    {
+      ctx.Blackboard.WorkCooldownSec = 3.5f;
+      if (ctx.Sink.TryTillOrPlantNear(ctx.SelfId, farmAnchor))
+      {
         outIntent.suggestedAnim = LocomotionState::Action;
         return true;
       }
@@ -631,12 +737,15 @@ public:
     {
       const float dist = HorizontalDistanceXZ(ctx.View.bodyOrigin, prey->second);
       const bool hasBow = ctx.Sink.HasReadyRangedWeapon(ctx.SelfId);
-      if (hasBow && dist >= 6.0f && dist <= 18.0f)
+      if (hasBow && dist >= 6.0f && dist <= 18.0f &&
+          ctx.Sink.HasLineOfSightTo(ctx.SelfId, prey->second))
       {
         ctx.Sink.SelectCombatWeapon(ctx.SelfId, true);
         outIntent.wantCrouch = true;
         outIntent.moveDirWorld = glm::vec3(0.f);
         outIntent.moveSpeed = 0.f;
+        outIntent.lookAtWorld = prey->second + glm::vec3(0.f, 0.5f, 0.f);
+        outIntent.lookAtWeight = 1.0f;
         if (ctx.Blackboard.AttackCooldownSec <= 0.f)
         {
           outIntent.Influence.Channel = InfluenceChannel::Ranged;
@@ -648,9 +757,11 @@ public:
         }
         return true;
       }
-      if (!hasBow && dist <= 2.0f)
+      if (dist <= 2.2f)
       {
         ctx.Sink.SelectCombatWeapon(ctx.SelfId, false);
+        outIntent.lookAtWorld = prey->second + glm::vec3(0.f, 0.5f, 0.f);
+        outIntent.lookAtWeight = 1.0f;
         if (ctx.Blackboard.AttackCooldownSec <= 0.f)
         {
           SetMeleeInfluenceIntent(outIntent, prey->first);
@@ -659,15 +770,18 @@ public:
         }
         return true;
       }
-      // Stalk closer
+      // Stalk closer (melee close-in if < 6m even with bow)
       outIntent.moveDirWorld = SteerNpcToward(ctx, prey->second, 1.0f, 32);
-      outIntent.wantCrouch = hasBow && dist < 20.0f && dist > 12.0f;
+      outIntent.wantCrouch = hasBow && dist < 20.0f && dist > 10.0f;
       outIntent.moveSpeed =
           NpcBaseMoveSpeed(ctx.Snapshot) * (outIntent.wantCrouch ? 0.5f : 0.95f);
       outIntent.suggestedAnim =
           outIntent.wantCrouch ? LocomotionState::Crouch : LocomotionState::Walk;
       return true;
     }
+
+    if (TryDepositSurplusWalk(ctx, outIntent))
+      return true;
 
     // Patrol hunting ring around HomePos
     const glm::vec3 home =
@@ -709,6 +823,33 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    // Active night/evening raid toward nearest friendly settlement POI.
+    if (ctx.Schedule == NpcScheduleSlot::Raid)
+    {
+      if (const auto raidTarget = ctx.Sink.FindNearestFriendlyPoiForRaid(
+              ctx.SelfId, ctx.View.bodyOrigin))
+      {
+        const float dist =
+            HorizontalDistanceXZ(ctx.View.bodyOrigin, *raidTarget);
+        if (dist > 14.0f)
+        {
+          outIntent.moveDirWorld = SteerNpcToward(ctx, *raidTarget, 3.0f, 48);
+          outIntent.wantCrouch = dist < 28.0f;
+          outIntent.moveSpeed =
+              NpcBaseMoveSpeed(ctx.Snapshot) *
+              (outIntent.wantCrouch ? 0.65f : 0.95f);
+          outIntent.suggestedAnim =
+              outIntent.wantCrouch ? LocomotionState::Crouch
+                                   : LocomotionState::Walk;
+          return true;
+        }
+        outIntent.wantCrouch = true;
+        outIntent.lookAtWorld = *raidTarget;
+        outIntent.lookAtWeight = 1.0f;
+        outIntent.suggestedAnim = LocomotionState::Crouch;
+        return true;
+      }
+    }
     if (!ctx.Profile.PatrolRoute.empty())
     {
       const glm::vec3 &wp =
@@ -766,6 +907,8 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    if (TryDepositSurplusWalk(ctx, outIntent))
+      return true;
     const glm::vec3 target =
         ctx.Profile.HasWork
             ? ctx.Profile.WorkPos
@@ -809,7 +952,8 @@ public:
     if (ctx.Profile.RoleId != "shepherd")
       return 0.f;
     if (ctx.Schedule == NpcScheduleSlot::Work ||
-        ctx.Schedule == NpcScheduleSlot::Wake)
+        ctx.Schedule == NpcScheduleSlot::Wake ||
+        ctx.Schedule == NpcScheduleSlot::Rest)
       return 34.f;
     return 0.f;
   }
@@ -817,10 +961,24 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    if (TryDepositSurplusWalk(ctx, outIntent))
+      return true;
     const glm::vec3 pen =
         ctx.Profile.HasWork
             ? ctx.Profile.WorkPos
             : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    if (ctx.Schedule == NpcScheduleSlot::Rest)
+    {
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, pen) > 4.0f)
+      {
+        outIntent.moveDirWorld = SteerNpcToward(ctx, pen, 1.5f, 32);
+        outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+        outIntent.suggestedAnim = LocomotionState::Walk;
+        return true;
+      }
+      outIntent.suggestedAnim = LocomotionState::Idle;
+      return true;
+    }
     if (const auto sheep =
             ctx.Sink.FindShearableLivestock(ctx.SelfId, pen, 18.f))
     {
@@ -922,12 +1080,41 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    if (TryDepositSurplusWalk(ctx, outIntent))
+      return true;
     glm::vec3 shore =
         ctx.Profile.HasWork ? ctx.Profile.WorkPos : ctx.View.bodyOrigin;
     if (const auto foundShore =
             ctx.Perception.FindNearestWaterShore(shore, 14))
     {
       shore = *foundShore;
+    }
+    // Periodically walk to nearby campfire (within 12 blocks) to cook raw fish.
+    static const std::vector<std::string> kFire = {"fire"};
+    if (ctx.Blackboard.PatrolIndex > 0 &&
+        (ctx.Blackboard.PatrolIndex % 4) == 0)
+    {
+      if (const auto firePos = ctx.Perception.FindNearestBlockByName(
+              ctx.View.bodyOrigin, 12, 3, kFire))
+      {
+        const glm::vec3 fireCenter(static_cast<float>(firePos->x) + 0.5f,
+                                   static_cast<float>(firePos->y),
+                                   static_cast<float>(firePos->z) + 0.5f);
+        if (HorizontalDistanceXZ(ctx.View.bodyOrigin, fireCenter) > 3.0f)
+        {
+          outIntent.moveDirWorld = SteerNpcToward(ctx, fireCenter, 1.2f, 24);
+          outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+          outIntent.suggestedAnim = LocomotionState::Walk;
+          return true;
+        }
+        ctx.Sink.TryCookAtCampfire(ctx.SelfId, *firePos);
+        ++ctx.Blackboard.PatrolIndex;
+        outIntent.lookAtWorld = fireCenter;
+        outIntent.lookAtWeight = 1.0f;
+        outIntent.suggestedAnim = LocomotionState::Action;
+        return true;
+      }
+      ++ctx.Blackboard.PatrolIndex;
     }
     if (HorizontalDistanceXZ(ctx.View.bodyOrigin, shore) > 2.8f)
     {
@@ -936,8 +1123,6 @@ public:
       outIntent.suggestedAnim = LocomotionState::Walk;
       return true;
     }
-    // Cook caught fish at nearby campfire if available.
-    static const std::vector<std::string> kFire = {"fire"};
     if (ctx.Blackboard.WorkCooldownSec <= 0.f)
     {
       if (const auto firePos = ctx.Perception.FindNearestBlockByName(
@@ -946,11 +1131,16 @@ public:
         ctx.Sink.TryCookAtCampfire(ctx.SelfId, *firePos);
       }
       ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
-      ctx.Sink.TryFishStep(ctx.SelfId, shore + glm::vec3(1.f, -0.5f, 0.f));
+      if (ctx.Sink.TryFishStep(ctx.SelfId, shore + glm::vec3(1.f, -0.5f, 0.f)))
+      {
+        ++ctx.Blackboard.PatrolIndex;
+      }
       ctx.Blackboard.WorkCooldownSec = 1.5f;
     }
     outIntent.moveDirWorld = glm::vec3(0.f);
     outIntent.moveSpeed = 0.f;
+    outIntent.lookAtWorld = shore + glm::vec3(1.f, -0.5f, 0.f);
+    outIntent.lookAtWeight = 1.0f;
     outIntent.suggestedAnim = LocomotionState::Action;
     return true;
   }
@@ -982,10 +1172,14 @@ public:
     if (ctx.Profile.RoleId == "wandering_trader")
     {
       // Stop and welcome any nearby player ready to trade.
-      if (ctx.Perception.QueryNearestPlayer(ctx.View.bodyOrigin, 6.f))
+      if (const auto nearestPlayer =
+              ctx.Perception.QueryNearestPlayer(ctx.View.bodyOrigin, 6.f))
       {
         outIntent.moveDirWorld = glm::vec3(0.f);
         outIntent.moveSpeed = 0.f;
+        outIntent.lookAtWorld =
+            nearestPlayer->bodyOrigin + glm::vec3(0.f, 1.3f, 0.f);
+        outIntent.lookAtWeight = 1.0f;
         outIntent.suggestedAnim = LocomotionState::Idle;
         return true;
       }
@@ -1002,10 +1196,25 @@ public:
         outIntent.suggestedAnim = LocomotionState::Walk;
         return true;
       }
-      if (const auto nextPoi =
-              ctx.Sink.FindNextPoiWaypoint(ctx.SelfId, ctx.View.bodyOrigin))
+      if (!ctx.Blackboard.HasTargetPos ||
+          HorizontalDistanceXZ(ctx.View.bodyOrigin, ctx.Blackboard.TargetPos) <=
+              6.0f)
       {
-        outIntent.moveDirWorld = SteerNpcToward(ctx, *nextPoi, 2.5f, 48);
+        if (const auto nextPoi =
+                ctx.Sink.FindNextPoiWaypoint(ctx.SelfId, ctx.View.bodyOrigin))
+        {
+          ctx.Blackboard.TargetPos = *nextPoi;
+          ctx.Blackboard.HasTargetPos = true;
+        }
+        else
+        {
+          ctx.Blackboard.HasTargetPos = false;
+        }
+      }
+      if (ctx.Blackboard.HasTargetPos)
+      {
+        outIntent.moveDirWorld =
+            SteerNpcToward(ctx, ctx.Blackboard.TargetPos, 2.5f, 48);
         outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.78f;
         outIntent.suggestedAnim = LocomotionState::Walk;
         return true;
@@ -1051,6 +1260,8 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    if (TryDepositSurplusWalk(ctx, outIntent))
+      return true;
     const glm::vec3 zone =
         ctx.Profile.HasWork
             ? ctx.Profile.WorkPos
@@ -1062,22 +1273,28 @@ public:
       if (const auto logPos =
               ctx.Perception.FindNearestBlockByName(zone, 14, 4, kLogs))
       {
-        const glm::vec3 target(static_cast<float>(logPos->x) + 0.5f,
-                               static_cast<float>(logPos->y),
-                               static_cast<float>(logPos->z) + 0.5f);
-        if (HorizontalDistanceXZ(ctx.View.bodyOrigin, target) > 2.8f)
+        if (!ctx.Sink.IsProtectedFromHarvest(ctx.SelfId, *logPos))
         {
-          outIntent.moveDirWorld = SteerNpcToward(ctx, target, 1.5f, 32);
-          outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
-          outIntent.suggestedAnim = LocomotionState::Walk;
+          const glm::vec3 target(static_cast<float>(logPos->x) + 0.5f,
+                                 static_cast<float>(logPos->y),
+                                 static_cast<float>(logPos->z) + 0.5f);
+          if (HorizontalDistanceXZ(ctx.View.bodyOrigin, target) > 2.8f)
+          {
+            outIntent.moveDirWorld = SteerNpcToward(ctx, target, 1.5f, 32);
+            outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+            outIntent.suggestedAnim = LocomotionState::Walk;
+            return true;
+          }
+          ctx.Sink.SelectWorkTool(ctx.SelfId, "axe");
+          outIntent.lookAtWorld = target;
+          outIntent.lookAtWeight = 1.0f;
+          outIntent.Influence.Channel = InfluenceChannel::Dig;
+          outIntent.Influence.TargetBlockPos = *logPos;
+          outIntent.Influence.HasTargetBlock = true;
+          outIntent.Influence.AutonomousExpansion = false;
+          outIntent.suggestedAnim = LocomotionState::Action;
           return true;
         }
-        outIntent.Influence.Channel = InfluenceChannel::Dig;
-        outIntent.Influence.TargetBlockPos = *logPos;
-        outIntent.Influence.HasTargetBlock = true;
-        outIntent.Influence.AutonomousExpansion = false;
-        outIntent.suggestedAnim = LocomotionState::Action;
-        return true;
       }
     }
     if (ctx.Blackboard.WorkCooldownSec <= 0.f)
@@ -1118,34 +1335,51 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    if (TryDepositSurplusWalk(ctx, outIntent))
+      return true;
     const glm::vec3 quarry =
         ctx.Profile.HasWork
             ? ctx.Profile.WorkPos
             : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
     static const std::vector<std::string> kOres = {
-        "oreIron", "oreCoal", "oreCopper", "mtg_stone_with_iron",
-        "mtg_stone_with_coal", "stone"};
+        "oreIron", "oreGold", "oreCoal", "oreCopper", "mtg_stone_with_iron",
+        "mtg_stone_with_gold", "mtg_stone_with_coal", "mtg_stone", "stone"};
     if (ctx.Sink.AllowsBotWorldEdits(ctx.SelfId, false))
     {
+      if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+      {
+        if (ctx.Sink.TryPlaceMiningTorch(ctx.SelfId))
+        {
+          ctx.Blackboard.WorkCooldownSec = 5.0f;
+          outIntent.suggestedAnim = LocomotionState::Action;
+          return true;
+        }
+      }
       if (const auto rockPos =
               ctx.Perception.FindNearestBlockByName(quarry, 12, 3, kOres))
       {
-        const glm::vec3 target(static_cast<float>(rockPos->x) + 0.5f,
-                               static_cast<float>(rockPos->y),
-                               static_cast<float>(rockPos->z) + 0.5f);
-        if (HorizontalDistanceXZ(ctx.View.bodyOrigin, target) > 2.8f)
+        if (!ctx.Sink.IsProtectedFromHarvest(ctx.SelfId, *rockPos))
         {
-          outIntent.moveDirWorld = SteerNpcToward(ctx, target, 1.5f, 32);
-          outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
-          outIntent.suggestedAnim = LocomotionState::Walk;
+          const glm::vec3 target(static_cast<float>(rockPos->x) + 0.5f,
+                                 static_cast<float>(rockPos->y),
+                                 static_cast<float>(rockPos->z) + 0.5f);
+          if (HorizontalDistanceXZ(ctx.View.bodyOrigin, target) > 2.8f)
+          {
+            outIntent.moveDirWorld = SteerNpcToward(ctx, target, 1.5f, 32);
+            outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+            outIntent.suggestedAnim = LocomotionState::Walk;
+            return true;
+          }
+          ctx.Sink.SelectWorkTool(ctx.SelfId, "pickaxe");
+          outIntent.lookAtWorld = target;
+          outIntent.lookAtWeight = 1.0f;
+          outIntent.Influence.Channel = InfluenceChannel::Dig;
+          outIntent.Influence.TargetBlockPos = *rockPos;
+          outIntent.Influence.HasTargetBlock = true;
+          outIntent.Influence.AutonomousExpansion = false;
+          outIntent.suggestedAnim = LocomotionState::Action;
           return true;
         }
-        outIntent.Influence.Channel = InfluenceChannel::Dig;
-        outIntent.Influence.TargetBlockPos = *rockPos;
-        outIntent.Influence.HasTargetBlock = true;
-        outIntent.Influence.AutonomousExpansion = false;
-        outIntent.suggestedAnim = LocomotionState::Action;
-        return true;
       }
     }
     if (ctx.Blackboard.WorkCooldownSec <= 0.f)
@@ -1186,6 +1420,8 @@ public:
   bool Execute(const NpcTickContext &ctx,
                CreatureIntent &outIntent) const override
   {
+    if (TryDepositSurplusWalk(ctx, outIntent))
+      return true;
     const glm::vec3 forge =
         ctx.Profile.HasWork
             ? ctx.Profile.WorkPos
@@ -1200,7 +1436,18 @@ public:
     if (ctx.Blackboard.WorkCooldownSec <= 0.f)
     {
       ctx.Blackboard.WorkCooldownSec = 4.5f;
-      ctx.Sink.TryBlacksmithForgeStep(ctx.SelfId);
+      if (!ctx.Sink.TryBlacksmithForgeStep(ctx.SelfId))
+      {
+        if (const auto chest = ctx.Sink.FindSettlementChestPos(ctx.SelfId);
+            chest && HorizontalDistanceXZ(ctx.View.bodyOrigin, *chest) > 5.0f)
+        {
+          outIntent.moveDirWorld = SteerNpcToward(ctx, *chest, 1.5f, 32);
+          outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+          outIntent.suggestedAnim = LocomotionState::Walk;
+          return true;
+        }
+        ctx.Sink.TryWithdrawRoleSuppliesFromChest(ctx.SelfId);
+      }
       ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
       outIntent.suggestedAnim = LocomotionState::Action;
       return true;
@@ -1253,6 +1500,8 @@ public:
           outIntent.suggestedAnim = LocomotionState::Walk;
           return true;
         }
+        outIntent.lookAtWorld = target;
+        outIntent.lookAtWeight = 1.0f;
         outIntent.Influence.Channel = InfluenceChannel::Place;
         outIntent.Influence.TargetBlockPos = nextBlock->first;
         outIntent.Influence.HasTargetBlock = true;
@@ -1260,6 +1509,11 @@ public:
         outIntent.Influence.AutonomousExpansion = true;
         outIntent.suggestedAnim = LocomotionState::Action;
         return true;
+      }
+      if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+      {
+        ctx.Blackboard.WorkCooldownSec = 6.0f;
+        ctx.Sink.TryWithdrawRoleSuppliesFromChest(ctx.SelfId);
       }
     }
     if (HorizontalDistanceXZ(ctx.View.bodyOrigin, site) > 4.0f)
@@ -1316,10 +1570,11 @@ public:
 std::vector<std::unique_ptr<IUNpcTask>> CreateDefaultNpcTasks()
 {
   std::vector<std::unique_ptr<IUNpcTask>> tasks;
-  tasks.reserve(21);
-  // 7 base tasks
+  tasks.reserve(22);
+  // 8 base tasks
   tasks.push_back(std::make_unique<NpcTaskEscapeHazard>());
   tasks.push_back(std::make_unique<NpcTaskCombatOrFlee>());
+  tasks.push_back(std::make_unique<NpcTaskDialogPause>());
   tasks.push_back(std::make_unique<NpcTaskSelfCare>());
   tasks.push_back(std::make_unique<NpcTaskLootAndEquip>());
   tasks.push_back(std::make_unique<NpcTaskCraftAndCook>());

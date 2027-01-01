@@ -170,12 +170,16 @@ void UWorldItemPhysics::Step(UWorldItemSystem &system, UWorld &world, float dt)
       i.id = 0;
       continue;
     }
-    if (!i.pickupSeparated &&
-        (i.age > kSelfPickupTimeoutSeconds ||
-         (actor && glm::distance(actor->GetCollisionVolume().center,
-                                 i.position) > 1.85f)))
+    if (!i.pickupSeparated)
     {
-      i.pickupSeparated = true;
+      const UCreature *thrower =
+          i.throwerId != 0 ? world.GetCreature(i.throwerId) : actor;
+      if (i.age > kSelfPickupTimeoutSeconds ||
+          (thrower && glm::distance(thrower->GetCollisionVolume().center,
+                                    i.position) > 1.85f))
+      {
+        i.pickupSeparated = true;
+      }
     }
     auto *creature = i.creatureId ? world.GetCreature(i.creatureId) : nullptr;
     if (i.creatureId && !creature)
@@ -486,8 +490,14 @@ void UWorldItemPhysics::Step(UWorldItemSystem &system, UWorld &world, float dt)
       if (!pickedByControlled && i.id != 0 &&
           i.domain == DomainForMode(world.GetGameMode()))
       {
-        const auto nearbyIds = world.CreaturesInRadius(i.position, 2.0f);
-        for (const CreatureId cid : nearbyIds)
+        std::vector<CreatureId> candidateIds =
+            world.CreaturesInRadius(i.position, 2.0f);
+        for (const auto &pInfo : world.QueryPlayersInRadius(i.position, 2.0f))
+        {
+          if (pInfo.Id != 0)
+            candidateIds.push_back(pInfo.Id);
+        }
+        for (const CreatureId cid : candidateIds)
         {
           if (actor && cid == actor->GetId())
           {

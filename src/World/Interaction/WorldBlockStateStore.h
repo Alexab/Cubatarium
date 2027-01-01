@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace cutum
@@ -48,6 +49,8 @@ struct DoorBlockState
   bool DoubleTall{true};
   CreatureId LastActorId{0};
   float AutoCloseTimerSec{0.f};
+  std::string SavedLowerBlock;
+  std::string SavedUpperBlock;
 };
 
 struct BedBlockState
@@ -97,6 +100,8 @@ public:
   /// doors) is an open door/gate that should not block collision.
   bool IsDoorOpen(const glm::ivec3 &pos) const noexcept;
   const DoorBlockState *GetDoor(const glm::ivec3 &pos) const noexcept;
+  DoorBlockState *GetDoorMutable(const glm::ivec3 &pos) noexcept;
+  void DeferDoorClose(const glm::ivec3 &basePos, float extraSec);
   bool SetDoorOpen(const glm::ivec3 &basePos, bool open,
                    CreatureId actorId = 0, float autoCloseSec = 0.f,
                    bool doubleTall = true);
@@ -113,6 +118,7 @@ public:
   std::optional<glm::ivec3> FindUnclaimedBed(const glm::vec3 &nearPos,
                                              float radius) const;
   void ReleaseBedsForCreature(CreatureId creatureId);
+  void RemapBedOwner(CreatureId oldId, CreatureId newId);
 
   // --- Chests (with MP-0 #4 active viewer lock) ---
   ChestBlockState &EnsureChest(const glm::ivec3 &pos,
@@ -124,9 +130,14 @@ public:
   int DepositItem(const glm::ivec3 &pos, InventoryEntryKind kind,
                   const std::string &itemId, int count,
                   CreatureId actorId = 0);
+  bool DepositEntry(const glm::ivec3 &pos, const InventoryEntryRef &entry,
+                    CreatureId actorId = 0);
   int WithdrawItem(const glm::ivec3 &pos, InventoryEntryKind kind,
                    const std::string &itemId, int count,
                    CreatureId actorId = 0);
+  bool WithdrawSlot(const glm::ivec3 &pos, size_t slotIndex, int count,
+                    InventoryEntryRef &outEntry, CreatureId actorId = 0);
+  std::vector<InventoryEntryRef> TakeAllChestItems(const glm::ivec3 &pos);
   bool TransferFromActorToChest(const glm::ivec3 &pos,
                                 UCreatureInventory &actorInv,
                                 InventoryEntryKind kind,
@@ -148,13 +159,19 @@ public:
   bool StartCooking(const glm::ivec3 &pos, const std::string &inputItemId);
   bool TakeCookedOutput(const glm::ivec3 &pos, std::string &outItemId);
 
+  // --- Player-placed block protection for bot_world_edits == "role" ---
+  void MarkPlayerPlacedBlock(const glm::ivec3 &pos);
+  void ClearPlayerPlacedBlock(const glm::ivec3 &pos);
+  bool IsPlayerPlacedBlock(const glm::ivec3 &pos) const noexcept;
+
   // --- Block removal cleanup & simulation ---
   void RemoveAllAt(const glm::ivec3 &pos);
   void Tick(float dt);
   void Clear();
   bool Empty() const noexcept
   {
-    return Doors.empty() && Beds.empty() && Chests.empty() && Campfires.empty();
+    return Doors.empty() && Beds.empty() && Chests.empty() &&
+           Campfires.empty() && PlayerPlacedBlocks.empty();
   }
 
   void Serialize(nlohmann::json &root) const;
@@ -170,6 +187,7 @@ private:
   std::unordered_map<glm::ivec3, BedBlockState, IVec3StateHash> Beds;
   std::unordered_map<glm::ivec3, ChestBlockState, IVec3StateHash> Chests;
   std::unordered_map<glm::ivec3, CampfireBlockState, IVec3StateHash> Campfires;
+  std::unordered_set<glm::ivec3, IVec3StateHash> PlayerPlacedBlocks;
 };
 
 } // namespace cutum

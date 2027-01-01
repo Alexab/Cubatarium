@@ -21,6 +21,7 @@ struct AppSettingsSnapshot
   bool EntityCollisionEnabled{true};
   bool RideCarryYawEnabled{false};
   float ActivityTickHz{20.0f};
+  std::string BotWorldEdits{"role"};
   RenderSettings Render;
   UiSettings Ui;
   AudioSettings Audio;

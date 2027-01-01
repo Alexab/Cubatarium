@@ -185,6 +185,8 @@ public:
   void EndFpUseVisual();
   void OpenCraftingScreen() override;
   void OpenAnvilScreen();
+  bool OpenChestScreen(const glm::ivec3 &chestPos);
+  void CloseChestScreen();
   void OpenNpcInteractionScreen(uint64_t npcId);
   void CloseNpcInteractionScreen();
   void SetViewportInsets(int left, int top, int right, int bottom);

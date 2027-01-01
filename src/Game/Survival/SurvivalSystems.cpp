@@ -1,3 +1,4 @@
+#include "Audio/AudioApi.h"
 #include "Audio/ItemAudio.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include "Game/Fishing/FishingService.h"
@@ -92,6 +93,97 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
     return true;
   }
   auto hit = w.RaycastAimBlock(ray, reach, BlockRaycastTargetMode::Pointable);
+  if (action == "fish")
+  {
+    auto &fishing = w.GetFishingService();
+    const bool alreadyCasting = fishing.IsCasting(actor.GetId());
+    glm::vec3 bobberPos = actor.GetBodyOrigin();
+    if (alreadyCasting)
+    {
+      if (const auto *sess = fishing.GetSession(actor.GetId()))
+        bobberPos = sess->BobberPos;
+    }
+    else
+    {
+      const float fishReach = std::max(reach, 12.f);
+      auto fishHit =
+          w.RaycastAimBlock(ray, fishReach, BlockRaycastTargetMode::SolidOnly);
+      std::optional<glm::ivec3> water;
+      const float limit =
+          fishHit ? fishHit->distance
+                  : InteractionReach::AimRayCastDistance(ray, fishReach);
+      for (float t = 0.2f; t <= limit; t += 0.1f)
+      {
+        const glm::vec3 point = InteractionReach::PointAlong(ray, t);
+        if (!InteractionReach::IsPointInReach(eye, point, fishReach))
+          continue;
+        const glm::ivec3 p = WorldPosToBlock(point);
+        if (Water(w, p))
+        {
+          water = p;
+          break;
+        }
+      }
+      if (!water)
+      {
+        reason = "Aim at water to cast fishing rod";
+        return true;
+      }
+      bobberPos = glm::vec3(*water) + glm::vec3(0.5f, 0.8f, 0.5f);
+    }
+
+    std::string caughtId;
+    std::string status;
+    const uint64_t seed =
+        static_cast<uint64_t>(w.GetWorldSeed()) ^
+        static_cast<uint64_t>(actor.GetId() * 0x9e3779b9ULL) ^
+        static_cast<uint64_t>(w.GetWeatherSimulationTimeSec() * 100.0);
+    if (!fishing.CastOrReel(actor.GetId(), bobberPos,
+                            w.DominantBiomeIdAt(bobberPos), w.IsStormyWeather(),
+                            seed, caughtId, status))
+    {
+      reason = "Cannot fish right now";
+      return true;
+    }
+    if (const auto *active = inv.GetActiveEntryRef())
+      actor.ItemAction.Begin(active->Id, active->instanceId,
+                             actor.ItemVisualSelection());
+    {
+      UAudioEvent splash;
+      splash.Kind = AudioEventKind::Splash;
+      splash.X = bobberPos.x;
+      splash.Y = bobberPos.y;
+      splash.Z = bobberPos.z;
+      splash.EntityId = static_cast<std::uint32_t>(actor.GetId());
+      UAudioApi::Post(splash);
+    }
+    if (!caughtId.empty())
+    {
+      InventoryEntryRef catchEntry = Entry(caughtId, 1);
+      const auto ins = inv.Insert(catchEntry);
+      if (ins.remainder > 0 && ModePolicy::DropsBlocksOnBreak(w.GetGameMode()))
+      {
+        w.GetItemSystem().SpawnStack(actor.GetBodyOrigin() + glm::vec3(0, 0.5f, 0),
+                                     Entry(caughtId, ins.remainder),
+                                     DomainForMode(w.GetGameMode()));
+      }
+      if (auto *active = inv.GetActiveEntryRef(); active && !active->broken)
+      {
+        if (BreaksOnWear(*active, [&] {
+              ApplyItemWear(*active, *def,
+                            1.f / std::max(1, def->Tool.PunchAttackUses > 0
+                                                  ? def->Tool.PunchAttackUses
+                                                  : 64),
+                            IsToolWearEnabled(w.GetGameMode(), w.GetDifficulty()));
+            }))
+        {
+          PostBreakAudio(actor, def->Id);
+        }
+      }
+    }
+    reason = status;
+    return true;
+  }
   if (action == "container")
   {
     // Stop at the first opaque node: a water source behind a wall is

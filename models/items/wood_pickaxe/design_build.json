@@ -4,7 +4,7 @@
   "triangles": 332,
   "sources": {
     "tools/item_designs/wood_pickaxe/design.yaml": "75444266981e839597cb627b076c1197bf52ded4888657c9e38fd7bdad085348",
-    "tools/item_designs/provenance.json": "021d0a020e5b9e24c0b059ecf54f87f54c3de052b6da214d0ad0687ec9ed2b45",
+    "tools/item_designs/provenance.json": "29be0a006a43bec2a9be640b87978e1be209e358a97e971cab8940c84c92d758",
     "LICENSE": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e"
   },
   "physical_fit": {
@@ -16,7 +16,7 @@
     ]
   },
   "definition": {
-    "content/items/wood_pickaxe.json": "28b79aef86306077ec405869d1e5dc64f75b0611ce696fcf94550abb2f4d60ff"
+    "content/items/wood_pickaxe.json": "3e8de61b954169caa200cee490e5c86b389af7fae4c14739ca2373f12d8d07b8"
   },
   "generator": {
     "version": 3,

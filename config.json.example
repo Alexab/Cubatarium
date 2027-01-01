@@ -36,7 +36,8 @@
     "streaming_enabled": true,
     "gameplay": {
         "step_up": true,
-        "entity_collision": true
+        "entity_collision": true,
+        "bot_world_edits": "role"
     },
     "physics": {
         "profile": "standard",

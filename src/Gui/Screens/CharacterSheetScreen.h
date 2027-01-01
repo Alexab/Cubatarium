@@ -2,6 +2,7 @@
 #define CHARACTER_SHEET_SCREEN_H
 
 #include "Creatures/Core/HumanAppearance.h"
+#include "Creatures/Core/RoleAppearancePreset.h"
 #include "Gui/Core/GuiScreenBase.h"
 #include "Gui/Core/GuiTypes.h"
 #include <array>
@@ -130,6 +131,8 @@ private:
   size_t AppearancePresetIndex{0};
   uint64_t AppearanceRandomCounter{1};
   HumanAppearance DraftAppearance;
+  URoleAppearancePresetStorage DiskRolePresets;
+  bool DiskRolePresetsLoaded{false};
   std::string DraftSkin;
   std::string LastCachedAppearance;
   void HandleAppearanceRowClick(int row);

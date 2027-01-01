@@ -163,15 +163,18 @@ VisualTextureStorage UCreatureTextureStorage::InspectOwnedStorage() const noexce
   if (FactoryOwner)
     AddVisualAssetControl<UCreatureTextureStorage>(control);
   table.Hash(Textures);
+  size_t imageCount = Textures.size();
   for (const auto &[key, image] : Textures)
   {
     table.Text(key);
     images.Add(image.RgbaBytes);
     images.bytes.supported &= image.Name.IsOwned() && image.RgbaBytes > 0;
   }
+  if (CompositedCache)
+    CompositedCache->InspectOwnedStorage(table, images, imageCount);
   out.controlBytes = control.bytes.requested;
   out.tableBytes = table.bytes.requested;
-  out.images = Textures.size();
+  out.images = imageCount;
   out.rgbaBytes = images.bytes.requested;
   out.supported = table.bytes.supported && control.bytes.supported && images.bytes.supported;
   return out;

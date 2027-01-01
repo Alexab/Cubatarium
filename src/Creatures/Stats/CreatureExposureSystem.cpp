@@ -96,6 +96,10 @@ void CreatureExposureSystem::Tick(UWorld &world, float dt)
       });
   for (const CreatureId id : dead)
   {
+    if (UCreature *victim = world.GetCreature(id))
+    {
+      world.NoteCreatureKilled(0, *victim);
+    }
     world.RemoveCreature(id);
   }
 }

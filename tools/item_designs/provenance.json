@@ -121,6 +121,44 @@
         "tools/item_designs/SUPPLIES.md"
       ]
     },
+    "coin": {
+      "geometry": {
+        "method": "project-authored coordinate recipe",
+        "source": "tools/item_designs/coin/design.yaml",
+        "external_mesh_inputs": []
+      },
+      "texture": {
+        "method": "project-authored surface_paint layers with optional read-only RGBA overlays",
+        "external_pixel_inputs": []
+      },
+      "design_card": "tools/item_designs/SUPPLIES.md",
+      "license": "MIT",
+      "license_source": "LICENSE",
+      "origin_review": "Recipe coordinates and surface generator are maintained in this repository; no external mesh, UV or pixel file is an input to this candidate. Historical pack provenance is separate.",
+      "visual_independence_review": "Project construction completed: Round stamped gold coin with raised rim and diagonal center emblem reads distinctly from bullion bars at icon and ground scales.",
+      "review_evidence": [
+        "tools/item_designs/SUPPLIES.md"
+      ]
+    },
+    "cooked_fish": {
+      "geometry": {
+        "method": "project-authored coordinate recipe",
+        "source": "tools/item_designs/cooked_fish/design.yaml",
+        "external_mesh_inputs": []
+      },
+      "texture": {
+        "method": "project-authored surface_paint layers with optional read-only RGBA overlays",
+        "external_pixel_inputs": []
+      },
+      "design_card": "tools/item_designs/SUPPLIES.md",
+      "license": "MIT",
+      "license_source": "LICENSE",
+      "origin_review": "Recipe coordinates and surface generator are maintained in this repository; no external mesh, UV or pixel file is an input to this candidate. Historical pack provenance is separate.",
+      "visual_independence_review": "Project construction completed: Warm golden-brown roasted fish with dark charred fins and diagonal grill sear bands reads distinctly from raw fish and roasted meat.",
+      "review_evidence": [
+        "tools/item_designs/SUPPLIES.md"
+      ]
+    },
     "cooked_meat": {
       "geometry": {
         "method": "project-authored coordinate recipe",
@@ -359,6 +397,25 @@
       "review_evidence": [
         "docs/research/item-visual-redesign-2026-11-14/studio-review-completion/studio-review.json",
         "tools/item_designs/SUPPLIES.md"
+      ]
+    },
+    "fishing_rod": {
+      "geometry": {
+        "method": "project-authored coordinate recipe",
+        "source": "tools/item_designs/fishing_rod/design.yaml",
+        "external_mesh_inputs": []
+      },
+      "texture": {
+        "method": "project-authored surface_paint layers with optional read-only RGBA overlays",
+        "external_pixel_inputs": []
+      },
+      "design_card": "tools/item_designs/WORKSHOP_TOOLS.md",
+      "license": "MIT",
+      "license_source": "LICENSE",
+      "origin_review": "Recipe coordinates and surface generator are maintained in this repository; no external mesh, UV or pixel file is an input to this candidate. Historical pack provenance is separate.",
+      "visual_independence_review": "Project construction completed: Tapered wooden pole with leather handle wrap, side spool, tip eyelet, hanging fiber line and red bobber reads distinctly from spears.",
+      "review_evidence": [
+        "tools/item_designs/WORKSHOP_TOOLS.md"
       ]
     },
     "flint_and_steel": {
@@ -958,6 +1015,25 @@
       "visual_independence_review": "Project construction and native studio review completed: Green mineral matrix with copper lobe and a smaller inclusion; rear matrix is plain by construction, not an untextured fallback. The documented functional archetype is intentionally familiar; this review is not an exhaustive external-catalogue search or legal certification.",
       "review_evidence": [
         "docs/research/item-visual-redesign-2026-11-14/studio-review-completion/studio-review.json",
+        "tools/item_designs/SUPPLIES.md"
+      ]
+    },
+    "raw_fish": {
+      "geometry": {
+        "method": "project-authored coordinate recipe",
+        "source": "tools/item_designs/raw_fish/design.yaml",
+        "external_mesh_inputs": []
+      },
+      "texture": {
+        "method": "project-authored surface_paint layers with optional read-only RGBA overlays",
+        "external_pixel_inputs": []
+      },
+      "design_card": "tools/item_designs/SUPPLIES.md",
+      "license": "MIT",
+      "license_source": "LICENSE",
+      "origin_review": "Recipe coordinates and surface generator are maintained in this repository; no external mesh, UV or pixel file is an input to this candidate. Historical pack provenance is separate.",
+      "visual_independence_review": "Project construction completed: Streamlined silver-blue fish silhouette with forked tail, dorsal fin and pale belly reads clearly as fresh fish across icon and hand views.",
+      "review_evidence": [
         "tools/item_designs/SUPPLIES.md"
       ]
     },

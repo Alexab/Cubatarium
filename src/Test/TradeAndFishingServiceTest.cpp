@@ -3,6 +3,7 @@
 #include "Game/Fishing/FishingService.h"
 #include "Test/TestSupport.h"
 #include <iostream>
+#include <nlohmann/json.hpp>
 
 using namespace cutum;
 
@@ -18,8 +19,9 @@ int main()
   Expect(!traderCatalog.empty() && !smithCatalog.empty() &&
              !fisherCatalog.empty(),
          "role trade catalogs are populated");
-  Expect(UTradeService::ComputeBuyPrice(10, 50) == 8,
-         "Allied reputation grants 20% buy discount");
+  Expect(UTradeService::ComputeBuyPrice(10, 50) == 8 &&
+             UTradeService::ComputeBuyPrice(20, 50) == 15,
+         "Allied reputation grants 25% buy discount");
   Expect(UTradeService::ComputeBuyPrice(10, 20) == 9,
          "Friendly reputation grants 10% buy discount");
   Expect(UTradeService::ComputeBuyPrice(10, -20) == 13,
@@ -68,6 +70,33 @@ int main()
          "cannot buy 2 iron swords (32 coins) with 16 coins");
   Expect(playerInv.Count(InventoryEntryKind::Item, "coin") == 16,
          "failed buy preserves player coins atomically");
+
+  // Merchant CoinReserve check + Serialize/Deserialize persistence.
+  {
+    auto *stock = trade.GetMerchantStock(99);
+    Expect(stock != nullptr && stock->CoinReserve > 0,
+           "merchant has explicit CoinReserve");
+    const int reserveBefore = stock->CoinReserve;
+    nlohmann::json saved = nlohmann::json::object();
+    trade.Serialize(saved);
+    UTradeService reloaded;
+    reloaded.Deserialize(saved);
+    const auto *loadedStock = reloaded.GetMerchantStock(99);
+    Expect(loadedStock != nullptr && loadedStock->CoinReserve == reserveBefore &&
+               loadedStock->Offers.size() == stock->Offers.size(),
+           "UTradeService merchant stocks & CoinReserve survive save/load");
+
+    // Exhaust reserve -> Sell must refuse cleanly.
+    UCreatureInventory richSeller;
+    richSeller.SetCreative(false);
+    richSeller.Insert(InventoryEntryRef{InventoryEntryKind::Item, "bread", 64, false});
+    richSeller.Insert(InventoryEntryRef{InventoryEntryKind::Item, "bread", 64, false});
+    UCreatureInventory poorMerchant;
+    poorMerchant.SetCreative(false);
+    Expect(!reloaded.ExecuteSell(richSeller, poorMerchant, 99, "farmer", 0, 120,
+                                 0, 1, msg),
+           "merchant cannot pay beyond its CoinReserve");
+  }
 
   // 3. UFishingService: multi-actor concurrent casts (MP-0 #6), storm speed, catch table.
   UFishingService fishing;

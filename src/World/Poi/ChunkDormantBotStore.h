@@ -27,6 +27,9 @@ struct DormantBotRecord
   float Yaw{0.f};
   float Health{20.f};
   float MaxHealth{20.f};
+  float Satiety{100.f};
+  float Thirst{100.f};
+  float Fatigue{0.f};
   nlohmann::json InventoryJson;
   float OffloadedAtDayTime{0.f};
 };

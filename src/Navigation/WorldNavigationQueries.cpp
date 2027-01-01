@@ -110,6 +110,10 @@ bool UWorldNavigationQueries::CanTraverseDoorAt(const NavigationStandNode &node,
   {
     const glm::ivec3 cell(node.x, node.ground_y + dy, node.z);
     const BlockId id = bw.GetBlock(cell);
+    if (registry.IsLiquid(id))
+    {
+      return false;
+    }
     if (!registry.BlocksMovement(id))
     {
       continue;
@@ -137,8 +141,7 @@ float UWorldNavigationQueries::StepCostMultiplier(
   }
   const std::string &name = World.GetBlockRegistry().GetTypeNameById(id);
   if (name == "mtg_cobble" || name == "mtg_mossycobble" ||
-      name == "mtg_desert_cobble" || name == "stone" ||
-      name.rfind("cu_masonry_", 0) == 0)
+      name == "mtg_desert_cobble" || name.rfind("cu_masonry_", 0) == 0)
   {
     return 0.72f;
   }

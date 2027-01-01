@@ -91,6 +91,7 @@ void USettingsScreen::OnSave()
   {
     app.FoliageClimbEnabled = FoliageClimbBox->IsChecked();
   }
+  app.BotWorldEdits = SelectedBotWorldEdits;
   // Changing quality must preserve the config-only diagnostic switches.
   {
     const bool greedy = app.Render.GreedyMeshing;

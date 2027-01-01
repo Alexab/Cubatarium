@@ -6,7 +6,7 @@
     "content/items/arrow.json": "eec4ab7fef782d0a1266b8700143c38354b0e322eee9de6fc59b26c442211fc3",
     "tools/item_designs/arrow/design.yaml": "8eb443433c08bf13c7ad6df67a97caccf6a79011d4870471722b8be0aca39513",
     "tools/item_designs/wood_bow/design.yaml": "2ce8b70c7de6814082ebf94cead648b5fe91d945d5042803f9e755eb9ca3640c",
-    "tools/item_designs/provenance.json": "021d0a020e5b9e24c0b059ecf54f87f54c3de052b6da214d0ad0687ec9ed2b45",
+    "tools/item_designs/provenance.json": "29be0a006a43bec2a9be640b87978e1be209e358a97e971cab8940c84c92d758",
     "LICENSE": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e"
   },
   "physical_fit": {
@@ -24,11 +24,11 @@
       "parent": "nocked_arrow",
       "source_anchor": "nock",
       "model_sha256": "5d42bde5fd787c2e766ca417a160eadd4e1133c2096a68b1022de1a8d67fa7bd",
-      "build_sha256": "8c56ec51346efb1ea08050d0521707239be473952e60cededef8d2b661b48da4"
+      "build_sha256": "a7961d7284322c3f6728a53a90f0ae968292ead25c7081d030e1f48929cdb1ab"
     }
   ],
   "definition": {
-    "content/items/wood_bow.json": "96d33178ec4ed01b6f0d77c73b39260a1a1c1bd190a924555b09117682bd7f6c"
+    "content/items/wood_bow.json": "4d0acf2ff13a1e730d0dddcee72386f72eadae4291aee27689f12ba3dd5b4cc4"
   },
   "generator": {
     "version": 3,
@@ -68,7 +68,7 @@
   "outputs": {
     "ATTRIBUTION.json": "44a9a746f03309fd433b8ef370fc521ab7ab6e5ed59ea3dbab6d2b65a53d2895",
     "components/loaded_arrow/ATTRIBUTION.json": "0f82d878701c4fe705dd7cecdb6e7a86a8f49049d079fc348e2cf0807f54b872",
-    "components/loaded_arrow/design_build.json": "8c56ec51346efb1ea08050d0521707239be473952e60cededef8d2b661b48da4",
+    "components/loaded_arrow/design_build.json": "a7961d7284322c3f6728a53a90f0ae968292ead25c7081d030e1f48929cdb1ab",
     "components/loaded_arrow/LICENSE.txt": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e",
     "components/loaded_arrow/model.bin": "0b790fac404e96caeed57bd3e2fbc52b07485cade8dd6609f8da6201ebdf1e5c",
     "components/loaded_arrow/model.gltf": "5d42bde5fd787c2e766ca417a160eadd4e1133c2096a68b1022de1a8d67fa7bd",
@@ -76,7 +76,7 @@
     "components/loaded_arrow/uv_layout.json": "6316ef867ea9bb62884425a699b8b6b844c5eca456ce6a4e4c079c41555a84ae",
     "LICENSE.txt": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e",
     "model.bin": "26405d4d1f6988b184dbbc0e44c7985ef4854c26f9f20a712c316f772ff60db3",
-    "model.gltf": "5305bc5f13643beb79efad9fc74752282424c7a97eee0008b20e108deadc9506",
+    "model.gltf": "22d15a0892c1cfb224a3e23fdeb65cf5765934f6a375c8dc48c06cd413cb5b96",
     "textures/diffuse.png": "86c3b99889b9eb5ccd54d6a274f23aceeada4b5ee042dbb4d79267b1a76241ca",
     "uv_layout.json": "b87994e0eb3ff5d6045f3acd13a396e1dbf32b7abbb35ad89e15a42e4dac4292"
   },

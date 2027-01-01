@@ -28,6 +28,7 @@ class UConsoleScreen;
 class UCreativePaletteScreen;
 class UCraftingScreen;
 class UAnvilScreen;
+class UChestScreen;
 class UNpcInteractionScreen;
 class UDeathScreen;
 class UCharacterSheetScreen;
@@ -45,6 +46,7 @@ enum class OverlayId : uint8_t
   CharacterSheet,
   Crafting,
   Anvil,
+  Chest,
   NpcInteraction,
   Death,
   ItemLab,
@@ -61,6 +63,7 @@ enum class OverlayPointerCapture : uint8_t
   CharacterSheet,
   Crafting,
   Anvil,
+  Chest,
   NpcInteraction,
   Death
 };
@@ -134,6 +137,7 @@ public:
   void OpenPlayerWindow(UWorld *world, UGameSession *session, int section);
   void OpenCrafting(UWorld *world);
   void OpenAnvil(UWorld *world);
+  bool OpenChest(UWorld *world, uint64_t playerId, const glm::ivec3 &chestPos);
   void OpenNpcInteraction(UWorld *world, uint64_t playerId, uint64_t npcId);
   void OpenWorldGen();
   void ToggleCharacterSheet(UGuiContext *gui);
@@ -204,6 +208,7 @@ public:
   }
   UCraftingScreen *Crafting() const noexcept { return CraftingScreen.get(); }
   UAnvilScreen *Anvil() const noexcept { return AnvilScreen.get(); }
+  UChestScreen *Chest() const noexcept { return ChestScreen.get(); }
   UNpcInteractionScreen *NpcInteraction() const noexcept
   {
     return NpcInteractionScreen.get();
@@ -268,12 +273,14 @@ private:
   std::unique_ptr<UCreativePaletteScreen> PaletteScreen;
   std::unique_ptr<UCraftingScreen> CraftingScreen;
   std::unique_ptr<UAnvilScreen> AnvilScreen;
+  std::unique_ptr<UChestScreen> ChestScreen;
   std::unique_ptr<UNpcInteractionScreen> NpcInteractionScreen;
   std::unique_ptr<UDeathScreen> DeathScreen;
   std::unique_ptr<UCharacterSheetScreen> CharacterSheetScreen;
   std::unique_ptr<UPlayerWindowScreen> PlayerWindowScreen;
   std::unique_ptr<UWorldGenPaletteScreen> WorldGenScreen;
   UWorldAnvilViewModel AnvilViewModel;
+  UWorldChestViewModel ChestViewModel;
   UWorldNpcInteractionViewModel NpcInteractionViewModel;
   UWorldCraftingViewModel CraftingViewModel;
   UWorldGenPaletteViewModel WorldGenViewModel;

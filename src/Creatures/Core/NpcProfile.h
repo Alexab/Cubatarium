@@ -96,7 +96,8 @@ inline bool IsCivilianRole(const std::string &roleId) noexcept
 
 inline bool IsRangedPreferredRole(const std::string &roleId) noexcept
 {
-  return roleId == "hunter" || roleId == "bandit_archer";
+  return roleId == "hunter" || roleId == "bandit_archer" ||
+         roleId == "companion";
 }
 
 inline std::string GenerateNpcDisplayName(const std::string &roleId,

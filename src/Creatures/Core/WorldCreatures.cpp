@@ -355,6 +355,8 @@ void UWorld::ClearCreaturesAndUsers()
 {
   Environment.ClearCreatures();
   BlockStates.Clear();
+  ActiveDialogNpcs.clear();
+  PendingHudMessages.clear();
   if (PoiRegistry)
     PoiRegistry->Clear();
   if (DormantBotStore)
@@ -460,6 +462,11 @@ CreatureId UWorld::SpawnCreature(const std::string &speciesId,
 
 void UWorld::RemoveCreature(CreatureId id)
 {
+  if (BreakService)
+    BreakService->CancelForCreature(id);
+  ActiveDialogNpcs.erase(id);
+  if (FishingService)
+    FishingService->Cancel(id);
   if (auto *creature = GetCreature(id);
       creature && creature->GetVitals().health <= 0)
     GetItemSystem().HandleDeath(*this, *creature);

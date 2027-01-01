@@ -112,6 +112,14 @@ void UWorldGenSettingsForm::AddBasicWidgetsTo(UGuiPanel &panel)
       panel, Tr("Structures"),
       GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v)
                            { self->FormSettings.EnableStructures = v; }});
+  SettlementsBox = AddCheckbox(
+      panel, Tr("Settlements & POIs"),
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v)
+                           { self->FormSettings.EnableSettlements = v; }});
+  StructureGridV2Box = AddCheckbox(
+      panel, Tr("Structure Grid v2"),
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v)
+                           { self->FormSettings.StructureGridV2 = v; }});
   CavesBox = AddCheckbox(
       panel, Tr("Caves"),
       GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v)

@@ -641,6 +641,37 @@ void USettingsScreen::BuildControlsTab(UGuiPanel &controls,
   SneakEdgeBox = sneak.get();
   controls.AddChild(std::move(sneak));
 
+  SelectedBotWorldEdits =
+      appSnap.BotWorldEdits.empty() ? "role" : appSnap.BotWorldEdits;
+  auto botEditText = [this](const std::string &mode) -> std::string
+  {
+    if (mode == "off")
+      return Tr("Off");
+    if (mode == "autonomous")
+      return Tr("Autonomous");
+    return Tr("Role only");
+  };
+  auto botEditLbl =
+      std::make_unique<UGuiLabel>(&theme, Tr("Bot world edits:"));
+  BotWorldEditsLabel = botEditLbl.get();
+  controls.AddChild(std::move(botEditLbl));
+  auto botEditBtn =
+      std::make_unique<UGuiButton>(&theme, botEditText(SelectedBotWorldEdits));
+  botEditBtn->SetOnClick(
+      [this, botEditText]()
+      {
+        if (SelectedBotWorldEdits == "off")
+          SelectedBotWorldEdits = "role";
+        else if (SelectedBotWorldEdits == "role")
+          SelectedBotWorldEdits = "autonomous";
+        else
+          SelectedBotWorldEdits = "off";
+        if (BotWorldEditsButton)
+          BotWorldEditsButton->SetLabel(botEditText(SelectedBotWorldEdits));
+      });
+  BotWorldEditsButton = botEditBtn.get();
+  controls.AddChild(std::move(botEditBtn));
+
   BuildKeyBindings(controls, theme, appSnap.Ui);
 }
 

@@ -1292,17 +1292,20 @@ void UFpViewmodelRenderer::PrepareArmSource(
                          ? appearance->geometryFileOverride
                      : spec.geometryFile.empty() ? defaultFile
                                                  : spec.geometryFile;
+  const auto &dir =
+      appearance && !appearance->geometrySourceDirectoryOverride.empty()
+          ? appearance->geometrySourceDirectoryOverride
+          : definition->visual.sourceDirectory;
   if (ArmRequestSeen && ArmRevision == revision &&
       ArmSpecies == definition->Id && ArmFile == file &&
-      ArmGeometry == spec.geometryId &&
-      ArmDirectory == definition->visual.sourceDirectory)
+      ArmGeometry == spec.geometryId && ArmDirectory == dir)
     return;
   ArmRequestSeen = true;
   ArmRevision = revision;
   ArmSpecies = definition->Id;
   ArmFile = file;
   ArmGeometry = spec.geometryId;
-  ArmDirectory = definition->visual.sourceDirectory;
+  ArmDirectory = dir;
   ArmSource = cache.Load(ArmSpecies, ArmFile, ArmGeometry, ArmDirectory);
   for (int side = 0; side < 2; ++side)
   {

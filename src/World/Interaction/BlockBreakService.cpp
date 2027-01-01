@@ -146,6 +146,12 @@ bool UBlockBreakService::CompleteForCreature(UWorld &world, uint64_t actorId)
   {
     return false;
   }
+  if (actor && !actor->IsPlayerCharacter() &&
+      world.GetBotWorldEditPolicy() == BotWorldEditPolicy::Role &&
+      world.GetBlockStateStore().IsPlayerPlacedBlock(pos))
+  {
+    return false;
+  }
   world.GetPhysicsTelemetryMutable().BreakCompleteN++;
   const auto material = world.ResolveAudioMaterialAt(pos);
   if (!world.DelBlockAt(pos))
@@ -153,7 +159,19 @@ bool UBlockBreakService::CompleteForCreature(UWorld &world, uint64_t actorId)
     world.GetPhysicsTelemetryMutable().BreakCompleteN--;
     return false;
   }
+  // Drop all chest items into the world before clearing block state so breaking
+  // a chest never silently destroys its contents.
+  const auto chestDrops = world.GetBlockStateStore().TakeAllChestItems(pos);
+  for (const auto &stack : chestDrops)
+  {
+    if (!stack.empty && stack.count > 0 && !stack.Id.empty())
+    {
+      world.GetItemSystem().SpawnStack(glm::vec3(pos) + glm::vec3(0.5f), stack,
+                                       DomainForMode(world.GetGameMode()));
+    }
+  }
   world.GetBlockStateStore().RemoveAllAt(pos);
+  world.GetBlockStateStore().ClearPlayerPlacedBlock(pos);
   if (blockTypeName == "wooden_door_upper")
   {
     world.GetBlockStateStore().RemoveDoor(pos - glm::ivec3(0, 1, 0));

@@ -277,6 +277,19 @@ USettingsScreen::BuildControlsGridItems(const GuiGridSpec &spec) const
   addCheckPair(StepUpBox, FoliageClimbBox);
   items.push_back({FallDamageBox, row++, 0, 1, cols, checkH});
   items.push_back({SneakEdgeBox, row++, 0, 1, cols, checkH});
+  if (BotWorldEditsLabel && BotWorldEditsButton)
+  {
+    if (cols > 1)
+    {
+      items.push_back({BotWorldEditsLabel, row, 0, 1, 1, labelH});
+      items.push_back({BotWorldEditsButton, row++, 1, 1, 1, fieldH});
+    }
+    else
+    {
+      items.push_back({BotWorldEditsLabel, row++, 0, 1, 1, labelH});
+      items.push_back({BotWorldEditsButton, row++, 0, 1, 1, fieldH});
+    }
+  }
   items.push_back({BindingHelp, row++, 0, 1, cols, labelH});
   for (size_t i = 0; i < BindingInputs.size(); ++i)
   {

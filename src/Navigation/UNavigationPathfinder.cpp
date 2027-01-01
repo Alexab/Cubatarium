@@ -199,16 +199,21 @@ NavigationPath UNavigationPathfinder::FindTerrestrialPath(
       SnapStandNode(navigation, StandNodeFromBody(goal_body),
                     query.body_height, query.body_width, goal_body,
                     query.max_jump, query.reject_fluid_nodes);
-  if (!navigation.IsTerrestrialStandNode(start, query.body_height,
-                                         query.body_width,
-                                         query.reject_fluid_nodes))
+  const auto isValidEndpoint = [&](const NavigationStandNode &node) -> bool
+  {
+    if (navigation.IsTerrestrialStandNode(node, query.body_height,
+                                          query.body_width,
+                                          query.reject_fluid_nodes))
+      return true;
+    return query.can_open_doors &&
+           navigation.CanTraverseDoorAt(node, query.body_height);
+  };
+  if (!isValidEndpoint(start))
   {
     result.failReason = "start_invalid";
     return result;
   }
-  if (!navigation.IsTerrestrialStandNode(goal, query.body_height,
-                                         query.body_width,
-                                         query.reject_fluid_nodes))
+  if (!isValidEndpoint(goal))
   {
     result.failReason = "goal_invalid";
     return result;

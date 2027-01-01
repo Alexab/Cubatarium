@@ -7,7 +7,7 @@
   ],
   "stack_max": 64,
   "wear_end": "indestructible",
-  "model": "models/items/gold_ingot/model.gltf",
+  "model": "models/items/coin/model.gltf",
   "visual": {
     "fit_axis": "longest",
     "wield_scale": 0.45,

@@ -22,11 +22,16 @@ void USkinDefinitionStorage::Load(const std::string &folder)
   {
     std::unique_lock lock(DefinitionsMutex);
     Definitions.clear();
+    RolePresets.Clear();
     Revision.fetch_add(1, std::memory_order_relaxed);
   }
   if (!std::filesystem::exists(folder))
   {
     return;
+  }
+  {
+    std::unique_lock lock(DefinitionsMutex);
+    RolePresets.LoadFromDirectory(std::filesystem::path(folder) / "role_presets");
   }
   for (const auto &entry : std::filesystem::directory_iterator(folder))
   {
@@ -49,6 +54,10 @@ void USkinDefinitionStorage::LoadOverlay(const std::string &folder)
   if (!std::filesystem::exists(folder))
   {
     return;
+  }
+  {
+    std::unique_lock lock(DefinitionsMutex);
+    RolePresets.LoadFromDirectory(std::filesystem::path(folder) / "role_presets");
   }
   size_t overlayCount = 0;
   for (const auto &entry : std::filesystem::directory_iterator(folder))

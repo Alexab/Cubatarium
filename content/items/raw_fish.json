@@ -14,7 +14,7 @@
     "health": 0,
     "duration": 1.0
   },
-  "model": "models/items/raw_meat/model.gltf",
+  "model": "models/items/raw_fish/model.gltf",
   "visual": {
     "wield_scale": 0.85,
     "use": {

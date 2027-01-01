@@ -82,6 +82,27 @@ UWorldBlockStateStore::GetDoor(const glm::ivec3 &pos) const noexcept
   return it == Doors.end() ? nullptr : &it->second;
 }
 
+DoorBlockState *
+UWorldBlockStateStore::GetDoorMutable(const glm::ivec3 &pos) noexcept
+{
+  const auto it = Doors.find(pos);
+  return it == Doors.end() ? nullptr : &it->second;
+}
+
+void UWorldBlockStateStore::DeferDoorClose(const glm::ivec3 &basePos,
+                                           float extraSec)
+{
+  const auto it = Doors.find(basePos);
+  if (it == Doors.end())
+    return;
+  if (!it->second.Open)
+  {
+    it->second.Open = true;
+    ++OpenDoorCount;
+  }
+  it->second.AutoCloseTimerSec = std::max(0.25f, extraSec);
+}
+
 bool UWorldBlockStateStore::SetDoorOpen(const glm::ivec3 &basePos, bool open,
                                         CreatureId actorId, float autoCloseSec,
                                         bool doubleTall)
@@ -216,6 +237,28 @@ void UWorldBlockStateStore::ReleaseBedsForCreature(CreatureId creatureId)
   }
 }
 
+void UWorldBlockStateStore::RemapBedOwner(CreatureId oldId, CreatureId newId)
+{
+  if (oldId == 0 || newId == 0 || oldId == newId)
+    return;
+  for (auto &[pos, bed] : Beds)
+  {
+    bool changed = false;
+    if (bed.ClaimedBy == oldId)
+    {
+      bed.ClaimedBy = newId;
+      changed = true;
+    }
+    if (bed.OccupiedBy == oldId)
+    {
+      bed.OccupiedBy = newId;
+      changed = true;
+    }
+    if (changed)
+      BumpRevision(pos, BlockStateKind::Bed);
+  }
+}
+
 ChestBlockState &UWorldBlockStateStore::EnsureChest(const glm::ivec3 &pos,
                                                     uint64_t settlementId)
 {
@@ -322,6 +365,100 @@ int UWorldBlockStateStore::DepositItem(const glm::ivec3 &pos,
   if (deposited > 0)
     BumpRevision(pos, BlockStateKind::Chest);
   return deposited;
+}
+
+bool UWorldBlockStateStore::DepositEntry(const glm::ivec3 &pos,
+                                         const InventoryEntryRef &entry,
+                                         CreatureId actorId)
+{
+  if (entry.empty || entry.Id.empty() || entry.count <= 0)
+    return false;
+  auto &chest = EnsureChest(pos);
+  if (chest.LockedByViewer != 0 && actorId != 0 &&
+      chest.LockedByViewer != actorId)
+    return false;
+
+  const bool hasUniqueMeta =
+      entry.wear > 0.f || entry.broken || !entry.contentsId.empty() ||
+      entry.contentsUnits > 0;
+  if (!hasUniqueMeta)
+  {
+    constexpr int kStackLimit = 64;
+    for (auto &slot : chest.Slots)
+    {
+      const bool slotMeta = slot.wear > 0.f || slot.broken ||
+                            !slot.contentsId.empty() || slot.contentsUnits > 0;
+      if (!slot.empty && !slotMeta && slot.kind == entry.kind &&
+          slot.Id == entry.Id && slot.count + entry.count <= kStackLimit)
+      {
+        slot.count += entry.count;
+        BumpRevision(pos, BlockStateKind::Chest);
+        return true;
+      }
+    }
+  }
+  for (auto &slot : chest.Slots)
+  {
+    if (slot.empty)
+    {
+      slot = entry;
+      slot.empty = false;
+      BumpRevision(pos, BlockStateKind::Chest);
+      return true;
+    }
+  }
+  return false;
+}
+
+bool UWorldBlockStateStore::WithdrawSlot(const glm::ivec3 &pos,
+                                         size_t slotIndex, int count,
+                                         InventoryEntryRef &outEntry,
+                                         CreatureId actorId)
+{
+  outEntry = InventoryEntryRef{};
+  if (count <= 0)
+    return false;
+  const auto it = Chests.find(pos);
+  if (it == Chests.end())
+    return false;
+  auto &chest = it->second;
+  if (chest.LockedByViewer != 0 && actorId != 0 &&
+      chest.LockedByViewer != actorId)
+    return false;
+  if (slotIndex >= chest.Slots.size())
+    return false;
+  auto &slot = chest.Slots[slotIndex];
+  if (slot.empty || slot.count <= 0)
+    return false;
+  const int take = std::min(count, slot.count);
+  outEntry = slot;
+  outEntry.count = take;
+  outEntry.empty = false;
+  slot.count -= take;
+  if (slot.count <= 0)
+    slot = InventoryEntryRef{};
+  BumpRevision(pos, BlockStateKind::Chest);
+  return true;
+}
+
+std::vector<InventoryEntryRef>
+UWorldBlockStateStore::TakeAllChestItems(const glm::ivec3 &pos)
+{
+  std::vector<InventoryEntryRef> out;
+  const auto it = Chests.find(pos);
+  if (it == Chests.end())
+    return out;
+  for (auto &slot : it->second.Slots)
+  {
+    if (!slot.empty && slot.count > 0 && !slot.Id.empty())
+    {
+      out.push_back(slot);
+      slot = InventoryEntryRef{};
+    }
+  }
+  if (!out.empty())
+    BumpRevision(pos, BlockStateKind::Chest);
+  return out;
 }
 
 int UWorldBlockStateStore::WithdrawItem(const glm::ivec3 &pos,
@@ -477,6 +614,22 @@ bool UWorldBlockStateStore::TakeCookedOutput(const glm::ivec3 &pos,
   return true;
 }
 
+void UWorldBlockStateStore::MarkPlayerPlacedBlock(const glm::ivec3 &pos)
+{
+  PlayerPlacedBlocks.insert(pos);
+}
+
+void UWorldBlockStateStore::ClearPlayerPlacedBlock(const glm::ivec3 &pos)
+{
+  PlayerPlacedBlocks.erase(pos);
+}
+
+bool UWorldBlockStateStore::IsPlayerPlacedBlock(
+    const glm::ivec3 &pos) const noexcept
+{
+  return PlayerPlacedBlocks.find(pos) != PlayerPlacedBlocks.end();
+}
+
 void UWorldBlockStateStore::RemoveAllAt(const glm::ivec3 &pos)
 {
   RemoveDoor(pos);
@@ -527,6 +680,7 @@ void UWorldBlockStateStore::Clear()
   Beds.clear();
   Chests.clear();
   Campfires.clear();
+  PlayerPlacedBlocks.clear();
   OpenDoorCount = 0;
   StateRevision = 0;
 }
@@ -541,10 +695,15 @@ void UWorldBlockStateStore::Serialize(nlohmann::json &root) const
   nlohmann::json doorsArr = nlohmann::json::array();
   for (const auto &[pos, d] : Doors)
   {
-    doorsArr.push_back({{"pos", PosJson(pos)},
-                        {"open", d.Open},
-                        {"facing", d.Facing},
-                        {"double_tall", d.DoubleTall}});
+    nlohmann::json dj = {{"pos", PosJson(pos)},
+                         {"open", d.Open},
+                         {"facing", d.Facing},
+                         {"double_tall", d.DoubleTall}};
+    if (!d.SavedLowerBlock.empty())
+      dj["saved_lower"] = d.SavedLowerBlock;
+    if (!d.SavedUpperBlock.empty())
+      dj["saved_upper"] = d.SavedUpperBlock;
+    doorsArr.push_back(std::move(dj));
   }
   bs["doors"] = std::move(doorsArr);
 
@@ -566,10 +725,21 @@ void UWorldBlockStateStore::Serialize(nlohmann::json &root) const
       const auto &s = c.Slots[i];
       if (s.empty || s.Id.empty() || s.count <= 0)
         continue;
-      slots.push_back({{"slot", i},
-                       {"kind", EntryKindToString(s.kind)},
-                       {"id", s.Id},
-                       {"count", s.count}});
+      nlohmann::json sj = {{"slot", i},
+                           {"kind", EntryKindToString(s.kind)},
+                           {"id", s.Id},
+                           {"count", s.count}};
+      if (s.wear > 0.f)
+        sj["wear"] = s.wear;
+      if (s.broken)
+        sj["broken"] = true;
+      if (s.instanceId != 0)
+        sj["instance_id"] = s.instanceId;
+      if (!s.contentsId.empty())
+        sj["contents_id"] = s.contentsId;
+      if (s.contentsUnits > 0)
+        sj["contents_units"] = s.contentsUnits;
+      slots.push_back(std::move(sj));
     }
     chestsArr.push_back({{"pos", PosJson(pos)},
                          {"settlement_id", c.OwnerSettlementId},
@@ -588,6 +758,14 @@ void UWorldBlockStateStore::Serialize(nlohmann::json &root) const
                      {"cooked_output", cf.CookedOutputId}});
   }
   bs["campfires"] = std::move(cfArr);
+
+  if (!PlayerPlacedBlocks.empty())
+  {
+    nlohmann::json ppArr = nlohmann::json::array();
+    for (const auto &p : PlayerPlacedBlocks)
+      ppArr.push_back(PosJson(p));
+    bs["player_placed"] = std::move(ppArr);
+  }
 
   root["block_states"] = std::move(bs);
 }
@@ -613,6 +791,8 @@ void UWorldBlockStateStore::Deserialize(const nlohmann::json &root)
       d.Open = row.value("open", false);
       d.Facing = static_cast<uint8_t>(row.value("facing", 0));
       d.DoubleTall = row.value("double_tall", true);
+      d.SavedLowerBlock = row.value("saved_lower", std::string{});
+      d.SavedUpperBlock = row.value("saved_upper", std::string{});
       if (d.Open)
         ++OpenDoorCount;
       Doors[pos] = d;
@@ -657,6 +837,11 @@ void UWorldBlockStateStore::Deserialize(const nlohmann::json &root)
             c.Slots[idx].kind = ParseEntryKind(s.value("kind", std::string{"item"}));
             c.Slots[idx].Id = id;
             c.Slots[idx].count = cnt;
+            c.Slots[idx].wear = s.value("wear", 0.f);
+            c.Slots[idx].broken = s.value("broken", false);
+            c.Slots[idx].instanceId = s.value("instance_id", uint64_t{0});
+            c.Slots[idx].contentsId = s.value("contents_id", std::string{});
+            c.Slots[idx].contentsUnits = s.value("contents_units", 0);
             c.Slots[idx].empty = false;
           }
         }
@@ -679,6 +864,16 @@ void UWorldBlockStateStore::Deserialize(const nlohmann::json &root)
       cf.CookProgressSec = row.value("cook_progress", 0.f);
       cf.CookedOutputId = row.value("cooked_output", std::string{});
       Campfires[pos] = std::move(cf);
+    }
+  }
+  if (const auto pIt = bs.find("player_placed");
+      pIt != bs.end() && pIt->is_array())
+  {
+    for (const auto &row : *pIt)
+    {
+      glm::ivec3 pos;
+      if (ReadPosJson(row, pos))
+        PlayerPlacedBlocks.insert(pos);
     }
   }
 }

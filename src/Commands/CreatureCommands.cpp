@@ -476,7 +476,7 @@ CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
   if (args.size() < 2)
   {
     return {false,
-            "Usage: /bot <spawn|list|poi|dormant|tp|role|faction|cmd|rep> ..."};
+            "Usage: /bot <spawn|list|poi|dormant|policy|tp|role|skin|faction|cmd|rep> ..."};
   }
   const std::string sub = commands_detail::Lower(args[1]);
   if (sub == "spawn")
@@ -613,6 +613,22 @@ CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
                       std::to_string(residents)};
   }
 
+  if (sub == "policy")
+  {
+    if (args.size() >= 3)
+    {
+      const std::string val = commands_detail::Lower(args[2]);
+      if (val != "off" && val != "role" && val != "autonomous")
+        return {false, "Usage: /bot policy [off|role|autonomous]"};
+      const BotWorldEditPolicy next = ParseBotWorldEditPolicy(val);
+      world->SetBotWorldEditPolicy(next);
+      return {true, std::string("Bot world edits policy = ") +
+                        BotWorldEditPolicyToString(next)};
+    }
+    return {true, std::string("Bot world edits policy = ") +
+                      BotWorldEditPolicyToString(world->GetBotWorldEditPolicy())};
+  }
+
   if (sub == "rep")
   {
     const CreatureId playerId = world->GetPlayerCreatureId();
@@ -647,7 +663,7 @@ CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
   if (args.size() < 3)
   {
     return {false,
-            "Usage: /bot <tp|role|faction|cmd> <creature_id> [value]"};
+            "Usage: /bot <tp|role|skin|faction|cmd> <creature_id> [value]"};
   }
   CreatureId targetId = 0;
   try
@@ -666,6 +682,7 @@ CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
   {
     const glm::vec3 dst = ComputeSpawnBodyOriginAhead(*world, 2.5f);
     bot->SetBodyOrigin(dst);
+    bot->ResetFallTracker();
     world->Creatures().SnapCreatureFeetToGround(*bot);
     world->SyncPhysicalCreatureIndex();
     return {true, "Teleported bot Id=" + std::to_string(targetId)};
@@ -678,6 +695,33 @@ CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
     UBotSpawnService::ApplyRoleToCreature(*world, *bot, role, 0, std::nullopt,
                                           true);
     return {true, "Bot Id=" + std::to_string(targetId) + " role=" + role};
+  }
+  if (sub == "skin")
+  {
+    if (args.size() < 4)
+      return {false, "Usage: /bot skin <id> <skin_id|preset_role>"};
+    const std::string skinArg = args[3];
+    std::string err;
+    if (world->TryApplySkin(targetId, skinArg, &err))
+    {
+      return {true, "Bot Id=" + std::to_string(targetId) + " skin=" + skinArg};
+    }
+    const std::string lowerRole = commands_detail::Lower(skinArg);
+    const auto roles = AllRoleAppearancePresetIds();
+    if (std::find(roles.begin(), roles.end(), lowerRole) != roles.end())
+    {
+      const uint64_t seed =
+          static_cast<uint64_t>(targetId) * 0x9e3779b97f4a7c15ULL ^
+          static_cast<uint64_t>(world->GetWorldSeed());
+      const RoleAppearancePreset preset =
+          MakeBuiltinRoleAppearancePreset(lowerRole);
+      bot->SetHumanAppearance(RollAppearanceFromPreset(preset, seed));
+      bot->SetSkinId(preset.BaseSkinId);
+      return {true, "Bot Id=" + std::to_string(targetId) +
+                        " appearance preset=" + lowerRole};
+    }
+    return {false, err.empty() ? ("Unknown skin or role preset: " + skinArg)
+                               : err};
   }
   if (sub == "faction")
   {
@@ -697,7 +741,12 @@ CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
         ParseCompanionOrder(commands_detail::Lower(args[3]));
     auto &p = bot->GetNpcProfileMutable();
     p.Order = order;
-    if (order == CompanionOrder::GuardArea || order == CompanionOrder::Stay)
+    if (order == CompanionOrder::GuardArea)
+    {
+      p.WorkPos = bot->GetBodyOrigin();
+      p.HasWork = true;
+    }
+    else if (order == CompanionOrder::Stay)
     {
       p.HomePos = bot->GetBodyOrigin();
       p.HasHome = true;
@@ -989,7 +1038,7 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
   registry.Register(CommandSpec{
       "bot",
       {},
-      "/bot <spawn|list|tp|role|faction|cmd|rep> ...",
+      "/bot <spawn|list|poi|dormant|policy|tp|role|skin|faction|cmd|rep> ...",
       "Spawn, inspect, and command scenario NPC bots",
       CommandPermission::CreativeOrCheats,
       [world](const std::vector<std::string> &args)
@@ -997,12 +1046,19 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
       [](const std::vector<std::string> &args) -> std::vector<std::string>
       {
         if (args.size() == 2)
-          return {"spawn", "list", "tp", "role", "faction", "cmd", "rep"};
+          return {"spawn", "list", "poi", "dormant", "policy",
+                  "tp",    "role", "skin", "faction", "cmd", "rep"};
         if (args.size() == 3 && commands_detail::Lower(args[1]) == "spawn")
           return AllRoleAppearancePresetIds();
+        if (args.size() == 3 && commands_detail::Lower(args[1]) == "poi")
+          return {"list",        "village",     "fishing_dock",
+                  "hunter_lodge","lumber_camp", "quarry_camp", "bandit_camp"};
+        if (args.size() == 3 && commands_detail::Lower(args[1]) == "policy")
+          return {"off", "role", "autonomous"};
         if (args.size() == 3 && commands_detail::Lower(args[1]) == "rep")
           return {"villagers", "traders", "bandits", "player"};
-        if (args.size() == 4 && commands_detail::Lower(args[1]) == "role")
+        if (args.size() == 4 && (commands_detail::Lower(args[1]) == "role" ||
+                                 commands_detail::Lower(args[1]) == "skin"))
           return AllRoleAppearancePresetIds();
         if (args.size() == 4 && commands_detail::Lower(args[1]) == "faction")
           return {"player", "villagers", "traders", "bandits", "wildlife", "monsters"};

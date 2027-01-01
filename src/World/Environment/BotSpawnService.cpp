@@ -3,6 +3,7 @@
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/RoleAppearancePreset.h"
 #include "Creatures/Definition/CreatureDefinition.h"
+#include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "World/Core/World.h"
 
@@ -20,6 +21,34 @@ void GiveItemIfKnown(UCreatureInventory &inv,
     return;
   if (!items || items->Get(itemId) != nullptr)
     inv.AddItem(itemId, count);
+}
+
+void GiveBlock(UCreatureInventory &inv, const std::string &blockId,
+               int count = 1)
+{
+  if (count <= 0 || blockId.empty())
+    return;
+  InventoryEntryRef e;
+  e.kind = InventoryEntryKind::Block;
+  e.Id = blockId;
+  e.count = count;
+  e.empty = false;
+  inv.Insert(e);
+}
+
+void GiveFilledWaterskin(UCreatureInventory &inv,
+                         const UItemDefinitionStorage *items)
+{
+  if (items && items->Get("waterskin") == nullptr)
+    return;
+  InventoryEntryRef e;
+  e.kind = InventoryEntryKind::Item;
+  e.Id = "waterskin";
+  e.count = 1;
+  e.empty = false;
+  e.contentsId = "water";
+  e.contentsUnits = 4;
+  inv.Insert(e);
 }
 
 void EquipArmorIfKnown(UCreatureInventory &inv,
@@ -105,10 +134,11 @@ void UBotSpawnService::ApplyRoleStarterKit(UWorld &world, UCreature &creature,
     EquipArmorIfKnown(inv, items, 1, "iron_chest");
     EquipOffhandIfKnown(inv, items, "iron_shield");
   }
-  else if (roleId == "bandit_raider")
+  else if (roleId == "bandit" || roleId == "bandit_raider")
   {
     GiveItemIfKnown(inv, items, "copper_sword", 1);
     GiveItemIfKnown(inv, items, "cooked_meat", 2);
+    GiveItemIfKnown(inv, items, "coin", 4);
     EquipArmorIfKnown(inv, items, 1, "leather_chest");
   }
   else if (roleId == "bandit_archer")
@@ -117,11 +147,13 @@ void UBotSpawnService::ApplyRoleStarterKit(UWorld &world, UCreature &creature,
     GiveItemIfKnown(inv, items, "arrow", 28);
     GiveItemIfKnown(inv, items, "wood_sword", 1);
     GiveItemIfKnown(inv, items, "cooked_meat", 2);
+    GiveItemIfKnown(inv, items, "coin", 3);
   }
   else if (roleId == "bandit_leader")
   {
     GiveItemIfKnown(inv, items, "iron_sword", 1);
     GiveItemIfKnown(inv, items, "cooked_meat", 4);
+    GiveItemIfKnown(inv, items, "coin", 10);
     EquipArmorIfKnown(inv, items, 1, "copper_chest");
     EquipArmorIfKnown(inv, items, 2, "leather_legs");
     EquipOffhandIfKnown(inv, items, "wood_shield");
@@ -140,9 +172,11 @@ void UBotSpawnService::ApplyRoleStarterKit(UWorld &world, UCreature &creature,
   else if (roleId == "blacksmith")
   {
     GiveItemIfKnown(inv, items, "iron_pickaxe", 1);
+    GiveItemIfKnown(inv, items, "raw_iron", 4);
     GiveItemIfKnown(inv, items, "iron_ingot", 4);
+    GiveItemIfKnown(inv, items, "stick", 4);
     GiveItemIfKnown(inv, items, "coal", 6);
-    GiveItemIfKnown(inv, items, "coin", 12);
+    GiveItemIfKnown(inv, items, "coin", 16);
     GiveItemIfKnown(inv, items, "bread", 3);
   }
   else if (roleId == "builder")
@@ -150,6 +184,8 @@ void UBotSpawnService::ApplyRoleStarterKit(UWorld &world, UCreature &creature,
     GiveItemIfKnown(inv, items, "stone_axe", 1);
     GiveItemIfKnown(inv, items, "stone_pickaxe", 1);
     GiveItemIfKnown(inv, items, "stone_shovel", 1);
+    GiveBlock(inv, "mtg_cobble", 24);
+    GiveBlock(inv, "wood", 16);
     GiveItemIfKnown(inv, items, "bread", 3);
   }
   else
@@ -157,6 +193,7 @@ void UBotSpawnService::ApplyRoleStarterKit(UWorld &world, UCreature &creature,
     GiveItemIfKnown(inv, items, "bread", 2);
     GiveItemIfKnown(inv, items, "apple", 2);
   }
+  GiveFilledWaterskin(inv, items);
   inv.SetActiveSlot(0, 0);
   if (items)
     inv.RefreshEquipment(*items);
@@ -174,12 +211,11 @@ bool UBotSpawnService::ApplyRoleToCreature(
           : (static_cast<uint64_t>(creature.GetId()) * 0x9e3779b97f4a7c15ULL ^
              static_cast<uint64_t>(world.GetWorldSeed()));
 
-  URoleAppearancePresetStorage presets;
-  if (auto *paths = IUPlatformPaths::TryGet())
+  const RoleAppearancePreset *loadedPreset = nullptr;
+  if (const auto &skins = world.GetSkinDefinitionStorage())
   {
-    presets.LoadFromDirectory(paths->AssetRoot() / "models/skins/role_presets");
+    loadedPreset = skins->GetRolePresets().Find(resolvedRole);
   }
-  const RoleAppearancePreset *loadedPreset = presets.Find(resolvedRole);
   const RoleAppearancePreset fallbackPreset =
       MakeBuiltinRoleAppearancePreset(resolvedRole);
   const RoleAppearancePreset &preset =
@@ -193,11 +229,12 @@ bool UBotSpawnService::ApplyRoleToCreature(
     creature.SetSkinId("");
 
   NpcProfile profile = creature.GetNpcProfile();
+  const bool roleChanged = profile.RoleId != resolvedRole;
   profile.RoleId = resolvedRole;
   profile.Faction =
       factionOverride.value_or(DefaultFactionForRole(resolvedRole));
   profile.AppearanceSeed = effectiveSeed;
-  if (profile.DisplayName.empty() || profile.RoleId != resolvedRole)
+  if (profile.DisplayName.empty() || roleChanged)
   {
     profile.DisplayName =
         GenerateNpcDisplayName(resolvedRole, look.bodyVariant, effectiveSeed);

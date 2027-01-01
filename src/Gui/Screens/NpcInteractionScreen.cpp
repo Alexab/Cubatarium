@@ -55,7 +55,8 @@ void UNpcInteractionScreen::Build(UGuiContext &ctx)
                               {
                                 if (ViewModel)
                                 {
-                                  SetStatusText(ViewModel->BuyOffer(i, 1));
+                                  SetStatusText(ViewModel->BuyOffer(
+                                      VisibleOfferIndices[i], 1));
                                   Refresh();
                                 }
                               });
@@ -63,12 +64,34 @@ void UNpcInteractionScreen::Build(UGuiContext &ctx)
                                {
                                  if (ViewModel)
                                  {
-                                   SetStatusText(ViewModel->SellOffer(i, 1));
+                                   SetStatusText(ViewModel->SellOffer(
+                                       VisibleOfferIndices[i], 1));
                                    Refresh();
                                  }
                                });
   }
 
+  PrevPageBtn = addButton(Tr("Prev"), [this]()
+                          {
+                            if (OfferPageOffset >= kVisibleOffers)
+                              OfferPageOffset -= kVisibleOffers;
+                            else
+                              OfferPageOffset = 0;
+                            Refresh();
+                          });
+  NextPageBtn = addButton(Tr("Next"), [this]()
+                          {
+                            OfferPageOffset += kVisibleOffers;
+                            Refresh();
+                          });
+  RepairBtn = addButton(Tr("Repair"), [this]()
+                        {
+                          if (ViewModel)
+                          {
+                            SetStatusText(ViewModel->RepairActiveItem());
+                            Refresh();
+                          }
+                        });
   GiftBtn = addButton(Tr("Gift"), [this]()
                       {
                         if (ViewModel)
@@ -112,6 +135,14 @@ void UNpcInteractionScreen::Build(UGuiContext &ctx)
                            Refresh();
                          }
                        });
+  CombatAssistBtn = addButton(Tr("Combat"), [this]()
+                              {
+                                if (ViewModel)
+                                {
+                                  SetStatusText(ViewModel->ToggleCombatAssist());
+                                  Refresh();
+                                }
+                              });
   CloseBtn = addButton(Tr("Close"), [this]()
                        {
                          if (ViewModel)
@@ -136,6 +167,8 @@ void UNpcInteractionScreen::SetVisible(bool visible)
     Root->SetVisible(visible);
   if (Visible)
   {
+    OfferPageOffset = 0;
+    RefreshAccum = 0.0;
     if (StatusLabel)
       StatusLabel->SetText("");
     Relayout();
@@ -151,6 +184,7 @@ void UNpcInteractionScreen::SetViewModel(IUNpcInteractionViewModel *viewModel)
 
 void UNpcInteractionScreen::ResetForWorldChange()
 {
+  OfferPageOffset = 0;
   if (StatusLabel)
     StatusLabel->SetText("");
 }
@@ -163,10 +197,16 @@ void UNpcInteractionScreen::OnViewportChanged(int width, int height)
 
 void UNpcInteractionScreen::RelayoutOnMetricsChange() { Relayout(); }
 
-void UNpcInteractionScreen::Update(double /*dt*/)
+void UNpcInteractionScreen::Update(double dt)
 {
-  if (Visible)
+  if (!Visible)
+    return;
+  RefreshAccum += dt;
+  if (RefreshAccum >= 0.25)
+  {
+    RefreshAccum = 0.0;
     Refresh();
+  }
 }
 
 void UNpcInteractionScreen::SetStatusText(const std::string &msg)
@@ -190,9 +230,9 @@ void UNpcInteractionScreen::Relayout()
   const int lineH = std::max(Scaled(22), Theme->FontSizeBody + Theme->Padding);
   const int desiredH = pad * 6 + lineH * 4 +
                        static_cast<int>(kVisibleOffers) * (rowH + Scaled(4)) +
-                       rowH * 2;
+                       rowH * 3;
   const int h =
-      std::max(Scaled(300), std::min(ViewportH - Scaled(24), desiredH));
+      std::max(Scaled(330), std::min(ViewportH - Scaled(24), desiredH));
   const int x = ContentOffsetX + (ViewportW - w) / 2;
   const int y = ContentOffsetY + (ViewportH - h) / 2;
   Panel->SetBounds({x, y, w, h});
@@ -223,18 +263,28 @@ void UNpcInteractionScreen::Relayout()
   }
 
   cy += pad / 2;
-  const int actionCount = 6;
-  const int actionGap = Scaled(4);
+  const int pageBtnW = Scaled(86);
+  const int gap = Scaled(4);
+  if (PrevPageBtn)
+    PrevPageBtn->SetBounds({x + pad, cy, pageBtnW, rowH});
+  if (NextPageBtn)
+    NextPageBtn->SetBounds({x + pad + pageBtnW + gap, cy, pageBtnW, rowH});
+  if (RepairBtn)
+    RepairBtn->SetBounds(
+        {x + pad + (pageBtnW + gap) * 2, cy, Scaled(130), rowH});
+  cy += rowH + Scaled(6);
+
+  const int actionCount = 7;
   const int actionW =
-      std::max(Scaled(50), (w - pad * 2 - actionGap * (actionCount - 1)) /
+      std::max(Scaled(48), (w - pad * 2 - gap * (actionCount - 1)) /
                                actionCount);
-  UGuiButton *actions[6] = {GiftBtn, RecruitBtn, FollowBtn,
-                            StayBtn, GuardBtn,   CloseBtn};
+  UGuiButton *actions[7] = {GiftBtn,  RecruitBtn, FollowBtn,
+                            StayBtn,  GuardBtn,   CombatAssistBtn,
+                            CloseBtn};
   for (int i = 0; i < actionCount; ++i)
   {
     if (actions[i])
-      actions[i]->SetBounds(
-          {x + pad + i * (actionW + actionGap), cy, actionW, rowH});
+      actions[i]->SetBounds({x + pad + i * (actionW + gap), cy, actionW, rowH});
   }
   cy += rowH + Scaled(6);
   if (StatusLabel)
@@ -247,6 +297,8 @@ void UNpcInteractionScreen::Refresh()
       ViewModel ? ViewModel->QuerySnapshot() : NpcInteractionSnapshot{};
   if (!snap.Valid)
   {
+    if (ViewModel && Visible)
+      ViewModel->RequestClose();
     if (HeaderLabel)
       HeaderLabel->SetText(Tr("No NPC selected"));
     if (InfoLabel)
@@ -265,8 +317,19 @@ void UNpcInteractionScreen::Refresh()
     return;
   }
 
+  if (OfferPageOffset >= snap.Offers.size() && !snap.Offers.empty())
+  {
+    OfferPageOffset =
+        ((snap.Offers.size() - 1) / kVisibleOffers) * kVisibleOffers;
+  }
+  else if (snap.Offers.empty())
+  {
+    OfferPageOffset = 0;
+  }
+
   if (HeaderLabel)
-    HeaderLabel->SetText(snap.DisplayName + " [" + snap.RoleId + "]");
+    HeaderLabel->SetText(snap.DisplayName + " [" + Tr(snap.RoleId.c_str()) +
+                         "]");
   if (InfoLabel)
   {
     InfoLabel->SetText(std::string(Tr("Faction")) + ": " + snap.FactionName +
@@ -279,7 +342,8 @@ void UNpcInteractionScreen::Refresh()
 
   for (size_t i = 0; i < kVisibleOffers; ++i)
   {
-    const bool hasOffer = snap.CanTrade && i < snap.Offers.size();
+    const size_t idx = OfferPageOffset + i;
+    const bool hasOffer = snap.CanTrade && idx < snap.Offers.size();
     if (OfferLabels[i])
       OfferLabels[i]->SetVisible(hasOffer);
     if (BuyButtons[i])
@@ -288,7 +352,8 @@ void UNpcInteractionScreen::Refresh()
       SellButtons[i]->SetVisible(hasOffer);
     if (!hasOffer)
       continue;
-    const auto &o = snap.Offers[i];
+    const auto &o = snap.Offers[idx];
+    VisibleOfferIndices[i] = o.Index;
     if (OfferLabels[i])
     {
       OfferLabels[i]->SetText(o.DisplayName + " (x" + std::to_string(o.Stock) +
@@ -299,6 +364,30 @@ void UNpcInteractionScreen::Refresh()
       BuyButtons[i]->SetEnabled(o.Stock > 0 && snap.PlayerCoins >= o.BuyPrice);
     if (SellButtons[i])
       SellButtons[i]->SetEnabled(o.PlayerOwned > 0);
+  }
+
+  const bool showPaging = snap.CanTrade && snap.Offers.size() > kVisibleOffers;
+  if (PrevPageBtn)
+  {
+    PrevPageBtn->SetVisible(showPaging);
+    PrevPageBtn->SetEnabled(OfferPageOffset > 0);
+  }
+  if (NextPageBtn)
+  {
+    NextPageBtn->SetVisible(showPaging);
+    NextPageBtn->SetEnabled(OfferPageOffset + kVisibleOffers <
+                            snap.Offers.size());
+  }
+  if (RepairBtn)
+  {
+    RepairBtn->SetVisible(snap.RoleId == "blacksmith");
+    RepairBtn->SetEnabled(snap.CanRepair &&
+                          snap.PlayerCoins >= snap.RepairCostCoins);
+    RepairBtn->SetLabel(
+        snap.CanRepair
+            ? (std::string(Tr("Repair")) + " (" +
+               std::to_string(snap.RepairCostCoins) + ")")
+            : std::string(Tr("Repair")));
   }
 
   if (RecruitBtn)
@@ -312,6 +401,12 @@ void UNpcInteractionScreen::Refresh()
     StayBtn->SetVisible(snap.IsPlayerCompanion);
   if (GuardBtn)
     GuardBtn->SetVisible(snap.IsPlayerCompanion);
+  if (CombatAssistBtn)
+  {
+    CombatAssistBtn->SetVisible(snap.IsPlayerCompanion);
+    CombatAssistBtn->SetLabel(std::string(Tr("Combat")) + ": " +
+                              (snap.CombatAssist ? "ON" : "OFF"));
+  }
 }
 
 } // namespace cutum

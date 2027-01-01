@@ -7,7 +7,7 @@
   ],
   "stack_max": 1,
   "wear_end": "destroy",
-  "model": "models/items/wood_spear/model.gltf",
+  "model": "models/items/fishing_rod/model.gltf",
   "visual": {
     "wield_scale": 1.45,
     "fit_axis": "y",

@@ -187,6 +187,8 @@ private:
   UGuiCheckbox *GroundCoverBox{nullptr};
   UGuiCheckbox *DecorationBox{nullptr};
   UGuiCheckbox *StructuresBox{nullptr};
+  UGuiCheckbox *SettlementsBox{nullptr};
+  UGuiCheckbox *StructureGridV2Box{nullptr};
   UGuiCheckbox *WaterBox{nullptr};
   UGuiCheckbox *LavaBox{nullptr};
   UGuiCheckbox *FireBox{nullptr};

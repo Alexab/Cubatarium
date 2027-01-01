@@ -45,6 +45,11 @@ bool UTradeService::ExecuteBuyInWorld(UWorld &world, CreatureId playerId,
                                       CreatureId npcId, size_t offerIndex,
                                       int count, std::string &outMessage)
 {
+  if (!UNpcInteractionRouter::CanInteract(world, playerId, npcId))
+  {
+    outMessage = "NPC out of reach or hostile";
+    return false;
+  }
   UCreature *player = world.GetCreature(playerId);
   UCreature *npc = world.GetCreature(npcId);
   if (!player || !npc || !npc->IsScenarioNpc())
@@ -63,6 +68,7 @@ bool UTradeService::ExecuteBuyInWorld(UWorld &world, CreatureId playerId,
   if (ok)
   {
     world.GetFactionSystem().AdjustReputation(playerId, faction, 1);
+    world.PushHudMessage(outMessage);
   }
   return ok;
 }
@@ -71,6 +77,11 @@ bool UTradeService::ExecuteSellInWorld(UWorld &world, CreatureId playerId,
                                        CreatureId npcId, size_t offerIndex,
                                        int count, std::string &outMessage)
 {
+  if (!UNpcInteractionRouter::CanInteract(world, playerId, npcId))
+  {
+    outMessage = "NPC out of reach or hostile";
+    return false;
+  }
   UCreature *player = world.GetCreature(playerId);
   UCreature *npc = world.GetCreature(npcId);
   if (!player || !npc || !npc->IsScenarioNpc())
@@ -89,8 +100,68 @@ bool UTradeService::ExecuteSellInWorld(UWorld &world, CreatureId playerId,
   if (ok)
   {
     world.GetFactionSystem().AdjustReputation(playerId, faction, 1);
+    world.PushHudMessage(outMessage);
   }
   return ok;
+}
+
+bool UTradeService::RepairActiveItemInWorld(UWorld &world, CreatureId playerId,
+                                            CreatureId npcId,
+                                            std::string &outMessage)
+{
+  if (!UNpcInteractionRouter::CanInteract(world, playerId, npcId))
+  {
+    outMessage = "NPC out of reach or hostile";
+    return false;
+  }
+  UCreature *player = world.GetCreature(playerId);
+  UCreature *npc = world.GetCreature(npcId);
+  if (!player || !npc || !npc->IsScenarioNpc() ||
+      npc->GetNpcProfile().RoleId != "blacksmith")
+  {
+    outMessage = "Only a blacksmith can repair gear";
+    return false;
+  }
+  auto &inv = player->GetInventory();
+  auto *active = inv.GetActiveEntryRef();
+  if (!active || active->empty || active->kind != InventoryEntryKind::Item ||
+      (active->wear <= 0.01f && !active->broken))
+  {
+    outMessage = "Held item does not need repair";
+    return false;
+  }
+  const FactionId faction = world.ResolveCreatureFaction(*npc);
+  const int rep = world.GetFactionSystem().GetReputation(playerId, faction);
+  const int cost = ComputeBuyPrice(active->broken ? 8 : 4, rep);
+  if (inv.Count(InventoryEntryKind::Item, kCurrencyItemId) < cost)
+  {
+    outMessage = "Not enough coins (" + std::to_string(cost) + " needed)";
+    return false;
+  }
+  if (!inv.Consume(InventoryEntryKind::Item, kCurrencyItemId, cost))
+  {
+    outMessage = "Not enough coins";
+    return false;
+  }
+  active = inv.GetActiveEntryRef();
+  if (!active)
+  {
+    outMessage = "Repair failed";
+    return false;
+  }
+  active->wear = 0.f;
+  active->broken = false;
+  InventoryEntryRef payment;
+  payment.kind = InventoryEntryKind::Item;
+  payment.Id = kCurrencyItemId;
+  payment.count = cost;
+  payment.empty = false;
+  npc->GetInventory().Insert(payment);
+  world.GetFactionSystem().AdjustReputation(playerId, faction, 1);
+  outMessage = "Repaired " + active->Id + " for " + std::to_string(cost) +
+               " coin";
+  world.PushHudMessage(outMessage);
+  return true;
 }
 
 bool UNpcInteractionRouter::CanInteract(const UWorld &world,
@@ -102,8 +173,9 @@ bool UNpcInteractionRouter::CanInteract(const UWorld &world,
     return false;
   if (npc->GetVitals().health <= 0.f)
     return false;
-  if (glm::distance(player->GetBodyOrigin(), npc->GetBodyOrigin()) >
-      kInteractReachBlocks)
+  const float reach =
+      std::max(kInteractReachBlocks, world.GetPlayerToolReach());
+  if (glm::distance(player->GetBodyOrigin(), npc->GetBodyOrigin()) > reach)
     return false;
   const FactionId pf = world.ResolveCreatureFaction(*player);
   const FactionId nf = world.ResolveCreatureFaction(*npc);
@@ -191,17 +263,25 @@ bool UNpcInteractionRouter::GiveActiveItemAsGift(UWorld &world,
   }
   const InventoryEntryKind kind = active->kind;
   const std::string itemId = active->Id;
+  InventoryEntryRef gift = *active;
+  gift.count = 1;
+  gift.empty = false;
+
+  // Atomic trial: do not consume player's item if NPC inventory is full.
+  UCreatureInventory npcTrial = npc->GetInventory();
+  npcTrial.SetItemDefinitions(world.GetItemDefinitionStorage());
+  const auto ins = npcTrial.Insert(gift);
+  if (ins.remainder > 0)
+  {
+    outMessage = "NPC inventory is full";
+    return false;
+  }
   if (!player->GetInventory().Consume(kind, itemId, 1))
   {
     outMessage = "Cannot give item";
     return false;
   }
-  InventoryEntryRef gift;
-  gift.kind = kind;
-  gift.Id = itemId;
-  gift.count = 1;
-  gift.empty = false;
-  npc->GetInventory().Insert(gift);
+  npc->GetInventory() = std::move(npcTrial);
 
   const FactionId faction = world.ResolveCreatureFaction(*npc);
   const int repGain = GiftReputationValue(itemId);
@@ -209,6 +289,7 @@ bool UNpcInteractionRouter::GiveActiveItemAsGift(UWorld &world,
       world.GetFactionSystem().AdjustReputation(playerId, faction, repGain);
   outMessage = "Gifted " + itemId + " (reputation +" + std::to_string(repGain) +
                " -> " + std::to_string(nextRep) + ")";
+  world.PushHudMessage(outMessage);
   return true;
 }
 
@@ -264,6 +345,7 @@ bool UNpcInteractionRouter::TryRecruitCompanion(UWorld &world,
   npc->SetNpcProfile(profile);
   npc->SetSpawnSource(CreatureSpawnSource::Kept);
   outMessage = profile.DisplayName + " joined as your companion";
+  world.PushHudMessage(outMessage);
   return true;
 }
 

@@ -114,6 +114,7 @@ bool UBlockPlacementService::AddObjectByView(UWorld &world,
   if (world.AddObject(blockType, BlockCenter(*resolved.place_block_pos)))
   {
     (void)trial.Commit();
+    world.GetBlockStateStore().MarkPlayerPlacedBlock(*resolved.place_block_pos);
     PostPlaceAudio(world, *resolved.place_block_pos);
     world.UpdateIntersection(position, front);
     return true;
@@ -161,6 +162,7 @@ bool UBlockPlacementService::PlaceBlockFromHeldItem(UWorld &world,
     return false;
   }
   (void)trial.Commit();
+  world.GetBlockStateStore().MarkPlayerPlacedBlock(*resolved.place_block_pos);
   PostPlaceAudio(world, *resolved.place_block_pos);
   world.UpdateIntersection(position, front);
   return true;
@@ -246,6 +248,15 @@ bool UBlockPlacementService::PlaceBlockForCreature(UWorld &world,
     {
       return false;
     }
+    if (glm::distance(actor.GetEyePosition(), BlockCenter(blockPos)) > 6.5f)
+    {
+      return false;
+    }
+    if (world.GetBotWorldEditPolicy() == BotWorldEditPolicy::Role &&
+        world.GetBlockStateStore().IsPlayerPlacedBlock(blockPos))
+    {
+      return false;
+    }
   }
   std::string resolvedBlock = blockId;
   InventoryEntryKind consumeKind = InventoryEntryKind::Block;
@@ -281,9 +292,16 @@ bool UBlockPlacementService::PlaceBlockForCreature(UWorld &world,
       return false;
     }
   }
-  if (world.GetBlockWorld().GetBlock(blockPos) != BLOCK_AIR)
+  const BlockId existing = world.GetBlockWorld().GetBlock(blockPos);
+  if (existing != BLOCK_AIR)
   {
-    return false;
+    const auto &reg = world.GetBlockRegistry();
+    const bool replaceable =
+        !reg.BlocksMovement(existing) && !reg.IsLiquid(existing);
+    if (!replaceable)
+    {
+      return false;
+    }
   }
   // Never bury the actor itself or another creature inside a solid block.
   const CollisionVolume blockVol{BlockCenter(blockPos), glm::vec3(0.49f)};

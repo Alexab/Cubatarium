@@ -67,6 +67,10 @@ public:
 
   static uint64_t ComputePoiId(PoiKind kind, const glm::ivec3 &anchor) noexcept;
   static std::string GeneratePoiName(PoiKind kind, uint64_t seed);
+  /// Returns the deterministic `(wx, 0, wz)` anchor for macro-cell `(cellX, cellZ)`
+  /// when that cell rolls a POI, or nullopt when the cell has no POI.
+  static std::optional<glm::ivec3>
+  ComputeCellAnchorXZ(uint32_t worldSeed, int cellX, int cellZ) noexcept;
 
   /// Deterministically plans a settlement layout for macro-cell (cellX, cellZ)
   /// using Fnv1a64 (MP-0 #3). Returns nullopt if the cell has no POI or fails
@@ -93,6 +97,12 @@ public:
                                        std::optional<PoiKind> kind = std::nullopt,
                                        float maxRadius = 10000.f) const noexcept;
   bool HasPoiInCell(int cellX, int cellZ) const noexcept;
+  /// True when `pos` falls inside any registered POI building footprint
+  /// (prevents woodcutters/miners from dismantling settlement structures).
+  bool IsInsideAnyBuildingFootprint(const glm::ivec3 &pos) const noexcept;
+  std::optional<glm::ivec3>
+  FindNearestChestForSettlement(uint64_t poiId,
+                                const glm::vec3 &fromPos) const noexcept;
 
   void ReleaseCreature(CreatureId creatureId);
   void MarkCreatureKilled(CreatureId creatureId,

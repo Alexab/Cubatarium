@@ -1,0 +1,178 @@
+version: 3
+id: cooked_fish
+atlas_size: 256
+texels_per_metre: 230
+triangle_budget: 800
+presentation:
+  carry_euler_deg: [0.0, 0.0, 0.0]
+  carry_right_grip: [0.09, 0.0, 0.02]
+  carry_left_grip: [-0.09, 0.0, 0.02]
+  tp_euler_deg:
+  - -30
+  - 0
+  - 20
+  right_grip:
+  - 0
+  - 0
+  - 0
+  left_grip:
+  - 0
+  - 0
+  - 0
+  fp_euler_deg:
+  - -26
+  - 0
+  - -20
+  fp_scale: 0.5
+  fp_hand_offset:
+  - -0.04
+  - 0.12
+  - 0
+  tp_scale: 1.5
+materials:
+  roasted_skin:
+    color:
+    - 152
+    - 96
+    - 44
+    pattern: roast
+  flaky_flesh:
+    color:
+    - 214
+    - 178
+    - 126
+    pattern: food
+  charred:
+    color:
+    - 84
+    - 52
+    - 28
+    pattern: roast
+parts:
+- name: roasted_fish_body
+  material: roasted_skin
+  shape: revolve
+  profile:
+  - - -0.115
+    - 0.012
+  - - -0.05
+    - 0.046
+  - - 0.035
+    - 0.05
+  - - 0.095
+    - 0.034
+  - - 0.125
+    - 0.01
+  sides: 8
+  offset:
+  - 0
+  - 0
+  - 0
+  rotation:
+  - 0
+  - 0
+  - 90
+  scale:
+  - 1.0
+  - 1.0
+  - 0.58
+- name: crisp_tail_upper
+  material: charred
+  shape: extrude
+  contour:
+  - - -0.105
+    - 0.0
+  - - -0.105
+    - 0.014
+  - - -0.165
+    - 0.048
+  - - -0.15
+    - 0.0
+  depth: 0.012
+  offset:
+  - 0
+  - 0
+  - 0
+- name: crisp_tail_lower
+  material: charred
+  shape: extrude
+  contour:
+  - - -0.15
+    - 0.0
+  - - -0.165
+    - -0.048
+  - - -0.105
+    - -0.014
+  - - -0.105
+    - 0.0
+  depth: 0.012
+  offset:
+  - 0
+  - 0
+  - 0
+- name: crisp_dorsal
+  material: charred
+  shape: extrude
+  contour:
+  - - -0.035
+    - 0.038
+  - - 0.045
+    - 0.042
+  - - 0.015
+    - 0.072
+  - - -0.045
+    - 0.06
+  depth: 0.01
+  offset:
+  - 0
+  - 0
+  - 0
+- name: grill_sear0
+  material: charred
+  shape: bevel_box
+  size:
+  - 0.01
+  - 0.055
+  - 0.064
+  bevel: 0.001
+  offset:
+  - -0.035
+  - 0.004
+  - 0
+  rotation:
+  - 0
+  - 0
+  - 16
+- name: grill_sear1
+  material: charred
+  shape: bevel_box
+  size:
+  - 0.01
+  - 0.058
+  - 0.066
+  bevel: 0.001
+  offset:
+  - 0.018
+  - 0.004
+  - 0
+  rotation:
+  - 0
+  - 0
+  - 16
+- name: tender_belly
+  material: flaky_flesh
+  shape: bevel_box
+  size:
+  - 0.14
+  - 0.018
+  - 0.042
+  bevel: 0.003
+  offset:
+  - 0.005
+  - -0.036
+  - 0
+authorship:
+  construction: Cubatarium supply coordinate drawings
+  reference_kind: functional real-world objects and materials
+  external_meshes: false
+  external_pixels: false

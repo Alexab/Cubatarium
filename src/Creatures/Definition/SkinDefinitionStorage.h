@@ -1,6 +1,7 @@
 #ifndef SKINDEFINITIONSTORAGE_H
 #define SKINDEFINITIONSTORAGE_H
 
+#include "Creatures/Core/RoleAppearancePreset.h"
 #include "Creatures/Definition/SkinDefinition.h"
 #include <atomic>
 #include <shared_mutex>
@@ -22,6 +23,10 @@ public:
   std::vector<std::string> ListEquippable() const;
   bool IsCompatible(const std::string &skinId,
                     const std::string &speciesId) const;
+  const URoleAppearancePresetStorage &GetRolePresets() const noexcept
+  {
+    return RolePresets;
+  }
 
   /// Bumped on every Load/LoadOverlay/LoadFile; consumers cache resolved
   /// data keyed on it (creature appearance cache, audit V6).
@@ -31,6 +36,7 @@ private:
   bool LoadFile(const std::string &path);
 
   std::unordered_map<std::string, SkinDefinition> Definitions;
+  URoleAppearancePresetStorage RolePresets;
   mutable std::shared_mutex DefinitionsMutex;
 };
 

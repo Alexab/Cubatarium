@@ -224,7 +224,7 @@ void UCreatureVisualBoneSkeleton::UpdatePose(
       const auto root = BuildCreatureRootMatrix(
           BodyOrigin, BodyYawDeg, 0.f,
           []() { return BoneSkeletonEntityConventionMatrix(); },
-          MeshAsset->geometry.modelScale);
+          MeshAsset->geometry.modelScale * BodyScale);
       const auto inverseRoot = glm::inverse(root);
       auto targets = presentation.CarryContacts;
       for (auto &target : targets)
@@ -322,7 +322,9 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
         (PoseCreature->GetTypeId() == "human" ||
          PoseCreature->GetTypeId() == "bot") &&
         (PoseCreature->GetHumanAppearance().headwearAccessoryId == "hood" ||
-         PoseCreature->GetHumanAppearance().headwearAccessoryId == "wool_cap");
+         PoseCreature->GetHumanAppearance().headwearAccessoryId == "wool_cap" ||
+         PoseCreature->GetHumanAppearance().headwearAccessoryId == "straw_hat" ||
+         PoseCreature->GetHumanAppearance().headwearAccessoryId == "ranger_hat");
     if (MeshAsset->geometry.bones[boneIdx].name == "hair" &&
         (Appearance.hideHair || realHelmetWorn || cosmeticHidesHair))
       continue;

@@ -11,8 +11,13 @@
 #include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinition.h"
 #include "Items/ItemDefinitionStorage.h"
+#include "Items/ToolCapabilities.h"
 #include "World/Core/World.h"
+#include "World/Interaction/BlockPlacementService.h"
+#include "World/Items/WorldItemSystem.h"
+#include "World/Math/GridMath.h"
 #include "World/Poi/WorldPoiRegistry.h"
+#include "World/Raycast/BlockRaycast.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -23,6 +28,47 @@ namespace cutum
 
 namespace
 {
+
+struct SettlementSurplusSpec
+{
+  InventoryEntryKind Kind;
+  const char *Id;
+  int Keep;
+};
+
+constexpr SettlementSurplusSpec kSettlementSurplus[] = {
+    {InventoryEntryKind::Item, "grain", 4},
+    {InventoryEntryKind::Item, "bread", 3},
+    {InventoryEntryKind::Item, "wool", 2},
+    {InventoryEntryKind::Item, "leather", 2},
+    {InventoryEntryKind::Item, "raw_fish", 2},
+    {InventoryEntryKind::Item, "cooked_fish", 3},
+    {InventoryEntryKind::Item, "raw_meat", 2},
+    {InventoryEntryKind::Item, "cooked_meat", 3},
+    {InventoryEntryKind::Block, "wood", 4},
+    {InventoryEntryKind::Block, "stone", 4},
+    {InventoryEntryKind::Block, "mtg_cobble", 16},
+    {InventoryEntryKind::Item, "coal", 4},
+    {InventoryEntryKind::Item, "raw_iron", 2},
+    {InventoryEntryKind::Item, "raw_copper", 2},
+    {InventoryEntryKind::Item, "raw_gold", 2},
+    {InventoryEntryKind::Item, "iron_ingot", 2},
+};
+
+int ToolTierScore(const std::string &id)
+{
+  if (id.find("iron_") == 0)
+    return 5;
+  if (id.find("copper_") == 0)
+    return 4;
+  if (id.find("gold_") == 0)
+    return 3;
+  if (id.find("stone_") == 0)
+    return 2;
+  if (id.find("wood_") == 0)
+    return 1;
+  return 1;
+}
 
 /// Snapshot cache (audit 4.5): GetBehaviorSnapshot used to re-run a
 /// string-keyed definition lookup, copy the whole snapshot and reapply the
@@ -66,6 +112,7 @@ UWorldCreatureActivitySink::GetCreatureView(CreatureId Id) const
   view.onGround = creature->GetLocomotion().IsOnGround();
   const CreatureVitals &vitals = creature->GetVitals();
   view.satiety = vitals.satiety / std::max(1.f, vitals.maxSatiety);
+  view.thirst = vitals.thirst / std::max(1.f, vitals.maxThirst);
   view.attacker =
       creature->GetDamageMemorySec() > 0.f ? creature->GetLastAttackerId() : 0;
   if (World.IsCreatureBondsEnabled())
@@ -238,6 +285,18 @@ bool UWorldCreatureActivitySink::SeesTreat(CreatureId Id) const
 
 CreatureId UWorldCreatureActivitySink::GuardTarget() const
 {
+  return World.GetCreatureBonds().GuardTarget();
+}
+
+CreatureId
+UWorldCreatureActivitySink::GuardTargetForCreature(CreatureId petId) const
+{
+  if (const UCreature *pet = World.GetCreature(petId))
+  {
+    const CreatureId ownerId = pet->GetBond().ownerId;
+    if (ownerId != 0)
+      return World.GetCreatureBonds().GuardTargetForOwner(ownerId);
+  }
   return World.GetCreatureBonds().GuardTarget();
 }
 
@@ -522,8 +581,9 @@ bool UWorldCreatureActivitySink::IsFactionHostile(CreatureId selfId,
 
   const FactionId selfFaction = World.ResolveCreatureFaction(*self);
   const FactionId otherFaction = World.ResolveCreatureFaction(*other);
-  const bool otherIsPlayer =
-      other->IsPlayerCharacter() || otherId == World.GetControlledCreatureId();
+  const bool otherIsPlayerSide =
+      other->IsPlayerCharacter() || otherId == World.GetControlledCreatureId() ||
+      otherFaction == FactionId::Player;
   const bool allowAggro =
       !World.IsPlayerDead() &&
       ModePolicy::AllowsHostileAggro(World.GetGameMode(),
@@ -536,6 +596,8 @@ bool UWorldCreatureActivitySink::IsFactionHostile(CreatureId selfId,
     playerId = selfId;
   else if (self->IsScenarioNpc() && self->GetNpcProfile().OwnerId != 0)
     playerId = self->GetNpcProfile().OwnerId;
+  else if (other->IsScenarioNpc() && other->GetNpcProfile().OwnerId != 0)
+    playerId = other->GetNpcProfile().OwnerId;
 
   uint64_t settlementId = 0;
   if (self->IsScenarioNpc() && self->GetNpcProfile().SettlementId != 0)
@@ -547,7 +609,7 @@ bool UWorldCreatureActivitySink::IsFactionHostile(CreatureId selfId,
   // unless `other` is our own owner or a protected peaceful/creative player.
   if (self->GetDamageMemorySec() > 0.f && self->GetLastAttackerId() == otherId)
   {
-    if (!otherIsPlayer || allowAggro)
+    if (!otherIsPlayerSide || allowAggro)
     {
       if (!self->IsScenarioNpc() || self->GetNpcProfile().OwnerId != otherId)
         return true;
@@ -555,7 +617,7 @@ bool UWorldCreatureActivitySink::IsFactionHostile(CreatureId selfId,
   }
 
   return World.GetFactionSystem().IsHostile(selfFaction, otherFaction, playerId,
-                                            settlementId, otherIsPlayer,
+                                            settlementId, otherIsPlayerSide,
                                             allowAggro);
 }
 
@@ -604,8 +666,9 @@ UWorldCreatureActivitySink::FindHuntablePrey(CreatureId selfId,
         cand->IsScenarioNpc() || cand->GetBond().tame)
       continue;
     const std::string &t = cand->GetTypeId();
-    const bool huntable = (t == "sheep" || t == "pig" || t == "rabbit" ||
-                           t == "deer" || t == "boar" || t == "chicken");
+    const bool huntable = (t == "bunny" || t == "warthog" || t == "cow" ||
+                           t == "sheep" || t == "pig" || t == "chicken" ||
+                           t == "rabbit" || t == "deer" || t == "boar");
     if (!huntable)
       continue;
     const glm::vec3 d = n.bodyOrigin - origin;
@@ -712,7 +775,9 @@ bool UWorldCreatureActivitySink::TryFishStep(CreatureId selfId,
                                              const glm::vec3 &bobberPos)
 {
   UCreature *self = World.GetCreature(selfId);
-  if (!self)
+  if (!self || !self->GetActorCapabilities().canFish)
+    return false;
+  if (!SelectWorkTool(selfId, "fishing_rod"))
     return false;
   auto &fishing = World.GetFishingService();
   // Wait quietly while line is cast and not yet biting.
@@ -736,7 +801,30 @@ bool UWorldCreatureActivitySink::TryFishStep(CreatureId selfId,
     e.Id = caughtId;
     e.count = 1;
     e.empty = false;
-    self->GetInventory().Insert(e);
+    auto &inv = self->GetInventory();
+    const auto ins = inv.Insert(e);
+    if (ins.remainder > 0 && ModePolicy::DropsBlocksOnBreak(World.GetGameMode()))
+    {
+      e.count = ins.remainder;
+      World.GetItemSystem().SpawnStack(
+          self->GetBodyOrigin() + glm::vec3(0.f, 0.5f, 0.f), e,
+          DomainForMode(World.GetGameMode()));
+    }
+    if (auto *active = inv.GetActiveEntryRef(); active && !active->broken)
+    {
+      if (const auto *items = World.GetItemDefinitionStorage())
+      {
+        if (const auto *def = items->Get(active->Id))
+        {
+          ApplyItemWear(*active, *def,
+                        1.f / std::max(1, def->Tool.PunchAttackUses > 0
+                                              ? def->Tool.PunchAttackUses
+                                              : 64),
+                        IsToolWearEnabled(World.GetGameMode(),
+                                          World.GetDifficulty()));
+        }
+      }
+    }
   }
   return true;
 }
@@ -757,7 +845,14 @@ bool UWorldCreatureActivitySink::TryCookAtCampfire(CreatureId selfId,
     e.Id = cooked;
     e.count = 1;
     e.empty = false;
-    inv.Insert(e);
+    const auto ins = inv.Insert(e);
+    if (ins.remainder > 0 && ModePolicy::DropsBlocksOnBreak(World.GetGameMode()))
+    {
+      e.count = ins.remainder;
+      World.GetItemSystem().SpawnStack(
+          self->GetBodyOrigin() + glm::vec3(0.f, 0.5f, 0.f), e,
+          DomainForMode(World.GetGameMode()));
+    }
     return true;
   }
   for (const char *rawId : {"raw_fish", "raw_meat", "grain"})
@@ -781,34 +876,18 @@ bool UWorldCreatureActivitySink::TryDepositSurplusToSettlementChest(
   const uint64_t sid = self->GetNpcProfile().SettlementId;
   if (sid == 0)
     return false;
-  const auto *poi = World.GetPoiRegistry().FindPoi(sid);
-  if (!poi || poi->ChestBlocks.empty())
+  const auto chestOpt = World.GetPoiRegistry().FindNearestChestForSettlement(
+      sid, self->GetBodyOrigin());
+  if (!chestOpt)
     return false;
-  const glm::ivec3 chestPos = poi->ChestBlocks.front();
+  const glm::ivec3 chestPos = *chestOpt;
   if (glm::distance(self->GetBodyOrigin(), glm::vec3(chestPos)) > 6.f)
     return false;
 
   auto &inv = self->GetInventory();
   auto &store = World.GetBlockStateStore();
-  struct SurplusSpec
-  {
-    InventoryEntryKind Kind;
-    const char *Id;
-    int Keep;
-  };
-  static constexpr SurplusSpec kSurplus[] = {
-      {InventoryEntryKind::Item, "grain", 4},
-      {InventoryEntryKind::Item, "wool", 2},
-      {InventoryEntryKind::Item, "raw_fish", 2},
-      {InventoryEntryKind::Item, "cooked_fish", 3},
-      {InventoryEntryKind::Item, "raw_meat", 2},
-      {InventoryEntryKind::Block, "wood", 4},
-      {InventoryEntryKind::Block, "stone", 4},
-      {InventoryEntryKind::Item, "coal", 4},
-      {InventoryEntryKind::Item, "iron_ingot", 2},
-  };
   bool deposited = false;
-  for (const auto &sp : kSurplus)
+  for (const auto &sp : kSettlementSurplus)
   {
     const int have = inv.Count(sp.Kind, sp.Id);
     if (have > sp.Keep)
@@ -825,28 +904,51 @@ std::optional<glm::vec3>
 UWorldCreatureActivitySink::FindNextPoiWaypoint(CreatureId selfId,
                                                 const glm::vec3 &currentPos) const
 {
+  (void)selfId;
   const auto &pois = World.GetPoiRegistry().GetPois();
-  if (pois.empty())
-    return std::nullopt;
-  const WorldPoiRecord *best = nullptr;
-  float bestDist = std::numeric_limits<float>::max();
+  std::vector<const WorldPoiRecord *> friendly;
+  friendly.reserve(pois.size());
   for (const auto &p : pois)
   {
-    if (p.Kind == PoiKind::BanditCamp)
-      continue;
-    const glm::vec3 anchor(static_cast<float>(p.Anchor.x),
-                           static_cast<float>(p.Anchor.y) + 1.f,
-                           static_cast<float>(p.Anchor.z));
+    if (p.Kind != PoiKind::BanditCamp)
+      friendly.push_back(&p);
+  }
+  if (friendly.empty())
+    return std::nullopt;
+
+  std::sort(friendly.begin(), friendly.end(),
+            [](const WorldPoiRecord *a, const WorldPoiRecord *b)
+            { return a->Id < b->Id; });
+
+  size_t nearestIdx = 0;
+  float nearestDist = std::numeric_limits<float>::max();
+  for (size_t i = 0; i < friendly.size(); ++i)
+  {
+    const glm::vec3 anchor(static_cast<float>(friendly[i]->Anchor.x),
+                           static_cast<float>(friendly[i]->Anchor.y) + 1.f,
+                           static_cast<float>(friendly[i]->Anchor.z));
     const float d = glm::distance(currentPos, anchor);
-    if (d > 14.f && d < bestDist)
+    if (d < nearestDist)
     {
-      bestDist = d;
-      best = &p;
+      nearestDist = d;
+      nearestIdx = i;
     }
   }
-  (void)selfId;
-  if (!best)
-    return std::nullopt;
+
+  size_t pickIdx = nearestIdx;
+  if (friendly.size() == 1)
+  {
+    if (nearestDist <= 14.f)
+      return std::nullopt;
+  }
+  else
+  {
+    // Advance deterministically around the ring of non-bandit POIs so
+    // wandering traders visit every settlement instead of oscillating.
+    pickIdx = (nearestIdx + 1) % friendly.size();
+  }
+
+  const WorldPoiRecord *best = friendly[pickIdx];
   return glm::vec3(static_cast<float>(best->Anchor.x),
                    static_cast<float>(best->Anchor.y) + 1.f,
                    static_cast<float>(best->Anchor.z));
@@ -857,6 +959,7 @@ bool UWorldCreatureActivitySink::TryBlacksmithForgeStep(CreatureId selfId)
   UCreature *self = World.GetCreature(selfId);
   if (!self || !self->GetActorCapabilities().canCraft)
     return false;
+  TryWithdrawRoleSuppliesFromChest(selfId);
   auto &crafting = World.GetCraftingService();
   auto &inv = self->GetInventory();
   std::string reason;
@@ -865,7 +968,8 @@ bool UWorldCreatureActivitySink::TryBlacksmithForgeStep(CreatureId selfId)
     if (crafting.TryCraftForCreature(World, *self, "iron_ingot", 1, &reason))
       return true;
   }
-  if (inv.Count(InventoryEntryKind::Item, "iron_ingot") >= 2)
+  if (inv.Count(InventoryEntryKind::Item, "iron_ingot") >= 2 &&
+      inv.Count(InventoryEntryKind::Item, "stick") >= 1)
   {
     if (crafting.TryCraftForCreature(World, *self, "iron_sword", 1, &reason))
       return true;
@@ -880,8 +984,10 @@ UWorldCreatureActivitySink::FindNextBlueprintBlockToPlace(
   const UCreature *self = World.GetCreature(selfId);
   if (!self || !AllowsBotWorldEdit(World.GetBotWorldEditPolicy(), true))
     return std::nullopt;
+  if (self->GetInventory().Count(InventoryEntryKind::Block, "mtg_cobble") <= 0)
+    return std::nullopt;
   // Simple village road/foundation repair blueprint around anchor: patch any
-  // air hole directly under the 3x3 plaza floor around WorkPos with mtg_cobble.
+  // air hole directly under the 5x5 plaza floor around WorkPos with mtg_cobble.
   const int ax = static_cast<int>(std::floor(anchor.x));
   const int ay = static_cast<int>(std::floor(anchor.y)) - 1;
   const int az = static_cast<int>(std::floor(anchor.z));
@@ -897,6 +1003,463 @@ UWorldCreatureActivitySink::FindNextBlueprintBlockToPlace(
     }
   }
   return std::nullopt;
+}
+
+bool UWorldCreatureActivitySink::HasOffhandShield(CreatureId selfId) const
+{
+  const UCreature *self = World.GetCreature(selfId);
+  const auto *items = World.GetItemDefinitionStorage();
+  if (!self || !items)
+    return false;
+  const auto &off = self->GetInventory().GetEquippedOffhand();
+  if (off.empty || off.broken || off.kind != InventoryEntryKind::Item)
+    return false;
+  const auto *def = items->Get(off.Id);
+  return def && def->Block.Enabled;
+}
+
+bool UWorldCreatureActivitySink::HasLineOfSightTo(
+    CreatureId selfId, const glm::vec3 &targetWorld) const
+{
+  const UCreature *self = World.GetCreature(selfId);
+  if (!self)
+    return false;
+  const glm::vec3 eye = self->GetBodyOrigin() + glm::vec3(0.f, 1.4f, 0.f);
+  const glm::vec3 aim = targetWorld + glm::vec3(0.f, 0.9f, 0.f);
+  const glm::vec3 delta = aim - eye;
+  const float dist = glm::length(delta);
+  if (dist < 0.25f)
+    return true;
+  const auto hit = RaycastSolidBlocks(World.GetBlockWorld(),
+                                      World.GetBlockRegistry(), eye,
+                                      delta / dist, dist,
+                                      BlockRaycastTargetMode::SolidOnly);
+  return !hit.has_value() || hit->distance >= dist - 0.5f;
+}
+
+bool UWorldCreatureActivitySink::SelectWorkTool(CreatureId selfId,
+                                                const std::string &category)
+{
+  UCreature *self = World.GetCreature(selfId);
+  const auto *items = World.GetItemDefinitionStorage();
+  if (!self || !items)
+    return false;
+  auto &inv = self->GetInventory();
+  size_t bestSlot = UCreatureInventory::kSlotCount;
+  int bestScore = -1;
+  for (size_t s = 0; s < UCreatureInventory::kSlotCount; ++s)
+  {
+    const auto &e = inv.GetSlot(s);
+    if (e.empty || e.broken || e.kind != InventoryEntryKind::Item)
+      continue;
+    const auto *def = items->Get(e.Id);
+    if (!def)
+      continue;
+    bool match = false;
+    if (category == "axe")
+      match = e.Id.find("_axe") != std::string::npos ||
+              def->Tool.GroupCaps.count("choppy") > 0;
+    else if (category == "pickaxe")
+      match = e.Id.find("_pickaxe") != std::string::npos ||
+              def->Tool.GroupCaps.count("cracky") > 0;
+    else if (category == "hoe")
+      match = e.Id.find("_hoe") != std::string::npos ||
+              def->Use.Interaction == "till";
+    else if (category == "fishing_rod")
+      match = e.Id == "fishing_rod" || def->Use.Interaction == "fish";
+    else if (category == "seeds")
+      match = e.Id == "seeds" || def->Use.Interaction == "plant";
+    else if (category == "torch")
+      match = e.Id == "wood_torch";
+    else if (category == "shears")
+      match = e.Id == "shears" || def->Use.Interaction == "shear";
+    if (!match)
+      continue;
+    const int score = ToolTierScore(e.Id);
+    if (score > bestScore)
+    {
+      bestScore = score;
+      bestSlot = s;
+    }
+  }
+  if (bestSlot < UCreatureInventory::kSlotCount)
+  {
+    inv.SetActiveSlot(bestSlot / UCreatureInventory::kSlotsPerRow,
+                      bestSlot % UCreatureInventory::kSlotsPerRow);
+    return true;
+  }
+  return false;
+}
+
+bool UWorldCreatureActivitySink::IsProtectedFromHarvest(
+    CreatureId selfId, const glm::ivec3 &pos) const
+{
+  (void)selfId;
+  if (World.GetPoiRegistry().IsInsideAnyBuildingFootprint(pos))
+    return true;
+  if (World.GetBotWorldEditPolicy() == BotWorldEditPolicy::Role &&
+      World.GetBlockStateStore().IsPlayerPlacedBlock(pos))
+  {
+    return true;
+  }
+  return false;
+}
+
+std::optional<glm::vec3>
+UWorldCreatureActivitySink::GetActiveDialogPartnerPos(CreatureId selfId) const
+{
+  const CreatureId partnerId = World.GetDialogPartnerForNpc(selfId);
+  if (partnerId == 0)
+    return std::nullopt;
+  const UCreature *partner = World.GetCreature(partnerId);
+  if (!partner)
+    return std::nullopt;
+  return partner->GetBodyOrigin();
+}
+
+std::optional<glm::vec3>
+UWorldCreatureActivitySink::FindSettlementChestPos(CreatureId selfId) const
+{
+  const UCreature *self = World.GetCreature(selfId);
+  if (!self || !self->IsScenarioNpc())
+    return std::nullopt;
+  const uint64_t sid = self->GetNpcProfile().SettlementId;
+  if (sid == 0)
+    return std::nullopt;
+  const auto chestOpt = World.GetPoiRegistry().FindNearestChestForSettlement(
+      sid, self->GetBodyOrigin());
+  if (!chestOpt)
+    return std::nullopt;
+  return glm::vec3(static_cast<float>(chestOpt->x) + 0.5f,
+                   static_cast<float>(chestOpt->y),
+                   static_cast<float>(chestOpt->z) + 0.5f);
+}
+
+bool UWorldCreatureActivitySink::HasSurplusForChest(CreatureId selfId) const
+{
+  const UCreature *self = World.GetCreature(selfId);
+  if (!self || !self->IsScenarioNpc())
+    return false;
+  if (!FindSettlementChestPos(selfId).has_value())
+    return false;
+  const auto &inv = self->GetInventory();
+  for (const auto &sp : kSettlementSurplus)
+  {
+    if (inv.Count(sp.Kind, sp.Id) > sp.Keep)
+      return true;
+  }
+  return false;
+}
+
+bool UWorldCreatureActivitySink::TryWithdrawRoleSuppliesFromChest(
+    CreatureId selfId)
+{
+  UCreature *self = World.GetCreature(selfId);
+  if (!self || !self->IsScenarioNpc())
+    return false;
+  const uint64_t sid = self->GetNpcProfile().SettlementId;
+  if (sid == 0)
+    return false;
+  const auto chestOpt = World.GetPoiRegistry().FindNearestChestForSettlement(
+      sid, self->GetBodyOrigin());
+  if (!chestOpt)
+    return false;
+  if (glm::distance(self->GetBodyOrigin(), glm::vec3(*chestOpt)) > 6.f)
+    return false;
+
+  auto &inv = self->GetInventory();
+  auto &store = World.GetBlockStateStore();
+  const std::string &role = self->GetNpcProfile().RoleId;
+  bool withdrew = false;
+  auto pull = [&](InventoryEntryKind kind, const char *id, int wantMin,
+                  int batch)
+  {
+    if (inv.Count(kind, id) >= wantMin)
+      return;
+    const int avail = store.CountInChest(*chestOpt, kind, id);
+    if (avail > 0)
+    {
+      const int take = std::min(avail, batch);
+      if (store.TransferFromChestToActor(*chestOpt, inv, kind, id, take, selfId))
+        withdrew = true;
+    }
+  };
+  if (role == "blacksmith")
+  {
+    pull(InventoryEntryKind::Item, "raw_iron", 2, 4);
+    pull(InventoryEntryKind::Item, "coal", 2, 4);
+    pull(InventoryEntryKind::Item, "stick", 2, 4);
+  }
+  else if (role == "builder")
+  {
+    pull(InventoryEntryKind::Block, "mtg_cobble", 8, 16);
+    pull(InventoryEntryKind::Block, "wood", 4, 8);
+  }
+  else if (role == "trader")
+  {
+    pull(InventoryEntryKind::Item, "grain", 2, 4);
+    pull(InventoryEntryKind::Item, "wool", 2, 4);
+    pull(InventoryEntryKind::Item, "cooked_fish", 2, 4);
+  }
+  return withdrew;
+}
+
+bool UWorldCreatureActivitySink::TryClaimOrOccupyBed(CreatureId selfId,
+                                                     const glm::ivec3 &bedPos,
+                                                     bool sleeping)
+{
+  UCreature *self = World.GetCreature(selfId);
+  if (!self)
+    return false;
+  auto &store = World.GetBlockStateStore();
+  glm::ivec3 actualBed = bedPos;
+  bool found = store.GetBed(actualBed) != nullptr;
+  if (!found)
+  {
+    for (int dx = -2; dx <= 2 && !found; ++dx)
+    {
+      for (int dz = -2; dz <= 2 && !found; ++dz)
+      {
+        for (int dy = -1; dy <= 1 && !found; ++dy)
+        {
+          const glm::ivec3 probe = bedPos + glm::ivec3(dx, dy, dz);
+          if (store.GetBed(probe) != nullptr)
+          {
+            actualBed = probe;
+            found = true;
+          }
+        }
+      }
+    }
+  }
+  if (!found)
+  {
+    if (const auto freeBed = store.FindUnclaimedBed(self->GetBodyOrigin(), 12.f))
+    {
+      actualBed = *freeBed;
+      found = true;
+    }
+  }
+  if (!found)
+    return false;
+  const auto *bed = store.GetBed(actualBed);
+  if (bed && (bed->ClaimedBy == 0 || bed->ClaimedBy == selfId))
+  {
+    store.ClaimBed(actualBed, selfId);
+    return store.SetBedOccupied(actualBed, selfId, sleeping);
+  }
+  return false;
+}
+
+bool UWorldCreatureActivitySink::TryTillOrPlantNear(CreatureId selfId,
+                                                    const glm::vec3 &farmAnchor)
+{
+  UCreature *self = World.GetCreature(selfId);
+  if (!self || !AllowsBotWorldEdit(World.GetBotWorldEditPolicy(), false))
+    return false;
+  auto &inv = self->GetInventory();
+  const int ax = WorldCoordToBlockIndex(farmAnchor.x);
+  const int ay = static_cast<int>(std::floor(farmAnchor.y));
+  const int az = WorldCoordToBlockIndex(farmAnchor.z);
+  const auto &reg = World.GetBlockRegistry();
+  const auto &bw = World.GetBlockWorld();
+  std::string reason;
+
+  // First try planting seeds on empty farmland.
+  if (inv.Count(InventoryEntryKind::Item, "seeds") > 0)
+  {
+    for (int dx = -3; dx <= 3; ++dx)
+    {
+      for (int dz = -3; dz <= 3; ++dz)
+      {
+        for (int dy = -1; dy <= 1; ++dy)
+        {
+          const glm::ivec3 p(ax + dx, ay + dy, az + dz);
+          if (bw.GetBlock(p + glm::ivec3(0, 1, 0)) != BLOCK_AIR)
+            continue;
+          const std::string &name = reg.GetTypeNameById(bw.GetBlock(p));
+          if (name.find("farmland") != std::string::npos)
+          {
+            if (glm::distance(self->GetBodyOrigin(), glm::vec3(p)) <= 5.f &&
+                SelectWorkTool(selfId, "seeds"))
+            {
+              return USurvivalSystems::Instance().UseAtBlockForCreature(
+                  World, *self, p, glm::ivec3(0, 1, 0), reason);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Otherwise till nearby grass/dirt into farmland using a hoe.
+  for (int dx = -3; dx <= 3; ++dx)
+  {
+    for (int dz = -3; dz <= 3; ++dz)
+    {
+      for (int dy = -1; dy <= 1; ++dy)
+      {
+        const glm::ivec3 p(ax + dx, ay + dy, az + dz);
+        if (IsProtectedFromHarvest(selfId, p))
+          continue;
+        if (bw.GetBlock(p + glm::ivec3(0, 1, 0)) != BLOCK_AIR)
+          continue;
+        const std::string &name = reg.GetTypeNameById(bw.GetBlock(p));
+        if (name == "grass" || name == "dirt" || name == "mtg_dirt" ||
+            name == "mtg_dirt_with_grass")
+        {
+          if (glm::distance(self->GetBodyOrigin(), glm::vec3(p)) <= 5.f &&
+              SelectWorkTool(selfId, "hoe"))
+          {
+            return USurvivalSystems::Instance().UseAtBlockForCreature(
+                World, *self, p, glm::ivec3(0, 1, 0), reason);
+          }
+        }
+      }
+    }
+  }
+  return false;
+}
+
+bool UWorldCreatureActivitySink::TryPlaceMiningTorch(CreatureId selfId)
+{
+  UCreature *self = World.GetCreature(selfId);
+  if (!self || !AllowsBotWorldEdit(World.GetBotWorldEditPolicy(), false))
+    return false;
+  auto &inv = self->GetInventory();
+  if (inv.Count(InventoryEntryKind::Item, "wood_torch") <= 0)
+    return false;
+  const glm::ivec3 cell = WorldPosToBlock(self->GetBodyOrigin());
+  const auto &bw = World.GetBlockWorld();
+  const auto &reg = World.GetBlockRegistry();
+  if (bw.GetBlock(cell) != BLOCK_AIR)
+    return false;
+  const BlockId below = bw.GetBlock(cell - glm::ivec3(0, 1, 0));
+  if (below == BLOCK_AIR || !reg.IsSolid(below))
+    return false;
+
+  const glm::ivec3 chunkCoord(FloorDiv(cell.x, CHUNK_SIZE),
+                              FloorDiv(cell.y, CHUNK_SIZE),
+                              FloorDiv(cell.z, CHUNK_SIZE));
+  const UChunk *chunk = bw.GetChunkManager().GetChunk(chunkCoord);
+  if (!chunk)
+    return false;
+  const glm::ivec3 local(PositiveMod(cell.x, CHUNK_SIZE),
+                         PositiveMod(cell.y, CHUNK_SIZE),
+                         PositiveMod(cell.z, CHUNK_SIZE));
+  const int light =
+      std::max(chunk->GetSkyLightLocal(local), chunk->GetBlockLightLocal(local));
+  if (light > 6)
+    return false;
+
+  if (UBlockPlacementService::PlaceBlockForCreature(World, *self, cell, "torch",
+                                                    false, false))
+  {
+    inv.Consume(InventoryEntryKind::Item, "wood_torch", 1);
+    return true;
+  }
+  return false;
+}
+
+bool UWorldCreatureActivitySink::TryDrinkOrRefillWater(CreatureId selfId)
+{
+  UCreature *self = World.GetCreature(selfId);
+  const auto *items = World.GetItemDefinitionStorage();
+  if (!self || !items || !self->GetActorCapabilities().canUseInventory)
+    return false;
+  auto &inv = self->GetInventory();
+  auto &vitals = self->GetVitals();
+
+  // Check for waterskin first (drink or refill near water).
+  for (size_t s = 0; s < UCreatureInventory::kSlotCount; ++s)
+  {
+    auto *e = inv.GetSlotMutable(s);
+    if (!e || e->empty || e->broken || e->kind != InventoryEntryKind::Item ||
+        e->Id != "waterskin")
+      continue;
+    if (e->contentsId == "water" && e->contentsUnits > 0)
+    {
+      --e->contentsUnits;
+      if (e->contentsUnits <= 0)
+      {
+        e->contentsUnits = 0;
+        e->contentsId.clear();
+      }
+      vitals.thirst = std::min(vitals.maxThirst, vitals.thirst + 35.f);
+      return true;
+    }
+    // Check if near water to refill.
+    const glm::ivec3 origin = WorldPosToBlock(self->GetBodyOrigin());
+    const auto &bw = World.GetBlockWorld();
+    const auto &reg = World.GetBlockRegistry();
+    bool nearWater = false;
+    for (int dx = -3; dx <= 3 && !nearWater; ++dx)
+    {
+      for (int dz = -3; dz <= 3 && !nearWater; ++dz)
+      {
+        for (int dy = -2; dy <= 1 && !nearWater; ++dy)
+        {
+          if (reg.IsLiquid(bw.GetBlock(origin + glm::ivec3(dx, dy, dz))))
+            nearWater = true;
+        }
+      }
+    }
+    if (nearWater)
+    {
+      e->contentsId = "water";
+      e->contentsUnits = 3; // Refill to 4 and drink 1 immediately.
+      vitals.thirst = std::min(vitals.maxThirst, vitals.thirst + 35.f);
+      return true;
+    }
+  }
+
+  // Fallback: any drinkable item in inventory.
+  for (size_t s = 0; s < UCreatureInventory::kSlotCount; ++s)
+  {
+    const auto &e = inv.GetSlot(s);
+    if (e.empty || e.broken || e.kind != InventoryEntryKind::Item)
+      continue;
+    const auto *def = items->Get(e.Id);
+    if (!def || def->Use.Action != ItemUseActionKind::Drink ||
+        def->Use.Thirst <= 0.f)
+      continue;
+    if (inv.Consume(InventoryEntryKind::Item, e.Id, 1))
+    {
+      vitals.thirst =
+          std::min(vitals.maxThirst, vitals.thirst + def->Use.Thirst);
+      return true;
+    }
+  }
+  return false;
+}
+
+std::optional<glm::vec3>
+UWorldCreatureActivitySink::FindNearestFriendlyPoiForRaid(
+    CreatureId selfId, const glm::vec3 &origin) const
+{
+  (void)selfId;
+  const auto &pois = World.GetPoiRegistry().GetPois();
+  const WorldPoiRecord *best = nullptr;
+  float bestDist = 240.f;
+  for (const auto &p : pois)
+  {
+    if (p.Kind == PoiKind::BanditCamp)
+      continue;
+    const glm::vec3 anchor(static_cast<float>(p.Anchor.x),
+                           static_cast<float>(p.Anchor.y) + 1.f,
+                           static_cast<float>(p.Anchor.z));
+    const float d = glm::distance(origin, anchor);
+    if (d < bestDist)
+    {
+      bestDist = d;
+      best = &p;
+    }
+  }
+  if (!best)
+    return std::nullopt;
+  return glm::vec3(static_cast<float>(best->Anchor.x),
+                   static_cast<float>(best->Anchor.y) + 1.f,
+                   static_cast<float>(best->Anchor.z));
 }
 
 } // namespace cutum

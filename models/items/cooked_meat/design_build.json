@@ -4,7 +4,7 @@
   "triangles": 116,
   "sources": {
     "tools/item_designs/cooked_meat/design.yaml": "114c9ee259f9f52a5f6f015b3eb3050d8454ff981f89c6c0492748d52f41892b",
-    "tools/item_designs/provenance.json": "021d0a020e5b9e24c0b059ecf54f87f54c3de052b6da214d0ad0687ec9ed2b45",
+    "tools/item_designs/provenance.json": "29be0a006a43bec2a9be640b87978e1be209e358a97e971cab8940c84c92d758",
     "LICENSE": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e"
   },
   "physical_fit": {
@@ -16,7 +16,7 @@
     ]
   },
   "definition": {
-    "content/items/cooked_meat.json": "2ae5fe939a1f2d0854ac8e43ea645e81af27a7a2d3636318782300839bdfc72d"
+    "content/items/cooked_meat.json": "48df52403b92c065a8c9e3666cf73f203da8ab28618c9a148b35e1a45a2c4821"
   },
   "generator": {
     "version": 3,

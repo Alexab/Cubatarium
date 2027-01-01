@@ -4,7 +4,7 @@
   "triangles": 308,
   "sources": {
     "tools/item_designs/shears/design.yaml": "12cea6e1073e9d4c640a42815fcabf0ab8967a39a32dda786c3bd045e8dd5d2d",
-    "tools/item_designs/provenance.json": "021d0a020e5b9e24c0b059ecf54f87f54c3de052b6da214d0ad0687ec9ed2b45",
+    "tools/item_designs/provenance.json": "29be0a006a43bec2a9be640b87978e1be209e358a97e971cab8940c84c92d758",
     "LICENSE": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e"
   },
   "physical_fit": {
