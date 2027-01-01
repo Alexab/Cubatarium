@@ -118,6 +118,10 @@ void USettingsScreen::OnSave()
   {
     app.Ui.LegacyHud = LegacyHudBox->IsChecked();
   }
+  if (ShowFpsBox)
+  {
+    app.Ui.ShowFps = ShowFpsBox->IsChecked();
+  }
   if (ShowPerformanceBox)
   {
     app.Ui.ShowPerformance = ShowPerformanceBox->IsChecked();

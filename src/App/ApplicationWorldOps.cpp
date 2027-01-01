@@ -347,6 +347,15 @@ void UApplication::OnWorldOperationFinished()
           "ownership-backups in this world folder.",
           15.f);
     }
+    if (ProgressSink.Get().kind != WorldOperationKind::EnterGame)
+    {
+      ProgressSink.Begin(WorldOperationKind::EnterGame);
+      ProgressSink.Report("prepare_view", 0.0f, "Entering world...");
+      if (ProgressScreen)
+      {
+        ProgressScreen->ApplySnapshot(ProgressSink.Get());
+      }
+    }
     WarmupCoordinator.ArmFirstPaintBarrier(*World);
   }
   else if (WorldOpOnComplete)

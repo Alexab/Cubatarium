@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -155,6 +156,61 @@ void RenderHudChatFeed(UGuiContext &gui, const IUConsoleSession *session,
                            glm::vec4(rgb, entry.Alpha));
     renderer.PopClipRect();
   }
+  renderer.EndFrame();
+}
+
+void RenderFpsCounter(UGuiContext &gui, const UWorld *world, int width,
+                      int height, int insetR, int insetT)
+{
+  if (!world || width <= 0 || height <= 0)
+  {
+    return;
+  }
+  const double rawDt = world->GetWallFrameDelta();
+  static const UWorld *lastWorld = nullptr;
+  static double smoothDt = 0.0;
+  if (world != lastWorld)
+  {
+    lastWorld = world;
+    smoothDt = 0.0;
+  }
+  if (std::isfinite(rawDt) && rawDt > 0.0002 && rawDt < 2.0)
+  {
+    if (smoothDt <= 0.0)
+    {
+      smoothDt = rawDt;
+    }
+    else
+    {
+      const double alpha = std::clamp(rawDt * 4.0, 0.05, 0.5);
+      smoothDt += (rawDt - smoothDt) * alpha;
+    }
+  }
+  const int fps =
+      smoothDt > 0.0 ? std::max(0, static_cast<int>(std::lround(1.0 / smoothDt)))
+                     : 0;
+  const std::string text =
+      fps > 0 ? ("FPS: " + std::to_string(fps)) : std::string("FPS: --");
+
+  auto &renderer = gui.GetRenderer();
+  const GuiTheme &theme = gui.GetTheme();
+  const int pad = theme.Padding;
+  const int line = theme.FontSizeBody + pad;
+  const int gap = std::max(2, pad / 4);
+  const int innerPad = std::max(4, pad / 2);
+
+  const int textW = renderer.MeasureTextWidth(text);
+  const int textH = std::max(theme.FontSizeBody, renderer.MeasureTextHeight(text));
+  const int boxW = textW + innerPad * 2;
+  const int boxH = textH + innerPad;
+  const int x = std::max(pad, width - insetR - pad - boxW);
+  const int y = insetT + pad + line + gap;
+
+  renderer.BeginFrame(width, height);
+  renderer.DrawFilledRect({x, y, boxW, boxH},
+                          glm::vec4(0.04f, 0.05f, 0.08f, 0.55f));
+  renderer.DrawTextAlpha(text, x + innerPad, y + (boxH - textH) / 2,
+                         glm::vec4(0.95f, 0.97f, 1.0f, 0.92f));
   renderer.EndFrame();
 }
 

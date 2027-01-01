@@ -17,6 +17,11 @@ namespace HudOverlayExtras
 void RenderHudChatFeed(UGuiContext &gui, const IUConsoleSession *session,
                        int width, int height, int insetL, int insetB);
 
+/// Renders a compact FPS-only badge in the top-right HUD area (below the mode
+/// badge) when ui.show_fps is enabled and the full debug overlay is off.
+void RenderFpsCounter(UGuiContext &gui, const UWorld *world, int width,
+                      int height, int insetR, int insetT);
+
 /// Renders the semi-transparent bottom English hint "Press F1 for help"
 /// (desktop only, hidden while F1 help / Console / Death / FlightSim active).
 void RenderBottomF1Hint(UGuiContext &gui, int width, int height, int insetB);

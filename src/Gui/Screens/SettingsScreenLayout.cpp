@@ -80,6 +80,7 @@ USettingsScreen::BuildGeneralGridItems(const GuiGridSpec &spec) const
 
   addLabeledField(DefaultUserLabel, DefaultUserInput);
   addLabeledField(DefaultWorldLabel, DefaultWorldInput);
+  items.push_back({ShowFpsBox, row++, 0, 1, cols, checkH});
   items.push_back({ShowPerformanceBox, row++, 0, 1, cols, checkH});
   items.push_back({CreatureNamesBox, row++, 0, 1, cols, checkH});
   items.push_back({LegacyHudBox, row++, 0, 1, cols, checkH});

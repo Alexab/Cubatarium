@@ -61,7 +61,7 @@ int main()
   cutum::ReadAudioSettings(partial, defaults);
   Expect(defaults.Enabled == true, "missing enabled keeps default");
   ExpectNear(defaults.Master, 1.f, "clamped to 1");
-  ExpectNear(defaults.Music, 0.8f, "missing music keeps default");
+  ExpectNear(defaults.Music, 0.0f, "missing music keeps default");
 
   std::cout << kTestName << " OK\n";
   return 0;

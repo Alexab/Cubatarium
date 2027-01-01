@@ -3477,6 +3477,16 @@ void UWorldStreaming::MarkPersistedColumnsFromWorld()
   }
 }
 
+void UWorldStreaming::ResetStreamerForWorldChange()
+{
+  NoteTerrainLifecycleTransition();
+  RequiredLightInputs = RequiredLightScan{};
+  if (Streamer)
+  {
+    Streamer->ResetForWorldChange();
+  }
+}
+
 MemberCallbackStorageSnapshot UWorldStreaming::InspectStoredCallbacks(UWorld &world,bool known)const noexcept {
   MemberCallbackStorageSnapshot out;auto &self=*const_cast<UWorldStreaming*>(this);
   SetReferenceMemberCallback(out,MemberCallbackCell::SchedulerDirty,ChunkScheduler?&ChunkScheduler->MarkDirty:nullptr,self.MakeStoredInitChunkScheduler0(world),2,reinterpret_cast<uintptr_t>(this),known);

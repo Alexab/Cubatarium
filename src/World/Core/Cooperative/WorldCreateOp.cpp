@@ -718,6 +718,10 @@ void UWorldCooperativeSession::HandleInitCreate(UWorld &world,
   world.RebuildResolvedObjectFeatures();
   world.RebuildWorldGenPipeline();
   world.BlockWorld.Clear();
+  if (world.Streaming)
+  {
+    world.Streaming->ResetStreamerForWorldChange();
+  }
   world.CancelAsyncRelightWork();
   world.DeferredRelightRetries.Clear();
   world.DeferredRelightRetries.Resume();

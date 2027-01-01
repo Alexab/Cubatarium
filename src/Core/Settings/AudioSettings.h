@@ -11,7 +11,7 @@ struct AudioSettings
 {
   bool Enabled{true};
   float Master{0.8f};
-  float Music{0.8f};
+  float Music{0.0f};
   float Ambient{0.8f};
   float Sfx{1.f};
   float Ui{0.8f};

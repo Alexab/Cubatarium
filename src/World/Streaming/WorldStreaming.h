@@ -188,6 +188,8 @@ public:
                            bool log_relight_census = false) const;
 
   void MarkPersistedColumnsFromWorld();
+  /// Resets per-world streamer caches and scan cursors after BlockWorld.Clear().
+  void ResetStreamerForWorldChange();
 
   const StreamingPressureCaps &GetLastPressureCaps() const
   {

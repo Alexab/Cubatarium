@@ -106,6 +106,7 @@ private:
   UGuiTextInput *DefaultUserInput{nullptr};
   UGuiLabel *DefaultWorldLabel{nullptr};
   UGuiTextInput *DefaultWorldInput{nullptr};
+  UGuiCheckbox *ShowFpsBox{nullptr};
   UGuiCheckbox *ShowPerformanceBox{nullptr};
   UGuiCheckbox *CreatureNamesBox{nullptr};
   UGuiCheckbox *LegacyHudBox{nullptr};
