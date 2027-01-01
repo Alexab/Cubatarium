@@ -365,3 +365,19 @@ cubatarium_add_test(NAME npc_all_roles_and_village_test
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME npc_all_roles_and_village_test COMMAND $<TARGET_FILE:npc_all_roles_and_village_test>)
 set_tests_properties(npc_all_roles_and_village_test PROPERTIES LABELS "unit;creatures")
+
+cubatarium_add_test(NAME bot_performance_and_save_qa_test
+    SOURCES
+        src/Activity/Agents/NpcRoleActivityAgent.cpp
+        src/Activity/Npc/NpcTasks.cpp
+        src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Creatures/Core/CreatureInventory.cpp
+        src/Creatures/Factions/FactionSystem.cpp
+        src/Navigation/NavigationPathBudget.cpp
+        src/World/Interaction/WorldBlockStateStore.cpp
+        src/World/Poi/WorldPoiRegistry.cpp
+        src/World/Poi/ChunkDormantBotStore.cpp
+        src/Test/BotPerformanceAndSaveQaTest.cpp
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME bot_performance_and_save_qa_test COMMAND $<TARGET_FILE:bot_performance_and_save_qa_test>)
+set_tests_properties(bot_performance_and_save_qa_test PROPERTIES LABELS "unit;creatures")
