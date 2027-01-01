@@ -7,6 +7,7 @@
 #include "Gui/Core/GuiKeyCodes.h"
 #include "Gui/Interfaces/IUAnvilViewModel.h"
 #include "Gui/Interfaces/IUCharacterStatsViewModel.h"
+#include "Gui/Interfaces/IUChestViewModel.h"
 #include "Gui/Interfaces/IUConsoleSession.h"
 #include "Gui/Interfaces/IUCraftingViewModel.h"
 #include "Gui/Interfaces/IUDeathActions.h"
@@ -15,11 +16,13 @@
 #include "Gui/Interfaces/IUGuiMenuHost.h"
 #include "Gui/Interfaces/IUGuiRenderer.h"
 #include "Gui/Interfaces/IUHudViewModel.h"
+#include "Gui/Interfaces/IUNpcInteractionViewModel.h"
 #include "Gui/Interfaces/IUPaletteSession.h"
 #include "Gui/Interfaces/IUPlayerWindowSession.h"
 #include "Gui/Interfaces/IUWorldGenPaletteViewModel.h"
 #include "Gui/Screens/AnvilScreen.h"
 #include "Gui/Screens/CharacterSheetScreen.h"
+#include "Gui/Screens/ChestScreen.h"
 #include "Gui/Screens/ConsoleScreen.h"
 #include "Gui/Screens/CraftingScreen.h"
 #include "Gui/Screens/CreativePaletteScreen.h"
@@ -29,6 +32,7 @@
 #include "Gui/Screens/LoadWorldScreen.h"
 #include "Gui/Screens/MainMenuScreen.h"
 #include "Gui/Screens/NewWorldScreen.h"
+#include "Gui/Screens/NpcInteractionScreen.h"
 #include "Gui/Screens/PlayerWindowScreen.h"
 #include "Gui/Screens/SettingsScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
@@ -560,7 +564,7 @@ void TestConsoleScreenWithMockRenderer(cutum::test::Expectations &expect)
   expect(renderer.ContainsDrawnText("Press F1 for help"),
          "Bottom F1 hint renders English prompt");
   renderer.ResetCounters();
-  HudOverlayExtras::RenderControlsHelpOverlay(ctx, &ui, nullptr, 1280, 720);
+  HudOverlayExtras::RenderControlsHelpOverlay(ctx, &ui, true, 1280, 720);
   expect(renderer.ContainsDrawnText("Controls") &&
              renderer.ContainsDrawnText("Press F1 or Esc to close"),
          "Controls help overlay renders header and dismiss hint");
@@ -1495,6 +1499,256 @@ void TestWorldSettingsAndGlobalUiLayoutAudit(cutum::test::Expectations &expect)
 
 } // namespace
 
+class UFakeChestViewModel final : public IUChestViewModel
+{
+public:
+  bool Active{true};
+  std::vector<ChestSlotView> Slots;
+  int TakeSlotCalls{0};
+  size_t LastTakenSlot{999};
+  int DepositCalls{0};
+  int TakeAllCalls{0};
+  int CloseCalls{0};
+
+  UFakeChestViewModel()
+  {
+    for (size_t i = 0; i < 8; ++i)
+    {
+      Slots.push_back({i, "item_" + std::to_string(i),
+                       "ChestItem" + std::to_string(i), static_cast<int>(i + 1)});
+    }
+  }
+
+  bool HasActiveChest() const override { return Active; }
+  ChestScreenSnapshot QuerySnapshot() const override
+  {
+    ChestScreenSnapshot snap;
+    snap.Valid = Active;
+    snap.ChestPos = {10, 65, 20};
+    snap.HeldItemName = "Bread";
+    snap.CanDepositHeld = true;
+    snap.NonEmptySlots = Slots;
+    return snap;
+  }
+  std::string TakeSlot(size_t slotIndex, int) override
+  {
+    ++TakeSlotCalls;
+    LastTakenSlot = slotIndex;
+    return "Took item";
+  }
+  std::string DepositHeldItem() override
+  {
+    ++DepositCalls;
+    return "Deposited Bread";
+  }
+  std::string TakeAll() override
+  {
+    ++TakeAllCalls;
+    Slots.clear();
+    return "Took all";
+  }
+  void RequestClose() override { ++CloseCalls; }
+};
+
+class UFakeNpcInteractionViewModel final : public IUNpcInteractionViewModel
+{
+public:
+  bool Active{true};
+  bool CombatAssist{true};
+  int BuyCalls{0};
+  size_t LastBuyIndex{999};
+  int SellCalls{0};
+  int RepairCalls{0};
+  int GiftCalls{0};
+  int RecruitCalls{0};
+  int OrderCalls{0};
+  int CombatToggleCalls{0};
+  int CloseCalls{0};
+
+  bool HasActiveTarget() const override { return Active; }
+  NpcInteractionSnapshot QuerySnapshot() const override
+  {
+    NpcInteractionSnapshot snap;
+    snap.Valid = Active;
+    snap.NpcId = 55;
+    snap.DisplayName = "Bram";
+    snap.RoleId = "blacksmith";
+    snap.FactionName = "Villagers";
+    snap.Reputation = 20;
+    snap.GreetingAndRumor = "Welcome to the forge!";
+    snap.PlayerCoins = 30;
+    snap.CanTrade = true;
+    snap.CanRepair = true;
+    snap.RepairCostCoins = 4;
+    snap.IsPlayerCompanion = true;
+    snap.CanRecruit = false;
+    snap.CurrentOrder = CompanionOrder::Follow;
+    snap.CombatAssist = CombatAssist;
+    for (size_t i = 0; i < 6; ++i)
+    {
+      snap.Offers.push_back({i, "goods_" + std::to_string(i),
+                             "Goods" + std::to_string(i), 5, 2, 10, 3});
+    }
+    return snap;
+  }
+  std::string BuyOffer(size_t offerIndex, int) override
+  {
+    ++BuyCalls;
+    LastBuyIndex = offerIndex;
+    return "Bought";
+  }
+  std::string SellOffer(size_t, int) override
+  {
+    ++SellCalls;
+    return "Sold";
+  }
+  std::string RepairActiveItem() override
+  {
+    ++RepairCalls;
+    return "Repaired";
+  }
+  std::string GiveHeldGift() override
+  {
+    ++GiftCalls;
+    return "Gifted";
+  }
+  std::string RecruitCompanion() override
+  {
+    ++RecruitCalls;
+    return "Recruited";
+  }
+  std::string SetCompanionOrder(CompanionOrder) override
+  {
+    ++OrderCalls;
+    return "Order set";
+  }
+  std::string ToggleCombatAssist() override
+  {
+    ++CombatToggleCalls;
+    CombatAssist = !CombatAssist;
+    return CombatAssist ? "Assist ON" : "Assist OFF";
+  }
+  void RequestClose() override { ++CloseCalls; }
+};
+
+UGuiButton *FindButtonByLabel(UGuiWidget *root, const std::string &needle)
+{
+  if (!root)
+    return nullptr;
+  if (auto *btn = dynamic_cast<UGuiButton *>(root))
+  {
+    if (btn->IsVisible() && btn->GetLabel().find(needle) != std::string::npos)
+      return btn;
+  }
+  for (const auto &child : root->GetChildren())
+  {
+    if (auto *found = FindButtonByLabel(child.get(), needle))
+      return found;
+  }
+  return nullptr;
+}
+
+void TestChestAndNpcInteractionScreens(cutum::test::Expectations &expect)
+{
+  UMockGuiRenderer renderer;
+  UGuiContext ctx;
+  ctx.InitializeWithExternalRenderer(&renderer);
+
+  // 1. UChestScreen pagination, Take, Deposit, Take All, Close & auto-close.
+  {
+    UFakeChestViewModel vm;
+    UChestScreen chest(&vm);
+    chest.OnAttach(ctx);
+    chest.Build(ctx);
+    chest.OnViewportChanged(1280, 720);
+    chest.SetVisible(true);
+    renderer.ResetCounters();
+    ctx.RenderOverlay(*chest.GetRoot(), 1280, 720, false);
+    expect(renderer.BeginFrameCount == 1 && renderer.EndFrameCount == 1 &&
+               renderer.ContainsDrawnText("ChestItem0") &&
+               !renderer.ContainsDrawnText("ChestItem6"),
+           "ChestScreen page 1 shows first 6 slots");
+
+    UGuiButton *nextBtn = FindButtonByLabel(chest.GetRoot(), "Next");
+    expect(nextBtn != nullptr, "ChestScreen exposes Next page button");
+    if (nextBtn)
+      nextBtn->Activate();
+    renderer.ResetCounters();
+    ctx.RenderOverlay(*chest.GetRoot(), 1280, 720, false);
+    expect(renderer.ContainsDrawnText("ChestItem6") &&
+               renderer.ContainsDrawnText("ChestItem7"),
+           "ChestScreen page 2 shows remaining slots 7..8");
+
+    if (auto *takeBtn = FindButtonByLabel(chest.GetRoot(), "Take"))
+      takeBtn->Activate();
+    if (auto *depBtn = FindButtonByLabel(chest.GetRoot(), "Deposit"))
+      depBtn->Activate();
+    if (auto *allBtn = FindButtonByLabel(chest.GetRoot(), "Take All"))
+      allBtn->Activate();
+    if (auto *closeBtn = FindButtonByLabel(chest.GetRoot(), "Close"))
+      closeBtn->Activate();
+    expect(vm.TakeSlotCalls == 1 && vm.LastTakenSlot == 6 &&
+               vm.DepositCalls == 1 && vm.TakeAllCalls == 1 &&
+               vm.CloseCalls == 1,
+           "ChestScreen routes page-offset Take, Deposit, Take All and Close");
+
+    vm.Active = false;
+    chest.Update(0.5);
+    expect(vm.CloseCalls == 2,
+           "ChestScreen auto-closes when active chest becomes invalid");
+  }
+
+  // 2. UNpcInteractionScreen offer pagination (>4 offers), Repair, CombatAssist.
+  {
+    UFakeNpcInteractionViewModel vm;
+    UNpcInteractionScreen npc(&vm);
+    npc.OnAttach(ctx);
+    npc.Build(ctx);
+    npc.OnViewportChanged(1280, 720);
+    npc.SetVisible(true);
+    renderer.ResetCounters();
+    ctx.RenderOverlay(*npc.GetRoot(), 1280, 720, false);
+    expect(renderer.ContainsDrawnText("Goods0") &&
+               !renderer.ContainsDrawnText("Goods4"),
+           "NpcInteractionScreen page 1 shows first 4 offers");
+
+    UGuiButton *nextBtn = FindButtonByLabel(npc.GetRoot(), "Next");
+    expect(nextBtn != nullptr, "NpcInteractionScreen exposes Next offer page button");
+    if (nextBtn)
+      nextBtn->Activate();
+    renderer.ResetCounters();
+    ctx.RenderOverlay(*npc.GetRoot(), 1280, 720, false);
+    expect(renderer.ContainsDrawnText("Goods4") &&
+               renderer.ContainsDrawnText("Goods5"),
+           "NpcInteractionScreen page 2 shows offers 5..6");
+
+    if (auto *buyBtn = FindButtonByLabel(npc.GetRoot(), "Buy"))
+      buyBtn->Activate();
+    if (auto *sellBtn = FindButtonByLabel(npc.GetRoot(), "Sell"))
+      sellBtn->Activate();
+    if (auto *repBtn = FindButtonByLabel(npc.GetRoot(), "Repair"))
+      repBtn->Activate();
+    if (auto *giftBtn = FindButtonByLabel(npc.GetRoot(), "Gift"))
+      giftBtn->Activate();
+    if (auto *combatBtn = FindButtonByLabel(npc.GetRoot(), "Combat"))
+      combatBtn->Activate();
+    if (auto *followBtn = FindButtonByLabel(npc.GetRoot(), "Follow"))
+      followBtn->Activate();
+    if (auto *closeBtn = FindButtonByLabel(npc.GetRoot(), "Close"))
+      closeBtn->Activate();
+    expect(vm.BuyCalls == 1 && vm.LastBuyIndex == 4 && vm.SellCalls == 1 &&
+               vm.RepairCalls == 1 && vm.GiftCalls == 1 &&
+               vm.CombatToggleCalls == 1 && vm.OrderCalls == 1 &&
+               vm.CloseCalls == 1,
+           "NpcInteractionScreen routes paged Buy/Sell, Repair, Gift, CombatAssist, Order and Close");
+
+    vm.Active = false;
+    npc.Update(0.5);
+    expect(vm.CloseCalls == 2,
+           "NpcInteractionScreen auto-closes when target becomes invalid");
+  }
+}
+
 int main()
 {
   cutum::test::Expectations expect;
@@ -1507,5 +1761,6 @@ int main()
   TestSurvivalHudLayoutsStylesAndBanner(expect);
   TestHudConfigPersistenceAndScreensUx(expect);
   TestWorldSettingsAndGlobalUiLayoutAudit(expect);
+  TestChestAndNpcInteractionScreens(expect);
   return expect.failures == 0 ? 0 : 1;
 }

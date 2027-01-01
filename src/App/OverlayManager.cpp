@@ -881,10 +881,10 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
     notifyViewport(HudScreen.get());
     gui.RenderOverlay(*HudScreen->GetRoot(), width, height, false);
     if (ui && ui->ShowFps && !ui->ShowPerformance &&
-        (!geometry || !geometry->GetShowPerformance()))
+        (!geometry || !geometry->GetShowPerformance()) && world)
     {
-      HudOverlayExtras::RenderFpsCounter(gui, world, width, height, insetR,
-                                         insetT);
+      HudOverlayExtras::RenderFpsCounter(gui, world->GetWallFrameDelta(), world,
+                                         width, height, insetR, insetT);
     }
     if (!IsOpen(OverlayId::Console) && !IsOpen(OverlayId::Death))
     {
@@ -942,7 +942,10 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
   if (ControlsHelpVisible && !minimalOverlayForBench &&
       !IsOpen(OverlayId::Death) && !IsOpen(OverlayId::Console))
   {
-    HudOverlayExtras::RenderControlsHelpOverlay(gui, ui, world, width, height);
+    const bool creativeMode =
+        !world || world->GetGameMode() == WorldGameMode::Creative;
+    HudOverlayExtras::RenderControlsHelpOverlay(gui, ui, creativeMode, width,
+                                                height);
   }
   if (IsOpen(OverlayId::Console) && ConsoleScreen && ConsoleScreen->GetRoot())
   {

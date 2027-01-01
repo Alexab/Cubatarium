@@ -829,6 +829,17 @@ bool UWorldCreatureActivitySink::TryFishStep(CreatureId selfId,
   return true;
 }
 
+bool UWorldCreatureActivitySink::HasRawFoodToCook(CreatureId selfId) const
+{
+  const UCreature *self = World.GetCreature(selfId);
+  if (!self || !self->GetActorCapabilities().canUseInventory)
+    return false;
+  const auto &inv = self->GetInventory();
+  return inv.Count(InventoryEntryKind::Item, "raw_fish") > 0 ||
+         inv.Count(InventoryEntryKind::Item, "raw_meat") > 0 ||
+         inv.Count(InventoryEntryKind::Item, "grain") > 0;
+}
+
 bool UWorldCreatureActivitySink::TryCookAtCampfire(CreatureId selfId,
                                                    const glm::ivec3 &firePos)
 {

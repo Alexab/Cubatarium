@@ -699,6 +699,8 @@ void UWorldBlockStateStore::Serialize(nlohmann::json &root) const
                          {"open", d.Open},
                          {"facing", d.Facing},
                          {"double_tall", d.DoubleTall}};
+    if (d.AutoCloseTimerSec > 0.f)
+      dj["auto_close_sec"] = d.AutoCloseTimerSec;
     if (!d.SavedLowerBlock.empty())
       dj["saved_lower"] = d.SavedLowerBlock;
     if (!d.SavedUpperBlock.empty())
@@ -791,6 +793,7 @@ void UWorldBlockStateStore::Deserialize(const nlohmann::json &root)
       d.Open = row.value("open", false);
       d.Facing = static_cast<uint8_t>(row.value("facing", 0));
       d.DoubleTall = row.value("double_tall", true);
+      d.AutoCloseTimerSec = std::max(0.f, row.value("auto_close_sec", 0.f));
       d.SavedLowerBlock = row.value("saved_lower", std::string{});
       d.SavedUpperBlock = row.value("saved_upper", std::string{});
       if (d.Open)
