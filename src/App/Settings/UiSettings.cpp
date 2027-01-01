@@ -75,9 +75,9 @@ const char *HudVitalsLayoutToString(HudVitalsLayout layout)
 HudVitalsStyle HudVitalsStyleFromString(const std::string &value)
 {
   const std::string key = ToLowerAscii(value);
-  if (key == "segments")
+  if (key == "bars")
   {
-    return HudVitalsStyle::Segments;
+    return HudVitalsStyle::Bars;
   }
   if (key == "unit_frame")
   {
@@ -87,22 +87,22 @@ HudVitalsStyle HudVitalsStyleFromString(const std::string &value)
   {
     return HudVitalsStyle::Numeric;
   }
-  return HudVitalsStyle::Bars;
+  return HudVitalsStyle::Segments;
 }
 
 const char *HudVitalsStyleToString(HudVitalsStyle style)
 {
   switch (style)
   {
-  case HudVitalsStyle::Segments:
-    return "segments";
+  case HudVitalsStyle::Bars:
+    return "bars";
   case HudVitalsStyle::UnitFrame:
     return "unit_frame";
   case HudVitalsStyle::Numeric:
     return "numeric";
-  case HudVitalsStyle::Bars:
+  case HudVitalsStyle::Segments:
   default:
-    return "bars";
+    return "segments";
   }
 }
 

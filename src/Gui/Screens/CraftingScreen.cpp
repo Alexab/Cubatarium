@@ -231,7 +231,7 @@ void UCraftingScreen::Build(UGuiContext &ctx)
 
   auto progress = std::make_unique<UGuiProgressBar>(&theme);
   auto *nextProgress = progress.get();
-  progress->SetShowPercent(true);
+  progress->SetShowPercent(false);
   progress->SetVisible(PendingRecipe != nullptr && CraftTotal > 0.001f);
   panel->AddChild(std::move(progress));
 
@@ -494,9 +494,11 @@ void UCraftingScreen::Relayout()
   }
   curY += titleH + pad / 2;
 
-  const int batchW = Scaled(140);
-  const int filterW = Scaled(180);
-  const int searchW = std::max(Scaled(120), w - pad * 4 - batchW - filterW);
+  const int innerW = std::max(1, w - pad * 2);
+  const int toolbarAvail = std::max(1, innerW - pad * 2);
+  const int batchW = std::min(Scaled(140), std::max(1, toolbarAvail / 4));
+  const int filterW = std::min(Scaled(180), std::max(1, toolbarAvail / 3));
+  const int searchW = std::max(1, toolbarAvail - batchW - filterW);
   if (Search)
   {
     Search->SetBounds({x + pad, curY, searchW, controlH});
@@ -509,19 +511,20 @@ void UCraftingScreen::Relayout()
   if (BatchButton)
   {
     BatchButton->SetBounds(
-        {x + w - pad - batchW, curY, batchW, controlH});
+        {x + pad * 3 + searchW + filterW, curY, batchW, controlH});
   }
   curY += controlH + pad / 2;
 
   if (Categories)
   {
-    Categories->SetBounds({x + pad, curY, w - pad * 2, tabH});
+    Categories->SetBounds({x + pad, curY, innerW, tabH});
   }
   curY += tabH + pad / 2;
 
-  const int cancelW = Scaled(112);
-  const int progressW = Scaled(160);
-  const int statusW = std::max(Scaled(120), w - pad * 4 - cancelW - progressW);
+  const int statusAvail = std::max(1, innerW - pad * 2);
+  const int cancelW = std::min(Scaled(112), std::max(1, statusAvail / 4));
+  const int progressW = std::min(Scaled(160), std::max(1, statusAvail / 3));
+  const int statusW = std::max(1, statusAvail - cancelW - progressW);
   if (Status)
   {
     Status->SetBounds({x + pad, curY, statusW, statusH});
@@ -530,12 +533,12 @@ void UCraftingScreen::Relayout()
   {
     CraftProgressBar->SetBounds(
         {x + pad * 2 + statusW, curY + Scaled(2), progressW,
-         std::max(Scaled(16), statusH - Scaled(4))});
+         std::max(Theme->ProgressBarHeight, statusH - Scaled(4))});
   }
   if (CancelCraftBtn)
   {
     CancelCraftBtn->SetBounds(
-        {x + w - pad - cancelW, curY, cancelW, statusH});
+        {x + pad * 3 + statusW + progressW, curY, cancelW, statusH});
   }
   curY += statusH + pad;
 

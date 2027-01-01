@@ -97,7 +97,7 @@ private:
   UiLanguage Language{UiLanguage::English};
   HudVitalsLayout LayoutMode{HudVitalsLayout::BottomCenter};
   HudVitalsLayout EffectiveLayout{HudVitalsLayout::BottomCenter};
-  HudVitalsStyle StyleMode{HudVitalsStyle::Bars};
+  HudVitalsStyle StyleMode{HudVitalsStyle::Segments};
 
   CreatureVitals Vitals{};
   HudVitalsStatusSnapshot Status{};

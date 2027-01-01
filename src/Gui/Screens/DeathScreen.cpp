@@ -233,7 +233,7 @@ void UDeathScreen::Relayout()
 
   const int btnY = y + h - pad - buttonsH;
   const int causeY = titleY + titleH + gap;
-  const int causeH = std::max(Scaled(20), std::min(causePreferred, btnY - gap - causeY));
+  const int causeH = std::max(0, std::min(causePreferred, btnY - gap - causeY));
   if (CauseLabel)
   {
     CauseLabel->SetBounds({x + pad, causeY, w - pad * 2, causeH});

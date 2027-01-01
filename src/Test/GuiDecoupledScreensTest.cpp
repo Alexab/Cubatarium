@@ -1,34 +1,51 @@
 #include "App/LegacyConfigAdapter.h"
+#include "App/Settings/AppSettingsSnapshot.h"
 #include "App/Settings/UiSettings.h"
 #include "Content/IUContentCatalog.h"
 #include "Game/GameSession.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiKeyCodes.h"
 #include "Gui/Interfaces/IUAnvilViewModel.h"
+#include "Gui/Interfaces/IUCharacterStatsViewModel.h"
 #include "Gui/Interfaces/IUConsoleSession.h"
 #include "Gui/Interfaces/IUCraftingViewModel.h"
 #include "Gui/Interfaces/IUDeathActions.h"
+#include "Gui/Interfaces/IUGuiGameActions.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
+#include "Gui/Interfaces/IUGuiMenuHost.h"
 #include "Gui/Interfaces/IUGuiRenderer.h"
 #include "Gui/Interfaces/IUHudViewModel.h"
 #include "Gui/Interfaces/IUPaletteSession.h"
+#include "Gui/Interfaces/IUPlayerWindowSession.h"
 #include "Gui/Interfaces/IUWorldGenPaletteViewModel.h"
 #include "Gui/Screens/AnvilScreen.h"
+#include "Gui/Screens/CharacterSheetScreen.h"
 #include "Gui/Screens/ConsoleScreen.h"
 #include "Gui/Screens/CraftingScreen.h"
 #include "Gui/Screens/CreativePaletteScreen.h"
 #include "Gui/Screens/DeathScreen.h"
 #include "Gui/Screens/HudOverlayExtras.h"
 #include "Gui/Screens/InGameHudScreen.h"
+#include "Gui/Screens/LoadWorldScreen.h"
+#include "Gui/Screens/MainMenuScreen.h"
+#include "Gui/Screens/NewWorldScreen.h"
+#include "Gui/Screens/PlayerWindowScreen.h"
+#include "Gui/Screens/SettingsScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
+#include "Gui/Screens/WorldProgressScreen.h"
+#include "Gui/Screens/WorldResourcePacksScreen.h"
 #include "Gui/Widgets/GuiButton.h"
+#include "Gui/Widgets/GuiCheckList.h"
 #include "Gui/Widgets/GuiCheckbox.h"
+#include "Gui/Widgets/GuiDialogFrame.h"
 #include "Gui/Widgets/GuiLabel.h"
+#include "Gui/Widgets/GuiListView.h"
 #include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiTabBar.h"
 #include "Gui/Widgets/GuiTextInput.h"
 #include "Gui/Widgets/HudVitalsWidget.h"
 #include "Items/ItemDefinition.h"
+#include "ResourcePacks/ResourcePackResolver.h"
 #include "Test/TestSupport.h"
 
 #include <array>
@@ -655,8 +672,12 @@ void TestSurvivalHudLayoutsStylesAndBanner(cutum::test::Expectations &expect)
            "HudVitalsStyle string conversion round-trips");
   }
   expect(HudVitalsLayoutFromString("unknown") == HudVitalsLayout::BottomCenter &&
-             HudVitalsStyleFromString("unknown") == HudVitalsStyle::Bars,
-         "Unknown HUD settings fall back to recommended defaults");
+             HudVitalsStyleFromString("unknown") == HudVitalsStyle::Segments,
+         "Unknown HUD settings fall back to bottom segmented defaults");
+  const UiSettings defaultUi;
+  expect(defaultUi.VitalsLayout == HudVitalsLayout::BottomCenter &&
+             defaultUi.VitalsStyle == HudVitalsStyle::Segments,
+         "UiSettings defaults to BottomCenter + Segments");
 
   UMockGuiRenderer renderer;
   UGuiContext ctx;
@@ -780,9 +801,9 @@ void TestHudConfigPersistenceAndScreensUx(cutum::test::Expectations &expect)
   UiSettings legacyLoaded;
   ReadLegacyUiSettings(nlohmann::json::object(), legacyLoaded);
   expect(legacyLoaded.VitalsLayout == HudVitalsLayout::BottomCenter &&
-             legacyLoaded.VitalsStyle == HudVitalsStyle::Bars &&
+             legacyLoaded.VitalsStyle == HudVitalsStyle::Segments &&
              legacyLoaded.ShowF1Hint && legacyLoaded.ShowHudWorldMeta,
-         "Missing HUD keys in legacy config keep recommended defaults");
+         "Missing HUD keys in legacy config keep bottom segmented defaults");
 
   // CraftingScreen: CraftableOnly checkbox, batch cycle, and Russian localization.
   UMockGuiRenderer renderer;
@@ -880,6 +901,598 @@ void TestHudConfigPersistenceAndScreensUx(cutum::test::Expectations &expect)
          "CreativePaletteScreen renders Russian main tabs");
 }
 
+class UFakeMenuHost final : public IUGuiMenuHost
+{
+public:
+  AppSettingsSnapshot Snapshot{};
+  ProceduralSettings ProcTemplate{};
+  WorldViewSettings ViewSettings{};
+  ThrowSettings Throw{};
+  std::vector<std::string> Worlds{"World_Alpha", "World_Beta"};
+  std::vector<InstalledPackInfo> Packs;
+  ResourcePackSelection Selection;
+
+  UFakeMenuHost()
+  {
+    InstalledPackInfo primary;
+    primary.Id = "pack_core";
+    primary.DisplayName = "Core Pack";
+    primary.Resolution = 16;
+    primary.Priority = 10;
+    primary.Role = WorldgenRole::Primary;
+    InstalledPackInfo extra;
+    extra.Id = "pack_extra";
+    extra.DisplayName = "Extra Pack";
+    extra.Resolution = 16;
+    extra.Priority = 20;
+    extra.Role = WorldgenRole::Secondary;
+    Packs = {primary, extra};
+    Selection.Primary = {"pack_core"};
+    Selection.WorldgenOwner = "pack_core";
+    Snapshot.DefaultResourcePacks = Selection;
+  }
+
+  void ReturnToMainMenu() override {}
+  void SaveIfNeededAndProceed(std::function<void()> proceed) override
+  {
+    if (proceed)
+      proceed();
+  }
+  AppSettingsSnapshot LoadAppSettingsSnapshot() const override { return Snapshot; }
+  ProceduralSettings LoadProceduralTemplate() const override { return ProcTemplate; }
+  void SaveAppAndTemplateSettings(const AppSettingsSnapshot &app,
+                                  const ProceduralSettings &proc) override
+  {
+    Snapshot = app;
+    ProcTemplate = proc;
+  }
+  void CreateNewWorld(const NewWorldRequest &) override {}
+  void LoadSelectedWorld(const std::string &) override {}
+  void RefreshWorldList() override {}
+  const std::vector<std::string> &GetWorldNames() const override { return Worlds; }
+  std::vector<InstalledPackInfo> ListInstalledResourcePacks() const override
+  {
+    return Packs;
+  }
+  std::vector<std::string> GetDefaultEnabledResourcePacks() const override
+  {
+    return Selection.Primary;
+  }
+  ResourcePackSelection GetDefaultResourcePackSelection() const override
+  {
+    return Selection;
+  }
+  std::vector<std::string>
+  PeekWorldResourcePacks(const std::string &) const override
+  {
+    return Selection.Primary;
+  }
+  ResourcePackSelection
+  GetCurrentWorldResourcePackSelection() const override
+  {
+    return Selection;
+  }
+  bool ApplyResourcePacksToCurrentWorld(
+      const ResourcePackSelection &sel) override
+  {
+    Selection = sel;
+    return true;
+  }
+  WorldViewSettings GetCurrentWorldViewSettings() const override
+  {
+    return ViewSettings;
+  }
+  bool ApplyViewSettingsToCurrentWorld(const WorldViewSettings &view) override
+  {
+    ViewSettings = view;
+    return true;
+  }
+  bool ApplyWorldSettings(const ResourcePackSelection &sel,
+                          const WorldViewSettings &view) override
+  {
+    Selection = sel;
+    ViewSettings = view;
+    return true;
+  }
+  ThrowSettings GetCurrentThrowSettings() const override { return Throw; }
+  bool ApplyThrowSettings(const ThrowSettings &t) override
+  {
+    Throw = t;
+    return true;
+  }
+  void ApplyLiveUiScale(float) override {}
+  void ApplyLiveAudioSettings(const AudioSettings &) override {}
+};
+
+class UFakeGameActions final : public IUGuiGameActions
+{
+public:
+  bool Paused{true};
+  void LoadLastWorld() override {}
+  void ResumeGame() override {}
+  void OpenLoadWorld() override {}
+  void OpenNewWorld() override {}
+  void QuitApplication() override {}
+  void OpenSettings() override {}
+  void OpenWorldSettings() override {}
+  bool HasPausedSession() const override { return Paused; }
+};
+
+class UFakeCharacterStats final : public IUCharacterStatsViewModel
+{
+public:
+  WorldGameMode Mode{WorldGameMode::Creative};
+  CharacterStatsSnapshot GetCharacterStatsSnapshot() const override
+  {
+    CharacterStatsSnapshot s;
+    s.valid = true;
+    s.displayName = "Hero";
+    s.typeId = "human";
+    s.gameMode = Mode;
+    s.difficulty = WorldDifficulty::Normal;
+    s.recoveryCount = 2;
+    return s;
+  }
+  WorldGameMode GetWorldGameMode() const override { return Mode; }
+  WorldDifficulty GetWorldDifficulty() const override
+  {
+    return WorldDifficulty::Normal;
+  }
+};
+
+class UFakePlayerSession final : public IUPlayerWindowSession
+{
+public:
+  WorldGameMode Mode{WorldGameMode::Creative};
+  size_t GetActiveHotbarRow() const override { return 0; }
+  std::array<HotbarSlotView, 10> GetBarSlots(size_t) const override { return {}; }
+  void SelectSlot(size_t, size_t) override {}
+  bool ApplyPendingAssignment(size_t, size_t) override { return false; }
+  InventoryEntryRef GetHotbarEntryRef(size_t, size_t) const override { return {}; }
+  void BeginDragFromSlot(const SlotAddress &, const InventoryEntryRef &) override {}
+  void OpenPlayerWindow(int) override {}
+  std::string_view GetControlledDisplayName() const override { return "Hero"; }
+  WorldGameMode GetWorldGameMode() const override { return Mode; }
+};
+
+bool RectIntersectsStrict(const GuiRect &a, const GuiRect &b)
+{
+  if (a.W <= 0 || a.H <= 0 || b.W <= 0 || b.H <= 0)
+    return false;
+  return a.X < b.X + b.W && a.X + a.W > b.X &&
+         a.Y < b.Y + b.H && a.Y + a.H > b.Y;
+}
+
+bool ValidateWidgetTreeLayout(const UGuiWidget *node, const GuiTheme &theme,
+                              std::string &errorOut)
+{
+  if (!node || !node->IsVisible())
+    return true;
+
+  if (const auto *input = dynamic_cast<const UGuiTextInput *>(node))
+  {
+    const GuiRect b = input->GetBounds();
+    const GuiRect clip = b.Inset(theme.Padding);
+    if (b.W <= 0 || b.H <= 0 || clip.H < theme.FontSizeBody)
+    {
+      errorOut = "UGuiTextInput vertical clip height (" +
+                 std::to_string(clip.H) + ") smaller than FontSizeBody (" +
+                 std::to_string(theme.FontSizeBody) + ")";
+      return false;
+    }
+  }
+  if (const auto *list = dynamic_cast<const UGuiScrollableListBase *>(node))
+  {
+    const int minRowH = theme.FontSizeBody + std::max(8, theme.Padding);
+    if (list->GetRowHeight() < minRowH)
+    {
+      errorOut = "List RowHeight (" + std::to_string(list->GetRowHeight()) +
+                 ") smaller than minimum (" + std::to_string(minRowH) + ")";
+      return false;
+    }
+  }
+
+  std::vector<const UGuiWidget *> children;
+  if (const auto *scroll = dynamic_cast<const UGuiScrollView *>(node))
+  {
+    if (!ValidateWidgetTreeLayout(&scroll->Content(), theme, errorOut))
+      return false;
+  }
+  for (const auto &c : node->GetChildren())
+  {
+    if (c && c->IsVisible())
+    {
+      children.push_back(c.get());
+    }
+  }
+  for (size_t i = 0; i < children.size(); ++i)
+  {
+    const UGuiWidget *a = children[i];
+    for (size_t j = i + 1; j < children.size(); ++j)
+    {
+      const UGuiWidget *b = children[j];
+      if (a->GetZOrder() != b->GetZOrder())
+        continue;
+      if (RectIntersectsStrict(a->GetBounds(), b->GetBounds()))
+      {
+        const GuiRect ra = a->GetBounds();
+        const GuiRect rb = b->GetBounds();
+        errorOut = "Sibling overlap: [" + std::to_string(ra.X) + "," +
+                   std::to_string(ra.Y) + " " + std::to_string(ra.W) + "x" +
+                   std::to_string(ra.H) + "] vs [" + std::to_string(rb.X) + "," +
+                   std::to_string(rb.Y) + " " + std::to_string(rb.W) + "x" +
+                   std::to_string(rb.H) + "]";
+        return false;
+      }
+    }
+    if (!ValidateWidgetTreeLayout(a, theme, errorOut))
+      return false;
+  }
+  return true;
+}
+
+template <typename Fn>
+void VisitWidgets(UGuiWidget *node, const Fn &fn)
+{
+  if (!node)
+    return;
+  fn(node);
+  if (auto *scroll = dynamic_cast<UGuiScrollView *>(node))
+    VisitWidgets(&scroll->Content(), fn);
+  for (const auto &c : node->GetChildren())
+    VisitWidgets(c.get(), fn);
+}
+
+void TestWorldSettingsAndGlobalUiLayoutAudit(cutum::test::Expectations &expect)
+{
+  auto checkLayout = [&](const UGuiWidget *root, const GuiTheme &theme,
+                         const std::string &label)
+  {
+    std::string err;
+    const bool ok = ValidateWidgetTreeLayout(root, theme, err);
+    const std::string msg =
+        ok ? label : (label + " [" + err + "]");
+    expect(ok, msg.c_str());
+  };
+
+  // 1) World settings ("UWorldResourcePacksScreen"): Tab 0 & Tab 1 across
+  //    Perspective/Isometric, ThrowPreset Free/Custom, EN/RU, scales 0.75..2.0.
+  for (UiLanguage lang : {UiLanguage::English, UiLanguage::Russian})
+  {
+    for (float scale : {0.75f, 1.0f, 1.25f, 1.5f, 2.0f})
+    {
+      for (const auto &[vw, vh] :
+           std::array<std::pair<int, int>, 2>{{{800, 600}, {1280, 720}}})
+      {
+        for (bool iso : {false, true})
+        {
+          for (ThrowPreset throwPreset : {ThrowPreset::Free, ThrowPreset::Custom})
+          {
+            UMockGuiRenderer renderer;
+            renderer.WindowWidth = vw;
+            renderer.WindowHeight = vh;
+            UGuiContext ctx;
+            ctx.InitializeWithExternalRenderer(&renderer);
+            ctx.SetLanguage(lang);
+            ctx.ApplyUiScale(scale);
+
+            UFakeMenuHost host;
+            host.ViewSettings.Projection =
+                iso ? WorldProjectionMode::OrthographicIsometric
+                    : WorldProjectionMode::Perspective;
+            host.Throw.preset = throwPreset;
+
+            UWorldResourcePacksScreen screen(&host, [] {});
+            screen.OnAttach(ctx);
+            screen.Build(ctx);
+            screen.OnViewportChanged(vw, vh);
+            screen.Update(0.016);
+
+            const std::string tag =
+                "WorldResourcePacksScreen(" + std::to_string(vw) + "x" +
+                std::to_string(vh) + " @" + std::to_string(scale) + ")";
+            checkLayout(screen.GetRoot(), ctx.GetTheme(),
+                        tag + " Tab 0 has no overlap or clipped input");
+
+            // Switch to Tab 1 (Resource packs) and verify no overlap either.
+            UGuiDialogFrame *frame = nullptr;
+            VisitWidgets(screen.GetRoot(),
+                         [&](UGuiWidget *w)
+                         {
+                           if (auto *f = dynamic_cast<UGuiDialogFrame *>(w))
+                             frame = f;
+                         });
+            expect(frame != nullptr, "WorldResourcePacksScreen exposes DialogFrame");
+            if (frame)
+            {
+              frame->SetActivePage(1);
+              screen.Update(0.016);
+              checkLayout(screen.GetRoot(), ctx.GetTheme(),
+                          tag + " Tab 1 has no overlap");
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 2) SettingsScreen: all 5 tabs across scales + verify NO "WoW"/"Doom"/"Heretic"
+  //    tags in any HUD preset label (EN & RU) + default preset is Segments (Bottom).
+  for (UiLanguage lang : {UiLanguage::English, UiLanguage::Russian})
+  {
+    UMockGuiRenderer renderer;
+    UGuiContext ctx;
+    ctx.InitializeWithExternalRenderer(&renderer);
+    ctx.SetLanguage(lang);
+    ctx.ApplyUiScale(1.25f);
+
+    UFakeMenuHost host;
+    USettingsScreen settings(&host);
+    settings.OnAttach(ctx);
+    settings.Build(ctx);
+    settings.OnViewportChanged(1280, 720);
+    settings.Update(0.016);
+
+    UGuiDialogFrame *frame = nullptr;
+    UGuiButton *presetBtn = nullptr;
+    const std::string expectedDefault =
+        lang == UiLanguage::Russian ? u8"Сегменты (внизу)" : "Segments (Bottom)";
+    VisitWidgets(settings.GetRoot(),
+                 [&](UGuiWidget *w)
+                 {
+                   if (auto *f = dynamic_cast<UGuiDialogFrame *>(w))
+                     frame = f;
+                   if (auto *b = dynamic_cast<UGuiButton *>(w))
+                   {
+                     if (b->GetLabel() == expectedDefault)
+                       presetBtn = b;
+                   }
+                 });
+    expect(presetBtn != nullptr,
+           "SettingsScreen defaults HUD preset to Segments (Bottom)");
+    if (presetBtn)
+    {
+      for (int step = 0; step < 6; ++step)
+      {
+        const std::string &lbl = presetBtn->GetLabel();
+        const std::string msg =
+            "HUD preset labels contain no game-name tags: " + lbl;
+        expect(lbl.find("WoW") == std::string::npos &&
+                   lbl.find("Doom") == std::string::npos &&
+                   lbl.find("Heretic") == std::string::npos,
+               msg.c_str());
+        presetBtn->Activate();
+      }
+    }
+
+    if (frame)
+    {
+      for (float scale : {0.75f, 1.0f, 1.5f, 2.0f})
+      {
+        ctx.ApplyUiScale(scale);
+        settings.OnMetricsChanged(ctx.GetMetrics());
+        settings.OnViewportChanged(1280, 720);
+        for (int tab = 0; tab < 5; ++tab)
+        {
+          frame->SetActivePage(tab);
+          settings.Update(0.016);
+          checkLayout(settings.GetRoot(), ctx.GetTheme(),
+                      "SettingsScreen tab " + std::to_string(tab) +
+                          " @" + std::to_string(scale));
+        }
+      }
+    }
+  }
+
+  // 3) Global layout audit across every remaining screen at scales 0.75..2.0
+  //    and viewports 800x600 & 1280x720.
+  for (float scale : {0.75f, 1.0f, 1.5f, 2.0f})
+  {
+    for (const auto &[vw, vh] :
+         std::array<std::pair<int, int>, 2>{{{800, 600}, {1280, 720}}})
+    {
+      UMockGuiRenderer renderer;
+      renderer.WindowWidth = vw;
+      renderer.WindowHeight = vh;
+      UGuiContext ctx;
+      ctx.InitializeWithExternalRenderer(&renderer);
+      ctx.SetLanguage(UiLanguage::Russian);
+      ctx.ApplyUiScale(scale);
+      const std::string suffix = " (" + std::to_string(vw) + "x" +
+                                 std::to_string(vh) + " @" +
+                                 std::to_string(scale) + ")";
+
+      // NewWorldScreen
+      {
+        UFakeMenuHost host;
+        UNewWorldScreen nw(&host);
+        nw.OnAttach(ctx);
+        nw.Build(ctx);
+        nw.OnViewportChanged(vw, vh);
+        UGuiDialogFrame *frame = nullptr;
+        VisitWidgets(nw.GetRoot(),
+                     [&](UGuiWidget *w)
+                     {
+                       if (auto *f = dynamic_cast<UGuiDialogFrame *>(w))
+                         frame = f;
+                     });
+        if (frame)
+        {
+          for (int tab = 0; tab < 3; ++tab)
+          {
+            frame->SetActivePage(tab);
+            nw.Update(0.016);
+            checkLayout(nw.GetRoot(), ctx.GetTheme(),
+                        "NewWorldScreen tab " + std::to_string(tab) + suffix);
+          }
+        }
+      }
+
+      // LoadWorldScreen
+      {
+        UFakeMenuHost host;
+        ULoadWorldScreen lw(&host);
+        lw.OnAttach(ctx);
+        lw.Build(ctx);
+        lw.OnViewportChanged(vw, vh);
+        checkLayout(lw.GetRoot(), ctx.GetTheme(), "LoadWorldScreen" + suffix);
+      }
+
+      // MainMenuScreen (paused 6-button layout)
+      {
+        UFakeGameActions actions;
+        actions.Paused = true;
+        UMainMenuScreen menu(&actions);
+        menu.OnAttach(ctx);
+        menu.Build(ctx);
+        menu.OnViewportChanged(vw, vh);
+        checkLayout(menu.GetRoot(), ctx.GetTheme(), "MainMenuScreen" + suffix);
+      }
+
+      // ConsoleScreen
+      {
+        UFakeConsoleSession consoleSession;
+        UConsoleScreen console(&consoleSession);
+        console.OnAttach(ctx);
+        console.Build(ctx);
+        console.OnViewportChanged(vw, vh);
+        console.SetVisible(true);
+        checkLayout(console.GetRoot(), ctx.GetTheme(), "ConsoleScreen" + suffix);
+      }
+
+      // CharacterSheetScreen (standalone)
+      {
+        UFakeCharacterStats stats;
+        UFakeIconSource icons;
+        UCharacterSheetScreen sheet(&stats, nullptr, &icons);
+        sheet.OnAttach(ctx);
+        sheet.Build(ctx);
+        sheet.OnViewportChanged(vw, vh);
+        sheet.SetVisible(true);
+        for (int sec : {0, 1, 2, 3})
+        {
+          sheet.SetSection(sec);
+          checkLayout(sheet.GetRoot(), ctx.GetTheme(),
+                      "CharacterSheetScreen section " + std::to_string(sec) +
+                          suffix);
+        }
+      }
+
+      // PlayerWindowScreen hosting CharacterSheetScreen & CreativePaletteScreen
+      {
+        UFakeCharacterStats stats;
+        UFakePlayerSession playerSession;
+        UFakeIconSource icons;
+        UFakeCatalog catalog;
+        UGameSession gameSession(nullptr, nullptr);
+
+        UCharacterSheetScreen sheet(&stats, nullptr, &icons);
+        sheet.OnAttach(ctx);
+        sheet.Build(ctx);
+
+        UCreativePaletteScreen palette(&catalog, &gameSession, &icons, nullptr);
+        palette.OnAttach(ctx);
+        palette.Build(ctx);
+
+        UPlayerWindowScreen pw(&playerSession, &sheet, &palette, &icons);
+        pw.OnAttach(ctx);
+        pw.Build(ctx);
+        pw.OnViewportChanged(vw, vh);
+        for (int sec : {0, 1, 2, 3, 4})
+        {
+          pw.SelectSection(sec);
+          pw.Update(0.016);
+          checkLayout(pw.GetRoot(), ctx.GetTheme(),
+                      "PlayerWindowScreen chrome section " + std::to_string(sec) +
+                          suffix);
+          if (sec == 4)
+            checkLayout(palette.GetRoot(), ctx.GetTheme(),
+                        "PlayerWindowScreen hosted palette" + suffix);
+          else
+            checkLayout(sheet.GetRoot(), ctx.GetTheme(),
+                        "PlayerWindowScreen hosted sheet section " +
+                            std::to_string(sec) + suffix);
+        }
+      }
+
+      // Standalone CreativePaletteScreen & WorldGenPaletteScreen
+      {
+        UFakeIconSource icons;
+        UFakeCatalog catalog;
+        UGameSession gameSession(nullptr, nullptr);
+        UCreativePaletteScreen palette(&catalog, &gameSession, &icons, nullptr);
+        palette.OnAttach(ctx);
+        palette.Build(ctx);
+        palette.OnViewportChanged(vw, vh);
+        palette.SetVisible(true);
+        palette.Update(0.016);
+        checkLayout(palette.GetRoot(), ctx.GetTheme(),
+                    "CreativePaletteScreen standalone" + suffix);
+
+        UFakeWorldGenViewModel wgVm;
+        UWorldGenPaletteScreen wg(&wgVm, &catalog, &icons, nullptr);
+        wg.OnAttach(ctx);
+        wg.Build(ctx);
+        wg.OnViewportChanged(vw, vh);
+        wg.SetVisible(true);
+        wg.Update(0.016);
+        checkLayout(wg.GetRoot(), ctx.GetTheme(),
+                    "WorldGenPaletteScreen" + suffix);
+      }
+
+      // CraftingScreen & AnvilScreen
+      {
+        UFakeCraftingViewModel craftVm;
+        UFakeIconSource icons;
+        UCraftingScreen crafting(&craftVm, &icons);
+        crafting.OnAttach(ctx);
+        crafting.Build(ctx);
+        crafting.OnViewportChanged(vw, vh);
+        crafting.SetVisible(true);
+        crafting.Update(0.016);
+        checkLayout(crafting.GetRoot(), ctx.GetTheme(), "CraftingScreen" + suffix);
+
+        UFakeAnvilViewModel anvilVm;
+        UAnvilScreen anvil(&anvilVm, &icons);
+        anvil.OnAttach(ctx);
+        anvil.Build(ctx);
+        anvil.OnViewportChanged(vw, vh);
+        anvil.SetVisible(true);
+        anvil.Update(0.016);
+        checkLayout(anvil.GetRoot(), ctx.GetTheme(), "AnvilScreen" + suffix);
+      }
+
+      // DeathScreen & WorldProgressScreen
+      {
+        UFakeDeathActions deathActions;
+        UDeathScreen death(deathActions);
+        death.OnAttach(ctx);
+        death.Build(ctx);
+        death.OnViewportChanged(vw, vh);
+        death.SetCause("Long cause description for layout audit");
+        death.SetVisible(true);
+        checkLayout(death.GetRoot(), ctx.GetTheme(), "DeathScreen" + suffix);
+
+        UWorldProgressScreen progress;
+        progress.OnAttach(ctx);
+        progress.Build(ctx);
+        progress.OnViewportChanged(vw, vh);
+        ProgressSnapshot snap;
+        snap.kind = WorldOperationKind::Load;
+        snap.phaseId = "load_world";
+        snap.message = "Loading world";
+        snap.active = false;
+        snap.succeeded = false;
+        snap.errorMessage = "Disk read error during world load";
+        progress.SetFailureActions([] {}, [] {}, [] {}, [] {});
+        progress.ApplySnapshot(snap);
+        checkLayout(progress.GetRoot(), ctx.GetTheme(),
+                    "WorldProgressScreen failed" + suffix);
+      }
+    }
+  }
+}
+
 } // namespace
 
 int main()
@@ -893,5 +1506,6 @@ int main()
   TestDeathScreenScalingAndLocalization(expect);
   TestSurvivalHudLayoutsStylesAndBanner(expect);
   TestHudConfigPersistenceAndScreensUx(expect);
+  TestWorldSettingsAndGlobalUiLayoutAudit(expect);
   return expect.failures == 0 ? 0 : 1;
 }

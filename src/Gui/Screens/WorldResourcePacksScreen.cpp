@@ -158,14 +158,18 @@ void UWorldResourcePacksScreen::Build(UGuiContext &ctx)
   SyncApplyButtonState();
   Relayout();
   DialogFrame->SetActivePage(0);
+  NeedsBodyRelayout = false;
 }
 
 void UWorldResourcePacksScreen::OnViewportChanged(int width, int height)
 {
   const int prevW = ViewportW;
   const int prevH = ViewportH;
+  const int prevOx = ContentOffsetX;
+  const int prevOy = ContentOffsetY;
   UGuiScreenBase::OnViewportChanged(width, height);
-  if (ViewportW == prevW && ViewportH == prevH)
+  if (ViewportW == prevW && ViewportH == prevH &&
+      ContentOffsetX == prevOx && ContentOffsetY == prevOy)
   {
     return;
   }
@@ -217,12 +221,14 @@ void UWorldResourcePacksScreen::Relayout()
   {
     Root->SetBounds({0, 0, ViewportW, ViewportH});
   }
+  const int ox = GetContentOffsetX();
+  const int oy = GetContentOffsetY();
   const int winW = std::min(theme->DialogResourcePacksWidth,
                             std::max(1, ViewportW - theme->DialogMargin));
   const int winH = std::min(theme->DialogResourcePacksHeight,
                             std::max(1, ViewportH - theme->DialogMargin));
   Window->SetBounds(
-      {(ViewportW - winW) / 2, (ViewportH - winH) / 2, winW, winH});
+      {ox + (ViewportW - winW) / 2, oy + (ViewportH - winH) / 2, winW, winH});
   DialogFrame->SetBounds(Window->GetClientArea());
   DialogFrame->LayoutFrame();
 }

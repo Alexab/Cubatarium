@@ -22,24 +22,24 @@ namespace cutum
 const char *USettingsScreen::HudPresetLabel() const
 {
   if (SelectedVitalsLayout == HudVitalsLayout::BottomCenter &&
-      SelectedVitalsStyle == HudVitalsStyle::Bars)
-  {
-    return Tr("Classic (Bottom)");
-  }
-  if (SelectedVitalsLayout == HudVitalsLayout::BottomCenter &&
       SelectedVitalsStyle == HudVitalsStyle::Segments)
   {
     return Tr("Segments (Bottom)");
   }
+  if (SelectedVitalsLayout == HudVitalsLayout::BottomCenter &&
+      SelectedVitalsStyle == HudVitalsStyle::Bars)
+  {
+    return Tr("Classic (Bottom)");
+  }
   if (SelectedVitalsLayout == HudVitalsLayout::TopLeft &&
       SelectedVitalsStyle == HudVitalsStyle::UnitFrame)
   {
-    return Tr("Unit Frame (WoW)");
+    return Tr("Unit Frame");
   }
   if (SelectedVitalsLayout == HudVitalsLayout::BottomDock &&
       SelectedVitalsStyle == HudVitalsStyle::Numeric)
   {
-    return Tr("Status Dock (Doom)");
+    return Tr("Status Dock");
   }
   if (SelectedVitalsLayout == HudVitalsLayout::TopLeft &&
       SelectedVitalsStyle == HudVitalsStyle::Bars)
@@ -278,8 +278,8 @@ void USettingsScreen::BuildGeneralTab(UGuiPanel &general, const GuiTheme &theme,
           HudVitalsStyle style;
         };
         static constexpr PresetPair kPresets[] = {
-            {HudVitalsLayout::BottomCenter, HudVitalsStyle::Bars},
             {HudVitalsLayout::BottomCenter, HudVitalsStyle::Segments},
+            {HudVitalsLayout::BottomCenter, HudVitalsStyle::Bars},
             {HudVitalsLayout::TopLeft, HudVitalsStyle::UnitFrame},
             {HudVitalsLayout::BottomDock, HudVitalsStyle::Numeric},
             {HudVitalsLayout::TopLeft, HudVitalsStyle::Bars},
@@ -335,10 +335,10 @@ void USettingsScreen::BuildGeneralTab(UGuiPanel &general, const GuiTheme &theme,
       {
         switch (SelectedVitalsStyle)
         {
-        case HudVitalsStyle::Bars:
-          SelectedVitalsStyle = HudVitalsStyle::Segments;
-          break;
         case HudVitalsStyle::Segments:
+          SelectedVitalsStyle = HudVitalsStyle::Bars;
+          break;
+        case HudVitalsStyle::Bars:
           SelectedVitalsStyle = HudVitalsStyle::UnitFrame;
           break;
         case HudVitalsStyle::UnitFrame:
@@ -346,7 +346,7 @@ void USettingsScreen::BuildGeneralTab(UGuiPanel &general, const GuiTheme &theme,
           break;
         case HudVitalsStyle::Numeric:
         default:
-          SelectedVitalsStyle = HudVitalsStyle::Bars;
+          SelectedVitalsStyle = HudVitalsStyle::Segments;
           break;
         }
         SyncHudOptionButtons();
@@ -655,6 +655,7 @@ void USettingsScreen::BuildPacksTab(UGuiPanel &packs, const GuiTheme &theme,
                              ? (Host ? Host->GetDefaultResourcePackSelection()
                                      : ResourcePackSelection{})
                              : appSnap.DefaultResourcePacks);
+  PackForm->SetOnLayoutChanged([this]() { NeedsBodyRelayout = true; });
   PackForm->BuildInto(packs);
 }
 

@@ -167,7 +167,11 @@ int UGuiTextInput::TextLeft() const { return Bounds.X + TextPadding(); }
 
 GuiRect UGuiTextInput::TextClipRect() const
 {
-  return Bounds.Inset(TextPadding());
+  const int padX = TextPadding();
+  const int padY = std::max(1, Theme ? Theme->BorderThickness + 1 : 2);
+  return {Bounds.X + padX, Bounds.Y + padY,
+          std::max(0, Bounds.W - padX * 2),
+          std::max(0, Bounds.H - padY * 2)};
 }
 
 int UGuiTextInput::TextLineHeight(IUGuiRenderer &renderer) const

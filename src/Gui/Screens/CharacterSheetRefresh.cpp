@@ -66,20 +66,23 @@ void UCharacterSheetScreen::Relayout(PageWidgets &page, UGuiWidget &root,
 {
   root.SetBounds({0, 0, width, height});
   const int pad = Scaled(8), line = Scaled(24), tabH = Scaled(32);
+  const int headerGap = std::max(2, pad / 2);
   const int w = std::max(300, std::min(width - pad * 2, Scaled(1080)));
   const int h = std::max(300, std::min(height - pad * 2, Scaled(660)));
   page.Window->SetBounds({(width - w) / 2, (height - h) / 2, w, h});
   auto c = page.Window->GetClientArea();
   page.BodyPanel->SetBounds(c);
   const bool wideLayout = c.W >= Scaled(740);
-  page.TitleMeta->SetBounds({c.X + pad, c.Y + pad, c.W - pad * 2, line});
+  const int toggleW = std::min(Scaled(125), std::max(Scaled(60), c.W / 4));
   page.AppearanceToggle->SetVisible(true);
   page.AppearanceToggle->SetBounds(
-      {c.X + c.W - Scaled(135), c.Y + pad, Scaled(125), line});
-  page.TitleMeta->SetBounds({c.X + pad, c.Y + pad, c.W - Scaled(155), line});
-  page.ModeLabel->SetBounds({c.X + pad, c.Y + pad + line, c.W - pad * 2, line});
+      {c.X + c.W - pad - toggleW, c.Y + pad, toggleW, line});
+  page.TitleMeta->SetBounds(
+      {c.X + pad, c.Y + pad, std::max(20, c.W - pad * 3 - toggleW), line});
+  page.ModeLabel->SetBounds(
+      {c.X + pad, c.Y + pad + line + headerGap, c.W - pad * 2, line});
   page.Sections->SetBounds(
-      {c.X + pad, c.Y + pad + line * 2, c.W - pad * 2, tabH});
+      {c.X + pad, c.Y + pad + (line + headerGap) * 2, c.W - pad * 2, tabH});
   const auto shared = PlayerWindowLayout::Compute(
       width, height, Metrics, GetContentOffsetX(), GetContentOffsetY());
   if (Hosted)
@@ -92,7 +95,8 @@ void UCharacterSheetScreen::Relayout(PageWidgets &page, UGuiWidget &root,
     page.Sections->SetVisible(false);
     page.AppearanceToggle->SetVisible(false);
   }
-  const int top = Hosted ? shared.Body.Y : c.Y + pad + line * 2 + tabH + pad;
+  const int top = Hosted ? shared.Body.Y
+                         : c.Y + pad + (line + headerGap) * 2 + tabH + pad;
   const int contentH =
       Hosted ? shared.Body.H : std::max(100, c.Y + c.H - top - pad);
   const int dollW = Hosted ? shared.Preview.W
@@ -108,38 +112,59 @@ void UCharacterSheetScreen::Relayout(PageWidgets &page, UGuiWidget &root,
       Hosted ? shared.Preview
              : GuiRect{c.X + pad, top, dollW ? dollW : c.W / 3, contentH});
   const bool bagVisible = Section < 2;
+  const bool deleteVisible =
+      bagVisible && Stats &&
+      Stats->GetWorldGameMode() == WorldGameMode::Creative;
   page.BagPanel->SetVisible(bagVisible);
   page.Search->SetVisible(bagVisible);
   page.SortButton->SetVisible(bagVisible);
   page.RecoveryButton->SetVisible(bagVisible);
   page.DropButton->SetVisible(bagVisible);
+  page.DeleteButton->SetVisible(deleteVisible);
   page.InventoryHint->SetVisible(bagVisible && mainW >= Scaled(650));
-  page.Search->SetBounds(
-      {mainX, top, std::max(40, mainW - Scaled(190)), line + pad});
-  page.SortButton->SetBounds(
-      {mainX + mainW - Scaled(182), top, Scaled(65), line + pad});
-  page.RecoveryButton->SetBounds(
-      {mainX + mainW - Scaled(110), top, Scaled(110), line + pad});
-  page.DropButton->SetBounds({mainX + mainW - Scaled(75),
-                              top + contentH - line - pad, Scaled(75),
-                              line + pad});
-  auto dropBounds = page.DropButton->GetBounds();
-  page.DeleteButton->SetBounds(
-      {dropBounds.X - Scaled(150), dropBounds.Y, Scaled(145), dropBounds.H});
-  page.DeleteButton->SetVisible(
-      bagVisible && Stats &&
-      Stats->GetWorldGameMode() == WorldGameMode::Creative);
-  const int gridTop = top + line + pad * 2;
-  const int slot =
-      std::max(20, std::min((mainW - pad) / 10 - pad / 2,
-                            (contentH - (line + pad) * 2 - pad * 4) / 4 - pad));
-  page.BagPanel->SetBounds({mainX, gridTop, mainW, 4 * (slot + pad)});
+
+  const int toolbarH = line + pad;
+  const int recoveryW =
+      std::min(Scaled(120), std::max(Scaled(60), mainW / 4));
+  const int sortW = std::min(Scaled(72), std::max(Scaled(44), mainW / 6));
+  const int recoveryX = mainX + mainW - recoveryW;
+  const int sortX = recoveryX - pad - sortW;
+  const int searchW = std::max(24, sortX - pad - mainX);
+  page.Search->SetBounds({mainX, top, searchW, toolbarH});
+  page.SortButton->SetBounds({sortX, top, sortW, toolbarH});
+  page.RecoveryButton->SetBounds({recoveryX, top, recoveryW, toolbarH});
+
+  const int dropW = std::min(Scaled(104), std::max(Scaled(64), mainW / 4));
+  const int delW = std::min(Scaled(150), std::max(Scaled(88), mainW / 3));
+  const int dropX = mainX + mainW - dropW;
+  const int delX = std::max(mainX, dropX - pad - delW);
+  const int btnY = top + contentH - toolbarH;
+  page.DropButton->SetBounds({dropX, btnY, dropW, toolbarH});
+  page.DeleteButton->SetBounds({delX, btnY, std::max(0, dropX - pad - delX),
+                                toolbarH});
+  const int hintMaxW =
+      std::max(0, (deleteVisible ? delX : dropX) - pad - mainX);
+  const int hintH =
+      page.InventoryHint->IsVisible()
+          ? std::min(std::max(toolbarH, page.InventoryHint->GetPreferredHeight()),
+                     std::max(toolbarH, contentH / 3))
+          : 0;
+  page.InventoryHint->SetBounds(
+      {mainX, top + contentH - hintH, hintMaxW, hintH});
+
+  const int gridTop = top + toolbarH + pad;
+  const int bottomReserve = std::max(toolbarH, hintH) + pad;
+  const int availGridH = std::max(32, contentH - (gridTop - top) - bottomReserve);
+  const int maxSlotByH = std::max(8, availGridH / 4 - pad);
+  const int maxSlotByW = std::max(8, (mainW - pad) / 10 - pad / 2);
+  const int slot = std::min(maxSlotByW, maxSlotByH);
+  const int bagH = std::min(availGridH, 4 * (slot + pad));
+  page.BagPanel->SetBounds({mainX, gridTop, mainW, bagH});
   for (size_t i = 0; i < 40; ++i)
     page.BagSlots[i]->SetBounds({mainX + pad / 2 + int(i % 10) * (slot + pad / 2),
                                  gridTop + pad / 2 + int(i / 10) * (slot + pad),
                                  slot, slot});
-  page.InventoryHint->SetBounds({mainX, top + contentH - line - pad,
-                                 std::max(40, mainW - Scaled(235)), line * 2});
+
   page.StatsScroll->SetVisible(Section == 2);
   page.StatsScroll->SetBounds({mainX, top, mainW, contentH});
   auto labelHeight = [&](UGuiLabel *label)
@@ -157,27 +182,35 @@ void UCharacterSheetScreen::Relayout(PageWidgets &page, UGuiWidget &root,
   page.StatsScroll->LayoutContent(pad / 2, pad);
   page.AppearancePanel->SetBounds({mainX, top, mainW, contentH});
   page.AppearancePanel->SetVisible(EditingAppearance);
+  const int appCount = static_cast<int>(page.AppearanceButtons.size());
+  const int appMaxStep =
+      std::max(1, (contentH - pad * 2) / std::max(1, appCount));
+  const int appStep = std::min(line + pad, appMaxStep);
+  const int appBtnH = std::max(12, std::min(line + pad / 2, appStep - std::max(2, pad / 2)));
   for (size_t i = 0; i < page.AppearanceButtons.size(); ++i)
-    page.AppearanceButtons[i]->SetBounds({mainX + pad,
-                                          top + pad + int(i) * (line + pad),
-                                          mainW - pad * 2, line + pad / 2});
+    page.AppearanceButtons[i]->SetBounds(
+        {mainX + pad, top + pad + int(i) * appStep, mainW - pad * 2, appBtnH});
+
   const int left = Hosted ? shared.Preview.X : c.X + pad,
             dw = dollW ? dollW : c.W / 3;
-  const int eqSlot = std::max(
-      24, std::min({Scaled(42), (contentH - line - pad * 5) / 6,
-                    (dw - pad * 4) / 4, (contentH - line - pad * 5 - 48) / 3}));
-  const int preview =
-      std::max(48, std::min({dw - eqSlot * 2 - pad * 4, Scaled(180),
-                             contentH - line - eqSlot * 3 - pad * 5}));
-  const int px = left + (dw - preview) / 2, py = top + line + eqSlot + pad * 2;
-  page.PreviewViewport->SetBounds({px, py, preview, preview});
-  if (EditingAppearance)
-    page.PreviewViewport->SetBounds({left + pad, top + line, dw - pad * 2,
-                                     std::min(contentH - line, dw * 2)});
   page.EquipmentHeader->SetBounds({left + pad, top + pad, dw - pad * 2, line});
   page.EquipmentHeader->SetVisible(!EditingAppearance);
+  const int eqContentTop = top + pad + line + pad;
+  const int eqAvailH = std::max(60, top + contentH - eqContentTop - pad);
+  const int eqSlot = std::max(
+      16, std::min({Scaled(42), (dw - pad * 4) / 4,
+                    (eqAvailH - pad * 3) / 5}));
+  const int previewMaxH = std::max(16, eqAvailH - eqSlot * 3 - pad * 3);
+  const int previewMaxW = std::max(16, dw - eqSlot * 2 - pad * 4);
+  const int preview = std::min({Scaled(180), previewMaxW, previewMaxH});
+  const int px = left + (dw - preview) / 2;
+  const int py = eqContentTop + eqSlot + pad;
+  page.PreviewViewport->SetBounds({px, py, preview, preview});
+  if (EditingAppearance)
+    page.PreviewViewport->SetBounds({left + pad, top + pad, dw - pad * 2,
+                                     std::max(24, std::min(contentH - pad * 2, dw * 2))});
   const std::array<GuiRect, 4> armor{
-      {{px + (preview - eqSlot) / 2, py - eqSlot - pad, eqSlot, eqSlot},
+      {{px + (preview - eqSlot) / 2, eqContentTop, eqSlot, eqSlot},
        {px - eqSlot - pad, py + (preview - eqSlot) / 2, eqSlot, eqSlot},
        {px + preview + pad, py + (preview - eqSlot) / 2, eqSlot, eqSlot},
        {px + (preview - eqSlot) / 2, py + preview + pad, eqSlot, eqSlot}}};
@@ -186,11 +219,11 @@ void UCharacterSheetScreen::Relayout(PageWidgets &page, UGuiWidget &root,
     page.ArmorSlots[i]->SetBounds(armor[i]);
     page.ArmorSlots[i]->SetVisible(!EditingAppearance);
   }
+  const int toolY = py + preview + pad + eqSlot + pad;
   for (size_t i = 0; i < 2; ++i)
   {
-    page.ToolSlots[i]->SetBounds({left + pad + int(i) * (dw / 2),
-                                  py + preview + eqSlot + pad * 3, eqSlot,
-                                  eqSlot});
+    page.ToolSlots[i]->SetBounds(
+        {left + pad + int(i) * (dw / 2), toolY, eqSlot, eqSlot});
     page.ToolSlots[i]->SetVisible(!EditingAppearance);
   }
 }

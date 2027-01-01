@@ -16,9 +16,14 @@ UGuiScrollableListBase::UGuiScrollableListBase(const GuiTheme *theme)
   ApplyMinimumBounds();
 }
 
+int UGuiScrollableListBase::ComputeRowHeightForTheme(const GuiTheme *theme)
+{
+  return theme ? theme->FontSizeBody + std::max(8, theme->Padding) : 24;
+}
+
 int UGuiScrollableListBase::ComputeRowHeight() const
 {
-  return Theme ? Theme->FontSizeBody + std::max(4, Theme->Padding / 2) : 20;
+  return ComputeRowHeightForTheme(Theme);
 }
 
 int UGuiScrollableListBase::ScrollbarWidthPx() const

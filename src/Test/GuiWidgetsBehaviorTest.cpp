@@ -426,8 +426,17 @@ void TestGridLayoutSkipsHiddenRowsAndThrowFormCollapses()
   Expect(form.MeasureHeight() == form.RowHeight(),
          "Restricted preset stays collapsed");
   presetBtn->Activate(); // Restricted -> Custom
-  Expect(form.MeasureHeight() == form.RowHeight() * 10 && relayouts == 2,
-         "Custom preset expands all 9 category checkboxes");
+  Expect(form.MeasureHeight() == form.RowHeight() * 10 + form.RowGap() * 9 &&
+             relayouts == 2,
+         "Custom preset expands all 9 category checkboxes with row gaps");
+  form.Layout({0, 0, 400, form.MeasureHeight()});
+  for (size_t i = 0; i + 1 < panel.GetChildren().size(); ++i)
+  {
+    const auto a = panel.GetChildren()[i]->GetBounds();
+    const auto b = panel.GetChildren()[i + 1]->GetBounds();
+    Expect(a.Y + a.H < b.Y,
+           "ThrowSettingsForm controls have positive vertical separation");
+  }
 }
 
 void TestInfoBadgeUsesSemiTransparentBackdropAndClampsBounds()

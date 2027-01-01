@@ -324,6 +324,16 @@ void USettingsScreen::Build(UGuiContext &ctx)
 
   Relayout();
   ShowTab(0);
+  NeedsBodyRelayout = false;
+}
+
+void USettingsScreen::Update(double /*dt*/)
+{
+  if (NeedsBodyRelayout && DialogFrame)
+  {
+    NeedsBodyRelayout = false;
+    DialogFrame->RelayoutActivePage();
+  }
 }
 
 void USettingsScreen::OnViewportChanged(int width, int height)

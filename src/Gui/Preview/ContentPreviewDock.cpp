@@ -295,12 +295,14 @@ void UContentPreviewDock::LayoutContents(const GuiRect &bounds)
   }
   if (PlaceholderLabel)
   {
-    const int placeholderH = std::max(40, bounds.H - (y - bounds.Y) - pad);
+    const int placeholderH = std::max(0, bounds.H - (y - bounds.Y) - pad);
     PlaceholderLabel->SetBounds({bounds.X + pad, y, innerW, placeholderH});
   }
-  const int hintH = Theme->FontSizeBody + pad;
+  const int hintH =
+      HintLabel ? std::max(Theme->FontSizeBody + pad, HintLabel->GetPreferredHeight())
+                : Theme->FontSizeBody + pad;
   const int viewportH =
-      std::max(80, bounds.H - (y - bounds.Y) - hintH - pad * 2);
+      std::max(0, bounds.H - (y - bounds.Y) - hintH - pad * 2);
   if (Viewport)
   {
     Viewport->SetBounds({bounds.X + pad, y, innerW, viewportH});

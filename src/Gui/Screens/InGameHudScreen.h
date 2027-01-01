@@ -138,7 +138,7 @@ private:
   float CarryHintDebt{0};
   UHudVitalsWidget *VitalsWidget{nullptr};
   HudVitalsLayout VitalsLayout{HudVitalsLayout::BottomCenter};
-  HudVitalsStyle VitalsStyle{HudVitalsStyle::Bars};
+  HudVitalsStyle VitalsStyle{HudVitalsStyle::Segments};
   bool ShowWorldMeta{true};
   bool InteractivePointer{true};
   bool LastVitalsVisible{false};

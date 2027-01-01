@@ -34,6 +34,7 @@ public:
   ~USettingsScreen();
 
   void Build(UGuiContext &ctx) override;
+  void Update(double dt) override;
   void OnViewportChanged(int width, int height) override;
   bool OnCancelRequested() override;
 
@@ -123,7 +124,7 @@ private:
   UGuiLabel *VitalsStyleLabelWidget{nullptr};
   UGuiButton *VitalsStyleButton{nullptr};
   HudVitalsLayout SelectedVitalsLayout{HudVitalsLayout::BottomCenter};
-  HudVitalsStyle SelectedVitalsStyle{HudVitalsStyle::Bars};
+  HudVitalsStyle SelectedVitalsStyle{HudVitalsStyle::Segments};
   int HotbarCount{1};
   float UiScaleUser{1.f};
   float InitialUiScaleUser{1.f};
@@ -175,6 +176,7 @@ private:
 
   // Default resource packs tab.
   std::unique_ptr<UResourcePackPickerForm> PackForm;
+  bool NeedsBodyRelayout{false};
 };
 
 } // namespace cutum

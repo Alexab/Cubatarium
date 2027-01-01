@@ -419,8 +419,11 @@ void UCreativePaletteScreen::RelayoutPanel()
         DockedOverlayLayout::Compute(ViewportW, ViewportH, GetContentOffsetX(),
                                      GetContentOffsetY(), 70, 28, *Theme);
     const int slotSize = Theme->HotbarSlotSize;
+    const int stripLabelH =
+        HotbarStripLabel ? HotbarStripLabel->GetPreferredHeight()
+                         : (Theme->FontSizeBody + Theme->Padding);
     const int hotbarReserve =
-        slotSize + Theme->HotbarMarginBottom + Theme->Padding * 2;
+        slotSize + Theme->HotbarMarginBottom + stripLabelH + Theme->Padding * 2;
     const int maxPanelH =
         std::max(Scaled(120), ViewportH - hotbarReserve - ViewportH / 12);
     if (layout.main.H > maxPanelH)
@@ -503,7 +506,8 @@ void UCreativePaletteScreen::RelayoutPanel()
   }
   curY += tabH + pad / 2;
   const bool showHint = panelW >= Scaled(650);
-  const int hintH = showHint ? Theme->FontSizeBody + 4 : 0;
+  const int hintH =
+      showHint && UsageHintLabel ? UsageHintLabel->GetPreferredHeight() : 0;
   if (UsageHintLabel)
   {
     UsageHintLabel->SetVisible(showHint);
@@ -572,9 +576,10 @@ void UCreativePaletteScreen::LayoutHotbarStrip()
       GetContentOffsetY() + ViewportH - Theme->HotbarMarginBottom - slotSize;
   if (HotbarStripLabel)
   {
+    const int labelH = HotbarStripLabel->GetPreferredHeight();
     HotbarStripLabel->SetBounds(
-        {startX, rowY - Theme->FontSizeBody - Theme->Padding / 2, totalW,
-         Theme->FontSizeBody + 4});
+        {startX, rowY - labelH - std::max(4, Theme->Padding / 2), totalW,
+         labelH});
   }
   int x = startX;
   for (size_t i = 0; i < HotbarStripSlots.size(); ++i)
