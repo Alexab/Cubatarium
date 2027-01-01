@@ -6,7 +6,6 @@ namespace cutum
 
 class UGuiContext;
 class IUConsoleSession;
-class UWorld;
 struct UiSettings;
 
 namespace HudOverlayExtras
@@ -21,8 +20,10 @@ void RenderHudChatFeed(UGuiContext &gui, const IUConsoleSession *session,
 
 /// Renders a compact FPS-only badge in the top-right HUD area (below the mode
 /// badge) when ui.show_fps is enabled and the full debug overlay is off.
-void RenderFpsCounter(UGuiContext &gui, const UWorld *world, int width,
-                      int height, int insetR, int insetT);
+/// `worldToken` resets FPS smoothing whenever the active world changes.
+void RenderFpsCounter(UGuiContext &gui, double wallFrameDelta,
+                      const void *worldToken, int width, int height, int insetR,
+                      int insetT);
 
 /// Renders the semi-transparent bottom English hint "Press F1 for help"
 /// (desktop only, hidden while F1 help / Console / Death / FlightSim active).
@@ -31,7 +32,7 @@ void RenderBottomF1Hint(UGuiContext &gui, int width, int height, int insetB);
 /// Renders the translucent controls help card over the live world when toggled
 /// with F1, dynamically reflecting configured bindings, control scheme & mode.
 void RenderControlsHelpOverlay(UGuiContext &gui, const UiSettings *ui,
-                               const UWorld *world, int width, int height);
+                               bool creativeMode, int width, int height);
 
 } // namespace HudOverlayExtras
 

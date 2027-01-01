@@ -120,8 +120,8 @@ int main()
   Expect(store.TakeCookedOutput(firePos, cooked) && cooked == "cooked_meat",
          "cooked_meat ready after cook duration");
 
-  // 5. Persistence JSON round-trip.
-  store.SetDoorOpen(doorBase, true, 1, 0.f, true);
+  // 5. Persistence JSON round-trip (including door auto_close_sec timer).
+  store.SetDoorOpen(doorBase, true, 1, 1.5f, true);
   store.ClaimBed(bedB, 300);
   nlohmann::json saved = nlohmann::json::object();
   store.Serialize(saved);
@@ -132,6 +132,13 @@ int main()
          "StateRevision round-trips");
   Expect(loaded.IsDoorOpen(doorBase) && loaded.IsDoorOpen(doorUpper),
          "open double-tall door round-trips");
+  Expect(loaded.GetDoor(doorBase) &&
+             loaded.GetDoor(doorBase)->AutoCloseTimerSec > 1.0f,
+         "door auto_close_sec timer round-trips");
+  loaded.Tick(2.0f);
+  Expect(!loaded.IsDoorOpen(doorBase),
+         "reloaded door auto-closes after saved timer expires");
+  loaded.SetDoorOpen(doorBase, true, 1, 0.f, true);
   Expect(loaded.GetBed(bedB) && loaded.GetBed(bedB)->ClaimedBy == 300 &&
              loaded.GetBed(bedB)->SettlementId == 7,
          "bed claim and settlement round-trip");

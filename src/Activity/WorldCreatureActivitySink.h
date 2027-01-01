@@ -62,6 +62,7 @@ public:
                          float radius) const override;
   bool TryShearLivestock(CreatureId self, CreatureId livestockId) override;
   bool TryFishStep(CreatureId self, const glm::vec3 &bobberPos) override;
+  bool HasRawFoodToCook(CreatureId self) const override;
   bool TryCookAtCampfire(CreatureId self, const glm::ivec3 &firePos) override;
   bool TryDepositSurplusToSettlementChest(CreatureId self) override;
   std::optional<glm::vec3>

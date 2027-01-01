@@ -2,12 +2,10 @@
 
 #include "App/Settings/UiSettings.h"
 #include "Game/CommandSessionService.h"
-#include "Game/WorldGameMode.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Interfaces/IUConsoleSession.h"
-#include "World/Core/World.h"
 
 #include <algorithm>
 #include <array>
@@ -164,19 +162,20 @@ void RenderHudChatFeed(UGuiContext &gui, const IUConsoleSession *session,
   renderer.EndFrame();
 }
 
-void RenderFpsCounter(UGuiContext &gui, const UWorld *world, int width,
-                      int height, int insetR, int insetT)
+void RenderFpsCounter(UGuiContext &gui, double wallFrameDelta,
+                      const void *worldToken, int width, int height, int insetR,
+                      int insetT)
 {
-  if (!world || width <= 0 || height <= 0)
+  if (!worldToken || width <= 0 || height <= 0)
   {
     return;
   }
-  const double rawDt = world->GetWallFrameDelta();
-  static const UWorld *lastWorld = nullptr;
+  const double rawDt = wallFrameDelta;
+  static const void *lastWorld = nullptr;
   static double smoothDt = 0.0;
-  if (world != lastWorld)
+  if (worldToken != lastWorld)
   {
-    lastWorld = world;
+    lastWorld = worldToken;
     smoothDt = 0.0;
   }
   if (std::isfinite(rawDt) && rawDt > 0.0002 && rawDt < 2.0)
@@ -252,7 +251,7 @@ void RenderBottomF1Hint(UGuiContext &gui, int width, int height, int insetB)
 }
 
 void RenderControlsHelpOverlay(UGuiContext &gui, const UiSettings *ui,
-                               const UWorld *world, int width, int height)
+                               bool creativeMode, int width, int height)
 {
   if (width <= 0 || height <= 0)
   {
@@ -260,7 +259,7 @@ void RenderControlsHelpOverlay(UGuiContext &gui, const UiSettings *ui,
   }
   const UiSettings fallback;
   const UiSettings &settings = ui ? *ui : fallback;
-  const bool creative = !world || world->GetGameMode() == WorldGameMode::Creative;
+  const bool creative = creativeMode;
   const bool cubatariumScheme =
       settings.ControlScheme == ControlScheme::Cubatarium;
 

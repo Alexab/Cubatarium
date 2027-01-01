@@ -170,6 +170,8 @@ public:
     ++FishedCount;
     return true;
   }
+  bool HasRawFood{false};
+  bool HasRawFoodToCook(CreatureId) const override { return HasRawFood; }
   bool TryCookAtCampfire(CreatureId, const glm::ivec3 &) override
   {
     ++CookedCount;
@@ -280,6 +282,24 @@ int main()
   Expect(agent.GetActiveTaskName(3) == "role_guard" &&
              !sink.Actors[3].LastIntent.wantSleep,
          "guard stays on night patrol duty");
+
+  // 5. Evening rest: hunter holding raw meat walks toward campfire (>3.2m) then cooks!
+  sink.AddNpc(11, "hunter", FactionId::Villagers, {0, 65, 0}, {0, 65, 0}, {0, 65, -4});
+  agent.OnCreatureAdded(11, bp);
+  perc.TimeOfDay = 0.78f; // Rest slot
+  perc.Night = false;
+  perc.NearestBlock = glm::ivec3(8, 65, 0);
+  sink.HasRawFood = true;
+  agent.Tick(perc, sink, 0.25f);
+  Expect(agent.GetActiveTaskName(11) == "craft_and_cook" &&
+             sink.Actors[11].LastIntent.moveSpeed > 0.f &&
+             sink.Actors[11].LastIntent.moveDirWorld.x > 0.5f,
+         "hunter holding raw meat walks toward nearby campfire during Rest");
+  sink.Actors[11].View.bodyOrigin = glm::vec3(7.f, 65.f, 0.f);
+  const int cookedBefore = sink.CookedCount;
+  agent.Tick(perc, sink, 0.25f);
+  Expect(sink.CookedCount > cookedBefore,
+         "hunter cooks raw meat once within campfire reach");
 
   std::cout << "npc_all_roles_and_village_test: OK" << std::endl;
   return 0;

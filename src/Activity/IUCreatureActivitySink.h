@@ -151,6 +151,7 @@ public:
   {
     return false;
   }
+  virtual bool HasRawFoodToCook(CreatureId) const { return false; }
   virtual bool TryCookAtCampfire(CreatureId, const glm::ivec3 & /*firePos*/)
   {
     return false;

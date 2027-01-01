@@ -429,8 +429,15 @@ public:
       const glm::vec3 fireCenter(static_cast<float>(firePos->x) + 0.5f,
                                  static_cast<float>(firePos->y),
                                  static_cast<float>(firePos->z) + 0.5f);
-      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, fireCenter) <= 3.5f &&
-          ctx.Sink.TryCookAtCampfire(ctx.SelfId, *firePos))
+      const float dist = HorizontalDistanceXZ(ctx.View.bodyOrigin, fireCenter);
+      if (dist > 3.2f && ctx.Sink.HasRawFoodToCook(ctx.SelfId))
+      {
+        outIntent.moveDirWorld = SteerNpcToward(ctx, fireCenter, 1.4f, 24);
+        outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+        outIntent.suggestedAnim = LocomotionState::Walk;
+        return true;
+      }
+      if (dist <= 3.5f && ctx.Sink.TryCookAtCampfire(ctx.SelfId, *firePos))
       {
         ctx.Blackboard.CraftCooldownSec = 10.0f;
         outIntent.lookAtWorld = fireCenter;

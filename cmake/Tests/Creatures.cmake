@@ -385,3 +385,17 @@ cubatarium_add_test(NAME bot_performance_and_save_qa_test
     LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME bot_performance_and_save_qa_test COMMAND $<TARGET_FILE:bot_performance_and_save_qa_test>)
 set_tests_properties(bot_performance_and_save_qa_test PROPERTIES LABELS "unit;creatures")
+
+cubatarium_add_test(NAME appearance_texture_cache_test
+    SOURCES
+        src/Core/Memory/StbiImageCodec.cpp
+        src/Creatures/Visual/HumanAtlasCompositor.cpp
+        src/Creatures/Visual/AppearanceTextureCache.cpp
+        src/Test/AppearanceTextureCacheTest.cpp
+    DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    LIBRARIES cubatarium_content OpenGL::GL GLEW::GLEW glfw glm::glm nlohmann_json::nlohmann_json)
+if(WIN32)
+    target_compile_definitions(appearance_texture_cache_test PRIVATE GLEW_STATIC)
+endif()
+add_test(NAME appearance_texture_cache_test COMMAND $<TARGET_FILE:appearance_texture_cache_test>)
+set_tests_properties(appearance_texture_cache_test PROPERTIES LABELS "unit;creatures;gpu" SKIP_RETURN_CODE 77 TIMEOUT 30)
