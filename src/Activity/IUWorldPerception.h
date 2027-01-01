@@ -18,6 +18,44 @@ public:
   virtual ~IUWorldPerception() = default;
   virtual std::optional<ControlledCreatureInfo>
   QueryControlledCreatureInfo() const = 0;
+  /// Multi-player perception (MP-0 #2): returns all live player creatures
+  /// within `radius` of `center`. Defaults to the single controlled creature.
+  virtual std::vector<ControlledCreatureInfo>
+  QueryPlayersInRadius(const glm::vec3 &center, float radius) const
+  {
+    std::vector<ControlledCreatureInfo> out;
+    if (const auto controlled = QueryControlledCreatureInfo())
+    {
+      if (glm::distance(controlled->bodyOrigin, center) <= radius)
+      {
+        out.push_back(*controlled);
+      }
+    }
+    return out;
+  }
+  /// Multi-player perception (MP-0 #2): returns the nearest live player within
+  /// `maxRadius` of `origin` (or nullopt if none).
+  virtual std::optional<ControlledCreatureInfo>
+  QueryNearestPlayer(const glm::vec3 &origin, float maxRadius) const
+  {
+    const auto players = QueryPlayersInRadius(origin, maxRadius);
+    if (players.empty())
+    {
+      return std::nullopt;
+    }
+    const ControlledCreatureInfo *best = &players.front();
+    float bestDist = glm::distance(best->bodyOrigin, origin);
+    for (size_t i = 1; i < players.size(); ++i)
+    {
+      const float d = glm::distance(players[i].bodyOrigin, origin);
+      if (d < bestDist)
+      {
+        bestDist = d;
+        best = &players[i];
+      }
+    }
+    return *best;
+  }
   virtual std::vector<CreatureId> CreaturesInRadius(const glm::vec3 &center,
                                                     float radius) const = 0;
   virtual std::vector<CreatureNeighborView>

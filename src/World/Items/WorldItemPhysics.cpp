@@ -206,7 +206,12 @@ void UWorldItemPhysics::Step(UWorldItemSystem &system, UWorld &world, float dt)
     if (i.carrierId)
     {
       auto *holder = world.GetCreature(i.carrierId);
-      if (!holder || holder != actor || world.IsPlayerDead())
+      const bool holderInvalid =
+          !holder ||
+          (holder->IsPlayerCharacter() && world.IsPlayerDead()) ||
+          (!holder->IsPlayerCharacter() &&
+           !holder->GetActorCapabilities().canCarryPhysical);
+      if (holderInvalid)
       {
         if (holder)
         {
@@ -223,10 +228,22 @@ void UWorldItemPhysics::Step(UWorldItemSystem &system, UWorld &world, float dt)
         system.Release(world, *holder, glm::vec3(0, 0, 1), true);
         continue;
       }
-      glm::vec3 viewEye, viewForward;
-      if (!world.GetControlledViewRay(viewEye, viewForward))
+      glm::vec3 viewEye = holder->GetEyePosition();
+      glm::vec3 viewForward(0.f, 0.f, 1.f);
+      if (holder == actor)
       {
-        continue;
+        if (!world.GetControlledViewRay(viewEye, viewForward))
+        {
+          continue;
+        }
+      }
+      else
+      {
+        const float yawRad = glm::radians(holder->GetYaw());
+        const float pitchRad = glm::radians(holder->GetPitch());
+        viewForward = glm::normalize(glm::vec3(
+            std::sin(yawRad) * std::cos(pitchRad), std::sin(pitchRad),
+            std::cos(yawRad) * std::cos(pitchRad)));
       }
       int hands = CarryHands(
           i.physical,
@@ -419,46 +436,93 @@ void UWorldItemPhysics::Step(UWorldItemSystem &system, UWorld &world, float dt)
     }
     const bool readyForPickup =
         (!i.flying && i.age > .7f) || (i.throwerId == 0 && i.age > .35f);
-    if (!i.creatureId && !i.carrierId && readyForPickup && actor &&
-        glm::distance(actor->GetBodyOrigin(), i.position) < 1.75f)
+    if (!i.creatureId && !i.carrierId && readyForPickup)
     {
-      auto &inv = actor->GetInventory();
-      if (i.domain != DomainForMode(world.GetGameMode()))
+      bool pickedByControlled = false;
+      if (actor && glm::distance(actor->GetBodyOrigin(), i.position) < 1.75f)
       {
-        system.Feedback = i.domain == InventoryDomain::Creative
-                              ? "Creative item: switch mode to pick up"
-                              : "Survival item: switch mode to pick up";
-        system.FeedbackTime = 2;
-        continue;
-      }
-      if (!i.pickupSeparated && i.throwerId == actor->GetId())
-      {
-        continue;
-      }
-      inv.SetItemDefinitions(world.GetItemDefinitionStorage());
-      auto accepted = inv.Insert(i.stack);
-      system.Feedback =
-          accepted.transferred
-              ? "+" + std::to_string(accepted.transferred) + " " +
-                    UWorldItemSystem::PickupDisplayName(world, i.stack)
-              : "Backpack full: item remains in world";
-      system.FeedbackTime = 2.f;
-      if (accepted.transferred)
-      {
-        UAudioEvent pickup;
-        pickup.Kind = AudioEventKind::Pickup;
-        pickup.X = i.position.x;
-        pickup.Y = i.position.y;
-        pickup.Z = i.position.z;
-        UAudioApi::Post(pickup);
-        i.stack.count = accepted.remainder;
-        if (!accepted.remainder)
+        auto &inv = actor->GetInventory();
+        if (i.domain != DomainForMode(world.GetGameMode()))
         {
-          i.id = 0;
+          system.Feedback = i.domain == InventoryDomain::Creative
+                                ? "Creative item: switch mode to pick up"
+                                : "Survival item: switch mode to pick up";
+          system.FeedbackTime = 2;
+          continue;
         }
-        else
+        if (i.pickupSeparated || i.throwerId != actor->GetId())
         {
-          i.stack.instanceId = InventoryInstanceIdentity(0);
+          inv.SetItemDefinitions(world.GetItemDefinitionStorage());
+          auto accepted = inv.Insert(i.stack);
+          system.Feedback =
+              accepted.transferred
+                  ? "+" + std::to_string(accepted.transferred) + " " +
+                        UWorldItemSystem::PickupDisplayName(world, i.stack)
+                  : "Backpack full: item remains in world";
+          system.FeedbackTime = 2.f;
+          if (accepted.transferred)
+          {
+            UAudioEvent pickup;
+            pickup.Kind = AudioEventKind::Pickup;
+            pickup.X = i.position.x;
+            pickup.Y = i.position.y;
+            pickup.Z = i.position.z;
+            UAudioApi::Post(pickup);
+            i.stack.count = accepted.remainder;
+            if (!accepted.remainder)
+            {
+              i.id = 0;
+              pickedByControlled = true;
+            }
+            else
+            {
+              i.stack.instanceId = InventoryInstanceIdentity(0);
+            }
+          }
+        }
+      }
+      // Multi-Actor auto-pickup: autonomous bots / other actors with
+      // canPickupItems pick up nearby drops in the active game-mode domain.
+      if (!pickedByControlled && i.id != 0 &&
+          i.domain == DomainForMode(world.GetGameMode()))
+      {
+        const auto nearbyIds = world.CreaturesInRadius(i.position, 2.0f);
+        for (const CreatureId cid : nearbyIds)
+        {
+          if (actor && cid == actor->GetId())
+          {
+            continue;
+          }
+          UCreature *picker = world.GetCreature(cid);
+          if (!picker || !picker->GetActorCapabilities().canPickupItems ||
+              glm::distance(picker->GetBodyOrigin(), i.position) >= 1.75f)
+          {
+            continue;
+          }
+          if (!i.pickupSeparated && i.throwerId == picker->GetId())
+          {
+            continue;
+          }
+          auto &inv = picker->GetInventory();
+          inv.SetItemDefinitions(world.GetItemDefinitionStorage());
+          auto accepted = inv.Insert(i.stack);
+          if (accepted.transferred)
+          {
+            UAudioEvent pickup;
+            pickup.Kind = AudioEventKind::Pickup;
+            pickup.X = i.position.x;
+            pickup.Y = i.position.y;
+            pickup.Z = i.position.z;
+            pickup.EntityId = static_cast<std::uint32_t>(picker->GetId());
+            UAudioApi::Post(pickup);
+            i.stack.count = accepted.remainder;
+            if (!accepted.remainder)
+            {
+              i.id = 0;
+              break;
+            }
+            i.stack.instanceId = InventoryInstanceIdentity(0);
+          }
         }
       }
     }

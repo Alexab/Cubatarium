@@ -12,6 +12,7 @@ namespace cutum
 
 class UCreature;
 class UWorld;
+struct CreatureBond;
 
 /// What passes between the player and animals: feeding by hand, pets, young.
 /// The state of each animal is its CreatureBond; this does the deeds. Owned
@@ -38,10 +39,18 @@ public:
   std::string Use(UWorld &world, UCreature &actor, UCreature &target);
 
   /// Leaves its pack and grows tougher: a wild wolf falls to one zombie.
-  static void MakePet(UWorld &world, UCreature &animal);
+  static void MakePet(UWorld &world, UCreature &animal,
+                      CreatureId ownerId = 0);
 
   /// The player nearby holds something this animal eats.
   bool SeesTreat(const UWorld &world, const UCreature &animal) const;
+  /// True when a specific actor (player or shepherd bot) holds a treat nearby.
+  bool SeesTreatFrom(const UWorld &world, const UCreature &animal,
+                     const UCreature &actor) const;
+  /// Resolves the live owner of a bonded/tamed creature (ownerId if set, else
+  /// legacy fallback to the controlled player).
+  static const UCreature *ResolveOwner(const UWorld &world,
+                                       const CreatureBond &bond);
   void NoteHurt(UWorld &world, CreatureId attacker, UCreature &victim);
   /// Whom pets drive off: who hurt their owner, or the monster the owner hit.
   CreatureId GuardTarget() const { return GuardSec > 0.f ? Enemy : 0; }

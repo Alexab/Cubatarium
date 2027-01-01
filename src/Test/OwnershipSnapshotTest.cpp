@@ -80,6 +80,18 @@ int main()
     noVersion["player"].erase("inventory_version");
     rejects([&]{ CommitOwnershipBundle(dir, noVersion, valid["creatures"]); }, "modern slots in legacy inventory");
     {
+      auto creatures = valid.at("creatures");
+      nlohmann::json twoUsers = {
+          {"p1", {{"player_creature_id", 1}}},
+          {"p2", {{"player_creature_id", 2}}}};
+      ownership::Validate(creatures, twoUsers);
+      nlohmann::json dupUsers = {
+          {"p1", {{"player_creature_id", 1}}},
+          {"p2", {{"player_creature_id", 1}}}};
+      rejects([&] { ownership::Validate(creatures, dupUsers); },
+              "multiple users cannot share the same player_creature_id");
+    }
+    {
       using Json = nlohmann::json;
       const Json empty = {{"empty",true}};
       const Json item = {{"id","copper_arms"},{"count",1}};

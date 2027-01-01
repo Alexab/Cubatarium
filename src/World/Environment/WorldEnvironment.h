@@ -99,6 +99,8 @@ public:
   void SnapCreatureFeetToGround(UCreature &creature) const;
 
   std::optional<ControlledCreatureInfo> QueryControlledCreatureInfo() const;
+  std::vector<ControlledCreatureInfo>
+  QueryPlayersInRadius(const glm::vec3 &center, float radius) const;
   std::vector<CreatureId> CreaturesInRadius(const glm::vec3 &center,
                                             float radius) const;
   std::vector<CreatureNeighborView>

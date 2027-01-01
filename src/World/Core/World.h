@@ -33,6 +33,7 @@
 #include "World/Environment/EnvironmentConfig.h"
 #include "World/Environment/WeatherField.h"
 #include "World/Environment/WorldEnvironment.h"
+#include "Creatures/Core/CreatureCapabilities.h"
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/Interaction/BlockBreakService.h"
 #include "World/Interaction/InteractionReach.h"
@@ -703,6 +704,21 @@ public:
   void TickBreakSession(float dt, float durationSeconds);
   bool CompleteBreakSession();
   float GetBreakProgress() const;
+
+  void StartBreakSessionForCreature(CreatureId actorId, glm::ivec3 blockPos,
+                                    float pendingWearDelta = 0.f,
+                                    std::string pendingToolId = {});
+  void CancelBreakSessionForCreature(CreatureId actorId);
+  void TickBreakSessionForCreature(CreatureId actorId, float dt,
+                                   float durationSeconds);
+  bool CompleteBreakSessionForCreature(CreatureId actorId);
+  float GetBreakProgressForCreature(CreatureId actorId) const;
+  bool HasBreakSessionForCreature(CreatureId actorId) const
+  {
+    return BreakService && BreakService->HasSessionForCreature(actorId);
+  }
+  std::optional<glm::ivec3>
+  GetBreakSessionBlockPosForCreature(CreatureId actorId) const;
   /// Surface-material id for audio at a block position (0 = unknown); used
   /// by gameplay SFX posts. Read-only, safe from any game-thread site.
   std::uint32_t ResolveAudioMaterialAt(const glm::ivec3 &blockPos) const;
@@ -793,6 +809,8 @@ public:
 
   std::optional<ControlledCreatureInfo>
   QueryControlledCreatureInfo() const override;
+  std::vector<ControlledCreatureInfo>
+  QueryPlayersInRadius(const glm::vec3 &center, float radius) const override;
   std::vector<CreatureId> CreaturesInRadius(const glm::vec3 &center,
                                             float radius) const override;
   std::vector<CreatureNeighborView>
@@ -1808,6 +1826,14 @@ public:
   }
   class UWorldItemSystem &GetItemSystem();
   const class UWorldItemSystem &GetItemSystem() const;
+  /// World-owned crafting service (MP-0 #1: no global singleton).
+  class UWorldCraftingService &GetCraftingService();
+  const class UWorldCraftingService &GetCraftingService() const;
+  void SetBotWorldEditPolicy(BotWorldEditPolicy policy)
+  {
+    BotWorldEdits = policy;
+  }
+  BotWorldEditPolicy GetBotWorldEditPolicy() const { return BotWorldEdits; }
 
   UCreatureEcology &GetCreatureEcology()
   {
@@ -1843,6 +1869,7 @@ public:
   }
   bool CreatureBondsEnabled{true};
   bool CreatureSchedulerEnabled{true};
+  BotWorldEditPolicy BotWorldEdits{BotWorldEditPolicy::Role};
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);
 
@@ -2050,6 +2077,7 @@ private:
 
   UWorldEnvironment Environment;
   std::unique_ptr<class UWorldItemSystem> ItemSystem;
+  mutable std::unique_ptr<class UWorldCraftingService> CraftingService;
 
   std::shared_ptr<UTextureCubeStorage> TextureCubeInstance;
   std::unique_ptr<UWorldViewBinding> ViewBinding;

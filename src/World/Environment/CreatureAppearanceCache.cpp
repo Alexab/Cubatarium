@@ -104,7 +104,7 @@ UCreatureAppearanceCache::GetResolvedAppearanceShared(
   AppearanceKeyScratch.assign(creature.GetTypeId());
   AppearanceKeyScratch += '\x1f';
   AppearanceKeyScratch += skinId;
-  if (creature.GetTypeId() == "human")
+  if (creature.GetTypeId() == "human" || creature.GetTypeId() == "bot")
   {
     AppearanceKeyScratch += '\x1f' + creature.GetHumanAppearance().Key();
   }

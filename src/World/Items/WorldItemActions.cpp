@@ -68,7 +68,18 @@ bool UWorldItemActions::DropFromActor(UWorldItemSystem &system, UWorld &world,
   origin.y = std::max(origin.y,
                       actor.GetBodyOrigin().y + profile.size.y * .5f + .005f);
   glm::vec3 eye, direction(0, 0, 1);
-  world.GetControlledViewRay(eye, direction);
+  if (&actor == world.GetControlledCreature())
+  {
+    world.GetControlledViewRay(eye, direction);
+  }
+  else
+  {
+    const float yawRad = glm::radians(actor.GetYaw());
+    const float pitchRad = glm::radians(actor.GetPitch());
+    direction = glm::normalize(glm::vec3(
+        std::sin(yawRad) * std::cos(pitchRad), std::sin(pitchRad),
+        std::cos(yawRad) * std::cos(pitchRad)));
+  }
   const auto occupied = UWorldItemPhysics::Sweep(
       system, world, origin, glm::vec3(0), profile.size * .5f, 0, actor.GetId(),
       0);

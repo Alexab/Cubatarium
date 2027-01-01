@@ -169,15 +169,20 @@ inline bool Validate(Json &creatures, const Json &users, bool checkLinks = true)
   if (creatures.contains("format_version"))
     Check(Number(creatures.at("format_version"), true) <= 2, "unsupported creature version");
   std::unordered_set<uint64_t> entities, instances, bodies, carried, carriers;
-  Check(users.size() <= 1, "multiple users cannot share the controlled player");
+  const bool multiUser = users.size() > 1;
   for (const auto &user : users)
   {
     Check(user.is_object(), "invalid player record");
     if (user.contains("player_creature_id"))
     {
       const auto id = Number(user.at("player_creature_id"),true);
+      Check(!multiUser || id != 0, "multiple users require unique player_creature_id");
       Check(!id || entities.insert(id).second, "duplicate player identity");
       Check(id || !user.contains("owned_slots"), "missing inventory owner");
+    }
+    else
+    {
+      Check(!multiUser, "multiple users require unique player_creature_id");
     }
     Check(!user.contains("owned_slots") || user.contains("player_creature_id"), "missing player reference");
     CheckInventory(user, instances);

@@ -4,6 +4,7 @@
 #include "Activity/WorldCreatureActivitySink.h"
 #include "Creatures/Core/CreatureReach.h"
 #include "Creatures/Core/UCreatureFactory.h"
+#include "Creatures/Player/User.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Environment/CreatureEnvironment.h"
@@ -137,6 +138,13 @@ std::optional<ControlledCreatureInfo>
 UWorldEnvironment::QueryControlledCreatureInfo() const
 {
   return Registry.QueryControlledCreatureInfo();
+}
+
+std::vector<ControlledCreatureInfo>
+UWorldEnvironment::QueryPlayersInRadius(const glm::vec3 &center,
+                                        float radius) const
+{
+  return Registry.QueryPlayersInRadius(center, radius);
 }
 
 void UWorldEnvironment::SyncCreatureSpatialIndex()
@@ -423,10 +431,7 @@ CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
   {
     ActivityDirector.OnCreatureAdded(id, def->behavior.Id, &def->behavior);
   }
-  if (!raw->IsPlayerCharacter())
-  {
-    Registry.UpdateInSpatialIndex(*raw);
-  }
+  Registry.UpdateInSpatialIndex(*raw);
   return id;
 }
 
@@ -467,13 +472,30 @@ void UWorldEnvironment::ForEachCreature(
   Registry.ForEach(fn);
 }
 
+namespace
+{
+
+const UUser *LocalUserForCreature(const UWorld &owner,
+                                  const UCreature &creature)
+{
+  if (!creature.IsPlayerCharacter())
+  {
+    return nullptr;
+  }
+  const auto user = owner.GetCurrentUser();
+  return (user && user->GetPlayerCreatureId() == creature.GetId())
+             ? user.get()
+             : nullptr;
+}
+
+} // namespace
+
 std::string
 UWorldEnvironment::ResolveAnimationTypeId(const UCreature &creature) const
 {
-  const auto user = creature.IsPlayerCharacter() ? Owner.GetCurrentUser()
-                                                 : nullptr;
-  return AppearanceCache.ResolveAnimationTypeId(creature, user.get(),
-                                                CreatureDefinitions.get());
+  return AppearanceCache.ResolveAnimationTypeId(
+      creature, LocalUserForCreature(Owner, creature),
+      CreatureDefinitions.get());
 }
 
 const CreatureDefinition *
@@ -485,34 +507,31 @@ UWorldEnvironment::GetCreatureDefinition(const std::string &typeId) const
 std::string UWorldEnvironment::GetEffectiveAppearanceSkinId(
     const UCreature &creature) const
 {
-  const auto user =
-      creature.GetSkinId().empty() && creature.IsPlayerCharacter()
-          ? Owner.GetCurrentUser()
-          : nullptr;
+  const UUser *user = creature.GetSkinId().empty()
+                          ? LocalUserForCreature(Owner, creature)
+                          : nullptr;
   return AppearanceCache.GetEffectiveAppearanceSkinId(
-      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user.get());
+      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user);
 }
 
 ResolvedCreatureAppearance
 UWorldEnvironment::GetResolvedAppearance(const UCreature &creature) const
 {
-  const auto user =
-      creature.GetSkinId().empty() && creature.IsPlayerCharacter()
-          ? Owner.GetCurrentUser()
-          : nullptr;
+  const UUser *user = creature.GetSkinId().empty()
+                          ? LocalUserForCreature(Owner, creature)
+                          : nullptr;
   return AppearanceCache.GetResolvedAppearance(
-      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user.get());
+      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user);
 }
 
 std::shared_ptr<const ResolvedCreatureAppearance>
 UWorldEnvironment::GetResolvedAppearanceShared(const UCreature &creature) const
 {
-  const auto user =
-      creature.GetSkinId().empty() && creature.IsPlayerCharacter()
-          ? Owner.GetCurrentUser()
-          : nullptr;
+  const UUser *user = creature.GetSkinId().empty()
+                          ? LocalUserForCreature(Owner, creature)
+                          : nullptr;
   return AppearanceCache.GetResolvedAppearanceShared(
-      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user.get());
+      creature, CreatureDefinitions.get(), SkinDefinitions.get(), user);
 }
 
 glm::vec3 ComputeSpawnBodyOriginAhead(UWorld &world, float aheadBlocks)

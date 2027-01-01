@@ -1,5 +1,6 @@
 #include "Core/UiPump.h"
 #include "Core/StallTimer.h"
+#include "Core/PortableHash.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
@@ -352,7 +353,7 @@ std::string UBlockMergeRegistry::ComputeCatalogFingerprint() const
   std::shared_lock lock(CatalogMutex);
   const std::string payload =
       BuildCatalogFingerprintPayload(ActivePacks, NameToId);
-  return std::to_string(std::hash<std::string>{}(payload));
+  return std::to_string(Fnv1a64(payload));
 }
 
 BlockId UBlockMergeRegistry::CreateSyntheticBlock(const std::string &name)

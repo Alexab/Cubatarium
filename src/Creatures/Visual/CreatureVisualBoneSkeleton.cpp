@@ -119,10 +119,14 @@ void UCreatureVisualBoneSkeleton::UpdatePose(
 
   auto &meshCache = CreatureBoneSkeletonCache::Instance();
   const uint64_t revision = meshCache.GetRevision();
+  const std::string &sourceDir =
+      !Appearance.geometrySourceDirectoryOverride.empty()
+          ? Appearance.geometrySourceDirectoryOverride
+          : animDef.visual.sourceDirectory;
   const bool reloaded = !MeshRequestSeen || LoadedRevision != revision ||
                         LoadedSpecies != SpeciesId || LoadedFile != geoFile ||
                         LoadedGeometry != GeometryId ||
-                        LoadedDirectory != animDef.visual.sourceDirectory;
+                        LoadedDirectory != sourceDir;
   if (reloaded)
   {
     MeshRequestSeen = true;
@@ -130,7 +134,7 @@ void UCreatureVisualBoneSkeleton::UpdatePose(
     LoadedSpecies = SpeciesId;
     LoadedFile = geoFile;
     LoadedGeometry = GeometryId;
-    LoadedDirectory = animDef.visual.sourceDirectory;
+    LoadedDirectory = sourceDir;
     Hierarchy.reset();
     AttachmentBounds.clear();
     CachedBoneMatrices.clear();
@@ -152,8 +156,8 @@ void UCreatureVisualBoneSkeleton::UpdatePose(
     }
   }
 
-  const bool humanV2 = animDef.Id == "human" && MeshAsset &&
-                       MeshAsset->geometry.humanRigVersion == 2;
+  const bool humanV2 = (animDef.Id == "human" || animDef.Id == "bot") &&
+                       MeshAsset && MeshAsset->geometry.humanRigVersion == 2;
   if (humanV2)
   {
     HumanMotionInput input;

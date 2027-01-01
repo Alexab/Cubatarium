@@ -35,6 +35,7 @@
 #include "Creatures/Player/User.h"
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Creatures/Visual/CreatureVisualFactory.h"
+#include "Game/Crafting/WorldCraftingService.h"
 #include "Game/Economy/ResourceEconomy.h"
 #include "Game/ModePolicy.h"
 #include "Items/ItemDefinitionStorage.h"
@@ -300,6 +301,24 @@ const UColumnFlowExecutor &UWorld::GetColumnFlowExecutor() const
 UWorldItemSystem &UWorld::GetItemSystem() { return *ItemSystem; }
 
 const UWorldItemSystem &UWorld::GetItemSystem() const { return *ItemSystem; }
+
+UWorldCraftingService &UWorld::GetCraftingService()
+{
+  if (!CraftingService)
+  {
+    CraftingService = std::make_unique<UWorldCraftingService>();
+  }
+  return *CraftingService;
+}
+
+const UWorldCraftingService &UWorld::GetCraftingService() const
+{
+  if (!CraftingService)
+  {
+    CraftingService = std::make_unique<UWorldCraftingService>();
+  }
+  return *CraftingService;
+}
 
 UChunkRenderDemandStore &UWorld::GetRenderDemandStore()
 {
@@ -3067,6 +3086,101 @@ float UWorld::GetBreakProgress() const
 std::optional<glm::ivec3> UWorld::GetBreakSessionBlockPos() const
 {
   return BreakService ? BreakService->GetBlockPos() : std::nullopt;
+}
+
+void UWorld::StartBreakSessionForCreature(CreatureId actorId,
+                                          glm::ivec3 blockPos,
+                                          float pendingWearDelta,
+                                          std::string pendingToolId)
+{
+  if (!BreakService)
+  {
+    BreakService = std::make_unique<UBlockBreakService>();
+  }
+  if (actorId == 0 || actorId == GetControlledCreatureId())
+  {
+    StartBreakSession(blockPos, pendingWearDelta, std::move(pendingToolId));
+    return;
+  }
+  BreakService->StartForCreature(actorId, blockPos, pendingWearDelta,
+                                 std::move(pendingToolId));
+  if (UCreature *actor = GetCreature(actorId))
+  {
+    const auto &inv = actor->GetInventory();
+    const auto *entry = inv.GetActiveEntryRef();
+    BreakService->BindSourceForCreature(
+        actorId, inv.GetActiveBarIndex() * 10 + inv.GetActiveSlotIndex(),
+        entry ? entry->instanceId : 0);
+  }
+}
+
+void UWorld::CancelBreakSessionForCreature(CreatureId actorId)
+{
+  if (!BreakService)
+  {
+    return;
+  }
+  if (actorId == 0 || actorId == GetControlledCreatureId())
+  {
+    BreakService->Cancel();
+    return;
+  }
+  BreakService->CancelForCreature(actorId);
+}
+
+void UWorld::TickBreakSessionForCreature(CreatureId actorId, float dt,
+                                         float durationSeconds)
+{
+  if (!BreakService)
+  {
+    return;
+  }
+  if (actorId == 0 || actorId == GetControlledCreatureId())
+  {
+    BreakService->Tick(dt, durationSeconds);
+    return;
+  }
+  BreakService->TickForCreature(actorId, dt, durationSeconds);
+}
+
+bool UWorld::CompleteBreakSessionForCreature(CreatureId actorId)
+{
+  if (!BreakService)
+  {
+    return false;
+  }
+  if (actorId == 0 || actorId == GetControlledCreatureId())
+  {
+    return BreakService->Complete(*this);
+  }
+  return BreakService->CompleteForCreature(*this, actorId);
+}
+
+float UWorld::GetBreakProgressForCreature(CreatureId actorId) const
+{
+  if (!BreakService)
+  {
+    return 0.f;
+  }
+  if (actorId == 0 || actorId == GetControlledCreatureId())
+  {
+    return BreakService->GetProgress();
+  }
+  return BreakService->GetProgressForCreature(actorId);
+}
+
+std::optional<glm::ivec3>
+UWorld::GetBreakSessionBlockPosForCreature(CreatureId actorId) const
+{
+  if (!BreakService)
+  {
+    return std::nullopt;
+  }
+  if (actorId == 0 || actorId == GetControlledCreatureId())
+  {
+    return BreakService->GetBlockPos();
+  }
+  return BreakService->GetBlockPosForCreature(actorId);
 }
 
 void UWorld::PostBlockLandingAudio(const glm::ivec3 &blockPos) const

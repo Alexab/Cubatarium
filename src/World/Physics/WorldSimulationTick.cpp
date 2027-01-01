@@ -19,6 +19,7 @@
 #include "Creatures/Stats/CreatureExposureSystem.h"
 #include "Creatures/Stats/CreatureVitalsSystem.h"
 #include "Game/Survival/SurvivalSystems.h"
+#include "Items/ItemDefinitionStorage.h"
 #include "Navigation/NavigationPathBudget.h"
 #include "Pose/HumanMotionController.h"
 #include "World/Chunks/ChunkManager.h"
@@ -27,6 +28,9 @@
 #include "World/Core/WorldViewBinding.h"
 #include "World/Diagnostics/CreatureTickTrace.h"
 #include "World/Diagnostics/MovementDiagnosticsRecorder.h"
+#include "World/Interaction/BlockPlacementService.h"
+#include "World/Items/BallisticAim.h"
+#include "World/Items/WorldItemActions.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Math/GridMath.h"
 #include "World/Streaming/PhysicsStepPolicy.h"
@@ -478,7 +482,7 @@ bool UWorldSimulationTick::SyncControlledBodyFromCamera(
   controlled->RebuildLocomotionFactsFromController(
       camLoc, controlled->GetLocomotion().GetCapabilities(),
       static_cast<float>(camera->GetDeltaTime()), horizontalSpeed, &world);
-  if (controlled->GetTypeId() == "human")
+  if (controlled->GetTypeId() == "human" || controlled->GetTypeId() == "bot")
   {
     const float dt = static_cast<float>(camera->GetDeltaTime());
     const glm::vec3 delta = controlled->GetBodyOrigin() - previousBody;
@@ -508,6 +512,7 @@ bool UWorldSimulationTick::SyncControlledBodyFromCamera(
     controlled->SetHumanMotionFacts(
         velocity, camLoc.IsSwimming() && !camera->GetFreeMove(), &world, dt);
   }
+  world.Environment.UpdateCreatureInSpatialIndex(*controlled);
   if (!camera->GetFreeMove())
   {
     EmitCreatureMotionAudio(world, *controlled,
@@ -515,6 +520,151 @@ bool UWorldSimulationTick::SyncControlledBodyFromCamera(
   }
   return true;
 }
+
+namespace
+{
+
+/// Unified Multi-Actor influence/action dispatcher shared by both controlled
+/// players and autonomous bots/creatures (respecting CreatureCapabilities and
+/// gameplay.bot_world_edits for non-player actors).
+void ResolveActorInfluence(UWorld &world, UCreature &actor, float dt)
+{
+  const CreatureIntent &intent = actor.GetIntent();
+  const InfluenceChannel channel = intent.Influence.Channel;
+  if (channel == InfluenceChannel::None)
+  {
+    return;
+  }
+  const bool isPlayer = actor.IsPlayerCharacter();
+  const CreatureCapabilities &caps = actor.GetActorCapabilities();
+
+  auto clearInfluence = [&]()
+  {
+    CreatureIntent cleared = actor.GetIntent();
+    cleared.Influence = InfluenceIntent{};
+    actor.SetIntent(cleared);
+  };
+
+  if (channel == InfluenceChannel::Dig)
+  {
+    if (!isPlayer &&
+        (!caps.canDig ||
+         !AllowsBotWorldEdit(world.GetBotWorldEditPolicy(),
+                             intent.Influence.AutonomousExpansion)))
+    {
+      clearInfluence();
+      return;
+    }
+    InfluencePrediction pred =
+        InfluenceResolver::Resolve(world, actor, world.GetGameMode(), nullptr);
+    InfluenceApplier::Apply(world, pred, world.GetGameMode(), dt);
+    if (!world.HasBreakSessionForCreature(actor.GetId()))
+    {
+      clearInfluence();
+    }
+    return;
+  }
+
+  if (channel == InfluenceChannel::Place)
+  {
+    if (intent.Influence.HasTargetBlock)
+    {
+      UBlockPlacementService::PlaceBlockForCreature(
+          world, actor, intent.Influence.TargetBlockPos,
+          intent.Influence.BlockId, true,
+          intent.Influence.AutonomousExpansion);
+    }
+    clearInfluence();
+    return;
+  }
+
+  if (channel == InfluenceChannel::Melee)
+  {
+    if (intent.Influence.TargetId != 0)
+    {
+      CreatureCombat::TryMeleeStrike(world, actor, world.GetGameMode());
+    }
+    clearInfluence();
+    return;
+  }
+
+  if (channel == InfluenceChannel::Ranged)
+  {
+    bool firedPhysical = false;
+    if ((isPlayer || caps.canShootRanged) && actor.CarryHandCount == 0)
+    {
+      const auto *active = actor.GetInventory().GetActiveEntryRef();
+      const auto *defs = world.GetItemDefinitionStorage();
+      const auto *bow = (active && !active->empty && !active->broken && defs)
+                            ? defs->Get(active->Id)
+                            : nullptr;
+      if (bow && bow->Ranged.Enabled)
+      {
+        glm::vec3 targetPos = intent.Influence.TargetPoint;
+        bool hasAim = intent.Influence.HasTargetPoint;
+        if (!hasAim && intent.Influence.TargetId != 0)
+        {
+          if (const UCreature *target =
+                  world.GetCreature(intent.Influence.TargetId))
+          {
+            targetPos = target->GetCollisionVolume().center;
+            hasAim = true;
+          }
+        }
+        if (hasAim)
+        {
+          constexpr float kFullCharge = 1.0f;
+          constexpr float kArrowLaunchSpeed = 12.f + kFullCharge * 22.f;
+          const glm::vec3 eye = actor.GetEyePosition();
+          const glm::vec3 dir = ComputeBallisticLaunchDirection(
+              eye, targetPos, kArrowLaunchSpeed, 18.0f);
+          firedPhysical = UWorldItemActions::FireArrow(
+              world.GetItemSystem(), world, actor, eye, dir, kFullCharge);
+        }
+      }
+    }
+    if (!firedPhysical && intent.Influence.TargetId != 0)
+    {
+      CreatureCombat::TryRangedStrike(world, actor, world.GetGameMode());
+    }
+    clearInfluence();
+    return;
+  }
+
+  if (channel == InfluenceChannel::Use)
+  {
+    if (intent.Influence.WorldUse)
+    {
+      if (isPlayer ||
+          (caps.canUseTools &&
+           AllowsBotWorldEdit(world.GetBotWorldEditPolicy(),
+                              intent.Influence.AutonomousExpansion)))
+      {
+        std::string reason;
+        if (intent.Influence.TargetId != 0)
+        {
+          USurvivalSystems::Instance().UseOnCreatureForCreature(
+              world, actor, intent.Influence.TargetId, reason);
+        }
+        else if (intent.Influence.HasTargetBlock)
+        {
+          USurvivalSystems::Instance().UseAtBlockForCreature(
+              world, actor, intent.Influence.TargetBlockPos,
+              intent.Influence.TargetFaceNormal, reason);
+        }
+      }
+      clearInfluence();
+      return;
+    }
+    InfluencePrediction pred =
+        InfluenceResolver::Resolve(world, actor, world.GetGameMode(), nullptr);
+    InfluenceApplier::Apply(world, pred, world.GetGameMode(), dt);
+    clearInfluence();
+    return;
+  }
+}
+
+} // namespace
 
 void UWorldSimulationTick::TickNpcCreatureIntents(
     UWorld &world, float dt, CreatureFrameLoad load, CreatureId mountId,
@@ -635,16 +785,31 @@ void UWorldSimulationTick::TickNpcCreatureIntents(
         }
         ++bodiesMoved;
         PrepareCreatureQaWorldMotion(creature, stepDt);
-        const CreatureIntent &intent = creature.GetIntent();
-        if (intent.Influence.Channel == InfluenceChannel::Melee &&
-            intent.Influence.TargetId != 0)
-        {
-          CreatureCombat::TryMeleeStrike(world, creature, world.GetGameMode());
-          CreatureIntent struck = creature.GetIntent();
-          struck.Influence = InfluenceIntent{};
-          creature.SetIntent(struck);
-        }
+        const glm::vec3 bodyBefore = creature.GetBodyOrigin();
+        ResolveActorInfluence(world, creature, stepDt);
         creature.ExecuteIntent(world, stepDt);
+        if (world.GetGameMode() == WorldGameMode::Survival)
+        {
+          const float fallDmg = creature.ConsumePendingFallDamage();
+          if (fallDmg > 0.f)
+          {
+            CreatureVitalsSystem::ApplyDamage(world, creature, fallDmg,
+                                              world.GetGameMode(), "fall");
+          }
+        }
+        else
+        {
+          (void)creature.ConsumePendingFallDamage();
+        }
+        if (creature.GetTypeId() == "human" || creature.GetTypeId() == "bot")
+        {
+          const glm::vec3 vel =
+              stepDt > 1e-4f ? (creature.GetBodyOrigin() - bodyBefore) / stepDt
+                             : glm::vec3(0.f);
+          const auto &facts = creature.GetLocomotionFacts();
+          creature.SetHumanMotionFacts(vel, facts.inWater && !facts.onGround,
+                                       &world, stepDt);
+        }
         EmitCreatureMotionAudio(world, creature, stepDt);
         if (CreatureQaWorldMotionEnabled())
         {
@@ -677,46 +842,7 @@ void UWorldSimulationTick::ResolveControlledCreatureInfluence(UWorld &world,
     if (UCreature *controlledCreature =
             world.GetCreature(world.Environment.GetControlledCreatureId()))
     {
-      const CreatureIntent &intent = controlledCreature->GetIntent();
-      if (intent.Influence.Channel == InfluenceChannel::Dig)
-      {
-        InfluencePrediction pred = InfluenceResolver::Resolve(
-            world, *controlledCreature, world.GetGameMode(), nullptr);
-        InfluenceApplier::Apply(world, pred, world.GetGameMode(), dt);
-        if (!world.HasBreakSession())
-        {
-          CreatureIntent cleared = controlledCreature->GetIntent();
-          cleared.Influence = InfluenceIntent{};
-          controlledCreature->SetIntent(cleared);
-        }
-      }
-      else if (intent.Influence.Channel == InfluenceChannel::Melee &&
-               intent.Influence.TargetId != 0)
-      {
-        CreatureCombat::TryMeleeStrike(world, *controlledCreature,
-                                       world.GetGameMode());
-        CreatureIntent cleared = intent;
-        cleared.Influence = InfluenceIntent{};
-        controlledCreature->SetIntent(cleared);
-      }
-      else if (intent.Influence.Channel == InfluenceChannel::Ranged &&
-               intent.Influence.TargetId != 0)
-      {
-        CreatureCombat::TryRangedStrike(world, *controlledCreature,
-                                        world.GetGameMode());
-        CreatureIntent cleared = intent;
-        cleared.Influence = InfluenceIntent{};
-        controlledCreature->SetIntent(cleared);
-      }
-      else if (intent.Influence.Channel == InfluenceChannel::Use)
-      {
-        InfluencePrediction pred = InfluenceResolver::Resolve(
-            world, *controlledCreature, world.GetGameMode(), nullptr);
-        InfluenceApplier::Apply(world, pred, world.GetGameMode(), dt);
-        CreatureIntent cleared = intent;
-        cleared.Influence = InfluenceIntent{};
-        controlledCreature->SetIntent(cleared);
-      }
+      ResolveActorInfluence(world, *controlledCreature, dt);
     }
   }
   world.PhysicsTelemetryData.ControlledInfluenceMs =

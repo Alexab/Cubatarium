@@ -31,6 +31,14 @@ public:
   // `ray.Eye` to the hit point (InteractionReach.h).
   bool Use(UWorld &, UCreature &, const PlayerAimRay &ray,
            std::string &reason);
+  // Actor-generic world tool use (till, plant, shear foliage, water, ignite)
+  // targeting an explicit block without camera/view dependencies.
+  bool UseAtBlockForCreature(UWorld &world, UCreature &actor,
+                             const glm::ivec3 &blockPos,
+                             const glm::ivec3 &faceNormal, std::string &reason);
+  // Actor-generic creature tool use (e.g. shearing a sheep) without aim ray.
+  bool UseOnCreatureForCreature(UWorld &world, UCreature &actor,
+                                uint64_t targetCreatureId, std::string &reason);
   void Tick(UWorld &, float dt);
   void Serialize(nlohmann::json &) const;
   void Deserialize(const nlohmann::json &);

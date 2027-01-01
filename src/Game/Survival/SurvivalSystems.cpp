@@ -324,6 +324,201 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
   reason = "Used " + def->DisplayName;
   return true;
 }
+bool USurvivalSystems::UseOnCreatureForCreature(UWorld &w, UCreature &actor,
+                                                uint64_t targetCreatureId,
+                                                std::string &reason)
+{
+  auto &inv = actor.GetInventory();
+  const auto *items = w.GetItemDefinitionStorage();
+  auto *e = inv.GetActiveEntryRef();
+  if (!items || !e || e->empty || e->broken ||
+      e->kind != InventoryEntryKind::Item || actor.CarryHandCount > 0)
+  {
+    return false;
+  }
+  const auto *def = items->Get(e->Id);
+  if (!def || def->Use.Interaction != "shear")
+  {
+    return false;
+  }
+  auto *c = w.GetCreature(targetCreatureId);
+  if (!c || c->GetTypeId() != "sheep")
+  {
+    reason = "This creature has no harvestable fleece";
+    return false;
+  }
+  if (c->GetBond().IsYoung())
+  {
+    reason = "Too young to shear";
+    return false;
+  }
+  if (glm::distance(actor.GetBodyOrigin(), c->GetBodyOrigin()) > 4.5f)
+  {
+    reason = "Target out of reach";
+    return false;
+  }
+  if (std::any_of(Sheared.begin(), Sheared.end(),
+                  [&](const auto &s) { return s.creature == targetCreatureId; }))
+  {
+    reason = "Fleece is regrowing";
+    return false;
+  }
+  if (ModePolicy::DropsBlocksOnBreak(w.GetGameMode()))
+  {
+    w.GetItemSystem().SpawnStack(c->GetBodyOrigin() + glm::vec3(0, .5f, 0),
+                                 Entry("wool", 3),
+                                 DomainForMode(w.GetGameMode()));
+  }
+  Sheared.push_back({targetCreatureId, 300});
+  actor.ItemAction.Begin(e->Id, e->instanceId, actor.ItemVisualSelection());
+  if (!e->broken)
+  {
+    if (BreaksOnWear(*e, [&] {
+          ApplyItemWear(*e, *def,
+                        1.f / std::max(1, def->Tool.PunchAttackUses > 0
+                                              ? def->Tool.PunchAttackUses
+                                              : 200),
+                        IsToolWearEnabled(w.GetGameMode(), w.GetDifficulty()));
+        }))
+    {
+      PostBreakAudio(actor, def->Id);
+    }
+  }
+  reason = "Sheared sheep";
+  return true;
+}
+
+bool USurvivalSystems::UseAtBlockForCreature(UWorld &w, UCreature &actor,
+                                             const glm::ivec3 &pos,
+                                             const glm::ivec3 &faceNormal,
+                                             std::string &reason)
+{
+  auto &inv = actor.GetInventory();
+  const auto *items = w.GetItemDefinitionStorage();
+  auto *e = inv.GetActiveEntryRef();
+  if (!items || !e || e->empty || e->broken ||
+      e->kind != InventoryEntryKind::Item || actor.CarryHandCount > 0)
+  {
+    return false;
+  }
+  const auto *def = items->Get(e->Id);
+  if (!def || def->Use.Interaction.empty())
+  {
+    return false;
+  }
+  const std::string &action = def->Use.Interaction;
+  const std::string name = Name(w, pos);
+  if (action == "till")
+  {
+    if (name != "dirt" && name != "grass" && name != "mtg_dirt_with_grass")
+    {
+      reason = "Till dirt or grass";
+      return false;
+    }
+    if (w.GetBlockWorld().GetBlock(pos + glm::ivec3(0, 1, 0)) != BLOCK_AIR)
+    {
+      reason = "Clear the top of the soil";
+      return false;
+    }
+    if (!w.ReplaceBlockAt(pos, "farmland_dry"))
+    {
+      reason = "Soil could not be tilled";
+      return false;
+    }
+  }
+  else if (action == "plant")
+  {
+    if (name != "farmland_dry" && name != "farmland_wet")
+    {
+      reason = "Plant seeds on tilled soil";
+      return false;
+    }
+    const glm::ivec3 above = pos + glm::ivec3(0, 1, 0);
+    if (w.GetBlockWorld().GetBlock(above) != BLOCK_AIR)
+    {
+      reason = "Crop space is occupied";
+      return false;
+    }
+    auto trial = inv;
+    if (!trial.Consume(InventoryEntryKind::Item, e->Id))
+    {
+      reason = "No seeds";
+      return false;
+    }
+    if (!w.AddObject("cu_crop_sprout", glm::vec3(above)))
+    {
+      reason = "Planting failed";
+      return false;
+    }
+    inv = std::move(trial);
+    Crops.push_back({pos, 0, 0});
+    reason = "Seeds planted";
+    return true;
+  }
+  else if (action == "shear")
+  {
+    if (name.find("grass") == std::string::npos &&
+        name.find("leaves") == std::string::npos &&
+        name.find("fern") == std::string::npos)
+    {
+      reason = "No harvestable vegetation";
+      return false;
+    }
+    if (!w.DelBlockAt(pos))
+    {
+      reason = "Harvest failed";
+      return false;
+    }
+    if (ModePolicy::DropsBlocksOnBreak(w.GetGameMode()))
+    {
+      w.GetItemSystem().SpawnStack(glm::vec3(pos), Entry("plant_fiber", 2),
+                                   DomainForMode(w.GetGameMode()));
+    }
+  }
+  else if (action == "ignite")
+  {
+    const glm::ivec3 air = pos + faceNormal;
+    if (w.GetBlockWorld().GetBlock(air) != BLOCK_AIR)
+    {
+      reason = "No room for fire";
+      return false;
+    }
+    if (!w.GetBlockRegistry().IsFlammable(w.GetBlockWorld().GetBlock(pos)))
+    {
+      reason = "Needs a flammable surface";
+      return false;
+    }
+    if (!w.AddObject("fire", glm::vec3(air)))
+    {
+      reason = "Ignition failed";
+      return false;
+    }
+  }
+  else
+  {
+    return false;
+  }
+  if (const auto *active = inv.GetActiveEntryRef())
+  {
+    actor.ItemAction.Begin(active->Id, active->instanceId,
+                           actor.ItemVisualSelection());
+  }
+  if (auto *active = inv.GetActiveEntryRef(); active && !active->broken)
+  {
+    if (BreaksOnWear(*active, [&] {
+          ApplyItemWear(*active, *def,
+                        1.f / std::max(1, def->Tool.PunchAttackUses > 0
+                                              ? def->Tool.PunchAttackUses
+                                              : 200),
+                        IsToolWearEnabled(w.GetGameMode(), w.GetDifficulty()));
+        }))
+    {
+      PostBreakAudio(actor, def->Id);
+    }
+  }
+  reason = "Used " + def->DisplayName;
+  return true;
+}
 void USurvivalSystems::BlockDrops(UWorld &w, glm::ivec3 p,
                                   const std::string &id)
 {

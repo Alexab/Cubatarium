@@ -130,17 +130,42 @@ ResolveCreatureAppearance(const UCreatureDefinitionStorage &species,
   {
     ResolvePartsFromSpecies(*def, result);
   }
-  if (speciesId == "human" && def->visual.humanAppearanceEnabled && (!skin || skin->humanAppearanceEnabled)) {
-    auto look=human;look.Normalize();result.appearanceKey=look.Key();
-    const std::string geometry="appearance/"+look.bodyVariant+"_"+look.hairstyleId+".geo.json";
-    const std::string stem="appearance_"+look.bodyVariant+"_"+look.hairColorId;
-    const auto root=std::filesystem::path(def->visual.sourceDirectory);
-    const auto textureRoot=skin ? root.parent_path().parent_path()/"skins"/result.effectiveSkinId : root;
-    // Custom packs without the new matched geometry/atlas pair retain their base appearance.
-    if (std::filesystem::is_regular_file(root/geometry) &&
-        std::filesystem::is_regular_file(textureRoot/"textures"/(stem+".png"))) {
-      result.geometryFileOverride=geometry;
-      result.skinTextureOverrides["diffuse"]=skin ? "skin/"+result.effectiveSkinId+"/"+stem : "human/"+stem;
+  const bool usesHumanRig = (speciesId == "human" || speciesId == "bot");
+  if (usesHumanRig && def->visual.humanAppearanceEnabled &&
+      (!skin || skin->humanAppearanceEnabled))
+  {
+    auto look = human;
+    look.Normalize();
+    result.appearanceKey = look.Key();
+    const std::string geometry =
+        "appearance/" + look.bodyVariant + "_" + look.hairstyleId + ".geo.json";
+    const std::string stem =
+        "appearance_" + look.bodyVariant + "_" + look.hairColorId;
+    const CreatureDefinition *humanDef =
+        speciesId == "human" ? def : species.Get("human");
+    const std::string &rigDir =
+        (humanDef && !humanDef->visual.sourceDirectory.empty())
+            ? humanDef->visual.sourceDirectory
+            : def->visual.sourceDirectory;
+    const auto rigRoot = std::filesystem::path(rigDir);
+    const auto textureRoot =
+        skin ? rigRoot.parent_path().parent_path() / "skins" /
+                   result.effectiveSkinId
+             : rigRoot;
+    // Custom packs without the new matched geometry/atlas pair retain their
+    // base appearance.
+    if (std::filesystem::is_regular_file(rigRoot / geometry) &&
+        std::filesystem::is_regular_file(textureRoot / "textures" /
+                                         (stem + ".png")))
+    {
+      result.geometryFileOverride = geometry;
+      if (speciesId != "human" && !rigDir.empty())
+      {
+        result.geometrySourceDirectoryOverride = rigDir;
+      }
+      result.skinTextureOverrides["diffuse"] =
+          skin ? "skin/" + result.effectiveSkinId + "/" + stem
+               : "human/" + stem;
     }
   }
   return result;

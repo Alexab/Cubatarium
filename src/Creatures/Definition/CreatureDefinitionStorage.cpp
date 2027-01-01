@@ -506,6 +506,38 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
           def.stats.bareHand.fleshyDamage = bh.value("fleshy", 0);
         }
       }
+      def.capabilities = CreatureCapabilities::DefaultsForRole(def.role);
+      if (data.contains("capabilities") && data["capabilities"].is_object())
+      {
+        const auto &caps = data["capabilities"];
+        def.capabilities.canUseInventory =
+            caps.value("can_use_inventory", def.capabilities.canUseInventory);
+        def.capabilities.canDig =
+            caps.value("can_dig", def.capabilities.canDig);
+        def.capabilities.canPlaceBlocks =
+            caps.value("can_place_blocks", def.capabilities.canPlaceBlocks);
+        def.capabilities.canUseTools =
+            caps.value("can_use_tools", def.capabilities.canUseTools);
+        def.capabilities.canShootRanged =
+            caps.value("can_shoot_ranged", def.capabilities.canShootRanged);
+        def.capabilities.canThrow =
+            caps.value("can_throw", def.capabilities.canThrow);
+        def.capabilities.canBlockShield =
+            caps.value("can_block_shield", def.capabilities.canBlockShield);
+        def.capabilities.canCraft =
+            caps.value("can_craft", def.capabilities.canCraft);
+        def.capabilities.canPickupItems =
+            caps.value("can_pickup_items", def.capabilities.canPickupItems);
+        def.capabilities.canCarryPhysical =
+            caps.value("can_carry_physical", def.capabilities.canCarryPhysical);
+        def.capabilities.canOpenDoors =
+            caps.value("can_open_doors", def.capabilities.canOpenDoors);
+        def.capabilities.canFish =
+            caps.value("can_fish", def.capabilities.canFish);
+        def.capabilities.canInteractSocial =
+            caps.value("can_interact_social",
+                       def.capabilities.canInteractSocial);
+      }
     }
     if (data.contains("locomotion"))
     {

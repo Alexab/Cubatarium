@@ -6,6 +6,7 @@
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Game/Economy/ResourceEconomy.h"
 #include "Game/Inventory/InventoryTypes.h"
+#include "Items/ItemDefinitionStorage.h"
 #include "World/View/IUWorldCameraView.h"
 #include "World/Collision/WorldCollision.h"
 #include "World/Core/World.h"
@@ -226,6 +227,100 @@ bool UBlockPlacementService::PlaceActiveObjectByView(UWorld &world,
     return true;
   }
   return false;
+}
+
+bool UBlockPlacementService::PlaceBlockForCreature(UWorld &world,
+                                                   UCreature &actor,
+                                                   const glm::ivec3 &blockPos,
+                                                   const std::string &blockId,
+                                                   bool consumeInventory,
+                                                   bool autonomousExpansion)
+{
+  if (!actor.IsPlayerCharacter())
+  {
+    if (!actor.GetActorCapabilities().canPlaceBlocks)
+    {
+      return false;
+    }
+    if (!AllowsBotWorldEdit(world.GetBotWorldEditPolicy(), autonomousExpansion))
+    {
+      return false;
+    }
+  }
+  std::string resolvedBlock = blockId;
+  InventoryEntryKind consumeKind = InventoryEntryKind::Block;
+  std::string consumeId = blockId;
+  if (resolvedBlock.empty())
+  {
+    const auto *active = actor.GetInventory().GetActiveEntryRef();
+    if (!active || active->empty || active->Id.empty())
+    {
+      return false;
+    }
+    if (active->kind == InventoryEntryKind::Block)
+    {
+      resolvedBlock = active->Id;
+      consumeKind = InventoryEntryKind::Block;
+      consumeId = active->Id;
+    }
+    else if (active->kind == InventoryEntryKind::Item)
+    {
+      const auto *items = world.GetItemDefinitionStorage();
+      const auto *def = items ? items->Get(active->Id) : nullptr;
+      if (!def || def->Use.Action != ItemUseActionKind::PlaceBlock)
+      {
+        return false;
+      }
+      resolvedBlock =
+          def->Use.PlaceBlockId.empty() ? active->Id : def->Use.PlaceBlockId;
+      consumeKind = InventoryEntryKind::Item;
+      consumeId = active->Id;
+    }
+    else
+    {
+      return false;
+    }
+  }
+  if (world.GetBlockWorld().GetBlock(blockPos) != BLOCK_AIR)
+  {
+    return false;
+  }
+  // Never bury the actor itself or another creature inside a solid block.
+  const CollisionVolume blockVol{BlockCenter(blockPos), glm::vec3(0.49f)};
+  const CollisionVolume actorVol = actor.GetCollisionVolume();
+  if (std::abs(blockVol.center.x - actorVol.center.x) <
+          (blockVol.halfExtents.x + actorVol.halfExtents.x) &&
+      std::abs(blockVol.center.y - actorVol.center.y) <
+          (blockVol.halfExtents.y + actorVol.halfExtents.y) &&
+      std::abs(blockVol.center.z - actorVol.center.z) <
+          (blockVol.halfExtents.z + actorVol.halfExtents.z))
+  {
+    return false;
+  }
+  if (world.CheckCreatureCollisionVolume(blockVol, actor.GetId()))
+  {
+    return false;
+  }
+  if (consumeInventory)
+  {
+    const ActiveSlotsTrial trial{world.GetGameMode(), actor.GetInventory(),
+                                 consumeKind, consumeId, 1};
+    if (!trial.CanCommit())
+    {
+      return false;
+    }
+    if (!world.AddObject(resolvedBlock, BlockCenter(blockPos)))
+    {
+      return false;
+    }
+    (void)trial.Commit();
+  }
+  else if (!world.AddObject(resolvedBlock, BlockCenter(blockPos)))
+  {
+    return false;
+  }
+  PostPlaceAudio(world, blockPos);
+  return true;
 }
 
 } // namespace cutum

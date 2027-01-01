@@ -246,6 +246,7 @@ set(CUBATARIUM_GAME_SOURCES
     src/Game/InventoryCatalogService.cpp
     src/Game/InventorySessionService.cpp
     src/Game/InventoryTransferService.cpp
+    src/Game/Crafting/WorldCraftingService.cpp
     src/Game/Survival/SurvivalSystems.cpp
 )
 

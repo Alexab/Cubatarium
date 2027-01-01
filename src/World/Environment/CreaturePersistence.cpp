@@ -250,7 +250,7 @@ void UCreaturePersistence::SaveCreatures(UWorld &owner,
         json item;
         item["id"] = creature.GetId();
         item["type"] = creature.GetTypeId();
-        if (creature.GetTypeId() == "human")
+        if (creature.GetTypeId() == "human" || creature.GetTypeId() == "bot")
         {
           item["human_appearance"] = creature.GetHumanAppearance();
         }

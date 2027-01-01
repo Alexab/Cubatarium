@@ -14,7 +14,9 @@ enum class InfluenceChannel
   Ranged,
   Aura,
   Use,
-  Dig
+  Dig,
+  Place,
+  Interact
 };
 
 enum class InfluenceTargeting

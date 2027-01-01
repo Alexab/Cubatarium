@@ -20,12 +20,18 @@ UCreatureFactory::Build(const CreatureDefinition &definition,
   {
     creature = std::make_unique<UPlayer>(params.Id, definition.Id,
                                          params.bodyOrigin, eyeOffset);
+    creature->SetControlKind(ActorControlKind::LocalPlayer);
   }
   else
   {
     creature = std::make_unique<UCreature>(params.Id, definition.Id,
                                            params.bodyOrigin, eyeOffset);
+    creature->SetControlKind(definition.role == CreatureRole::Bot
+                                 ? ActorControlKind::AutonomousBot
+                                 : ActorControlKind::Wildlife);
   }
+
+  creature->SetActorCapabilities(definition.capabilities);
 
   creature->GetBoundsMutable().profile = definition.bounds;
   if (definition.bounds.restSizeBlocks.x > 0.0f)

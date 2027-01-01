@@ -1,3 +1,4 @@
+#include "Core/PortableHash.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Audio/AudioApi.h"
 #include "Game/Inventory/InventoryIdentity.h"
@@ -415,7 +416,7 @@ uint64_t UCreatureInventory::GetRevision() const
 {
   nlohmann::json snapshot;
   SerializeToJson(snapshot);
-  return std::hash<std::string>{}(snapshot.dump());
+  return Fnv1a64(snapshot.dump());
 }
 InventoryOperationResult
 UCreatureInventory::TakeEquipment(bool offhand, size_t slot,
