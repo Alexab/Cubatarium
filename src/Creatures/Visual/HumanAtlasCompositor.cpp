@@ -147,14 +147,29 @@ const DecodedLayerRgba *
 UHumanAtlasLayerCache::LoadLayer(const std::filesystem::path &path)
 {
   const std::string key = path.generic_string();
-  if (const auto it = Layers.find(key); it != Layers.end())
-    return it->second.Pixels.empty() ? nullptr : &it->second;
-  if (Layers.size() >= kMaxCachedLayers)
-    Layers.clear();
+  if (const auto it = Index.find(key); it != Index.end())
+  {
+    Lru.splice(Lru.begin(), Lru, it->second);
+    return it->second->Data.Pixels.empty() ? nullptr : &it->second->Data;
+  }
+  while (Index.size() >= kMaxCachedLayers && !Lru.empty())
+  {
+    Index.erase(Lru.back().Key);
+    Lru.pop_back();
+  }
   DecodedLayerRgba decoded;
   DecodePngFile(path, decoded);
-  auto [it, _] = Layers.emplace(key, std::move(decoded));
-  return it->second.Pixels.empty() ? nullptr : &it->second;
+  Lru.push_front(Entry{key, std::move(decoded)});
+  Index[key] = Lru.begin();
+  return Lru.front().Data.Pixels.empty() ? nullptr : &Lru.front().Data;
+}
+
+size_t UHumanAtlasLayerCache::TotalPixelBytes() const noexcept
+{
+  size_t bytes = 0;
+  for (const auto &entry : Lru)
+    bytes += entry.Data.Pixels.capacity();
+  return bytes;
 }
 
 std::array<uint8_t, 3>
@@ -310,17 +325,12 @@ UHumanAtlasCompositor::Composite(const std::filesystem::path &layersRoot,
             load("top/" + body + "_" + topId + "_accent.png"), &topAccentRgb);
 
   // 9. Outerwear overlay (belt / sash / cloak / leather_apron / bandolier / shoulder_cape)
-  const std::string outerwearId =
-      (look.outerwearId == "none" && look.topId == "default" &&
-       look.outerwearColor == "default")
-          ? defaults.outerwearId
-          : look.outerwearId;
-  if (outerwearId != "none")
+  if (look.outerwearId != "none")
   {
     const auto outerwearRgb =
         ResolveClothingColorRgb(look.outerwearColor, defaults.outerwearColor);
     BlitLayer(result.Pixels, kAtlasSize, kAtlasSize,
-              load("outerwear/" + body + "_" + outerwearId + ".png"),
+              load("outerwear/" + body + "_" + look.outerwearId + ".png"),
               &outerwearRgb);
   }
 

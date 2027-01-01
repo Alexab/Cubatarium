@@ -2,12 +2,15 @@
 #include "Creatures/Core/CreatureInventory.h"
 #include "Creatures/Core/RoleAppearancePreset.h"
 #include "Creatures/Factions/FactionSystem.h"
+#include "Creatures/Visual/HumanAtlasCompositor.h"
 #include "Game/Economy/TradeService.h"
 #include "Game/Fishing/FishingService.h"
 #include "Navigation/NavigationPathBudget.h"
+#include "Navigation/UNavigationPathfinder.h"
 #include "Test/Support/CreatureActivityMocks.h"
 #include "Test/TestSupport.h"
 #include "World/Interaction/WorldBlockStateStore.h"
+#include "World/Persistence/OwnershipValidation.h"
 #include "World/Poi/ChunkDormantBotStore.h"
 #include "World/Poi/WorldPoiRegistry.h"
 #include <array>
@@ -275,6 +278,41 @@ int main()
              loadedDormant.GetRecords()[0].Appearance.TextureCompositeKey() ==
                  drec.Appearance.TextureCompositeKey(),
          "Dormant NPC identity & modular appearance survive save/load");
+
+  // -------------------------------------------------------------------------
+  // 4. Real UHumanAtlasCompositor & UHumanAtlasLayerCache + ownership::Validate
+  // -------------------------------------------------------------------------
+  {
+    UHumanAtlasLayerCache layerCache;
+    HumanAppearance look = RollAppearanceFromPreset(
+        MakeBuiltinRoleAppearancePreset("blacksmith"), 123456ULL);
+#ifdef CUBATARIUM_SOURCE_DIR
+    const std::filesystem::path layersRoot =
+        std::filesystem::path(CUBATARIUM_SOURCE_DIR) /
+        "models/creatures/human/layers";
+#else
+    const std::filesystem::path layersRoot("models/creatures/human/layers");
+#endif
+    Expect(UHumanAtlasCompositor::HasModularLayers(layersRoot),
+           "Modular human layers exist on disk");
+    {
+      const auto outImg =
+          UHumanAtlasCompositor::Composite(layersRoot, look, "", &layerCache);
+      Expect(outImg.Valid && outImg.Width == UHumanAtlasCompositor::kAtlasSize &&
+                 outImg.Height == UHumanAtlasCompositor::kAtlasSize &&
+                 outImg.Pixels.size() ==
+                     static_cast<size_t>(outImg.Width) * outImg.Height * 4,
+             "UHumanAtlasCompositor composes a real 256x256 RGBA atlas from disk layers");
+      Expect(layerCache.Count() > 0 && layerCache.TotalPixelBytes() > 0,
+             "UHumanAtlasLayerCache populates decoded layers and tracks exact byte footprint");
+    }
+
+    // Validate unified saveDoc passes ownership::Validate!
+    saveDoc["format_version"] = 2;
+    saveDoc["creatures"] = nlohmann::json::array();
+    nlohmann::json emptyUsers = nlohmann::json::object();
+    ownership::Validate(saveDoc, emptyUsers, false);
+  }
 
   std::cout << "bot_performance_and_save_qa_test: OK" << std::endl;
   return 0;

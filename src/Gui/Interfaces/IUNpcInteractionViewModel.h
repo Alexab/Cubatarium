@@ -31,6 +31,8 @@ struct NpcInteractionSnapshot
   std::string GreetingAndRumor;
   int PlayerCoins{0};
   bool CanTrade{false};
+  bool CanRepair{false};
+  int RepairCostCoins{0};
   bool IsPlayerCompanion{false};
   bool CanRecruit{false};
   CompanionOrder CurrentOrder{CompanionOrder::Follow};
@@ -47,6 +49,7 @@ public:
   virtual NpcInteractionSnapshot QuerySnapshot() const = 0;
   virtual std::string BuyOffer(size_t offerIndex, int count = 1) = 0;
   virtual std::string SellOffer(size_t offerIndex, int count = 1) = 0;
+  virtual std::string RepairActiveItem() { return "Unavailable"; }
   virtual std::string GiveHeldGift() = 0;
   virtual std::string RecruitCompanion() = 0;
   virtual std::string SetCompanionOrder(CompanionOrder order) = 0;

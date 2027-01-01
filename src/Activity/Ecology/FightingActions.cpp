@@ -123,7 +123,8 @@ float UDefendAction::Consider(EcologyTurn &turn) const
   }
   if (turn.view.tame)
   {
-    const CreatureId guard = turn.view.waiting ? 0 : turn.sink.GuardTarget();
+    const CreatureId guard =
+        turn.view.waiting ? 0 : turn.sink.GuardTargetForCreature(turn.view.Id);
     const auto at = turn.perception.GetCreatureBodyOrigin(guard);
     if (at && turn.snapshot.ecology.guards &&
         glm::distance(*at, turn.view.bodyOrigin) <= kGuardDistance &&

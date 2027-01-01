@@ -12,6 +12,7 @@ namespace cutum
 {
 
 class RenderImageCensus;
+struct StlSourceStorage;
 
 /// LRU GPU cache for CPU-composited 256x256 modular human skin atlases.
 /// Owned lazily by UCreatureTextureStorage and invalidated on resource reload.
@@ -37,6 +38,8 @@ public:
   void Clear() noexcept;
   size_t Count() const noexcept { return Index.size(); }
   size_t TotalRgbaBytes() const noexcept;
+  void InspectOwnedStorage(StlSourceStorage &table, StlSourceStorage &images,
+                           size_t &imageCount) const noexcept;
   void InspectRenderImages(RenderImageCensus &out) const;
 
 private:

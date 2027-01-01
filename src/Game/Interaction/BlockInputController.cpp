@@ -19,6 +19,7 @@
 #include "World/Interaction/BlockPlacementService.h"
 #include "World/Interaction/InteractionReach.h"
 #include "World/Items/WorldItemSystem.h"
+#include "World/Math/GridMath.h"
 #include "World/Raycast/BlockRaycast.h"
 #if defined(__ANDROID__)
 #include "App/Platform/TouchInputBridge.h"
@@ -289,7 +290,35 @@ bool TryOpenWorkstationUi(const BlockInputContext &ctx)
 bool IsInteractiveWorldBlockName(const std::string &name)
 {
   return name == "wooden_door" || name == "wooden_door_upper" ||
-         name == "wooden_gate" || name == "trapdoor" || name == "fire";
+         name == "wooden_gate" || name == "trapdoor" || name == "fire" ||
+         name == "chest" || name == "bed";
+}
+
+std::optional<glm::ivec3> FindOpenDoorAlongRay(const UWorld &world,
+                                               const PlayerAimRay &ray,
+                                               float reach, float maxDist)
+{
+  const auto &store = world.GetBlockStateStore();
+  if (!store.HasOpenDoors())
+    return std::nullopt;
+  const float limit =
+      std::min(maxDist, InteractionReach::AimRayCastDistance(ray, reach));
+  for (float t = 0.2f; t <= limit; t += 0.1f)
+  {
+    const glm::vec3 pt = InteractionReach::PointAlong(ray, t);
+    if (!InteractionReach::IsPointInReach(ray.Eye, pt, reach))
+      continue;
+    const glm::ivec3 cell = WorldPosToBlock(pt);
+    if (store.IsDoorOpen(cell))
+    {
+      if (store.GetDoor(cell))
+        return cell;
+      const glm::ivec3 below = cell - glm::ivec3(0, 1, 0);
+      if (store.GetDoor(below))
+        return below;
+    }
+  }
+  return std::nullopt;
 }
 
 bool AimsAtInteractiveWorldBlock(const BlockInputContext &ctx)
@@ -299,10 +328,18 @@ bool AimsAtInteractiveWorldBlock(const BlockInputContext &ctx)
   PlayerAimRay ray;
   if (!ctx.World->GetPlayerAimRay(ray))
     return false;
-  const auto hit = ctx.World->RaycastAimBlock(
-      ray, ctx.World->GetPlayerBlockReach(), BlockRaycastTargetMode::SolidOnly);
+  const float reach = ctx.World->GetPlayerBlockReach();
+  const auto hit =
+      ctx.World->RaycastAimBlock(ray, reach, BlockRaycastTargetMode::Pointable);
+  const float limit =
+      hit ? hit->distance : InteractionReach::AimRayCastDistance(ray, reach);
+  if (FindOpenDoorAlongRay(*ctx.World, ray, reach, limit))
+    return true;
   if (!hit)
     return false;
+  const auto &store = ctx.World->GetBlockStateStore();
+  if (store.GetChest(hit->blockPos) || store.GetBed(hit->blockPos))
+    return true;
   const BlockId id = ctx.World->GetBlockWorld().GetBlock(hit->blockPos);
   return IsInteractiveWorldBlockName(
       ctx.World->GetBlockRegistry().GetTypeNameById(id));
@@ -315,32 +352,72 @@ bool TryInteractWorldBlock(const BlockInputContext &ctx)
   PlayerAimRay ray;
   if (!ctx.World->GetPlayerAimRay(ray))
     return false;
-  const auto hit = ctx.World->RaycastAimBlock(
-      ray, ctx.World->GetPlayerBlockReach(), BlockRaycastTargetMode::SolidOnly);
-  if (!hit)
-    return false;
-  const BlockId id = ctx.World->GetBlockWorld().GetBlock(hit->blockPos);
-  const std::string &name = ctx.World->GetBlockRegistry().GetTypeNameById(id);
+  const float reach = ctx.World->GetPlayerBlockReach();
+  const auto hit =
+      ctx.World->RaycastAimBlock(ray, reach, BlockRaycastTargetMode::Pointable);
+  const float limit =
+      hit ? hit->distance : InteractionReach::AimRayCastDistance(ray, reach);
   UCreature *actor = ctx.World->GetControlledCreature();
   const CreatureId actorId = actor ? actor->GetId() : 0;
 
-  if (name == "wooden_door" || name == "wooden_door_upper" ||
-      name == "wooden_gate" || name == "trapdoor")
+  // Closing an already-open doorway via ray-march through open door cells.
+  if (const auto openDoor =
+          FindOpenDoorAlongRay(*ctx.World, ray, reach, limit))
   {
-    const bool doubleTall = name != "trapdoor";
-    const glm::ivec3 basePos =
-        (name == "wooden_door_upper") ? (hit->blockPos - glm::ivec3(0, 1, 0))
-                                      : hit->blockPos;
+    const auto *doorState = ctx.World->GetBlockStateStore().GetDoor(*openDoor);
+    const bool doubleTall = doorState ? doorState->DoubleTall : true;
     const bool nowOpen = ctx.World->GetBlockStateStore().ToggleDoor(
-        basePos, actorId, 0.f, doubleTall);
+        *openDoor, actorId, 0.f, doubleTall);
     if (ctx.Geometries)
       ctx.Geometries->ShowTransientMessage(nowOpen ? "Door opened" : "Door closed",
                                            1.5);
     return true;
   }
+
+  if (!hit)
+    return false;
+  const BlockId id = ctx.World->GetBlockWorld().GetBlock(hit->blockPos);
+  const std::string &name = ctx.World->GetBlockRegistry().GetTypeNameById(id);
+  auto &store = ctx.World->GetBlockStateStore();
+
+  if (name == "wooden_door" || name == "wooden_door_upper" ||
+      name == "wooden_gate" || name == "trapdoor")
+  {
+    const glm::ivec3 basePos =
+        (name == "wooden_door_upper") ? (hit->blockPos - glm::ivec3(0, 1, 0))
+                                      : hit->blockPos;
+    const std::string &aboveName = ctx.World->GetBlockRegistry().GetTypeNameById(
+        ctx.World->GetBlockWorld().GetBlock(basePos + glm::ivec3(0, 1, 0)));
+    const bool doubleTall =
+        (name == "wooden_door_upper") ||
+        (aboveName == "wooden_door_upper" || aboveName == "wooden_door");
+    const bool nowOpen =
+        store.ToggleDoor(basePos, actorId, 0.f, doubleTall);
+    if (ctx.Geometries)
+      ctx.Geometries->ShowTransientMessage(nowOpen ? "Door opened" : "Door closed",
+                                           1.5);
+    return true;
+  }
+  if ((store.GetChest(hit->blockPos) != nullptr || name == "chest") && ctx.App)
+  {
+    store.EnsureChest(hit->blockPos);
+    ctx.App->OpenChestScreen(hit->blockPos);
+    return true;
+  }
+  if ((store.GetBed(hit->blockPos) != nullptr || name == "bed") && actor)
+  {
+    store.RegisterBed(hit->blockPos);
+    const bool claimed = store.ClaimBed(hit->blockPos, actorId);
+    auto &vitals = actor->GetVitals();
+    vitals.fatigue = std::max(0.f, vitals.fatigue - 30.f);
+    vitals.health = std::min(vitals.maxHealth, vitals.health + 2.f);
+    if (ctx.Geometries)
+      ctx.Geometries->ShowTransientMessage(
+          claimed ? "Bed claimed — rested" : "Rested at bed", 2.0);
+    return true;
+  }
   if (name == "fire" && actor)
   {
-    auto &store = ctx.World->GetBlockStateStore();
     std::string cooked;
     if (store.TakeCookedOutput(hit->blockPos, cooked))
     {
@@ -349,7 +426,16 @@ bool TryInteractWorldBlock(const BlockInputContext &ctx)
       outEntry.Id = cooked;
       outEntry.count = 1;
       outEntry.empty = false;
-      actor->GetInventory().Insert(outEntry);
+      const auto ins = actor->GetInventory().Insert(outEntry);
+      if (ins.remainder > 0 &&
+          ModePolicy::DropsBlocksOnBreak(ctx.World->GetGameMode()))
+      {
+        InventoryEntryRef drop = outEntry;
+        drop.count = ins.remainder;
+        ctx.World->GetItemSystem().SpawnStack(
+            glm::vec3(hit->blockPos) + glm::vec3(0.5f, 0.8f, 0.5f), drop,
+            DomainForMode(ctx.World->GetGameMode()));
+      }
       if (ctx.Geometries)
         ctx.Geometries->ShowTransientMessage("Took " + cooked, 1.8);
       return true;
@@ -777,7 +863,8 @@ void UBlockInputController::HandleRightPress(glm::vec2 pos,
               true);
         return;
       }
-      if (bow && bow->Ranged.Enabled && !active->broken)
+      if (bow && !forCreature && !forInteractiveBlock && bow->Ranged.Enabled &&
+          !active->broken)
       {
         DrawingBow = active->Id;
         BowDownTime = std::chrono::steady_clock::now();
@@ -971,6 +1058,12 @@ void UBlockInputController::OnMouseMove(glm::vec2 pos, glm::vec2 delta,
 
   if (IsIsoCamera(ctx))
   {
+    if (RightPressed && !RightDragExceeded &&
+        CursorDragDistancePx(pos, RightDownPos) >
+            static_cast<float>(ctx.Ui->RmbDragThresholdPx))
+    {
+      RightDragExceeded = true;
+    }
     if (auto camera = ctx.World->GetCurrentUserCamera())
     {
       if (RightLookActive && RightPressed)

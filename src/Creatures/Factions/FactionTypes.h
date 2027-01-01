@@ -22,7 +22,8 @@ enum class FactionRelation : uint8_t
   Allied = 0,
   Friendly = 1,
   Neutral = 2,
-  Hostile = 3
+  Wary = 3,
+  Hostile = 4
 };
 
 inline const char *FactionIdToString(FactionId f) noexcept
@@ -74,6 +75,8 @@ inline const char *FactionRelationToString(FactionRelation r) noexcept
     return "friendly";
   case FactionRelation::Neutral:
     return "neutral";
+  case FactionRelation::Wary:
+    return "wary";
   case FactionRelation::Hostile:
     return "hostile";
   default:

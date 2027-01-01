@@ -124,6 +124,10 @@ void UWorldGenSettingsForm::SetForNewWorldDefaults()
   FormSettings.WorldGenProfileVersion = 3;
   // "Balanced" is the preset the worldgen quality gates are calibrated on.
   ApplyWorldGenPreset(FormSettings, "balanced");
+  // Enable V2 structure grid and procedural settlements by default on newly
+  // created GUI worlds (legacy/fixture worlds preserve false in JSON/CLI).
+  FormSettings.StructureGridV2 = true;
+  FormSettings.EnableSettlements = true;
   // A fresh world should not reuse the seed saved in config.json: leave the
   // box empty so every new world gets its own random seed.
   FormSettings.SeedText.clear();
@@ -286,6 +290,8 @@ void UWorldGenSettingsForm::SetSettings(const ProceduralSettings &settings)
   check(GroundCoverBox, FormSettings.EnableGroundCover);
   check(DecorationBox, FormSettings.EnableDecoration);
   check(StructuresBox, FormSettings.EnableStructures);
+  check(SettlementsBox, FormSettings.EnableSettlements);
+  check(StructureGridV2Box, FormSettings.StructureGridV2);
   check(WaterBox, FormSettings.FillWater);
   check(LavaBox, FormSettings.FillLava);
   check(FireBox, FormSettings.FillFire);
@@ -401,6 +407,14 @@ ProceduralSettings UWorldGenSettingsForm::ReadSettings() const
   if (StructuresBox)
   {
     s.EnableStructures = StructuresBox->IsChecked();
+  }
+  if (SettlementsBox)
+  {
+    s.EnableSettlements = SettlementsBox->IsChecked();
+  }
+  if (StructureGridV2Box)
+  {
+    s.StructureGridV2 = StructureGridV2Box->IsChecked();
   }
   if (WaterBox)
   {

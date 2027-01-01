@@ -161,6 +161,16 @@ bool ParseCreateWorldCliArgs(int argc, char **argv, int start_index,
       out.ReportJsonPath = argv[++i];
       continue;
     }
+    if (std::strcmp(arg, "--settlements") == 0)
+    {
+      out.EnableSettlements = true;
+      continue;
+    }
+    if (std::strcmp(arg, "--structure-grid-v2") == 0)
+    {
+      out.StructureGridV2 = true;
+      continue;
+    }
     if (arg[0] == '-')
     {
       error = std::string("unknown option: ") + arg;

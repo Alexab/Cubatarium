@@ -3,6 +3,7 @@
 
 #include "Gui/Interfaces/IUAnvilViewModel.h"
 #include "Gui/Interfaces/IUCharacterStatsViewModel.h"
+#include "Gui/Interfaces/IUChestViewModel.h"
 #include "Gui/Interfaces/IUCraftingViewModel.h"
 #include "Gui/Interfaces/IUHudViewModel.h"
 #include "Gui/Interfaces/IUNpcInteractionViewModel.h"
@@ -92,12 +93,14 @@ public:
     PlayerId = playerId;
     TargetNpcId = npcId;
   }
+  void ReleaseDialog();
   void SetOnRequestClose(std::function<void()> cb) { OnClose = std::move(cb); }
 
   bool HasActiveTarget() const override;
   NpcInteractionSnapshot QuerySnapshot() const override;
   std::string BuyOffer(size_t offerIndex, int count = 1) override;
   std::string SellOffer(size_t offerIndex, int count = 1) override;
+  std::string RepairActiveItem() override;
   std::string GiveHeldGift() override;
   std::string RecruitCompanion() override;
   std::string SetCompanionOrder(CompanionOrder order) override;
@@ -108,6 +111,32 @@ private:
   UWorld *World{nullptr};
   uint64_t PlayerId{0};
   uint64_t TargetNpcId{0};
+  std::function<void()> OnClose;
+};
+
+class UWorldChestViewModel final : public IUChestViewModel
+{
+public:
+  explicit UWorldChestViewModel(UWorld *world = nullptr) : World(world) {}
+
+  void SetWorld(UWorld *world) { World = world; }
+  UWorld *GetWorld() const { return World; }
+  bool OpenSession(uint64_t playerId, const glm::ivec3 &chestPos);
+  void ReleaseLock();
+  void SetOnRequestClose(std::function<void()> cb) { OnClose = std::move(cb); }
+
+  bool HasActiveChest() const override;
+  ChestScreenSnapshot QuerySnapshot() const override;
+  std::string TakeSlot(size_t slotIndex, int count = 64) override;
+  std::string DepositHeldItem() override;
+  std::string TakeAll() override;
+  void RequestClose() override;
+
+private:
+  UWorld *World{nullptr};
+  uint64_t PlayerId{0};
+  glm::ivec3 ChestPos{0};
+  bool Active{false};
   std::function<void()> OnClose;
 };
 

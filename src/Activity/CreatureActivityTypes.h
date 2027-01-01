@@ -39,6 +39,8 @@ struct CreatureActivityView
   bool isPlayerCharacter{false};
   /// 1 full, 0 starving.
   float satiety{1.0f};
+  /// 1 hydrated, 0 dehydrated.
+  float thirst{1.0f};
   /// Who hurt it in the last seconds, 0 when nobody did.
   CreatureId attacker{0};
   /// Its bond with the player, see CreatureBond.

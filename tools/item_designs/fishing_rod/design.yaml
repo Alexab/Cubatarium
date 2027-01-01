@@ -1,0 +1,166 @@
+version: 3
+id: fishing_rod
+atlas_size: 256
+texels_per_metre: 160
+triangle_budget: 1200
+presentation:
+  carry_euler_deg: [-90.0, 0.0, 0.0]
+  carry_right_grip: [0.0, 0.0, 0.0]
+  carry_left_grip: [0.0, 0.22, 0.0]
+  tp_euler_deg:
+  - -145
+  - 0
+  - 0
+  right_grip:
+  - 0
+  - -0.08
+  - 0
+  left_grip:
+  - 0
+  - -0.08
+  - 0
+  fp_euler_deg:
+  - -96
+  - 0
+  - -5
+  fp_scale: 0.78
+  fp_hand_offset:
+  - -0.04
+  - 0.12
+  - 0
+  tp_scale: 1.5
+materials:
+  wood:
+    color:
+    - 126
+    - 84
+    - 46
+    pattern: wood
+    uv_direction:
+    - 0
+    - 1
+    - 0
+    grain_axis: u
+  grip:
+    color:
+    - 78
+    - 50
+    - 34
+    pattern: leather
+    seam: true
+  metal:
+    color:
+    - 138
+    - 150
+    - 158
+    pattern: forged
+    metallic: 0.7
+    roughness: 0.55
+  line:
+    color:
+    - 210
+    - 202
+    - 178
+    pattern: fiber
+  bobber:
+    color:
+    - 184
+    - 58
+    - 48
+    pattern: plain
+parts:
+- name: rod_blank
+  material: wood
+  shape: revolve
+  profile:
+  - - -0.36
+    - 0.014
+  - - -0.18
+    - 0.013
+  - - 0.16
+    - 0.009
+  - - 0.38
+    - 0.005
+  sides: 8
+  offset:
+  - 0
+  - 0
+  - 0
+- name: handle_wrap
+  material: grip
+  shape: revolve
+  profile:
+  - - -0.36
+    - 0.02
+  - - -0.2
+    - 0.019
+  sides: 8
+  offset:
+  - 0
+  - 0
+  - 0
+- name: reel_spool
+  material: metal
+  shape: revolve
+  profile:
+  - - -0.02
+    - 0.028
+  - - 0.02
+    - 0.028
+  sides: 8
+  offset:
+  - 0
+  - -0.16
+  - 0.032
+  rotation:
+  - 0
+  - 0
+  - 90
+- name: tip_guide
+  material: metal
+  shape: bevel_box
+  size:
+  - 0.016
+  - 0.016
+  - 0.022
+  bevel: 0.0025
+  offset:
+  - 0
+  - 0.37
+  - 0.012
+- name: fishing_line
+  material: line
+  shape: bevel_box
+  size:
+  - 0.005
+  - 0.34
+  - 0.005
+  bevel: 0.0008
+  offset:
+  - 0
+  - 0.2
+  - 0.048
+  rotation:
+  - 10
+  - 0
+  - 0
+- name: red_bobber
+  material: bobber
+  shape: revolve
+  profile:
+  - - -0.024
+    - 0.006
+  - - 0.0
+    - 0.022
+  - - 0.024
+    - 0.006
+  sides: 8
+  offset:
+  - 0
+  - 0.03
+  - 0.075
+authorship:
+  construction: Cubatarium supply coordinate drawings
+  reference_kind: functional real-world objects and materials
+  external_meshes: false
+  external_pixels: false

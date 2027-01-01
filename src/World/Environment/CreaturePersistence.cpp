@@ -8,6 +8,7 @@
 #include "Creatures/Player/User.h"
 #include "Creatures/Spawning/CreaturePopulationRules.h"
 #include "Creatures/Stats/CreatureStatsJson.h"
+#include "Game/Economy/TradeService.h"
 #include "Game/ModePolicy.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include "World/Core/World.h"
@@ -172,6 +173,22 @@ void UCreaturePersistence::LoadCreatures(UWorld &owner,
       {
         creature->SetNpcProfile(c["npc_profile"].get<NpcProfile>());
       }
+      if (c.contains("control_kind") && c["control_kind"].is_string())
+      {
+        const std::string ck = c["control_kind"].get<std::string>();
+        if (ck == "local_player")
+          creature->SetControlKind(ActorControlKind::LocalPlayer);
+        else if (ck == "remote_player")
+          creature->SetControlKind(ActorControlKind::RemotePlayer);
+        else if (ck == "autonomous_bot")
+          creature->SetControlKind(ActorControlKind::AutonomousBot);
+        else
+          creature->SetControlKind(ActorControlKind::Wildlife);
+      }
+      else if (creature->IsScenarioNpc() || creature->GetTypeId() == "bot")
+      {
+        creature->SetControlKind(ActorControlKind::AutonomousBot);
+      }
       creature->GetBond() = ReadCreatureBond(c);
       if (creature->GetBond().tame &&
           CountsTowardNaturalPopulationLimit(creature->GetSpawnSource()))
@@ -234,6 +251,7 @@ void UCreaturePersistence::LoadCreatures(UWorld &owner,
     owner.GetBlockStateStore().Deserialize(data);
     owner.GetPoiRegistry().Deserialize(data);
     owner.GetDormantBotStore().Deserialize(data);
+    owner.GetTradeService().Deserialize(data);
     environment.SyncCreatureSpatialIndex();
   }
   catch (const std::exception &e)
@@ -271,6 +289,21 @@ void UCreaturePersistence::SaveCreatures(UWorld &owner,
         {
           item["npc_profile"] = creature.GetNpcProfile();
         }
+        switch (creature.GetControlKind())
+        {
+        case ActorControlKind::LocalPlayer:
+          item["control_kind"] = "local_player";
+          break;
+        case ActorControlKind::RemotePlayer:
+          item["control_kind"] = "remote_player";
+          break;
+        case ActorControlKind::AutonomousBot:
+          item["control_kind"] = "autonomous_bot";
+          break;
+        case ActorControlKind::Wildlife:
+        default:
+          break;
+        }
         WriteCreatureSpawnSource(item, creature.GetSpawnSource());
         if (!creature.GetSkinId().empty())
         {
@@ -307,6 +340,7 @@ void UCreaturePersistence::SaveCreatures(UWorld &owner,
   owner.GetBlockStateStore().Serialize(root);
   owner.GetPoiRegistry().Serialize(root);
   owner.GetDormantBotStore().Serialize(root);
+  owner.GetTradeService().Serialize(root);
   owner.GetItemSystem().Serialize(root);
   ownership::Validate(root, json::object(), false);
 

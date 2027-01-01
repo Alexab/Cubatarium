@@ -148,6 +148,7 @@ cubatarium_add_test(NAME multi_actor_parity_test
     SOURCES
         src/Creatures/Core/CreatureInventory.cpp
         src/Creatures/Visual/CreatureRigidModelLoader.cpp
+        src/World/Interaction/WorldBlockStateStore.cpp
         src/Test/MultiActorParityTest.cpp
     LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME multi_actor_parity_test COMMAND $<TARGET_FILE:multi_actor_parity_test>)
@@ -371,13 +372,16 @@ cubatarium_add_test(NAME bot_performance_and_save_qa_test
         src/Activity/Agents/NpcRoleActivityAgent.cpp
         src/Activity/Npc/NpcTasks.cpp
         src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/Creatures/Core/CreatureInventory.cpp
         src/Creatures/Factions/FactionSystem.cpp
+        src/Creatures/Visual/HumanAtlasCompositor.cpp
         src/Navigation/NavigationPathBudget.cpp
         src/World/Interaction/WorldBlockStateStore.cpp
         src/World/Poi/WorldPoiRegistry.cpp
         src/World/Poi/ChunkDormantBotStore.cpp
         src/Test/BotPerformanceAndSaveQaTest.cpp
+    DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
     LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME bot_performance_and_save_qa_test COMMAND $<TARGET_FILE:bot_performance_and_save_qa_test>)
 set_tests_properties(bot_performance_and_save_qa_test PROPERTIES LABELS "unit;creatures")

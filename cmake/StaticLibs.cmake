@@ -182,6 +182,7 @@ set(CUBATARIUM_GUI_SOURCES
     src/Gui/Screens/CharacterSheetQa.cpp
     src/Gui/Screens/CharacterSheetRefresh.cpp
     src/Gui/Screens/CharacterSheetScreen.cpp
+    src/Gui/Screens/ChestScreen.cpp
     src/Gui/Screens/ConsoleScreen.cpp
     src/Gui/Screens/CraftingScreen.cpp
     src/Gui/Screens/CreativePaletteGrid.cpp

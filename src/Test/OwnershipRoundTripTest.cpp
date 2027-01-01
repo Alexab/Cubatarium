@@ -4,6 +4,7 @@
 #include "Render/Textures/TextureCube.h"
 #include "World/Core/World.h"
 #include "World/Persistence/OwnershipSnapshot.h"
+#include "World/Poi/ChunkDormantBotStore.h"
 #include "Test/CreatureLifeCycleFixture.h"
 #include <iostream>
 #include "World/Items/WorldItemSystem.h"
@@ -93,6 +94,117 @@ void TestWorldRoundTrip(const fs::path &root)
     refuse([&] { world->SaveSessionSnapshotMetadataOnly(root.string()); });
     refuse([&] { world->SaveSessionSnapshot(root.string(), true); });
     refuse([&] { world->Save(root.string()); });
+  }
+
+  // Bot + chest + dormant bot ownership validation round-trip & duplicate rejection.
+  {
+    const auto botFolder = root / "bot-ownership";
+    fs::create_directories(botFolder);
+    const auto botPath = botFolder / "creatures.json";
+    WriteOwnershipJson(botFolder / "users.json", Json::object());
+    Json doc = {
+        {"format_version", 2},
+        {"creatures",
+         Json::array({{{"id", 200},
+                       {"type", "bot"},
+                       {"control_kind", "autonomous_bot"},
+                       {"npc_profile",
+                        {{"role_id", "farmer"},
+                         {"display_name", "Alden"},
+                         {"faction", "villagers"}}},
+                       {"human_appearance",
+                        {{"body_variant", "male"},
+                         {"skin_tone_id", "warm"},
+                         {"top_primary_color", "ochre"}}}},
+                      {{"id", 202}, {"type", "wolf"}}})},
+        {"block_states",
+         {{"revision", 3},
+          {"chests",
+           Json::array({{{"pos", {10, 64, 10}},
+                         {"settlement_id", 77},
+                         {"slots",
+                          Json::array({{{"slot", 0},
+                                        {"kind", "item"},
+                                        {"id", "coin"},
+                                        {"count", 15},
+                                        {"instance_id", 9001}}})}}})}}},
+        {"dormant_bots",
+         Json::array({{{"original_id", 201},
+                       {"type", "bot"},
+                       {"npc_profile",
+                        {{"role_id", "guard"},
+                         {"display_name", "Bram"},
+                         {"faction", "villagers"}}},
+                       {"pos", {200.f, 65.f, 200.f}},
+                       {"health", 20.f},
+                       {"max_health", 20.f},
+                       {"satiety", 85.f},
+                       {"thirst", 90.f},
+                       {"fatigue", 5.f},
+                       {"inventory", Json::object()}}})}};
+    WriteOwnershipJson(botPath, doc);
+    auto world = makeWorld();
+    world->LoadCreatures(botPath.string());
+    const UCreature *bot = world->GetCreature(200);
+    Require(bot && bot->GetTypeId() == "bot" &&
+                bot->GetControlKind() == ActorControlKind::AutonomousBot &&
+                bot->GetNpcProfile().RoleId == "farmer" &&
+                bot->GetHumanAppearance().topPrimaryColor == "ochre",
+            "bot control_kind, profile, and appearance survived load");
+    Require(world->GetBlockStateStore().CountInChest(
+                {10, 64, 10}, InventoryEntryKind::Item, "coin") == 15,
+            "chest coin stack survived ownership load");
+    Require(world->GetDormantBotStore().Count() == 1 &&
+                world->GetDormantBotStore().GetRecords()[0].Satiety == 85.f,
+            "dormant bot record & vitals survived load");
+    world->SaveCreatures(botPath.string());
+
+    auto reloaded = makeWorld();
+    reloaded->LoadCreatures(botPath.string());
+    Require(reloaded->GetCreature(200) &&
+                reloaded->GetCreature(200)->GetControlKind() ==
+                    ActorControlKind::AutonomousBot &&
+                reloaded->GetBlockStateStore().CountInChest(
+                    {10, 64, 10}, InventoryEntryKind::Item, "coin") == 15,
+            "bot + chest ownership survived full save/load round-trip");
+
+    // Duplicate instance_id across chest and world physical body must fail validation.
+    Json badDup = doc;
+    badDup["world_physical_v2"] = Json::array(
+        {{{"id", 16},
+          {"kind", 0},
+          {"instance", 9001},
+          {"count", 1},
+          {"item", "coin"},
+          {"position", {1, 2, 3}},
+          {"velocity", {0, 0, 0}},
+          {"size", {1, 1, 1}}}});
+    const auto dupPath = botFolder / "dup_instance.json";
+    WriteOwnershipJson(dupPath, badDup);
+    auto dupWorld = makeWorld();
+    bool dupFailed = false;
+    try
+    {
+      dupWorld->LoadCreatures(dupPath.string());
+    }
+    catch (const std::exception &)
+    {
+      dupFailed = true;
+    }
+    Require(dupFailed, "duplicate instance_id between chest and physical drop rejected");
+
+    // Per-owner UCreatureBonds guard target isolation & owner remap.
+    UCreatureBonds bonds;
+    UCreature *reloadedBot = reloaded->GetCreature(200);
+    Require(reloadedBot != nullptr && reloaded->GetCreature(202) != nullptr,
+            "reloaded bot and attacker exist for bonds test");
+    bonds.NoteHurt(*reloaded, 202, *reloadedBot);
+    Require(bonds.GuardTargetForOwner(200) == 202,
+            "per-owner pet guard target tracks hurt bot owner");
+    bonds.RemapOwner(200, 420);
+    Require(bonds.GuardTargetForOwner(420) == 202 &&
+                bonds.GuardTargetForOwner(200) == 0,
+            "RemapOwner migrates guard target cleanly");
   }
 }
 }

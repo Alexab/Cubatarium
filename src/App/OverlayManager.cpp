@@ -10,6 +10,7 @@
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Screens/AnvilScreen.h"
 #include "Gui/Screens/CharacterSheetScreen.h"
+#include "Gui/Screens/ChestScreen.h"
 #include "Gui/Screens/ConsoleScreen.h"
 #include "Gui/Screens/CraftingScreen.h"
 #include "Gui/Screens/CreativePaletteScreen.h"
@@ -153,8 +154,17 @@ void UOverlayManager::CloseOverlay(OverlayId id, bool postCloseAudio)
       AnvilScreen->SetVisible(false);
     }
     break;
+  case OverlayId::Chest:
+    CancelCapture(OverlayPointerCapture::Chest);
+    ChestViewModel.ReleaseLock();
+    if (ChestScreen)
+    {
+      ChestScreen->SetVisible(false);
+    }
+    break;
   case OverlayId::NpcInteraction:
     CancelCapture(OverlayPointerCapture::NpcInteraction);
+    NpcInteractionViewModel.ReleaseDialog();
     if (NpcInteractionScreen)
     {
       NpcInteractionScreen->SetVisible(false);
@@ -191,6 +201,7 @@ void UOverlayManager::CloseAllInGameOverlays(UGameSession *session)
   SetOpen(OverlayId::CharacterSheet, false);
   CloseOverlay(OverlayId::Crafting);
   CloseOverlay(OverlayId::Anvil);
+  CloseOverlay(OverlayId::Chest);
   CloseOverlay(OverlayId::NpcInteraction);
   if (PaletteScreen)
   {
@@ -288,6 +299,14 @@ OverlayEscapeResult UOverlayManager::HandleEscapeKey()
     result.SyncCursor = true;
     return result;
   }
+  if (IsOpen(OverlayId::Chest))
+  {
+    CloseOverlay(OverlayId::Chest);
+    result.Handled = true;
+    result.ClearGuiInput = true;
+    result.SyncCursor = true;
+    return result;
+  }
   if (IsOpen(OverlayId::NpcInteraction))
   {
     CloseOverlay(OverlayId::NpcInteraction);
@@ -320,6 +339,7 @@ void UOverlayManager::OpenPlayerWindow(UWorld *world, UGameSession *session,
   CloseOverlay(OverlayId::WorldGen);
   CloseOverlay(OverlayId::Crafting);
   CloseOverlay(OverlayId::Anvil);
+  CloseOverlay(OverlayId::Chest);
   CloseOverlay(OverlayId::NpcInteraction);
 }
 
@@ -355,11 +375,35 @@ void UOverlayManager::OpenAnvil(UWorld *world)
   }
   SetOpen(OverlayId::Anvil, true);
   CloseOverlay(OverlayId::Crafting);
+  CloseOverlay(OverlayId::Chest);
   CloseOverlay(OverlayId::NpcInteraction);
   CloseOverlay(OverlayId::Palette);
   CloseOverlay(OverlayId::WorldGen);
   CloseOverlay(OverlayId::CharacterSheet);
   AnvilScreen->SetVisible(true);
+}
+
+bool UOverlayManager::OpenChest(UWorld *world, uint64_t playerId,
+                                const glm::ivec3 &chestPos)
+{
+  if (!ChestScreen || !world)
+    return false;
+  if (ChestViewModel.GetWorld() != world)
+  {
+    ChestViewModel.SetWorld(world);
+    ChestScreen->ResetForWorldChange();
+  }
+  if (!ChestViewModel.OpenSession(playerId, chestPos))
+    return false;
+  SetOpen(OverlayId::Chest, true);
+  CloseOverlay(OverlayId::Crafting);
+  CloseOverlay(OverlayId::Anvil);
+  CloseOverlay(OverlayId::NpcInteraction);
+  CloseOverlay(OverlayId::Palette);
+  CloseOverlay(OverlayId::WorldGen);
+  CloseOverlay(OverlayId::CharacterSheet);
+  ChestScreen->SetVisible(true);
+  return true;
 }
 
 void UOverlayManager::OpenNpcInteraction(UWorld *world, uint64_t playerId,
@@ -375,9 +419,11 @@ void UOverlayManager::OpenNpcInteraction(UWorld *world, uint64_t playerId,
     NpcInteractionScreen->ResetForWorldChange();
   }
   NpcInteractionViewModel.SetSessionTargets(playerId, npcId);
+  world->SetActiveDialogNpc(npcId, playerId);
   SetOpen(OverlayId::NpcInteraction, true);
   CloseOverlay(OverlayId::Crafting);
   CloseOverlay(OverlayId::Anvil);
+  CloseOverlay(OverlayId::Chest);
   CloseOverlay(OverlayId::Palette);
   CloseOverlay(OverlayId::WorldGen);
   CloseOverlay(OverlayId::CharacterSheet);
@@ -670,6 +716,14 @@ void UOverlayManager::BuildAllInGameOverlays(
   CloseOverlay(OverlayId::Anvil);
   AnvilScreen = std::move(anvil);
 
+  ChestViewModel.SetWorld(world);
+  ChestViewModel.SetOnRequestClose([&app]() { app.CloseChestScreen(); });
+  auto chestScreen = std::make_unique<UChestScreen>(&ChestViewModel);
+  chestScreen->OnAttach(gui);
+  chestScreen->Build(gui);
+  CloseOverlay(OverlayId::Chest);
+  ChestScreen = std::move(chestScreen);
+
   NpcInteractionViewModel.SetWorld(world);
   NpcInteractionViewModel.SetOnRequestClose(
       [&app]() { app.CloseNpcInteractionScreen(); });
@@ -727,6 +781,10 @@ void UOverlayManager::NotifyAllMetricsChanged(const GuiMetrics &metrics)
   {
     AnvilScreen->OnMetricsChanged(metrics);
   }
+  if (ChestScreen)
+  {
+    ChestScreen->OnMetricsChanged(metrics);
+  }
   if (NpcInteractionScreen)
   {
     NpcInteractionScreen->OnMetricsChanged(metrics);
@@ -773,6 +831,10 @@ void UOverlayManager::UpdateAll(double dt, UWorld *world, const UiSettings &ui,
   if (IsOpen(OverlayId::Anvil) && AnvilScreen)
   {
     AnvilScreen->Update(dt);
+  }
+  if (IsOpen(OverlayId::Chest) && ChestScreen)
+  {
+    ChestScreen->Update(dt);
   }
   if (IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen)
   {
@@ -858,6 +920,11 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
   {
     notifyViewport(AnvilScreen.get());
     gui.RenderOverlay(*AnvilScreen->GetRoot(), width, height, false);
+  }
+  if (IsOpen(OverlayId::Chest) && ChestScreen && ChestScreen->GetRoot())
+  {
+    notifyViewport(ChestScreen.get());
+    gui.RenderOverlay(*ChestScreen->GetRoot(), width, height, false);
   }
   if (IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen &&
       NpcInteractionScreen->GetRoot())
@@ -1076,6 +1143,12 @@ bool UOverlayManager::RoutePointerDown(const GuiMouseEvent &event,
   {
     return true;
   }
+  if (tryOverlay(OverlayId::Chest,
+                 ChestScreen ? ChestScreen->GetRoot() : nullptr,
+                 OverlayPointerCapture::Chest))
+  {
+    return true;
+  }
   if (tryOverlay(OverlayId::NpcInteraction,
                  NpcInteractionScreen ? NpcInteractionScreen->GetRoot()
                                       : nullptr,
@@ -1145,6 +1218,9 @@ bool UOverlayManager::RouteCapturedMove(const GuiMouseEvent &event,
   case OverlayPointerCapture::Anvil:
     return IsOpen(OverlayId::Anvil) && AnvilScreen &&
            route(AnvilScreen->GetRoot());
+  case OverlayPointerCapture::Chest:
+    return IsOpen(OverlayId::Chest) && ChestScreen &&
+           route(ChestScreen->GetRoot());
   case OverlayPointerCapture::NpcInteraction:
     return IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen &&
            route(NpcInteractionScreen->GetRoot());
@@ -1179,6 +1255,10 @@ bool UOverlayManager::RouteHoverMove(const GuiMouseEvent &event)
   if (IsOpen(OverlayId::Anvil) && AnvilScreen)
   {
     handled |= routeMove(AnvilScreen->GetRoot());
+  }
+  if (IsOpen(OverlayId::Chest) && ChestScreen)
+  {
+    handled |= routeMove(ChestScreen->GetRoot());
   }
   if (IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen)
   {
@@ -1216,6 +1296,12 @@ void UOverlayManager::RouteCapturedUpFallback(const GuiMouseEvent &event,
     if (IsOpen(OverlayId::Anvil) && AnvilScreen)
     {
       routeUp(AnvilScreen->GetRoot());
+    }
+    break;
+  case OverlayPointerCapture::Chest:
+    if (IsOpen(OverlayId::Chest) && ChestScreen)
+    {
+      routeUp(ChestScreen->GetRoot());
     }
     break;
   case OverlayPointerCapture::NpcInteraction:
@@ -1278,6 +1364,10 @@ bool UOverlayManager::RouteScroll(const GuiScrollEvent &event, int mouseX,
     return true;
   }
   if (IsOpen(OverlayId::Anvil))
+  {
+    return true;
+  }
+  if (IsOpen(OverlayId::Chest))
   {
     return true;
   }

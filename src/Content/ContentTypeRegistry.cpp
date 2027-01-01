@@ -1,4 +1,5 @@
 #include "Content/ContentTypeRegistry.h"
+#include "Creatures/Core/RoleAppearancePreset.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
@@ -190,6 +191,17 @@ void UContentTypeRegistry::IndexCreatures(
         CreatureEntries[typeId] = {};
       }
       CreatureEntries[typeId].push_back(entry);
+    }
+    if (Id == "bot")
+    {
+      for (const std::string &role : AllRoleAppearancePresetIds())
+      {
+        const CatalogEntry presetEntry{"bot:" + role, "Bot (" + role + ")"};
+        for (const auto &typeId : typeIds)
+        {
+          CreatureEntries[typeId].push_back(presetEntry);
+        }
+      }
     }
   }
   for (auto &pair : CreatureEntries)

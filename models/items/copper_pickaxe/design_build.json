@@ -4,7 +4,7 @@
   "triangles": 324,
   "sources": {
     "tools/item_designs/copper_pickaxe/design.yaml": "459c8001e86cf9bd9333c2f84270b77ee34293b4bdc9d60d768fcce70ac33b5c",
-    "tools/item_designs/provenance.json": "021d0a020e5b9e24c0b059ecf54f87f54c3de052b6da214d0ad0687ec9ed2b45",
+    "tools/item_designs/provenance.json": "29be0a006a43bec2a9be640b87978e1be209e358a97e971cab8940c84c92d758",
     "LICENSE": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e"
   },
   "physical_fit": {

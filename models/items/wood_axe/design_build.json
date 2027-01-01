@@ -4,7 +4,7 @@
   "triangles": 276,
   "sources": {
     "tools/item_designs/wood_axe/design.yaml": "149c19d20e0ce576df411a09a00e38b05eb8abde853c1472a8bd56321093815e",
-    "tools/item_designs/provenance.json": "021d0a020e5b9e24c0b059ecf54f87f54c3de052b6da214d0ad0687ec9ed2b45",
+    "tools/item_designs/provenance.json": "29be0a006a43bec2a9be640b87978e1be209e358a97e971cab8940c84c92d758",
     "LICENSE": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e"
   },
   "physical_fit": {
@@ -16,7 +16,7 @@
     ]
   },
   "definition": {
-    "content/items/wood_axe.json": "e2f69499c4cfa111c977c012cc2a96eab40680dc1438ef95889da9504fc0919c"
+    "content/items/wood_axe.json": "b21d16137cb16cdf400033f10ad78d7dd49801b7942e8e9c1c642ed4b3aa44d7"
   },
   "generator": {
     "version": 3,

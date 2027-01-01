@@ -54,8 +54,8 @@ Base Survival rates (Normal = ×1):
 
 | Need | Base rate |
 |------|-----------|
-| Satiety drain | 0.15 / sec |
-| Thirst drain | 0.2 / sec |
+| Satiety drain | 0.04 / sec |
+| Thirst drain | 0.055 / sec |
 | Breath drain (in water AABB) | 6 / sec |
 | Breath recover (out of water) | 20 / sec |
 | Drown / starve damage | 2 / sec when breath or satiety/thirst ≤ 0 (autonomous bots take fatigue/regen penalties rather than lethal starvation/dehydration damage) |
@@ -98,7 +98,7 @@ Uses human skins (`human_*` compatible with `bot`). Spawn via palette or
 ## JSON (optional on definition)
 
 ```json
-"vitals": { "max_health": 100, "max_fatal_wounds": 3, "armor": 0 },
+"vitals": { "max_health": 100, "max_fatal_wounds": 1, "armor": 0 },
 "attributes": { "strength": 10, "perception": 10 }
 ```
 

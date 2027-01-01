@@ -27,7 +27,8 @@ void ApplyExhaustBackoff(CreatureNavigationState &state)
       std::min(kPathExhaustBackoffMax, state.exhaust_backoff_sec * 2.0f);
 }
 
-bool IsDistantPathLod(const UWorld &world, const glm::vec3 &body_origin)
+bool IsDistantPathLod(const UWorld &world, const glm::vec3 &body_origin,
+                      uint64_t creature_id)
 {
   const std::optional<ControlledCreatureInfo> controlled =
       world.QueryControlledCreatureInfo();
@@ -35,8 +36,20 @@ bool IsDistantPathLod(const UWorld &world, const glm::vec3 &body_origin)
   {
     return false;
   }
-  return HorizontalDistanceXZ(body_origin, controlled->bodyOrigin) >
-         kPathLodDistanceBlocks;
+  float lodDist = kPathLodDistanceBlocks;
+  if (creature_id != 0)
+  {
+    if (const UCreature *c = world.GetCreature(creature_id);
+        c && c->IsScenarioNpc())
+    {
+      const std::string &role = c->GetNpcProfile().RoleId;
+      if (role == "wandering_trader" || role == "guard" || role == "companion")
+        lodDist = 112.0f;
+      else
+        lodDist = 80.0f;
+    }
+  }
+  return HorizontalDistanceXZ(body_origin, controlled->bodyOrigin) > lodDist;
 }
 
 void AdvanceDirectShortcuts(CreatureNavigationState &state,
@@ -113,7 +126,7 @@ CreatureNavigationSteerResult SteerCreatureAlongPath(
     }
   }
 
-  const bool distant = IsDistantPathLod(world, body_origin);
+  const bool distant = IsDistantPathLod(world, body_origin, creature_id);
   if (!distant && state.use_steering_only && state.path_recalc_timer <= 0.0f)
   {
     state.use_steering_only = false;

@@ -808,6 +808,30 @@ void UApplication::OpenAnvilScreen()
   SyncCursorVisibility();
 }
 
+bool UApplication::OpenChestScreen(const glm::ivec3 &chestPos)
+{
+  if (!World)
+    return false;
+  const uint64_t playerId = World->GetControlledCreatureId() != 0
+                                ? World->GetControlledCreatureId()
+                                : World->GetPlayerCreatureId();
+  if (playerId == 0)
+    return false;
+  if (!Overlays.OpenChest(World.get(), playerId, chestPos))
+  {
+    ShowInteractionMessage("Chest is in use", 2.f);
+    return false;
+  }
+  SyncCursorVisibility();
+  return true;
+}
+
+void UApplication::CloseChestScreen()
+{
+  Overlays.CloseOverlay(OverlayId::Chest, true);
+  SyncCursorVisibility();
+}
+
 void UApplication::OpenNpcInteractionScreen(uint64_t npcId)
 {
   if (!World)
@@ -966,6 +990,16 @@ void UApplication::Update(double dt)
       hud->SetInteractivePointer(UsesUiPointer());
     }
     Overlays.UpdateAll(dt, World.get(), Ui, syncCursor);
+    if (World)
+    {
+      while (true)
+      {
+        const std::string hudMsg = World->ConsumePendingHudMessage();
+        if (hudMsg.empty())
+          break;
+        ShowInteractionMessage(hudMsg, 2.5f);
+      }
+    }
 #ifndef __ANDROID__
     UpdateNativeItemsQa(dt);
 #endif

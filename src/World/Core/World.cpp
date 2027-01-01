@@ -251,6 +251,12 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
 {
   ColumnRecords.BindBirthSource(this,&BlockWorld.GetChunkManager(),BlockWorld.GetChunkManager().GetInputRevisionIdentity(),&StreamingFrameEpoch);
   Collision.SetBlockStateStore(&BlockStates);
+  BlockStates.SetOnBlockStateChanged(
+      [this](const glm::ivec3 &pos, BlockStateKind kind, uint64_t)
+      {
+        if (kind == BlockStateKind::Door)
+          SyncDoorStateVisual(pos);
+      });
   if (TextureCubeInstance)
   {
     BlockRegistry =
@@ -4025,6 +4031,120 @@ void UWorld::MarkBlockChunkDirtyFromPhysics(glm::ivec3 blockPos)
     return;
   }
   MarkBlockChunkDirty(blockPos);
+}
+
+void UWorld::SetActiveDialogNpc(CreatureId npcId, CreatureId playerId)
+{
+  if (npcId == 0 || playerId == 0)
+    return;
+  ActiveDialogNpcs[npcId] = playerId;
+}
+
+void UWorld::ClearActiveDialogNpc(CreatureId npcId)
+{
+  if (npcId == 0)
+    ActiveDialogNpcs.clear();
+  else
+    ActiveDialogNpcs.erase(npcId);
+}
+
+CreatureId UWorld::GetDialogPartnerForNpc(CreatureId npcId) const noexcept
+{
+  const auto it = ActiveDialogNpcs.find(npcId);
+  return it == ActiveDialogNpcs.end() ? 0 : it->second;
+}
+
+void UWorld::PushHudMessage(std::string message)
+{
+  if (message.empty())
+    return;
+  if (PendingHudMessages.size() >= 16)
+    PendingHudMessages.erase(PendingHudMessages.begin());
+  PendingHudMessages.push_back(std::move(message));
+}
+
+std::string UWorld::ConsumePendingHudMessage()
+{
+  if (PendingHudMessages.empty())
+    return {};
+  std::string msg = std::move(PendingHudMessages.front());
+  PendingHudMessages.erase(PendingHudMessages.begin());
+  return msg;
+}
+
+void UWorld::SyncDoorStateVisual(const glm::ivec3 &basePos)
+{
+  if (SyncingDoorVisual || !BlockRegistry)
+    return;
+  DoorBlockState *door = BlockStates.GetDoorMutable(basePos);
+  if (!door)
+    return;
+
+  struct Guard
+  {
+    bool &Flag;
+    ~Guard() { Flag = false; }
+  } guard{SyncingDoorVisual};
+  SyncingDoorVisual = true;
+
+  const auto isDoorBlockName = [](const std::string &n) -> bool
+  {
+    return n == "wooden_door" || n == "wooden_door_upper" ||
+           n == "wooden_gate" || n == "trapdoor";
+  };
+
+  if (door->Open)
+  {
+    const std::string lowerName =
+        BlockRegistry->GetTypeNameById(BlockWorld.GetBlock(basePos));
+    if (door->SavedLowerBlock.empty() && isDoorBlockName(lowerName))
+      door->SavedLowerBlock = lowerName;
+    if (door->DoubleTall)
+    {
+      const glm::ivec3 upperPos = basePos + glm::ivec3(0, 1, 0);
+      const std::string upperName =
+          BlockRegistry->GetTypeNameById(BlockWorld.GetBlock(upperPos));
+      if (door->SavedUpperBlock.empty())
+      {
+        if (upperName == "wooden_door_upper" || upperName == "wooden_door")
+          door->SavedUpperBlock = upperName;
+        else
+          door->DoubleTall = false;
+      }
+      if (door->DoubleTall && isDoorBlockName(upperName))
+        ReplaceBlockAt(upperPos, "air");
+    }
+    if (isDoorBlockName(lowerName))
+      ReplaceBlockAt(basePos, "air");
+  }
+  else
+  {
+    // Do not slam the doorway shut on top of a player or bot standing inside.
+    const CollisionVolume lowerVol{BlockCenter(basePos), glm::vec3(0.45f)};
+    bool occupied = CheckCreatureCollisionVolume(lowerVol, 0);
+    if (!occupied && door->DoubleTall && !door->SavedUpperBlock.empty())
+    {
+      const CollisionVolume upperVol{BlockCenter(basePos + glm::ivec3(0, 1, 0)),
+                                     glm::vec3(0.45f)};
+      occupied = CheckCreatureCollisionVolume(upperVol, 0);
+    }
+    if (occupied)
+    {
+      BlockStates.DeferDoorClose(basePos, 0.75f);
+      return;
+    }
+    if (!door->SavedLowerBlock.empty() &&
+        BlockWorld.GetBlock(basePos) == BLOCK_AIR)
+    {
+      ReplaceBlockAt(basePos, door->SavedLowerBlock);
+    }
+    if (door->DoubleTall && !door->SavedUpperBlock.empty())
+    {
+      const glm::ivec3 upperPos = basePos + glm::ivec3(0, 1, 0);
+      if (BlockWorld.GetBlock(upperPos) == BLOCK_AIR)
+        ReplaceBlockAt(upperPos, door->SavedUpperBlock);
+    }
+  }
 }
 
 } // namespace cutum

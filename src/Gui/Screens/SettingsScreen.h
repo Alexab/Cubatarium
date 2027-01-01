@@ -168,6 +168,9 @@ private:
   UGuiCheckbox *FoliageClimbBox{nullptr};
   UGuiCheckbox *FallDamageBox{nullptr};
   UGuiCheckbox *SneakEdgeBox{nullptr};
+  UGuiLabel *BotWorldEditsLabel{nullptr};
+  UGuiButton *BotWorldEditsButton{nullptr};
+  std::string SelectedBotWorldEdits{"role"};
   UGuiLabel *BindingHelp{nullptr};
   std::array<UGuiLabel *, PlayerBindings::Bindings.size()> BindingLabels{};
   std::array<UGuiTextInput *, PlayerBindings::Bindings.size()> BindingInputs{};

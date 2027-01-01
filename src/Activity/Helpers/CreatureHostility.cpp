@@ -1,6 +1,7 @@
 #include "Activity/Helpers/CreatureHostility.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
+#include "Game/ModePolicy.h"
 #include "World/Core/World.h"
 
 namespace cutum
@@ -103,7 +104,27 @@ bool IsHostileEngagementTarget(const UWorld &world, CreatureId selfId,
   }
   const FactionId selfFaction = world.ResolveCreatureFaction(*self);
   const FactionId otherFaction = world.ResolveCreatureFaction(*other);
-  if (selfFaction == FactionId::Player && otherFaction == FactionId::Bandits)
+  const bool allowAggro =
+      !world.IsPlayerDead() &&
+      ModePolicy::AllowsHostileAggro(world.GetGameMode(), world.GetDifficulty());
+  const bool involvesPlayerSide =
+      other->IsPlayerCharacter() || self->IsPlayerCharacter() ||
+      otherFaction == FactionId::Player || selfFaction == FactionId::Player;
+  CreatureId playerId = 0;
+  if (other->IsPlayerCharacter())
+    playerId = candidateId;
+  else if (self->IsPlayerCharacter())
+    playerId = selfId;
+  else if (self->IsScenarioNpc() && self->GetNpcProfile().OwnerId != 0)
+    playerId = self->GetNpcProfile().OwnerId;
+  uint64_t settlementId = 0;
+  if (self->IsScenarioNpc() && self->GetNpcProfile().SettlementId != 0)
+    settlementId = self->GetNpcProfile().SettlementId;
+  else if (other->IsScenarioNpc() && other->GetNpcProfile().SettlementId != 0)
+    settlementId = other->GetNpcProfile().SettlementId;
+  if (world.GetFactionSystem().IsHostile(selfFaction, otherFaction, playerId,
+                                         settlementId, involvesPlayerSide,
+                                         allowAggro))
   {
     return true;
   }

@@ -14,7 +14,7 @@
     "health": 4,
     "duration": 1.0
   },
-  "model": "models/items/cooked_meat/model.gltf",
+  "model": "models/items/cooked_fish/model.gltf",
   "visual": {
     "fit_axis": "longest",
     "wield_euler_deg": [

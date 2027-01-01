@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <filesystem>
+#include <list>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -26,11 +27,22 @@ public:
   static constexpr size_t kMaxCachedLayers = 96;
 
   const DecodedLayerRgba *LoadLayer(const std::filesystem::path &path);
-  void Clear() noexcept { Layers.clear(); }
-  size_t Count() const noexcept { return Layers.size(); }
+  void Clear() noexcept
+  {
+    Index.clear();
+    Lru.clear();
+  }
+  size_t Count() const noexcept { return Index.size(); }
+  size_t TotalPixelBytes() const noexcept;
 
 private:
-  std::unordered_map<std::string, DecodedLayerRgba> Layers;
+  struct Entry
+  {
+    std::string Key;
+    DecodedLayerRgba Data;
+  };
+  std::list<Entry> Lru;
+  std::unordered_map<std::string, std::list<Entry>::iterator> Index;
 };
 
 struct HumanAtlasCompositeResult

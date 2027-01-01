@@ -229,7 +229,7 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
   {
     if (pred.Capability.Channel == InfluenceChannel::Dig)
     {
-      world.CancelBreakSession();
+      world.CancelBreakSessionForCreature(pred.SourceId);
     }
     InfluenceEvent ev;
     ev.Kind = InfluenceEventKind::Cancelled;

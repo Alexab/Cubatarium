@@ -95,6 +95,9 @@ void UChunkDormantBotStore::Serialize(nlohmann::json &root) const
                    {"yaw", r.Yaw},
                    {"health", r.Health},
                    {"max_health", r.MaxHealth},
+                   {"satiety", r.Satiety},
+                   {"thirst", r.Thirst},
+                   {"fatigue", r.Fatigue},
                    {"inventory", r.InventoryJson},
                    {"offloaded_day_time", r.OffloadedAtDayTime}});
   }
@@ -130,6 +133,9 @@ void UChunkDormantBotStore::Deserialize(const nlohmann::json &root)
     r.Yaw = j.value("yaw", 0.f);
     r.Health = j.value("health", 20.f);
     r.MaxHealth = j.value("max_health", 20.f);
+    r.Satiety = j.value("satiety", 100.f);
+    r.Thirst = j.value("thirst", 100.f);
+    r.Fatigue = j.value("fatigue", 0.f);
     if (j.contains("inventory"))
       r.InventoryJson = j["inventory"];
     r.OffloadedAtDayTime = j.value("offloaded_day_time", 0.f);

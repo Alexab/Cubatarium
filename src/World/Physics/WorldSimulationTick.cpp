@@ -552,7 +552,11 @@ void ResolveActorInfluence(UWorld &world, UCreature &actor, float dt)
     if (!isPlayer &&
         (!caps.canDig ||
          !AllowsBotWorldEdit(world.GetBotWorldEditPolicy(),
-                             intent.Influence.AutonomousExpansion)))
+                             intent.Influence.AutonomousExpansion) ||
+         (world.GetBotWorldEditPolicy() == BotWorldEditPolicy::Role &&
+          intent.Influence.HasTargetBlock &&
+          world.GetBlockStateStore().IsPlayerPlacedBlock(
+              intent.Influence.TargetBlockPos))))
     {
       clearInfluence();
       return;
@@ -593,7 +597,24 @@ void ResolveActorInfluence(UWorld &world, UCreature &actor, float dt)
   if (channel == InfluenceChannel::Ranged)
   {
     bool firedPhysical = false;
-    if ((isPlayer || caps.canShootRanged) && actor.CarryHandCount == 0)
+    const bool allowCombat = ModePolicy::AllowsCombatDamage(world.GetGameMode());
+    bool targetAllowed = allowCombat;
+    if (targetAllowed && intent.Influence.TargetId != 0)
+    {
+      if (const UCreature *target = world.GetCreature(intent.Influence.TargetId))
+      {
+        if ((target->IsPlayerCharacter() ||
+             target->GetId() == world.GetControlledCreatureId()) &&
+            !ModePolicy::AllowsHostileAggro(world.GetGameMode(),
+                                            world.GetDifficulty()))
+        {
+          targetAllowed = false;
+        }
+      }
+    }
+    if (targetAllowed && (isPlayer || caps.canShootRanged) &&
+        actor.CarryHandCount == 0 &&
+        actor.GetTimeSinceLastInfluenceSec() >= 0.45f)
     {
       const auto *active = actor.GetInventory().GetActiveEntryRef();
       const auto *defs = world.GetItemDefinitionStorage();
@@ -620,12 +641,18 @@ void ResolveActorInfluence(UWorld &world, UCreature &actor, float dt)
           const glm::vec3 eye = actor.GetEyePosition();
           const glm::vec3 dir = ComputeBallisticLaunchDirection(
               eye, targetPos, kArrowLaunchSpeed, 18.0f);
+          actor.BowCharge = kFullCharge;
           firedPhysical = UWorldItemActions::FireArrow(
               world.GetItemSystem(), world, actor, eye, dir, kFullCharge);
+          actor.BowCharge = 0.0f;
+          if (firedPhysical)
+          {
+            actor.ResetInfluenceCooldown();
+          }
         }
       }
     }
-    if (!firedPhysical && intent.Influence.TargetId != 0)
+    if (!firedPhysical && targetAllowed && intent.Influence.TargetId != 0)
     {
       CreatureCombat::TryRangedStrike(world, actor, world.GetGameMode());
     }
@@ -637,10 +664,24 @@ void ResolveActorInfluence(UWorld &world, UCreature &actor, float dt)
   {
     if (intent.Influence.WorldUse)
     {
-      if (isPlayer ||
-          (caps.canUseTools &&
-           AllowsBotWorldEdit(world.GetBotWorldEditPolicy(),
-                              intent.Influence.AutonomousExpansion)))
+      const auto *active = actor.GetInventory().GetActiveEntryRef();
+      const auto *defs = world.GetItemDefinitionStorage();
+      const auto *def = (active && !active->empty && defs) ? defs->Get(active->Id)
+                                                           : nullptr;
+      const std::string action = def ? def->Use.Interaction : std::string{};
+      const bool isFishing = action == "fish";
+      const bool isCreatureShear =
+          action == "shear" && intent.Influence.TargetId != 0;
+      const bool permitted =
+          isPlayer ||
+          (isFishing ? caps.canFish
+                     : isCreatureShear
+                           ? caps.canUseTools
+                           : (caps.canUseTools &&
+                              AllowsBotWorldEdit(
+                                  world.GetBotWorldEditPolicy(),
+                                  intent.Influence.AutonomousExpansion)));
+      if (permitted)
       {
         std::string reason;
         if (intent.Influence.TargetId != 0)
@@ -664,6 +705,49 @@ void ResolveActorInfluence(UWorld &world, UCreature &actor, float dt)
     clearInfluence();
     return;
   }
+
+  if (channel == InfluenceChannel::Interact)
+  {
+    if (intent.Influence.HasTargetBlock)
+    {
+      const glm::ivec3 pos = intent.Influence.TargetBlockPos;
+      const BlockId bid = world.GetBlockWorld().GetBlock(pos);
+      const std::string &bname = world.GetBlockRegistry().GetTypeNameById(bid);
+      if ((bname == "wooden_door" || bname == "wooden_door_upper" ||
+           bname == "wooden_gate" || bname == "trapdoor") &&
+          (isPlayer || caps.canOpenDoors))
+      {
+        const glm::ivec3 basePos = (bname == "wooden_door_upper")
+                                       ? (pos - glm::ivec3(0, 1, 0))
+                                       : pos;
+        const std::string &aboveName = world.GetBlockRegistry().GetTypeNameById(
+            world.GetBlockWorld().GetBlock(basePos + glm::ivec3(0, 1, 0)));
+        const bool doubleTall = (bname == "wooden_door_upper") ||
+                                (aboveName == "wooden_door_upper" ||
+                                 aboveName == "wooden_door");
+        world.GetBlockStateStore().ToggleDoor(basePos, actor.GetId(),
+                                              isPlayer ? 0.f : 2.5f,
+                                              doubleTall);
+      }
+      else if (bname == "fire")
+      {
+        std::string cooked;
+        if (world.GetBlockStateStore().TakeCookedOutput(pos, cooked))
+        {
+          InventoryEntryRef e;
+          e.kind = InventoryEntryKind::Item;
+          e.Id = cooked;
+          e.count = 1;
+          e.empty = false;
+          actor.GetInventory().Insert(e);
+        }
+      }
+    }
+    clearInfluence();
+    return;
+  }
+
+  clearInfluence();
 }
 
 } // namespace
@@ -716,6 +800,7 @@ void UWorldSimulationTick::TickNpcCreatureIntents(
     }
   };
 
+  std::vector<CreatureId> fallDeaths;
   world.ForEachCreature(
       [&](UCreature &creature)
       {
@@ -809,11 +894,18 @@ void UWorldSimulationTick::TickNpcCreatureIntents(
               if (bname == "wooden_door" || bname == "wooden_door_upper" ||
                   bname == "wooden_gate" || bname == "trapdoor")
               {
-                const bool doubleTall = bname != "trapdoor";
                 const glm::ivec3 basePos =
                     (bname == "wooden_door_upper")
                         ? (cell - glm::ivec3(0, 1, 0))
                         : cell;
+                const std::string &aboveName =
+                    world.GetBlockRegistry().GetTypeNameById(
+                        world.GetBlockWorld().GetBlock(
+                            basePos + glm::ivec3(0, 1, 0)));
+                const bool doubleTall =
+                    (bname == "wooden_door_upper") ||
+                    (aboveName == "wooden_door_upper" ||
+                     aboveName == "wooden_door");
                 world.GetBlockStateStore().SetDoorOpen(
                     basePos, true, creature.GetId(), 2.5f, doubleTall);
               }
@@ -831,8 +923,12 @@ void UWorldSimulationTick::TickNpcCreatureIntents(
           const float fallDmg = creature.ConsumePendingFallDamage();
           if (fallDmg > 0.f)
           {
-            CreatureVitalsSystem::ApplyDamage(world, creature, fallDmg,
-                                              world.GetGameMode(), "fall");
+            if (CreatureVitalsSystem::ApplyDamage(world, creature, fallDmg,
+                                                  world.GetGameMode(), "fall"))
+            {
+              fallDeaths.push_back(creature.GetId());
+              return;
+            }
           }
         }
         else
@@ -859,6 +955,14 @@ void UWorldSimulationTick::TickNpcCreatureIntents(
         world.Environment.UpdateCreatureInSpatialIndex(creature);
         carryRider(creature);
       });
+  for (const CreatureId deadId : fallDeaths)
+  {
+    if (UCreature *dead = world.GetCreature(deadId))
+    {
+      world.NoteCreatureKilled(0, *dead);
+    }
+    world.RemoveCreature(deadId);
+  }
   world.PhysicsTelemetryData.NpcIntentExecuteMs =
       std::chrono::duration<double, std::milli>(clock_t::now() - tNpc).count();
   world.PhysicsTelemetryData.CreaturesTotal = creaturesTotal;
@@ -910,7 +1014,25 @@ void UWorldSimulationTick::TickSurvivalSystems(UWorld &world, float dt)
   }
   world.GetFactionSystem().Tick(dt);
   world.GetBlockStateStore().Tick(dt);
+  const CreatureId playerId = world.GetControlledCreatureId();
+  const bool wasBiting =
+      playerId != 0 && world.GetFishingService().IsBiting(playerId);
   world.GetFishingService().Tick(dt);
+  if (playerId != 0 && !wasBiting &&
+      world.GetFishingService().IsBiting(playerId))
+  {
+    world.PushHudMessage("A fish is biting! Right-click to reel in!");
+    if (const auto *sess = world.GetFishingService().GetSession(playerId))
+    {
+      UAudioEvent splash;
+      splash.Kind = AudioEventKind::Splash;
+      splash.X = sess->BobberPos.x;
+      splash.Y = sess->BobberPos.y;
+      splash.Z = sess->BobberPos.z;
+      splash.EntityId = static_cast<std::uint32_t>(playerId);
+      UAudioApi::Post(splash);
+    }
+  }
   world.GetEncounterSpawner().Tick(world, dt);
   const auto tStatus = clock_t::now();
   StatusEffectSystem::Tick(world, world.GetGameMode(), dt);
@@ -925,11 +1047,13 @@ void UWorld::SetGameMode(WorldGameMode mode)
   {
     return;
   }
+  const bool creative = mode == WorldGameMode::Creative;
   if (auto *actor = GetControlledCreature())
   {
     GetItemSystem().ReleaseCarrier(*this, actor->GetId());
-    actor->GetInventory().SetCreative(mode == WorldGameMode::Creative);
   }
+  ForEachCreature([creative](UCreature &creature)
+                  { creature.GetInventory().SetCreative(creative); });
   GameMode = mode;
 }
 

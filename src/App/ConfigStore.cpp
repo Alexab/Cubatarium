@@ -232,6 +232,7 @@ AppSettingsSnapshot UConfigStore::ToAppSettingsSnapshot(
   snapshot.EntityCollisionEnabled = cfg.EntityCollisionEnabled;
   snapshot.RideCarryYawEnabled = cfg.RideCarryYawEnabled;
   snapshot.ActivityTickHz = cfg.ActivityTickHz;
+  snapshot.BotWorldEdits = BotWorldEditPolicyToString(cfg.BotWorldEdits);
   snapshot.Render = cfg.Render;
   snapshot.Ui = cfg.Ui;
   snapshot.Audio = cfg.Audio;
@@ -253,6 +254,7 @@ void UConfigStore::ApplyAppSettingsSnapshot(EngineConfigData &cfg,
   cfg.EntityCollisionEnabled = settings.EntityCollisionEnabled;
   cfg.RideCarryYawEnabled = settings.RideCarryYawEnabled;
   cfg.ActivityTickHz = settings.ActivityTickHz;
+  cfg.BotWorldEdits = ParseBotWorldEditPolicy(settings.BotWorldEdits);
   cfg.Render = settings.Render;
   cfg.Ui = settings.Ui;
   ApplyPlayerControlsFromUi(cfg.Ui);

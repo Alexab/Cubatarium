@@ -1,4 +1,5 @@
 #include "Gui/Screens/CharacterSheetScreen.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Core/Utf8Util.h"
 #include "Creatures/Core/RoleAppearancePreset.h"
 #include "Game/Inventory/SlotInteraction.h"
@@ -626,10 +627,20 @@ void UCharacterSheetScreen::HandleAppearanceRowClick(int row)
     }
     else if (row == 5)
     {
+      if (!DiskRolePresetsLoaded)
+      {
+        DiskRolePresetsLoaded = true;
+        if (auto *paths = IUPlatformPaths::TryGet())
+          DiskRolePresets.LoadFromDirectory(paths->AssetRoot() /
+                                            "models/skins/role_presets");
+      }
       const auto &ids = AllRoleAppearancePresetIds();
       AppearancePresetIndex = (AppearancePresetIndex + 1) % ids.size();
-      const auto preset =
-          MakeBuiltinRoleAppearancePreset(ids[AppearancePresetIndex]);
+      const std::string &roleId = ids[AppearancePresetIndex];
+      const RoleAppearancePreset *diskPreset = DiskRolePresets.Find(roleId);
+      const RoleAppearancePreset fallback =
+          MakeBuiltinRoleAppearancePreset(roleId);
+      const RoleAppearancePreset &preset = diskPreset ? *diskPreset : fallback;
       DraftAppearance = RollAppearanceFromPreset(
           preset, ++AppearanceRandomCounter * 0x517cc1b727220a95ULL);
       DraftSkin = preset.BaseSkinId;

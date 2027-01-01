@@ -298,6 +298,10 @@ void CreatureVitalsSystem::Tick(UWorld &world, WorldGameMode mode,
 
   for (CreatureId id : toRemove)
   {
+    if (UCreature *dead = world.GetCreature(id))
+    {
+      world.NoteCreatureKilled(0, *dead);
+    }
     world.RemoveCreature(id);
   }
 }

@@ -266,6 +266,12 @@ void UWorldGenPaletteViewModel::SaveWorldGenSetsToDisk()
   }
 }
 
+void UWorldNpcInteractionViewModel::ReleaseDialog()
+{
+  if (World && TargetNpcId != 0)
+    World->ClearActiveDialogNpc(TargetNpcId);
+}
+
 bool UWorldNpcInteractionViewModel::HasActiveTarget() const
 {
   return World && PlayerId != 0 && TargetNpcId != 0 &&
@@ -275,7 +281,7 @@ bool UWorldNpcInteractionViewModel::HasActiveTarget() const
 NpcInteractionSnapshot UWorldNpcInteractionViewModel::QuerySnapshot() const
 {
   NpcInteractionSnapshot out;
-  if (!World || PlayerId == 0 || TargetNpcId == 0)
+  if (!HasActiveTarget())
     return out;
   const UCreature *player = World->GetCreature(PlayerId);
   const UCreature *npc = World->GetCreature(TargetNpcId);
@@ -298,6 +304,17 @@ NpcInteractionSnapshot UWorldNpcInteractionViewModel::QuerySnapshot() const
       InventoryEntryKind::Item, UTradeService::kCurrencyItemId);
   out.CanTrade = UTradeService::CanTradeAtReputation(rep) &&
                  !IsBanditRole(profile.RoleId);
+  if (profile.RoleId == "blacksmith" && out.CanTrade)
+  {
+    if (const auto *active = player->GetInventory().GetActiveEntryRef();
+        active && !active->empty && active->kind == InventoryEntryKind::Item &&
+        (active->wear > 0.01f || active->broken))
+    {
+      out.CanRepair = true;
+      out.RepairCostCoins =
+          UTradeService::ComputeBuyPrice(active->broken ? 8 : 4, rep);
+    }
+  }
   out.IsPlayerCompanion =
       profile.RoleId == "companion" &&
       (profile.OwnerId == 0 || profile.OwnerId == PlayerId);
@@ -358,6 +375,16 @@ std::string UWorldNpcInteractionViewModel::SellOffer(size_t offerIndex,
   return msg;
 }
 
+std::string UWorldNpcInteractionViewModel::RepairActiveItem()
+{
+  if (!World)
+    return "No world";
+  std::string msg;
+  World->GetTradeService().RepairActiveItemInWorld(*World, PlayerId,
+                                                   TargetNpcId, msg);
+  return msg;
+}
+
 std::string UWorldNpcInteractionViewModel::GiveHeldGift()
 {
   if (!World)
@@ -401,6 +428,178 @@ std::string UWorldNpcInteractionViewModel::ToggleCombatAssist()
 
 void UWorldNpcInteractionViewModel::RequestClose()
 {
+  ReleaseDialog();
+  if (OnClose)
+    OnClose();
+}
+
+bool UWorldChestViewModel::OpenSession(uint64_t playerId,
+                                       const glm::ivec3 &chestPos)
+{
+  ReleaseLock();
+  if (!World || playerId == 0)
+    return false;
+  if (!World->GetBlockStateStore().TryLockChest(chestPos, playerId))
+    return false;
+  PlayerId = playerId;
+  ChestPos = chestPos;
+  Active = true;
+  return true;
+}
+
+void UWorldChestViewModel::ReleaseLock()
+{
+  if (World && Active && PlayerId != 0)
+  {
+    World->GetBlockStateStore().UnlockChest(ChestPos, PlayerId);
+  }
+  Active = false;
+}
+
+bool UWorldChestViewModel::HasActiveChest() const
+{
+  if (!World || !Active || PlayerId == 0)
+    return false;
+  const UCreature *player = World->GetCreature(PlayerId);
+  if (!player)
+    return false;
+  if (glm::distance(player->GetBodyOrigin(),
+                    glm::vec3(ChestPos) + glm::vec3(0.5f)) > 8.5f)
+    return false;
+  return World->GetBlockStateStore().GetChest(ChestPos) != nullptr &&
+         World->GetBlockStateStore().GetChestLocker(ChestPos) == PlayerId;
+}
+
+ChestScreenSnapshot UWorldChestViewModel::QuerySnapshot() const
+{
+  ChestScreenSnapshot out;
+  if (!HasActiveChest())
+    return out;
+  const auto *chest = World->GetBlockStateStore().GetChest(ChestPos);
+  const UCreature *player = World->GetCreature(PlayerId);
+  if (!chest || !player)
+    return out;
+  out.Valid = true;
+  out.ChestPos = ChestPos;
+  const auto *itemDefs = World->GetItemDefinitionStorage();
+  if (const auto *held = player->GetInventory().GetActiveEntryRef();
+      held && !held->empty && !held->Id.empty() && held->count > 0 &&
+      (held->kind == InventoryEntryKind::Item ||
+       held->kind == InventoryEntryKind::Block))
+  {
+    out.CanDepositHeld = true;
+    out.HeldItemName = HumanizeBlockName(held->Id);
+    if (held->kind == InventoryEntryKind::Item && itemDefs)
+      if (const auto *d = itemDefs->Get(held->Id); d && !d->DisplayName.empty())
+        out.HeldItemName = d->DisplayName;
+  }
+  for (size_t i = 0; i < chest->Slots.size(); ++i)
+  {
+    const auto &s = chest->Slots[i];
+    if (s.empty || s.Id.empty() || s.count <= 0)
+      continue;
+    ChestSlotView v;
+    v.SlotIndex = i;
+    v.ItemId = s.Id;
+    v.Count = s.count;
+    if (s.kind == InventoryEntryKind::Item && itemDefs)
+      if (const auto *d = itemDefs->Get(s.Id); d && !d->DisplayName.empty())
+        v.DisplayName = d->DisplayName;
+    if (v.DisplayName.empty())
+      v.DisplayName = HumanizeBlockName(s.Id);
+    out.NonEmptySlots.push_back(std::move(v));
+  }
+  return out;
+}
+
+std::string UWorldChestViewModel::TakeSlot(size_t slotIndex, int count)
+{
+  if (!HasActiveChest())
+    return "Chest unavailable";
+  UCreature *player = World->GetCreature(PlayerId);
+  if (!player)
+    return "No player";
+  InventoryEntryRef taken;
+  auto &store = World->GetBlockStateStore();
+  if (!store.WithdrawSlot(ChestPos, slotIndex, count, taken, PlayerId))
+    return "Slot empty";
+  auto &inv = player->GetInventory();
+  inv.SetItemDefinitions(World->GetItemDefinitionStorage());
+  const auto res = inv.Insert(taken);
+  if (res.remainder > 0)
+  {
+    InventoryEntryRef back = taken;
+    back.count = res.remainder;
+    store.DepositEntry(ChestPos, back, PlayerId);
+  }
+  if (res.transferred <= 0)
+    return "Inventory full";
+  return "Took " + std::to_string(res.transferred) + "x " + taken.Id;
+}
+
+std::string UWorldChestViewModel::DepositHeldItem()
+{
+  if (!HasActiveChest())
+    return "Chest unavailable";
+  UCreature *player = World->GetCreature(PlayerId);
+  if (!player)
+    return "No player";
+  auto &inv = player->GetInventory();
+  const auto *held = inv.GetActiveEntryRef();
+  if (!held || held->empty || held->Id.empty() || held->count <= 0 ||
+      (held->kind != InventoryEntryKind::Item &&
+       held->kind != InventoryEntryKind::Block))
+    return "Hold an item or block to deposit";
+  InventoryEntryRef copy = *held;
+  copy.count = 1;
+  auto &store = World->GetBlockStateStore();
+  if (!store.DepositEntry(ChestPos, copy, PlayerId))
+    return "Chest is full";
+  if (!inv.Consume(copy.kind, copy.Id, 1))
+  {
+    store.WithdrawItem(ChestPos, copy.kind, copy.Id, 1, PlayerId);
+    return "Could not remove held item";
+  }
+  return "Deposited " + copy.Id;
+}
+
+std::string UWorldChestViewModel::TakeAll()
+{
+  if (!HasActiveChest())
+    return "Chest unavailable";
+  UCreature *player = World->GetCreature(PlayerId);
+  if (!player)
+    return "No player";
+  auto &store = World->GetBlockStateStore();
+  const auto *chest = store.GetChest(ChestPos);
+  if (!chest)
+    return "Chest unavailable";
+  int totalMoved = 0;
+  auto &inv = player->GetInventory();
+  inv.SetItemDefinitions(World->GetItemDefinitionStorage());
+  for (size_t i = 0; i < chest->Slots.size(); ++i)
+  {
+    if (chest->Slots[i].empty || chest->Slots[i].count <= 0)
+      continue;
+    InventoryEntryRef taken;
+    if (!store.WithdrawSlot(ChestPos, i, chest->Slots[i].count, taken, PlayerId))
+      continue;
+    const auto res = inv.Insert(taken);
+    totalMoved += res.transferred;
+    if (res.remainder > 0)
+    {
+      InventoryEntryRef back = taken;
+      back.count = res.remainder;
+      store.DepositEntry(ChestPos, back, PlayerId);
+    }
+  }
+  return totalMoved > 0 ? ("Took " + std::to_string(totalMoved) + " item(s)")
+                        : "Inventory full or chest empty";
+}
+
+void UWorldChestViewModel::RequestClose()
+{
+  ReleaseLock();
   if (OnClose)
     OnClose();
 }

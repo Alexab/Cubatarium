@@ -852,6 +852,8 @@ bool UWorldLifecycleFacade::CreateWorldHeadless(const WorldLifecycleDeps &deps,
   settings.AsyncChunkIo = false;
   ResolveProceduralDefaults(settings);
   ApplyGeneratorTierDefaults(settings);
+  settings.EnableSettlements = args.EnableSettlements;
+  settings.StructureGridV2 = args.StructureGridV2;
 
   deps.Config.RenderDistanceChunks = std::max(1, args.RadiusChunks);
   deps.World->SetRenderDistanceChunks(deps.Config.RenderDistanceChunks);

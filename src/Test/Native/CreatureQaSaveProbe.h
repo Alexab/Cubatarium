@@ -57,8 +57,11 @@ inline Json State(const UCreature &c)
       {"movement_mode", c.GetMovementMode() == CreatureMovementMode::Flying
                             ? "flying"
                             : "walking"}};
-  if (c.GetTypeId() == "human")
+  if (c.GetTypeId() == "human" || c.GetTypeId() == "bot")
     out["human_appearance"] = c.GetHumanAppearance();
+  if (c.IsScenarioNpc())
+    out["npc_profile"] = c.GetNpcProfile();
+  out["control_kind"] = ActorControlKindToString(c.GetControlKind());
   WriteCreatureBodyOrigin(out, c.GetBodyOrigin());
   c.GetInventory().SerializeToJson(out);
   CreatureStatsJson::Write(out, c.GetVitals(), c.GetAttributes());
@@ -203,13 +206,23 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
           legacy ? CreatureSpawnSource::LegacySave : CreatureSpawnSource::Qa;
       auto creature = UCreatureFactory::Build(*def, params);
       creature->UpdateFootprintOrientation(world);
-      if (!legacy && r.species == "human")
+      if (!legacy && (r.species == "human" || r.species == "bot"))
       {
         HumanAppearance look;
         look.bodyVariant = "female";
         look.hairstyleId = "long";
         look.hairColorId = "ginger";
+        look.topPrimaryColor = "sage";
         creature->SetHumanAppearance(look);
+        if (r.species == "bot")
+        {
+          NpcProfile prof;
+          prof.RoleId = "trader";
+          prof.DisplayName = "SaveProbeTrader";
+          prof.Faction = FactionId::Traders;
+          creature->SetNpcProfile(prof);
+          creature->SetControlKind(ActorControlKind::AutonomousBot);
+        }
       }
       auto &v = creature->GetVitals();
       v.health = v.maxHealth * .75f;

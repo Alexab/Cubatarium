@@ -33,6 +33,7 @@ public:
   bool BondsEnabled() const override;
   bool SeesTreat(CreatureId Id) const override;
   CreatureId GuardTarget() const override;
+  CreatureId GuardTargetForCreature(CreatureId petId) const override;
   CreatureId FindMate(CreatureId Id) const override;
   void MeetMate(CreatureId self, CreatureId mate) override;
   UCreatureGroupRegistry *Groups() override;
@@ -70,6 +71,26 @@ public:
   std::optional<std::pair<glm::ivec3, std::string>>
   FindNextBlueprintBlockToPlace(CreatureId self,
                                 const glm::vec3 &anchor) const override;
+
+  bool HasOffhandShield(CreatureId self) const override;
+  bool HasLineOfSightTo(CreatureId self,
+                        const glm::vec3 &targetWorld) const override;
+  bool SelectWorkTool(CreatureId self, const std::string &category) override;
+  bool IsProtectedFromHarvest(CreatureId self,
+                              const glm::ivec3 &pos) const override;
+  std::optional<glm::vec3>
+  GetActiveDialogPartnerPos(CreatureId self) const override;
+  std::optional<glm::vec3> FindSettlementChestPos(CreatureId self) const override;
+  bool HasSurplusForChest(CreatureId self) const override;
+  bool TryWithdrawRoleSuppliesFromChest(CreatureId self) override;
+  bool TryClaimOrOccupyBed(CreatureId self, const glm::ivec3 &bedPos,
+                           bool sleeping) override;
+  bool TryTillOrPlantNear(CreatureId self, const glm::vec3 &farmAnchor) override;
+  bool TryPlaceMiningTorch(CreatureId self) override;
+  bool TryDrinkOrRefillWater(CreatureId self) override;
+  std::optional<glm::vec3>
+  FindNearestFriendlyPoiForRaid(CreatureId self,
+                                const glm::vec3 &origin) const override;
 
 private:
   UWorld &World;

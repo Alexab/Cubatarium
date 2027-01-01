@@ -4,6 +4,7 @@
 #include "Activity/CreatureActivityTypes.h"
 #include <cstddef>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -54,6 +55,10 @@ public:
   void NoteHurt(UWorld &world, CreatureId attacker, UCreature &victim);
   /// Whom pets drive off: who hurt their owner, or the monster the owner hit.
   CreatureId GuardTarget() const { return GuardSec > 0.f ? Enemy : 0; }
+  /// Per-owner guard target for multi-owner pets (player or shepherd bot).
+  CreatureId GuardTargetForOwner(CreatureId ownerId) const;
+  /// Updates owner bindings across live guard records when a bot restores.
+  void RemapOwner(CreatureId oldOwnerId, CreatureId newOwnerId);
 
   CreatureId FindMate(const UWorld &world, const UCreature &animal) const;
   /// Two that courted have met. The young comes on the next tick: brains, who
@@ -70,6 +75,12 @@ private:
 
   CreatureId Enemy{0};
   float GuardSec{0.f};
+  struct OwnerGuardState
+  {
+    CreatureId Enemy{0};
+    float RemainingSec{0.f};
+  };
+  std::unordered_map<CreatureId, OwnerGuardState> OwnerGuards;
   float SecondSec{0.f};
   std::size_t Born{0};
   std::vector<std::pair<CreatureId, CreatureId>> Meetings;

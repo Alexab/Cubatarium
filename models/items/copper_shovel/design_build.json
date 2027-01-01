@@ -4,7 +4,7 @@
   "triangles": 340,
   "sources": {
     "tools/item_designs/copper_shovel/design.yaml": "a454d5f1fe34fd2016d9259e0d6c519780ea35539fb4bd825a3206c8fd711911",
-    "tools/item_designs/provenance.json": "021d0a020e5b9e24c0b059ecf54f87f54c3de052b6da214d0ad0687ec9ed2b45",
+    "tools/item_designs/provenance.json": "29be0a006a43bec2a9be640b87978e1be209e358a97e971cab8940c84c92d758",
     "LICENSE": "d5b2c2cdb51ab4c8b124dfab74f936267098953b3e78afdf67ad89b11d71006e"
   },
   "physical_fit": {
@@ -16,7 +16,7 @@
     ]
   },
   "definition": {
-    "content/items/copper_shovel.json": "9f567a1bdd7c873adb6195242193231ddeafa08bc3d5064fdbb2dc3f1e10b0de"
+    "content/items/copper_shovel.json": "4e32e22d5a3d433d935b7b0b0c4f389745902eb89a19f91efe6c7de86cf629f8"
   },
   "generator": {
     "version": 3,

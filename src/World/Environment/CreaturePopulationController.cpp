@@ -163,6 +163,7 @@ bool UCreaturePopulationController::MoveCreatureUnseen(UCreature &creature,
   }
   RecordCreatureRelocation(creature, creature.GetBodyOrigin(), *place);
   creature.SetBodyOrigin(*place);
+  creature.ResetFallTracker();
   creature.ClearIntent();
   if (definition->habitat == CreatureHabitat::Terrestrial)
   {

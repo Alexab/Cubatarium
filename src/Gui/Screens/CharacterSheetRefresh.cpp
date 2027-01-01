@@ -697,6 +697,32 @@ void UCharacterSheetScreen::RefreshAppearanceControls(bool human)
     return std::string(Tr("Hair color: ")) + DraftAppearance.hairColorId;
   };
 
+  auto prettyOpt = [&](const std::string &raw) -> std::string
+  {
+    const char *translated = Tr(raw.c_str());
+    if (translated && raw != translated)
+      return translated;
+    std::string out = raw;
+    bool cap = true;
+    for (char &ch : out)
+    {
+      if (ch == '_')
+      {
+        ch = ' ';
+        cap = true;
+      }
+      else if (cap && ch >= 'a' && ch <= 'z')
+      {
+        ch = static_cast<char>(ch - 'a' + 'A');
+        cap = false;
+      }
+      else
+      {
+        cap = false;
+      }
+    }
+    return out;
+  };
   if (AppearanceCategory == 0)
   {
     Widgets.AppearanceButtons[0]->SetLabel(
@@ -716,51 +742,60 @@ void UCharacterSheetScreen::RefreshAppearanceControls(bool human)
     const auto &ids = AllRoleAppearancePresetIds();
     const std::string &presetId = ids[AppearancePresetIndex % ids.size()];
     Widgets.AppearanceButtons[5]->SetLabel(std::string(Tr("Preset: ")) +
-                                           presetId);
+                                           prettyOpt(presetId));
   }
   else if (AppearanceCategory == 1)
   {
     Widgets.AppearanceButtons[0]->SetLabel(std::string(Tr("Skin: ")) +
-                                           DraftAppearance.skinToneId);
+                                           prettyOpt(DraftAppearance.skinToneId));
     Widgets.AppearanceButtons[1]->SetLabel(std::string(Tr("Eyes: ")) +
-                                           DraftAppearance.eyeColorId);
+                                           prettyOpt(DraftAppearance.eyeColorId));
     Widgets.AppearanceButtons[2]->SetLabel(std::string(Tr("Face: ")) +
-                                           DraftAppearance.faceStyleId);
+                                           prettyOpt(DraftAppearance.faceStyleId));
     Widgets.AppearanceButtons[3]->SetLabel(
         std::string(Tr("Beard: ")) +
-        (DraftAppearance.bodyVariant == "female" ? "none"
-                                                 : DraftAppearance.facialHairId));
+        prettyOpt(DraftAppearance.bodyVariant == "female"
+                      ? std::string("none")
+                      : DraftAppearance.facialHairId));
     Widgets.AppearanceButtons[4]->SetLabel(hairColorLabel());
     Widgets.AppearanceButtons[5]->SetLabel(Tr("Reset look"));
   }
   else if (AppearanceCategory == 2)
   {
     Widgets.AppearanceButtons[0]->SetLabel(std::string(Tr("Top: ")) +
-                                           DraftAppearance.topId);
-    Widgets.AppearanceButtons[1]->SetLabel(std::string(Tr("Top color: ")) +
-                                           DraftAppearance.topPrimaryColor);
-    Widgets.AppearanceButtons[2]->SetLabel(std::string(Tr("Top trim: ")) +
-                                           DraftAppearance.topAccentColor);
+                                           prettyOpt(DraftAppearance.topId));
+    Widgets.AppearanceButtons[1]->SetLabel(
+        std::string(Tr("Top color: ")) +
+        prettyOpt(DraftAppearance.topPrimaryColor));
+    Widgets.AppearanceButtons[2]->SetLabel(
+        std::string(Tr("Top trim: ")) +
+        prettyOpt(DraftAppearance.topAccentColor));
     Widgets.AppearanceButtons[3]->SetLabel(std::string(Tr("Bottom: ")) +
-                                           DraftAppearance.bottomId);
-    Widgets.AppearanceButtons[4]->SetLabel(std::string(Tr("Bottom color: ")) +
-                                           DraftAppearance.bottomColor);
+                                           prettyOpt(DraftAppearance.bottomId));
+    Widgets.AppearanceButtons[4]->SetLabel(
+        std::string(Tr("Bottom color: ")) +
+        prettyOpt(DraftAppearance.bottomColor));
     Widgets.AppearanceButtons[5]->SetLabel(Tr("Reset clothes"));
   }
   else
   {
-    Widgets.AppearanceButtons[0]->SetLabel(std::string(Tr("Footwear: ")) +
-                                           DraftAppearance.footwearId);
-    Widgets.AppearanceButtons[1]->SetLabel(std::string(Tr("Shoe color: ")) +
-                                           DraftAppearance.footwearColor);
-    Widgets.AppearanceButtons[2]->SetLabel(std::string(Tr("Outerwear: ")) +
-                                           DraftAppearance.outerwearId);
-    Widgets.AppearanceButtons[3]->SetLabel(std::string(Tr("Outer color: ")) +
-                                           DraftAppearance.outerwearColor);
-    Widgets.AppearanceButtons[4]->SetLabel(std::string(Tr("Headwear: ")) +
-                                           DraftAppearance.headwearAccessoryId);
-    Widgets.AppearanceButtons[5]->SetLabel(std::string(Tr("Backpack: ")) +
-                                           DraftAppearance.backAccessoryId);
+    Widgets.AppearanceButtons[0]->SetLabel(
+        std::string(Tr("Footwear: ")) + prettyOpt(DraftAppearance.footwearId));
+    Widgets.AppearanceButtons[1]->SetLabel(
+        std::string(Tr("Shoe color: ")) +
+        prettyOpt(DraftAppearance.footwearColor));
+    Widgets.AppearanceButtons[2]->SetLabel(
+        std::string(Tr("Outerwear: ")) +
+        prettyOpt(DraftAppearance.outerwearId));
+    Widgets.AppearanceButtons[3]->SetLabel(
+        std::string(Tr("Outer color: ")) +
+        prettyOpt(DraftAppearance.outerwearColor));
+    Widgets.AppearanceButtons[4]->SetLabel(
+        std::string(Tr("Headwear: ")) +
+        prettyOpt(DraftAppearance.headwearAccessoryId));
+    Widgets.AppearanceButtons[5]->SetLabel(
+        std::string(Tr("Backpack: ")) +
+        prettyOpt(DraftAppearance.backAccessoryId));
   }
   Widgets.AppearanceRandomize->SetLabel(Tr("Randomize"));
   Widgets.AppearanceApply->SetLabel(Tr("Apply"));

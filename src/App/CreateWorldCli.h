@@ -22,6 +22,8 @@ struct CreateWorldCliArgs
   std::optional<std::filesystem::path> ReportJsonPath;
   std::vector<std::string> PrimaryPacks;
   std::string WorldgenOwnerPack;
+  bool EnableSettlements{false};
+  bool StructureGridV2{false};
 };
 
 struct CreateWorldReport

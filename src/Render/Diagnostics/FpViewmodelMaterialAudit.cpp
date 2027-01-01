@@ -3,6 +3,7 @@
 #include "Core/Platform/IUPlatformPaths.h"
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.h"
 #include "Creatures/Visual/CreatureAppearance.h"
+#include "Creatures/Visual/CreatureTextureResolver.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
 #include "Render/Items/FpViewmodelRenderer.h"
 #include <algorithm>
@@ -21,9 +22,16 @@ void ObserveFpArmSkin(FpArmMaterialAudit &audit,
   if (appearance)
   {
     const auto mapped = appearance->skinTextureOverrides.find("diffuse");
-    if (mapped != appearance->skinTextureOverrides.end() &&
-        textures.GetTexture(mapped->second) == audit.SkinTexture)
-      audit.SkinKey = mapped->second;
+    if (mapped != appearance->skinTextureOverrides.end())
+    {
+      const GLuint resolved =
+          appearance->hasModularHumanAppearance
+              ? ResolveCreatureSpeciesTexture(textures, species, "diffuse",
+                                              "body", appearance)
+              : textures.GetTexture(mapped->second);
+      if (resolved == audit.SkinTexture)
+        audit.SkinKey = mapped->second;
+    }
   }
   if (audit.SkinKey.empty())
   {

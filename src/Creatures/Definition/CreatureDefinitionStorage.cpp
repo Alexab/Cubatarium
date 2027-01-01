@@ -93,12 +93,15 @@ void UCreatureDefinitionStorage::LoadOverlay(const std::string &folder)
       ++overlayCount;
     }
     const auto textures=entry.path()/"textures";
+    const auto layers=entry.path()/"layers";
     if(std::filesystem::is_regular_file(textures/"diffuse.png")) {
-      const bool newAtlases=std::filesystem::is_regular_file(textures/"appearance_male_chestnut.png") ||
-          std::filesystem::is_regular_file(textures/"appearance_female_chestnut.png");
+      const bool newAtlases=
+          std::filesystem::is_regular_file(textures/"appearance_male_chestnut.png") ||
+          std::filesystem::is_regular_file(textures/"appearance_female_chestnut.png") ||
+          std::filesystem::is_regular_file(layers/"base"/"male_skin.png");
       std::unique_lock lock(DefinitionsMutex);
       const auto found=Definitions.find(entry.path().filename().string());
-      if(found!=Definitions.end() && found->first=="human") {
+      if(found!=Definitions.end() && (found->first=="human" || found->first=="bot")) {
         found->second.visual.humanAppearanceEnabled=newAtlases;
         Revision.fetch_add(1,std::memory_order_relaxed);
       }

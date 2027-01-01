@@ -1866,6 +1866,19 @@ public:
   }
   BotWorldEditPolicy GetBotWorldEditPolicy() const { return BotWorldEdits; }
 
+  /// Active NPC dialog sessions (`npcId -> playerId`) so NPCs pause and face
+  /// the interacting player (MP-0 #2/#6 multi-player safe).
+  void SetActiveDialogNpc(CreatureId npcId, CreatureId playerId);
+  void ClearActiveDialogNpc(CreatureId npcId);
+  CreatureId GetDialogPartnerForNpc(CreatureId npcId) const noexcept;
+
+  /// World-owned transient HUD notification queue drained by UApplication.
+  void PushHudMessage(std::string message);
+  std::string ConsumePendingHudMessage();
+
+  /// Synchronizes visual doorway blocks when BlockStates door open state changes.
+  void SyncDoorStateVisual(const glm::ivec3 &basePos);
+
   UCreatureEcology &GetCreatureEcology()
   {
     return Environment.GetCreatureEcology();
@@ -1923,6 +1936,7 @@ public:
   friend class UMovementDiagnosticsRecorder;
   friend class UBlockPlacementService;
   friend class UBlockBreakService;
+  friend class UWorldPoiRegistry;
 
 private:
   auto MakeStoredSyncEnterVisualGateQuiesceFlags0();
@@ -2136,6 +2150,9 @@ private:
   std::unique_ptr<UBlockRegistry> BlockRegistry;
   UBlockWorld BlockWorld;
   UWorldBlockStateStore BlockStates;
+  std::unordered_map<CreatureId, CreatureId> ActiveDialogNpcs;
+  std::vector<std::string> PendingHudMessages;
+  bool SyncingDoorVisual{false};
   UWorldCollision Collision;
   UBlockCountTracker BlockCounter;
 

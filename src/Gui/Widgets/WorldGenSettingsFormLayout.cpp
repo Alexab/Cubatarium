@@ -132,6 +132,7 @@ UWorldGenSettingsForm::BuildBasicGridItems(const GuiGridSpec &spec) const
   b.Pair(SeedLabel, SeedInput, fieldH);
   b.Pair(FlatYLabel, FlatYField, fieldH);
   b.Twin(TreesBox, StructuresBox);
+  b.Twin(SettlementsBox, StructureGridV2Box);
   b.Twin(CavesBox, OresBox);
   b.Twin(WaterBox, nullptr);
   return std::move(b.Items);

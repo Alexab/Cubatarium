@@ -1,0 +1,19 @@
+{
+  "geometry": {
+    "method": "project-authored coordinate recipe",
+    "source": "tools/item_designs/raw_fish/design.yaml",
+    "external_mesh_inputs": []
+  },
+  "texture": {
+    "method": "project-authored surface_paint layers with optional read-only RGBA overlays",
+    "external_pixel_inputs": []
+  },
+  "design_card": "tools/item_designs/SUPPLIES.md",
+  "license": "MIT",
+  "license_source": "LICENSE",
+  "origin_review": "Recipe coordinates and surface generator are maintained in this repository; no external mesh, UV or pixel file is an input to this candidate. Historical pack provenance is separate.",
+  "visual_independence_review": "Project construction completed: Streamlined silver-blue fish silhouette with forked tail, dorsal fin and pale belly reads clearly as fresh fish across icon and hand views.",
+  "review_evidence": [
+    "tools/item_designs/SUPPLIES.md"
+  ]
+}

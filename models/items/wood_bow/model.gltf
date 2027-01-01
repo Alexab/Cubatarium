@@ -1110,7 +1110,7 @@
         "parent": "nocked_arrow",
         "source_anchor": "nock",
         "model_sha256": "5d42bde5fd787c2e766ca417a160eadd4e1133c2096a68b1022de1a8d67fa7bd",
-        "build_sha256": "8c56ec51346efb1ea08050d0521707239be473952e60cededef8d2b661b48da4"
+        "build_sha256": "a7961d7284322c3f6728a53a90f0ae968292ead25c7081d030e1f48929cdb1ab"
       }
     ]
   }
