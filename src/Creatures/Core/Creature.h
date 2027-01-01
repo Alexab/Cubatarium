@@ -324,6 +324,11 @@ public:
   void SetNpcProfile(NpcProfile value) { Npc = std::move(value); }
   bool IsScenarioNpc() const { return Npc.IsConfiguredNpc(); }
 
+  bool IsSitting() const { return Sitting; }
+  void SetSitting(bool v) { Sitting = v; }
+  bool IsSleeping() const { return Sleeping; }
+  void SetSleeping(bool v) { Sleeping = v; }
+
 protected:
   const ArmorGroups *GetActiveOffhandArmor() const;
   HumanAppearance HumanLook;
@@ -359,6 +364,8 @@ protected:
   float ExposureSec{-1.f};
   CreatureBond Bond;
   bool Blocking{false};
+  bool Sitting{false};
+  bool Sleeping{false};
   std::vector<StatusEffectInstance> StatusEffects;
   bool NeedsTick{false};
   CreatureIntent Intent{};

@@ -24,6 +24,9 @@ public:
                           float max_drop, float body_height,
                           float body_width = 0.6f,
                           bool reject_fluid_nodes = false) const override;
+  bool CanTraverseDoorAt(const NavigationStandNode &node,
+                         float body_height) const override;
+  float StepCostMultiplier(const NavigationStandNode &node) const override;
 
 private:
   const UWorld &World;

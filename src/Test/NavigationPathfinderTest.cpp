@@ -284,6 +284,102 @@ int main()
     }
   }
 
+  // Door traversal (Nav v2): wall at x == 2 with a closed door at (2, 64, 0).
+  {
+    class UDoorWallNavigationMock : public cutum::IUWorldNavigation
+    {
+    public:
+      bool IsTerrestrialStandNode(const cutum::NavigationStandNode &node,
+                                  float /*body_height*/, float /*body_width*/,
+                                  bool /*reject_fluid_nodes*/) const override
+      {
+        return node.ground_y == 64 && node.x != 2;
+      }
+      bool CanStepTerrestrial(const cutum::NavigationStandNode &from,
+                              const cutum::NavigationStandNode &to,
+                              float max_jump, float max_drop,
+                              float body_height, float body_width,
+                              bool /*reject_fluid_nodes*/) const override
+      {
+        if (std::abs(to.x - from.x) + std::abs(to.z - from.z) != 1)
+          return false;
+        if (!IsTerrestrialStandNode(to, body_height, body_width, false))
+          return false;
+        const float dy = static_cast<float>(to.ground_y - from.ground_y);
+        return dy <= max_jump + 0.01f && dy >= -max_drop - 0.01f;
+      }
+      bool CanTraverseDoorAt(const cutum::NavigationStandNode &node,
+                             float /*body_height*/) const override
+      {
+        return node.ground_y == 64 && node.x == 2 && node.z == 0;
+      }
+    };
+
+    UDoorWallNavigationMock doorNav;
+    budget.SetExpandsPerTick(10000);
+    budget.BeginActivityTick();
+    cutum::NavigationQuery noDoorQuery = query;
+    noDoorQuery.can_open_doors = false;
+    const cutum::NavigationPath blocked =
+        cutum::UNavigationPathfinder::FindTerrestrialPath(
+            doorNav, glm::vec3(0.0f, 64.5f, 0.0f),
+            glm::vec3(4.0f, 64.5f, 0.0f), noDoorQuery, budget, scratch);
+    Expect(blocked.partial || !blocked.valid,
+           "actor without can_open_doors cannot route through closed door");
+
+    budget.BeginActivityTick();
+    cutum::NavigationQuery doorQuery = query;
+    doorQuery.can_open_doors = true;
+    const cutum::NavigationPath thruDoor =
+        cutum::UNavigationPathfinder::FindTerrestrialPath(
+            doorNav, glm::vec3(0.0f, 64.5f, 0.0f),
+            glm::vec3(4.0f, 64.5f, 0.0f), doorQuery, budget, scratch);
+    Expect(thruDoor.valid && !thruDoor.partial,
+           "actor with can_open_doors routes cleanly through closed door");
+    bool steppedThroughDoor = false;
+    for (const auto &wp : thruDoor.waypoints)
+    {
+      if (static_cast<int>(std::round(wp.position.x)) == 2 &&
+          static_cast<int>(std::round(wp.position.z)) == 0)
+      {
+        steppedThroughDoor = true;
+      }
+    }
+    Expect(steppedThroughDoor, "door path must include doorway node (2, 64, 0)");
+  }
+
+  // Cobble road step-cost preference (Nav v2): road at z == 1 costs 0.72x.
+  {
+    class URoadNavigationMock : public UFlatNavigationMock
+    {
+    public:
+      URoadNavigationMock() : UFlatNavigationMock(64) {}
+      float StepCostMultiplier(
+          const cutum::NavigationStandNode &node) const override
+      {
+        return (node.z == 1) ? 0.72f : 1.0f;
+      }
+    };
+    URoadNavigationMock roadNav;
+    budget.SetExpandsPerTick(10000);
+    budget.BeginActivityTick();
+    cutum::NavigationQuery roadQuery = query;
+    roadQuery.search_distance = 16;
+    const cutum::NavigationPath roadPath =
+        cutum::UNavigationPathfinder::FindTerrestrialPath(
+            roadNav, glm::vec3(0.0f, 64.5f, 0.0f),
+            glm::vec3(10.0f, 64.5f, 0.0f), roadQuery, budget, scratch);
+    Expect(roadPath.valid && !roadPath.partial, "road path succeeds");
+    int roadSteps = 0;
+    for (const auto &wp : roadPath.waypoints)
+    {
+      if (static_cast<int>(std::round(wp.position.z)) == 1)
+        ++roadSteps;
+    }
+    Expect(roadSteps >= 6,
+           "A* should prefer lower-cost cobble road over parallel grass");
+  }
+
   std::cout << "navigation_pathfinder_test: OK" << std::endl;
   return 0;
 }

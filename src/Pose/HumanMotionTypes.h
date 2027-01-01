@@ -24,6 +24,8 @@ struct HumanMotionInput
   float consumePhase{0.f};
   bool rightHandBusy{false}, leftHandBusy{false};
   bool bowEquipped{false};
+  bool sitting{false};
+  bool sleeping{false};
 };
 struct HumanMotionState
 {

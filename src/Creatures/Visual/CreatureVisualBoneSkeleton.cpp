@@ -182,6 +182,8 @@ void UCreatureVisualBoneSkeleton::UpdatePose(
                            ? items->Get(active->Id)
                            : nullptr;
     input.bowEquipped = held && held->Ranged.Enabled;
+    input.sitting = creature.IsSitting();
+    input.sleeping = creature.IsSleeping();
     if (active && !active->empty && !active->broken)
       input.consumePhase = creature.ItemUse.Phase(
           active->Id, active->instanceId, creature.ItemVisualSelection());

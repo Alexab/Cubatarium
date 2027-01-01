@@ -1,0 +1,1224 @@
+{
+  "name": "village_cottage",
+  "version": 2,
+  "displayName": "Village Cottage",
+  "source": {
+    "mod": "cubatarium/procedural",
+    "license": "CC0"
+  },
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "placement": {
+    "mode": "surface_layer"
+  },
+  "blocks": [
+    {
+      "dx": -3,
+      "dy": 0,
+      "dz": -3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -3,
+      "dy": 0,
+      "dz": -2,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -3,
+      "dy": 0,
+      "dz": -1,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -3,
+      "dy": 0,
+      "dz": 0,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -3,
+      "dy": 0,
+      "dz": 1,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -3,
+      "dy": 0,
+      "dz": 2,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -3,
+      "dy": 0,
+      "dz": 3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": -3,
+      "type": "tree_log"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 1,
+      "dz": 3,
+      "type": "tree_log"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": -3,
+      "type": "tree_log"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": -1,
+      "type": "glass"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": 1,
+      "type": "glass"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 2,
+      "dz": 3,
+      "type": "tree_log"
+    },
+    {
+      "dx": -3,
+      "dy": 3,
+      "dz": -3,
+      "type": "tree_log"
+    },
+    {
+      "dx": -3,
+      "dy": 3,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 3,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 3,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 3,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 3,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": -3,
+      "dy": 3,
+      "dz": 3,
+      "type": "tree_log"
+    },
+    {
+      "dx": -3,
+      "dy": 4,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -3,
+      "dy": 4,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -3,
+      "dy": 4,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -3,
+      "dy": 4,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -3,
+      "dy": 4,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -3,
+      "dy": 4,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -3,
+      "dy": 4,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": -3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 0,
+      "dz": 3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": -2,
+      "type": "wool_14"
+    },
+    {
+      "dx": -2,
+      "dy": 1,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 2,
+      "dz": -3,
+      "type": "glass"
+    },
+    {
+      "dx": -2,
+      "dy": 2,
+      "dz": 3,
+      "type": "glass"
+    },
+    {
+      "dx": -2,
+      "dy": 3,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 3,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": -2,
+      "dy": 4,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 4,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 4,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 4,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 4,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 4,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 4,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 5,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 5,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 5,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 5,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -2,
+      "dy": 5,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": -3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "dz": 3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": -1,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 1,
+      "dz": -2,
+      "type": "wool_0"
+    },
+    {
+      "dx": -1,
+      "dy": 1,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 2,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 2,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 3,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 3,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": -1,
+      "dy": 4,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 4,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 4,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 4,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 4,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 4,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 4,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 5,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 5,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 5,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 5,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": -1,
+      "dy": 5,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": -3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "dz": 3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 0,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 1,
+      "dz": 3,
+      "type": "wooden_door"
+    },
+    {
+      "dx": 0,
+      "dy": 2,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 2,
+      "dz": 3,
+      "type": "wooden_door_upper"
+    },
+    {
+      "dx": 0,
+      "dy": 3,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 3,
+      "dz": 0,
+      "type": "torch"
+    },
+    {
+      "dx": 0,
+      "dy": 3,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 0,
+      "dy": 4,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 4,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 4,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 4,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 4,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 4,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 4,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 5,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 5,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 5,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 5,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 0,
+      "dy": 5,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": -3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "dz": 3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 1,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 1,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 2,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 2,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 3,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 3,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 1,
+      "dy": 4,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 4,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 4,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 4,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 4,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 4,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 4,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 5,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 5,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 5,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 5,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 1,
+      "dy": 5,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": -3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 0,
+      "dz": 3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": -2,
+      "type": "bookshelf"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": -1,
+      "type": "crafting_table"
+    },
+    {
+      "dx": 2,
+      "dy": 1,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 2,
+      "dz": -3,
+      "type": "glass"
+    },
+    {
+      "dx": 2,
+      "dy": 2,
+      "dz": 3,
+      "type": "glass"
+    },
+    {
+      "dx": 2,
+      "dy": 3,
+      "dz": -3,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 3,
+      "dz": 3,
+      "type": "wood"
+    },
+    {
+      "dx": 2,
+      "dy": 4,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 4,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 4,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 4,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 4,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 4,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 4,
+      "dz": 3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 5,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 5,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 5,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 5,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 2,
+      "dy": 5,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 3,
+      "dy": 0,
+      "dz": -3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 3,
+      "dy": 0,
+      "dz": -2,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 3,
+      "dy": 0,
+      "dz": -1,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 3,
+      "dy": 0,
+      "dz": 0,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 3,
+      "dy": 0,
+      "dz": 1,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 3,
+      "dy": 0,
+      "dz": 2,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 3,
+      "dy": 0,
+      "dz": 3,
+      "type": "mtg_cobble"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": -3,
+      "type": "tree_log"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 1,
+      "dz": 3,
+      "type": "tree_log"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": -3,
+      "type": "tree_log"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": -1,
+      "type": "glass"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": 1,
+      "type": "glass"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "dz": 3,
+      "type": "tree_log"
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "dz": -3,
+      "type": "tree_log"
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "dz": -2,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "dz": -1,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "dz": 0,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "dz": 1,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "dz": 2,
+      "type": "wood"
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "dz": 3,
+      "type": "tree_log"
+    },
+    {
+      "dx": 3,
+      "dy": 4,
+      "dz": -3,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 3,
+      "dy": 4,
+      "dz": -2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 3,
+      "dy": 4,
+      "dz": -1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 3,
+      "dy": 4,
+      "dz": 0,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 3,
+      "dy": 4,
+      "dz": 1,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 3,
+      "dy": 4,
+      "dz": 2,
+      "type": "planks_spruce"
+    },
+    {
+      "dx": 3,
+      "dy": 4,
+      "dz": 3,
+      "type": "planks_spruce"
+    }
+  ],
+  "tags": [
+    "building",
+    "settlement",
+    "village"
+  ]
+}

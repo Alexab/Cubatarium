@@ -45,6 +45,8 @@ void UCreatureIntentExecutor::Execute(UCreature &creature,
   // Cheap idle path: skip motor/habitat when grounded with zero wish.
   creature.SetBlocking(creature.Intent.wantBlocking &&
                        creature.GetActorCapabilities().canBlockShield);
+  creature.SetSitting(creature.Intent.wantSit);
+  creature.SetSleeping(creature.Intent.wantSleep);
   if (TryIdleIntentFastPath(creature, world, dt, bodyOriginBefore, habitat,
                             airMobility))
   {

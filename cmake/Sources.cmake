@@ -186,6 +186,7 @@ set(SOURCES
     src/World/Interaction/WorldAimService.cpp
     src/World/Interaction/BlockBreakService.cpp
     src/World/Interaction/BlockPlacementService.cpp
+    src/World/Interaction/WorldBlockStateStore.cpp
     src/World/Physics/WorldChunkDirtyService.cpp
     src/World/Physics/IUChunkDirtyService.cpp
     src/World/Physics/FallingBlocksSystem.cpp

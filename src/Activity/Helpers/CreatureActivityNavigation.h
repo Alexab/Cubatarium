@@ -35,7 +35,7 @@ struct CreatureNavigationSteerResult
 constexpr float kDefaultPathRecalcInterval = 1.0f;
 constexpr float kPathExhaustBackoffMin = 0.75f;
 constexpr float kPathExhaustBackoffMax = 6.0f;
-constexpr float kPathLodDistanceBlocks = 48.0f;
+constexpr float kPathLodDistanceBlocks = 64.0f;
 constexpr float kStuckRepathSeconds = 2.5f;
 constexpr float kStuckTravelEpsilon = 0.25f;
 

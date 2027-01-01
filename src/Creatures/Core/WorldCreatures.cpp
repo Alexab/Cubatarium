@@ -349,6 +349,7 @@ void UWorld::SetCreatureSchedulerEnabled(bool enabled)
 void UWorld::ClearCreaturesAndUsers()
 {
   Environment.ClearCreatures();
+  BlockStates.Clear();
   CurrentUserName.clear();
   Users.clear();
 }

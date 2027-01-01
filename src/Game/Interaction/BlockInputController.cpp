@@ -265,6 +265,91 @@ bool TryOpenWorkstationUi(const BlockInputContext &ctx)
   return false;
 }
 
+bool IsInteractiveWorldBlockName(const std::string &name)
+{
+  return name == "wooden_door" || name == "wooden_door_upper" ||
+         name == "wooden_gate" || name == "trapdoor" || name == "fire";
+}
+
+bool AimsAtInteractiveWorldBlock(const BlockInputContext &ctx)
+{
+  if (!ctx.World)
+    return false;
+  PlayerAimRay ray;
+  if (!ctx.World->GetPlayerAimRay(ray))
+    return false;
+  const auto hit = ctx.World->RaycastAimBlock(
+      ray, ctx.World->GetPlayerBlockReach(), BlockRaycastTargetMode::SolidOnly);
+  if (!hit)
+    return false;
+  const BlockId id = ctx.World->GetBlockWorld().GetBlock(hit->blockPos);
+  return IsInteractiveWorldBlockName(
+      ctx.World->GetBlockRegistry().GetTypeNameById(id));
+}
+
+bool TryInteractWorldBlock(const BlockInputContext &ctx)
+{
+  if (!ctx.World)
+    return false;
+  PlayerAimRay ray;
+  if (!ctx.World->GetPlayerAimRay(ray))
+    return false;
+  const auto hit = ctx.World->RaycastAimBlock(
+      ray, ctx.World->GetPlayerBlockReach(), BlockRaycastTargetMode::SolidOnly);
+  if (!hit)
+    return false;
+  const BlockId id = ctx.World->GetBlockWorld().GetBlock(hit->blockPos);
+  const std::string &name = ctx.World->GetBlockRegistry().GetTypeNameById(id);
+  UCreature *actor = ctx.World->GetControlledCreature();
+  const CreatureId actorId = actor ? actor->GetId() : 0;
+
+  if (name == "wooden_door" || name == "wooden_door_upper" ||
+      name == "wooden_gate" || name == "trapdoor")
+  {
+    const bool doubleTall = name != "trapdoor";
+    const glm::ivec3 basePos =
+        (name == "wooden_door_upper") ? (hit->blockPos - glm::ivec3(0, 1, 0))
+                                      : hit->blockPos;
+    const bool nowOpen = ctx.World->GetBlockStateStore().ToggleDoor(
+        basePos, actorId, 0.f, doubleTall);
+    if (ctx.Geometries)
+      ctx.Geometries->ShowTransientMessage(nowOpen ? "Door opened" : "Door closed",
+                                           1.5);
+    return true;
+  }
+  if (name == "fire" && actor)
+  {
+    auto &store = ctx.World->GetBlockStateStore();
+    std::string cooked;
+    if (store.TakeCookedOutput(hit->blockPos, cooked))
+    {
+      InventoryEntryRef outEntry;
+      outEntry.kind = InventoryEntryKind::Item;
+      outEntry.Id = cooked;
+      outEntry.count = 1;
+      outEntry.empty = false;
+      actor->GetInventory().Insert(outEntry);
+      if (ctx.Geometries)
+        ctx.Geometries->ShowTransientMessage("Took " + cooked, 1.8);
+      return true;
+    }
+    const auto *active = actor->GetInventory().GetActiveEntryRef();
+    if (active && !active->empty && active->kind == InventoryEntryKind::Item &&
+        !UWorldBlockStateStore::CookedResultForInput(active->Id).empty())
+    {
+      if (store.StartCooking(hit->blockPos, active->Id))
+      {
+        actor->GetInventory().Consume(InventoryEntryKind::Item, active->Id, 1);
+        if (ctx.Geometries)
+          ctx.Geometries->ShowTransientMessage("Cooking " + active->Id + "...",
+                                               2.0);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 void UBlockInputController::TryUseActiveSlot(const BlockInputContext &ctx)
 {
   if (ctx.World)
@@ -276,6 +361,10 @@ void UBlockInputController::TryUseActiveSlot(const BlockInputContext &ctx)
     return;
   }
   if (TryOpenWorkstationUi(ctx))
+  {
+    return;
+  }
+  if (TryInteractWorldBlock(ctx))
   {
     return;
   }
@@ -638,6 +727,7 @@ void UBlockInputController::HandleRightPress(glm::vec2 pos,
     return;
   }
   const bool forCreature = CreatureAwaitingUse(ctx) != nullptr;
+  const bool forInteractiveBlock = AimsAtInteractiveWorldBlock(ctx);
   if (ctx.World)
     if (auto *c = ctx.World->GetControlledCreature())
     {
@@ -646,7 +736,7 @@ void UBlockInputController::HandleRightPress(glm::vec2 pos,
       auto *active = c->GetInventory().GetActiveEntryRef();
       auto *defs = ctx.World->GetItemDefinitionStorage();
       auto *bow = active && defs ? defs->Get(active->Id) : nullptr;
-      if (bow && !forCreature &&
+      if (bow && !forCreature && !forInteractiveBlock &&
           (bow->Use.Action == ItemUseActionKind::Eat ||
            bow->Use.Action == ItemUseActionKind::Drink))
       {
