@@ -32,6 +32,12 @@ UWorld::QueryControlledCreatureInfo() const
   return Environment.QueryControlledCreatureInfo();
 }
 
+std::vector<ControlledCreatureInfo>
+UWorld::QueryPlayersInRadius(const glm::vec3 &center, float radius) const
+{
+  return Environment.QueryPlayersInRadius(center, radius);
+}
+
 std::vector<CreatureId> UWorld::CreaturesInRadius(const glm::vec3 &center,
                                                   float radius) const
 {

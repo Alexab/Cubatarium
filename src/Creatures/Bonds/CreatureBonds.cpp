@@ -147,7 +147,7 @@ std::string UCreatureBonds::Use(UWorld &world, UCreature &actor,
   switch (fed)
   {
   case BondRules::Fed::Tamed:
-    MakePet(world, target);
+    MakePet(world, target, actor.GetId());
     return def.displayName + " is your pet now";
   case BondRules::Fed::Courting:
     return def.displayName + " looks for a mate";
@@ -157,11 +157,16 @@ std::string UCreatureBonds::Use(UWorld &world, UCreature &actor,
   }
 }
 
-void UCreatureBonds::MakePet(UWorld &world, UCreature &animal)
+void UCreatureBonds::MakePet(UWorld &world, UCreature &animal,
+                             CreatureId ownerId)
 {
   CreatureBond &bond = animal.GetBond();
   bond.tame = true;
   bond.trust = 1.f;
+  if (ownerId != 0)
+  {
+    bond.ownerId = ownerId;
+  }
   if (CountsTowardNaturalPopulationLimit(animal.GetSpawnSource()))
   {
     animal.SetSpawnSource(CreatureSpawnSource::Kept);
@@ -172,18 +177,41 @@ void UCreatureBonds::MakePet(UWorld &world, UCreature &animal)
   vitals.health = vitals.maxHealth;
 }
 
-bool UCreatureBonds::SeesTreat(const UWorld &world,
-                               const UCreature &animal) const
+const UCreature *UCreatureBonds::ResolveOwner(const UWorld &world,
+                                              const CreatureBond &bond)
 {
-  const UCreature *player = world.GetControlledCreature();
-  if (!player || !player->IsPlayerCharacter() || world.IsPlayerDead() ||
-      glm::distance(player->GetBodyOrigin(), animal.GetBodyOrigin()) >
+  if (bond.ownerId != 0)
+  {
+    return world.GetCreature(bond.ownerId);
+  }
+  return world.GetControlledCreature();
+}
+
+bool UCreatureBonds::SeesTreatFrom(const UWorld &world, const UCreature &animal,
+                                   const UCreature &actor) const
+{
+  if (&actor == &animal ||
+      (actor.IsPlayerCharacter() && world.IsPlayerDead()) ||
+      glm::distance(actor.GetBodyOrigin(), animal.GetBodyOrigin()) >
           BondRules::kTreatSight)
   {
     return false;
   }
   const CreatureDefinition *def = AnimalDefinition(world, animal);
-  return def && HeldFood(world, *player, *def) > 0.f;
+  return def && HeldFood(world, actor, *def) > 0.f;
+}
+
+bool UCreatureBonds::SeesTreat(const UWorld &world,
+                               const UCreature &animal) const
+{
+  if (const UCreature *owner = ResolveOwner(world, animal.GetBond());
+      owner && SeesTreatFrom(world, animal, *owner))
+  {
+    return true;
+  }
+  const UCreature *player = world.GetControlledCreature();
+  return player && player->IsPlayerCharacter() &&
+         SeesTreatFrom(world, animal, *player);
 }
 
 void UCreatureBonds::NoteHurt(UWorld &world, CreatureId attacker,
@@ -346,7 +374,7 @@ bool UCreatureBonds::Breed(UWorld &world, UCreature &first, UCreature &second)
 
 bool UCreatureBonds::BringPet(UWorld &world, UCreature &pet) const
 {
-  const UCreature *owner = world.GetControlledCreature();
+  const UCreature *owner = ResolveOwner(world, pet.GetBond());
   if (!owner)
   {
     return false;
@@ -437,7 +465,6 @@ void UCreatureBonds::Tick(UWorld &world, float dt)
     return;
   }
   const float elapsed = std::exchange(SecondSec, 0.f);
-  const UCreature *owner = world.GetControlledCreature();
   std::vector<CreatureId> lost;
   world.ForEachCreature(
       [&](UCreature &creature)
@@ -453,6 +480,7 @@ void UCreatureBonds::Tick(UWorld &world, float dt)
         {
           bond.growSec = previousAge;
         }
+        const UCreature *owner = ResolveOwner(world, bond);
         const float away =
             owner && bond.tame && !bond.waiting && !creature.ExternalMotion
                 ? glm::distance(owner->GetBodyOrigin(),

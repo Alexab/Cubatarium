@@ -21,6 +21,10 @@ inline void WriteCreatureBond(nlohmann::json &entity, const CreatureBond &bond)
     out["tame"] = true;
     out["waiting"] = bond.waiting;
   }
+  if (bond.ownerId != 0)
+  {
+    out["owner_id"] = bond.ownerId;
+  }
   for (const auto &[key, sec] : {std::pair{"court_sec", bond.courtSec},
                                  std::pair{"rest_sec", bond.restSec},
                                  std::pair{"grow_sec", bond.growSec}})
@@ -46,6 +50,7 @@ inline CreatureBond ReadCreatureBond(const nlohmann::json &entity)
     read.trust = std::clamp(saved->value("trust", 0.f), -1.f, 1.f);
     read.tame = saved->value("tame", false);
     read.waiting = read.tame && saved->value("waiting", false);
+    read.ownerId = saved->value("owner_id", CreatureId{0});
     read.courtSec =
         std::clamp(saved->value("court_sec", 0.f), 0.f, BondRules::kCourtSec);
     read.restSec =

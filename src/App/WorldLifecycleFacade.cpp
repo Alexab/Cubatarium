@@ -187,6 +187,7 @@ void UWorldLifecycleFacade::ApplyLoadedConfigToWorld(
   deps.World->SetCreatureGroupsEnabled(deps.Config.CreatureGroupsEnabled);
   deps.World->SetCreatureEcologyEnabled(deps.Config.CreatureEcologyEnabled);
   deps.World->SetCreatureBondsEnabled(deps.Config.CreatureBondsEnabled);
+  deps.World->SetBotWorldEditPolicy(deps.Config.BotWorldEdits);
   UCreatureMovementDiagnostics::SetEnabled(
       deps.Config.CreatureMovementDiagEnabled);
   deps.World->SetPhysicsProfile(deps.Config.ActivePhysicsProfile);

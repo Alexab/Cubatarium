@@ -144,6 +144,15 @@ cubatarium_add_test(NAME bot_player_activity_agent_test
 add_test(NAME bot_player_activity_agent_test COMMAND $<TARGET_FILE:bot_player_activity_agent_test>)
 set_tests_properties(bot_player_activity_agent_test PROPERTIES LABELS "unit;creatures")
 
+cubatarium_add_test(NAME multi_actor_parity_test
+    SOURCES
+        src/Creatures/Core/CreatureInventory.cpp
+        src/Creatures/Visual/CreatureRigidModelLoader.cpp
+        src/Test/MultiActorParityTest.cpp
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME multi_actor_parity_test COMMAND $<TARGET_FILE:multi_actor_parity_test>)
+set_tests_properties(multi_actor_parity_test PROPERTIES LABELS "unit;creatures")
+
 cubatarium_add_test(NAME creature_stats_test
     SOURCES
         src/Creatures/Visual/CreatureRigidModelLoader.cpp

@@ -50,6 +50,7 @@ json SerializeGameplaySection(const EngineConfigData &cfg)
   gameplay["creature_ecology"] = cfg.CreatureEcologyEnabled;
   gameplay["creature_bonds"] = cfg.CreatureBondsEnabled;
   gameplay["creature_movement_diag"] = cfg.CreatureMovementDiagEnabled;
+  gameplay["bot_world_edits"] = BotWorldEditPolicyToString(cfg.BotWorldEdits);
   return gameplay;
 }
 
@@ -301,6 +302,8 @@ void UConfigStore::ParseGameplaySection(const json &gameplay,
   out.CreatureBondsEnabled = gameplay.value("creature_bonds", true);
   out.CreatureMovementDiagEnabled =
       gameplay.value("creature_movement_diag", false);
+  out.BotWorldEdits = ParseBotWorldEditPolicy(
+      gameplay.value("bot_world_edits", std::string("role")));
 }
 
 void UConfigStore::ParsePhysicsSection(const json &physics,

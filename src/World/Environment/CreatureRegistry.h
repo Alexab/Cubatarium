@@ -14,6 +14,7 @@
 #include <memory>
 #include <optional>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -37,7 +38,13 @@ public:
 
   CreatureId GetControlledCreatureId() const { return ControlledCreatureId; }
   CreatureId GetPlayerCreatureId() const { return PlayerCreatureId; }
-  void SetPlayerCreatureId(CreatureId id) { PlayerCreatureId = id; }
+  const std::unordered_set<CreatureId> &GetPlayerCreatureIds() const
+  {
+    return PlayerCreatureIds;
+  }
+  void SetPlayerCreatureId(CreatureId id);
+  void AddPlayerCreatureId(CreatureId id);
+  void RemovePlayerCreatureId(CreatureId id);
   void SetControlledCreatureId(CreatureId id) { ControlledCreatureId = id; }
 
   uint64_t GetGeneration() const { return CreatureGeneration; }
@@ -62,6 +69,8 @@ public:
   void RemoveFromSpatialIndex(CreatureId id);
 
   std::optional<ControlledCreatureInfo> QueryControlledCreatureInfo() const;
+  std::vector<ControlledCreatureInfo>
+  QueryPlayersInRadius(const glm::vec3 &center, float radius) const;
   std::vector<CreatureId> CreaturesInRadius(const glm::vec3 &center,
                                             float radius) const;
   std::vector<CreatureNeighborView>
@@ -132,6 +141,7 @@ private:
   uint64_t CreatureGeneration{0};
   CreatureId NextCreatureId{1};
   CreatureId PlayerCreatureId{0};
+  std::unordered_set<CreatureId> PlayerCreatureIds;
   CreatureId ControlledCreatureId{0};
   UCreatureSpatialIndex CreatureSpatialIndex;
   bool CreatureSpatialIndexReady{false};

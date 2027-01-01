@@ -1,6 +1,6 @@
 #include "Audio/ItemAudio.h"
-#include "World/Interaction/BlockBreakService.h"
 #include "Game/Survival/SurvivalSystems.h"
+#include "World/Interaction/BlockBreakService.h"
 
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
@@ -16,67 +16,92 @@
 namespace cutum
 {
 
-void UBlockBreakService::Start(glm::ivec3 blockPos, float pendingWearDelta,
-                               std::string pendingToolId)
+void UBlockBreakService::StartForCreature(uint64_t actorId, glm::ivec3 blockPos,
+                                          float pendingWearDelta,
+                                          std::string pendingToolId)
 {
-  SourceOwner = 0;
-  SourceInstance = 0;
-  SourceSlot = 0;
-  DigSessionState session;
-  session.Start(blockPos);
-  session.pendingWearDelta = pendingWearDelta;
-  session.pendingToolId = std::move(pendingToolId);
-  Session = session;
+  SessionEntry entry;
+  entry.state.Start(blockPos);
+  entry.state.pendingWearDelta = pendingWearDelta;
+  entry.state.pendingToolId = std::move(pendingToolId);
+  entry.sourceOwner = actorId;
+  Sessions[actorId] = std::move(entry);
 }
 
-void UBlockBreakService::Cancel()
+void UBlockBreakService::BindSourceForCreature(uint64_t actorId, size_t slot,
+                                               uint64_t instance)
 {
-  if (Session)
-  {
-    Session->Cancel();
-  }
-  Session.reset();
-}
-
-void UBlockBreakService::Tick(float dt, float durationSeconds)
-{
-  if (!Session)
+  auto it = Sessions.find(actorId);
+  if (it == Sessions.end())
   {
     return;
   }
-  Session->Tick(dt, durationSeconds);
+  it->second.sourceOwner = actorId;
+  it->second.sourceSlot = slot;
+  it->second.sourceInstance = instance;
 }
 
-bool UBlockBreakService::Complete(UWorld &world)
+void UBlockBreakService::CancelForCreature(uint64_t actorId)
 {
-  if (!Session)
+  auto it = Sessions.find(actorId);
+  if (it != Sessions.end())
+  {
+    it->second.state.Cancel();
+    Sessions.erase(it);
+  }
+}
+
+void UBlockBreakService::TickForCreature(uint64_t actorId, float dt,
+                                         float durationSeconds)
+{
+  auto it = Sessions.find(actorId);
+  if (it == Sessions.end())
+  {
+    return;
+  }
+  it->second.state.Tick(dt, durationSeconds);
+}
+
+bool UBlockBreakService::CompleteForCreature(UWorld &world, uint64_t actorId)
+{
+  auto it = Sessions.find(actorId);
+  if (it == Sessions.end())
   {
     return false;
   }
-  const glm::ivec3 pos = Session->blockPos;
-  const float wear_delta = Session->pendingWearDelta;
-  const std::string tool_id = Session->pendingToolId;
-  Session.reset();
+  const SessionEntry entryCopy = std::move(it->second);
+  Sessions.erase(it);
+
+  const glm::ivec3 pos = entryCopy.state.blockPos;
+  const float wear_delta = entryCopy.state.pendingWearDelta;
+  const std::string tool_id = entryCopy.state.pendingToolId;
 
   const BlockId removedId = world.GetBlockWorld().GetBlock(pos);
   if (removedId == BLOCK_AIR)
+  {
     return false;
+  }
   const auto blockTypeName =
       world.GetBlockRegistry().GetTypeNameById(removedId);
-  auto *actor = world.GetControlledCreature();
-  if (SourceOwner && (!actor || actor->GetId() != SourceOwner))
+  UCreature *actor = actorId != 0 ? world.GetCreature(actorId)
+                                  : world.GetControlledCreature();
+  if (entryCopy.sourceOwner && (!actor || actor->GetId() != entryCopy.sourceOwner))
+  {
     return false;
+  }
   bool toolBroke = false;
   std::optional<UCreatureInventory> trial;
   if (actor)
   {
     auto &inv = actor->GetInventory();
     const auto *active = inv.GetActiveEntryRef();
-    if (SourceOwner &&
+    if (entryCopy.sourceOwner && entryCopy.sourceInstance != 0 &&
         (inv.GetActiveBarIndex() * 10 + inv.GetActiveSlotIndex() !=
-             SourceSlot ||
-         (active ? active->instanceId : 0) != SourceInstance))
+             entryCopy.sourceSlot ||
+         (active ? active->instanceId : 0) != entryCopy.sourceInstance))
+    {
       return false;
+    }
     trial = inv;
     if (wear_delta > 0 && !tool_id.empty())
     {
@@ -84,7 +109,9 @@ bool UBlockBreakService::Complete(UWorld &world)
       auto *items = world.GetItemDefinitionStorage();
       auto *def = items ? items->Get(tool_id) : nullptr;
       if (!entry || entry->Id != tool_id || entry->broken || !def)
+      {
         return false;
+      }
       toolBroke = BreaksOnWear(*entry, [&] {
         ApplyItemWear(
             *entry, *def, wear_delta,
@@ -116,7 +143,9 @@ bool UBlockBreakService::Complete(UWorld &world)
   const bool drops = !blockTypeName.empty() && harvestAllowed &&
                      ModePolicy::DropsBlocksOnBreak(world.GetGameMode());
   if (drops && !world.GetItemSystem().ReserveDrops(3))
+  {
     return false;
+  }
   world.GetPhysicsTelemetryMutable().BreakCompleteN++;
   const auto material = world.ResolveAudioMaterialAt(pos);
   if (!world.DelBlockAt(pos))
@@ -128,7 +157,9 @@ bool UBlockBreakService::Complete(UWorld &world)
   {
     actor->GetInventory() = std::move(*trial);
     if (toolBroke)
+    {
       PostBreakAudio(*actor, tool_id);
+    }
   }
   UAudioEvent audio;
   audio.Kind = AudioEventKind::DigComplete;
@@ -137,25 +168,96 @@ bool UBlockBreakService::Complete(UWorld &world)
   audio.Z = pos.z + .5f;
   audio.MaterialId = material;
   if (actor)
+  {
     audio.EntityId = static_cast<std::uint32_t>(actor->GetId());
+  }
   UAudioApi::Post(audio);
   if (drops)
+  {
     USurvivalSystems::Instance().BlockDrops(world, pos, blockTypeName);
+  }
   return true;
+}
+
+float UBlockBreakService::GetProgressForCreature(uint64_t actorId) const
+{
+  const auto it = Sessions.find(actorId);
+  return it != Sessions.end() ? it->second.state.progress : 0.f;
+}
+
+bool UBlockBreakService::HasSessionForCreature(uint64_t actorId) const
+{
+  return Sessions.find(actorId) != Sessions.end();
+}
+
+std::optional<glm::ivec3>
+UBlockBreakService::GetBlockPosForCreature(uint64_t actorId) const
+{
+  const auto it = Sessions.find(actorId);
+  if (it == Sessions.end())
+  {
+    return std::nullopt;
+  }
+  return it->second.state.blockPos;
+}
+
+void UBlockBreakService::Start(glm::ivec3 blockPos, float pendingWearDelta,
+                               std::string pendingToolId)
+{
+  Sessions.erase(LegacyOwnerKey);
+  LegacyOwnerKey = 0;
+  StartForCreature(0, blockPos, pendingWearDelta, std::move(pendingToolId));
+}
+
+void UBlockBreakService::BindSource(uint64_t owner, size_t slot,
+                                    uint64_t instance)
+{
+  if (owner != LegacyOwnerKey)
+  {
+    auto it = Sessions.find(LegacyOwnerKey);
+    if (it != Sessions.end())
+    {
+      SessionEntry moved = std::move(it->second);
+      Sessions.erase(it);
+      moved.sourceOwner = owner;
+      moved.sourceSlot = slot;
+      moved.sourceInstance = instance;
+      Sessions[owner] = std::move(moved);
+      LegacyOwnerKey = owner;
+      return;
+    }
+  }
+  BindSourceForCreature(LegacyOwnerKey, slot, instance);
+}
+
+void UBlockBreakService::Cancel()
+{
+  CancelForCreature(LegacyOwnerKey);
+}
+
+void UBlockBreakService::Tick(float dt, float durationSeconds)
+{
+  TickForCreature(LegacyOwnerKey, dt, durationSeconds);
+}
+
+bool UBlockBreakService::Complete(UWorld &world)
+{
+  return CompleteForCreature(world, LegacyOwnerKey);
 }
 
 float UBlockBreakService::GetProgress() const
 {
-  return Session ? Session->progress : 0.f;
+  return GetProgressForCreature(LegacyOwnerKey);
+}
+
+bool UBlockBreakService::HasSession() const
+{
+  return HasSessionForCreature(LegacyOwnerKey);
 }
 
 std::optional<glm::ivec3> UBlockBreakService::GetBlockPos() const
 {
-  if (!Session)
-  {
-    return std::nullopt;
-  }
-  return Session->blockPos;
+  return GetBlockPosForCreature(LegacyOwnerKey);
 }
 
 } // namespace cutum

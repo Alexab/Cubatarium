@@ -16,6 +16,8 @@ struct CreatureBond
   /// A pet: follows its owner or waits where it was told to.
   bool tame{false};
   bool waiting{false};
+  /// Optional explicit owner CreatureId (0 = legacy fallback to primary player).
+  CreatureId ownerId{0};
   /// Fed and looking for a mate for this long.
   float courtSec{0.f};
   /// Until it may have young again.
@@ -30,8 +32,8 @@ struct CreatureBond
   bool IsYoung() const { return growSec > 0.f; }
   bool IsPlain() const
   {
-    return trust == 0.f && !tame && courtSec <= 0.f && restSec <= 0.f &&
-           growSec <= 0.f;
+    return trust == 0.f && !tame && ownerId == 0 && courtSec <= 0.f &&
+           restSec <= 0.f && growSec <= 0.f;
   }
 };
 

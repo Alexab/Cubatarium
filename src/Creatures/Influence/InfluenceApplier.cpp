@@ -256,14 +256,15 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
   if (pred.Capability.Channel == InfluenceChannel::Dig)
   {
     const std::optional<glm::ivec3> session_pos =
-        world.GetBreakSessionBlockPos();
+        world.GetBreakSessionBlockPosForCreature(pred.SourceId);
     if (!session_pos || *session_pos != pred.DigBlockPos)
     {
-      world.StartBreakSession(pred.DigBlockPos, pred.DigWearDelta,
-                              pred.DigToolId);
+      world.StartBreakSessionForCreature(pred.SourceId, pred.DigBlockPos,
+                                         pred.DigWearDelta, pred.DigToolId);
     }
-    world.TickBreakSession(dt, pred.DigDurationSec);
-    const float dig_progress = world.GetBreakProgress();
+    world.TickBreakSessionForCreature(pred.SourceId, dt, pred.DigDurationSec);
+    const float dig_progress =
+        world.GetBreakProgressForCreature(pred.SourceId);
     if (dig_progress < 1.f)
     {
       InfluenceEvent progress_ev;
@@ -289,7 +290,7 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
       return result;
     }
 
-    result.Applied = world.CompleteBreakSession();
+    result.Applied = world.CompleteBreakSessionForCreature(pred.SourceId);
     InfluenceEvent ev;
     ev.Kind = result.Applied ? InfluenceEventKind::Applied
                              : InfluenceEventKind::Cancelled;

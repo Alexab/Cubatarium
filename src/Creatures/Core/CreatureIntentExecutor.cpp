@@ -43,9 +43,14 @@ void UCreatureIntentExecutor::Execute(UCreature &creature,
        creature.Locomotion.GetMode() == CreatureMovementMode::Flying);
 
   // Cheap idle path: skip motor/habitat when grounded with zero wish.
+  creature.SetBlocking(creature.Intent.wantBlocking &&
+                       creature.GetActorCapabilities().canBlockShield);
   if (TryIdleIntentFastPath(creature, world, dt, bodyOriginBefore, habitat,
                             airMobility))
   {
+    creature.StepFallDamage(bodyOriginBefore.y, creature.BodyOrigin.y, true,
+                            !creature.ExternalMotion &&
+                                PlayerMovementSafety::Settings().FallDamage);
     return;
   }
 
@@ -84,6 +89,7 @@ void UCreatureIntentExecutor::Execute(UCreature &creature,
   }
   creature.SwimUpHeldLastFrame = amphibiousSwimUp;
   verticalInput.jumpHeld = creature.Intent.wantJump || amphibiousSwimUp;
+  verticalInput.crouchHeld = creature.Intent.wantCrouch;
 
   if (creature.Intent.hopHeight > 0.0f && creature.Locomotion.IsOnGround())
   {
@@ -111,6 +117,11 @@ void UCreatureIntentExecutor::Execute(UCreature &creature,
 
   FinishIntentFrame(creature, world, dt, bodyOriginBefore, diagIntentDir,
                     diagIntentSpeed);
+  const bool fallEnabled =
+      !airMobility && !creature.LocomotionFacts.inFluid &&
+      !creature.ExternalMotion && PlayerMovementSafety::Settings().FallDamage;
+  creature.StepFallDamage(bodyOriginBefore.y, creature.BodyOrigin.y,
+                          creature.Locomotion.IsOnGround(), fallEnabled);
 }
 
 bool UCreatureIntentExecutor::TryIdleIntentFastPath(

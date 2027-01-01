@@ -5,6 +5,7 @@
 #include "App/Settings/UiSettings.h"
 #include "Core/Settings/AudioSettings.h"
 #include "Core/Settings/RenderSettings.h"
+#include "Creatures/Core/CreatureCapabilities.h"
 #include "ResourcePacks/ResourcePackResolver.h"
 #include "World/Environment/EnvironmentConfig.h"
 #include "World/Physics/PhysicsProfile.h"
@@ -41,6 +42,7 @@ struct EngineConfigData
   bool CreatureEcologyEnabled{true};
   bool CreatureBondsEnabled{true};
   bool CreatureMovementDiagEnabled{false};
+  BotWorldEditPolicy BotWorldEdits{BotWorldEditPolicy::Role};
 
   float DefaultTimeOfDay{0.08f};
   float DefaultDayLengthMinutes{20.0f};

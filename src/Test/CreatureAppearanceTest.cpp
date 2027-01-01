@@ -292,6 +292,19 @@ int main()
     Expect(FindCreatureVisualSkin(&skins,"bot","skin_other")==nullptr,"non-human foreign skins are still rejected on bot",failures);
     const auto botSkinned=ResolveCreatureAppearance(species,skins,"bot","human_guard");
     Expect(botSkinned.effectiveSkinId=="human_guard"&&botSkinned.skinTextureOverrides.at("diffuse")=="skin/human_guard/diffuse","bot applies compatible human skin diffuse override",failures);
+
+    // Phase 1: bot shares the articulated human v2 geometry & HumanAppearance.
+    const auto humanRoot=catalog.Root/"creatures"/"human";
+    std::filesystem::create_directories(humanRoot/"appearance");
+    std::filesystem::create_directories(humanRoot/"textures");
+    std::ofstream(humanRoot/"appearance"/"female_long.geo.json")<<"{}";
+    std::ofstream(humanRoot/"textures"/"appearance_female_ginger.png")<<"fixture";
+    HumanAppearance botLook;
+    botLook.bodyVariant="female";botLook.hairstyleId="long";botLook.hairColorId="ginger";
+    const auto botV2=ResolveCreatureAppearance(species,skins,"bot","",botLook);
+    Expect(botV2.geometryFileOverride=="appearance/female_long.geo.json","bot uses human v2 appearance geometry",failures);
+    Expect(!botV2.geometrySourceDirectoryOverride.empty(),"bot redirects geometry root to human species dir",failures);
+    Expect(botV2.skinTextureOverrides.at("diffuse")=="human/appearance_female_ginger","bot resolves human v2 atlas",failures);
   }
 
   if (failures != 0)

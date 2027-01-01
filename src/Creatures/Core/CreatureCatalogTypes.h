@@ -374,6 +374,9 @@ struct ResolvedCreatureAppearance
   // must not bypass ownership or the player's effective selection.
   std::string effectiveSkinId;
   std::string geometryFileOverride;
+  /// Optional species root directory when a species (e.g. `bot`) shares the
+  /// articulated v2 geometry files shipped under `human`.
+  std::string geometrySourceDirectoryOverride;
   std::string appearanceKey;
   bool hideHair{false};
   std::unordered_map<std::string, std::string> skinTextureOverrides;

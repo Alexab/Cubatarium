@@ -2,6 +2,7 @@
 #define CREATUREDEFINITION_H
 
 #include "Creatures/Core/CreatureBounds.h"
+#include "Creatures/Core/CreatureCapabilities.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Influence/InfluenceTypes.h"
 #include "Creatures/Stats/CreatureAttributes.h"
@@ -56,6 +57,8 @@ struct CreatureDefinition
   CreatureEcologyParams ecology;
   CreatureVisualSpec visual;
   CreatureStatsSpec stats;
+  /// Declarative matrix of player-like capabilities enabled for this species.
+  CreatureCapabilities capabilities;
   /// Optional inventory grants to the killer on fatal influence damage.
   std::vector<CreatureDropEntry> drops;
 };

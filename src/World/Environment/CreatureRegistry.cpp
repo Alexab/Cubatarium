@@ -77,21 +77,53 @@ const UCreature *UCreatureRegistry::GetPlayerCreature() const
   return GetCreature(PlayerCreatureId);
 }
 
+void UCreatureRegistry::SetPlayerCreatureId(CreatureId id)
+{
+  PlayerCreatureId = id;
+  if (id != 0)
+  {
+    PlayerCreatureIds.insert(id);
+  }
+}
+
+void UCreatureRegistry::AddPlayerCreatureId(CreatureId id)
+{
+  if (id != 0)
+  {
+    PlayerCreatureIds.insert(id);
+    if (PlayerCreatureId == 0)
+    {
+      PlayerCreatureId = id;
+    }
+  }
+}
+
+void UCreatureRegistry::RemovePlayerCreatureId(CreatureId id)
+{
+  PlayerCreatureIds.erase(id);
+  if (PlayerCreatureId == id)
+  {
+    PlayerCreatureId =
+        PlayerCreatureIds.empty() ? 0 : *PlayerCreatureIds.begin();
+  }
+}
+
 void UCreatureRegistry::Insert(CreatureId id,
                                std::unique_ptr<UCreature> creature)
 {
+  if (creature && creature->IsPlayerCharacter())
+  {
+    AddPlayerCreatureId(id);
+  }
   Creatures[id] = std::move(creature);
 }
 
 bool UCreatureRegistry::MarkRemoved(CreatureId id)
 {
+  RemovePlayerCreatureId(id);
   if (ControlledCreatureId == id)
   {
     ControlledCreatureId = PlayerCreatureId;
-  }
-  if (PlayerCreatureId == id)
-  {
-    PlayerCreatureId = 0;
   }
   if (Creatures.find(id) == Creatures.end() || CreatureRemovals.IsPending(id))
   {
@@ -163,6 +195,7 @@ void UCreatureRegistry::Clear()
   CreatureSpatialIndexReady = false;
   NextCreatureId = 1;
   PlayerCreatureId = 0;
+  PlayerCreatureIds.clear();
   ControlledCreatureId = 0;
 }
 
@@ -172,7 +205,7 @@ void UCreatureRegistry::SyncSpatialIndex()
   ForEach(
       [&](const UCreature &creature)
       {
-        if (creature.IsPlayerCharacter() || creature.ExternalMotion)
+        if (creature.ExternalMotion)
         {
           return;
         }
@@ -188,8 +221,9 @@ void UCreatureRegistry::SyncSpatialIndex()
 
 void UCreatureRegistry::UpdateInSpatialIndex(const UCreature &creature)
 {
-  if (creature.IsPlayerCharacter())
+  if (creature.ExternalMotion)
   {
+    CreatureSpatialIndex.Remove(creature.GetId());
     return;
   }
   const CollisionVolume vol = creature.GetCollisionVolume();
@@ -227,13 +261,70 @@ UCreatureRegistry::QueryControlledCreatureInfo() const
   return info;
 }
 
+std::vector<ControlledCreatureInfo>
+UCreatureRegistry::QueryPlayersInRadius(const glm::vec3 &center,
+                                        float radius) const
+{
+  std::vector<ControlledCreatureInfo> out;
+  const float radiusSq = radius * radius;
+  const auto appendIfPlayerInRadius = [&](CreatureId id)
+  {
+    const UCreature *player = GetCreature(id);
+    if (!player || !player->IsPlayerCharacter())
+    {
+      return;
+    }
+    const glm::vec3 origin = player->GetBodyOrigin();
+    const glm::vec3 delta = origin - center;
+    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)
+    {
+      return;
+    }
+    ControlledCreatureInfo info;
+    info.Id = id;
+    info.eyePosition = player->GetEyePosition();
+    info.bodyOrigin = origin;
+    const CreatureLocomotionFacts &facts = player->GetLocomotionFacts();
+    info.gait = facts.state == LocomotionState::Crouch ? PlayerGait::Crouch
+                : facts.state == LocomotionState::Run  ? PlayerGait::Sprint
+                : facts.horizontalSpeed > 0.3f         ? PlayerGait::Walk
+                                                       : PlayerGait::Still;
+    out.push_back(info);
+  };
+  for (const CreatureId pid : PlayerCreatureIds)
+  {
+    appendIfPlayerInRadius(pid);
+  }
+  if (out.empty() && ControlledCreatureId != 0 &&
+      PlayerCreatureIds.count(ControlledCreatureId) == 0)
+  {
+    if (const auto info = QueryControlledCreatureInfo())
+    {
+      const glm::vec3 delta = info->bodyOrigin - center;
+      if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z <= radiusSq)
+      {
+        out.push_back(*info);
+      }
+    }
+  }
+  return out;
+}
+
 std::vector<CreatureId>
 UCreatureRegistry::CreaturesInRadius(const glm::vec3 &center,
                                      float radius) const
 {
   if (CreatureSpatialIndexReady)
   {
-    return CreatureSpatialIndex.QueryRadius(center, radius, 0);
+    auto raw = CreatureSpatialIndex.QueryRadius(center, radius, 0);
+    raw.erase(std::remove_if(raw.begin(), raw.end(),
+                             [&](CreatureId id)
+                             {
+                               const UCreature *c = GetCreature(id);
+                               return !c || c->IsPlayerCharacter();
+                             }),
+              raw.end());
+    return raw;
   }
   std::vector<CreatureId> out;
   const float radius_sq = radius * radius;
@@ -403,7 +494,15 @@ UCreatureRegistry::QueryNeighborsInRadius(const glm::vec3 &center, float radius,
 {
   if (CreatureSpatialIndexReady)
   {
-    return CreatureSpatialIndex.QueryNeighbors(center, radius, skip_id);
+    auto raw = CreatureSpatialIndex.QueryNeighbors(center, radius, skip_id);
+    raw.erase(std::remove_if(raw.begin(), raw.end(),
+                             [&](const CreatureNeighborView &n)
+                             {
+                               const UCreature *c = GetCreature(n.Id);
+                               return !c || c->IsPlayerCharacter();
+                             }),
+              raw.end());
+    return raw;
   }
   std::vector<CreatureNeighborView> out;
   const float radius_sq = radius * radius;

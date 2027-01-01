@@ -7,7 +7,9 @@
 
 #include "Creatures/Bonds/CreatureBond.h"
 #include "Creatures/Core/CreatureBounds.h"
+#include "Creatures/Core/CreatureCapabilities.h"
 #include "Creatures/Core/CreatureIntent.h"
+#include "Game/Survival/PlayerMovementSafety.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Creatures/Core/CreatureSpawnSource.h"
 #include "Creatures/Influence/InfluenceTypes.h"
@@ -278,6 +280,37 @@ public:
     Locomotion.SetCapabilities(caps);
   }
 
+  ActorControlKind GetControlKind() const { return ControlKind; }
+  void SetControlKind(ActorControlKind kind) { ControlKind = kind; }
+
+  const CreatureCapabilities &GetActorCapabilities() const
+  {
+    return ActorCapabilities;
+  }
+  void SetActorCapabilities(const CreatureCapabilities &caps)
+  {
+    ActorCapabilities = caps;
+  }
+
+  void StepFallDamage(float feetBefore, float feetAfter, bool grounded,
+                      bool enabled)
+  {
+    const float dmg = Fall.Step(feetBefore, feetAfter, grounded, enabled);
+    if (dmg > 0.f)
+    {
+      PendingFallDamage += dmg;
+    }
+  }
+  float ConsumePendingFallDamage()
+  {
+    return std::exchange(PendingFallDamage, 0.f);
+  }
+  void ResetFallTracker()
+  {
+    Fall.Reset();
+    PendingFallDamage = 0.f;
+  }
+
   const HumanAppearance &GetHumanAppearance() const { return HumanLook; }
   void SetHumanAppearance(HumanAppearance value)
   {
@@ -324,6 +357,10 @@ protected:
   CreatureIntent Intent{};
   bool PlayerCharacter{false};
   bool Possessed{false};
+  ActorControlKind ControlKind{ActorControlKind::Wildlife};
+  CreatureCapabilities ActorCapabilities{};
+  PlayerMovementSafety::FallTracker Fall{};
+  float PendingFallDamage{0.f};
   std::unique_ptr<IUCreatureVisual> Visual;
   LocomotionArchetype LocomotionArchetype{
       LocomotionArchetype::TerrestrialBiped};
