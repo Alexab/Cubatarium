@@ -355,3 +355,13 @@ cubatarium_add_test(NAME trade_and_fishing_service_test
     LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME trade_and_fishing_service_test COMMAND $<TARGET_FILE:trade_and_fishing_service_test>)
 set_tests_properties(trade_and_fishing_service_test PROPERTIES LABELS "unit;creatures")
+
+cubatarium_add_test(NAME npc_all_roles_and_village_test
+    SOURCES
+        src/Activity/Agents/NpcRoleActivityAgent.cpp
+        src/Activity/Npc/NpcTasks.cpp
+        src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Test/NpcAllRolesAndVillageTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME npc_all_roles_and_village_test COMMAND $<TARGET_FILE:npc_all_roles_and_village_test>)
+set_tests_properties(npc_all_roles_and_village_test PROPERTIES LABELS "unit;creatures")
