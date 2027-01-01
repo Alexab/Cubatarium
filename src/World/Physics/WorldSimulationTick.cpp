@@ -33,6 +33,7 @@
 #include "World/Items/WorldItemActions.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Math/GridMath.h"
+#include "World/Poi/EncounterSpawner.h"
 #include "World/Streaming/PhysicsStepPolicy.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "World/View/IUWorldCameraView.h"
@@ -908,6 +909,7 @@ void UWorldSimulationTick::TickSurvivalSystems(UWorld &world, float dt)
   }
   world.GetFactionSystem().Tick(dt);
   world.GetBlockStateStore().Tick(dt);
+  world.GetEncounterSpawner().Tick(world, dt);
   const auto tStatus = clock_t::now();
   StatusEffectSystem::Tick(world, world.GetGameMode(), dt);
   world.PhysicsTelemetryData.StatusEffectsTickMs =

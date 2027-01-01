@@ -172,6 +172,9 @@ set(SOURCES
     src/World/Persistence/WorldMetadataStore.cpp
     src/World/Persistence/WorldQuarantineService.cpp
     src/World/Persistence/WorldPersistence.cpp
+    src/World/Poi/WorldPoiRegistry.cpp
+    src/World/Poi/ChunkDormantBotStore.cpp
+    src/World/Poi/EncounterSpawner.cpp
     src/World/Streaming/WorldStreaming.cpp
     src/World/Streaming/StreamingPressureSampler.cpp
     src/World/Streaming/TerrainCommitPostProcessor.cpp

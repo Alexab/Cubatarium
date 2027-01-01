@@ -20,7 +20,18 @@ enum class CreatureSpawnSource : uint8_t
   /// Tamed, fed by hand or born to such parents: stays when the player leaves
   /// and takes no room from wild animals.
   Kept,
+  /// Resident NPC belonging to a registered settlement/POI (managed by
+  /// UWorldPoiRegistry & Chunk-Dormant offload, never consumes wildlife cap).
+  Settlement,
+  /// Dynamic traveling encounter NPC (wandering trader, hunter, bandit patrol).
+  Encounter,
 };
+
+inline bool IsBotManagedSpawnSource(CreatureSpawnSource source)
+{
+  return source == CreatureSpawnSource::Settlement ||
+         source == CreatureSpawnSource::Encounter;
+}
 
 inline bool CountsTowardNaturalPopulationLimit(CreatureSpawnSource source)
 {
@@ -45,6 +56,10 @@ inline const char *CreatureSpawnSourceToString(CreatureSpawnSource source)
     return "qa";
   case CreatureSpawnSource::Kept:
     return "kept";
+  case CreatureSpawnSource::Settlement:
+    return "settlement";
+  case CreatureSpawnSource::Encounter:
+    return "encounter";
   case CreatureSpawnSource::LegacySave:
   default:
     return "legacy_save";
@@ -69,6 +84,14 @@ CreatureSpawnSourceFromString(const std::string &source)
   if (source == "kept")
   {
     return CreatureSpawnSource::Kept;
+  }
+  if (source == "settlement")
+  {
+    return CreatureSpawnSource::Settlement;
+  }
+  if (source == "encounter")
+  {
+    return CreatureSpawnSource::Encounter;
   }
   if (source == "qa")
   {

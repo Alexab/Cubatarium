@@ -82,6 +82,11 @@ struct CreaturePopulationCounts
 struct CreaturePopulationRules
 {
   static constexpr std::size_t NaturalWorldLimit = 64;
+  /// Separate active-bot quota (Settlement + Encounter + scenario NPCs) so
+  /// wildlife and scenario bots never starve each other.
+  static constexpr std::size_t ActiveBotWorldLimit = 64;
+  /// Raised hard cap covering wildlife + active bots + kept pets + players.
+  static constexpr std::size_t AbsoluteCreatureLimit = 256;
   /// Room around the player: Land, Water, Air, Predator. Monsters have their
   /// own below: animals that filled the surroundings by day used to leave no
   /// place for them at night, and fish none for birds.

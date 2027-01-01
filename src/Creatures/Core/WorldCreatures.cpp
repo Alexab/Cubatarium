@@ -6,6 +6,9 @@
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "World/View/IUWorldCameraView.h"
 #include "World/Core/World.h"
+#include "World/Poi/ChunkDormantBotStore.h"
+#include "World/Poi/EncounterSpawner.h"
+#include "World/Poi/WorldPoiRegistry.h"
 #include "Creatures/Environment/CreatureTraverseQueries.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Math/GridMath.h"
@@ -350,6 +353,12 @@ void UWorld::ClearCreaturesAndUsers()
 {
   Environment.ClearCreatures();
   BlockStates.Clear();
+  if (PoiRegistry)
+    PoiRegistry->Clear();
+  if (DormantBotStore)
+    DormantBotStore->Clear();
+  if (EncounterSpawner)
+    EncounterSpawner->Reset(WorldSeed);
   CurrentUserName.clear();
   Users.clear();
 }
