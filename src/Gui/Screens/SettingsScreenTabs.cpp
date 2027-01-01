@@ -19,6 +19,82 @@
 namespace cutum
 {
 
+const char *USettingsScreen::HudPresetLabel() const
+{
+  if (SelectedVitalsLayout == HudVitalsLayout::BottomCenter &&
+      SelectedVitalsStyle == HudVitalsStyle::Bars)
+  {
+    return Tr("Classic (Bottom)");
+  }
+  if (SelectedVitalsLayout == HudVitalsLayout::BottomCenter &&
+      SelectedVitalsStyle == HudVitalsStyle::Segments)
+  {
+    return Tr("Segments (Bottom)");
+  }
+  if (SelectedVitalsLayout == HudVitalsLayout::TopLeft &&
+      SelectedVitalsStyle == HudVitalsStyle::UnitFrame)
+  {
+    return Tr("Unit Frame (WoW)");
+  }
+  if (SelectedVitalsLayout == HudVitalsLayout::BottomDock &&
+      SelectedVitalsStyle == HudVitalsStyle::Numeric)
+  {
+    return Tr("Status Dock (Doom)");
+  }
+  if (SelectedVitalsLayout == HudVitalsLayout::TopLeft &&
+      SelectedVitalsStyle == HudVitalsStyle::Bars)
+  {
+    return Tr("Compact (Top-Left)");
+  }
+  return Tr("Custom");
+}
+
+const char *USettingsScreen::VitalsLayoutLabel() const
+{
+  switch (SelectedVitalsLayout)
+  {
+  case HudVitalsLayout::TopLeft:
+    return Tr("Top-left");
+  case HudVitalsLayout::BottomDock:
+    return Tr("Bottom dock");
+  case HudVitalsLayout::BottomCenter:
+  default:
+    return Tr("Above hotbar");
+  }
+}
+
+const char *USettingsScreen::VitalsStyleLabel() const
+{
+  switch (SelectedVitalsStyle)
+  {
+  case HudVitalsStyle::Segments:
+    return Tr("Segments");
+  case HudVitalsStyle::UnitFrame:
+    return Tr("Unit frame");
+  case HudVitalsStyle::Numeric:
+    return Tr("Numeric");
+  case HudVitalsStyle::Bars:
+  default:
+    return Tr("Bars");
+  }
+}
+
+void USettingsScreen::SyncHudOptionButtons()
+{
+  if (HudPresetButton)
+  {
+    HudPresetButton->SetLabel(HudPresetLabel());
+  }
+  if (VitalsLayoutButton)
+  {
+    VitalsLayoutButton->SetLabel(VitalsLayoutLabel());
+  }
+  if (VitalsStyleButton)
+  {
+    VitalsStyleButton->SetLabel(VitalsStyleLabel());
+  }
+}
+
 void USettingsScreen::BuildKeyBindings(UGuiPanel &panel, const GuiTheme &theme,
                                        const UiSettings &ui)
 {
@@ -176,6 +252,106 @@ void USettingsScreen::BuildGeneralTab(UGuiPanel &general, const GuiTheme &theme,
   LegacyHudBox = hud.get();
   hud->SetChecked(appSnap.Ui.LegacyHud);
   general.AddChild(std::move(hud));
+
+  auto f1Hint = std::make_unique<UGuiCheckbox>(&theme, Tr("Show F1 help hint"));
+  ShowF1HintBox = f1Hint.get();
+  f1Hint->SetChecked(appSnap.Ui.ShowF1Hint);
+  general.AddChild(std::move(f1Hint));
+
+  auto worldMeta =
+      std::make_unique<UGuiCheckbox>(&theme, Tr("Show world name & version"));
+  ShowHudWorldMetaBox = worldMeta.get();
+  worldMeta->SetChecked(appSnap.Ui.ShowHudWorldMeta);
+  general.AddChild(std::move(worldMeta));
+
+  auto presetLbl = std::make_unique<UGuiLabel>(&theme, Tr("HUD preset:"));
+  HudPresetLabelWidget = presetLbl.get();
+  general.AddChild(std::move(presetLbl));
+  auto presetBtn = std::make_unique<UGuiButton>(&theme, HudPresetLabel());
+  HudPresetButton = presetBtn.get();
+  presetBtn->SetOnClick(
+      [this]()
+      {
+        struct PresetPair
+        {
+          HudVitalsLayout layout;
+          HudVitalsStyle style;
+        };
+        static constexpr PresetPair kPresets[] = {
+            {HudVitalsLayout::BottomCenter, HudVitalsStyle::Bars},
+            {HudVitalsLayout::BottomCenter, HudVitalsStyle::Segments},
+            {HudVitalsLayout::TopLeft, HudVitalsStyle::UnitFrame},
+            {HudVitalsLayout::BottomDock, HudVitalsStyle::Numeric},
+            {HudVitalsLayout::TopLeft, HudVitalsStyle::Bars},
+        };
+        size_t next = 0;
+        for (size_t i = 0; i < std::size(kPresets); ++i)
+        {
+          if (kPresets[i].layout == SelectedVitalsLayout &&
+              kPresets[i].style == SelectedVitalsStyle)
+          {
+            next = (i + 1) % std::size(kPresets);
+            break;
+          }
+        }
+        SelectedVitalsLayout = kPresets[next].layout;
+        SelectedVitalsStyle = kPresets[next].style;
+        SyncHudOptionButtons();
+      });
+  general.AddChild(std::move(presetBtn));
+
+  auto layoutLbl = std::make_unique<UGuiLabel>(&theme, Tr("Vitals position:"));
+  VitalsLayoutLabelWidget = layoutLbl.get();
+  general.AddChild(std::move(layoutLbl));
+  auto layoutBtn = std::make_unique<UGuiButton>(&theme, VitalsLayoutLabel());
+  VitalsLayoutButton = layoutBtn.get();
+  layoutBtn->SetOnClick(
+      [this]()
+      {
+        switch (SelectedVitalsLayout)
+        {
+        case HudVitalsLayout::BottomCenter:
+          SelectedVitalsLayout = HudVitalsLayout::TopLeft;
+          break;
+        case HudVitalsLayout::TopLeft:
+          SelectedVitalsLayout = HudVitalsLayout::BottomDock;
+          break;
+        case HudVitalsLayout::BottomDock:
+        default:
+          SelectedVitalsLayout = HudVitalsLayout::BottomCenter;
+          break;
+        }
+        SyncHudOptionButtons();
+      });
+  general.AddChild(std::move(layoutBtn));
+
+  auto styleLbl = std::make_unique<UGuiLabel>(&theme, Tr("Vitals style:"));
+  VitalsStyleLabelWidget = styleLbl.get();
+  general.AddChild(std::move(styleLbl));
+  auto styleBtn = std::make_unique<UGuiButton>(&theme, VitalsStyleLabel());
+  VitalsStyleButton = styleBtn.get();
+  styleBtn->SetOnClick(
+      [this]()
+      {
+        switch (SelectedVitalsStyle)
+        {
+        case HudVitalsStyle::Bars:
+          SelectedVitalsStyle = HudVitalsStyle::Segments;
+          break;
+        case HudVitalsStyle::Segments:
+          SelectedVitalsStyle = HudVitalsStyle::UnitFrame;
+          break;
+        case HudVitalsStyle::UnitFrame:
+          SelectedVitalsStyle = HudVitalsStyle::Numeric;
+          break;
+        case HudVitalsStyle::Numeric:
+        default:
+          SelectedVitalsStyle = HudVitalsStyle::Bars;
+          break;
+        }
+        SyncHudOptionButtons();
+      });
+  general.AddChild(std::move(styleBtn));
 }
 
 void USettingsScreen::BuildGraphicsTab(UGuiPanel &graphics,

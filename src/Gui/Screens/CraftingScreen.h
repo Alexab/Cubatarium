@@ -19,6 +19,8 @@ class UGuiButton;
 class UGuiSlot;
 class UGuiTextInput;
 class UGuiTabBar;
+class UGuiCheckbox;
+class UGuiProgressBar;
 struct GuiTheme;
 
 struct CraftingRowsStorage
@@ -54,9 +56,15 @@ private:
   friend struct CraftingStorageProbe;
   class RecipeRow;
   struct RecipeAction;
+  void RelayoutOnMetricsChange() override;
   void RefreshList();
   void RebuildList();
   void StartRecipe(const RecipeDefinition &recipe);
+  void CancelPendingCraft();
+  int ResolveBatchCount(const RecipeDefinition &recipe) const;
+  std::string FormatItemName(const std::string &id) const;
+  std::string FormatBatchLabel() const;
+  std::string LocalizeReason(const std::string &reason) const;
   void Relayout();
   void RefreshRecipeIcons();
 
@@ -67,11 +75,17 @@ private:
 
   UGuiPanel *Panel{nullptr};
   UGuiTextInput *Search{nullptr};
+  UGuiCheckbox *CraftableOnlyBox{nullptr};
   UGuiTabBar *Categories{nullptr};
   int Category{0}, Batch{1};
+  bool CraftableOnly{false};
   UGuiButton *BatchButton{nullptr};
+  UGuiProgressBar *CraftProgressBar{nullptr};
+  UGuiButton *CancelCraftBtn{nullptr};
   const RecipeDefinition *PendingRecipe{nullptr};
+  int PendingBatch{1};
   float CraftRemaining{0};
+  float CraftTotal{0};
   uint64_t CraftOwner{0};
   UGuiLabel *Title{nullptr};
   UGuiLabel *Status{nullptr};

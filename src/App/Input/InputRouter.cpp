@@ -290,7 +290,11 @@ bool RouteInGamePressKey(IUApplicationState &app, int key, int mods,
     }
     else if (geometry)
     {
-      geometry->ShowTransientMessage("Catalog is available in Creative", 2.f);
+      geometry->ShowTransientMessage(
+          app.GetGuiPtr()
+              ? app.GetGuiPtr()->Tr("Catalog is available in Creative")
+              : "Catalog is available in Creative",
+          2.f);
     }
     return true;
   }
@@ -314,8 +318,11 @@ bool RouteInGamePressKey(IUApplicationState &app, int key, int mods,
     {
       if (geometry)
       {
-        geometry->ShowTransientMessage("World generation is Creative-only",
-                                       2.f);
+        geometry->ShowTransientMessage(
+            app.GetGuiPtr()
+                ? app.GetGuiPtr()->Tr("World generation is Creative-only")
+                : "World generation is Creative-only",
+            2.f);
       }
       return true;
     }
@@ -569,6 +576,12 @@ bool UInputRouter::RouteKey(IUApplicationState &app, int key, int action,
     overlays.Crafting()->RouteTextKey(event);
     return true;
   }
+  if (key != GLFW_KEY_ESCAPE && overlays.IsOpen(OverlayId::Palette) &&
+      overlays.Palette() && overlays.Palette()->IsSearchFocused())
+  {
+    overlays.Palette()->RouteTextKey(event);
+    return true;
+  }
   if (world && world->IsHardcoreDead() && !overlays.IsOpen(OverlayId::Death))
   {
     if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
@@ -641,6 +654,11 @@ bool UInputRouter::RouteChar(IUApplicationState &app, unsigned int codepoint)
       overlays.Crafting()->IsSearchFocused())
   {
     return overlays.Crafting()->RouteTextChar(GuiCharEvent{codepoint});
+  }
+  if (overlays.IsOpen(OverlayId::Palette) && overlays.Palette() &&
+      overlays.Palette()->IsSearchFocused())
+  {
+    return overlays.Palette()->RouteTextChar(GuiCharEvent{codepoint});
   }
   overlays.SetSuppressConsoleToggleChar(false);
   return app.GetGuiPtr()->RouteChar(GuiCharEvent{codepoint});

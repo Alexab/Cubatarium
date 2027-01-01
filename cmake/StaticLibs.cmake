@@ -221,6 +221,7 @@ set(CUBATARIUM_GUI_SOURCES
     src/Gui/Widgets/GuiTextInput.cpp
     src/Gui/Widgets/GuiWidget.cpp
     src/Gui/Widgets/GuiWindow.cpp
+    src/Gui/Widgets/HudVitalsWidget.cpp
     src/Gui/Widgets/ResourcePackPickerForm.cpp
     src/Gui/Widgets/WorldGenSettingsForm.cpp
     src/Gui/Widgets/WorldGenSettingsFormBuild.cpp

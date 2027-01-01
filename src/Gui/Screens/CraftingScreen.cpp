@@ -8,12 +8,15 @@
 #include "Gui/Interfaces/IUCraftingViewModel.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
 #include "Gui/Widgets/GuiButton.h"
+#include "Gui/Widgets/GuiCheckbox.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
+#include "Gui/Widgets/GuiProgressBar.h"
 #include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiTabBar.h"
 #include "Gui/Widgets/GuiTextInput.h"
+#include "ResourcePacks/BlockNameUtil.h"
 
 #include <algorithm>
 #include <cctype>
@@ -36,10 +39,10 @@ constexpr const char *CategoriesText[]{"All", "Tools", "Armor", "Utility",
 class UCraftingScreen::RecipeRow final : public UGuiPanel
 {
 public:
-  RecipeRow(const GuiTheme *theme, const RecipeDefinition &recipe,
-            int height, int slotSize, int buttonWidth)
+  RecipeRow(const GuiTheme *theme, const RecipeDefinition &recipe, int height,
+            int slotSize, int buttonWidth, int buttonHeight, int pad)
       : UGuiPanel(theme), Recipe(recipe), Height(height), SlotSize(slotSize),
-        ButtonWidth(buttonWidth)
+        ButtonWidth(buttonWidth), ButtonHeight(buttonHeight), Pad(pad)
   {
     SetDrawBackground(false);
     ReserveChildren(3);
@@ -50,11 +53,15 @@ public:
   void SetBounds(const GuiRect &bounds) override
   {
     UGuiPanel::SetBounds(bounds);
-    Icon->SetBounds({bounds.X + 4, bounds.Y + 4, SlotSize, SlotSize});
-    Button->SetBounds({bounds.X + bounds.W - ButtonWidth - 8, bounds.Y + 8,
-                       ButtonWidth, 32});
-    Text->SetBounds({bounds.X + SlotSize + 12, bounds.Y + 8,
-                     std::max(0, bounds.W - SlotSize - ButtonWidth - 28), Height - 12});
+    const int iconY = bounds.Y + std::max(2, (Height - SlotSize) / 2);
+    Icon->SetBounds({bounds.X + Pad / 2, iconY, SlotSize, SlotSize});
+    const int btnY = bounds.Y + std::max(2, (Height - ButtonHeight) / 2);
+    Button->SetBounds({bounds.X + bounds.W - ButtonWidth - Pad, btnY,
+                       ButtonWidth, ButtonHeight});
+    Text->SetBounds(
+        {bounds.X + SlotSize + Pad + Pad / 2, bounds.Y + Pad / 2,
+         std::max(0, bounds.W - SlotSize - ButtonWidth - Pad * 3),
+         std::max(0, Height - Pad)});
   }
 
   const RecipeDefinition &Recipe;
@@ -62,8 +69,9 @@ public:
   UGuiLabel *Text{};
   UGuiButton *Button{};
   bool ItemIcon{};
+
 private:
-  int Height, SlotSize, ButtonWidth;
+  int Height, SlotSize, ButtonWidth, ButtonHeight, Pad;
 };
 
 struct UCraftingScreen::RecipeAction
@@ -93,6 +101,66 @@ bool UCraftingScreen::RouteTextChar(const GuiCharEvent &e)
 {
   return IsSearchFocused() ? Search->OnChar(e) : false;
 }
+std::string UCraftingScreen::FormatItemName(const std::string &id) const
+{
+  if (ViewModel)
+  {
+    std::string display = ViewModel->GetDisplayName(id);
+    if (!display.empty())
+      return display;
+  }
+  return HumanizeBlockName(id);
+}
+
+std::string UCraftingScreen::FormatBatchLabel() const
+{
+  if (Batch == 0)
+    return std::string(Tr("Count: ")) + Tr("Max");
+  return std::string(Tr("Count: ")) + std::to_string(Batch);
+}
+
+int UCraftingScreen::ResolveBatchCount(const RecipeDefinition &recipe) const
+{
+  if (Batch > 0)
+    return Batch;
+  if (!ViewModel || !ViewModel->HasControlledActor())
+    return 1;
+  return std::max(1, ViewModel->GetMaxCraftableBatch(Recipes, recipe));
+}
+
+std::string UCraftingScreen::LocalizeReason(const std::string &reason) const
+{
+  static constexpr std::string_view kReqPrefix = "Requires nearby ";
+  static constexpr std::string_view kMissPrefix = "Missing ";
+  if (reason.rfind(kReqPrefix.data(), 0) == 0)
+  {
+    const std::string station = reason.substr(kReqPrefix.size());
+    return std::string(Tr("Requires nearby ")) + Tr(station.c_str());
+  }
+  if (reason.rfind(kMissPrefix.data(), 0) == 0)
+  {
+    const std::string item = reason.substr(kMissPrefix.size());
+    return std::string(Tr("Missing ")) + FormatItemName(item);
+  }
+  return Tr(reason.c_str());
+}
+
+void UCraftingScreen::CancelPendingCraft()
+{
+  if (!PendingRecipe)
+    return;
+  PendingRecipe = nullptr;
+  CraftRemaining = 0.f;
+  CraftTotal = 0.f;
+  StatusText.clear();
+  if (Status)
+    Status->ClearText();
+  if (CraftProgressBar)
+    CraftProgressBar->SetVisible(false);
+  if (CancelCraftBtn)
+    CancelCraftBtn->SetVisible(false);
+}
+
 void UCraftingScreen::Build(UGuiContext &ctx)
 {
   const auto &theme = ctx.GetTheme();
@@ -100,23 +168,39 @@ void UCraftingScreen::Build(UGuiContext &ctx)
   panel->SetDrawBackground(true);
   panel->SetZOrder(20);
   panel->SetVisible(Visible);
-  panel->ReserveChildren(6);
+  panel->ReserveChildren(9);
 
-  auto title = std::make_unique<UGuiLabel>(&theme, "Crafting");
+  auto title = std::make_unique<UGuiLabel>(&theme, Tr("Crafting"));
   auto *nextTitle = title.get();
   panel->AddChild(std::move(title));
 
   auto search = std::make_unique<UGuiTextInput>(&theme);
   auto *nextSearch = search.get();
   search->SetClipboard(ctx.GetClipboard());
+  search->SetPlaceholder(Tr("Search..."));
   if (Search)
     search->SetText(Search->GetText());
   search->SetOnEdited([this] { RowsDirty = true; RefreshList(); });
   panel->AddChild(std::move(search));
 
+  auto craftableOnly = std::make_unique<UGuiCheckbox>(&theme, Tr("Craftable only"));
+  auto *nextCraftableOnly = craftableOnly.get();
+  craftableOnly->SetChecked(CraftableOnly);
+  craftableOnly->SetOnChanged([this](bool checked)
+  {
+    CraftableOnly = checked;
+    RowsDirty = true;
+    RefreshList();
+  });
+  panel->AddChild(std::move(craftableOnly));
+
   auto tabs = std::make_unique<UGuiTabBar>(&theme);
   auto *nextCategories = tabs.get();
-  tabs->SetTabs(std::vector<std::string>(std::begin(CategoriesText), std::end(CategoriesText)));
+  std::vector<std::string> tabLabels;
+  tabLabels.reserve(std::size(CategoriesText));
+  for (const char *cat : CategoriesText)
+    tabLabels.emplace_back(Tr(cat));
+  tabs->SetTabs(std::move(tabLabels));
   tabs->SetActiveTab(Category);
   tabs->SetOnTabChanged([this](int i)
   {
@@ -126,15 +210,15 @@ void UCraftingScreen::Build(UGuiContext &ctx)
   });
   panel->AddChild(std::move(tabs));
 
-  auto batch = std::make_unique<UGuiButton>(&theme, Batch == 1 ? "Count: 1" : "Count: 8");
+  auto batch = std::make_unique<UGuiButton>(&theme, FormatBatchLabel());
   auto *nextBatch = batch.get();
   batch->SetOnClick([this]
   {
     if (PendingRecipe)
       return;
-    const int next = Batch == 1 ? 8 : 1;
-    BatchButton->SetLabel(next == 1 ? "Count: 1" : "Count: 8");
+    const int next = Batch == 1 ? 5 : (Batch == 5 ? 0 : 1);
     Batch = next;
+    BatchButton->SetLabel(FormatBatchLabel());
     RowsDirty = true;
     RefreshList();
   });
@@ -144,6 +228,18 @@ void UCraftingScreen::Build(UGuiContext &ctx)
   auto *nextStatus = status.get();
   status->SetUseSecondaryColor(true);
   panel->AddChild(std::move(status));
+
+  auto progress = std::make_unique<UGuiProgressBar>(&theme);
+  auto *nextProgress = progress.get();
+  progress->SetShowPercent(true);
+  progress->SetVisible(PendingRecipe != nullptr && CraftTotal > 0.001f);
+  panel->AddChild(std::move(progress));
+
+  auto cancelBtn = std::make_unique<UGuiButton>(&theme, Tr("Cancel craft"));
+  auto *nextCancel = cancelBtn.get();
+  cancelBtn->SetVisible(PendingRecipe != nullptr && CraftTotal > 0.001f);
+  cancelBtn->SetOnClick([this] { CancelPendingCraft(); });
+  panel->AddChild(std::move(cancelBtn));
 
   auto *nextScroll = Scroll;
   if (Root)
@@ -160,9 +256,12 @@ void UCraftingScreen::Build(UGuiContext &ctx)
   Panel = panel.get();
   Title = nextTitle;
   Search = nextSearch;
+  CraftableOnlyBox = nextCraftableOnly;
   Categories = nextCategories;
   BatchButton = nextBatch;
   Status = nextStatus;
+  CraftProgressBar = nextProgress;
+  CancelCraftBtn = nextCancel;
   Scroll = nextScroll;
   Root = std::move(panel);
   Relayout();
@@ -174,12 +273,23 @@ void UCraftingScreen::OnViewportChanged(int width, int height)
   Relayout();
 }
 
+void UCraftingScreen::RelayoutOnMetricsChange()
+{
+  Relayout();
+}
+
 void UCraftingScreen::ResetForWorldChange()
 {
   if (PendingRecipe)
     StatusText.clear();
   PendingRecipe = nullptr;
+  PendingBatch = 1;
   CraftRemaining = 0;
+  CraftTotal = 0;
+  if (CraftProgressBar)
+    CraftProgressBar->SetVisible(false);
+  if (CancelCraftBtn)
+    CancelCraftBtn->SetVisible(false);
   RowsDirty = true;
 }
 
@@ -199,10 +309,16 @@ void UCraftingScreen::SetVisible(bool visible)
     if (PendingRecipe)
       StatusText.clear();
     PendingRecipe = nullptr;
+    PendingBatch = 1;
     CraftRemaining = 0;
+    CraftTotal = 0;
     PointerPressed = false;
     if (Search)
       Search->SetFocused(false);
+    if (CraftProgressBar)
+      CraftProgressBar->SetVisible(false);
+    if (CancelCraftBtn)
+      CancelCraftBtn->SetVisible(false);
   }
   if (visible && !Visible)
     RowsDirty = true;
@@ -226,9 +342,7 @@ void UCraftingScreen::Update(double dt) try
                            ViewModel->GetControlledActorId() == CraftOwner;
     if (!sameActor)
     {
-      PendingRecipe = nullptr;
-      CraftRemaining = 0;
-      StatusText.clear();
+      CancelPendingCraft();
     }
     else
     {
@@ -236,26 +350,51 @@ void UCraftingScreen::Update(double dt) try
       if (CraftRemaining <= 0)
       {
         const auto &recipe = *PendingRecipe;
-        auto crafted = "Crafted " +
-            std::to_string(static_cast<long long>(recipe.Output.Count) * Batch) +
-            " x " + recipe.Output.Id;
+        const int count = std::max(1, PendingBatch);
+        auto crafted = std::string(Tr("Crafted")) + " " +
+            std::to_string(static_cast<long long>(recipe.Output.Count) * count) +
+            " x " + FormatItemName(recipe.Output.Id);
         std::string reason;
         const bool ok =
-            ViewModel->TryCraftBatch(Recipes, recipe, Batch, &reason);
+            ViewModel->TryCraftBatch(Recipes, recipe, count, &reason);
         if (ok)
         {
           UAudioEvent done;
           done.Kind = AudioEventKind::Craft;
           UAudioApi::Post(done);
         }
+        else
+        {
+          reason = LocalizeReason(reason);
+        }
         StatusText.swap(ok ? crafted : reason);
         PendingRecipe = nullptr;
+        CraftTotal = 0.f;
         RowsDirty = true;
       }
       else
-        StatusText = "Processing: " +
-            std::to_string(int(std::ceil(CraftRemaining))) + " s (close to cancel)";
+      {
+        StatusText = std::string(Tr("Processing: ")) +
+            std::to_string(int(std::ceil(CraftRemaining))) +
+            Tr(" s (close to cancel)");
+      }
     }
+  }
+
+  const bool showProgress = PendingRecipe != nullptr && CraftTotal > 0.001f;
+  if (CraftProgressBar)
+  {
+    CraftProgressBar->SetVisible(showProgress);
+    if (showProgress)
+    {
+      const float frac =
+          std::clamp(1.f - CraftRemaining / CraftTotal, 0.f, 1.f);
+      CraftProgressBar->SetValue(frac);
+    }
+  }
+  if (CancelCraftBtn)
+  {
+    CancelCraftBtn->SetVisible(showProgress);
   }
 
   RefreshList();
@@ -296,29 +435,32 @@ void UCraftingScreen::StartRecipe(const RecipeDefinition &recipe) try
     return;
   if (!ViewModel || !ViewModel->HasActiveWorld())
   {
-    StatusText = "No world";
+    StatusText = Tr("No world");
     return;
   }
   if (!ViewModel->HasControlledActor())
   {
-    StatusText = "No controlled creature";
+    StatusText = Tr("No controlled creature");
     return;
   }
   if (PendingRecipe)
   {
-    StatusText = "A recipe is already processing";
+    StatusText = Tr("A recipe is already processing");
     return;
   }
+  const int count = ResolveBatchCount(recipe);
   std::string reason;
-  if (!ViewModel->CanCraftBatch(Recipes, recipe, Batch, &reason))
+  if (!ViewModel->CanCraftBatch(Recipes, recipe, count, &reason))
   {
-    StatusText.swap(reason);
+    StatusText = LocalizeReason(reason);
     return;
   }
-  StatusText = "Processing " + recipe.Id;
+  StatusText = std::string(Tr("Processing")) + " " + FormatItemName(recipe.Output.Id);
   CraftOwner = ViewModel->GetControlledActorId();
+  PendingBatch = count;
   CraftRemaining =
-      ViewModel->IsControlledActorCreative() ? 0 : recipe.Seconds * Batch;
+      ViewModel->IsControlledActorCreative() ? 0.f : recipe.Seconds * count;
+  CraftTotal = CraftRemaining;
   PendingRecipe = &recipe;
 }
 catch (const std::bad_alloc &)
@@ -332,24 +474,75 @@ void UCraftingScreen::Relayout()
   {
     return;
   }
-  const int w = std::min(ViewportW - 16, Scaled(940));
-  const int h = std::min(ViewportH - 16, Scaled(650));
-  const int x = (ViewportW - w) / 2;
-  const int y = (ViewportH - h) / 2;
+  const int pad = std::max(Scaled(8), Theme->Padding);
+  const int outerMargin = Scaled(16);
+  const int w = std::max(Scaled(320), std::min(ViewportW - outerMargin, Scaled(960)));
+  const int h = std::max(Scaled(260), std::min(ViewportH - outerMargin, Scaled(660)));
+  const int x = ContentOffsetX + (ViewportW - w) / 2;
+  const int y = ContentOffsetY + (ViewportH - h) / 2;
   Panel->SetBounds({x, y, w, h});
+
+  const int titleH = std::max(Scaled(26), Theme->TitleBarHeight + pad / 2);
+  const int controlH = std::max(Scaled(30), Theme->FontSizeBody + pad * 2);
+  const int tabH = std::max(Scaled(28), Theme->TabBarHeight);
+  const int statusH = std::max(Scaled(24), Theme->FontSizeBody + pad);
+
+  int curY = y + pad;
   if (Title)
   {
-    Title->SetBounds({x + 16, y + 12, w - 32, 28});
+    Title->SetBounds({x + pad, curY, w - pad * 2, titleH});
   }
-  Search->SetBounds({x + 12, y + 44, w - Scaled(160) - 36, Scaled(30)});
-  BatchButton->SetBounds(
-      {x + w - Scaled(160) - 12, y + 44, Scaled(160), Scaled(30)});
-  Categories->SetBounds({x + 12, y + 48 + Scaled(30), w - 24, Scaled(30)});
+  curY += titleH + pad / 2;
+
+  const int batchW = Scaled(140);
+  const int filterW = Scaled(180);
+  const int searchW = std::max(Scaled(120), w - pad * 4 - batchW - filterW);
+  if (Search)
+  {
+    Search->SetBounds({x + pad, curY, searchW, controlH});
+  }
+  if (CraftableOnlyBox)
+  {
+    CraftableOnlyBox->SetBounds(
+        {x + pad * 2 + searchW, curY, filterW, controlH});
+  }
+  if (BatchButton)
+  {
+    BatchButton->SetBounds(
+        {x + w - pad - batchW, curY, batchW, controlH});
+  }
+  curY += controlH + pad / 2;
+
+  if (Categories)
+  {
+    Categories->SetBounds({x + pad, curY, w - pad * 2, tabH});
+  }
+  curY += tabH + pad / 2;
+
+  const int cancelW = Scaled(112);
+  const int progressW = Scaled(160);
+  const int statusW = std::max(Scaled(120), w - pad * 4 - cancelW - progressW);
   if (Status)
-    Status->SetBounds({x + 12, y + 52 + Scaled(60), w - 24, Scaled(24)});
+  {
+    Status->SetBounds({x + pad, curY, statusW, statusH});
+  }
+  if (CraftProgressBar)
+  {
+    CraftProgressBar->SetBounds(
+        {x + pad * 2 + statusW, curY + Scaled(2), progressW,
+         std::max(Scaled(16), statusH - Scaled(4))});
+  }
+  if (CancelCraftBtn)
+  {
+    CancelCraftBtn->SetBounds(
+        {x + w - pad - cancelW, curY, cancelW, statusH});
+  }
+  curY += statusH + pad;
+
   if (Scroll)
   {
-    const GuiRect next{x + 12, y + 60 + Scaled(84), w - 24, h - 76 - Scaled(84)};
+    const GuiRect next{x + pad, curY, w - pad * 2,
+                       std::max(0, y + h - curY - pad)};
     const auto previous = Scroll->GetBounds();
     Scroll->SetBounds(next);
     if (next.X != previous.X || next.Y != previous.Y ||
@@ -361,8 +554,12 @@ void UCraftingScreen::Relayout()
 void UCraftingScreen::RebuildList()
 {
   std::vector<std::unique_ptr<UGuiWidget>> rows;
+  const int pad = std::max(Scaled(8), Theme->Padding);
   const int slotSize = Theme->HotbarSlotSize;
-  const int height = std::max(slotSize + 12, Scaled(88));
+  const int lineH = Theme->FontSizeBody + std::max(2, Theme->Padding / 2);
+  const int height = std::max(slotSize + pad * 2, lineH * 3 + pad * 2);
+  const int btnW = Scaled(96);
+  const int btnH = std::max(Scaled(30), Theme->MenuButtonHeight - Scaled(4));
   const std::string queryLower = Utf8::ToLower(Search->GetText());
   auto normalizeSearch = [](std::string s)
   {
@@ -375,28 +572,42 @@ void UCraftingScreen::RebuildList()
   {
     if (Category > 0 && recipe.Category != CategoriesText[Category])
       continue;
+    const std::string outputName = FormatItemName(recipe.Output.Id);
     if (!queryNorm.empty() &&
         normalizeSearch(Utf8::ToLower(recipe.Id)).find(queryNorm) ==
+            std::string::npos &&
+        normalizeSearch(Utf8::ToLower(outputName)).find(queryNorm) ==
             std::string::npos)
       continue;
 
-    auto row = std::make_unique<RecipeRow>(Theme, recipe, height, slotSize, Scaled(82));
+    const int effBatch = ResolveBatchCount(recipe);
+    std::string unavailable = "No controlled creature";
+    const bool available =
+        hasActor &&
+        ViewModel->CanCraftBatch(Recipes, recipe, effBatch, &unavailable);
+    if (CraftableOnly && !available)
+      continue;
+
+    auto row = std::make_unique<RecipeRow>(Theme, recipe, height, slotSize,
+                                           btnW, btnH, pad);
     auto icon = std::make_unique<UGuiSlot>(Theme);
-    if (recipe.Output.Count > 1)
-      icon->SetCornerHint("x" + std::to_string(recipe.Output.Count));
+    const int totalOut = recipe.Output.Count * effBatch;
+    if (totalOut > 1)
+      icon->SetCornerHint("x" + std::to_string(totalOut));
     row->ItemIcon = ViewModel && ViewModel->IsItemId(recipe.Output.Id);
     row->Icon = icon.get();
     row->AddChild(std::move(icon));
 
+    const char *stationLabel =
+        recipe.Station.empty() ? Tr("Hand") : Tr(recipe.Station.c_str());
     std::ostringstream label;
-    label << recipe.Output.Count << " x " << recipe.Output.Id << " ["
-          << (recipe.Station.empty() ? "Hand" : recipe.Station) << "]\n";
+    label << totalOut << " x " << outputName << " [" << stationLabel << "]\n";
     for (size_t i = 0; i < recipe.Inputs.size(); ++i)
     {
       if (i)
         label << ", ";
       const auto &input = recipe.Inputs[i];
-      label << input.Count << "x " << input.Id;
+      label << (input.Count * effBatch) << "x " << FormatItemName(input.Id);
       if (!input.Alternatives.empty())
       {
         label << " (";
@@ -404,22 +615,23 @@ void UCraftingScreen::RebuildList()
         {
           if (j)
             label << "/";
-          label << input.Alternatives[j];
+          label << FormatItemName(input.Alternatives[j]);
         }
         label << ")";
       }
     }
 
-    std::string unavailable = "No controlled creature";
-    const bool available =
-        hasActor && ViewModel->CanCraftBatch(Recipes, recipe, Batch, &unavailable);
-    label << "\n" << (available ? "Available" : unavailable);
+    label << "\n"
+          << (available ? std::string(Tr("Available"))
+                        : LocalizeReason(unavailable));
     auto text = std::make_unique<UGuiLabel>(Theme, label.str());
-    text->SetUseSecondaryColor(true);
+    text->SetUseSecondaryColor(!available);
     row->Text = text.get();
     row->AddChild(std::move(text));
 
-    auto craft = std::make_unique<UGuiButton>(Theme, available ? "Craft" : "Need");
+    auto craft =
+        std::make_unique<UGuiButton>(Theme, available ? Tr("Craft") : Tr("Need"));
+    craft->SetEnabled(available);
     craft->SetOnClick(RecipeAction{this, &recipe});
     row->Button = craft.get();
     row->AddChild(std::move(craft));

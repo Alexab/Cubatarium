@@ -11,6 +11,7 @@
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiWidget.h"
+#include "Gui/Widgets/HudVitalsWidget.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -28,7 +29,7 @@ namespace
 {
 // Grow the only potentially throwing destination before any widget becomes
 // reachable through the HUD. Moving a unique_ptr into reserved space is noexcept.
-template<class Widget, size_t N>
+template <class Widget, size_t N>
 void AttachHudGroup(UGuiPanel &root, std::array<std::unique_ptr<Widget>, N> &widgets)
 {
   root.ReserveChildren(root.GetChildren().size() + N);
@@ -36,40 +37,6 @@ void AttachHudGroup(UGuiPanel &root, std::array<std::unique_ptr<Widget>, N> &wid
     root.AddChild(std::move(widget));
 }
 } // namespace
-
-class UInGameHudScreen::VitalBar final : public UGuiLabel
-{
-public:
-  explicit VitalBar(const GuiTheme *theme) : UGuiLabel(theme, "") {}
-
-  void SetValue(const char *name, float current, float maximum,
-                const glm::vec3 &color)
-  {
-    char buf[64];
-    std::snprintf(buf, sizeof(buf), "%s %.0f/%.0f", name, current, maximum);
-    SetText(buf);
-    SetVisible(true);
-    Fraction = maximum > 0.f ? std::clamp(current / maximum, 0.f, 1.f) : 0.f;
-    Fill = color;
-  }
-
-  void Draw(IUGuiRenderer &renderer) override
-  {
-    if (!IsVisible())
-      return;
-    const GuiRect box = GetBounds();
-    renderer.DrawFilledRect(box, glm::vec4(0.035f, 0.045f, 0.06f, 0.88f));
-    const int width = static_cast<int>((box.W - 2) * Fraction);
-    if (width > 0 && box.H > 2)
-      renderer.DrawFilledRect({box.X + 1, box.Y + 1, width, box.H - 2},
-                              glm::vec4(Fill, 1.f));
-    renderer.DrawTextCenteredInRect(box, GetText(), glm::vec3(1.f));
-  }
-
-private:
-  float Fraction{0.f};
-  glm::vec3 Fill{0.f};
-};
 
 struct UInGameHudScreen::SelectSlotAction
 {
@@ -109,6 +76,69 @@ UInGameHudScreen::UInGameHudScreen(IUHudViewModel *session, const GuiTheme *them
 
 UInGameHudScreen::~UInGameHudScreen() = default;
 
+void UInGameHudScreen::SetHudSettings(HudVitalsLayout layout,
+                                      HudVitalsStyle style,
+                                      bool showWorldMeta) noexcept
+{
+  if (VitalsLayout != layout || VitalsStyle != style ||
+      ShowWorldMeta != showWorldMeta)
+  {
+    VitalsLayout = layout;
+    VitalsStyle = style;
+    ShowWorldMeta = showWorldMeta;
+    if (VitalsWidget)
+    {
+      VitalsWidget->SetConfiguration(VitalsLayout, VitalsStyle);
+    }
+    LayoutDirty = true;
+  }
+}
+
+int UInGameHudScreen::GetChatAnchorY() const noexcept
+{
+  if (!Theme)
+  {
+    return 0;
+  }
+  const int pad = std::max(4, Theme->Padding);
+  const int lineH = Theme->FontSizeBody + std::max(4, pad / 2);
+  int topY = HotbarRect.H > 0
+                 ? HotbarRect.Y - pad - lineH
+                 : ViewportH - Theme->HotbarSlotSize -
+                       std::max(Theme->HotbarMarginBottom,
+                                Theme->FontSizeBody + pad * 3) -
+                       lineH;
+  if (VitalsWidget && VitalsWidget->IsVisible())
+  {
+    const int vitalsLeft = VitalsWidget->GetBottomLeftTopY();
+    if (vitalsLeft > 0)
+    {
+      topY = std::min(topY, vitalsLeft - lineH);
+    }
+    const int vitalsCenter = VitalsWidget->GetBottomCenterTopY();
+    if (vitalsCenter > 0 &&
+        VitalsWidget->GetEffectiveLayout() == HudVitalsLayout::BottomCenter)
+    {
+      topY = std::min(topY, vitalsCenter - pad - lineH);
+    }
+  }
+  if (CarryHint && CarryHint->IsVisible())
+  {
+    topY = std::min(topY, CarryHint->GetBounds().Y - pad - lineH);
+  }
+  return topY;
+}
+
+GuiRect UInGameHudScreen::GetCarryHintBoundsForTest() const noexcept
+{
+  return CarryHint ? CarryHint->GetBounds() : GuiRect{};
+}
+
+GuiRect UInGameHudScreen::GetCoordsBoundsForTest() const noexcept
+{
+  return CoordsInfo ? CoordsInfo->GetBounds() : GuiRect{};
+}
+
 InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &context,
                                                        const IUHudViewModel *session,
                                                        const IUGuiIconSource *icons) const noexcept
@@ -132,7 +162,7 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
     return out;
 
   const auto &children = Root->GetChildren();
-  const size_t expected = (HotbarBuilt ? 42 : 0) + (VitalsBuilt ? 5 : 0) +
+  const size_t expected = (HotbarBuilt ? 42 : 0) + (VitalsBuilt ? 1 : 0) +
                           (ModeBadgeBuilt ? 2 : 0) + (DebugInfoBuilt ? 3 : 0);
   if (children.size() != expected)
     return out;
@@ -190,14 +220,21 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
   else if (Tooltip || HotbarDivider)
     return out;
 
+  if (VitalsBuilt)
+  {
+    if (!child_matches(VitalsWidget))
+      return out;
+  }
+  else if (VitalsWidget)
+    return out;
+
   const auto labels_match = [&](bool built, const auto &labels) {
     for (const auto *label : labels)
       if (built ? !child_matches(label) : label != nullptr)
         return false;
     return true;
   };
-  if (!labels_match(VitalsBuilt, std::array{HealthLabel, SatietyLabel, ThirstLabel, FatigueLabel, BreathLabel}) ||
-      !labels_match(ModeBadgeBuilt, std::array{ModeBadge, CarryHint}) ||
+  if (!labels_match(ModeBadgeBuilt, std::array{ModeBadge, CarryHint}) ||
       !labels_match(DebugInfoBuilt, std::array{WorldNameInfo, VersionInfo, CoordsInfo}))
     return out;
   out.bindings_match = true;
@@ -271,7 +308,7 @@ void UInGameHudScreen::Build(UGuiContext &ctx)
   SecondarySlots.clear();
   HotbarDivider = nullptr;
   Tooltip = ModeBadge = CarryHint = nullptr;
-  HealthLabel = SatietyLabel = ThirstLabel = FatigueLabel = BreathLabel = nullptr;
+  VitalsWidget = nullptr;
   WorldNameInfo = VersionInfo = CoordsInfo = nullptr;
   HotbarBuilt = VitalsBuilt = ModeBadgeBuilt = DebugInfoBuilt = false;
   LayoutDirty = true;
@@ -282,10 +319,21 @@ void UInGameHudScreen::Build(UGuiContext &ctx)
   LastSlotSignature = LastIconSignature = LastTooltipSignature = 0;
   SlotsSyncedOnce = IconsSyncedOnce = AnySlotMissingIcon = false;
   TooltipSyncedOnce = false;
+  TooltipShowingBanner = false;
+  ActiveBannerSeconds = 0.f;
+  LastBannerKeyHash = 0;
+  BannerInitialized = false;
   LastTooltipPointerX = LastTooltipPointerY = -2;
   LastTooltipGameMode = -1;
+  LastTooltipInteractive = InteractivePointer;
   LastWorldNameHash = 0;
   WorldNameCached = CoordsCached = false;
+  LastVitalsVisible = false;
+  LastVitalsSubmerged = false;
+  LastVitalsHasArmor = false;
+  LastVitalsEffectCount = 0;
+  HotbarRect = {};
+  SecondaryLeftEdge = 0;
 #if defined(__ANDROID__)
   if (TouchControls)
   {
@@ -411,9 +459,9 @@ void UInGameHudScreen::LayoutIfDirty()
     return;
   }
   LayoutHotbar();
+  LayoutDebugInfo();
   LayoutVitals();
   LayoutModeBadge();
-  LayoutDebugInfo();
   if (VitalsBuilt && ModeBadgeBuilt && DebugInfoBuilt)
   {
     LastLayoutW = ViewportW;
@@ -486,8 +534,9 @@ void UInGameHudScreen::LayoutHotbar()
   {
     return;
   }
-  RootPanel->SetBounds(
-      {GetContentOffsetX(), GetContentOffsetY(), ViewportW, ViewportH});
+  const int ox = GetContentOffsetX();
+  const int oy = GetContentOffsetY();
+  RootPanel->SetBounds({ox, oy, ViewportW, ViewportH});
 
   const int slotSize = Theme->HotbarSlotSize;
   const int gap = Theme->HotbarSlotGap;
@@ -495,11 +544,12 @@ void UInGameHudScreen::LayoutHotbar()
   const int slotCount = static_cast<int>(PrimarySlots.size());
   const int totalW = slotCount * slotSize + std::max(0, slotCount - 1) * gap +
                      (slotCount > 5 ? sectionGap - gap : 0);
-  const int startX = (ViewportW - totalW) / 2;
+  const int startX = ox + (ViewportW - totalW) / 2;
   // Reserve a separate footer row for version/coordinates at every UI scale.
   const int footer = Theme->FontSizeBody + Theme->Padding * 3;
   const int rowY =
-      ViewportH - std::max(Theme->HotbarMarginBottom, footer) - slotSize;
+      oy + ViewportH - std::max(Theme->HotbarMarginBottom, footer) - slotSize;
+  HotbarRect = {startX, rowY, totalW, slotSize};
 
   int x = startX;
   for (size_t i = 0; i < PrimarySlots.size(); ++i)
@@ -534,6 +584,15 @@ void UInGameHudScreen::LayoutHotbar()
   }
 
   const size_t bar_count = Session->GetBarCount();
+  SecondaryLeftEdge = ox + ViewportW - Theme->Padding;
+  if (bar_count > 1)
+  {
+    const int cols = static_cast<int>(bar_count - 1);
+    SecondaryLeftEdge = ox + ViewportW - Theme->HotbarSecondaryMarginRight -
+                        cols * slotSize - std::max(0, cols - 1) * gap -
+                        Theme->Padding;
+  }
+
   for (size_t i = 0; i < SecondarySlots.size(); ++i)
   {
     auto *slot = SecondarySlots[i];
@@ -542,15 +601,15 @@ void UInGameHudScreen::LayoutHotbar()
     const size_t bar = 1 + i / 10;
     const int column = int(i / 10), row = int(i % 10);
     slot->SetVisible(bar < bar_count);
-    slot->SetBounds({ViewportW - Theme->HotbarSecondaryMarginRight - slotSize -
-                         column * (slotSize + gap),
-                     ViewportH -
+    slot->SetBounds({ox + ViewportW - Theme->HotbarSecondaryMarginRight -
+                         slotSize - column * (slotSize + gap),
+                     oy + ViewportH -
                          std::max(Theme->HotbarSecondaryMarginBottom, footer) -
                          slotSize - row * (slotSize + gap),
                      slotSize, slotSize});
   }
 
-  if (Tooltip)
+  if (Tooltip && !TooltipShowingBanner)
   {
     Tooltip->SetVisible(false);
   }
@@ -566,14 +625,13 @@ void UInGameHudScreen::Update(double dt)
   EnsureVitalWidgets();
   EnsureModeBadge();
   EnsureDebugInfoWidgets();
+  UpdateVitalBars(dt);
   LayoutIfDirty();
   UpdateDebugInfo();
   const size_t slotsSignature = ComputeHudSlotsSignature();
   UpdateSlotData(slotsSignature);
-  DamageFlashSeconds = std::max(0.f, DamageFlashSeconds - float(dt));
-  UpdateVitalBars();
   UpdateModeBadge();
-  UpdateTooltips(slotsSignature);
+  UpdateTooltips(slotsSignature, dt);
 #if defined(__ANDROID__)
   if (TouchControls)
   {
@@ -589,105 +647,68 @@ void UInGameHudScreen::EnsureVitalWidgets()
   {
     return;
   }
-  std::array<std::unique_ptr<VitalBar>, 5> labels;
-  for (auto &label : labels)
-  {
-    label = std::make_unique<VitalBar>(Theme);
-    label->SetVisible(false);
-  }
-  const std::array<VitalBar *, 5> aliases{
-      labels[0].get(), labels[1].get(), labels[2].get(), labels[3].get(), labels[4].get()};
-  AttachHudGroup(*RootPanel, labels);
-  HealthLabel = aliases[0];
-  SatietyLabel = aliases[1];
-  ThirstLabel = aliases[2];
-  FatigueLabel = aliases[3];
-  BreathLabel = aliases[4];
+  std::array<std::unique_ptr<UHudVitalsWidget>, 1> widgets;
+  widgets[0] = std::make_unique<UHudVitalsWidget>(Theme);
+  widgets[0]->SetConfiguration(VitalsLayout, VitalsStyle);
+  widgets[0]->SetVisible(false);
+  auto *vitals = widgets[0].get();
+  AttachHudGroup(*RootPanel, widgets);
+  VitalsWidget = vitals;
   VitalsBuilt = true;
 }
 
 void UInGameHudScreen::LayoutVitals()
 {
-  if (!VitalsBuilt || !Theme)
+  if (!VitalsBuilt || !Theme || !VitalsWidget)
   {
     return;
   }
-  // Theme metrics already include UI scale — do not hardcode 20px rows
-  // (FontSizeBody grows with scale and was taller than the bar on some
-  // displays).
   const int line = Theme->FontSizeBody + Theme->Padding;
   const int gap = std::max(2, Theme->Padding / 4);
   const int pad = Theme->Padding;
-  const int w = std::max(Theme->FontSizeBody * 12, 120);
-  // Row 0 belongs to the world-name badge (LayoutDebugInfo).
-  int y = pad + GetContentOffsetY() + line + gap;
-  const int x = pad + GetContentOffsetX();
-  UGuiLabel *labels[] = {HealthLabel, SatietyLabel, ThirstLabel, FatigueLabel,
-                         BreathLabel};
-  for (UGuiLabel *lab : labels)
-  {
-    if (!lab)
-    {
-      continue;
-    }
-    lab->SetBounds({x, y, w, line});
-    y += line + gap;
-  }
+  const int ox = GetContentOffsetX();
+  const int oy = GetContentOffsetY();
+  const int topLeftStartY =
+      oy + pad + (ShowWorldMeta ? (line + gap) : 0);
+  VitalsWidget->ComputeLayout(ox, oy, ViewportW, ViewportH, HotbarRect,
+                              SecondaryLeftEdge, topLeftStartY);
 }
 
-void UInGameHudScreen::UpdateVitalBars()
+void UInGameHudScreen::UpdateVitalBars(double dt)
 {
-  if (!VitalsBuilt || !Session)
+  if (!VitalsBuilt || !Session || !VitalsWidget)
   {
     return;
   }
+  VitalsWidget->SetLanguage(Context ? Context->GetLanguage()
+                                    : UiLanguage::English);
+  VitalsWidget->SetConfiguration(VitalsLayout, VitalsStyle);
+
   const bool survival = Session->GetWorldGameMode() == WorldGameMode::Survival;
-  UGuiLabel *labels[] = {HealthLabel, SatietyLabel, ThirstLabel, FatigueLabel,
-                         BreathLabel};
-  if (!survival)
+  const auto vitals = survival ? Session->GetControlledVitals() : std::nullopt;
+  const bool submerged = survival && vitals && Session->IsControlledHeadSubmerged();
+  const HudVitalsStatusSnapshot status =
+      (survival && vitals) ? Session->QueryHudVitalsStatus()
+                           : HudVitalsStatusSnapshot{};
+
+  VitalsWidget->SetVitalsData(survival && vitals.has_value(),
+                              vitals ? &*vitals : nullptr, submerged, status,
+                              dt);
+
+  const bool vis = VitalsWidget->IsVisible();
+  const bool breathShown =
+      vis && (submerged || (vitals && vitals->breath < vitals->maxBreath - 0.5f));
+  const bool armorShown = vis && vitals && vitals->armor > 0.5f;
+  const size_t effects = vis ? status.EffectCount : 0;
+  if (vis != LastVitalsVisible || breathShown != LastVitalsSubmerged ||
+      armorShown != LastVitalsHasArmor || effects != LastVitalsEffectCount)
   {
-    LastHealth = -1.f;
-    DamageFlashSeconds = 0.f;
-    for (UGuiLabel *lab : labels)
-    {
-      if (lab)
-      {
-        lab->SetVisible(false);
-      }
-    }
-    return;
+    LastVitalsVisible = vis;
+    LastVitalsSubmerged = breathShown;
+    LastVitalsHasArmor = armorShown;
+    LastVitalsEffectCount = effects;
+    LayoutDirty = true;
   }
-  const auto vitals = Session->GetControlledVitals();
-  if (!vitals)
-  {
-    for (UGuiLabel *lab : labels)
-    {
-      if (lab)
-      {
-        lab->SetVisible(false);
-      }
-    }
-    return;
-  }
-  if (vitals->health < LastHealth)
-    DamageFlashSeconds = .4f;
-  LastHealth = vitals->health;
-  const bool hurt = DamageFlashSeconds > 0.f;
-  HealthLabel->SetValue(hurt ? Tr("Hit! HP") : Tr("HP"), vitals->health, vitals->maxHealth,
-                        hurt ? glm::vec3(.87f, .08f, .08f)
-                             : glm::vec3(.57f, .13f, .15f));
-  SatietyLabel->SetValue(Tr("Food"), vitals->satiety, vitals->maxSatiety,
-                         {.36f, .40f, .10f});
-  ThirstLabel->SetValue(Tr("Water"), vitals->thirst, vitals->maxThirst,
-                        {.08f, .32f, .55f});
-  FatigueLabel->SetValue(Tr("Fatigue"), vitals->fatigue, vitals->maxFatigue,
-                         {.48f, .29f, .08f});
-  if (Session->IsControlledHeadSubmerged() ||
-      vitals->breath < vitals->maxBreath - 0.5f)
-    BreathLabel->SetValue(Tr("Breath"), vitals->breath, vitals->maxBreath,
-                          {.06f, .40f, .43f});
-  else
-    BreathLabel->SetVisible(false);
 }
 
 } // namespace cutum

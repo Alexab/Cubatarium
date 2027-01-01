@@ -1,5 +1,6 @@
 #pragma once
 
+#include "App/Settings/UiSettings.h"
 #include "Gui/Core/GuiTypes.h"
 #include <string>
 
@@ -22,6 +23,7 @@ int MeasureTooltipTextWidth(const std::string &text, const GuiTheme &theme,
 /// Append damage / dig / armor / durability lines under display name.
 std::string BuildItemTooltipText(const std::string &displayName,
                                  const ItemDefinition *def, float wear01 = 0.f,
-                                 bool broken = false);
+                                 bool broken = false,
+                                 UiLanguage language = UiLanguage::English);
 
 } // namespace cutum

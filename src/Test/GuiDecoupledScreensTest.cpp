@@ -1,5 +1,7 @@
+#include "App/LegacyConfigAdapter.h"
 #include "App/Settings/UiSettings.h"
 #include "Content/IUContentCatalog.h"
+#include "Game/GameSession.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiKeyCodes.h"
 #include "Gui/Interfaces/IUAnvilViewModel.h"
@@ -9,21 +11,29 @@
 #include "Gui/Interfaces/IUGuiIconSource.h"
 #include "Gui/Interfaces/IUGuiRenderer.h"
 #include "Gui/Interfaces/IUHudViewModel.h"
+#include "Gui/Interfaces/IUPaletteSession.h"
 #include "Gui/Interfaces/IUWorldGenPaletteViewModel.h"
 #include "Gui/Screens/AnvilScreen.h"
 #include "Gui/Screens/ConsoleScreen.h"
 #include "Gui/Screens/CraftingScreen.h"
+#include "Gui/Screens/CreativePaletteScreen.h"
 #include "Gui/Screens/DeathScreen.h"
 #include "Gui/Screens/HudOverlayExtras.h"
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
 #include "Gui/Widgets/GuiButton.h"
+#include "Gui/Widgets/GuiCheckbox.h"
 #include "Gui/Widgets/GuiLabel.h"
+#include "Gui/Widgets/GuiScrollView.h"
+#include "Gui/Widgets/GuiTabBar.h"
 #include "Gui/Widgets/GuiTextInput.h"
+#include "Gui/Widgets/HudVitalsWidget.h"
 #include "Items/ItemDefinition.h"
 #include "Test/TestSupport.h"
 
 #include <array>
+#include <cstdio>
+#include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
 
@@ -266,12 +276,16 @@ class UFakeHudViewModel final : public IUHudViewModel
 public:
   size_t Bars{2};
   size_t SelectedSlot{0};
+  size_t Signature{123};
   WorldGameMode Mode{WorldGameMode::Survival};
   bool Submerged{true};
+  float Armor{8.f};
+  bool WellFed{true};
+  bool WithEffect{true};
   std::string WorldName{"TestWorld"};
 
   size_t GetBarCount() const override { return Bars; }
-  size_t GetInventorySignature() const override { return 123; }
+  size_t GetInventorySignature() const override { return Signature; }
   std::array<HotbarSlotView, 10> GetBarSlots(size_t barIndex) const override
   {
     std::array<HotbarSlotView, 10> slots{};
@@ -281,6 +295,10 @@ public:
       slots[0].label = "Stone";
       slots[0].selected = SelectedSlot == 0;
       slots[0].CountLabel = "16";
+      slots[1].Id = "oak_log";
+      slots[1].label = "Oak Log";
+      slots[1].selected = SelectedSlot == 1;
+      slots[1].CountLabel = "8";
     }
     return slots;
   }
@@ -319,9 +337,25 @@ public:
     v.maxFatigue = 100.f;
     v.breath = 40.f;
     v.maxBreath = 100.f;
+    v.armor = Armor;
     return v;
   }
   bool IsControlledHeadSubmerged() const override { return Submerged; }
+  HudVitalsStatusSnapshot QueryHudVitalsStatus() const override
+  {
+    HudVitalsStatusSnapshot out;
+    out.WellFedRegen = WellFed;
+    std::snprintf(out.PlayerName.data(), out.PlayerName.size(), "Hero");
+    if (WithEffect)
+    {
+      out.EffectCount = 1;
+      std::snprintf(out.Effects[0].Id.data(), out.Effects[0].Id.size(), "bleed");
+      out.Effects[0].RemainingSec = 6.f;
+      out.Effects[0].Stacks = 2;
+      out.Effects[0].Harmful = true;
+    }
+    return out;
+  }
   HudDebugSnapshot QueryHudDebugInfo() const override
   {
     HudDebugSnapshot snap;
@@ -428,8 +462,11 @@ void TestAnvilScreenWithMockRenderer(cutum::test::Expectations &expect)
 
   ctx.RenderOverlay(*screen.GetRoot(), 1280, 720, false);
   expect(renderer.ContainsDrawnText("Anvil") &&
-             renderer.ContainsDrawnText("iron_pickaxe"),
-         "AnvilScreen displays active item from IUAnvilViewModel");
+             renderer.ContainsDrawnText("Iron Pickaxe") &&
+             renderer.ContainsDrawnText("Durability: 40%") &&
+             renderer.ContainsDrawnText("After repair: 75%"),
+         "AnvilScreen displays active item name and durability from "
+         "IUAnvilViewModel");
   expect(renderer.TexturedRectCount >= 1,
          "AnvilScreen renders item icon texture via mock renderer");
 
@@ -552,6 +589,297 @@ void TestHudAndWorldGenScreensWithMockRenderer(cutum::test::Expectations &expect
          "UWorld");
 }
 
+void TestDeathScreenScalingAndLocalization(cutum::test::Expectations &expect)
+{
+  UMockGuiRenderer renderer;
+  UGuiContext ctx;
+  ctx.InitializeWithExternalRenderer(&renderer);
+  UFakeDeathActions actions;
+  UDeathScreen screen(actions);
+  screen.OnAttach(ctx);
+  screen.Build(ctx);
+
+  for (float scale : {0.75f, 1.0f, 1.5f, 2.0f})
+  {
+    ctx.ApplyUiScale(scale);
+    screen.OnMetricsChanged(ctx.GetMetrics());
+    screen.OnViewportChanged(1280, 720);
+    screen.SetHardcore(false);
+    screen.SetCauseWithCoords("Fell from a high place", 15, 72, -33);
+    screen.SetVisible(true);
+
+    const GuiRect panel = screen.GetRoot()->GetBounds();
+    const auto &kids = screen.GetRoot()->GetChildren();
+    const GuiRect title = kids[0]->GetBounds();
+    const GuiRect cause = kids[1]->GetBounds();
+    const GuiRect respawn = kids[2]->GetBounds();
+    const GuiRect spectate = kids[3]->GetBounds();
+    expect(panel.X >= 0 && panel.Y >= 0 && panel.X + panel.W <= 1280 &&
+               panel.Y + panel.H <= 720,
+           "DeathScreen panel stays inside viewport at all scales");
+    expect(title.Y + title.H <= cause.Y && cause.Y + cause.H <= respawn.Y &&
+               respawn.Y + respawn.H <= spectate.Y &&
+               spectate.Y + spectate.H <= panel.Y + panel.H,
+           "DeathScreen children do not overlap or clip at any UI scale");
+  }
+
+  ctx.ApplyUiScale(1.0f);
+  ctx.SetLanguage(UiLanguage::Russian);
+  screen.Build(ctx);
+  screen.OnViewportChanged(1280, 720);
+  screen.SetCauseWithCoords("Drowned", 4, 58, 19);
+  screen.SetVisible(true);
+  renderer.ResetCounters();
+  ctx.RenderOverlay(*screen.GetRoot(), 1280, 720, false);
+  expect(renderer.ContainsDrawnText(u8"Вы погибли") &&
+             renderer.ContainsDrawnText(u8"Утопление") &&
+             renderer.ContainsDrawnText(u8"Место смерти"),
+         "DeathScreen renders Russian title, cause, and death coordinates");
+}
+
+void TestSurvivalHudLayoutsStylesAndBanner(cutum::test::Expectations &expect)
+{
+  // Settings string conversion round-trip + fallback defaults.
+  for (HudVitalsLayout layout :
+       {HudVitalsLayout::BottomCenter, HudVitalsLayout::TopLeft,
+        HudVitalsLayout::BottomDock})
+  {
+    expect(HudVitalsLayoutFromString(HudVitalsLayoutToString(layout)) == layout,
+           "HudVitalsLayout string conversion round-trips");
+  }
+  for (HudVitalsStyle style :
+       {HudVitalsStyle::Bars, HudVitalsStyle::Segments,
+        HudVitalsStyle::UnitFrame, HudVitalsStyle::Numeric})
+  {
+    expect(HudVitalsStyleFromString(HudVitalsStyleToString(style)) == style,
+           "HudVitalsStyle string conversion round-trips");
+  }
+  expect(HudVitalsLayoutFromString("unknown") == HudVitalsLayout::BottomCenter &&
+             HudVitalsStyleFromString("unknown") == HudVitalsStyle::Bars,
+         "Unknown HUD settings fall back to recommended defaults");
+
+  UMockGuiRenderer renderer;
+  UGuiContext ctx;
+  ctx.InitializeWithExternalRenderer(&renderer);
+  UFakeHudViewModel hudVm;
+  hudVm.Bars = 4;
+  UFakeIconSource icons;
+  UInGameHudScreen hud(&hudVm, &ctx.GetTheme(), &icons);
+  hud.OnAttach(ctx);
+  hud.Build(ctx);
+  hud.OnViewportChanged(1600, 900);
+
+  for (HudVitalsLayout layout :
+       {HudVitalsLayout::BottomCenter, HudVitalsLayout::TopLeft,
+        HudVitalsLayout::BottomDock})
+  {
+    for (HudVitalsStyle style :
+         {HudVitalsStyle::Bars, HudVitalsStyle::Segments,
+          HudVitalsStyle::UnitFrame, HudVitalsStyle::Numeric})
+    {
+      hud.SetHudSettings(layout, style, true);
+      hud.Update(0.016);
+      hud.SyncSlotIcons();
+      renderer.ResetCounters();
+      ctx.RenderOverlay(*hud.GetRoot(), 1600, 900, false);
+
+      const UHudVitalsWidget *vitals = hud.GetVitalsWidgetForTest();
+      expect(vitals && vitals->IsVisible(),
+             "Survival vitals widget is visible across all layouts and styles");
+      expect(renderer.ClipPushCount == renderer.ClipPopCount &&
+                 renderer.FilledRectCount > 0,
+             "HUD vitals render cleanly with balanced clip stack");
+      const GuiRect hotbar = hud.GetHotbarRectForTest();
+      const GuiRect cluster = vitals->GetClusterRect();
+      expect(!cluster.Intersects(hotbar),
+             "Vitals cluster never overlaps the primary hotbar");
+      if (vitals->GetEffectiveLayout() == HudVitalsLayout::BottomDock)
+      {
+        expect(!vitals->GetRightWingRect().Intersects(hotbar),
+               "BottomDock right wing never overlaps the primary hotbar");
+      }
+      const GuiRect carry = hud.GetCarryHintBoundsForTest();
+      expect(carry.Y + carry.H <= hotbar.Y,
+             "Carry hint stays strictly above primary hotbar");
+      if (vitals->GetEffectiveLayout() == HudVitalsLayout::BottomCenter)
+      {
+        expect(carry.Y + carry.H <= cluster.Y,
+               "Carry hint stays strictly above BottomCenter vitals");
+      }
+      const GuiRect coords = hud.GetCoordsBoundsForTest();
+      const int secCols = 3;
+      const int secLeft =
+          1600 - ctx.GetTheme().HotbarSecondaryMarginRight -
+          secCols * ctx.GetTheme().HotbarSlotSize -
+          (secCols - 1) * ctx.GetTheme().HotbarSlotGap;
+      expect(coords.X + coords.W <= secLeft,
+             "Coordinates badge clears all secondary hotbar columns");
+    }
+  }
+
+  // Narrow viewport falls back cleanly from BottomDock to BottomCenter.
+  hud.SetHudSettings(HudVitalsLayout::BottomDock, HudVitalsStyle::Numeric, true);
+  hud.OnViewportChanged(800, 600);
+  hud.Update(0.016);
+  expect(hud.GetVitalsWidgetForTest()->GetEffectiveLayout() ==
+             HudVitalsLayout::BottomCenter,
+         "BottomDock falls back to BottomCenter when viewport is narrow");
+
+  // Transient active-slot banner fades out in FPS mode (InteractivePointer=false).
+  hud.SetInteractivePointer(false);
+  hud.SetPointerPosition(-1, -1);
+  hudVm.SelectedSlot = 1;
+  hudVm.Signature = 456;
+  hud.Update(0.016);
+  const auto &tip =
+      static_cast<const UGuiLabel &>(*hud.GetRoot()->GetChildren()[40]);
+  expect(tip.IsVisible() && tip.GetText() == "Oak Log",
+         "Switching active slot shows transient single-line item banner");
+  hud.Update(2.5);
+  expect(!tip.IsVisible(),
+         "Transient active-slot banner hides automatically after timeout");
+
+  // ShowWorldMeta=false hides world name and version badges; Russian HUD labels work.
+  ctx.SetLanguage(UiLanguage::Russian);
+  hud.SetHudSettings(HudVitalsLayout::BottomCenter, HudVitalsStyle::Bars, false);
+  hud.Update(0.016);
+  renderer.ResetCounters();
+  ctx.RenderOverlay(*hud.GetRoot(), 800, 600, false);
+  expect(!renderer.ContainsDrawnText("TestWorld") &&
+             renderer.ContainsDrawnText(u8"ОЗ") &&
+             renderer.ContainsDrawnText(u8"Еда") &&
+             renderer.ContainsDrawnText(u8"Вода") &&
+             renderer.ContainsDrawnText(u8"Воздух") &&
+             renderer.ContainsDrawnText(u8"Кровотечение"),
+         "Russian HUD vitals render localized labels and respect ShowWorldMeta=false");
+
+  renderer.ResetCounters();
+  HudOverlayExtras::RenderBottomF1Hint(ctx, 1280, 720, 0);
+  expect(renderer.ContainsDrawnText(u8"Нажмите F1 для справки"),
+         "Bottom F1 hint renders localized Russian prompt");
+}
+
+void TestHudConfigPersistenceAndScreensUx(cutum::test::Expectations &expect)
+{
+  // LegacyConfigAdapter JSON round-trip for new HUD fields.
+  UiSettings saved;
+  saved.VitalsLayout = HudVitalsLayout::BottomDock;
+  saved.VitalsStyle = HudVitalsStyle::Numeric;
+  saved.ShowF1Hint = false;
+  saved.ShowHudWorldMeta = false;
+  nlohmann::json uiJson = nlohmann::json::object();
+  WriteLegacyUiSettings(uiJson, saved);
+  UiSettings loaded;
+  ReadLegacyUiSettings(uiJson, loaded);
+  expect(loaded.VitalsLayout == HudVitalsLayout::BottomDock &&
+             loaded.VitalsStyle == HudVitalsStyle::Numeric &&
+             !loaded.ShowF1Hint && !loaded.ShowHudWorldMeta,
+         "UiSettings HUD fields round-trip through LegacyConfigAdapter JSON");
+
+  // Backward compatibility: older config missing new keys keeps recommended defaults.
+  UiSettings legacyLoaded;
+  ReadLegacyUiSettings(nlohmann::json::object(), legacyLoaded);
+  expect(legacyLoaded.VitalsLayout == HudVitalsLayout::BottomCenter &&
+             legacyLoaded.VitalsStyle == HudVitalsStyle::Bars &&
+             legacyLoaded.ShowF1Hint && legacyLoaded.ShowHudWorldMeta,
+         "Missing HUD keys in legacy config keep recommended defaults");
+
+  // CraftingScreen: CraftableOnly checkbox, batch cycle, and Russian localization.
+  UMockGuiRenderer renderer;
+  UGuiContext ctx;
+  ctx.InitializeWithExternalRenderer(&renderer);
+  ctx.SetLanguage(UiLanguage::Russian);
+  ctx.ApplyUiScale(1.25f);
+
+  UFakeCraftingViewModel craftVm;
+  craftVm.AllowCraft = false;
+  UFakeIconSource icons;
+  UCraftingScreen crafting(&craftVm, &icons);
+  crafting.OnAttach(ctx);
+  crafting.Build(ctx);
+  crafting.OnViewportChanged(1280, 720);
+  crafting.SetVisible(true);
+  crafting.Update(0.016);
+  renderer.ResetCounters();
+  ctx.RenderOverlay(*crafting.GetRoot(), 1280, 720, false);
+  expect(renderer.ContainsDrawnText(u8"Крафт") &&
+             renderer.ContainsDrawnText(u8"Только доступные") &&
+             renderer.ContainsDrawnText(u8"Партия: 1"),
+         "CraftingScreen renders Russian title, filter checkbox, and batch button");
+
+  // CreativePaletteScreen: cross-group search filtering & non-overlapping header controls.
+  class UMultiGroupCatalog final : public IUContentCatalog
+  {
+  public:
+    std::vector<std::string> GetTypeIds(ContentKind) const override
+    {
+      return {"stone_group", "wood_group"};
+    }
+    std::string GetTypeDisplayName(const std::string &id) const override
+    {
+      return id == "stone_group" ? "Stone" : "Wood";
+    }
+    std::vector<CatalogEntry> GetEntries(ContentKind,
+                                         const std::string &type) const override
+    {
+      if (type == "stone_group")
+        return {{"cobblestone", "Cobblestone"}, {"granite", "Granite"}};
+      return {{"oak_plank", "Oak Plank"}, {"birch_log", "Birch Log"}};
+    }
+  } multiCatalog;
+
+  class UMultiGroupSession final : public UGameSession
+  {
+  public:
+    explicit UMultiGroupSession(const UMultiGroupCatalog &cat)
+        : UGameSession(nullptr, nullptr), Cat(cat)
+    {
+    }
+    const UMultiGroupCatalog &Cat;
+    std::vector<InventoryEntryView> GetEntries(ContentKind kind,
+                                               const std::string &typeId,
+                                               InventoryMode) const override
+    {
+      std::vector<InventoryEntryView> out;
+      for (const auto &entry : Cat.GetEntries(kind, typeId))
+      {
+        InventoryEntryView view;
+        view.ref.empty = false;
+        view.ref.kind = InventoryEntryKind::Block;
+        view.ref.Id = entry.Id;
+        view.label = entry.displayName;
+        out.push_back(std::move(view));
+      }
+      return out;
+    }
+    bool HasEntries(ContentKind kind, const std::string &typeId,
+                    InventoryMode) const override
+    {
+      return !Cat.GetEntries(kind, typeId).empty();
+    }
+  } multiSession(multiCatalog);
+
+  UCreativePaletteScreen palette(&multiCatalog, &multiSession, &icons, nullptr);
+  palette.OnAttach(ctx);
+  palette.Build(ctx);
+  palette.OnViewportChanged(1280, 720);
+  palette.SetVisible(true);
+  palette.Update(0.016);
+  expect(palette.GetGridEntryCount() == 2,
+         "CreativePaletteScreen shows active subtype entries when search is empty");
+
+  palette.SetSearchQuery("birch");
+  palette.Update(0.016);
+  expect(palette.GetGridEntryCount() == 1,
+         "CreativePaletteScreen search finds matching entry across all subtype groups");
+
+  renderer.ResetCounters();
+  ctx.RenderOverlay(*palette.GetRoot(), 1280, 720, false);
+  expect(renderer.ContainsDrawnText(u8"Блоки") &&
+             renderer.ContainsDrawnText(u8"Предметы"),
+         "CreativePaletteScreen renders Russian main tabs");
+}
+
 } // namespace
 
 int main()
@@ -562,5 +890,8 @@ int main()
   TestCraftingScreenWithMockRenderer(expect);
   TestConsoleScreenWithMockRenderer(expect);
   TestHudAndWorldGenScreensWithMockRenderer(expect);
+  TestDeathScreenScalingAndLocalization(expect);
+  TestSurvivalHudLayoutsStylesAndBanner(expect);
+  TestHudConfigPersistenceAndScreensUx(expect);
   return expect.failures == 0 ? 0 : 1;
 }

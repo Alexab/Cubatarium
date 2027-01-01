@@ -942,6 +942,10 @@ void UApplication::Update(double dt)
   {
     UpdateItemLab(dt);
     bool syncCursor = false;
+    if (auto *hud = Overlays.Hud())
+    {
+      hud->SetInteractivePointer(UsesUiPointer());
+    }
     Overlays.UpdateAll(dt, World.get(), Ui, syncCursor);
 #ifndef __ANDROID__
     UpdateNativeItemsQa(dt);

@@ -4,6 +4,7 @@
 #include "App/Input/InputRouter.h"
 #include "App/Settings/UiSettings.h"
 #include "Audio/AudioApi.h"
+#include "Creatures/Core/Creature.h"
 #include "Game/GameSession.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
@@ -31,6 +32,7 @@
 #endif
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 
 namespace cutum
@@ -455,7 +457,18 @@ void UOverlayManager::UpdateDeathOverlay(UWorld *world, bool &needsSyncCursor)
     return;
   }
   DeathScreen->SetHardcore(world->IsHardcoreDead());
-  DeathScreen->SetCause(world->GetLastDeathCause());
+  if (const UCreature *player = world->GetControlledCreature())
+  {
+    const glm::vec3 pos = player->GetFeetPosition();
+    DeathScreen->SetCauseWithCoords(
+        world->GetLastDeathCause(), static_cast<int>(std::floor(pos.x)),
+        static_cast<int>(std::floor(pos.y)),
+        static_cast<int>(std::floor(pos.z)));
+  }
+  else
+  {
+    DeathScreen->SetCause(world->GetLastDeathCause());
+  }
   SetDeathOverlayVisible(true);
   needsSyncCursor = true;
 }
@@ -679,6 +692,8 @@ void UOverlayManager::UpdateAll(double dt, UWorld *world, const UiSettings &ui,
   if (HudScreen)
   {
     HudScreen->SetInteractionKeys(ui.GrabKey, ui.ThrowKey);
+    HudScreen->SetHudSettings(ui.VitalsLayout, ui.VitalsStyle,
+                              ui.ShowHudWorldMeta);
     HudScreen->Update(dt);
   }
   if (ConsoleScreen)
@@ -744,7 +759,8 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
     HudScreen->SyncSlotIcons();
     notifyViewport(HudScreen.get());
     gui.RenderOverlay(*HudScreen->GetRoot(), width, height, false);
-    if (ui && ui->ShowFps && !ui->ShowPerformance)
+    if (ui && ui->ShowFps && !ui->ShowPerformance &&
+        (!geometry || !geometry->GetShowPerformance()))
     {
       HudOverlayExtras::RenderFpsCounter(gui, world, width, height, insetR,
                                          insetT);
@@ -752,8 +768,8 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
     if (!IsOpen(OverlayId::Console) && !IsOpen(OverlayId::Death))
     {
       HudOverlayExtras::RenderHudChatFeed(gui, session, width, height, insetL,
-                                          insetB);
-      if (!ControlsHelpVisible)
+                                          insetB, HudScreen->GetChatAnchorY());
+      if (!ControlsHelpVisible && (!ui || ui->ShowF1Hint))
       {
         HudOverlayExtras::RenderBottomF1Hint(gui, width, height, insetB);
       }
@@ -810,6 +826,11 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
   }
   if (IsOpen(OverlayId::Death) && DeathScreen && DeathScreen->GetRoot())
   {
+    auto &renderer = gui.GetRenderer();
+    renderer.BeginFrame(width, height);
+    renderer.DrawFilledRect({0, 0, width, height},
+                            glm::vec4(0.14f, 0.02f, 0.02f, 0.56f));
+    renderer.EndFrame();
     notifyViewport(DeathScreen.get());
     gui.RenderOverlay(*DeathScreen->GetRoot(), width, height, false);
   }

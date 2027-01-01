@@ -2,6 +2,7 @@
 #include "Core/Utf8Util.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"
+#include "Gui/Core/UiText.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Items/ItemDefinition.h"
 
@@ -131,8 +132,9 @@ void LayoutTooltipNearPointer(UGuiLabel &label, const std::string &text,
 
 std::string BuildItemTooltipText(const std::string &displayName,
                                  const ItemDefinition *def, float wear01,
-                                 bool broken)
+                                 bool broken, UiLanguage language)
 {
+  auto tr = [language](const char *key) { return UiText::Translate(language, key); };
   std::ostringstream oss;
   oss << displayName;
   if (!def)
@@ -143,7 +145,7 @@ std::string BuildItemTooltipText(const std::string &displayName,
   const int damage = def->Tool.Damage.FleshyOrMelee();
   if (damage > 0)
   {
-    oss << "\nDamage: " << damage;
+    oss << "\n" << tr("Damage") << ": " << damage;
   }
 
   if (!def->Tool.GroupCaps.empty())
@@ -160,7 +162,7 @@ std::string BuildItemTooltipText(const std::string &displayName,
     }
     if (bestLevel >= 0 && !bestGroup.empty())
     {
-      oss << "\nDig: " << bestGroup << " Lv" << bestLevel;
+      oss << "\n" << tr("Dig") << ": " << bestGroup << " Lv" << bestLevel;
     }
   }
 
@@ -176,21 +178,21 @@ std::string BuildItemTooltipText(const std::string &displayName,
     {
       armor = def->Armor.ArmorGroups.begin()->second;
     }
-    oss << "\nArmor: " << armor;
+    oss << "\n" << tr("Armor") << ": " << armor;
   }
 
   if (def->WearEnd != ItemWearEnd::Indestructible)
   {
     if (broken)
     {
-      oss << "\nDurability: broken";
+      oss << "\n" << tr("Durability") << ": " << tr("broken");
     }
     else
     {
       const float clamped = std::clamp(wear01, 0.f, 1.f);
       const int pct =
           static_cast<int>(std::lround((1.f - clamped) * 100.f));
-      oss << "\nDurability: " << pct << "%";
+      oss << "\n" << tr("Durability") << ": " << pct << "%";
     }
   }
 

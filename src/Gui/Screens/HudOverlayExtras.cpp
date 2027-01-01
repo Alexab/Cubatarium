@@ -70,7 +70,8 @@ struct HelpSection
 } // namespace
 
 void RenderHudChatFeed(UGuiContext &gui, const IUConsoleSession *session,
-                       int width, int height, int insetL, int insetB)
+                       int width, int height, int insetL, int insetB,
+                       int bottomAnchorY)
 {
   if (!session || width <= 0 || height <= 0)
   {
@@ -129,11 +130,15 @@ void RenderHudChatFeed(UGuiContext &gui, const IUConsoleSession *session,
   const int lineH = theme.FontSizeBody + pad;
   const int x = insetL + theme.Padding;
   const int maxWidth = std::min(width - x * 2, std::max(360, width * 46 / 100));
-  // Anchor above bottom-left version info + hotbar margin.
+  // Anchor above bottom-left version info + hotbar margin + optional HUD dock.
   int bottomY = height - insetB - theme.HotbarSlotSize -
                 std::max(theme.HotbarMarginBottom, theme.FontSizeBody + pad * 4) -
                 lineH;
   bottomY = std::min(bottomY, height - insetB - lineH * 3);
+  if (bottomAnchorY > 0)
+  {
+    bottomY = std::min(bottomY, bottomAnchorY);
+  }
 
   renderer.BeginFrame(width, height);
   for (size_t n = 0; n < count; ++n)
@@ -229,7 +234,7 @@ void RenderBottomF1Hint(UGuiContext &gui, int width, int height, int insetB)
   }
   auto &renderer = gui.GetRenderer();
   const GuiTheme &theme = gui.GetTheme();
-  const std::string text = "Press F1 for help";
+  const std::string text = gui.Tr("Press F1 for help");
 
   const float prevScale = renderer.GetTextScale();
   renderer.SetTextScale(prevScale * 0.85f);
@@ -324,6 +329,8 @@ void RenderControlsHelpOverlay(UGuiContext &gui, const UiSettings *ui,
         {FormatKeyBadge(settings.ConsoleKey), tr("Open console")});
     chat.Rows.push_back({"Tab", tr("Autocomplete")});
     chat.Rows.push_back({"F1", tr("Toggle this help")});
+    chat.Rows.push_back({"F9 / F10", tr("Legacy HUD / Debug")});
+    chat.Rows.push_back({"F11", tr("Toggle crosshair")});
     chat.Rows.push_back({"Esc", tr("Pause / Close overlay")});
     rightSections.push_back(std::move(chat));
   }

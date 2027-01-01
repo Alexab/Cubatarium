@@ -60,7 +60,7 @@ inline nlohmann::json CheckInGameHudRequests()
     hud->Update(0);
     update_attempts = observation::State.attempts - before;
     quiet = observe(*hud);
-    Require(quiet.widgets == 53 && quiet.slots == 40 && quiet.visible_slots == 10 &&
+    Require(quiet.widgets == 49 && quiet.slots == 40 && quiet.visible_slots == 10 &&
                 quiet.callbacks == 80 && !quiet.callback_bytes,
             "all forty actual slots have compact selection and drag handlers");
     const auto steady = observation::State.attempts;

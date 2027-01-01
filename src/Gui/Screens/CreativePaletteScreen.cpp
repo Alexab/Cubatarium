@@ -18,6 +18,7 @@
 #include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiTabBar.h"
+#include "Gui/Widgets/GuiTextInput.h"
 #include <algorithm>
 #include <new>
 
@@ -68,6 +69,10 @@ bool UCreativePaletteScreen::PickSlot(int x, int y, SlotAddress &out) const
 
 void UCreativePaletteScreen::SetVisible(bool visible)
 {
+  if (!visible && SearchInput)
+  {
+    SearchInput->SetFocused(false);
+  }
   if (visible)
   {
     RefreshListingPolicy();
@@ -198,6 +203,36 @@ int UCreativePaletteScreen::GetActiveMainTab() const
   }
 }
 
+bool UCreativePaletteScreen::IsSearchFocused() const
+{
+  return SearchInput && SearchInput->IsFocused();
+}
+
+bool UCreativePaletteScreen::RouteTextKey(const GuiKeyEvent &event)
+{
+  return IsSearchFocused() ? SearchInput->OnKey(event) : false;
+}
+
+bool UCreativePaletteScreen::RouteTextChar(const GuiCharEvent &event)
+{
+  return IsSearchFocused() ? SearchInput->OnChar(event) : false;
+}
+
+void UCreativePaletteScreen::SetSearchQuery(const std::string &query)
+{
+  if (SearchInput)
+  {
+    SearchInput->SetText(query);
+    Built = false;
+  }
+}
+
+const std::string &UCreativePaletteScreen::GetSearchQuery() const
+{
+  static const std::string kEmpty;
+  return SearchInput ? SearchInput->GetText() : kEmpty;
+}
+
 void UCreativePaletteScreen::Build(UGuiContext &ctx)
 {
   const auto &theme = ctx.GetTheme();
@@ -211,11 +246,12 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
   auto *nextPanel = panel.get();
   panel->SetDrawBackground(true);
   panel->SetZOrder(10);
-  panel->ReserveChildren(5);
+  panel->ReserveChildren(6);
 
   auto mainTabs = std::make_unique<UGuiTabBar>(&theme);
   auto *nextMainTabs = mainTabs.get();
-  mainTabs->SetTabs({"Blocks", "Objects", "Creatures", "Skins", "Items"});
+  mainTabs->SetTabs(
+      {Tr("Blocks"), Tr("Objects"), Tr("Creatures"), Tr("Skins"), Tr("Items")});
   mainTabs->SetActiveTab(GetActiveMainTab());
   mainTabs->SetOnTabChanged([this](int tab) { ApplyMainTab(tab); });
 
@@ -225,25 +261,26 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
   panel->AddChild(std::move(tooltip));
 
   auto usageHint = std::make_unique<UGuiLabel>(
-      &theme,
-      "Catalog templates | Picked items: Backpack | Click: assign | 1-0: hand");
+      &theme, Tr("Catalog templates | Picked items: Backpack | Click: assign | "
+                 "1-0: hand"));
   auto *nextUsageHint = usageHint.get();
   usageHint->SetUseSecondaryColor(true);
   usageHint->SetVisible(false);
   panel->AddChild(std::move(usageHint));
 
-  auto stripLabel = std::make_unique<UGuiLabel>(&theme, "Hotbar (drop here)");
+  auto stripLabel =
+      std::make_unique<UGuiLabel>(&theme, Tr("Hotbar (drop here)"));
   auto *nextStripLabel = stripLabel.get();
   stripLabel->SetUseSecondaryColor(true);
   stripLabel->SetZOrder(49);
   root->AddChild(std::move(stripLabel));
 
-  auto catalogBtn = std::make_unique<UGuiButton>(&theme, "Catalog");
+  auto catalogBtn = std::make_unique<UGuiButton>(&theme, Tr("Catalog"));
   auto *nextCatalogButton = catalogBtn.get();
   catalogBtn->SetOnClick([this] { SetListingBackpack(false); });
   root->AddChild(std::move(catalogBtn));
 
-  auto bagBtn = std::make_unique<UGuiButton>(&theme, "Backpack");
+  auto bagBtn = std::make_unique<UGuiButton>(&theme, Tr("Backpack"));
   auto *nextBackpackButton = bagBtn.get();
   bagBtn->SetOnClick(
       [this]
@@ -255,13 +292,14 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
 
   panel->AddChild(std::move(mainTabs));
   root->AddChild(std::move(panel));
+  auto &searchChild = nextPanel->GetChildrenMutable().emplace_back();
   auto &tabChild = nextPanel->GetChildrenMutable().emplace_back();
   auto &scrollChild = nextPanel->GetChildrenMutable().emplace_back();
 
   auto navigation = std::make_unique<UGuiTabBar>(&theme);
   auto *nextPlayerTabs = navigation.get();
-  navigation->SetTabs(
-      {"Backpack", "Equipment", "Status", "Appearance", "Catalog"});
+  navigation->SetTabs({Tr("Backpack"), Tr("Equipment"), Tr("Status"),
+                       Tr("Appearance"), Tr("Catalog")});
   navigation->SetActiveTab(4);
   navigation->SetOnTabChanged(
       [this](int section)
@@ -288,12 +326,17 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
           [widget](const auto &child) { return child.get() == widget; });
       target = std::move(*position);
     };
+    transfer(*Panel, SearchInput, searchChild);
     transfer(*Panel, SubTabs, tabChild);
     transfer(*Panel, Scroll, scrollChild);
     transfer(*RootShell, PreviewDock->GetPanel(), dockChild);
   }
   else
   {
+    auto search = std::make_unique<UGuiTextInput>(&theme);
+    search->SetClipboard(ctx.GetClipboard());
+    search->SetPlaceholder(Tr("Search..."));
+    search->SetOnEdited([this] { Built = false; });
     auto subTabs = std::make_unique<UGuiTabBar>(&theme);
     subTabs->SetOnTabChanged([this](int tab) { SelectTypeTab(tab); });
     auto scroll = std::make_unique<UGuiScrollView>(&theme);
@@ -303,8 +346,10 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
     const auto types =
         Catalog ? Catalog->GetTypeIds(Kind) : std::vector<std::string>{};
     std::string initialType = types.empty() ? "misc" : types.front();
+    SearchInput = search.get();
     SubTabs = subTabs.get();
     Scroll = scroll.get();
+    searchChild = std::move(search);
     tabChild = std::move(subTabs);
     scrollChild = std::move(scroll);
     dockChild = dock->ReleasePanel();
@@ -332,6 +377,11 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
 void UCreativePaletteScreen::OnViewportChanged(int width, int height)
 {
   UGuiScreenBase::OnViewportChanged(width, height);
+  RelayoutPanel();
+}
+
+void UCreativePaletteScreen::RelayoutOnMetricsChange()
+{
   RelayoutPanel();
 }
 
@@ -401,24 +451,27 @@ void UCreativePaletteScreen::RelayoutPanel()
       PlayerTabs->SetActiveTab(4);
     }
     layout.main.Y += navH;
-    layout.main.H = std::max(120, layout.main.H - navH);
+    layout.main.H = std::max(Scaled(120), layout.main.H - navH);
     Panel->SetBounds(layout.main);
-    const int modeW = 100;
+    const int modeW = Scaled(108);
+    const int modeGap = Scaled(6);
+    const int modeBtnH = std::max(Scaled(34), Theme->MenuButtonHeight);
     panelRect = layout.main;
     panelRect.X += modeW;
-    panelRect.W = std::max(160, panelRect.W - modeW);
+    panelRect.W = std::max(Scaled(160), panelRect.W - modeW);
     Panel->SetBounds(panelRect);
     if (CatalogButton)
     {
       CatalogButton->SetVisible(CatalogAllowed);
       CatalogButton->SetBounds(
-          {panelRect.X - modeW, panelRect.Y, modeW - 6, 40});
+          {panelRect.X - modeW, panelRect.Y, modeW - modeGap, modeBtnH});
     }
     if (BackpackButton)
     {
       BackpackButton->SetVisible(true);
-      BackpackButton->SetBounds(
-          {panelRect.X - modeW, panelRect.Y + 46, modeW - 6, 40});
+      BackpackButton->SetBounds({panelRect.X - modeW,
+                                 panelRect.Y + modeBtnH + modeGap,
+                                 modeW - modeGap, modeBtnH});
     }
     if (PreviewDock)
     {
@@ -432,28 +485,33 @@ void UCreativePaletteScreen::RelayoutPanel()
 
   const int pad = Theme->Padding;
   const int tabH = Theme->TabBarHeight;
+  const int searchH = std::max(Scaled(26), Theme->FontSizeBody + pad * 2);
+  int curY = panelY + pad;
   if (MainTabs)
   {
-    MainTabs->SetBounds({panelX + pad, panelY + pad, panelW - pad * 2, tabH});
+    MainTabs->SetBounds({panelX + pad, curY, panelW - pad * 2, tabH});
   }
+  curY += tabH + pad;
+  if (SearchInput)
+  {
+    SearchInput->SetBounds({panelX + pad, curY, panelW - pad * 2, searchH});
+  }
+  curY += searchH + pad;
   if (SubTabs)
   {
-    SubTabs->SetBounds(
-        {panelX + pad, panelY + pad + tabH + pad, panelW - pad * 2, tabH});
+    SubTabs->SetBounds({panelX + pad, curY, panelW - pad * 2, tabH});
   }
+  curY += tabH + pad / 2;
   const bool showHint = panelW >= Scaled(650);
   const int hintH = showHint ? Theme->FontSizeBody + 4 : 0;
   if (UsageHintLabel)
   {
     UsageHintLabel->SetVisible(showHint);
-    UsageHintLabel->SetBounds({panelX + pad,
-                               panelY + pad + tabH + pad + tabH + pad / 2,
-                               panelW - pad * 2, hintH});
+    UsageHintLabel->SetBounds({panelX + pad, curY, panelW - pad * 2, hintH});
   }
   if (Scroll)
   {
-    const int hintGap = hintH + pad / 2;
-    const int scrollTop = panelY + pad + tabH + pad + tabH + pad + hintGap;
+    const int scrollTop = curY + hintH + pad / 2;
     const int scrollH = std::max(0, panelH - (scrollTop - panelY) - pad);
     Scroll->SetBounds({panelX + pad, scrollTop, panelW - pad * 2, scrollH});
     if (Built)
@@ -619,7 +677,7 @@ void UCreativePaletteScreen::SyncTypeTabs()
   }
   if (labels.empty())
   {
-    labels.push_back("Misc");
+    labels.push_back(Tr("Misc"));
     enabled.push_back(true);
   }
 
@@ -659,6 +717,8 @@ void UCreativePaletteScreen::SelectTypeTab(int tab)
     PreviewDock->ClearSelection();
     ActiveTypeId.swap(next);
     SelectedEntryId.clear();
+    if (SearchInput && !SearchInput->GetText().empty())
+      SearchInput->SetText("");
     Built = false;
   }
   catch (const std::bad_alloc &)
@@ -683,7 +743,8 @@ void UCreativePaletteScreen::RenderPreview()
 std::string UCreativePaletteScreen::GetSectionStateKey() const
 {
   return std::to_string(int(Kind)) + "|" + ActiveTypeId + "|" +
-         SelectedEntryId + "|" + std::to_string(Scroll->GetScrollY()) + "|" +
+         SelectedEntryId + "|" + (SearchInput ? SearchInput->GetText() : "") +
+         "|" + std::to_string(Scroll->GetScrollY()) + "|" +
          (PreviewDock ? PreviewDock->GetViewStateKey() : "");
 }
 

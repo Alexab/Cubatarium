@@ -196,6 +196,10 @@ public:
                                                  size_t count) const override;
   size_t GetCharacterRecoveryCount() const override;
   std::optional<CreatureVitals> GetControlledVitals() const override;
+  HudVitalsStatusSnapshot QueryHudVitalsStatus() const override
+  {
+    return gui_view_models::QueryHudVitalsStatus(World.get());
+  }
   bool IsControlledHeadSubmerged() const override
   {
     return gui_view_models::IsControlledHeadSubmerged(World.get());

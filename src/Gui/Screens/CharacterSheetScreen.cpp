@@ -98,7 +98,7 @@ void UCharacterSheetScreen::BuildEquipmentPanel(PageWidgets &page, UGuiPanel &bo
     page.DollPanel = doll.get();
     page.DollPanel->SetDrawBackground(true);
 
-    auto eqHead = std::make_unique<UGuiLabel>(&theme, "Equipment");
+    auto eqHead = std::make_unique<UGuiLabel>(&theme, Tr("Equipment"));
     page.EquipmentHeader = eqHead.get();
     page.DollPanel->AddChild(std::move(eqHead));
 
@@ -172,7 +172,7 @@ void UCharacterSheetScreen::BuildEquipmentPanel(PageWidgets &page, UGuiPanel &bo
     for (int i = 0; i < 2; ++i)
     {
       auto slot = std::make_unique<UGuiSlot>(&theme);
-      slot->SetLabel(i == 0 ? "RH" : "LH");
+      slot->SetLabel(i == 0 ? Tr("RH") : Tr("LH"));
       slot->SetIconTexture(0);
       if (i == 0)
       {
@@ -304,7 +304,7 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
   root->SetVisible(Visible);
   root->ReserveChildren(2);
 
-  auto window = std::make_unique<UGuiWindow>(&theme, "Player");
+  auto window = std::make_unique<UGuiWindow>(&theme, Tr("Player"));
   window->ReserveChildren(1);
   page.Window = window.get();
 
@@ -324,8 +324,8 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
 
   auto tabs = std::make_unique<UGuiTabBar>(&theme);
   page.Sections = tabs.get();
-  page.Sections->SetTabs(
-      {"Backpack", "Equipment", "Status", "Appearance", "Catalog"});
+  page.Sections->SetTabs({Tr("Backpack"), Tr("Equipment"), Tr("Status"),
+                          Tr("Appearance"), Tr("Catalog")});
   page.Sections->SetActiveTab(Section);
   page.Sections->SetOnTabChanged(
       [this](int section)
@@ -342,9 +342,10 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
   auto search = std::make_unique<UGuiTextInput>(&theme);
   page.Search = search.get();
   page.Search->SetClipboard(ctx.GetClipboard());
+  page.Search->SetPlaceholder(Tr("Search..."));
   page.Search->SetOnEdited([this] { RefreshLabels(); });
   body->AddChild(std::move(search));
-  auto sort = std::make_unique<UGuiButton>(&theme, "Sort");
+  auto sort = std::make_unique<UGuiButton>(&theme, Tr("Sort"));
   page.SortButton = sort.get();
   page.SortButton->SetOnClick(
       [this]
@@ -359,7 +360,7 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
         RefreshLabels();
       });
   body->AddChild(std::move(sort));
-  auto drop = std::make_unique<UGuiButton>(&theme, "Drop");
+  auto drop = std::make_unique<UGuiButton>(&theme, Tr("Drop"));
   page.DropButton = drop.get();
   page.DropButton->SetOnClick(
       [this]
@@ -369,7 +370,7 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
         RefreshLabels();
       });
   body->AddChild(std::move(drop));
-  auto remove = std::make_unique<UGuiButton>(&theme, "Clear template");
+  auto remove = std::make_unique<UGuiButton>(&theme, Tr("Clear template"));
   page.DeleteButton = remove.get();
   remove->SetOnClick(
       [this]
@@ -379,7 +380,7 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
         RefreshLabels();
       });
   body->AddChild(std::move(remove));
-  auto recovery = std::make_unique<UGuiButton>(&theme, "Recover");
+  auto recovery = std::make_unique<UGuiButton>(&theme, Tr("Recover"));
   page.RecoveryButton = recovery.get();
   page.RecoveryButton->SetOnClick(
       [this]
@@ -392,10 +393,11 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
       });
   body->AddChild(std::move(recovery));
   auto hint = std::make_unique<UGuiLabel>(
-      &theme, "Click: move | Right: split/place 1 | Shift: quick | Ctrl: pin");
+      &theme,
+      Tr("Click: move | Right: split/place 1 | Shift: quick | Ctrl: pin"));
   page.InventoryHint = hint.get();
   body->AddChild(std::move(hint));
-  auto toggle = std::make_unique<UGuiButton>(&theme, "Appearance");
+  auto toggle = std::make_unique<UGuiButton>(&theme, Tr("Appearance"));
   page.AppearanceToggle = toggle.get();
   toggle->SetOnClick([this] { SetSection(EditingAppearance ? 1 : 3); });
   body->AddChild(std::move(toggle));
@@ -498,7 +500,7 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
     page.StatsPanel->SetDrawBackground(true);
     page.StatsPanel->ReserveChildren(FixedStatusRows);
 
-    auto vitHead = std::make_unique<UGuiLabel>(&theme, "Vitals");
+    auto vitHead = std::make_unique<UGuiLabel>(&theme, Tr("Vitals"));
     page.VitalsHeader = vitHead.get();
     page.StatsPanel->AddChild(std::move(vitHead));
 
@@ -509,7 +511,7 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
       page.StatsPanel->AddChild(std::move(lab));
     }
 
-    auto attrHead = std::make_unique<UGuiLabel>(&theme, "Attributes");
+    auto attrHead = std::make_unique<UGuiLabel>(&theme, Tr("Attributes"));
     page.AttrsHeader = attrHead.get();
     page.StatsPanel->AddChild(std::move(attrHead));
 

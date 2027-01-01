@@ -19,11 +19,30 @@ enum class ControlScheme
   Cubatarium,
 };
 
+enum class HudVitalsLayout : unsigned char
+{
+  BottomCenter,
+  TopLeft,
+  BottomDock,
+};
+
+enum class HudVitalsStyle : unsigned char
+{
+  Bars,
+  Segments,
+  UnitFrame,
+  Numeric,
+};
+
 struct UiSettings
 {
   bool LegacyHud{false};
   bool ShowFps{true};
   bool ShowPerformance{false};
+  bool ShowF1Hint{true};
+  bool ShowHudWorldMeta{true};
+  HudVitalsLayout VitalsLayout{HudVitalsLayout::BottomCenter};
+  HudVitalsStyle VitalsStyle{HudVitalsStyle::Bars};
   /// Seconds between periodic [Perf] / perf_*.jsonl aggregates (InGame).
   float PerfLogIntervalSec{2.0f};
   std::string ConsoleKey{"grave"};
@@ -73,6 +92,10 @@ struct UiSettings
 
 ControlScheme ControlSchemeFromString(const std::string &value);
 const char *ControlSchemeToString(ControlScheme scheme);
+HudVitalsLayout HudVitalsLayoutFromString(const std::string &value);
+const char *HudVitalsLayoutToString(HudVitalsLayout layout);
+HudVitalsStyle HudVitalsStyleFromString(const std::string &value);
+const char *HudVitalsStyleToString(HudVitalsStyle style);
 
 } // namespace cutum
 

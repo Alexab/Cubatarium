@@ -1,11 +1,14 @@
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Game/WorldGameMode.h"
+#include "Gui/Core/GuiContext.h"
+#include "Gui/Core/GuiRenderer.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
 #include "Gui/Interfaces/IUHudViewModel.h"
 #include "Gui/Layout/GuiTooltipLayout.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiSlot.h"
+#include "Gui/Widgets/HudVitalsWidget.h"
 #include "Version.h"
 #include <algorithm>
 #include <array>
@@ -19,6 +22,8 @@ namespace cutum
 namespace
 {
 
+constexpr float kActiveItemBannerSeconds = 2.2f;
+
 template <class Widget, size_t N>
 void AttachHudStatusGroup(UGuiPanel &root,
                           std::array<std::unique_ptr<Widget>, N> &widgets)
@@ -26,6 +31,17 @@ void AttachHudStatusGroup(UGuiPanel &root,
   root.ReserveChildren(root.GetChildren().size() + N);
   for (auto &widget : widgets)
     root.AddChild(std::move(widget));
+}
+
+size_t HashBannerState(size_t bar, size_t slot, std::string_view id,
+                       std::string_view label) noexcept
+{
+  size_t h = bar * 31u + slot + 1u;
+  auto mix = [&](size_t v)
+  { h ^= v + 0x9e3779b9u + (h << 6) + (h >> 2); };
+  mix(std::hash<std::string_view>{}(id));
+  mix(std::hash<std::string_view>{}(label));
+  return h == 0 ? 1u : h;
 }
 
 } // namespace
@@ -120,24 +136,65 @@ void UInGameHudScreen::SyncSlotIcons()
   ++IconSyncPassCount;
 }
 
-void UInGameHudScreen::UpdateTooltips(size_t slotsSignature)
+void UInGameHudScreen::UpdateTooltips(size_t slotsSignature, double dt)
 {
   if (!Session || !Tooltip || !Theme)
   {
     return;
   }
+  const bool wasBannerActive = ActiveBannerSeconds > 0.f;
+  if (ActiveBannerSeconds > 0.f && dt > 0.0)
+  {
+    ActiveBannerSeconds =
+        std::max(0.f, ActiveBannerSeconds - static_cast<float>(dt));
+  }
+  const bool bannerExpiredNow = wasBannerActive && ActiveBannerSeconds <= 0.f;
+
   const int mode = static_cast<int>(Session->GetWorldGameMode());
-  if (slotsSignature != 0 && TooltipSyncedOnce &&
+  if (!bannerExpiredNow && slotsSignature != 0 && TooltipSyncedOnce &&
       slotsSignature == LastTooltipSignature &&
       PointerX == LastTooltipPointerX && PointerY == LastTooltipPointerY &&
-      mode == LastTooltipGameMode)
+      mode == LastTooltipGameMode &&
+      InteractivePointer == LastTooltipInteractive)
   {
     return;
   }
+
+  // Detect active hotbar slot or held item change for transient 1-line banner.
+  const size_t activeBar = std::min<size_t>(Session->GetActiveHotbarRow(), 3u);
+  const auto activeEntries = Session->GetBarSlots(activeBar);
+  const size_t activeSlot =
+      std::min<size_t>(Session->GetSelectedSlot(activeBar), 9u);
+  const auto &activeView = activeEntries[activeSlot];
+  const size_t bannerHash =
+      HashBannerState(activeBar, activeSlot, activeView.Id, activeView.label);
+  if (!BannerInitialized)
+  {
+    BannerInitialized = true;
+    LastBannerKeyHash = bannerHash;
+    if (!activeView.label.empty())
+    {
+      ActiveBannerSeconds = kActiveItemBannerSeconds;
+    }
+  }
+  else if (bannerHash != LastBannerKeyHash)
+  {
+    LastBannerKeyHash = bannerHash;
+    if (!activeView.label.empty())
+    {
+      ActiveBannerSeconds = kActiveItemBannerSeconds;
+    }
+    else
+    {
+      ActiveBannerSeconds = 0.f;
+    }
+  }
+
   LastTooltipSignature = slotsSignature;
   LastTooltipPointerX = PointerX;
   LastTooltipPointerY = PointerY;
   LastTooltipGameMode = mode;
+  LastTooltipInteractive = InteractivePointer;
   TooltipSyncedOnce = true;
 
   const GuiRect viewport{GetContentOffsetX(), GetContentOffsetY(), ViewportW,
@@ -147,14 +204,16 @@ void UInGameHudScreen::UpdateTooltips(size_t slotsSignature)
     if (text.empty())
     {
       Tooltip->SetVisible(false);
+      TooltipShowingBanner = false;
       return;
     }
+    TooltipShowingBanner = false;
     const int textW = MeasureTooltipTextWidth(text, *Theme, Renderer);
     LayoutTooltipNearPointer(*Tooltip, text, tipX, tipY, viewport, *Theme,
                              textW);
   };
 
-  if (PointerX >= 0 && PointerY >= 0 && RootPanel)
+  if (InteractivePointer && PointerX >= 0 && PointerY >= 0 && RootPanel)
   {
     if (UGuiWidget *hit = RootPanel->HitTest(PointerX, PointerY))
     {
@@ -167,7 +226,8 @@ void UInGameHudScreen::UpdateTooltips(size_t slotsSignature)
                     PointerX, PointerY);
         return;
       }
-      for (size_t bar = 0; bar < 4; ++bar)
+      const size_t barCount = std::min<size_t>(Session->GetBarCount(), 4u);
+      for (size_t bar = 0; bar < barCount; ++bar)
         for (size_t index = 0; index < 10; ++index)
         {
           if (hit != &HotbarSlot(bar, index))
@@ -184,31 +244,46 @@ void UInGameHudScreen::UpdateTooltips(size_t slotsSignature)
     }
   }
 
-  for (size_t bar = 0; bar < 2; ++bar)
+  // Non-hover gameplay mode: show a clean single-line transient item name
+  // banner above the hotbar/vitals for 2.2s after switching slots, then hide.
+  if (ActiveBannerSeconds > 0.f && !activeView.label.empty())
   {
-    const auto entries = Session->GetBarSlots(bar);
-    const size_t index = Session->GetSelectedSlot(bar);
-    if (index < entries.size() && !entries[index].label.empty())
-    {
-      const auto &bounds = HotbarSlot(bar, index).GetBounds();
-      positionTip(FormatHotbarTooltip(entries[index]), bounds.X + bounds.W / 2,
-                  bounds.Y + bounds.H / 2);
-      return;
-    }
+    const int pad = std::max(4, Theme->Padding);
+    const int lineH = Theme->FontSizeBody + pad;
+    const int textW =
+        MeasureTooltipTextWidth(activeView.label, *Theme, Renderer);
+    const int boxW = std::min(ViewportW - pad * 2, textW + pad * 2);
+    const int anchorTop =
+        VitalsWidget && VitalsWidget->IsVisible()
+            ? std::min(HotbarRect.Y, VitalsWidget->GetBottomCenterTopY())
+            : HotbarRect.Y;
+    const int x = GetContentOffsetX() + (ViewportW - boxW) / 2;
+    const int y = std::max(GetContentOffsetY() + pad, anchorTop - pad - lineH);
+    Tooltip->SetText(activeView.label);
+    Tooltip->SetTextAlign(GuiTextAlign::Center);
+    Tooltip->SetDrawBackground(true);
+    Tooltip->SetZOrder(1000);
+    Tooltip->SetBounds({x, y, boxW, lineH});
+    Tooltip->SetVisible(true);
+    TooltipShowingBanner = true;
+    return;
   }
 
   Tooltip->SetVisible(false);
+  TooltipShowingBanner = false;
 }
 
 std::string
 UInGameHudScreen::FormatHotbarTooltip(const HotbarSlotView &slot) const
 {
+  const UiLanguage lang =
+      Context ? Context->GetLanguage() : UiLanguage::English;
   if (slot.entryKind != InventoryEntryKind::Item || slot.Id.empty() || !Session)
   {
     return slot.label;
   }
   const ItemDefinition *def = Session->GetHudItemDefinition(slot.Id);
-  return BuildItemTooltipText(slot.label, def, slot.wear, slot.broken);
+  return BuildItemTooltipText(slot.label, def, slot.wear, slot.broken, lang);
 }
 
 void UInGameHudScreen::EnsureModeBadge()
@@ -247,13 +322,23 @@ void UInGameHudScreen::LayoutModeBadge()
   const int y = pad + GetContentOffsetY();
   ModeBadge->SetBounds({x, y, w, line});
   if (CarryHint)
-    CarryHint->SetBounds({GetContentOffsetX() + ViewportW / 6,
-                          GetContentOffsetY() + ViewportH -
-                              Theme->HotbarSlotSize -
-                              std::max(Theme->HotbarMarginBottom,
-                                       Theme->FontSizeBody + pad * 3) -
-                              line * 2,
-                          ViewportW * 2 / 3, line * 2});
+  {
+    const int baseTop =
+        (VitalsWidget && VitalsWidget->IsVisible())
+            ? std::min(HotbarRect.Y, VitalsWidget->GetBottomCenterTopY())
+            : (HotbarRect.H > 0
+                   ? HotbarRect.Y
+                   : GetContentOffsetY() + ViewportH - Theme->HotbarSlotSize -
+                         std::max(Theme->HotbarMarginBottom,
+                                  Theme->FontSizeBody + pad * 3));
+    // Leave room for the single-line transient active-slot item banner below CarryHint.
+    const int bannerReserve = line + pad;
+    const int carryH = line * 2;
+    const int carryY =
+        std::max(GetContentOffsetY() + pad, baseTop - bannerReserve - carryH);
+    CarryHint->SetBounds({GetContentOffsetX() + ViewportW / 6, carryY,
+                          ViewportW * 2 / 3, carryH});
+  }
 }
 
 void UInGameHudScreen::UpdateModeBadge()
@@ -263,6 +348,7 @@ void UInGameHudScreen::UpdateModeBadge()
     return;
   }
   const bool survival = Session->GetWorldGameMode() == WorldGameMode::Survival;
+  char modeBuf[96];
   if (survival)
   {
     const WorldDifficulty diff = Session->GetWorldDifficulty();
@@ -285,11 +371,16 @@ void UInGameHudScreen::UpdateModeBadge()
       diffKey = "Hardcore";
       break;
     }
-    ModeBadge->SetText(std::string(Tr("Survival")) + " · " + Tr(diffKey));
+    std::snprintf(modeBuf, sizeof(modeBuf), "%s · %s", Tr("Survival"),
+                  Tr(diffKey));
   }
   else
   {
-    ModeBadge->SetText(Tr("Creative"));
+    std::snprintf(modeBuf, sizeof(modeBuf), "%s", Tr("Creative"));
+  }
+  if (ModeBadge->GetText() != modeBuf)
+  {
+    ModeBadge->SetText(modeBuf);
   }
   ModeBadge->SetVisible(true);
   if (CarryHint)
@@ -331,9 +422,13 @@ void UInGameHudScreen::UpdateModeBadge()
     }
     else
     {
-      text = prompt.Feedback;
+      text = prompt.Feedback.empty() ? std::string{}
+                                     : std::string(Tr(prompt.Feedback.c_str()));
     }
-    CarryHint->SetText(text);
+    if (CarryHint->GetText() != text)
+    {
+      CarryHint->SetText(text);
+    }
     CarryHint->SetVisible(!text.empty());
   }
 }
@@ -377,16 +472,20 @@ void UInGameHudScreen::LayoutDebugInfo()
   WorldNameInfo->SetBounds({ox + pad, oy + pad, w, line});
   VersionInfo->SetBounds({ox + pad, oy + ViewportH - pad - line, w, line});
 
-  // Keep clear of the secondary hotbar column in the bottom-right corner.
+  // Keep strictly clear of ALL secondary hotbar columns in the bottom-right corner.
   int right = ox + ViewportW - pad;
   if (Session->GetBarCount() > 1)
   {
+    const int cols = static_cast<int>(Session->GetBarCount() - 1);
     const int slotSize = Theme->HotbarSlotSize;
-    right = ox + ViewportW - Theme->HotbarSecondaryMarginRight - slotSize - pad;
+    const int gap = Theme->HotbarSlotGap;
+    right = ox + ViewportW - Theme->HotbarSecondaryMarginRight -
+            cols * slotSize - std::max(0, cols - 1) * gap - pad;
   }
-  const int coordinateWidth = std::min(w, std::max(1, ViewportW / 3 - pad));
-  CoordsInfo->SetBounds({right - coordinateWidth, oy + ViewportH - pad - line,
-                         coordinateWidth, line});
+  const int coordinateWidth =
+      std::min(w, std::max(1, std::min(ViewportW / 3 - pad, right - (ox + pad))));
+  CoordsInfo->SetBounds({std::max(ox + pad, right - coordinateWidth),
+                         oy + ViewportH - pad - line, coordinateWidth, line});
 }
 
 void UInGameHudScreen::UpdateDebugInfo()
@@ -395,6 +494,7 @@ void UInGameHudScreen::UpdateDebugInfo()
   {
     return;
   }
+  VersionInfo->SetVisible(ShowWorldMeta);
   const HudDebugSnapshot debug = Session->QueryHudDebugInfo();
   if (!debug.HasWorld)
   {
@@ -410,10 +510,10 @@ void UInGameHudScreen::UpdateDebugInfo()
     const std::string name =
         std::filesystem::u8path(debug.WorldName).filename().u8string();
     WorldNameInfo->SetText(name);
-    WorldNameInfo->SetVisible(!name.empty());
     LastWorldNameHash = worldHash;
     WorldNameCached = true;
   }
+  WorldNameInfo->SetVisible(ShowWorldMeta && !WorldNameInfo->GetText().empty());
 
   if (!debug.HasCamera)
   {

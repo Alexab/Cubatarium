@@ -356,7 +356,7 @@ void UGuiContext::ClearInputState()
 
 bool UGuiContext::SetLanguage(UiLanguage language)
 {
-  if (language == UiLanguage::Russian &&
+  if (language == UiLanguage::Russian && !ExternalRenderer &&
       (!Renderer || !Renderer->TextRenderer ||
        !Renderer->TextRenderer->EnsureRussianGlyphs()))
     return false;

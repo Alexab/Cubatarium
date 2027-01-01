@@ -6,6 +6,7 @@
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
 #include "Gui/Interfaces/IUHotbarViewModel.h"
+#include <array>
 #include <optional>
 #include <string>
 
@@ -44,6 +45,23 @@ struct HudCarryPrompt
   std::string Feedback;
 };
 
+struct HudStatusEffectEntry
+{
+  std::array<char, 24> Id{};
+  int Stacks{0};
+  float RemainingSec{0.f};
+  bool Harmful{true};
+};
+
+struct HudVitalsStatusSnapshot
+{
+  static constexpr size_t kMaxEffects = 6;
+  std::array<HudStatusEffectEntry, kMaxEffects> Effects{};
+  size_t EffectCount{0};
+  bool WellFedRegen{false};
+  std::array<char, 32> PlayerName{};
+};
+
 class IUHudViewModel : public IUHotbarViewModel
 {
 public:
@@ -59,6 +77,7 @@ public:
   virtual void BeginDragFromSlot(const SlotAddress &source,
                                  const InventoryEntryRef &entry) = 0;
   virtual std::optional<CreatureVitals> GetControlledVitals() const = 0;
+  virtual HudVitalsStatusSnapshot QueryHudVitalsStatus() const { return {}; }
   virtual bool IsControlledHeadSubmerged() const = 0;
   virtual HudDebugSnapshot QueryHudDebugInfo() const = 0;
   virtual HudCarryPrompt QueryHudCarryPrompt() const = 0;

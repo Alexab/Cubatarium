@@ -269,32 +269,35 @@ void UCharacterSheetScreen::RefreshLabels() try
     if (snap.gameMode == WorldGameMode::Creative)
     {
       Widgets.ModeLabel->SetText(
-          "Creative: instant mining (no drops); no wear; vitals frozen");
+          Tr("Creative: instant mining (no drops); no wear; vitals frozen"));
     }
     else
     {
-      char buf[96];
-      std::snprintf(buf, sizeof(buf), "Mode: Survival / %s",
-                    WorldDifficultyToString(snap.difficulty));
+      char buf[128];
+      std::snprintf(buf, sizeof(buf), "%s%s", Tr("Mode: Survival / "),
+                    Tr(WorldDifficultyToString(snap.difficulty)));
       Widgets.ModeLabel->SetText(buf);
     }
   }
   if (snap.valid)
   {
     const auto &v = snap.vitals;
-    Widgets.VitalLabels[0]->SetText(FormatBar("Health", v.health, v.maxHealth));
+    Widgets.VitalLabels[0]->SetText(
+        FormatBar(Tr("Health"), v.health, v.maxHealth));
     Widgets.VitalLabels[1]->SetText(
-        FormatBar("Satiety", v.satiety, v.maxSatiety));
-    Widgets.VitalLabels[2]->SetText(FormatBar("Thirst", v.thirst, v.maxThirst));
+        FormatBar(Tr("Satiety"), v.satiety, v.maxSatiety));
+    Widgets.VitalLabels[2]->SetText(
+        FormatBar(Tr("Thirst"), v.thirst, v.maxThirst));
     Widgets.VitalLabels[3]->SetText(
-        FormatBar("Fatigue", v.fatigue, v.maxFatigue));
-    Widgets.VitalLabels[4]->SetText(FormatBar("Breath", v.breath, v.maxBreath));
-    char wounds[64];
-    std::snprintf(wounds, sizeof(wounds), "Fatal wounds: %d / %d",
+        FormatBar(Tr("Fatigue"), v.fatigue, v.maxFatigue));
+    Widgets.VitalLabels[4]->SetText(
+        FormatBar(Tr("Breath"), v.breath, v.maxBreath));
+    char wounds[96];
+    std::snprintf(wounds, sizeof(wounds), "%s: %d / %d", Tr("Fatal wounds"),
                   v.fatalWounds, v.maxFatalWounds);
     Widgets.VitalLabels[5]->SetText(wounds);
-    char armor[48];
-    std::snprintf(armor, sizeof(armor), "Armor: %.0f", v.armor);
+    char armor[64];
+    std::snprintf(armor, sizeof(armor), "%s: %.0f", Tr("Armor"), v.armor);
     Widgets.VitalLabels[6]->SetText(armor);
   }
   if (snap.valid)
@@ -302,17 +305,17 @@ void UCharacterSheetScreen::RefreshLabels() try
     const auto &a = snap.attributes;
     auto setAttr = [](UGuiLabel *lab, const char *name, int value)
     {
-      char buf[48];
+      char buf[96];
       std::snprintf(buf, sizeof(buf), "%s: %d", name, value);
       lab->SetText(buf);
     };
-    setAttr(Widgets.AttrLabels[0], "Strength", a.strength);
-    setAttr(Widgets.AttrLabels[1], "Agility", a.agility);
-    setAttr(Widgets.AttrLabels[2], "Endurance", a.endurance);
-    setAttr(Widgets.AttrLabels[3], "Accuracy", a.accuracy);
-    setAttr(Widgets.AttrLabels[4], "Intelligence", a.intelligence);
-    setAttr(Widgets.AttrLabels[5], "Luck", a.luck);
-    setAttr(Widgets.AttrLabels[6], "Perception", a.perception);
+    setAttr(Widgets.AttrLabels[0], Tr("Strength"), a.strength);
+    setAttr(Widgets.AttrLabels[1], Tr("Agility"), a.agility);
+    setAttr(Widgets.AttrLabels[2], Tr("Endurance"), a.endurance);
+    setAttr(Widgets.AttrLabels[3], Tr("Accuracy"), a.accuracy);
+    setAttr(Widgets.AttrLabels[4], Tr("Intelligence"), a.intelligence);
+    setAttr(Widgets.AttrLabels[5], Tr("Luck"), a.luck);
+    setAttr(Widgets.AttrLabels[6], Tr("Perception"), a.perception);
   }
 
   if (Icons)
@@ -401,9 +404,23 @@ void UCharacterSheetScreen::RefreshLabels() try
       slot->SetCountHint(entry.empty || entry.IsCatalogReference()
                              ? ""
                              : std::to_string(entry.count));
-      slot->SetDimmed(
-          !queryNorm.empty() &&
-          normalizeSearch(entry.Id).find(queryNorm) == std::string::npos);
+      bool matchesQuery = queryNorm.empty();
+      if (!matchesQuery && !entry.empty)
+      {
+        matchesQuery =
+            normalizeSearch(entry.Id).find(queryNorm) != std::string::npos;
+        if (!matchesQuery && Stats)
+        {
+          const CharacterHoverInfo info = Stats->QueryCharacterHoverInfo(entry);
+          if (info.Definition && !info.Definition->DisplayName.empty())
+          {
+            matchesQuery =
+                normalizeSearch(info.Definition->DisplayName).find(queryNorm) !=
+                std::string::npos;
+          }
+        }
+      }
+      slot->SetDimmed(!matchesQuery);
       slot->SetSelected(!RecoveryMode && i / 10 == snap.activeRow &&
                         i % 10 == snap.activeSlot);
       slot->SetVisible(true);
@@ -412,16 +429,19 @@ void UCharacterSheetScreen::RefreshLabels() try
   if (Widgets.RecoveryButton)
   {
     Widgets.RecoveryButton->SetLabel(
-        RecoveryMode ? "Back to bag"
-                     : "Recover (" + std::to_string(snap.recoveryCount) + ")");
+        RecoveryMode
+            ? std::string(Tr("Back to bag"))
+            : std::string(Tr("Recover")) + " (" +
+                  std::to_string(snap.recoveryCount) + ")");
     Widgets.RecoveryButton->SetEnabled(RecoveryMode || snap.recoveryCount != 0);
-    Widgets.SortButton->SetLabel(RecoveryMode ? "Next" : "Sort");
+    Widgets.SortButton->SetLabel(RecoveryMode ? Tr("Next") : Tr("Sort"));
     Widgets.DropButton->SetEnabled(!RecoveryMode);
     Widgets.InventoryHint->SetText(
         RecoveryMode
-            ? "Recovery: click to withdraw.\nUnknown definitions stay safe "
-              "until restored."
-            : "Click: move | Right: split/place 1 | Shift: quick | Ctrl: pin");
+            ? Tr("Recovery: click to withdraw.\nUnknown definitions stay safe "
+                 "until restored.")
+            : Tr("Click: move | Right: split/place 1 | Shift: quick | Ctrl: "
+                 "pin"));
   }
   RefreshStatusRows(snap);
   Relayout();
@@ -449,15 +469,20 @@ void UCharacterSheetScreen::RefreshStatusRows(const CharacterPageSnapshot &snap)
     label->UpdateLayout(Widgets.StatsPanel->GetBounds());
     changed.emplace_back(index, std::move(label));
   };
-  stage(FixedStatusRows,
-        "Movement x" + std::to_string(snap.movementMultiplier) +
-            " | Fleshy damage: " + std::to_string(snap.fleshyProtection) + "%");
+  char moveBuf[128];
+  std::snprintf(moveBuf, sizeof(moveBuf), "%s: x%.2f | %s: %d%%",
+                Tr("Move speed"), snap.movementMultiplier, Tr("Fleshy damage"),
+                snap.fleshyProtection);
+  stage(FixedStatusRows, moveBuf);
+  const char *secSuffix =
+      Context && Context->GetLanguage() == UiLanguage::Russian ? "с" : "s";
   for (size_t i = 0; i < snap.effects.size(); ++i)
   {
     const auto &effect = snap.effects[i];
     stage(FixedStatusRows + 1 + i,
-          effect.DefId + " x" + std::to_string(effect.Stacks) + "  " +
-              std::to_string(int(std::ceil(effect.RemainingSec))) + "s");
+          std::string(Tr(effect.DefId.c_str())) + " x" +
+              std::to_string(effect.Stacks) + "  " +
+              std::to_string(int(std::ceil(effect.RemainingSec))) + secSuffix);
   }
 
   if (count < children.size())
@@ -532,24 +557,29 @@ void UCharacterSheetScreen::RefreshTooltip(const CharacterPageSnapshot &snap)
     if (found && hoverInfo.HasWorld)
     {
       const ItemDefinition *def = hoverInfo.Definition;
-      std::string text = BuildItemTooltipText(def ? def->DisplayName : hover.Id,
-                                              def, hover.wear, hover.broken);
-      text += "\nCount: " + (hover.IsCatalogReference()
-                                 ? std::string("Unlimited")
-                                 : std::to_string(hover.count));
+      const UiLanguage lang =
+          Context ? Context->GetLanguage() : UiLanguage::English;
+      std::string text = BuildItemTooltipText(
+          def ? def->DisplayName : hover.Id, def, hover.wear, hover.broken,
+          lang);
+      text += "\n" + std::string(Tr("Count")) + ": " +
+              (hover.IsCatalogReference() ? std::string(Tr("Unlimited"))
+                                          : std::to_string(hover.count));
       if (hover.kind == InventoryEntryKind::Block ||
           hover.kind == InventoryEntryKind::Item)
-        text += hoverInfo.CanThrow ? "\nR: charge and throw"
-                                   : "\n" + hoverInfo.ThrowReason;
+        text += hoverInfo.CanThrow
+                    ? std::string("\n") + Tr("R: charge and throw")
+                    : std::string("\n") + Tr(hoverInfo.ThrowReason.c_str());
       if (!hover.contentsId.empty())
         text += "\n" + hover.contentsId + ": " +
                 std::to_string(hover.contentsUnits);
       if (def && !def->Armor.Slots.empty())
-        text +=
-            "\nFits: " + def->Armor.Slots.front() + " | Shift-click to equip";
+        text += "\n" + std::string(Tr("Fits")) + ": " +
+                Tr(def->Armor.Slots.front().c_str()) + " | " +
+                Tr("Shift-click to equip");
       if (hoverInfo.HasArmorComparison)
       {
-        text += "\nDamage taken: " +
+        text += "\n" + std::string(Tr("Damage taken")) + ": " +
                 std::to_string(hoverInfo.CurrentDamagePct) + "% -> ~" +
                 std::to_string(hoverInfo.ProjectedDamagePct) + "%";
       }
@@ -593,26 +623,27 @@ void UCharacterSheetScreen::RefreshAppearanceControls(bool human)
     Relayout();
   }
   Widgets.AppearanceButtons[0]->SetLabel(
-      DraftAppearance.bodyVariant == "female" ? "Body: female" : "Body: male");
+      DraftAppearance.bodyVariant == "female" ? Tr("Body: female")
+                                              : Tr("Body: male"));
   Widgets.AppearanceButtons[1]->SetLabel(
       DraftSkin == "human_guard"
-          ? "Outfit: guard"
-          : (DraftSkin == "human_adventurer" ? "Outfit: traveler"
-                                             : "Outfit: default"));
+          ? Tr("Outfit: guard")
+          : (DraftSkin == "human_adventurer" ? Tr("Outfit: traveler")
+                                             : Tr("Outfit: default")));
   const std::array<const char *, 6> hair{"No hair", "Short",    "Bob",
                                          "Long",    "Ponytail", "Curly"};
   const std::array<const char *, 5> color{"Black", "Chestnut", "Brown", "Blond",
                                           "Ginger"};
   for (size_t i = 0; i < hair.size(); ++i)
     if (DraftAppearance.hairstyleId == HumanAppearance::Hairstyles[i])
-      Widgets.AppearanceButtons[2]->SetLabel(std::string("Hairstyle: ") +
-                                             hair[i]);
+      Widgets.AppearanceButtons[2]->SetLabel(std::string(Tr("Hairstyle: ")) +
+                                             Tr(hair[i]));
   for (size_t i = 0; i < color.size(); ++i)
     if (DraftAppearance.hairColorId == HumanAppearance::Colors[i])
-      Widgets.AppearanceButtons[3]->SetLabel(std::string("Hair color: ") +
-                                             color[i]);
-  Widgets.AppearanceButtons[4]->SetLabel("Apply");
-  Widgets.AppearanceButtons[5]->SetLabel("Cancel");
+      Widgets.AppearanceButtons[3]->SetLabel(std::string(Tr("Hair color: ")) +
+                                             Tr(color[i]));
+  Widgets.AppearanceButtons[4]->SetLabel(Tr("Apply"));
+  Widgets.AppearanceButtons[5]->SetLabel(Tr("Cancel"));
 }
 
 void UCharacterSheetScreen::RenderCharacterPreview(
