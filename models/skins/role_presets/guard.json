@@ -1,0 +1,109 @@
+{
+  "role_id": "guard",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.99,
+  "height_max": 1.04,
+  "display_name": "Guard",
+  "base_skin_id": "human_guard",
+  "face_styles": [
+    "stern",
+    "calm",
+    "scar"
+  ],
+  "facial_hairs": [
+    "none",
+    "stubble",
+    "mustache",
+    "short_beard"
+  ],
+  "tops": [
+    "brigandine",
+    "gambeson"
+  ],
+  "top_primary_colors": [
+    "navy",
+    "slate",
+    "crimson"
+  ],
+  "top_accent_colors": [
+    "gold",
+    "cream",
+    "charcoal"
+  ],
+  "bottoms": [
+    "reinforced",
+    "trousers"
+  ],
+  "bottom_colors": [
+    "slate",
+    "charcoal",
+    "navy"
+  ],
+  "footwears": [
+    "heavy_boots",
+    "boots"
+  ],
+  "footwear_colors": [
+    "black",
+    "charcoal",
+    "brown"
+  ],
+  "outerwears": [
+    "belt",
+    "shoulder_cape",
+    "bandolier"
+  ],
+  "outerwear_colors": [
+    "charcoal",
+    "navy",
+    "brown"
+  ],
+  "headwear_accessories": [
+    "none"
+  ],
+  "back_accessories": [
+    "none",
+    "travel_pack"
+  ]
+}

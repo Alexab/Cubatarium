@@ -86,7 +86,11 @@ WearLocal LoadWear(const std::string &itemId, size_t slot)
   {
     return w;
   }
-  std::string rel = "models/items/" + itemId + "/wear.json";
+  std::string rel =
+      itemId.rfind("acc:", 0) == 0
+          ? "models/creatures/human/accessories/" + itemId.substr(4) +
+                "/wear.json"
+          : "models/items/" + itemId + "/wear.json";
   if (const auto *source = FindItemInspectionSource(itemId))
   {
     const auto sidecar = source->Path.parent_path() / "wear.json";
@@ -195,7 +199,13 @@ std::string ResolveWornGltfRel(const std::string &itemId,
   if (found != cache.end())
     return found->second;
   std::string result, text;
-  if (paths.ReadAssetText("models/items/" + itemId + "/wear.json", text))
+  const bool isAccessory = itemId.rfind("acc:", 0) == 0;
+  const std::string accId = isAccessory ? itemId.substr(4) : std::string{};
+  const std::string wearPath =
+      isAccessory
+          ? "models/creatures/human/accessories/" + accId + "/wear.json"
+          : "models/items/" + itemId + "/wear.json";
+  if (paths.ReadAssetText(wearPath, text))
   {
     try
     {
@@ -206,9 +216,12 @@ std::string ResolveWornGltfRel(const std::string &itemId,
       if (!model.empty() && model == model.filename() &&
           model.extension() == ".gltf")
       {
-        const auto rel =
-            (std::filesystem::path("models/items") / itemId / model)
-                .generic_string();
+        const auto baseDir =
+            isAccessory
+                ? (std::filesystem::path("models/creatures/human/accessories") /
+                   accId)
+                : (std::filesystem::path("models/items") / itemId);
+        const auto rel = (baseDir / model).generic_string();
         if (paths.AssetExists(rel))
           result = rel;
       }
@@ -267,6 +280,14 @@ std::string ResolveGltfRelUncached(const std::string &itemId, bool worn,
         return def->ModelPath;
       }
     }
+  }
+  if (itemId.rfind("acc:", 0) == 0)
+  {
+    const std::string sibling =
+        (std::filesystem::path("models/creatures/human/accessories") /
+         itemId.substr(4) / "model.gltf")
+            .generic_string();
+    return paths->AssetExists(sibling) ? sibling : std::string{};
   }
   const std::string sibling =
       (std::filesystem::path("models/items") / itemId / "model.gltf")
@@ -1209,7 +1230,8 @@ void WornEquipmentDrawer::SubmitFromCreature(
     CreatureDrawQueue &queue, const UCreature &creature,
     const glm::mat4 &viewProj, const glm::mat4 &bodyMat,
     BoneMatrixLookupView bones, BoneBoundsLookupView bounds,
-    const UItemDefinitionStorage *items)
+    const UItemDefinitionStorage *items, bool allowHeadCosmetic,
+    bool allowBackCosmetic)
 {
   std::array<WornArmorPreviewSlot, UCreatureInventory::kArmorSlotCount> slots{};
   for (size_t i = 0; i < UCreatureInventory::kArmorSlotCount; ++i)
@@ -1218,6 +1240,22 @@ void WornEquipmentDrawer::SubmitFromCreature(
     if (!e.empty && !e.broken && e.kind == InventoryEntryKind::Item)
     {
       slots[i].ItemId = e.Id;
+    }
+  }
+  const bool isHumanoid =
+      creature.GetTypeId() == "human" || creature.GetTypeId() == "bot";
+  if (isHumanoid)
+  {
+    const auto &look = creature.GetHumanAppearance();
+    if (allowHeadCosmetic && slots[0].ItemId.empty() &&
+        !look.headwearAccessoryId.empty() && look.headwearAccessoryId != "none")
+    {
+      slots[0].ItemId = "acc:" + look.headwearAccessoryId;
+    }
+    if (allowBackCosmetic && slots[1].ItemId.empty() &&
+        !look.backAccessoryId.empty() && look.backAccessoryId != "none")
+    {
+      slots[1].ItemId = "acc:" + look.backAccessoryId;
     }
   }
   for (size_t i = 0; i < slots.size(); ++i)

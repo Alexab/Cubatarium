@@ -97,6 +97,8 @@ private:
     UGuiLabel *EquipmentHeader{}, *VitalsHeader{}, *AttrsHeader{}, *TitleMeta{}, *ModeLabel{};
     UGuiPreviewViewport *PreviewViewport{};
     UGuiButton *AppearanceToggle{};
+    UGuiTabBar *AppearanceTabs{};
+    UGuiButton *AppearanceRandomize{}, *AppearanceApply{}, *AppearanceCancel{};
     std::array<UGuiSlot *, 4> ArmorSlots{};
     std::array<UGuiSlot *, 2> ToolSlots{};
     std::array<UGuiSlot *, 40> BagSlots{};
@@ -124,9 +126,13 @@ private:
   size_t RecoveryOffset{0};
   int PointerX{-1}, PointerY{-1};
   bool EditingAppearance{false};
+  int AppearanceCategory{0};
+  size_t AppearancePresetIndex{0};
+  uint64_t AppearanceRandomCounter{1};
   HumanAppearance DraftAppearance;
   std::string DraftSkin;
   std::string LastCachedAppearance;
+  void HandleAppearanceRowClick(int row);
   void ResetAppearanceDraft(const CharacterLookSnapshot &snap, std::string base);
   void RefreshAppearanceControls(bool human);
   GLuint PreviewTexture{0};

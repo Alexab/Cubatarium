@@ -1,6 +1,7 @@
 #ifndef CREATURETEXTURESTORAGE_H
 #define CREATURETEXTURESTORAGE_H
 
+#include "Creatures/Core/HumanAppearance.h"
 #include "Render/Textures/VisualTexture.h"
 #include <filesystem>
 #include <memory>
@@ -11,10 +12,12 @@
 namespace cutum
 {
 
+class UAppearanceTextureCache;
+
 class UCreatureTextureStorage
 {
 public:
-  UCreatureTextureStorage() = default;
+  UCreatureTextureStorage();
   ~UCreatureTextureStorage();
   UCreatureTextureStorage(const UCreatureTextureStorage &) = delete;
   UCreatureTextureStorage &operator=(const UCreatureTextureStorage &) = delete;
@@ -24,9 +27,14 @@ public:
   bool MergeCreatureRoot(const std::string &creaturesRoot);
   bool MergeSkinRoot(const std::string &skinsRoot);
   GLuint GetTexture(const std::string &assetKey) const;
+  GLuint GetOrCreateCompositedTexture(const std::string &compositeKey,
+                                      const std::filesystem::path &layersRoot,
+                                      const HumanAppearance &look,
+                                      const std::string &effectiveSkinId) const;
+  size_t CompositedCount() const noexcept;
   size_t Count() const { return Textures.size(); }
   void Clear() noexcept;
-  void SwapContents(UCreatureTextureStorage &other) noexcept { Textures.swap(other.Textures); }
+  void SwapContents(UCreatureTextureStorage &other) noexcept;
   VisualTextureStorage InspectOwnedStorage() const noexcept;
   void InspectRenderImages(class RenderImageCensus &out) const;
 
@@ -35,6 +43,7 @@ private:
   static bool IndexRoot(const std::filesystem::path &root, bool skins, TextureTable &out);
   bool MergeRoot(const std::string &root, bool skins);
   TextureTable Textures;
+  mutable std::unique_ptr<UAppearanceTextureCache> CompositedCache;
   bool FactoryOwner{};
 };
 

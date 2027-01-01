@@ -157,6 +157,18 @@ int main()
       users["player"]["pitch"] = 15;
       auto camera = ReadOwnershipPlan(folder);
       check(camera.recovery && camera.users == users, "restore invalid cached fields only");
+      check(ValidCachedUserField("human_appearance",
+                                 Json{{"body_variant", "female"},
+                                      {"skin_tone_id", "tan"},
+                                      {"top_id", "apron"},
+                                      {"height_scale", 1.02}}),
+            "v2 modular human_appearance cached fields are valid");
+      check(!ValidCachedUserField("human_appearance",
+                                  Json{{"height_scale", "tall"}}),
+            "non-numeric height_scale rejected");
+      check(!ValidCachedUserField("human_appearance",
+                                  Json{{"skin_tone_id", 7}}),
+            "non-string skin_tone_id rejected");
       check(ReadOwnershipJson(folder / "users.json") == cached, "read plan changed cache");
       WriteOwnershipJson(folder / "ownership_snapshot.json", {{"complete",false}});
       camera = ReadOwnershipPlan(folder);

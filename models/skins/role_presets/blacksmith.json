@@ -1,0 +1,113 @@
+{
+  "role_id": "blacksmith",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.99,
+  "height_max": 1.04,
+  "display_name": "Blacksmith",
+  "base_skin_id": "",
+  "face_styles": [
+    "stern",
+    "calm",
+    "aged",
+    "scar"
+  ],
+  "facial_hairs": [
+    "short_beard",
+    "full_beard",
+    "mustache",
+    "stubble",
+    "none"
+  ],
+  "tops": [
+    "apron",
+    "shirt",
+    "vest"
+  ],
+  "top_primary_colors": [
+    "charcoal",
+    "brown",
+    "slate",
+    "rust"
+  ],
+  "top_accent_colors": [
+    "brown",
+    "ochre",
+    "tan"
+  ],
+  "bottoms": [
+    "reinforced",
+    "trousers"
+  ],
+  "bottom_colors": [
+    "charcoal",
+    "black",
+    "brown"
+  ],
+  "footwears": [
+    "heavy_boots",
+    "boots"
+  ],
+  "footwear_colors": [
+    "black",
+    "brown"
+  ],
+  "outerwears": [
+    "leather_apron",
+    "belt"
+  ],
+  "outerwear_colors": [
+    "brown",
+    "charcoal",
+    "tan"
+  ],
+  "headwear_accessories": [
+    "smith_goggles",
+    "bandana",
+    "none"
+  ],
+  "back_accessories": [
+    "none",
+    "tool_pack"
+  ]
+}

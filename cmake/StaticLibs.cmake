@@ -23,6 +23,7 @@ set(CUBATARIUM_CONTENT_SOURCES
     src/Items/ToolCapabilities.cpp
     src/Items/ItemVisualPresetLibrary.cpp
     src/Creatures/Core/CreatureCatalogTypes.cpp
+    src/Creatures/Core/RoleAppearancePreset.cpp
     src/Creatures/Definition/CreatureDefinitionStorage.cpp
     src/Creatures/Definition/SkinDefinitionStorage.cpp
     src/Creatures/Stats/CreatureStatsDefaults.cpp

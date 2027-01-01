@@ -1,0 +1,110 @@
+{
+  "role_id": "woodcutter",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.99,
+  "height_max": 1.04,
+  "display_name": "Woodcutter",
+  "base_skin_id": "",
+  "face_styles": [
+    "calm",
+    "smiling",
+    "stern"
+  ],
+  "facial_hairs": [
+    "stubble",
+    "short_beard",
+    "full_beard",
+    "none"
+  ],
+  "tops": [
+    "shirt",
+    "vest",
+    "tunic"
+  ],
+  "top_primary_colors": [
+    "rust",
+    "crimson",
+    "forest",
+    "ochre"
+  ],
+  "top_accent_colors": [
+    "brown",
+    "tan",
+    "charcoal"
+  ],
+  "bottoms": [
+    "trousers",
+    "reinforced"
+  ],
+  "bottom_colors": [
+    "brown",
+    "charcoal",
+    "slate"
+  ],
+  "footwears": [
+    "heavy_boots",
+    "boots"
+  ],
+  "footwear_colors": [
+    "brown",
+    "black"
+  ],
+  "outerwears": [
+    "belt",
+    "bandolier",
+    "none"
+  ],
+  "outerwear_colors": [
+    "brown",
+    "tan"
+  ],
+  "headwear_accessories": [
+    "wool_cap",
+    "none"
+  ],
+  "back_accessories": [
+    "tool_pack",
+    "none"
+  ]
+}

@@ -1,5 +1,6 @@
 #include "Gui/Screens/CharacterSheetScreen.h"
 #include "Core/Utf8Util.h"
+#include "Creatures/Core/RoleAppearancePreset.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiContext.h"
@@ -182,14 +183,30 @@ void UCharacterSheetScreen::Relayout(PageWidgets &page, UGuiWidget &root,
   page.StatsScroll->LayoutContent(pad / 2, pad);
   page.AppearancePanel->SetBounds({mainX, top, mainW, contentH});
   page.AppearancePanel->SetVisible(EditingAppearance);
+  const int appTabH = std::min(tabH, std::max(20, contentH / 8));
+  const int appActionH = std::min(line + pad, std::max(20, contentH / 8));
+  const int appInnerX = mainX + pad;
+  const int appInnerW = std::max(32, mainW - pad * 2);
+  page.AppearanceTabs->SetBounds({appInnerX, top + pad, appInnerW, appTabH});
+  const int appRowsTop = top + pad + appTabH + pad / 2;
+  const int appActionY = top + contentH - pad - appActionH;
+  const int appRowsAvailH = std::max(24, appActionY - pad / 2 - appRowsTop);
   const int appCount = static_cast<int>(page.AppearanceButtons.size());
-  const int appMaxStep =
-      std::max(1, (contentH - pad * 2) / std::max(1, appCount));
+  const int appMaxStep = std::max(1, appRowsAvailH / std::max(1, appCount));
   const int appStep = std::min(line + pad, appMaxStep);
-  const int appBtnH = std::max(12, std::min(line + pad / 2, appStep - std::max(2, pad / 2)));
+  const int appBtnH =
+      std::max(12, std::min(line + pad / 2, appStep - std::max(2, pad / 3)));
   for (size_t i = 0; i < page.AppearanceButtons.size(); ++i)
     page.AppearanceButtons[i]->SetBounds(
-        {mainX + pad, top + pad + int(i) * appStep, mainW - pad * 2, appBtnH});
+        {appInnerX, appRowsTop + int(i) * appStep, appInnerW, appBtnH});
+  const int actionGap = std::max(4, pad / 2);
+  const int actionW = std::max(20, (appInnerW - actionGap * 2) / 3);
+  page.AppearanceRandomize->SetBounds({appInnerX, appActionY, actionW, appActionH});
+  page.AppearanceApply->SetBounds(
+      {appInnerX + actionW + actionGap, appActionY, actionW, appActionH});
+  page.AppearanceCancel->SetBounds(
+      {appInnerX + (actionW + actionGap) * 2, appActionY,
+       std::max(20, appInnerW - (actionW + actionGap) * 2), appActionH});
 
   const int left = Hosted ? shared.Preview.X : c.X + pad,
             dw = dollW ? dollW : c.W / 3;
@@ -655,28 +672,99 @@ void UCharacterSheetScreen::RefreshAppearanceControls(bool human)
     EditingAppearance = false;
     Relayout();
   }
-  Widgets.AppearanceButtons[0]->SetLabel(
-      DraftAppearance.bodyVariant == "female" ? Tr("Body: female")
-                                              : Tr("Body: male"));
-  Widgets.AppearanceButtons[1]->SetLabel(
-      DraftSkin == "human_guard"
-          ? Tr("Outfit: guard")
-          : (DraftSkin == "human_adventurer" ? Tr("Outfit: traveler")
-                                             : Tr("Outfit: default")));
-  const std::array<const char *, 6> hair{"No hair", "Short",    "Bob",
-                                         "Long",    "Ponytail", "Curly"};
-  const std::array<const char *, 5> color{"Black", "Chestnut", "Brown", "Blond",
-                                          "Ginger"};
-  for (size_t i = 0; i < hair.size(); ++i)
-    if (DraftAppearance.hairstyleId == HumanAppearance::Hairstyles[i])
-      Widgets.AppearanceButtons[2]->SetLabel(std::string(Tr("Hairstyle: ")) +
-                                             Tr(hair[i]));
-  for (size_t i = 0; i < color.size(); ++i)
-    if (DraftAppearance.hairColorId == HumanAppearance::Colors[i])
-      Widgets.AppearanceButtons[3]->SetLabel(std::string(Tr("Hair color: ")) +
-                                             Tr(color[i]));
-  Widgets.AppearanceButtons[4]->SetLabel(Tr("Apply"));
-  Widgets.AppearanceButtons[5]->SetLabel(Tr("Cancel"));
+  if (Widgets.AppearanceTabs &&
+      Widgets.AppearanceTabs->GetActiveTab() != AppearanceCategory)
+    Widgets.AppearanceTabs->SetActiveTab(AppearanceCategory);
+
+  static constexpr std::array<const char *, 12> kHairLabels{
+      "No hair", "Short", "Bob",    "Long",      "Ponytail", "Curly",
+      "Braid",   "Mohawk", "Bun",   "Side part", "Shaggy",   "Buzz"};
+  static constexpr std::array<const char *, 8> kColorLabels{
+      "Black", "Chestnut", "Brown", "Blond", "Ginger", "Auburn", "Gray", "White"};
+
+  auto hairLabel = [&]() -> std::string
+  {
+    for (size_t i = 0; i < HumanAppearance::Hairstyles.size(); ++i)
+      if (DraftAppearance.hairstyleId == HumanAppearance::Hairstyles[i])
+        return std::string(Tr("Hairstyle: ")) + Tr(kHairLabels[i]);
+    return std::string(Tr("Hairstyle: ")) + DraftAppearance.hairstyleId;
+  };
+  auto hairColorLabel = [&]() -> std::string
+  {
+    for (size_t i = 0; i < HumanAppearance::Colors.size(); ++i)
+      if (DraftAppearance.hairColorId == HumanAppearance::Colors[i])
+        return std::string(Tr("Hair color: ")) + Tr(kColorLabels[i]);
+    return std::string(Tr("Hair color: ")) + DraftAppearance.hairColorId;
+  };
+
+  if (AppearanceCategory == 0)
+  {
+    Widgets.AppearanceButtons[0]->SetLabel(
+        DraftAppearance.bodyVariant == "female" ? Tr("Body: female")
+                                                : Tr("Body: male"));
+    Widgets.AppearanceButtons[1]->SetLabel(
+        DraftSkin == "human_guard"
+            ? Tr("Outfit: guard")
+            : (DraftSkin == "human_adventurer" ? Tr("Outfit: traveler")
+                                               : Tr("Outfit: default")));
+    Widgets.AppearanceButtons[2]->SetLabel(hairLabel());
+    Widgets.AppearanceButtons[3]->SetLabel(hairColorLabel());
+    char heightBuf[64];
+    std::snprintf(heightBuf, sizeof(heightBuf), "%s%d%%", Tr("Height: "),
+                  static_cast<int>(std::lround(DraftAppearance.heightScale * 100.f)));
+    Widgets.AppearanceButtons[4]->SetLabel(heightBuf);
+    const auto &ids = AllRoleAppearancePresetIds();
+    const std::string &presetId = ids[AppearancePresetIndex % ids.size()];
+    Widgets.AppearanceButtons[5]->SetLabel(std::string(Tr("Preset: ")) +
+                                           presetId);
+  }
+  else if (AppearanceCategory == 1)
+  {
+    Widgets.AppearanceButtons[0]->SetLabel(std::string(Tr("Skin: ")) +
+                                           DraftAppearance.skinToneId);
+    Widgets.AppearanceButtons[1]->SetLabel(std::string(Tr("Eyes: ")) +
+                                           DraftAppearance.eyeColorId);
+    Widgets.AppearanceButtons[2]->SetLabel(std::string(Tr("Face: ")) +
+                                           DraftAppearance.faceStyleId);
+    Widgets.AppearanceButtons[3]->SetLabel(
+        std::string(Tr("Beard: ")) +
+        (DraftAppearance.bodyVariant == "female" ? "none"
+                                                 : DraftAppearance.facialHairId));
+    Widgets.AppearanceButtons[4]->SetLabel(hairColorLabel());
+    Widgets.AppearanceButtons[5]->SetLabel(Tr("Reset look"));
+  }
+  else if (AppearanceCategory == 2)
+  {
+    Widgets.AppearanceButtons[0]->SetLabel(std::string(Tr("Top: ")) +
+                                           DraftAppearance.topId);
+    Widgets.AppearanceButtons[1]->SetLabel(std::string(Tr("Top color: ")) +
+                                           DraftAppearance.topPrimaryColor);
+    Widgets.AppearanceButtons[2]->SetLabel(std::string(Tr("Top trim: ")) +
+                                           DraftAppearance.topAccentColor);
+    Widgets.AppearanceButtons[3]->SetLabel(std::string(Tr("Bottom: ")) +
+                                           DraftAppearance.bottomId);
+    Widgets.AppearanceButtons[4]->SetLabel(std::string(Tr("Bottom color: ")) +
+                                           DraftAppearance.bottomColor);
+    Widgets.AppearanceButtons[5]->SetLabel(Tr("Reset clothes"));
+  }
+  else
+  {
+    Widgets.AppearanceButtons[0]->SetLabel(std::string(Tr("Footwear: ")) +
+                                           DraftAppearance.footwearId);
+    Widgets.AppearanceButtons[1]->SetLabel(std::string(Tr("Shoe color: ")) +
+                                           DraftAppearance.footwearColor);
+    Widgets.AppearanceButtons[2]->SetLabel(std::string(Tr("Outerwear: ")) +
+                                           DraftAppearance.outerwearId);
+    Widgets.AppearanceButtons[3]->SetLabel(std::string(Tr("Outer color: ")) +
+                                           DraftAppearance.outerwearColor);
+    Widgets.AppearanceButtons[4]->SetLabel(std::string(Tr("Headwear: ")) +
+                                           DraftAppearance.headwearAccessoryId);
+    Widgets.AppearanceButtons[5]->SetLabel(std::string(Tr("Backpack: ")) +
+                                           DraftAppearance.backAccessoryId);
+  }
+  Widgets.AppearanceRandomize->SetLabel(Tr("Randomize"));
+  Widgets.AppearanceApply->SetLabel(Tr("Apply"));
+  Widgets.AppearanceCancel->SetLabel(Tr("Cancel"));
 }
 
 void UCharacterSheetScreen::RenderCharacterPreview(

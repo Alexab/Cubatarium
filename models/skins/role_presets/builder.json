@@ -1,0 +1,108 @@
+{
+  "role_id": "builder",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Builder",
+  "base_skin_id": "",
+  "face_styles": [
+    "calm",
+    "smiling",
+    "stern"
+  ],
+  "facial_hairs": [
+    "none",
+    "stubble",
+    "short_beard"
+  ],
+  "tops": [
+    "vest",
+    "shirt",
+    "apron"
+  ],
+  "top_primary_colors": [
+    "ochre",
+    "tan",
+    "linen",
+    "slate"
+  ],
+  "top_accent_colors": [
+    "brown",
+    "ochre",
+    "charcoal"
+  ],
+  "bottoms": [
+    "trousers",
+    "reinforced"
+  ],
+  "bottom_colors": [
+    "brown",
+    "slate",
+    "tan"
+  ],
+  "footwears": [
+    "boots",
+    "heavy_boots"
+  ],
+  "footwear_colors": [
+    "brown",
+    "tan"
+  ],
+  "outerwears": [
+    "belt",
+    "leather_apron"
+  ],
+  "outerwear_colors": [
+    "brown",
+    "tan"
+  ],
+  "headwear_accessories": [
+    "bandana",
+    "wool_cap",
+    "none"
+  ],
+  "back_accessories": [
+    "tool_pack"
+  ]
+}

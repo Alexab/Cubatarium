@@ -1,0 +1,111 @@
+{
+  "role_id": "miner",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Miner",
+  "base_skin_id": "",
+  "face_styles": [
+    "stern",
+    "calm",
+    "aged"
+  ],
+  "facial_hairs": [
+    "stubble",
+    "short_beard",
+    "full_beard",
+    "mustache",
+    "none"
+  ],
+  "tops": [
+    "shirt",
+    "vest",
+    "gambeson"
+  ],
+  "top_primary_colors": [
+    "slate",
+    "charcoal",
+    "brown",
+    "ochre"
+  ],
+  "top_accent_colors": [
+    "tan",
+    "ochre",
+    "charcoal"
+  ],
+  "bottoms": [
+    "reinforced",
+    "trousers"
+  ],
+  "bottom_colors": [
+    "charcoal",
+    "slate",
+    "brown"
+  ],
+  "footwears": [
+    "heavy_boots",
+    "boots"
+  ],
+  "footwear_colors": [
+    "black",
+    "charcoal"
+  ],
+  "outerwears": [
+    "belt",
+    "bandolier",
+    "leather_apron"
+  ],
+  "outerwear_colors": [
+    "brown",
+    "charcoal"
+  ],
+  "headwear_accessories": [
+    "smith_goggles",
+    "bandana",
+    "wool_cap"
+  ],
+  "back_accessories": [
+    "tool_pack"
+  ]
+}

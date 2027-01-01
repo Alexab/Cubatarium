@@ -28,6 +28,19 @@ GLuint ResolveCreatureSpeciesTexture(const UCreatureTextureStorage &textures,
     const auto mapped = appearance->skinTextureOverrides.find(stem);
     if (mapped != appearance->skinTextureOverrides.end())
     {
+      if (appearance->hasModularHumanAppearance &&
+          !appearance->modularCompositeKey.empty() &&
+          !appearance->modularLayersRoot.empty() &&
+          mapped->second.rfind("composited/human/", 0) == 0)
+      {
+        if (const GLuint composed = textures.GetOrCreateCompositedTexture(
+                appearance->modularCompositeKey, appearance->modularLayersRoot,
+                appearance->modularHumanAppearance,
+                appearance->effectiveSkinId))
+        {
+          return composed;
+        }
+      }
       if (const GLuint tex = textures.GetTexture(mapped->second))
         return tex;
     }

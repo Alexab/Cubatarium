@@ -78,6 +78,8 @@ set(SOURCES
     src/Creatures/Environment/CreatureEnvironment.cpp
     src/Creatures/Environment/CreatureTraverseQueries.cpp
     src/Creatures/Visual/CreatureTextureStorage.cpp
+    src/Creatures/Visual/HumanAtlasCompositor.cpp
+    src/Creatures/Visual/AppearanceTextureCache.cpp
     src/Creatures/Visual/CreatureAppearance.cpp
     src/Creatures/Visual/CreatureTextureResolver.cpp
     src/Creatures/Visual/CreatureRootTransform.cpp

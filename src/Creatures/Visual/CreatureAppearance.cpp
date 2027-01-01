@@ -3,6 +3,7 @@
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
+#include "Creatures/Visual/HumanAtlasCompositor.h"
 
 namespace cutum
 {
@@ -137,10 +138,6 @@ ResolveCreatureAppearance(const UCreatureDefinitionStorage &species,
     auto look = human;
     look.Normalize();
     result.appearanceKey = look.Key();
-    const std::string geometry =
-        "appearance/" + look.bodyVariant + "_" + look.hairstyleId + ".geo.json";
-    const std::string stem =
-        "appearance_" + look.bodyVariant + "_" + look.hairColorId;
     const CreatureDefinition *humanDef =
         speciesId == "human" ? def : species.Get("human");
     const std::string &rigDir =
@@ -148,24 +145,64 @@ ResolveCreatureAppearance(const UCreatureDefinitionStorage &species,
             ? humanDef->visual.sourceDirectory
             : def->visual.sourceDirectory;
     const auto rigRoot = std::filesystem::path(rigDir);
-    const auto textureRoot =
-        skin ? rigRoot.parent_path().parent_path() / "skins" /
-                   result.effectiveSkinId
-             : rigRoot;
-    // Custom packs without the new matched geometry/atlas pair retain their
-    // base appearance.
-    if (std::filesystem::is_regular_file(rigRoot / geometry) &&
-        std::filesystem::is_regular_file(textureRoot / "textures" /
-                                         (stem + ".png")))
+    std::string geometry =
+        "appearance/" + look.bodyVariant + "_" + look.hairstyleId + ".geo.json";
+    if (!std::filesystem::is_regular_file(rigRoot / geometry))
+    {
+      // Custom pack with only the original 6 hairstyles falls back to short.
+      const std::string fallbackGeo =
+          "appearance/" + look.bodyVariant + "_short.geo.json";
+      if (std::filesystem::is_regular_file(rigRoot / fallbackGeo))
+        geometry = fallbackGeo;
+    }
+
+    const auto layersRoot = rigRoot / "layers";
+    const bool useModular = !look.IsLegacyPrebakedTexture() &&
+                            std::filesystem::is_regular_file(rigRoot / geometry) &&
+                            UHumanAtlasCompositor::HasModularLayers(layersRoot);
+    if (useModular)
     {
       result.geometryFileOverride = geometry;
       if (speciesId != "human" && !rigDir.empty())
       {
         result.geometrySourceDirectoryOverride = rigDir;
       }
+      result.modularLayersRoot = layersRoot.generic_string();
+      result.modularCompositeKey =
+          look.TextureCompositeKey(result.effectiveSkinId);
+      result.modularHumanAppearance = look;
+      result.hasModularHumanAppearance = true;
       result.skinTextureOverrides["diffuse"] =
-          skin ? "skin/" + result.effectiveSkinId + "/" + stem
-               : "human/" + stem;
+          "composited/human/" + result.modularCompositeKey;
+    }
+    else
+    {
+      const std::string fallbackColor =
+          HumanAppearance::IsValidOption(HumanAppearance::LegacyColors,
+                                         look.hairColorId)
+              ? look.hairColorId
+              : std::string("chestnut");
+      const std::string stem =
+          "appearance_" + look.bodyVariant + "_" + fallbackColor;
+      const auto textureRoot =
+          skin ? rigRoot.parent_path().parent_path() / "skins" /
+                     result.effectiveSkinId
+               : rigRoot;
+      // Custom packs without the new matched geometry/atlas pair retain their
+      // base appearance.
+      if (std::filesystem::is_regular_file(rigRoot / geometry) &&
+          std::filesystem::is_regular_file(textureRoot / "textures" /
+                                           (stem + ".png")))
+      {
+        result.geometryFileOverride = geometry;
+        if (speciesId != "human" && !rigDir.empty())
+        {
+          result.geometrySourceDirectoryOverride = rigDir;
+        }
+        result.skinTextureOverrides["diffuse"] =
+            skin ? "skin/" + result.effectiveSkinId + "/" + stem
+                 : "human/" + stem;
+      }
     }
   }
   return result;

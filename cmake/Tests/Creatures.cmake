@@ -299,3 +299,13 @@ cubatarium_add_test(NAME creature_gltf_loader_test
         src/Creatures/Visual/Gltf/CreatureGltfBonePalette.cpp
         src/Test/CreatureGltfLoaderTest.cpp
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME human_atlas_compositor_test
+    SOURCES
+        src/Core/Memory/StbiImageCodec.cpp
+        src/Creatures/Visual/HumanAtlasCompositor.cpp
+        src/Test/HumanAtlasCompositorTest.cpp
+    DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    LIBRARIES cubatarium_content nlohmann_json::nlohmann_json)
+add_test(NAME human_atlas_compositor_test COMMAND $<TARGET_FILE:human_atlas_compositor_test>)
+set_tests_properties(human_atlas_compositor_test PROPERTIES LABELS "unit;creatures")

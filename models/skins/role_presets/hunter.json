@@ -1,0 +1,114 @@
+{
+  "role_id": "hunter",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Hunter",
+  "base_skin_id": "human_adventurer",
+  "face_styles": [
+    "calm",
+    "stern",
+    "scar",
+    "freckles"
+  ],
+  "facial_hairs": [
+    "none",
+    "stubble",
+    "short_beard"
+  ],
+  "tops": [
+    "vest",
+    "cloak_tunic",
+    "tunic"
+  ],
+  "top_primary_colors": [
+    "forest",
+    "sage",
+    "brown",
+    "tan"
+  ],
+  "top_accent_colors": [
+    "brown",
+    "tan",
+    "charcoal"
+  ],
+  "bottoms": [
+    "breeches",
+    "trousers",
+    "reinforced"
+  ],
+  "bottom_colors": [
+    "brown",
+    "charcoal",
+    "forest"
+  ],
+  "footwears": [
+    "boots",
+    "heavy_boots"
+  ],
+  "footwear_colors": [
+    "brown",
+    "black"
+  ],
+  "outerwears": [
+    "cloak",
+    "bandolier",
+    "shoulder_cape"
+  ],
+  "outerwear_colors": [
+    "forest",
+    "brown",
+    "sage"
+  ],
+  "headwear_accessories": [
+    "hood",
+    "ranger_hat",
+    "none"
+  ],
+  "back_accessories": [
+    "quiver",
+    "quiver",
+    "travel_pack"
+  ]
+}

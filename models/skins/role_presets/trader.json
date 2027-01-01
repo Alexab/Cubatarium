@@ -1,0 +1,114 @@
+{
+  "role_id": "trader",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Trader",
+  "base_skin_id": "",
+  "face_styles": [
+    "smiling",
+    "calm",
+    "aged"
+  ],
+  "facial_hairs": [
+    "none",
+    "mustache",
+    "short_beard"
+  ],
+  "tops": [
+    "robe",
+    "vest",
+    "cloak_tunic"
+  ],
+  "top_primary_colors": [
+    "indigo",
+    "plum",
+    "crimson",
+    "navy",
+    "gold"
+  ],
+  "top_accent_colors": [
+    "gold",
+    "cream",
+    "ochre"
+  ],
+  "bottoms": [
+    "trousers",
+    "breeches"
+  ],
+  "bottom_colors": [
+    "charcoal",
+    "navy",
+    "brown",
+    "plum"
+  ],
+  "footwears": [
+    "boots",
+    "shoes"
+  ],
+  "footwear_colors": [
+    "brown",
+    "black",
+    "tan"
+  ],
+  "outerwears": [
+    "sash",
+    "cloak",
+    "shoulder_cape"
+  ],
+  "outerwear_colors": [
+    "gold",
+    "crimson",
+    "indigo",
+    "ochre"
+  ],
+  "headwear_accessories": [
+    "wool_cap",
+    "none"
+  ],
+  "back_accessories": [
+    "merchant_pack",
+    "none"
+  ]
+}
