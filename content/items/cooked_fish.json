@@ -1,0 +1,47 @@
+{
+  "id": "cooked_fish",
+  "displayName": "Cooked Fish",
+  "types": [
+    "misc",
+    "food"
+  ],
+  "stack_max": 32,
+  "wear_end": "indestructible",
+  "use_action": "eat",
+  "use": {
+    "action": "eat",
+    "satiety": 30,
+    "health": 4,
+    "duration": 1.0
+  },
+  "model": "models/items/cooked_meat/model.gltf",
+  "visual": {
+    "fit_axis": "longest",
+    "wield_euler_deg": [
+      -25,
+      0,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 0.65,
+    "size": [
+      0.24,
+      0.1,
+      0.15
+    ],
+    "hardness": 0.6
+  },
+  "throw_category": "food"
+}

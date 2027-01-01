@@ -82,14 +82,18 @@ void UBotSpawnService::ApplyRoleStarterKit(UWorld &world, UCreature &creature,
   }
   else if (roleId == "fisherman")
   {
+    GiveItemIfKnown(inv, items, "fishing_rod", 1);
     GiveItemIfKnown(inv, items, "wood_spear", 1);
-    GiveItemIfKnown(inv, items, "bread", 3);
+    GiveItemIfKnown(inv, items, "cooked_fish", 3);
     GiveItemIfKnown(inv, items, "cord", 2);
+    GiveItemIfKnown(inv, items, "coin", 6);
   }
   else if (roleId == "trader" || roleId == "wandering_trader")
   {
+    GiveItemIfKnown(inv, items, "coin", 24);
     GiveItemIfKnown(inv, items, "bread", 6);
     GiveItemIfKnown(inv, items, "apple", 6);
+    GiveItemIfKnown(inv, items, "cooked_fish", 4);
     GiveItemIfKnown(inv, items, "leather", 4);
     GiveItemIfKnown(inv, items, "wood_torch", 4);
   }
@@ -138,6 +142,7 @@ void UBotSpawnService::ApplyRoleStarterKit(UWorld &world, UCreature &creature,
     GiveItemIfKnown(inv, items, "iron_pickaxe", 1);
     GiveItemIfKnown(inv, items, "iron_ingot", 4);
     GiveItemIfKnown(inv, items, "coal", 6);
+    GiveItemIfKnown(inv, items, "coin", 12);
     GiveItemIfKnown(inv, items, "bread", 3);
   }
   else if (roleId == "builder")

@@ -9060,6 +9060,82 @@
         ]
       },
       "reference_model": "models/items/wool/_itemgen_reference/model.gltf"
+    },
+    "coin": {
+      "dependencies": [
+        "tools/item_materials.yaml",
+        "tools/itemgen/builders.py",
+        "tools/itemgen/export_gltf.py",
+        "tools/itemgen/texturegen.py",
+        "tools/itemgen/pipeline.py",
+        "tools/itemgen/manifest.py"
+      ],
+      "sha256": {
+        "content/items/coin.json": "cc03a7cf29f4444d49d8c60596b784e1cc7ceac2e3763157707e1959f3d1a1d6",
+        "tools/item_materials.yaml": "7c59cbd5c0d23aa260f1498b4267e82d31750e2167d4f215fd74873e5a0dfb9b",
+        "tools/itemgen/builders.py": "31f841c7504c19ed5f4487293934e789a1658de1cc5096e4d1e97979618708e4",
+        "tools/itemgen/export_gltf.py": "7532084a26931a86517c3b0c0990d11700408685fcf6d599b051513984a607a3",
+        "tools/itemgen/texturegen.py": "d23be5cd077147b6ad9cf48e987ae939692ee6d7a99629791c545a7ddb8b3661",
+        "tools/itemgen/pipeline.py": "28bcba0d5e9104ea195d820eccea86f56c2df0890ab2ab7aae2dd5d07543bcbc",
+        "tools/itemgen/manifest.py": "47c5b8c8e6efb88e41a28076edd042b30bb873c7a594e1cedfe3a5c552d17a3d"
+      }
+    },
+    "fishing_rod": {
+      "dependencies": [
+        "tools/item_materials.yaml",
+        "tools/itemgen/builders.py",
+        "tools/itemgen/export_gltf.py",
+        "tools/itemgen/texturegen.py",
+        "tools/itemgen/pipeline.py",
+        "tools/itemgen/manifest.py"
+      ],
+      "sha256": {
+        "content/items/fishing_rod.json": "34c36b32928e0f27831c6292c71f62f32e56ae5de8698f9a3ec0c09ea1c8eb96",
+        "tools/item_materials.yaml": "7c59cbd5c0d23aa260f1498b4267e82d31750e2167d4f215fd74873e5a0dfb9b",
+        "tools/itemgen/builders.py": "31f841c7504c19ed5f4487293934e789a1658de1cc5096e4d1e97979618708e4",
+        "tools/itemgen/export_gltf.py": "7532084a26931a86517c3b0c0990d11700408685fcf6d599b051513984a607a3",
+        "tools/itemgen/texturegen.py": "d23be5cd077147b6ad9cf48e987ae939692ee6d7a99629791c545a7ddb8b3661",
+        "tools/itemgen/pipeline.py": "28bcba0d5e9104ea195d820eccea86f56c2df0890ab2ab7aae2dd5d07543bcbc",
+        "tools/itemgen/manifest.py": "47c5b8c8e6efb88e41a28076edd042b30bb873c7a594e1cedfe3a5c552d17a3d"
+      }
+    },
+    "raw_fish": {
+      "dependencies": [
+        "tools/item_materials.yaml",
+        "tools/itemgen/builders.py",
+        "tools/itemgen/export_gltf.py",
+        "tools/itemgen/texturegen.py",
+        "tools/itemgen/pipeline.py",
+        "tools/itemgen/manifest.py"
+      ],
+      "sha256": {
+        "content/items/raw_fish.json": "f784a76c3189d753acf9848b9cfb17c3227ba87191035d3d1874cabe2373220c",
+        "tools/item_materials.yaml": "7c59cbd5c0d23aa260f1498b4267e82d31750e2167d4f215fd74873e5a0dfb9b",
+        "tools/itemgen/builders.py": "31f841c7504c19ed5f4487293934e789a1658de1cc5096e4d1e97979618708e4",
+        "tools/itemgen/export_gltf.py": "7532084a26931a86517c3b0c0990d11700408685fcf6d599b051513984a607a3",
+        "tools/itemgen/texturegen.py": "d23be5cd077147b6ad9cf48e987ae939692ee6d7a99629791c545a7ddb8b3661",
+        "tools/itemgen/pipeline.py": "28bcba0d5e9104ea195d820eccea86f56c2df0890ab2ab7aae2dd5d07543bcbc",
+        "tools/itemgen/manifest.py": "47c5b8c8e6efb88e41a28076edd042b30bb873c7a594e1cedfe3a5c552d17a3d"
+      }
+    },
+    "cooked_fish": {
+      "dependencies": [
+        "tools/item_materials.yaml",
+        "tools/itemgen/builders.py",
+        "tools/itemgen/export_gltf.py",
+        "tools/itemgen/texturegen.py",
+        "tools/itemgen/pipeline.py",
+        "tools/itemgen/manifest.py"
+      ],
+      "sha256": {
+        "content/items/cooked_fish.json": "778b8e4523d02711de1b5f9f6606b937d6cdf76e006496c7cdd2763f3d6154cf",
+        "tools/item_materials.yaml": "7c59cbd5c0d23aa260f1498b4267e82d31750e2167d4f215fd74873e5a0dfb9b",
+        "tools/itemgen/builders.py": "31f841c7504c19ed5f4487293934e789a1658de1cc5096e4d1e97979618708e4",
+        "tools/itemgen/export_gltf.py": "7532084a26931a86517c3b0c0990d11700408685fcf6d599b051513984a607a3",
+        "tools/itemgen/texturegen.py": "d23be5cd077147b6ad9cf48e987ae939692ee6d7a99629791c545a7ddb8b3661",
+        "tools/itemgen/pipeline.py": "28bcba0d5e9104ea195d820eccea86f56c2df0890ab2ab7aae2dd5d07543bcbc",
+        "tools/itemgen/manifest.py": "47c5b8c8e6efb88e41a28076edd042b30bb873c7a594e1cedfe3a5c552d17a3d"
+      }
     }
   },
   "generation": "9e0dca5b2bd1434fb81dd8243eeefa5f"

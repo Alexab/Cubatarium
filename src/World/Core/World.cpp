@@ -37,6 +37,8 @@
 #include "Creatures/Visual/CreatureVisualFactory.h"
 #include "Game/Crafting/WorldCraftingService.h"
 #include "Game/Economy/ResourceEconomy.h"
+#include "Game/Economy/TradeService.h"
+#include "Game/Fishing/FishingService.h"
 #include "Game/ModePolicy.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ToolCapabilities.h"
@@ -376,6 +378,42 @@ const UEncounterSpawner &UWorld::GetEncounterSpawner() const
     EncounterSpawner = std::make_unique<UEncounterSpawner>();
   }
   return *EncounterSpawner;
+}
+
+UTradeService &UWorld::GetTradeService()
+{
+  if (!TradeService)
+  {
+    TradeService = std::make_unique<UTradeService>();
+  }
+  return *TradeService;
+}
+
+const UTradeService &UWorld::GetTradeService() const
+{
+  if (!TradeService)
+  {
+    TradeService = std::make_unique<UTradeService>();
+  }
+  return *TradeService;
+}
+
+UFishingService &UWorld::GetFishingService()
+{
+  if (!FishingService)
+  {
+    FishingService = std::make_unique<UFishingService>();
+  }
+  return *FishingService;
+}
+
+const UFishingService &UWorld::GetFishingService() const
+{
+  if (!FishingService)
+  {
+    FishingService = std::make_unique<UFishingService>();
+  }
+  return *FishingService;
 }
 
 UChunkRenderDemandStore &UWorld::GetRenderDemandStore()

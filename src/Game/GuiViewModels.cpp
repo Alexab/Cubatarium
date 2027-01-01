@@ -7,6 +7,8 @@
 #include "Creatures/Influence/StatusEffectSystem.h"
 #include "Creatures/Player/User.h"
 #include "Game/CharacterSnapshotService.h"
+#include "Game/Economy/TradeService.h"
+#include "Game/Npc/NpcInteractionRouter.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemVisualInputs.h"
@@ -262,6 +264,145 @@ void UWorldGenPaletteViewModel::SaveWorldGenSetsToDisk()
   {
     World->SaveWorldGenSetsToDisk();
   }
+}
+
+bool UWorldNpcInteractionViewModel::HasActiveTarget() const
+{
+  return World && PlayerId != 0 && TargetNpcId != 0 &&
+         UNpcInteractionRouter::CanInteract(*World, PlayerId, TargetNpcId);
+}
+
+NpcInteractionSnapshot UWorldNpcInteractionViewModel::QuerySnapshot() const
+{
+  NpcInteractionSnapshot out;
+  if (!World || PlayerId == 0 || TargetNpcId == 0)
+    return out;
+  const UCreature *player = World->GetCreature(PlayerId);
+  const UCreature *npc = World->GetCreature(TargetNpcId);
+  if (!player || !npc || !npc->IsScenarioNpc())
+    return out;
+
+  const auto &profile = npc->GetNpcProfile();
+  const FactionId faction = World->ResolveCreatureFaction(*npc);
+  const int rep = World->GetFactionSystem().GetReputation(PlayerId, faction);
+  out.Valid = true;
+  out.NpcId = TargetNpcId;
+  out.DisplayName =
+      profile.DisplayName.empty() ? npc->GetTypeId() : profile.DisplayName;
+  out.RoleId = profile.RoleId;
+  out.FactionName = FactionIdToString(faction);
+  out.Reputation = rep;
+  out.GreetingAndRumor =
+      UNpcInteractionRouter::BuildGreetingAndRumor(*World, PlayerId, TargetNpcId);
+  out.PlayerCoins = player->GetInventory().Count(
+      InventoryEntryKind::Item, UTradeService::kCurrencyItemId);
+  out.CanTrade = UTradeService::CanTradeAtReputation(rep) &&
+                 !IsBanditRole(profile.RoleId);
+  out.IsPlayerCompanion =
+      profile.RoleId == "companion" &&
+      (profile.OwnerId == 0 || profile.OwnerId == PlayerId);
+  out.CanRecruit = !out.IsPlayerCompanion && !IsBanditRole(profile.RoleId) &&
+                   (rep >= UNpcInteractionRouter::kRecruitMinReputation ||
+                    out.PlayerCoins >= UNpcInteractionRouter::kRecruitCostCoins);
+  out.CurrentOrder = profile.Order;
+  out.CombatAssist = profile.CombatAssist;
+
+  if (out.CanTrade)
+  {
+    const int day =
+        static_cast<int>(World->GetWeatherSimulationTimeSec() / 600.0);
+    auto &stock = World->GetTradeService().EnsureMerchantStock(
+        TargetNpcId, profile.RoleId, day);
+    const auto *itemDefs = World->GetItemDefinitionStorage();
+    for (size_t i = 0; i < stock.Offers.size(); ++i)
+    {
+      const auto &o = stock.Offers[i];
+      NpcTradeOfferView view;
+      view.Index = i;
+      view.ItemId = o.ItemId;
+      if (o.Kind == InventoryEntryKind::Item && itemDefs)
+      {
+        if (const auto *d = itemDefs->Get(o.ItemId); d && !d->DisplayName.empty())
+          view.DisplayName = d->DisplayName;
+      }
+      if (view.DisplayName.empty())
+        view.DisplayName = HumanizeBlockName(o.ItemId);
+      view.BuyPrice = UTradeService::ComputeBuyPrice(o.BaseBuyPrice, rep);
+      view.SellPrice = UTradeService::ComputeSellPrice(o.BaseSellPrice, rep);
+      view.Stock = o.Stock;
+      view.PlayerOwned = player->GetInventory().Count(o.Kind, o.ItemId);
+      out.Offers.push_back(std::move(view));
+    }
+  }
+  return out;
+}
+
+std::string UWorldNpcInteractionViewModel::BuyOffer(size_t offerIndex, int count)
+{
+  if (!World)
+    return "No world";
+  std::string msg;
+  World->GetTradeService().ExecuteBuyInWorld(*World, PlayerId, TargetNpcId,
+                                             offerIndex, count, msg);
+  return msg;
+}
+
+std::string UWorldNpcInteractionViewModel::SellOffer(size_t offerIndex,
+                                                     int count)
+{
+  if (!World)
+    return "No world";
+  std::string msg;
+  World->GetTradeService().ExecuteSellInWorld(*World, PlayerId, TargetNpcId,
+                                              offerIndex, count, msg);
+  return msg;
+}
+
+std::string UWorldNpcInteractionViewModel::GiveHeldGift()
+{
+  if (!World)
+    return "No world";
+  std::string msg;
+  UNpcInteractionRouter::GiveActiveItemAsGift(*World, PlayerId, TargetNpcId,
+                                              msg);
+  return msg;
+}
+
+std::string UWorldNpcInteractionViewModel::RecruitCompanion()
+{
+  if (!World)
+    return "No world";
+  std::string msg;
+  UNpcInteractionRouter::TryRecruitCompanion(*World, PlayerId, TargetNpcId,
+                                             msg);
+  return msg;
+}
+
+std::string
+UWorldNpcInteractionViewModel::SetCompanionOrder(CompanionOrder order)
+{
+  if (!World)
+    return "No world";
+  std::string msg;
+  UNpcInteractionRouter::SetCompanionOrder(*World, PlayerId, TargetNpcId, order,
+                                           msg);
+  return msg;
+}
+
+std::string UWorldNpcInteractionViewModel::ToggleCombatAssist()
+{
+  if (!World)
+    return "No world";
+  std::string msg;
+  UNpcInteractionRouter::ToggleCompanionCombatAssist(*World, PlayerId,
+                                                     TargetNpcId, msg);
+  return msg;
+}
+
+void UWorldNpcInteractionViewModel::RequestClose()
+{
+  if (OnClose)
+    OnClose();
 }
 
 namespace gui_view_models

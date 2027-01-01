@@ -1,0 +1,51 @@
+{
+  "id": "raw_fish",
+  "displayName": "Raw Fish",
+  "types": [
+    "misc",
+    "food"
+  ],
+  "stack_max": 16,
+  "wear_end": "destroy",
+  "use_action": "eat",
+  "use": {
+    "action": "eat",
+    "satiety": 22,
+    "health": 0,
+    "duration": 1.0
+  },
+  "model": "models/items/raw_meat/model.gltf",
+  "visual": {
+    "wield_scale": 0.85,
+    "use": {
+      "eat": "eat_hand"
+    },
+    "fit_axis": "longest",
+    "wield_euler_deg": [
+      -25,
+      0,
+      0
+    ],
+    "wield_offset": [
+      0,
+      0,
+      0
+    ],
+    "presentations": {
+      "icon_scale": 1.0,
+      "fp_scale": 1.0,
+      "tp_scale": 1.0,
+      "ground_scale": 1.0
+    }
+  },
+  "physical": {
+    "mass": 0.7,
+    "size": [
+      0.24,
+      0.09,
+      0.14
+    ],
+    "hardness": 0.6
+  },
+  "throw_category": "food"
+}

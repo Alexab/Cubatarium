@@ -195,6 +195,7 @@ set(CUBATARIUM_GUI_SOURCES
     src/Gui/Screens/MainMenuScreen.cpp
     src/Gui/Screens/NewWorldScreen.cpp
     src/Gui/Screens/NewWorldScreenInspect.cpp
+    src/Gui/Screens/NpcInteractionScreen.cpp
     src/Gui/Screens/PlayerWindowScreen.cpp
     src/Gui/Screens/SettingsScreen.cpp
     src/Gui/Screens/SettingsScreenLayout.cpp
@@ -248,6 +249,9 @@ set(CUBATARIUM_GAME_SOURCES
     src/Game/InventorySessionService.cpp
     src/Game/InventoryTransferService.cpp
     src/Game/Crafting/WorldCraftingService.cpp
+    src/Game/Economy/TradeService.cpp
+    src/Game/Fishing/FishingService.cpp
+    src/Game/Npc/NpcInteractionRouter.cpp
     src/Game/Survival/SurvivalSystems.cpp
 )
 
