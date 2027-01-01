@@ -345,3 +345,13 @@ cubatarium_add_test(NAME world_poi_and_dormant_test
     LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME world_poi_and_dormant_test COMMAND $<TARGET_FILE:world_poi_and_dormant_test>)
 set_tests_properties(world_poi_and_dormant_test PROPERTIES LABELS "unit;creatures")
+
+cubatarium_add_test(NAME trade_and_fishing_service_test
+    SOURCES
+        src/Game/Economy/TradeService.cpp
+        src/Game/Fishing/FishingService.cpp
+        src/Creatures/Core/CreatureInventory.cpp
+        src/Test/TradeAndFishingServiceTest.cpp
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME trade_and_fishing_service_test COMMAND $<TARGET_FILE:trade_and_fishing_service_test>)
+set_tests_properties(trade_and_fishing_service_test PROPERTIES LABELS "unit;creatures")

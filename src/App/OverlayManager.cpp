@@ -16,6 +16,7 @@
 #include "Gui/Screens/DeathScreen.h"
 #include "Gui/Screens/HudOverlayExtras.h"
 #include "Gui/Screens/InGameHudScreen.h"
+#include "Gui/Screens/NpcInteractionScreen.h"
 #include "Gui/Screens/PlayerWindowScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
 #include "Gui/Widgets/GuiButton.h"
@@ -152,6 +153,13 @@ void UOverlayManager::CloseOverlay(OverlayId id, bool postCloseAudio)
       AnvilScreen->SetVisible(false);
     }
     break;
+  case OverlayId::NpcInteraction:
+    CancelCapture(OverlayPointerCapture::NpcInteraction);
+    if (NpcInteractionScreen)
+    {
+      NpcInteractionScreen->SetVisible(false);
+    }
+    break;
   case OverlayId::Death:
     CancelCapture(OverlayPointerCapture::Death);
     if (DeathScreen)
@@ -183,6 +191,7 @@ void UOverlayManager::CloseAllInGameOverlays(UGameSession *session)
   SetOpen(OverlayId::CharacterSheet, false);
   CloseOverlay(OverlayId::Crafting);
   CloseOverlay(OverlayId::Anvil);
+  CloseOverlay(OverlayId::NpcInteraction);
   if (PaletteScreen)
   {
     if (std::find(PointerCaptures.begin(), PointerCaptures.end(),
@@ -279,6 +288,14 @@ OverlayEscapeResult UOverlayManager::HandleEscapeKey()
     result.SyncCursor = true;
     return result;
   }
+  if (IsOpen(OverlayId::NpcInteraction))
+  {
+    CloseOverlay(OverlayId::NpcInteraction);
+    result.Handled = true;
+    result.ClearGuiInput = true;
+    result.SyncCursor = true;
+    return result;
+  }
   result.OpenMainMenu = true;
   return result;
 }
@@ -303,6 +320,7 @@ void UOverlayManager::OpenPlayerWindow(UWorld *world, UGameSession *session,
   CloseOverlay(OverlayId::WorldGen);
   CloseOverlay(OverlayId::Crafting);
   CloseOverlay(OverlayId::Anvil);
+  CloseOverlay(OverlayId::NpcInteraction);
 }
 
 void UOverlayManager::OpenCrafting(UWorld *world)
@@ -337,10 +355,33 @@ void UOverlayManager::OpenAnvil(UWorld *world)
   }
   SetOpen(OverlayId::Anvil, true);
   CloseOverlay(OverlayId::Crafting);
+  CloseOverlay(OverlayId::NpcInteraction);
   CloseOverlay(OverlayId::Palette);
   CloseOverlay(OverlayId::WorldGen);
   CloseOverlay(OverlayId::CharacterSheet);
   AnvilScreen->SetVisible(true);
+}
+
+void UOverlayManager::OpenNpcInteraction(UWorld *world, uint64_t playerId,
+                                         uint64_t npcId)
+{
+  if (!NpcInteractionScreen || !world)
+  {
+    return;
+  }
+  if (NpcInteractionViewModel.GetWorld() != world)
+  {
+    NpcInteractionViewModel.SetWorld(world);
+    NpcInteractionScreen->ResetForWorldChange();
+  }
+  NpcInteractionViewModel.SetSessionTargets(playerId, npcId);
+  SetOpen(OverlayId::NpcInteraction, true);
+  CloseOverlay(OverlayId::Crafting);
+  CloseOverlay(OverlayId::Anvil);
+  CloseOverlay(OverlayId::Palette);
+  CloseOverlay(OverlayId::WorldGen);
+  CloseOverlay(OverlayId::CharacterSheet);
+  NpcInteractionScreen->SetVisible(true);
 }
 
 void UOverlayManager::OpenWorldGen()
@@ -629,6 +670,16 @@ void UOverlayManager::BuildAllInGameOverlays(
   CloseOverlay(OverlayId::Anvil);
   AnvilScreen = std::move(anvil);
 
+  NpcInteractionViewModel.SetWorld(world);
+  NpcInteractionViewModel.SetOnRequestClose(
+      [&app]() { app.CloseNpcInteractionScreen(); });
+  auto npcScreen =
+      std::make_unique<UNpcInteractionScreen>(&NpcInteractionViewModel);
+  npcScreen->OnAttach(gui);
+  npcScreen->Build(gui);
+  CloseOverlay(OverlayId::NpcInteraction);
+  NpcInteractionScreen = std::move(npcScreen);
+
   BuildDeathOverlay(app, gui);
 
   auto character =
@@ -676,6 +727,10 @@ void UOverlayManager::NotifyAllMetricsChanged(const GuiMetrics &metrics)
   {
     AnvilScreen->OnMetricsChanged(metrics);
   }
+  if (NpcInteractionScreen)
+  {
+    NpcInteractionScreen->OnMetricsChanged(metrics);
+  }
   if (DeathScreen)
   {
     DeathScreen->OnMetricsChanged(metrics);
@@ -718,6 +773,10 @@ void UOverlayManager::UpdateAll(double dt, UWorld *world, const UiSettings &ui,
   if (IsOpen(OverlayId::Anvil) && AnvilScreen)
   {
     AnvilScreen->Update(dt);
+  }
+  if (IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen)
+  {
+    NpcInteractionScreen->Update(dt);
   }
   UpdateDeathOverlay(world, needsSyncCursor);
   if (IsOpen(OverlayId::Death) && DeathScreen)
@@ -799,6 +858,12 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
   {
     notifyViewport(AnvilScreen.get());
     gui.RenderOverlay(*AnvilScreen->GetRoot(), width, height, false);
+  }
+  if (IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen &&
+      NpcInteractionScreen->GetRoot())
+  {
+    notifyViewport(NpcInteractionScreen.get());
+    gui.RenderOverlay(*NpcInteractionScreen->GetRoot(), width, height, false);
   }
   if (IsOpen(OverlayId::WorldGen) && WorldGenScreen &&
       WorldGenScreen->GetRoot())
@@ -1011,6 +1076,13 @@ bool UOverlayManager::RoutePointerDown(const GuiMouseEvent &event,
   {
     return true;
   }
+  if (tryOverlay(OverlayId::NpcInteraction,
+                 NpcInteractionScreen ? NpcInteractionScreen->GetRoot()
+                                      : nullptr,
+                 OverlayPointerCapture::NpcInteraction))
+  {
+    return true;
+  }
   if (tryOverlay(OverlayId::CharacterSheet,
                  CharacterSheetScreen ? GetPlayerWindowRoot() : nullptr,
                  OverlayPointerCapture::CharacterSheet))
@@ -1073,6 +1145,9 @@ bool UOverlayManager::RouteCapturedMove(const GuiMouseEvent &event,
   case OverlayPointerCapture::Anvil:
     return IsOpen(OverlayId::Anvil) && AnvilScreen &&
            route(AnvilScreen->GetRoot());
+  case OverlayPointerCapture::NpcInteraction:
+    return IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen &&
+           route(NpcInteractionScreen->GetRoot());
   case OverlayPointerCapture::Death:
   case OverlayPointerCapture::None:
     return false;
@@ -1104,6 +1179,10 @@ bool UOverlayManager::RouteHoverMove(const GuiMouseEvent &event)
   if (IsOpen(OverlayId::Anvil) && AnvilScreen)
   {
     handled |= routeMove(AnvilScreen->GetRoot());
+  }
+  if (IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen)
+  {
+    handled |= routeMove(NpcInteractionScreen->GetRoot());
   }
   handled |= routeMove(HudScreen ? HudScreen->GetRoot() : nullptr);
   return handled;
@@ -1137,6 +1216,12 @@ void UOverlayManager::RouteCapturedUpFallback(const GuiMouseEvent &event,
     if (IsOpen(OverlayId::Anvil) && AnvilScreen)
     {
       routeUp(AnvilScreen->GetRoot());
+    }
+    break;
+  case OverlayPointerCapture::NpcInteraction:
+    if (IsOpen(OverlayId::NpcInteraction) && NpcInteractionScreen)
+    {
+      routeUp(NpcInteractionScreen->GetRoot());
     }
     break;
   case OverlayPointerCapture::Death:
@@ -1193,6 +1278,10 @@ bool UOverlayManager::RouteScroll(const GuiScrollEvent &event, int mouseX,
     return true;
   }
   if (IsOpen(OverlayId::Anvil))
+  {
+    return true;
+  }
+  if (IsOpen(OverlayId::NpcInteraction))
   {
     return true;
   }

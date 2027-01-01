@@ -5,7 +5,9 @@
 #include "Gui/Interfaces/IUCharacterStatsViewModel.h"
 #include "Gui/Interfaces/IUCraftingViewModel.h"
 #include "Gui/Interfaces/IUHudViewModel.h"
+#include "Gui/Interfaces/IUNpcInteractionViewModel.h"
 #include "Gui/Interfaces/IUWorldGenPaletteViewModel.h"
+#include <functional>
 #include <string>
 
 namespace cutum
@@ -73,6 +75,40 @@ public:
 
 private:
   UWorld *World{nullptr};
+};
+
+class UWorldNpcInteractionViewModel final : public IUNpcInteractionViewModel
+{
+public:
+  explicit UWorldNpcInteractionViewModel(UWorld *world = nullptr)
+      : World(world)
+  {
+  }
+
+  void SetWorld(UWorld *world) { World = world; }
+  UWorld *GetWorld() const { return World; }
+  void SetSessionTargets(uint64_t playerId, uint64_t npcId)
+  {
+    PlayerId = playerId;
+    TargetNpcId = npcId;
+  }
+  void SetOnRequestClose(std::function<void()> cb) { OnClose = std::move(cb); }
+
+  bool HasActiveTarget() const override;
+  NpcInteractionSnapshot QuerySnapshot() const override;
+  std::string BuyOffer(size_t offerIndex, int count = 1) override;
+  std::string SellOffer(size_t offerIndex, int count = 1) override;
+  std::string GiveHeldGift() override;
+  std::string RecruitCompanion() override;
+  std::string SetCompanionOrder(CompanionOrder order) override;
+  std::string ToggleCombatAssist() override;
+  void RequestClose() override;
+
+private:
+  UWorld *World{nullptr};
+  uint64_t PlayerId{0};
+  uint64_t TargetNpcId{0};
+  std::function<void()> OnClose;
 };
 
 namespace gui_view_models

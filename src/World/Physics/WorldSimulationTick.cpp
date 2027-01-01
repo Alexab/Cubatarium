@@ -18,6 +18,7 @@
 #include "Creatures/Spawning/NaturalSpawnRules.h"
 #include "Creatures/Stats/CreatureExposureSystem.h"
 #include "Creatures/Stats/CreatureVitalsSystem.h"
+#include "Game/Fishing/FishingService.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Navigation/NavigationPathBudget.h"
@@ -909,6 +910,7 @@ void UWorldSimulationTick::TickSurvivalSystems(UWorld &world, float dt)
   }
   world.GetFactionSystem().Tick(dt);
   world.GetBlockStateStore().Tick(dt);
+  world.GetFishingService().Tick(dt);
   world.GetEncounterSpawner().Tick(world, dt);
   const auto tStatus = clock_t::now();
   StatusEffectSystem::Tick(world, world.GetGameMode(), dt);

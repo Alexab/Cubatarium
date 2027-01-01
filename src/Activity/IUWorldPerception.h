@@ -124,6 +124,13 @@ public:
   {
     return std::nullopt;
   }
+  /// Nearest solid shoreline / dock stand position adjacent to water (used by
+  /// fisherman bots and shoreline checks).
+  virtual std::optional<glm::vec3>
+  FindNearestWaterShore(const glm::vec3 & /*origin*/, int /*radiusXZ*/) const
+  {
+    return std::nullopt;
+  }
 };
 
 } // namespace cutum

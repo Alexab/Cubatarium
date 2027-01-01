@@ -53,6 +53,12 @@
   "vitals": {
     "max_health": 12
   },
+  "drops": [
+    {
+      "id": "raw_fish",
+      "count": 1
+    }
+  ],
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.5,

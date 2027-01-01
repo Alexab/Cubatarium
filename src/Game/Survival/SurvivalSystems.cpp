@@ -1,5 +1,6 @@
 #include "Audio/ItemAudio.h"
 #include "Game/Survival/SurvivalSystems.h"
+#include "Game/Fishing/FishingService.h"
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Core/Creature.h"
 #include "Items/ItemDefinitionStorage.h"
@@ -493,6 +494,64 @@ bool USurvivalSystems::UseAtBlockForCreature(UWorld &w, UCreature &actor,
       reason = "Ignition failed";
       return false;
     }
+  }
+  else if (action == "fish")
+  {
+    auto &fishing = w.GetFishingService();
+    const bool alreadyCasting = fishing.IsCasting(actor.GetId());
+    bool nearWater = alreadyCasting;
+    if (!nearWater)
+    {
+      const auto &reg = w.GetBlockRegistry();
+      const auto &bw = w.GetBlockWorld();
+      for (int dx = -2; dx <= 2 && !nearWater; ++dx)
+        for (int dy = -2; dy <= 1 && !nearWater; ++dy)
+          for (int dz = -2; dz <= 2 && !nearWater; ++dz)
+            if (reg.IsLiquid(bw.GetBlock(pos + glm::ivec3(dx, dy, dz))))
+              nearWater = true;
+    }
+    if (!nearWater)
+    {
+      reason = "Cast near water";
+      return false;
+    }
+    std::string caughtId;
+    std::string status;
+    const uint64_t seed =
+        static_cast<uint64_t>(w.GetWorldSeed()) ^
+        static_cast<uint64_t>(actor.GetId() * 0x9e3779b9ULL) ^
+        static_cast<uint64_t>(w.GetWeatherSimulationTimeSec() * 100.0);
+    if (!fishing.CastOrReel(actor.GetId(), glm::vec3(pos),
+                            w.DominantBiomeIdAt(glm::vec3(pos)),
+                            w.IsStormyWeather(), seed, caughtId, status))
+    {
+      return false;
+    }
+    if (!caughtId.empty())
+    {
+      InventoryEntryRef catchEntry;
+      catchEntry.kind = InventoryEntryKind::Item;
+      catchEntry.Id = caughtId;
+      catchEntry.count = 1;
+      catchEntry.empty = false;
+      const auto ins = inv.Insert(catchEntry);
+      if (ins.remainder > 0 && ModePolicy::DropsBlocksOnBreak(w.GetGameMode()))
+      {
+        w.GetItemSystem().SpawnStack(actor.GetBodyOrigin() + glm::vec3(0, 0.5f, 0),
+                                     Entry(caughtId, ins.remainder),
+                                     DomainForMode(w.GetGameMode()));
+      }
+      if (auto *active = inv.GetActiveEntryRef(); active && !active->broken)
+      {
+        ApplyItemWear(*active, *def,
+                      1.f / std::max(1, def->Tool.PunchAttackUses > 0
+                                            ? def->Tool.PunchAttackUses
+                                            : 64),
+                      IsToolWearEnabled(w.GetGameMode(), w.GetDifficulty()));
+      }
+    }
+    reason = status;
+    return true;
   }
   else
   {

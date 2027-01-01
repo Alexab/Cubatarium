@@ -5,6 +5,8 @@
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "World/View/IUWorldCameraView.h"
+#include "Game/Economy/TradeService.h"
+#include "Game/Fishing/FishingService.h"
 #include "World/Core/World.h"
 #include "World/Poi/ChunkDormantBotStore.h"
 #include "World/Poi/EncounterSpawner.h"
@@ -359,6 +361,10 @@ void UWorld::ClearCreaturesAndUsers()
     DormantBotStore->Clear();
   if (EncounterSpawner)
     EncounterSpawner->Reset(WorldSeed);
+  if (TradeService)
+    TradeService->Clear();
+  if (FishingService)
+    FishingService->Clear();
   CurrentUserName.clear();
   Users.clear();
 }
@@ -551,6 +557,56 @@ void UWorld::LoadCreatures(const std::string &file_name)
 void UWorld::SaveCreatures(const std::string &file_name)
 {
   Environment.SaveCreatures(file_name);
+}
+
+std::optional<glm::vec3>
+UWorld::FindNearestWaterShore(const glm::vec3 &origin, int radiusXZ) const
+{
+  const int r = std::clamp(radiusXZ, 2, 24);
+  const int ox = static_cast<int>(std::floor(origin.x));
+  const int oy = static_cast<int>(std::floor(origin.y));
+  const int oz = static_cast<int>(std::floor(origin.z));
+  const auto &reg = GetBlockRegistry();
+  const auto &bw = GetBlockWorld();
+  std::optional<glm::vec3> best;
+  float bestDistSq = static_cast<float>(r * r + 1);
+  for (int dx = -r; dx <= r; dx += 2)
+  {
+    for (int dz = -r; dz <= r; dz += 2)
+    {
+      for (int dy = -2; dy <= 2; ++dy)
+      {
+        const glm::ivec3 waterPos(ox + dx, oy + dy, oz + dz);
+        if (!reg.IsLiquid(bw.GetBlock(waterPos)))
+          continue;
+        // Look for an adjacent solid standable shoreline or dock block.
+        static constexpr glm::ivec2 kOff[4] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (const auto &o : kOff)
+        {
+          const glm::ivec3 stand(waterPos.x + o.x, waterPos.y, waterPos.z + o.y);
+          const glm::ivec3 air1(stand.x, stand.y + 1, stand.z);
+          const glm::ivec3 air2(stand.x, stand.y + 2, stand.z);
+          if (reg.BlocksMovement(bw.GetBlock(stand)) &&
+              !reg.BlocksMovement(bw.GetBlock(air1)) &&
+              !reg.BlocksMovement(bw.GetBlock(air2)))
+          {
+            const glm::vec3 candidate(static_cast<float>(stand.x),
+                                      static_cast<float>(stand.y) + 1.0f,
+                                      static_cast<float>(stand.z));
+            const float d2 =
+                (candidate.x - origin.x) * (candidate.x - origin.x) +
+                (candidate.z - origin.z) * (candidate.z - origin.z);
+            if (d2 < bestDistSq)
+            {
+              bestDistSq = d2;
+              best = candidate;
+            }
+          }
+        }
+      }
+    }
+  }
+  return best;
 }
 
 } // namespace cutum

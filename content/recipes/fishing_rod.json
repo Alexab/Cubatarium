@@ -1,0 +1,21 @@
+{
+  "id": "fishing_rod",
+  "shapeless": true,
+  "inputs": [
+    {
+      "id": "stick",
+      "count": 3
+    },
+    {
+      "id": "cord",
+      "count": 2
+    }
+  ],
+  "output": {
+    "id": "fishing_rod",
+    "count": 1
+  },
+  "station": "crafting_table",
+  "category": "Tools",
+  "seconds": 2
+}

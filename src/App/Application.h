@@ -185,6 +185,8 @@ public:
   void EndFpUseVisual();
   void OpenCraftingScreen() override;
   void OpenAnvilScreen();
+  void OpenNpcInteractionScreen(uint64_t npcId);
+  void CloseNpcInteractionScreen();
   void SetViewportInsets(int left, int top, int right, int bottom);
   void SetKeyboardInsetBottom(int bottom);
   void SetUiScale(float scale);

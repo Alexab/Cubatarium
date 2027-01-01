@@ -808,6 +808,25 @@ void UApplication::OpenAnvilScreen()
   SyncCursorVisibility();
 }
 
+void UApplication::OpenNpcInteractionScreen(uint64_t npcId)
+{
+  if (!World)
+    return;
+  const uint64_t playerId = World->GetControlledCreatureId() != 0
+                                ? World->GetControlledCreatureId()
+                                : World->GetPlayerCreatureId();
+  if (playerId == 0 || npcId == 0)
+    return;
+  Overlays.OpenNpcInteraction(World.get(), playerId, npcId);
+  SyncCursorVisibility();
+}
+
+void UApplication::CloseNpcInteractionScreen()
+{
+  Overlays.CloseOverlay(OverlayId::NpcInteraction, true);
+  SyncCursorVisibility();
+}
+
 void UApplication::ToggleItemLab()
 {
   if (State != AppState::InGame || !GuiContext || !World)

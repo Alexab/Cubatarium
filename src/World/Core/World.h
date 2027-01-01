@@ -886,6 +886,8 @@ public:
   std::optional<glm::ivec3> FindNearestBlockByName(
       const glm::vec3 &origin, int radiusXZ, int radiusY,
       const std::vector<std::string> &blockNames) const override;
+  std::optional<glm::vec3>
+  FindNearestWaterShore(const glm::vec3 &origin, int radiusXZ) const override;
   std::optional<CreatureId> PickCreatureByView(const glm::vec3 &eye,
                                                const glm::vec3 &front,
                                                float maxDistance) const;
@@ -1853,6 +1855,11 @@ public:
   const class UChunkDormantBotStore &GetDormantBotStore() const;
   class UEncounterSpawner &GetEncounterSpawner();
   const class UEncounterSpawner &GetEncounterSpawner() const;
+  /// World-owned NPC trade & fishing services (MP-0 #1 & #6).
+  class UTradeService &GetTradeService();
+  const class UTradeService &GetTradeService() const;
+  class UFishingService &GetFishingService();
+  const class UFishingService &GetFishingService() const;
   void SetBotWorldEditPolicy(BotWorldEditPolicy policy)
   {
     BotWorldEdits = policy;
@@ -2115,6 +2122,8 @@ private:
   mutable std::unique_ptr<class UWorldPoiRegistry> PoiRegistry;
   mutable std::unique_ptr<class UChunkDormantBotStore> DormantBotStore;
   mutable std::unique_ptr<class UEncounterSpawner> EncounterSpawner;
+  mutable std::unique_ptr<class UTradeService> TradeService;
+  mutable std::unique_ptr<class UFishingService> FishingService;
 
   std::shared_ptr<UTextureCubeStorage> TextureCubeInstance;
   std::unique_ptr<UWorldViewBinding> ViewBinding;

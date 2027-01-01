@@ -1,4 +1,5 @@
 #include "Game/Interaction/BlockInputController.h"
+#include "Game/Npc/NpcInteractionRouter.h"
 #include "App/Application.h"
 #include "Game/Interaction/PlayerInteractionRouter.h"
 #include "Creatures/Core/Creature.h"
@@ -178,7 +179,8 @@ void BeginDig(const BlockInputContext &ctx, glm::ivec3 blockPos)
 
 } // namespace
 
-/// The animal under the aim, if using the held item on it means anything.
+/// The creature under the aim, if using RMB on it means anything (scenario NPC
+/// interaction first, then animal bonding/orders).
 static UCreature *CreatureAwaitingUse(const BlockInputContext &ctx)
 {
   UCreature *actor = ctx.World ? ctx.World->GetControlledCreature() : nullptr;
@@ -190,9 +192,18 @@ static UCreature *CreatureAwaitingUse(const BlockInputContext &ctx)
   const auto id =
       ctx.World->PickAimCreature(aim, ctx.World->GetPlayerToolReach());
   UCreature *target = id ? ctx.World->GetCreature(*id) : nullptr;
-  return target && ctx.World->GetCreatureBonds().WhatUseDoes(
-                       *ctx.World, *actor, *target) !=
-                       UCreatureBonds::Offer::None
+  if (!target)
+  {
+    return nullptr;
+  }
+  if (target->IsScenarioNpc() &&
+      UNpcInteractionRouter::CanInteract(*ctx.World, actor->GetId(),
+                                         target->GetId()))
+  {
+    return target;
+  }
+  return ctx.World->GetCreatureBonds().WhatUseDoes(*ctx.World, *actor, *target) !=
+                 UCreatureBonds::Offer::None
              ? target
              : nullptr;
 }
@@ -205,6 +216,16 @@ bool UBlockInputController::TryUseOnCreature(const BlockInputContext &ctx)
     return false;
   }
   UCreature &actor = *ctx.World->GetControlledCreature();
+  if (target->IsScenarioNpc() &&
+      UNpcInteractionRouter::CanInteract(*ctx.World, actor.GetId(),
+                                         target->GetId()))
+  {
+    if (ctx.App)
+    {
+      ctx.App->OpenNpcInteractionScreen(target->GetId());
+    }
+    return true;
+  }
   const std::string answer =
       ctx.World->GetCreatureBonds().Use(*ctx.World, actor, *target);
   if (ctx.Geometries)
