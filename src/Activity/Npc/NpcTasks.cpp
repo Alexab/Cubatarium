@@ -746,6 +746,535 @@ public:
 };
 
 // ---------------------------------------------------------------------------
+// Role Task 5: Villager (village errands, chest upkeep, plaza socializing)
+// ---------------------------------------------------------------------------
+class NpcTaskVillagerRoutine final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_villager"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "villager")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 32.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 target =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, target) > 4.5f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, target, 1.2f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.78f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+    {
+      ctx.Blackboard.WorkCooldownSec = 6.0f;
+      ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
+    }
+    if (ctx.Blackboard.WanderTimerSec <= 0.f)
+    {
+      ctx.Blackboard.WanderTimerSec = 4.0f;
+      ctx.Blackboard.WanderDir = RandomLocomotionDirection(ctx.Snapshot.habitat);
+    }
+    outIntent.moveDirWorld = ApplyWallFeelers(
+        ctx.Perception, ctx.Snapshot.habitat, ctx.View.bodyOrigin,
+        ctx.Blackboard.WanderDir, ctx.Snapshot.boundsSize, ctx.SelfId);
+    outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.55f;
+    outIntent.suggestedAnim = LocomotionState::Walk;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 6: Shepherd (tend pen, shear sheep, deposit wool)
+// ---------------------------------------------------------------------------
+class NpcTaskShepherdWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_shepherd"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "shepherd")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 pen =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    if (const auto sheep =
+            ctx.Sink.FindShearableLivestock(ctx.SelfId, pen, 18.f))
+    {
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, sheep->second) > 2.4f)
+      {
+        outIntent.moveDirWorld = SteerNpcToward(ctx, sheep->second, 1.2f, 28);
+        outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+        outIntent.suggestedAnim = LocomotionState::Walk;
+        return true;
+      }
+      if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+      {
+        ctx.Blackboard.WorkCooldownSec = 4.0f;
+        ctx.Sink.TryShearLivestock(ctx.SelfId, sheep->first);
+        outIntent.suggestedAnim = LocomotionState::Action;
+        return true;
+      }
+    }
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, pen) > 6.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, pen, 1.5f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+    {
+      ctx.Blackboard.WorkCooldownSec = 8.0f;
+      ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
+    }
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 7: Guard (24h perimeter patrol + village defense)
+// ---------------------------------------------------------------------------
+class NpcTaskGuardPatrol final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_guard"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    return ctx.Profile.RoleId == "guard" ? 36.f : 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    if (!ctx.Profile.PatrolRoute.empty())
+    {
+      const glm::vec3 &wp =
+          ctx.Profile.PatrolRoute[ctx.Blackboard.PatrolIndex %
+                                  ctx.Profile.PatrolRoute.size()];
+      if (HorizontalDistanceXZ(ctx.View.bodyOrigin, wp) <= 2.0f)
+        ctx.Blackboard.PatrolIndex =
+            (ctx.Blackboard.PatrolIndex + 1) % ctx.Profile.PatrolRoute.size();
+      outIntent.moveDirWorld = SteerNpcToward(ctx, wp, 0.9f, 40);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.88f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    const glm::vec3 post =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, post) > 5.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, post, 1.2f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 8: Fisherman (dock/shoreline fishing via UFishingService + campfire)
+// ---------------------------------------------------------------------------
+class NpcTaskFishermanWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_fisherman"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "fisherman")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    glm::vec3 shore =
+        ctx.Profile.HasWork ? ctx.Profile.WorkPos : ctx.View.bodyOrigin;
+    if (const auto foundShore =
+            ctx.Perception.FindNearestWaterShore(shore, 14))
+    {
+      shore = *foundShore;
+    }
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, shore) > 2.8f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, shore, 1.0f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.82f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    // Cook caught fish at nearby campfire if available.
+    static const std::vector<std::string> kFire = {"fire"};
+    if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+    {
+      if (const auto firePos = ctx.Perception.FindNearestBlockByName(
+              ctx.View.bodyOrigin, 6, 3, kFire))
+      {
+        ctx.Sink.TryCookAtCampfire(ctx.SelfId, *firePos);
+      }
+      ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
+      ctx.Sink.TryFishStep(ctx.SelfId, shore + glm::vec3(1.f, -0.5f, 0.f));
+      ctx.Blackboard.WorkCooldownSec = 1.5f;
+    }
+    outIntent.moveDirWorld = glm::vec3(0.f);
+    outIntent.moveSpeed = 0.f;
+    outIntent.suggestedAnim = LocomotionState::Action;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 9: Trader & Wandering Trader
+// ---------------------------------------------------------------------------
+class NpcTaskTraderWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_trader"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "trader" &&
+        ctx.Profile.RoleId != "wandering_trader")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake ||
+        ctx.Schedule == NpcScheduleSlot::Socialize)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    if (ctx.Profile.RoleId == "wandering_trader")
+    {
+      // Stop and welcome any nearby player ready to trade.
+      if (ctx.Perception.QueryNearestPlayer(ctx.View.bodyOrigin, 6.f))
+      {
+        outIntent.moveDirWorld = glm::vec3(0.f);
+        outIntent.moveSpeed = 0.f;
+        outIntent.suggestedAnim = LocomotionState::Idle;
+        return true;
+      }
+      if (!ctx.Profile.PatrolRoute.empty())
+      {
+        const glm::vec3 &wp =
+            ctx.Profile.PatrolRoute[ctx.Blackboard.PatrolIndex %
+                                    ctx.Profile.PatrolRoute.size()];
+        if (HorizontalDistanceXZ(ctx.View.bodyOrigin, wp) <= 2.5f)
+          ctx.Blackboard.PatrolIndex =
+              (ctx.Blackboard.PatrolIndex + 1) % ctx.Profile.PatrolRoute.size();
+        outIntent.moveDirWorld = SteerNpcToward(ctx, wp, 1.5f, 48);
+        outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+        outIntent.suggestedAnim = LocomotionState::Walk;
+        return true;
+      }
+      if (const auto nextPoi =
+              ctx.Sink.FindNextPoiWaypoint(ctx.SelfId, ctx.View.bodyOrigin))
+      {
+        outIntent.moveDirWorld = SteerNpcToward(ctx, *nextPoi, 2.5f, 48);
+        outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.78f;
+        outIntent.suggestedAnim = LocomotionState::Walk;
+        return true;
+      }
+    }
+
+    const glm::vec3 stall =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, stall) > 2.2f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, stall, 0.8f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    outIntent.moveDirWorld = glm::vec3(0.f);
+    outIntent.moveSpeed = 0.f;
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 10: Woodcutter (fell logs within WorkPos, deposit wood to chest)
+// ---------------------------------------------------------------------------
+class NpcTaskWoodcutterWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_woodcutter"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "woodcutter")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 zone =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    static const std::vector<std::string> kLogs = {
+        "tree_log", "log_spruce", "log_birch", "log_jungle", "mtg_tree"};
+    if (ctx.Sink.AllowsBotWorldEdits(ctx.SelfId, false))
+    {
+      if (const auto logPos =
+              ctx.Perception.FindNearestBlockByName(zone, 14, 4, kLogs))
+      {
+        const glm::vec3 target(static_cast<float>(logPos->x) + 0.5f,
+                               static_cast<float>(logPos->y),
+                               static_cast<float>(logPos->z) + 0.5f);
+        if (HorizontalDistanceXZ(ctx.View.bodyOrigin, target) > 2.8f)
+        {
+          outIntent.moveDirWorld = SteerNpcToward(ctx, target, 1.5f, 32);
+          outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+          outIntent.suggestedAnim = LocomotionState::Walk;
+          return true;
+        }
+        outIntent.Influence.Channel = InfluenceChannel::Dig;
+        outIntent.Influence.TargetBlockPos = *logPos;
+        outIntent.Influence.HasTargetBlock = true;
+        outIntent.Influence.AutonomousExpansion = false;
+        outIntent.suggestedAnim = LocomotionState::Action;
+        return true;
+      }
+    }
+    if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+    {
+      ctx.Blackboard.WorkCooldownSec = 6.0f;
+      ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
+    }
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, zone) > 6.f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, zone, 2.0f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 11: Miner (mine ore/stone at quarry WorkPos, deposit to chest)
+// ---------------------------------------------------------------------------
+class NpcTaskMinerWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_miner"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "miner")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 quarry =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    static const std::vector<std::string> kOres = {
+        "oreIron", "oreCoal", "oreCopper", "mtg_stone_with_iron",
+        "mtg_stone_with_coal", "stone"};
+    if (ctx.Sink.AllowsBotWorldEdits(ctx.SelfId, false))
+    {
+      if (const auto rockPos =
+              ctx.Perception.FindNearestBlockByName(quarry, 12, 3, kOres))
+      {
+        const glm::vec3 target(static_cast<float>(rockPos->x) + 0.5f,
+                               static_cast<float>(rockPos->y),
+                               static_cast<float>(rockPos->z) + 0.5f);
+        if (HorizontalDistanceXZ(ctx.View.bodyOrigin, target) > 2.8f)
+        {
+          outIntent.moveDirWorld = SteerNpcToward(ctx, target, 1.5f, 32);
+          outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+          outIntent.suggestedAnim = LocomotionState::Walk;
+          return true;
+        }
+        outIntent.Influence.Channel = InfluenceChannel::Dig;
+        outIntent.Influence.TargetBlockPos = *rockPos;
+        outIntent.Influence.HasTargetBlock = true;
+        outIntent.Influence.AutonomousExpansion = false;
+        outIntent.suggestedAnim = LocomotionState::Action;
+        return true;
+      }
+    }
+    if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+    {
+      ctx.Blackboard.WorkCooldownSec = 6.0f;
+      ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
+    }
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, quarry) > 6.f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, quarry, 2.0f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 12: Blacksmith (smelt/forge at smithy furnace & anvil)
+// ---------------------------------------------------------------------------
+class NpcTaskBlacksmithWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_blacksmith"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "blacksmith")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 forge =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, forge) > 3.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, forge, 1.0f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.82f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    if (ctx.Blackboard.WorkCooldownSec <= 0.f)
+    {
+      ctx.Blackboard.WorkCooldownSec = 4.5f;
+      ctx.Sink.TryBlacksmithForgeStep(ctx.SelfId);
+      ctx.Sink.TryDepositSurplusToSettlementChest(ctx.SelfId);
+      outIntent.suggestedAnim = LocomotionState::Action;
+      return true;
+    }
+    outIntent.moveDirWorld = glm::vec3(0.f);
+    outIntent.moveSpeed = 0.f;
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Role Task 13: Builder (autonomous blueprint repair/construction — strictly
+// gated by gameplay.bot_world_edits == Autonomous)
+// ---------------------------------------------------------------------------
+class NpcTaskBuilderWork final : public IUNpcTask
+{
+public:
+  const char *GetName() const override { return "role_builder"; }
+
+  float EvaluateScore(const NpcTickContext &ctx) const override
+  {
+    if (ctx.Profile.RoleId != "builder")
+      return 0.f;
+    if (ctx.Schedule == NpcScheduleSlot::Work ||
+        ctx.Schedule == NpcScheduleSlot::Wake)
+      return 34.f;
+    return 0.f;
+  }
+
+  bool Execute(const NpcTickContext &ctx,
+               CreatureIntent &outIntent) const override
+  {
+    const glm::vec3 site =
+        ctx.Profile.HasWork
+            ? ctx.Profile.WorkPos
+            : (ctx.Profile.HasHome ? ctx.Profile.HomePos : ctx.View.bodyOrigin);
+    if (ctx.Sink.AllowsBotWorldEdits(ctx.SelfId, true))
+    {
+      if (const auto nextBlock =
+              ctx.Sink.FindNextBlueprintBlockToPlace(ctx.SelfId, site))
+      {
+        const glm::vec3 target(static_cast<float>(nextBlock->first.x) + 0.5f,
+                               static_cast<float>(nextBlock->first.y),
+                               static_cast<float>(nextBlock->first.z) + 0.5f);
+        if (HorizontalDistanceXZ(ctx.View.bodyOrigin, target) > 3.5f)
+        {
+          outIntent.moveDirWorld = SteerNpcToward(ctx, target, 1.8f, 32);
+          outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.85f;
+          outIntent.suggestedAnim = LocomotionState::Walk;
+          return true;
+        }
+        outIntent.Influence.Channel = InfluenceChannel::Place;
+        outIntent.Influence.TargetBlockPos = nextBlock->first;
+        outIntent.Influence.HasTargetBlock = true;
+        outIntent.Influence.BlockId = nextBlock->second;
+        outIntent.Influence.AutonomousExpansion = true;
+        outIntent.suggestedAnim = LocomotionState::Action;
+        return true;
+      }
+    }
+    if (HorizontalDistanceXZ(ctx.View.bodyOrigin, site) > 4.0f)
+    {
+      outIntent.moveDirWorld = SteerNpcToward(ctx, site, 1.5f, 32);
+      outIntent.moveSpeed = NpcBaseMoveSpeed(ctx.Snapshot) * 0.8f;
+      outIntent.suggestedAnim = LocomotionState::Walk;
+      return true;
+    }
+    outIntent.suggestedAnim = LocomotionState::Idle;
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
 // Default fallback wander for roles without an active specialized task yet
 // ---------------------------------------------------------------------------
 class NpcTaskIdleWander final : public IUNpcTask
@@ -787,7 +1316,7 @@ public:
 std::vector<std::unique_ptr<IUNpcTask>> CreateDefaultNpcTasks()
 {
   std::vector<std::unique_ptr<IUNpcTask>> tasks;
-  tasks.reserve(12);
+  tasks.reserve(21);
   // 7 base tasks
   tasks.push_back(std::make_unique<NpcTaskEscapeHazard>());
   tasks.push_back(std::make_unique<NpcTaskCombatOrFlee>());
@@ -796,11 +1325,20 @@ std::vector<std::unique_ptr<IUNpcTask>> CreateDefaultNpcTasks()
   tasks.push_back(std::make_unique<NpcTaskCraftAndCook>());
   tasks.push_back(std::make_unique<NpcTaskShelterAndSleep>());
   tasks.push_back(std::make_unique<NpcTaskSocialInteract>());
-  // 4 live vertical-slice role tasks
+  // All 12 + 1 scenario NPC role tasks
   tasks.push_back(std::make_unique<NpcTaskCompanion>());
   tasks.push_back(std::make_unique<NpcTaskFarmerWork>());
   tasks.push_back(std::make_unique<NpcTaskHunterWork>());
   tasks.push_back(std::make_unique<NpcTaskBanditPatrol>());
+  tasks.push_back(std::make_unique<NpcTaskVillagerRoutine>());
+  tasks.push_back(std::make_unique<NpcTaskShepherdWork>());
+  tasks.push_back(std::make_unique<NpcTaskGuardPatrol>());
+  tasks.push_back(std::make_unique<NpcTaskFishermanWork>());
+  tasks.push_back(std::make_unique<NpcTaskTraderWork>());
+  tasks.push_back(std::make_unique<NpcTaskWoodcutterWork>());
+  tasks.push_back(std::make_unique<NpcTaskMinerWork>());
+  tasks.push_back(std::make_unique<NpcTaskBlacksmithWork>());
+  tasks.push_back(std::make_unique<NpcTaskBuilderWork>());
   // Fallback
   tasks.push_back(std::make_unique<NpcTaskIdleWander>());
   return tasks;

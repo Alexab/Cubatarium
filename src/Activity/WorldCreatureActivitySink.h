@@ -56,6 +56,21 @@ public:
                    float radius) const override;
   bool TryTendFarmBlock(CreatureId self, const glm::ivec3 &pos) override;
 
+  std::optional<std::pair<CreatureId, glm::vec3>>
+  FindShearableLivestock(CreatureId self, const glm::vec3 &origin,
+                         float radius) const override;
+  bool TryShearLivestock(CreatureId self, CreatureId livestockId) override;
+  bool TryFishStep(CreatureId self, const glm::vec3 &bobberPos) override;
+  bool TryCookAtCampfire(CreatureId self, const glm::ivec3 &firePos) override;
+  bool TryDepositSurplusToSettlementChest(CreatureId self) override;
+  std::optional<glm::vec3>
+  FindNextPoiWaypoint(CreatureId self,
+                      const glm::vec3 &currentPos) const override;
+  bool TryBlacksmithForgeStep(CreatureId self) override;
+  std::optional<std::pair<glm::ivec3, std::string>>
+  FindNextBlueprintBlockToPlace(CreatureId self,
+                                const glm::vec3 &anchor) const override;
+
 private:
   UWorld &World;
 };

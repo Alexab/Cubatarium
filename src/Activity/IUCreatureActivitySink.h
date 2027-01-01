@@ -130,6 +130,40 @@ public:
   {
     return false;
   }
+
+  // --- Phase 7: Extended role hooks (mockable with safe defaults) ---
+  virtual std::optional<std::pair<CreatureId, glm::vec3>>
+  FindShearableLivestock(CreatureId, const glm::vec3 &, float /*radius*/) const
+  {
+    return std::nullopt;
+  }
+  virtual bool TryShearLivestock(CreatureId, CreatureId /*livestockId*/)
+  {
+    return false;
+  }
+  /// Casts/reels fishing rod via UFishingService (player <-> fisherman parity).
+  virtual bool TryFishStep(CreatureId, const glm::vec3 & /*bobberPos*/)
+  {
+    return false;
+  }
+  virtual bool TryCookAtCampfire(CreatureId, const glm::ivec3 & /*firePos*/)
+  {
+    return false;
+  }
+  virtual bool TryDepositSurplusToSettlementChest(CreatureId) { return false; }
+  virtual std::optional<glm::vec3>
+  FindNextPoiWaypoint(CreatureId, const glm::vec3 & /*currentPos*/) const
+  {
+    return std::nullopt;
+  }
+  virtual bool TryBlacksmithForgeStep(CreatureId) { return false; }
+  /// Returns next missing block (pos, blockName) to build/repair for autonomous
+  /// builder bots (only acted on when AllowsBotWorldEdits(id, true) is true).
+  virtual std::optional<std::pair<glm::ivec3, std::string>>
+  FindNextBlueprintBlockToPlace(CreatureId, const glm::vec3 & /*anchor*/) const
+  {
+    return std::nullopt;
+  }
 };
 
 } // namespace cutum

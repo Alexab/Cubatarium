@@ -6,10 +6,13 @@
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Game/Crafting/WorldCraftingService.h"
+#include "Game/Fishing/FishingService.h"
 #include "Game/ModePolicy.h"
+#include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinition.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "World/Core/World.h"
+#include "World/Poi/WorldPoiRegistry.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -644,6 +647,256 @@ bool UWorldCreatureActivitySink::TryTendFarmBlock(CreatureId selfId,
     return true;
   }
   return false;
+}
+
+std::optional<std::pair<CreatureId, glm::vec3>>
+UWorldCreatureActivitySink::FindShearableLivestock(CreatureId selfId,
+                                                   const glm::vec3 &origin,
+                                                   float radius) const
+{
+  const auto neighbors =
+      World.QueryCreatureNeighborsInRadius(origin, radius, selfId);
+  CreatureId bestId = 0;
+  glm::vec3 bestPos{0.f};
+  float bestDistSq = radius * radius;
+  for (const auto &n : neighbors)
+  {
+    const UCreature *cand = World.GetCreature(n.Id);
+    if (!cand || cand->GetTypeId() != "sheep" || cand->GetBond().IsYoung())
+      continue;
+    const glm::vec3 d = n.bodyOrigin - origin;
+    const float d2 = d.x * d.x + d.z * d.z;
+    if (d2 < bestDistSq)
+    {
+      bestDistSq = d2;
+      bestId = n.Id;
+      bestPos = n.bodyOrigin;
+    }
+  }
+  if (bestId == 0)
+    return std::nullopt;
+  return std::make_pair(bestId, bestPos);
+}
+
+bool UWorldCreatureActivitySink::TryShearLivestock(CreatureId selfId,
+                                                   CreatureId livestockId)
+{
+  UCreature *self = World.GetCreature(selfId);
+  UCreature *sheep = World.GetCreature(livestockId);
+  if (!self || !sheep)
+    return false;
+  // Claim sheep ownership for shepherd (Phase 1 Bond.ownerId).
+  if (sheep->GetBond().ownerId == 0)
+  {
+    sheep->GetBond().tame = true;
+    sheep->GetBond().ownerId = selfId;
+  }
+  auto &inv = self->GetInventory();
+  // Select shears if present in inventory.
+  for (size_t s = 0; s < UCreatureInventory::kSlotCount; ++s)
+  {
+    const auto &e = inv.GetSlot(s);
+    if (!e.empty && !e.broken && e.Id == "shears")
+    {
+      inv.SetActiveSlot(s / UCreatureInventory::kSlotsPerRow,
+                        s % UCreatureInventory::kSlotsPerRow);
+      break;
+    }
+  }
+  std::string reason;
+  return USurvivalSystems::Instance().UseOnCreatureForCreature(
+      World, *self, livestockId, reason);
+}
+
+bool UWorldCreatureActivitySink::TryFishStep(CreatureId selfId,
+                                             const glm::vec3 &bobberPos)
+{
+  UCreature *self = World.GetCreature(selfId);
+  if (!self)
+    return false;
+  auto &fishing = World.GetFishingService();
+  // Wait quietly while line is cast and not yet biting.
+  if (fishing.IsCasting(selfId) && !fishing.IsBiting(selfId))
+    return true;
+  std::string caughtId;
+  std::string status;
+  const uint64_t seed =
+      static_cast<uint64_t>(World.GetWorldSeed()) ^
+      static_cast<uint64_t>(selfId * 0x9e3779b9ULL) ^
+      static_cast<uint64_t>(World.GetWeatherSimulationTimeSec() * 10.0);
+  if (!fishing.CastOrReel(selfId, bobberPos, World.DominantBiomeIdAt(bobberPos),
+                          World.IsStormyWeather(), seed, caughtId, status))
+  {
+    return false;
+  }
+  if (!caughtId.empty())
+  {
+    InventoryEntryRef e;
+    e.kind = InventoryEntryKind::Item;
+    e.Id = caughtId;
+    e.count = 1;
+    e.empty = false;
+    self->GetInventory().Insert(e);
+  }
+  return true;
+}
+
+bool UWorldCreatureActivitySink::TryCookAtCampfire(CreatureId selfId,
+                                                   const glm::ivec3 &firePos)
+{
+  UCreature *self = World.GetCreature(selfId);
+  if (!self)
+    return false;
+  auto &store = World.GetBlockStateStore();
+  auto &inv = self->GetInventory();
+  std::string cooked;
+  if (store.TakeCookedOutput(firePos, cooked))
+  {
+    InventoryEntryRef e;
+    e.kind = InventoryEntryKind::Item;
+    e.Id = cooked;
+    e.count = 1;
+    e.empty = false;
+    inv.Insert(e);
+    return true;
+  }
+  for (const char *rawId : {"raw_fish", "raw_meat", "grain"})
+  {
+    if (inv.Count(InventoryEntryKind::Item, rawId) > 0 &&
+        store.StartCooking(firePos, rawId))
+    {
+      inv.Consume(InventoryEntryKind::Item, rawId, 1);
+      return true;
+    }
+  }
+  return false;
+}
+
+bool UWorldCreatureActivitySink::TryDepositSurplusToSettlementChest(
+    CreatureId selfId)
+{
+  UCreature *self = World.GetCreature(selfId);
+  if (!self || !self->IsScenarioNpc())
+    return false;
+  const uint64_t sid = self->GetNpcProfile().SettlementId;
+  if (sid == 0)
+    return false;
+  const auto *poi = World.GetPoiRegistry().FindPoi(sid);
+  if (!poi || poi->ChestBlocks.empty())
+    return false;
+  const glm::ivec3 chestPos = poi->ChestBlocks.front();
+  if (glm::distance(self->GetBodyOrigin(), glm::vec3(chestPos)) > 6.f)
+    return false;
+
+  auto &inv = self->GetInventory();
+  auto &store = World.GetBlockStateStore();
+  struct SurplusSpec
+  {
+    InventoryEntryKind Kind;
+    const char *Id;
+    int Keep;
+  };
+  static constexpr SurplusSpec kSurplus[] = {
+      {InventoryEntryKind::Item, "grain", 4},
+      {InventoryEntryKind::Item, "wool", 2},
+      {InventoryEntryKind::Item, "raw_fish", 2},
+      {InventoryEntryKind::Item, "cooked_fish", 3},
+      {InventoryEntryKind::Item, "raw_meat", 2},
+      {InventoryEntryKind::Block, "wood", 4},
+      {InventoryEntryKind::Block, "stone", 4},
+      {InventoryEntryKind::Item, "coal", 4},
+      {InventoryEntryKind::Item, "iron_ingot", 2},
+  };
+  bool deposited = false;
+  for (const auto &sp : kSurplus)
+  {
+    const int have = inv.Count(sp.Kind, sp.Id);
+    if (have > sp.Keep)
+    {
+      if (store.TransferFromActorToChest(chestPos, inv, sp.Kind, sp.Id,
+                                         have - sp.Keep, selfId))
+        deposited = true;
+    }
+  }
+  return deposited;
+}
+
+std::optional<glm::vec3>
+UWorldCreatureActivitySink::FindNextPoiWaypoint(CreatureId selfId,
+                                                const glm::vec3 &currentPos) const
+{
+  const auto &pois = World.GetPoiRegistry().GetPois();
+  if (pois.empty())
+    return std::nullopt;
+  const WorldPoiRecord *best = nullptr;
+  float bestDist = std::numeric_limits<float>::max();
+  for (const auto &p : pois)
+  {
+    if (p.Kind == PoiKind::BanditCamp)
+      continue;
+    const glm::vec3 anchor(static_cast<float>(p.Anchor.x),
+                           static_cast<float>(p.Anchor.y) + 1.f,
+                           static_cast<float>(p.Anchor.z));
+    const float d = glm::distance(currentPos, anchor);
+    if (d > 14.f && d < bestDist)
+    {
+      bestDist = d;
+      best = &p;
+    }
+  }
+  (void)selfId;
+  if (!best)
+    return std::nullopt;
+  return glm::vec3(static_cast<float>(best->Anchor.x),
+                   static_cast<float>(best->Anchor.y) + 1.f,
+                   static_cast<float>(best->Anchor.z));
+}
+
+bool UWorldCreatureActivitySink::TryBlacksmithForgeStep(CreatureId selfId)
+{
+  UCreature *self = World.GetCreature(selfId);
+  if (!self || !self->GetActorCapabilities().canCraft)
+    return false;
+  auto &crafting = World.GetCraftingService();
+  auto &inv = self->GetInventory();
+  std::string reason;
+  if (inv.Count(InventoryEntryKind::Item, "raw_iron") > 0)
+  {
+    if (crafting.TryCraftForCreature(World, *self, "iron_ingot", 1, &reason))
+      return true;
+  }
+  if (inv.Count(InventoryEntryKind::Item, "iron_ingot") >= 2)
+  {
+    if (crafting.TryCraftForCreature(World, *self, "iron_sword", 1, &reason))
+      return true;
+  }
+  return crafting.TryRepairActiveForCreature(World, *self, &reason);
+}
+
+std::optional<std::pair<glm::ivec3, std::string>>
+UWorldCreatureActivitySink::FindNextBlueprintBlockToPlace(
+    CreatureId selfId, const glm::vec3 &anchor) const
+{
+  const UCreature *self = World.GetCreature(selfId);
+  if (!self || !AllowsBotWorldEdit(World.GetBotWorldEditPolicy(), true))
+    return std::nullopt;
+  // Simple village road/foundation repair blueprint around anchor: patch any
+  // air hole directly under the 3x3 plaza floor around WorkPos with mtg_cobble.
+  const int ax = static_cast<int>(std::floor(anchor.x));
+  const int ay = static_cast<int>(std::floor(anchor.y)) - 1;
+  const int az = static_cast<int>(std::floor(anchor.z));
+  for (int dx = -2; dx <= 2; ++dx)
+  {
+    for (int dz = -2; dz <= 2; ++dz)
+    {
+      const glm::ivec3 cell(ax + dx, ay, az + dz);
+      if (World.GetBlockWorld().GetBlock(cell) == BLOCK_AIR)
+      {
+        return std::make_pair(cell, std::string("mtg_cobble"));
+      }
+    }
+  }
+  return std::nullopt;
 }
 
 } // namespace cutum
