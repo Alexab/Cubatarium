@@ -152,6 +152,10 @@ public:
     TerrainCompleteCache.erase(ground);
   }
   void MarkPersistedColumnsFromWorld();
+  /// Clears all per-world residency/completeness caches and queues when
+  /// replacing or resetting the world so stale evidence cannot leak across
+  /// worlds while preserving callbacks and render/streaming configuration.
+  void ResetForWorldChange();
   void SetRenderDistance(int chunks)
   {
     VisualRenderDistance = std::max(1, chunks);

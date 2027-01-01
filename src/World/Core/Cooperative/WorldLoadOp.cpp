@@ -1145,6 +1145,10 @@ void UWorldCooperativeSession::HandleInitLoad(UWorld &world,
   world.LoadedFromChunkSave = false;
   world.MeshService->CancelAsyncMeshWork();
   world.BlockWorld.Clear();
+  if (world.Streaming)
+  {
+    world.Streaming->ResetStreamerForWorldChange();
+  }
   world.MeshService->GetCache().MarkAllDirty();
   world.GetRenderDemandStore().Clear();
   ResetFluidSurfacePackReuseCache();

@@ -64,8 +64,14 @@ void CheckNear(float actual, float expected, float eps, const char *message)
 
 void TestLegacyUiSettingsAndGlobalBindings()
 {
+  UiSettings defaultsOnly{};
+  ReadLegacyUiSettings(json::object(), defaultsOnly);
+  Check(defaultsOnly.ShowFps, "show_fps defaults to true");
+  Check(!defaultsOnly.ShowPerformance, "show_performance defaults to false");
+
   const json uiJson = {
       {"legacy_hud", true},
+      {"show_fps", false},
       {"show_performance", true},
       {"perf_log_interval_sec", 4.5},
       {"hotbar_count", 4},
@@ -85,7 +91,8 @@ void TestLegacyUiSettingsAndGlobalBindings()
 
   UiSettings parsed{};
   ReadLegacyUiSettings(uiJson, parsed);
-  Check(parsed.LegacyHud && parsed.ShowPerformance && parsed.DebugTools,
+  Check(parsed.LegacyHud && !parsed.ShowFps && parsed.ShowPerformance &&
+            parsed.DebugTools,
         "legacy ui booleans parsed");
   Check(parsed.HotbarCount == 4, "hotbar_count parsed");
   Check(parsed.ControlScheme == ControlScheme::Cubatarium,
@@ -105,6 +112,7 @@ void TestLegacyUiSettingsAndGlobalBindings()
   UiSettings reparsed{};
   ReadLegacyUiSettings(written, reparsed);
   Check(reparsed.HotbarCount == parsed.HotbarCount &&
+            reparsed.ShowFps == parsed.ShowFps &&
             reparsed.ControlScheme == parsed.ControlScheme &&
             reparsed.InvertMouseY == parsed.InvertMouseY &&
             reparsed.RawMouseInput == parsed.RawMouseInput,

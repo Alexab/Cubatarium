@@ -306,12 +306,40 @@ void UChunkStreamer::MarkPersistedColumnsFromWorld()
       });
   for (const glm::ivec3 &ground : columns)
   {
+    InvalidateTerrainSliceEvidence(ground);
     if (IsTerrainChunkCompleteCached(ground))
     {
       ++TerrainEvidenceRevision;
       ProcedurallyGenerated.insert(ground);
     }
   }
+}
+
+void UChunkStreamer::ResetForWorldChange()
+{
+  ProcedurallyGenerated.clear();
+  TerrainSeamRemeshNotified.clear();
+  ColumnGenStates.clear();
+  TerrainCompleteCache.clear();
+  ++TerrainEvidenceRevision;
+  UnloadColumnSnapshot.clear();
+  UnloadScanCursor = 0;
+  CompletedUnloadHead = 0;
+  CompletedUnloadCount = 0;
+  PreferOrdinaryUnload = false;
+  KeepShellScanIndex = 0;
+  DeferredUnloadSaves.clear();
+  DeferredUnloadSaveSet.clear();
+  LoadPriorityCenter = glm::ivec3(0);
+  CollisionUrgent = false;
+  CollisionUrgentCenter = glm::ivec3(0);
+  CollisionUrgentRadius = 0;
+  NearLoadRadius = -1;
+  FrontierLoadAhead = false;
+  ShedPrefetchLateral = false;
+  SetRequiredDataDomain(glm::ivec3(0), -1, false);
+  LastFrameStats.Reset();
+  FrameStatsPrimed = false;
 }
 
 bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,

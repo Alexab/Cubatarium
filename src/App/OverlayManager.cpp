@@ -744,6 +744,11 @@ void UOverlayManager::RenderAll(UGuiContext &gui, UGeometryEngine *geometry,
     HudScreen->SyncSlotIcons();
     notifyViewport(HudScreen.get());
     gui.RenderOverlay(*HudScreen->GetRoot(), width, height, false);
+    if (ui && ui->ShowFps && !ui->ShowPerformance)
+    {
+      HudOverlayExtras::RenderFpsCounter(gui, world, width, height, insetR,
+                                         insetT);
+    }
     if (!IsOpen(OverlayId::Console) && !IsOpen(OverlayId::Death))
     {
       HudOverlayExtras::RenderHudChatFeed(gui, session, width, height, insetL,

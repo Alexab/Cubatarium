@@ -156,6 +156,11 @@ void USettingsScreen::BuildGeneralTab(UGuiPanel &general, const GuiTheme &theme,
   worldIn->SetText(appSnap.DefaultWorld);
   general.AddChild(std::move(worldIn));
 
+  auto fps = std::make_unique<UGuiCheckbox>(&theme, Tr("Show FPS"));
+  ShowFpsBox = fps.get();
+  fps->SetChecked(appSnap.Ui.ShowFps);
+  general.AddChild(std::move(fps));
+
   auto perf = std::make_unique<UGuiCheckbox>(&theme, Tr("Show debug overlay"));
   ShowPerformanceBox = perf.get();
   perf->SetChecked(appSnap.Ui.ShowPerformance);

@@ -19,6 +19,7 @@ void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out)
                      ? UiLanguage::Russian
                      : UiLanguage::English;
   out.LegacyHud = ui.value("legacy_hud", false);
+  out.ShowFps = ui.value("show_fps", true);
   out.ShowPerformance = ui.value("show_performance", false);
   out.PerfLogIntervalSec =
       std::clamp(ui.value("perf_log_interval_sec", 2.0f), 0.25f, 60.0f);
@@ -82,6 +83,7 @@ void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings)
 {
   ui["language"] = settings.Language == UiLanguage::Russian ? "ru" : "en";
   ui["legacy_hud"] = settings.LegacyHud;
+  ui["show_fps"] = settings.ShowFps;
   ui["show_performance"] = settings.ShowPerformance;
   ui["perf_log_interval_sec"] = settings.PerfLogIntervalSec;
   ui["console_key"] = settings.ConsoleKey;

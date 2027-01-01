@@ -1661,6 +1661,10 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
   StickyRemeshAfterLight.clear();
   ServiceStickyRemeshFirst = false;
   BlockWorld.Clear();
+  if (Streaming)
+  {
+    Streaming->ResetStreamerForWorldChange();
+  }
   BlockEmissionRefreshPending = false;
   BlockEmissionRefreshCursor.reset();
   BlockEmissionRefreshSweepStarted = false;

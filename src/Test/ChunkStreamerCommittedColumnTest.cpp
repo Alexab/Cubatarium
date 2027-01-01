@@ -601,10 +601,54 @@ static void TestAirOnlyColumnLifecycle()
          "clear retires the data column counter too");
 }
 
+void TestResetForWorldChangeClearsStaleCompletenessCache()
+{
+  cutum::UBlockWorld world;
+  cutum::UBlockRegistry registry(nullptr);
+  cutum::UChunkStreamer streamer(world, registry, 1, 0, 319, -64);
+  const glm::ivec3 oldCol(2, 0, 10);
+  const glm::ivec3 newCol(-3, 0, -4);
+  const auto fillColumn = [&](glm::ivec3 col)
+  {
+    for (int z = 0; z < cutum::CHUNK_SIZE; ++z)
+      for (int x = 0; x < cutum::CHUNK_SIZE; ++x)
+        world.SetBlock({col.x * cutum::CHUNK_SIZE + x, -64,
+                        col.z * cutum::CHUNK_SIZE + z},
+                       8);
+  };
+
+  // World 1: oldCol is complete, newCol is absent and cached as false.
+  fillColumn(oldCol);
+  streamer.NotifyChunkCommitted(oldCol);
+  Expect(streamer.IsTerrainChunkCompleteCached(oldCol),
+         "world 1 complete column cached true");
+  Expect(!streamer.IsTerrainChunkCompleteCached(newCol),
+         "world 1 absent column cached false");
+
+  // World replacement clears BlockWorld and resets streamer caches.
+  const auto revBefore = streamer.GetTerrainEvidenceRevision();
+  world.Clear();
+  streamer.ResetForWorldChange();
+  Expect(streamer.GetTerrainEvidenceRevision() > revBefore,
+         "ResetForWorldChange bumps TerrainEvidenceRevision");
+  Expect(!streamer.IsTerrainChunkCompleteCached(oldCol),
+         "ResetForWorldChange drops stale true entry from previous world");
+
+  // Even if newCol was probed and cached false before cooperative generation
+  // completed, MarkPersistedColumnsFromWorld must revalidate against BlockWorld.
+  Expect(!streamer.IsTerrainChunkCompleteCached(newCol),
+         "newCol cached false before generation");
+  fillColumn(newCol);
+  streamer.MarkPersistedColumnsFromWorld();
+  Expect(streamer.IsTerrainChunkCompleteCached(newCol),
+         "MarkPersistedColumnsFromWorld clears stale false and sees new column");
+}
+
 int main(int argc,char **argv)
 {
   if(argc==3&&std::string(argv[1])=="--terrain-residency-source")
     return cutum::terrain_residency_source_fixture::Run(argv[2]);
+  TestResetForWorldChangeClearsStaleCompletenessCache();
   TestBoundedAdmissionUnderSaveVeto();
   TestSynchronousGenerationResidency();
   TestAirOnlyColumnLifecycle();

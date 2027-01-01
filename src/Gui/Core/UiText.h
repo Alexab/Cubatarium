@@ -42,6 +42,7 @@ inline constexpr Entry Labels[] = {
     {u8"Step up", u8"Автоподъём"},
     {u8"Foliage climb", u8"Лазание по листве"},
     {u8"Legacy HUD", u8"Старый интерфейс"},
+    {u8"Show FPS", u8"Показывать FPS"},
     {u8"Show debug overlay", u8"Показывать отладочные данные"},
     {u8"Show creature names", u8"Показывать имена существ"},
     {u8"Hotbar count:", u8"Панели быстрого доступа"},
