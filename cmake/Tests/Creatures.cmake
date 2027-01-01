@@ -309,3 +309,21 @@ cubatarium_add_test(NAME human_atlas_compositor_test
     LIBRARIES cubatarium_content nlohmann_json::nlohmann_json)
 add_test(NAME human_atlas_compositor_test COMMAND $<TARGET_FILE:human_atlas_compositor_test>)
 set_tests_properties(human_atlas_compositor_test PROPERTIES LABELS "unit;creatures")
+
+cubatarium_add_test(NAME faction_system_test
+    SOURCES
+        src/Creatures/Factions/FactionSystem.cpp
+        src/Test/FactionSystemTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME faction_system_test COMMAND $<TARGET_FILE:faction_system_test>)
+set_tests_properties(faction_system_test PROPERTIES LABELS "unit;creatures")
+
+cubatarium_add_test(NAME npc_role_activity_agent_test
+    SOURCES
+        src/Activity/Agents/NpcRoleActivityAgent.cpp
+        src/Activity/Npc/NpcTasks.cpp
+        src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Test/NpcRoleActivityAgentTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME npc_role_activity_agent_test COMMAND $<TARGET_FILE:npc_role_activity_agent_test>)
+set_tests_properties(npc_role_activity_agent_test PROPERTIES LABELS "unit;creatures")

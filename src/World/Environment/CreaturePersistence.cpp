@@ -166,6 +166,10 @@ void UCreaturePersistence::LoadCreatures(UWorld &owner,
         creature->SetHumanAppearance(
             c["human_appearance"].get<HumanAppearance>());
       }
+      if (c.contains("npc_profile"))
+      {
+        creature->SetNpcProfile(c["npc_profile"].get<NpcProfile>());
+      }
       creature->GetBond() = ReadCreatureBond(c);
       if (creature->GetBond().tame &&
           CountsTowardNaturalPopulationLimit(creature->GetSpawnSource()))
@@ -199,8 +203,11 @@ void UCreaturePersistence::LoadCreatures(UWorld &owner,
       creature->GetInventory().SetItemDefinitions(
           owner.GetItemDefinitionStorage());
       const bool tame = creature->GetBond().tame;
+      const bool isScenarioNpc = creature->IsScenarioNpc();
       registry.Insert(id, std::move(creature));
-      activityDirector.OnCreatureAdded(id, def->behavior.Id, &def->behavior);
+      activityDirector.OnCreatureAdded(
+          id, isScenarioNpc ? std::string("npc_role") : def->behavior.Id,
+          &def->behavior);
       if (const auto group = c.value("group_id", uint64_t{0}); group && !tame)
       {
         const auto rank = c.find("group_order");
@@ -221,6 +228,7 @@ void UCreaturePersistence::LoadCreatures(UWorld &owner,
     owner.GetItemSystem().Deserialize(data);
     USurvivalSystems::Instance().Deserialize(data);
     environment.GetCreatureEcology().Load(owner, data);
+    environment.GetFactionSystem().Deserialize(data);
     environment.SyncCreatureSpatialIndex();
   }
   catch (const std::exception &e)
@@ -254,6 +262,10 @@ void UCreaturePersistence::SaveCreatures(UWorld &owner,
         {
           item["human_appearance"] = creature.GetHumanAppearance();
         }
+        if (creature.IsScenarioNpc())
+        {
+          item["npc_profile"] = creature.GetNpcProfile();
+        }
         WriteCreatureSpawnSource(item, creature.GetSpawnSource());
         if (!creature.GetSkinId().empty())
         {
@@ -286,6 +298,7 @@ void UCreaturePersistence::SaveCreatures(UWorld &owner,
   root["creatures"] = arr;
   USurvivalSystems::Instance().Serialize(root);
   environment.GetCreatureEcology().Save(owner, root);
+  environment.GetFactionSystem().Serialize(root);
   owner.GetItemSystem().Serialize(root);
   ownership::Validate(root, json::object(), false);
 

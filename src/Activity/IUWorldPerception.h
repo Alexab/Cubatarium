@@ -106,6 +106,24 @@ public:
   {
     return std::nullopt;
   }
+  /// Normalized time of day in [0, 1); default daytime for headless tests.
+  virtual float GetTimeOfDayNormalized() const { return 0.35f; }
+  virtual bool IsNightTime() const { return false; }
+  virtual bool IsStormyWeather() const { return false; }
+  /// Nearest loose dropped world item within `radius` (for bot looting).
+  virtual std::optional<glm::vec3>
+  FindNearestDroppedItem(const glm::vec3 & /*origin*/, float /*radius*/) const
+  {
+    return std::nullopt;
+  }
+  /// Nearest block whose registry type name is in `blockNames`.
+  virtual std::optional<glm::ivec3>
+  FindNearestBlockByName(const glm::vec3 & /*origin*/, int /*radiusXZ*/,
+                         int /*radiusY*/,
+                         const std::vector<std::string> & /*blockNames*/) const
+  {
+    return std::nullopt;
+  }
 };
 
 } // namespace cutum

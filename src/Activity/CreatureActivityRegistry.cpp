@@ -2,6 +2,7 @@
 #include "Activity/Agents/BotPlayerActivityAgent.h"
 #include "Activity/Agents/FleeActivityAgent.h"
 #include "Activity/Agents/MeleeAttackActivityAgent.h"
+#include "Activity/Agents/NpcRoleActivityAgent.h"
 #include "Activity/Agents/WanderActivityAgent.h"
 #include "Activity/CreatureActivityDirector.h"
 #include <memory>
@@ -18,6 +19,7 @@ void RegisterDefaultCreatureActivityAgents(UCreatureActivityDirector &director)
       std::make_unique<UFleeActivityAgent>("flee", SimpleFsmMode::Flee));
   director.RegisterAgent(std::make_unique<UMeleeAttackActivityAgent>());
   director.RegisterAgent(std::make_unique<UBotPlayerActivityAgent>());
+  director.RegisterAgent(std::make_unique<UNpcRoleActivityAgent>());
 }
 
 } // namespace cutum

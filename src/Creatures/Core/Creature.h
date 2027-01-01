@@ -2,6 +2,7 @@
 #define CREATURE_H
 
 #include "Creatures/Core/HumanAppearance.h"
+#include "Creatures/Core/NpcProfile.h"
 #include "Items/ItemActionPulse.h"
 #include "Pose/HumanMotionTypes.h"
 
@@ -318,9 +319,15 @@ public:
     HumanLook = std::move(value);
   }
 
+  const NpcProfile &GetNpcProfile() const { return Npc; }
+  NpcProfile &GetNpcProfileMutable() { return Npc; }
+  void SetNpcProfile(NpcProfile value) { Npc = std::move(value); }
+  bool IsScenarioNpc() const { return Npc.IsConfiguredNpc(); }
+
 protected:
   const ArmorGroups *GetActiveOffhandArmor() const;
   HumanAppearance HumanLook;
+  NpcProfile Npc;
   CreatureId Id;
   std::string TypeId;
   CreatureSpawnSource SpawnSource{CreatureSpawnSource::CreativeManual};

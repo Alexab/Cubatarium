@@ -2,10 +2,13 @@
 
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
+#include "Creatures/Core/NpcProfile.h"
+#include "Creatures/Core/RoleAppearancePreset.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Environment/CreatureSpawnPlacement.h"
+#include "Creatures/Factions/FactionSystem.h"
 #include "Creatures/Locomotion/CreatureLocomotionController.h"
 #include "Creatures/Player/User.h"
 #include "Creatures/Stats/CreatureVitalsSystem.h"
@@ -14,6 +17,7 @@
 #include "Game/ModePolicy.h"
 #include "Render/Camera/Camera.h"
 #include "World/Core/World.h"
+#include "World/Environment/BotSpawnService.h"
 #include "World/Items/WorldItemSystem.h"
 
 #include <algorithm>
@@ -461,6 +465,194 @@ CommandResult HandleSpawnCommand(const std::shared_ptr<UWorld> &world,
   return {true, "Spawned " + species + " Id=" + std::to_string(id)};
 }
 
+CommandResult HandleBotCommand(const std::shared_ptr<UWorld> &world,
+                               const std::vector<std::string> &args)
+{
+  if (!world)
+    return {false, "No world"};
+  if (args.size() < 2)
+  {
+    return {false,
+            "Usage: /bot <spawn|list|tp|role|faction|cmd|rep> ..."};
+  }
+  const std::string sub = commands_detail::Lower(args[1]);
+  if (sub == "spawn")
+  {
+    const std::string role =
+        args.size() >= 3 ? commands_detail::Lower(args[2]) : "companion";
+    uint64_t seed = 0;
+    if (args.size() >= 4)
+    {
+      try
+      {
+        seed = std::stoull(args[3]);
+      }
+      catch (...)
+      {
+        return {false, "Invalid seed: " + args[3]};
+      }
+    }
+    std::optional<FactionId> faction;
+    if (args.size() >= 5)
+      faction = ParseFactionId(commands_detail::Lower(args[4]),
+                               DefaultFactionForRole(role));
+
+    const CreatureDefinition *def = world->GetCreatureDefinition("bot");
+    if (!def)
+      return {false, "Bot species definition not loaded"};
+    glm::vec3 viewerSize(0.6f, 1.8f, 0.6f);
+    if (const UCreature *viewer = world->GetPlayerCreature())
+      viewerSize = viewer->GetCollisionSize();
+    const glm::vec3 bodyOrigin = ComputeSpawnBodyOriginAhead(
+        *world, SpawnAheadDistance(0.5f * std::max(viewerSize.x, viewerSize.z),
+                                   def->bounds.restSizeBlocks));
+
+    BotSpawnSpec spec;
+    spec.RoleId = role;
+    spec.BodyOrigin = bodyOrigin;
+    spec.Seed = seed;
+    spec.FactionOverride = faction;
+    if (role == "companion")
+      spec.OwnerId = world->GetPlayerCreatureId();
+    spec.Source = world->GetAllowCheats() ? CreatureSpawnSource::Kept
+                                          : CreatureSpawnSource::DebugCommand;
+    const CreatureId id = UBotSpawnService::SpawnRoleBot(*world, spec);
+    if (id == 0)
+      return {false, "Failed to spawn bot"};
+    const UCreature *spawned = world->GetCreature(id);
+    const std::string name =
+        spawned ? spawned->GetNpcProfile().DisplayName : role;
+    return {true, "Spawned bot '" + name + "' role=" + role +
+                      " faction=" +
+                      FactionIdToString(
+                          spawned ? spawned->GetNpcProfile().Faction
+                                  : DefaultFactionForRole(role)) +
+                      " Id=" + std::to_string(id)};
+  }
+
+  if (sub == "list")
+  {
+    std::ostringstream oss;
+    int count = 0;
+    world->ForEachCreature(
+        [&](const UCreature &c)
+        {
+          if (!c.IsScenarioNpc() && c.GetTypeId() != "bot")
+            return;
+          ++count;
+          const auto &p = c.GetNpcProfile();
+          const auto pos = c.GetBodyOrigin();
+          oss << "#" << c.GetId() << " "
+              << (p.DisplayName.empty() ? c.GetTypeId() : p.DisplayName)
+              << " [" << (p.RoleId.empty() ? "bot" : p.RoleId) << "/"
+              << FactionIdToString(world->ResolveCreatureFaction(c)) << "] HP="
+              << static_cast<int>(c.GetVitals().health) << " ("
+              << static_cast<int>(pos.x) << "," << static_cast<int>(pos.y)
+              << "," << static_cast<int>(pos.z) << ")\n";
+        });
+    if (count == 0)
+      return {true, "No active bots"};
+    return {true, "Bots (" + std::to_string(count) + "):\n" + oss.str()};
+  }
+
+  if (sub == "rep")
+  {
+    const CreatureId playerId = world->GetPlayerCreatureId();
+    if (playerId == 0)
+      return {false, "No active player"};
+    const FactionId faction =
+        args.size() >= 3
+            ? ParseFactionId(commands_detail::Lower(args[2]),
+                             FactionId::Villagers)
+            : FactionId::Villagers;
+    if (args.size() >= 4)
+    {
+      try
+      {
+        const int delta = std::stoi(args[3]);
+        const int next =
+            world->GetFactionSystem().AdjustReputation(playerId, faction, delta);
+        return {true, std::string("Reputation with ") +
+                          FactionIdToString(faction) + " = " +
+                          std::to_string(next)};
+      }
+      catch (...)
+      {
+        return {false, "Usage: /bot rep <faction> [delta]"};
+      }
+    }
+    const int cur = world->GetFactionSystem().GetReputation(playerId, faction);
+    return {true, std::string("Reputation with ") + FactionIdToString(faction) +
+                      " = " + std::to_string(cur)};
+  }
+
+  if (args.size() < 3)
+  {
+    return {false,
+            "Usage: /bot <tp|role|faction|cmd> <creature_id> [value]"};
+  }
+  CreatureId targetId = 0;
+  try
+  {
+    targetId = static_cast<CreatureId>(std::stoull(args[2]));
+  }
+  catch (...)
+  {
+    return {false, "Invalid creature id: " + args[2]};
+  }
+  UCreature *bot = world->GetCreature(targetId);
+  if (!bot || bot->IsPlayerCharacter())
+    return {false, "Bot not found: " + args[2]};
+
+  if (sub == "tp")
+  {
+    const glm::vec3 dst = ComputeSpawnBodyOriginAhead(*world, 2.5f);
+    bot->SetBodyOrigin(dst);
+    world->Creatures().SnapCreatureFeetToGround(*bot);
+    world->SyncPhysicalCreatureIndex();
+    return {true, "Teleported bot Id=" + std::to_string(targetId)};
+  }
+  if (sub == "role")
+  {
+    if (args.size() < 4)
+      return {false, "Usage: /bot role <id> <role>"};
+    const std::string role = commands_detail::Lower(args[3]);
+    UBotSpawnService::ApplyRoleToCreature(*world, *bot, role, 0, std::nullopt,
+                                          true);
+    return {true, "Bot Id=" + std::to_string(targetId) + " role=" + role};
+  }
+  if (sub == "faction")
+  {
+    if (args.size() < 4)
+      return {false, "Usage: /bot faction <id> <faction>"};
+    const FactionId f = ParseFactionId(commands_detail::Lower(args[3]),
+                                       FactionId::Villagers);
+    bot->GetNpcProfileMutable().Faction = f;
+    return {true, "Bot Id=" + std::to_string(targetId) +
+                      " faction=" + FactionIdToString(f)};
+  }
+  if (sub == "cmd")
+  {
+    if (args.size() < 4)
+      return {false, "Usage: /bot cmd <id> <follow|stay|patrol|guard>"};
+    const CompanionOrder order =
+        ParseCompanionOrder(commands_detail::Lower(args[3]));
+    auto &p = bot->GetNpcProfileMutable();
+    p.Order = order;
+    if (order == CompanionOrder::GuardArea || order == CompanionOrder::Stay)
+    {
+      p.HomePos = bot->GetBodyOrigin();
+      p.HasHome = true;
+    }
+    if (p.OwnerId == 0)
+      p.OwnerId = world->GetPlayerCreatureId();
+    return {true, "Bot Id=" + std::to_string(targetId) +
+                      " order=" + CompanionOrderToString(order)};
+  }
+
+  return {false, "Unknown /bot subcommand: " + sub};
+}
+
 } // namespace
 
 void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
@@ -735,6 +927,31 @@ void RegisterCreatureCommands(UGameSession &session, UCommandRegistry &registry)
         return {true, "Returned to player"};
       },
       {}});
+
+  registry.Register(CommandSpec{
+      "bot",
+      {},
+      "/bot <spawn|list|tp|role|faction|cmd|rep> ...",
+      "Spawn, inspect, and command scenario NPC bots",
+      CommandPermission::CreativeOrCheats,
+      [world](const std::vector<std::string> &args)
+      { return HandleBotCommand(world, args); },
+      [](const std::vector<std::string> &args) -> std::vector<std::string>
+      {
+        if (args.size() == 2)
+          return {"spawn", "list", "tp", "role", "faction", "cmd", "rep"};
+        if (args.size() == 3 && commands_detail::Lower(args[1]) == "spawn")
+          return AllRoleAppearancePresetIds();
+        if (args.size() == 3 && commands_detail::Lower(args[1]) == "rep")
+          return {"villagers", "traders", "bandits", "player"};
+        if (args.size() == 4 && commands_detail::Lower(args[1]) == "role")
+          return AllRoleAppearancePresetIds();
+        if (args.size() == 4 && commands_detail::Lower(args[1]) == "faction")
+          return {"player", "villagers", "traders", "bandits", "wildlife", "monsters"};
+        if (args.size() == 4 && commands_detail::Lower(args[1]) == "cmd")
+          return {"follow", "stay", "patrol", "guard"};
+        return {};
+      }});
 
   registry.Register(CommandSpec{
       "select_appearance",

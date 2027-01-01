@@ -8,6 +8,7 @@
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Ecology/CreatureEcology.h"
+#include "Creatures/Factions/FactionSystem.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
 #include "World/Collision/IUCreatureCollisionQuery.h"
@@ -208,6 +209,11 @@ public:
   const UCreatureEcology &GetCreatureEcology() const { return Ecology; }
   UCreatureBonds &GetCreatureBonds() { return Bonds; }
   const UCreatureBonds &GetCreatureBonds() const { return Bonds; }
+  UFactionSystem &GetFactionSystem() { return Factions; }
+  const UFactionSystem &GetFactionSystem() const { return Factions; }
+  FactionId ResolveCreatureFaction(const UCreature &creature) const;
+  void NoteCreatureHurtFactions(CreatureId attackerId, const UCreature &victim);
+  void NoteCreatureKilledFactions(CreatureId killerId, const UCreature &victim);
   bool MoveCreatureUnseen(UCreature &creature, const glm::vec3 &beside);
   bool IsVisibleToPlayer(const glm::vec3 &origin, float height) const;
   UCreaturePosePresenterRegistry &GetPosePresenterRegistry()
@@ -230,6 +236,7 @@ private:
   UCreatureGroupRegistry CreatureGroups;
   UCreatureEcology Ecology;
   UCreatureBonds Bonds;
+  UFactionSystem Factions;
   UCreaturePosePresenterRegistry PosePresenterRegistry;
 };
 

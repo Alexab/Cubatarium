@@ -878,6 +878,13 @@ public:
   std::optional<ForageSpot> FindForage(const CreatureDiet &diet,
                                        const glm::vec3 &position,
                                        float radius) const override;
+  float GetTimeOfDayNormalized() const override;
+  bool IsStormyWeather() const override;
+  std::optional<glm::vec3>
+  FindNearestDroppedItem(const glm::vec3 &origin, float radius) const override;
+  std::optional<glm::ivec3> FindNearestBlockByName(
+      const glm::vec3 &origin, int radiusXZ, int radiusY,
+      const std::vector<std::string> &blockNames) const override;
   std::optional<CreatureId> PickCreatureByView(const glm::vec3 &eye,
                                                const glm::vec3 &front,
                                                float maxDistance) const;
@@ -1243,7 +1250,7 @@ public:
   };
   CaveBiomeIds CaveBiomeAt(const glm::vec3 &position) const;
   /// True between dusk and dawn (DayNightFactor below half).
-  bool IsNightTime() const;
+  bool IsNightTime() const override;
   WeatherSample SampleWeatherAt(const glm::vec3 &position) const;
   double GetWeatherSimulationTimeSec() const;
   void UpdateChunkWeatherState(glm::ivec3 chunk_coord,
@@ -1806,6 +1813,7 @@ public:
     {
       Environment.GetCreatureEcology().NoteKill(*this, killer, victim);
     }
+    Environment.NoteCreatureKilledFactions(killer, victim);
   }
   /// `gameplay.creature_ecology`: hunger, grazing, hunting and spawning by
   /// food and prey.
@@ -1856,12 +1864,22 @@ public:
   {
     return Environment.GetCreatureBonds();
   }
+  UFactionSystem &GetFactionSystem() { return Environment.GetFactionSystem(); }
+  const UFactionSystem &GetFactionSystem() const
+  {
+    return Environment.GetFactionSystem();
+  }
+  FactionId ResolveCreatureFaction(const UCreature &creature) const
+  {
+    return Environment.ResolveCreatureFaction(creature);
+  }
   void NoteCreatureHurt(CreatureId attacker, UCreature &victim)
   {
     if (IsCreatureBondsEnabled())
     {
       Environment.GetCreatureBonds().NoteHurt(*this, attacker, victim);
     }
+    Environment.NoteCreatureHurtFactions(attacker, victim);
   }
   bool MoveCreatureUnseen(UCreature &creature, const glm::vec3 &beside)
   {

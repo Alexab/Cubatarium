@@ -67,6 +67,9 @@ set(SOURCES
     src/Activity/Agents/FleeActivityAgent.cpp
     src/Activity/Agents/MeleeAttackActivityAgent.cpp
     src/Activity/Agents/BotPlayerActivityAgent.cpp
+    src/Activity/Agents/NpcRoleActivityAgent.cpp
+    src/Activity/Npc/NpcTasks.cpp
+    src/Creatures/Factions/FactionSystem.cpp
     src/Activity/Brain/SimpleFsmBrain.cpp
     src/Activity/Helpers/CreatureHostility.cpp
     src/Navigation/WorldNavigationQueries.cpp
@@ -156,6 +159,7 @@ set(SOURCES
     src/World/Environment/CreatureRegistry.cpp
     src/World/Environment/CreaturePopulationController.cpp
     src/World/Environment/CreaturePersistence.cpp
+    src/World/Environment/BotSpawnService.cpp
     src/World/Environment/WeatherBiomeUtil.cpp
     src/World/Environment/WeatherAutoController.cpp
     src/World/Lighting/LitApplyInstaller.cpp

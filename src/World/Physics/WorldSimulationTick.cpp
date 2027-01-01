@@ -870,6 +870,7 @@ void UWorldSimulationTick::TickSurvivalSystems(UWorld &world, float dt)
   {
     world.GetCreatureBonds().Tick(world, dt);
   }
+  world.GetFactionSystem().Tick(dt);
   const auto tStatus = clock_t::now();
   StatusEffectSystem::Tick(world, world.GetGameMode(), dt);
   world.PhysicsTelemetryData.StatusEffectsTickMs =
