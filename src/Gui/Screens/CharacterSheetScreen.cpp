@@ -1,5 +1,6 @@
 #include "Gui/Screens/CharacterSheetScreen.h"
 #include "Core/Utf8Util.h"
+#include "Creatures/Core/RoleAppearancePreset.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiKeyCodes.h"
@@ -402,47 +403,65 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
   toggle->SetOnClick([this] { SetSection(EditingAppearance ? 1 : 3); });
   body->AddChild(std::move(toggle));
   auto customization = std::make_unique<UGuiPanel>(&theme);
-  customization->ReserveChildren(page.AppearanceButtons.size());
+  customization->ReserveChildren(1 + page.AppearanceButtons.size() + 3);
   page.AppearancePanel = customization.get();
+
+  auto appTabs = std::make_unique<UGuiTabBar>(&theme);
+  page.AppearanceTabs = appTabs.get();
+  page.AppearanceTabs->SetTabs(
+      {Tr("Body"), Tr("Face"), Tr("Clothes"), Tr("Gear")});
+  page.AppearanceTabs->SetActiveTab(AppearanceCategory);
+  page.AppearanceTabs->SetOnTabChanged(
+      [this](int cat)
+      {
+        AppearanceCategory = std::clamp(cat, 0, 3);
+        RefreshLabels();
+      });
+  customization->AddChild(std::move(appTabs));
+
   for (int row = 0; row < 6; ++row)
   {
     auto button = std::make_unique<UGuiButton>(&theme, "");
     page.AppearanceButtons[row] = button.get();
-    button->SetOnClick(
-        [this, row]
-        {
-          auto cycle = [](auto options, std::string &value)
-          {
-            size_t i = 0;
-            while (i < options.size() && value != options[i])
-              ++i;
-            value = options[(i + 1) % options.size()];
-          };
-          if (row == 0)
-            cycle(HumanAppearance::Bodies, DraftAppearance.bodyVariant);
-          if (row == 1)
-          {
-            const std::array<const char *, 3> outfits{"", "human_adventurer",
-                                                      "human_guard"};
-            cycle(outfits, DraftSkin);
-          }
-          if (row == 2)
-            cycle(HumanAppearance::Hairstyles, DraftAppearance.hairstyleId);
-          if (row == 3)
-            cycle(HumanAppearance::Colors, DraftAppearance.hairColorId);
-          if (row == 4 && Stats &&
-              !Stats->ApplyHumanAppearance(DraftAppearance, DraftSkin))
-            return;
-          if (row >= 4)
-          {
-            DraftInitialized = false;
-            SetSection(1);
-            return;
-          }
-          RefreshLabels();
-        });
+    button->SetOnClick([this, row] { HandleAppearanceRowClick(row); });
     customization->AddChild(std::move(button));
   }
+
+  auto randBtn = std::make_unique<UGuiButton>(&theme, Tr("Randomize"));
+  page.AppearanceRandomize = randBtn.get();
+  randBtn->SetOnClick(
+      [this]
+      {
+        DraftAppearance = RollRandomHumanAppearance(++AppearanceRandomCounter *
+                                                        0x9e3779b97f4a7c15ULL ^
+                                                    DraftOwnerId);
+        DraftSkin.clear();
+        RefreshLabels();
+      });
+  customization->AddChild(std::move(randBtn));
+
+  auto applyBtn = std::make_unique<UGuiButton>(&theme, Tr("Apply"));
+  page.AppearanceApply = applyBtn.get();
+  applyBtn->SetOnClick(
+      [this]
+      {
+        if (Stats && !Stats->ApplyHumanAppearance(DraftAppearance, DraftSkin))
+          return;
+        DraftInitialized = false;
+        SetSection(1);
+      });
+  customization->AddChild(std::move(applyBtn));
+
+  auto cancelBtn = std::make_unique<UGuiButton>(&theme, Tr("Cancel"));
+  page.AppearanceCancel = cancelBtn.get();
+  cancelBtn->SetOnClick(
+      [this]
+      {
+        DraftInitialized = false;
+        SetSection(1);
+      });
+  customization->AddChild(std::move(cancelBtn));
+
   body->AddChild(std::move(customization));
 
   BuildEquipmentPanel(page, *body, theme);
@@ -561,6 +580,126 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
   ViewportH = height;
 }
 
+void UCharacterSheetScreen::HandleAppearanceRowClick(int row)
+{
+  auto cycle = [](const auto &options, std::string &value)
+  {
+    size_t i = 0;
+    while (i < options.size() && value != options[i])
+      ++i;
+    value = options[(i + 1) % options.size()];
+  };
+
+  if (AppearanceCategory == 0)
+  {
+    if (row == 0)
+    {
+      cycle(HumanAppearance::Bodies, DraftAppearance.bodyVariant);
+      DraftAppearance.Normalize();
+    }
+    else if (row == 1)
+    {
+      const std::array<const char *, 3> outfits{"", "human_adventurer",
+                                                "human_guard"};
+      cycle(outfits, DraftSkin);
+    }
+    else if (row == 2)
+      cycle(HumanAppearance::Hairstyles, DraftAppearance.hairstyleId);
+    else if (row == 3)
+      cycle(HumanAppearance::Colors, DraftAppearance.hairColorId);
+    else if (row == 4)
+    {
+      static constexpr std::array<float, 5> kHeights{0.95f, 0.98f, 1.00f, 1.02f,
+                                                     1.04f};
+      size_t idx = 0;
+      float bestDiff = 99.f;
+      for (size_t i = 0; i < kHeights.size(); ++i)
+      {
+        const float d = std::abs(DraftAppearance.heightScale - kHeights[i]);
+        if (d < bestDiff)
+        {
+          bestDiff = d;
+          idx = i;
+        }
+      }
+      DraftAppearance.heightScale = kHeights[(idx + 1) % kHeights.size()];
+    }
+    else if (row == 5)
+    {
+      const auto &ids = AllRoleAppearancePresetIds();
+      AppearancePresetIndex = (AppearancePresetIndex + 1) % ids.size();
+      const auto preset =
+          MakeBuiltinRoleAppearancePreset(ids[AppearancePresetIndex]);
+      DraftAppearance = RollAppearanceFromPreset(
+          preset, ++AppearanceRandomCounter * 0x517cc1b727220a95ULL);
+      DraftSkin = preset.BaseSkinId;
+    }
+  }
+  else if (AppearanceCategory == 1)
+  {
+    if (row == 0)
+      cycle(HumanAppearance::SkinTones, DraftAppearance.skinToneId);
+    else if (row == 1)
+      cycle(HumanAppearance::EyeColors, DraftAppearance.eyeColorId);
+    else if (row == 2)
+      cycle(HumanAppearance::FaceStyles, DraftAppearance.faceStyleId);
+    else if (row == 3)
+    {
+      if (DraftAppearance.bodyVariant != "female")
+        cycle(HumanAppearance::FacialHairs, DraftAppearance.facialHairId);
+    }
+    else if (row == 4)
+      cycle(HumanAppearance::Colors, DraftAppearance.hairColorId);
+    else if (row == 5)
+    {
+      DraftAppearance = HumanAppearance{};
+      DraftSkin.clear();
+    }
+  }
+  else if (AppearanceCategory == 2)
+  {
+    if (row == 0)
+      cycle(HumanAppearance::Tops, DraftAppearance.topId);
+    else if (row == 1)
+      cycle(HumanAppearance::ClothingColors, DraftAppearance.topPrimaryColor);
+    else if (row == 2)
+      cycle(HumanAppearance::ClothingColors, DraftAppearance.topAccentColor);
+    else if (row == 3)
+      cycle(HumanAppearance::Bottoms, DraftAppearance.bottomId);
+    else if (row == 4)
+      cycle(HumanAppearance::ClothingColors, DraftAppearance.bottomColor);
+    else if (row == 5)
+    {
+      DraftAppearance.topId = "default";
+      DraftAppearance.topPrimaryColor = "default";
+      DraftAppearance.topAccentColor = "default";
+      DraftAppearance.bottomId = "default";
+      DraftAppearance.bottomColor = "default";
+      DraftAppearance.footwearId = "default";
+      DraftAppearance.footwearColor = "default";
+      DraftAppearance.outerwearId = "none";
+      DraftAppearance.outerwearColor = "default";
+    }
+  }
+  else if (AppearanceCategory == 3)
+  {
+    if (row == 0)
+      cycle(HumanAppearance::Footwears, DraftAppearance.footwearId);
+    else if (row == 1)
+      cycle(HumanAppearance::ClothingColors, DraftAppearance.footwearColor);
+    else if (row == 2)
+      cycle(HumanAppearance::Outerwears, DraftAppearance.outerwearId);
+    else if (row == 3)
+      cycle(HumanAppearance::ClothingColors, DraftAppearance.outerwearColor);
+    else if (row == 4)
+      cycle(HumanAppearance::HeadwearAccessories,
+            DraftAppearance.headwearAccessoryId);
+    else if (row == 5)
+      cycle(HumanAppearance::BackAccessories, DraftAppearance.backAccessoryId);
+  }
+  RefreshLabels();
+}
+
 void UCharacterSheetScreen::SetSection(int section)
 {
   Section = std::clamp(section, 0, 3);
@@ -604,6 +743,7 @@ std::string UCharacterSheetScreen::GetSectionStateKey() const
   return (Widgets.Search ? Widgets.Search->GetText() : "") + "|" +
          std::to_string(RecoveryMode) + "|" + std::to_string(RecoveryOffset) +
          "|" + std::to_string(Widgets.StatsScroll->GetScrollY()) + "|" +
+         std::to_string(AppearanceCategory) + "|" +
          DraftAppearance.Key() + "|" + DraftSkin + "|" +
          std::to_string(Widgets.PreviewViewport->GetYaw()) + "|" +
          std::to_string(Widgets.PreviewViewport->GetPitch());

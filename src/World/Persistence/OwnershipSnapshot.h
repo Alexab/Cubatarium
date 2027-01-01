@@ -246,9 +246,17 @@ inline bool ValidCachedUserField(std::string_view key, const nlohmann::json &val
   {
     if (!value.is_object())
       return false;
-    for (const char *name : {"body_variant","hairstyle_id","hair_color_id"})
+    for (const char *name : {"body_variant", "hairstyle_id", "hair_color_id",
+                             "skin_tone_id", "eye_color_id", "face_style_id",
+                             "facial_hair_id", "top_id", "top_primary_color",
+                             "top_accent_color", "bottom_id", "bottom_color",
+                             "footwear_id", "footwear_color", "outerwear_id",
+                             "outerwear_color", "headwear_accessory_id",
+                             "back_accessory_id"})
       if (value.contains(name) && !value.at(name).is_string())
         return false;
+    if (value.contains("height_scale") && !scalar(value.at("height_scale")))
+      return false;
     return true;
   }
   return value.is_string();

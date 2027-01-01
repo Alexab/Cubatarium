@@ -20,12 +20,38 @@ inline void MeasureSkeletonGeometry(const CreatureBoneSkeletonGeometry &geometry
     out.Text(bone.first);
 }
 
+inline void MeasureHumanAppearanceBacking(const HumanAppearance &h, StlSourceStorage &s) noexcept
+{
+  s.Text(h.bodyVariant);
+  s.Text(h.hairstyleId);
+  s.Text(h.hairColorId);
+  s.Text(h.skinToneId);
+  s.Text(h.eyeColorId);
+  s.Text(h.faceStyleId);
+  s.Text(h.facialHairId);
+  s.Text(h.topId);
+  s.Text(h.topPrimaryColor);
+  s.Text(h.topAccentColor);
+  s.Text(h.bottomId);
+  s.Text(h.bottomColor);
+  s.Text(h.footwearId);
+  s.Text(h.footwearColor);
+  s.Text(h.outerwearId);
+  s.Text(h.outerwearColor);
+  s.Text(h.headwearAccessoryId);
+  s.Text(h.backAccessoryId);
+}
+
 // Value backing only. Count shared appearance objects at their owner separately.
 inline void MeasureAppearanceBacking(const ResolvedCreatureAppearance &a, StlSourceStorage &s) noexcept
 {
   s.Text(a.effectiveSkinId);
   s.Text(a.geometryFileOverride);
+  s.Text(a.geometrySourceDirectoryOverride);
   s.Text(a.appearanceKey);
+  s.Text(a.modularLayersRoot);
+  s.Text(a.modularCompositeKey);
+  MeasureHumanAppearanceBacking(a.modularHumanAppearance, s);
   s.Text(a.visualBackend);
   s.Text(a.textureLayout);
   s.Text(a.defaultTextureKey);

@@ -1,0 +1,114 @@
+{
+  "role_id": "bandit_raider",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "mohawk",
+    "shaggy",
+    "buzz",
+    "ponytail",
+    "none"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Bandit Raider",
+  "base_skin_id": "",
+  "face_styles": [
+    "stern",
+    "scar",
+    "calm"
+  ],
+  "facial_hairs": [
+    "none",
+    "stubble",
+    "short_beard",
+    "full_beard",
+    "mustache"
+  ],
+  "tops": [
+    "vest",
+    "gambeson",
+    "brigandine"
+  ],
+  "top_primary_colors": [
+    "charcoal",
+    "black",
+    "rust",
+    "crimson",
+    "brown"
+  ],
+  "top_accent_colors": [
+    "crimson",
+    "rust",
+    "black",
+    "charcoal"
+  ],
+  "bottoms": [
+    "reinforced",
+    "trousers",
+    "breeches"
+  ],
+  "bottom_colors": [
+    "black",
+    "charcoal",
+    "brown"
+  ],
+  "footwears": [
+    "heavy_boots",
+    "boots"
+  ],
+  "footwear_colors": [
+    "black",
+    "charcoal"
+  ],
+  "outerwears": [
+    "bandolier",
+    "belt",
+    "cloak"
+  ],
+  "outerwear_colors": [
+    "black",
+    "crimson",
+    "charcoal",
+    "rust"
+  ],
+  "headwear_accessories": [
+    "bandana",
+    "hood",
+    "none"
+  ],
+  "back_accessories": [
+    "none",
+    "travel_pack"
+  ]
+}

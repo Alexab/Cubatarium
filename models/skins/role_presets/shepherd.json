@@ -1,0 +1,113 @@
+{
+  "role_id": "shepherd",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Shepherd",
+  "base_skin_id": "",
+  "face_styles": [
+    "calm",
+    "smiling",
+    "freckles"
+  ],
+  "facial_hairs": [
+    "none",
+    "stubble",
+    "short_beard",
+    "full_beard"
+  ],
+  "tops": [
+    "tunic",
+    "vest",
+    "cloak_tunic"
+  ],
+  "top_primary_colors": [
+    "cream",
+    "linen",
+    "sage",
+    "tan"
+  ],
+  "top_accent_colors": [
+    "brown",
+    "ochre",
+    "forest"
+  ],
+  "bottoms": [
+    "breeches",
+    "trousers"
+  ],
+  "bottom_colors": [
+    "brown",
+    "tan",
+    "charcoal"
+  ],
+  "footwears": [
+    "boots",
+    "shoes"
+  ],
+  "footwear_colors": [
+    "brown",
+    "tan"
+  ],
+  "outerwears": [
+    "shoulder_cape",
+    "cloak",
+    "sash"
+  ],
+  "outerwear_colors": [
+    "cream",
+    "tan",
+    "brown"
+  ],
+  "headwear_accessories": [
+    "wool_cap",
+    "straw_hat",
+    "none"
+  ],
+  "back_accessories": [
+    "shepherd_pack",
+    "shepherd_pack",
+    "travel_pack"
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "role_id": "bandit_leader",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "mohawk",
+    "long",
+    "ponytail",
+    "shaggy",
+    "short"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 1.0,
+  "height_max": 1.04,
+  "display_name": "Bandit Leader",
+  "base_skin_id": "",
+  "face_styles": [
+    "scar",
+    "stern"
+  ],
+  "facial_hairs": [
+    "short_beard",
+    "full_beard",
+    "mustache",
+    "none"
+  ],
+  "tops": [
+    "brigandine",
+    "cloak_tunic"
+  ],
+  "top_primary_colors": [
+    "black",
+    "crimson",
+    "charcoal"
+  ],
+  "top_accent_colors": [
+    "crimson",
+    "gold",
+    "rust"
+  ],
+  "bottoms": [
+    "reinforced"
+  ],
+  "bottom_colors": [
+    "black",
+    "charcoal"
+  ],
+  "footwears": [
+    "heavy_boots"
+  ],
+  "footwear_colors": [
+    "black"
+  ],
+  "outerwears": [
+    "cloak",
+    "shoulder_cape"
+  ],
+  "outerwear_colors": [
+    "crimson",
+    "black"
+  ],
+  "headwear_accessories": [
+    "bandana",
+    "hood",
+    "ranger_hat"
+  ],
+  "back_accessories": [
+    "travel_pack",
+    "none"
+  ]
+}

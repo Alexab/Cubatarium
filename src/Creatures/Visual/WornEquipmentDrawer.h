@@ -149,7 +149,9 @@ public:
                                  const glm::mat4 &bodyMat,
                                  BoneMatrixLookupView bones,
                                  BoneBoundsLookupView bounds = {},
-                                 const UItemDefinitionStorage *items = nullptr);
+                                 const UItemDefinitionStorage *items = nullptr,
+                                 bool allowHeadCosmetic = true,
+                                 bool allowBackCosmetic = true);
 
   /// Hotbar (rightItem) + offhand (leftItem) held meshes.
   static void SubmitWieldedFromCreature(CreatureDrawQueue &queue,

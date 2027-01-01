@@ -1,0 +1,125 @@
+{
+  "role_id": "villager",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Villager",
+  "base_skin_id": "",
+  "face_styles": [
+    "calm",
+    "smiling",
+    "freckles",
+    "aged"
+  ],
+  "facial_hairs": [
+    "none",
+    "none",
+    "stubble",
+    "mustache",
+    "short_beard"
+  ],
+  "tops": [
+    "tunic",
+    "shirt",
+    "vest"
+  ],
+  "top_primary_colors": [
+    "linen",
+    "cream",
+    "sage",
+    "ochre",
+    "slate",
+    "navy",
+    "rust",
+    "plum"
+  ],
+  "top_accent_colors": [
+    "brown",
+    "tan",
+    "cream",
+    "ochre"
+  ],
+  "bottoms": [
+    "trousers",
+    "breeches",
+    "skirt"
+  ],
+  "bottom_colors": [
+    "brown",
+    "tan",
+    "slate",
+    "navy",
+    "charcoal"
+  ],
+  "footwears": [
+    "shoes",
+    "boots",
+    "sandals"
+  ],
+  "footwear_colors": [
+    "brown",
+    "tan",
+    "charcoal"
+  ],
+  "outerwears": [
+    "none",
+    "belt",
+    "sash"
+  ],
+  "outerwear_colors": [
+    "brown",
+    "tan",
+    "ochre",
+    "sage"
+  ],
+  "headwear_accessories": [
+    "none",
+    "none",
+    "wool_cap",
+    "straw_hat"
+  ],
+  "back_accessories": [
+    "none"
+  ]
+}

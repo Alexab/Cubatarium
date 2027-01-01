@@ -103,7 +103,11 @@ void UCreatureVisualBoneSkeleton::UpdatePose(
     facts.verticalSpeed = -.1f;
   }
   BodyOrigin = creature.GetFeetPosition();
-  BodyScale = creature.GetBodyScale();
+  const float appearanceHeight =
+      (animDef.Id == "human" || animDef.Id == "bot")
+          ? creature.GetHumanAppearance().heightScale
+          : 1.0f;
+  BodyScale = creature.GetBodyScale() * appearanceHeight;
   BodyYawDeg = ComputeBodyYawDeg(creature, animDef);
   SpeciesId = animDef.Id;
   const std::string geoFile = !Appearance.geometryFileOverride.empty()
@@ -309,9 +313,16 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
         !IsCarryArmBone(MeshAsset->geometry.bones[boneIdx].name))
       continue;
     const auto &headGear = PoseCreature->GetInventory().GetEquippedArmor(0);
+    const bool realHelmetWorn = !headGear.empty && !headGear.broken &&
+                                !headGear.Id.empty() && headGear.wear < 1.f;
+    const bool cosmeticHidesHair =
+        !realHelmetWorn && !Appearance.hideHeadAccessory &&
+        (PoseCreature->GetTypeId() == "human" ||
+         PoseCreature->GetTypeId() == "bot") &&
+        (PoseCreature->GetHumanAppearance().headwearAccessoryId == "hood" ||
+         PoseCreature->GetHumanAppearance().headwearAccessoryId == "wool_cap");
     if (MeshAsset->geometry.bones[boneIdx].name == "hair" &&
-        (Appearance.hideHair || (!headGear.empty && !headGear.broken &&
-                                 !headGear.Id.empty() && headGear.wear < 1.f)))
+        (Appearance.hideHair || realHelmetWorn || cosmeticHidesHair))
       continue;
     const glm::mat4 boneMat = bodyMat * CachedBoneMatrices[boneIdx];
     const BoneSkeletonBoneMeshCpu &boneMesh = MeshAsset->boneMeshes[boneIdx];
@@ -372,10 +383,16 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
           !IsCarryArmBone(MeshAsset->geometry.bones[boneIdx].name))
         continue;
       const auto &headGear = PoseCreature->GetInventory().GetEquippedArmor(0);
+      const bool realHelmetWorn = !headGear.empty && !headGear.broken &&
+                                  !headGear.Id.empty() && headGear.wear < 1.f;
+      const bool cosmeticHidesHair =
+          !realHelmetWorn && !Appearance.hideHeadAccessory &&
+          (PoseCreature->GetTypeId() == "human" ||
+           PoseCreature->GetTypeId() == "bot") &&
+          (PoseCreature->GetHumanAppearance().headwearAccessoryId == "hood" ||
+           PoseCreature->GetHumanAppearance().headwearAccessoryId == "wool_cap");
       if (MeshAsset->geometry.bones[boneIdx].name == "hair" &&
-          (Appearance.hideHair ||
-           (!headGear.empty && !headGear.broken && !headGear.Id.empty() &&
-            headGear.wear < 1.f)))
+          (Appearance.hideHair || realHelmetWorn || cosmeticHidesHair))
         continue;
       const glm::mat4 boneMat = bodyMat * CachedBoneMatrices[boneIdx];
       const BoneSkeletonBoneMeshCpu &boneMesh = MeshAsset->boneMeshes[boneIdx];
@@ -428,7 +445,8 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
       { return GetBoneLocalBounds(name, low, high); };
       WornEquipmentDrawer::SubmitFromCreature(
           *ctx.Queue, *PoseCreature, viewProj, bodyMat, boneLookup, bounds,
-          ctx.Items);
+          ctx.Items, !Appearance.hideHeadAccessory,
+          !Appearance.hideBackAccessory);
       if (!ctx.SkipWieldedItems)
         WornEquipmentDrawer::SubmitWieldedFromCreature(
             *ctx.Queue, *PoseCreature, ctx.Items, viewProj, bodyMat, boneLookup,

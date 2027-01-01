@@ -1,0 +1,111 @@
+{
+  "role_id": "wandering_trader",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Wandering Trader",
+  "base_skin_id": "human_adventurer",
+  "face_styles": [
+    "smiling",
+    "calm",
+    "aged"
+  ],
+  "facial_hairs": [
+    "none",
+    "mustache",
+    "short_beard",
+    "full_beard"
+  ],
+  "tops": [
+    "cloak_tunic",
+    "robe",
+    "vest"
+  ],
+  "top_primary_colors": [
+    "indigo",
+    "plum",
+    "crimson",
+    "navy",
+    "ochre"
+  ],
+  "top_accent_colors": [
+    "gold",
+    "cream",
+    "ochre"
+  ],
+  "bottoms": [
+    "trousers",
+    "breeches"
+  ],
+  "bottom_colors": [
+    "charcoal",
+    "navy",
+    "brown"
+  ],
+  "footwears": [
+    "boots"
+  ],
+  "footwear_colors": [
+    "brown",
+    "black"
+  ],
+  "outerwears": [
+    "cloak",
+    "sash",
+    "shoulder_cape"
+  ],
+  "outerwear_colors": [
+    "indigo",
+    "crimson",
+    "gold"
+  ],
+  "headwear_accessories": [
+    "ranger_hat",
+    "hood",
+    "wool_cap"
+  ],
+  "back_accessories": [
+    "merchant_pack"
+  ]
+}

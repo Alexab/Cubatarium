@@ -1,6 +1,7 @@
 #include "Creatures/Visual/CreatureTextureStorage.h"
 
 #include "Core/Memory/VisualAssetStorage.h"
+#include "Creatures/Visual/AppearanceTextureCache.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Textures/VisualTextureUpload.h"
 #include <iostream>
@@ -8,6 +9,8 @@
 
 namespace cutum
 {
+
+UCreatureTextureStorage::UCreatureTextureStorage() = default;
 
 UCreatureTextureStorage::~UCreatureTextureStorage()
 {
@@ -71,6 +74,8 @@ bool UCreatureTextureStorage::LoadFromCreatureAndSkinRoots(
     if (!IndexRoot(root / "creatures", false, candidate) || !IndexRoot(root / "skins", true, candidate))
       return false;
   Textures.swap(candidate);
+  if (CompositedCache)
+    CompositedCache->Clear();
   std::cout << "UCreatureTextureStorage: loaded " << Textures.size() << " textures" << std::endl;
   return true;
 }
@@ -99,6 +104,8 @@ bool UCreatureTextureStorage::MergeRoot(const std::string &root, bool skins)
     else
       Textures.insert(std::move(entry));
   }
+  if (CompositedCache)
+    CompositedCache->Clear();
   return true;
 }
 
@@ -115,12 +122,36 @@ bool UCreatureTextureStorage::MergeSkinRoot(const std::string &skinsRoot)
 void UCreatureTextureStorage::Clear() noexcept
 {
   Textures.clear();
+  if (CompositedCache)
+    CompositedCache->Clear();
+}
+
+void UCreatureTextureStorage::SwapContents(
+    UCreatureTextureStorage &other) noexcept
+{
+  Textures.swap(other.Textures);
+  CompositedCache.swap(other.CompositedCache);
 }
 
 GLuint UCreatureTextureStorage::GetTexture(const std::string &assetKey) const
 {
   const auto it = Textures.find(assetKey);
   return it == Textures.end() ? 0 : it->second.Name.Get();
+}
+
+GLuint UCreatureTextureStorage::GetOrCreateCompositedTexture(
+    const std::string &compositeKey, const std::filesystem::path &layersRoot,
+    const HumanAppearance &look, const std::string &effectiveSkinId) const
+{
+  if (!CompositedCache)
+    CompositedCache = std::make_unique<UAppearanceTextureCache>();
+  return CompositedCache->GetOrCreate(compositeKey, layersRoot, look,
+                                      effectiveSkinId);
+}
+
+size_t UCreatureTextureStorage::CompositedCount() const noexcept
+{
+  return CompositedCache ? CompositedCache->Count() : 0;
 }
 
 VisualTextureStorage UCreatureTextureStorage::InspectOwnedStorage() const noexcept
@@ -150,6 +181,8 @@ void UCreatureTextureStorage::InspectRenderImages(RenderImageCensus &out) const
 {
   for (const auto &entry : Textures)
     out.Add(RenderImageRole::CreatureTexture, GL_TEXTURE_2D, entry.second.Name.Get());
+  if (CompositedCache)
+    CompositedCache->InspectRenderImages(out);
 }
 
 } // namespace cutum

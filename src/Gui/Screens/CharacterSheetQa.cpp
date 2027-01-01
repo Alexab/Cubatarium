@@ -4,6 +4,7 @@
 #include "Gui/Interfaces/IUCharacterStatsViewModel.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiSlot.h"
+#include "Gui/Widgets/GuiTabBar.h"
 #include "Gui/Widgets/GuiTextInput.h"
 #include <array>
 #include <fstream>
@@ -58,8 +59,13 @@ void UCharacterSheetScreen::RunInventoryQa(const std::string &path)
             test(slot);
         }
         if (section == 3)
+        {
           for (auto *button : Widgets.AppearanceButtons)
             test(button);
+          test(Widgets.AppearanceRandomize);
+          test(Widgets.AppearanceApply);
+          test(Widgets.AppearanceCancel);
+        }
         report["layouts"].push_back({{"width", size.first},
                                      {"height", size.second},
                                      {"scale", ui},
@@ -116,6 +122,8 @@ void UCharacterSheetScreen::RunAppearanceQa(const std::string &reportPath)
     SetSection(3);
   else
     Widgets.AppearanceToggle->Activate();
+  Widgets.AppearanceTabs->SetActiveTab(0);
+  AppearanceCategory = 0;
   Widgets.AppearanceButtons[0]->Activate();
   Widgets.AppearanceButtons[1]->Activate();
   Widgets.AppearanceButtons[2]->Activate();
@@ -128,7 +136,7 @@ void UCharacterSheetScreen::RunAppearanceQa(const std::string &reportPath)
           original.humanAppearance.Key() &&
       Stats->GetCharacterLookSnapshot().skinId == original.skinId;
   const bool previewWorks = PreviewTexture != 0;
-  Widgets.AppearanceButtons[4]->Activate();
+  Widgets.AppearanceApply->Activate();
   auto applied = Stats->GetCharacterLookSnapshot();
   const bool appliedOk =
       applied.humanAppearance.Key() == desired.Key() && applied.skinId == outfit;
@@ -140,7 +148,7 @@ void UCharacterSheetScreen::RunAppearanceQa(const std::string &reportPath)
   else
     Widgets.AppearanceToggle->Activate();
   Widgets.AppearanceButtons[2]->Activate();
-  Widgets.AppearanceButtons[5]->Activate();
+  Widgets.AppearanceCancel->Activate();
   const bool cancelled =
       Stats->GetCharacterLookSnapshot().humanAppearance.Key() ==
           desired.Key() &&
@@ -155,14 +163,19 @@ void UCharacterSheetScreen::RunAppearanceQa(const std::string &reportPath)
   {
     OnViewportChanged(size.first, size.second);
     bool valid = true;
-    for (auto *b : Widgets.AppearanceButtons)
+    auto checkBtn = [&](UGuiButton *b)
     {
       const auto rect = b->GetBounds();
       valid =
           valid && rect.W > 0 && rect.H > 0 && rect.X >= 0 && rect.Y >= 0 &&
           rect.X + rect.W <= size.first && rect.Y + rect.H <= size.second &&
           Root->HitTestFocusable(rect.X + rect.W / 2, rect.Y + rect.H / 2) == b;
-    }
+    };
+    for (auto *b : Widgets.AppearanceButtons)
+      checkBtn(b);
+    checkBtn(Widgets.AppearanceRandomize);
+    checkBtn(Widgets.AppearanceApply);
+    checkBtn(Widgets.AppearanceCancel);
     layouts.push_back({{"width", size.first},
                        {"height", size.second},
                        {"controls_reachable", valid}});

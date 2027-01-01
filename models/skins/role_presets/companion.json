@@ -1,0 +1,114 @@
+{
+  "role_id": "companion",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Companion",
+  "base_skin_id": "human_adventurer",
+  "face_styles": [
+    "calm",
+    "smiling",
+    "freckles"
+  ],
+  "facial_hairs": [
+    "none",
+    "none",
+    "stubble",
+    "short_beard"
+  ],
+  "tops": [
+    "tunic",
+    "vest",
+    "cloak_tunic"
+  ],
+  "top_primary_colors": [
+    "forest",
+    "navy",
+    "ochre",
+    "rust",
+    "sage"
+  ],
+  "top_accent_colors": [
+    "tan",
+    "cream",
+    "gold",
+    "brown"
+  ],
+  "bottoms": [
+    "trousers",
+    "breeches"
+  ],
+  "bottom_colors": [
+    "brown",
+    "slate",
+    "charcoal"
+  ],
+  "footwears": [
+    "boots"
+  ],
+  "footwear_colors": [
+    "brown",
+    "black"
+  ],
+  "outerwears": [
+    "belt",
+    "shoulder_cape",
+    "bandolier"
+  ],
+  "outerwear_colors": [
+    "brown",
+    "tan",
+    "forest"
+  ],
+  "headwear_accessories": [
+    "none",
+    "ranger_hat",
+    "hood"
+  ],
+  "back_accessories": [
+    "travel_pack",
+    "quiver",
+    "none"
+  ]
+}

@@ -587,7 +587,7 @@ bool UCreaturePreviewRenderer::DrawSpeciesParts(
 
   if (human)
     previewCreature.SetHumanAppearance(*human);
-  if (speciesId == "human")
+  if (speciesId == "human" || speciesId == "bot")
   {
     previewCreature.GetInventory().SetItemDefinitions(ItemDefinitions);
     if (mainItemId && !mainItemId->empty())
@@ -669,6 +669,8 @@ bool UCreaturePreviewRenderer::DrawSpeciesParts(
   auto appearance = ResolveCreatureAppearance(
       *Species, *Skins, speciesId, skinId, previewCreature.GetHumanAppearance());
   appearance.hideHair = armor && !(*armor)[0].ItemId.empty();
+  appearance.hideHeadAccessory = armor && !(*armor)[0].ItemId.empty();
+  appearance.hideBackAccessory = armor && !(*armor)[1].ItemId.empty();
   visual->SetAppearance(appearance);
 
   UCreaturePosePresenterRegistry presenters;

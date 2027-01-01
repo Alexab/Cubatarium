@@ -1,0 +1,108 @@
+{
+  "role_id": "bandit_archer",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "mohawk",
+    "shaggy",
+    "buzz",
+    "ponytail",
+    "none"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Bandit Archer",
+  "base_skin_id": "",
+  "face_styles": [
+    "stern",
+    "scar",
+    "calm"
+  ],
+  "facial_hairs": [
+    "none",
+    "stubble",
+    "short_beard"
+  ],
+  "tops": [
+    "vest",
+    "cloak_tunic",
+    "gambeson"
+  ],
+  "top_primary_colors": [
+    "charcoal",
+    "black",
+    "forest",
+    "rust",
+    "brown"
+  ],
+  "top_accent_colors": [
+    "crimson",
+    "rust",
+    "charcoal"
+  ],
+  "bottoms": [
+    "breeches",
+    "reinforced",
+    "trousers"
+  ],
+  "bottom_colors": [
+    "black",
+    "charcoal",
+    "brown"
+  ],
+  "footwears": [
+    "boots",
+    "heavy_boots"
+  ],
+  "footwear_colors": [
+    "black",
+    "charcoal"
+  ],
+  "outerwears": [
+    "cloak",
+    "bandolier",
+    "belt"
+  ],
+  "outerwear_colors": [
+    "black",
+    "charcoal",
+    "crimson"
+  ],
+  "headwear_accessories": [
+    "hood",
+    "bandana"
+  ],
+  "back_accessories": [
+    "quiver"
+  ]
+}

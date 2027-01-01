@@ -1,0 +1,113 @@
+{
+  "role_id": "fisherman",
+  "bodies": [
+    "male",
+    "female"
+  ],
+  "skin_tones": [
+    "porcelain",
+    "fair",
+    "light",
+    "warm",
+    "olive",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "eye_colors": [
+    "hazel",
+    "brown",
+    "blue",
+    "green",
+    "gray",
+    "amber"
+  ],
+  "hairstyles": [
+    "short",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "braid",
+    "bun",
+    "side_part",
+    "shaggy"
+  ],
+  "hair_colors": [
+    "black",
+    "chestnut",
+    "brown",
+    "blond",
+    "ginger",
+    "auburn",
+    "gray"
+  ],
+  "height_min": 0.96,
+  "height_max": 1.03,
+  "display_name": "Fisherman",
+  "base_skin_id": "",
+  "face_styles": [
+    "calm",
+    "smiling",
+    "aged",
+    "freckles"
+  ],
+  "facial_hairs": [
+    "none",
+    "stubble",
+    "short_beard",
+    "full_beard"
+  ],
+  "tops": [
+    "shirt",
+    "vest",
+    "tunic"
+  ],
+  "top_primary_colors": [
+    "navy",
+    "slate",
+    "linen",
+    "sage"
+  ],
+  "top_accent_colors": [
+    "cream",
+    "tan",
+    "ochre"
+  ],
+  "bottoms": [
+    "breeches",
+    "trousers"
+  ],
+  "bottom_colors": [
+    "navy",
+    "slate",
+    "brown"
+  ],
+  "footwears": [
+    "boots",
+    "sandals"
+  ],
+  "footwear_colors": [
+    "brown",
+    "charcoal"
+  ],
+  "outerwears": [
+    "belt",
+    "sash",
+    "none"
+  ],
+  "outerwear_colors": [
+    "tan",
+    "navy",
+    "brown"
+  ],
+  "headwear_accessories": [
+    "straw_hat",
+    "wool_cap",
+    "none"
+  ],
+  "back_accessories": [
+    "none",
+    "travel_pack"
+  ]
+}

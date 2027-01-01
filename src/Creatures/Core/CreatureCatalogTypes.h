@@ -1,6 +1,7 @@
 #ifndef CREATURECATALOGTYPES_H
 #define CREATURECATALOGTYPES_H
 
+#include "Creatures/Core/HumanAppearance.h"
 #include <cstdint>
 #include <algorithm>
 #include <glm/glm.hpp>
@@ -378,7 +379,14 @@ struct ResolvedCreatureAppearance
   /// articulated v2 geometry files shipped under `human`.
   std::string geometrySourceDirectoryOverride;
   std::string appearanceKey;
+  /// Modular v2 runtime atlas compositing inputs (empty for legacy pre-baked).
+  std::string modularLayersRoot;
+  std::string modularCompositeKey;
+  HumanAppearance modularHumanAppearance;
+  bool hasModularHumanAppearance{false};
   bool hideHair{false};
+  bool hideHeadAccessory{false};
+  bool hideBackAccessory{false};
   std::unordered_map<std::string, std::string> skinTextureOverrides;
   glm::vec4 wireframeColor{1.f, 1.f, 1.f, 1.f};
   std::string visualBackend{"rigid_voxels"};

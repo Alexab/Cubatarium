@@ -305,6 +305,25 @@ int main()
     Expect(botV2.geometryFileOverride=="appearance/female_long.geo.json","bot uses human v2 appearance geometry",failures);
     Expect(!botV2.geometrySourceDirectoryOverride.empty(),"bot redirects geometry root to human species dir",failures);
     Expect(botV2.skinTextureOverrides.at("diffuse")=="human/appearance_female_ginger","bot resolves human v2 atlas",failures);
+
+    // Phase 2: modular v2 appearance triggers CPU compositor route when layers/ exists.
+    std::filesystem::create_directories(humanRoot/"layers/base");
+    std::ofstream(humanRoot/"layers/base/male_skin.png")<<"fixture";
+    std::ofstream(humanRoot/"layers/base/hair_all.png")<<"fixture";
+    HumanAppearance modularLook;
+    modularLook.bodyVariant="female";
+    modularLook.hairstyleId="long";
+    modularLook.hairColorId="auburn";
+    modularLook.skinToneId="tan";
+    modularLook.topId="apron";
+    modularLook.topPrimaryColor="forest";
+    const auto botModular=ResolveCreatureAppearance(species,skins,"bot","",modularLook);
+    Expect(botModular.hasModularHumanAppearance,"bot modular appearance sets compositor flag",failures);
+    Expect(botModular.skinTextureOverrides.at("diffuse")=="composited/human/"+modularLook.TextureCompositeKey(""),
+           "bot modular appearance publishes composited diffuse key",failures);
+    const auto humanModular=ResolveCreatureAppearance(species,skins,"human","",modularLook);
+    Expect(humanModular.hasModularHumanAppearance&&humanModular.modularCompositeKey==botModular.modularCompositeKey,
+           "human and bot share identical modular composite key",failures);
   }
 
   if (failures != 0)
